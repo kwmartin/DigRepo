@@ -1,0 +1,45 @@
+# Settings and texts of tools/test_clone.py (docs/test_clone.md). Tests are found by themselves:
+#   every file tests/test_*.py of the folders in `test_files`, and every bench that has an .expected.yml and a schematic.
+# This file holds only what cannot be found that way.
+
+test_files:            # folder: how its test files run. together: several at a time; else one after another
+  simlib:       {together: true}
+  verilogparse: {together: false}      # some of them rewrite the same file in work/ast_modules
+  sync:         {together: true, run_in: .}
+
+programs:              # other checks: name, folder to run in, arguments for Python
+  - {name: digrepo/tests,          run_in: .,         args: [-m, unittest, discover, -s, tests, -t, .]}
+  - {name: carrysave/carry_save,   run_in: carrysave, args: [carry_save.py]}
+  - {name: carrysave/TwosCmpltLib, run_in: carrysave, args: [lib/TwosCmpltLib.py]}
+  - {name: carrysave/cost_eval,    run_in: carrysave, args: [cost_eval.py]}
+  - {name: std28_lib/integrity,    run_in: std28_lib, args: [../tools/check_std28lib.py, .]}
+
+run_only:              # benches without expected values that are simulated all the same: pass = it ran without errors
+  - TST_CORDIC4
+  - TST_CNTR8D
+
+quick: [TST_KM_COEFF_GEN6]             # the benches of --quick
+
+needs:                 # test: the bench that must have been simulated first, because its cell models are used
+  simlib/test_run_watch: TST_CORDIC4
+  verilogparse/test_step_fingerprints: TST_CNTR8D
+
+skip: {}               # name: reason, for example  TST_X: "takes two hours"
+
+limits_s: {program: 200, bench: 1800}  # a test that takes longer is stopped and has failed
+at_once: 6                             # how many program tests run together at most
+
+texts:
+  head: "Testing $root: $programs program tests, $benches test benches. Output of each test: $logs"
+  line: "$result  $time s  $name$detail"
+  end: "$passed passed, $failed failed, $skipped skipped, in $time s"
+  values: "$good of $total recorded values right"
+  first_wrong: "; first wrong: $file line $line has $got, expected $want"
+  ran: "simulated without errors; no expected values"
+  no_file: "$file was not written by this run"
+  outside: "the simulator read a file outside the clone: $files"
+  stopped: "stopped after $limit s"
+  status: "ended with status $status; see $log"
+  needs: "needs a simulation of $bench first"
+  nothing: "No test has a name with $names in it. --list shows all names."
+  start: "...   simulating $name"

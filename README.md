@@ -143,6 +143,8 @@ branch marked Exclude is removed, and all other files of the copy are left as th
   with `--remove-extra`. The list is `sync/extras.yaml`, which can also be edited by hand.
 - **Is a sync needed?** `sync/sync.py --sources FILE --check`: exit 0 = up to date, 1 = needed.
 
+How to clone DigRepo and test the clone: `docs/Test_DigRepo.md` (`tools/test_clone.py` runs every test).
+
 How `sync/sync.py` works, with a worked example and every line explained: `docs/sync.md`
 (`sync/sync.py --example --debug` steps through the example).
 

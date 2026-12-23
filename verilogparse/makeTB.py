@@ -368,6 +368,8 @@ def swap_power_models(inCmds, power_models):
 
 def extra_verilog() -> str:
     """One line per general-purpose module file (REGS, ROM) that this computer has; a DigRepo clone has none."""
+    if (Path(__file__).resolve().parent.parent / 'simlib' / 'lib' / 'folders.py').is_file():
+        return ''               # in a clone, also on the designer's computer: only the clone's own files
     files = ('/home/martin/IC_Design/Verilog/REGS.v', '/home/martin/IC_Design/Verilog/rom_lu.v')
     return ''.join(f + '\n' for f in files if os.path.exists(f))
 
