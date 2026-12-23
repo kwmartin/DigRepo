@@ -46,6 +46,7 @@ import sys
 import time
 from collections import Counter
 from pathlib import Path
+from lib.folders import NGSPICE_DIR, home_dir, local
 from typing import Any
 
 import yaml
@@ -429,8 +430,8 @@ def _loads(netlist: str, outputs: dict[str, str], dut: str) -> tuple[dict[str, f
 
 def _stimulus_files(tb: str) -> list[Path]:
     import run_sim_ui as R
-    return [_SIMLIB.parent / tb / 'sources.yml', _SIMLIB.parent / tb / 'coverage.yml',
-            _SIMLIB.parent / tb / 'VerilogSpecs' / f'{tb}.yml',
+    return [NGSPICE_DIR / tb / 'sources.yml', NGSPICE_DIR / tb / 'coverage.yml',
+            NGSPICE_DIR / tb / 'VerilogSpecs' / f'{tb}.yml',
             R._IVERILOG_SPECS_DIR_SHARED / f'{tb}.yml', R._SWIFT_SPECS_DIR / f'{tb}.yml']
 
 
@@ -446,7 +447,7 @@ def run(tb: str, cfg: dict, clock_known: dict[str, float] | None, dry: bool) -> 
     hand = target.exists() and not (rd_yml(str(target)) or {}).get('generated')
     if not hand:
         return _run(tb, cfg, clock_known, dry)
-    backup = Path.home() / f'leftovers-{date.today().isoformat()}' / 'characterize-ff' / tb
+    backup = home_dir() / f'leftovers-{date.today().isoformat()}' / 'characterize-ff' / tb
     # One sub-folder per source folder: the iVerilog and Swift specs share a name.
     keep = lambda f: backup / f.parent.name / f.name
     saved = []
@@ -520,7 +521,7 @@ def _run(tb: str, cfg: dict, clock_known: dict[str, float] | None, dry: bool) ->
 
     # iVerilog on the same stimulus.
     module = tb
-    vcd = Path.home() / '.xschem/simulations' / f'{tb.lower()}_tb.vcd'
+    vcd = local('~/.xschem/simulations') / f'{tb.lower()}_tb.vcd'
     t1 = time.time()
     win._on_run_verilog(simulator='iVerilog')
     from PySide6.QtWidgets import QApplication

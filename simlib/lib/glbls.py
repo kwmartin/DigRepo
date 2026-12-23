@@ -15,6 +15,10 @@ import os,sys
 import re
 import importlib
 from pathlib import Path
+try:
+    from lib.folders import local
+except ImportError:                        # imported as `glbls`, with lib/ on sys.path
+    from folders import local
 import yaml
 import ruyaml
 from ruyaml import YAML
@@ -55,7 +59,7 @@ class NonAliasingRTRepresenter(RoundTripRepresenter):
 
 INSTALL_DIR   = Path(__file__).resolve().parent.parent   # .../SimLib/
 PROJECT_ROOT  = INSTALL_DIR
-XSCHEM_BASE   = Path('~/.xschem').expanduser()           # /home/martin/.xschem/
+XSCHEM_BASE   = local('~/.xschem')           # /home/martin/.xschem/
 
 lck1 = 0
 lck2 = 0

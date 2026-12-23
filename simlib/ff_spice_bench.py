@@ -29,6 +29,7 @@ import re
 import sys
 import tempfile
 from pathlib import Path
+from lib.folders import NGSPICE_DIR, local
 from string import Template
 
 import numpy as np
@@ -41,7 +42,7 @@ from lib.templates import testbench_tb
 setTmplt = lambda tmpl, dct : Template(tmpl).substitute(dct)
 
 SIMLIB = Path(__file__).resolve().parent
-NGSPICE = SIMLIB.parent
+NGSPICE = NGSPICE_DIR
 LIBRARY = SIMLIB / "PowerConfig/library.yml"
 TR_PS = 1.0                 # input and clock transition time, as the testbenches' TR/TF
 
@@ -66,7 +67,7 @@ def ensure_netlists(spice, cells, cfg, again):
     """TST_<cell>.spice for each cell in spice/, from the km_tb_lib
     schematic; params.yml/options.yml from the gated cell's testbench."""
     from run_sim_ui import gen_spice_netlist
-    root = Path(str(cfg["symbol_root"]).replace("~", str(Path.home())))
+    root = local(cfg["symbol_root"])
     spice.mkdir(parents=True, exist_ok=True)
     for cell in cells:
         tb = testbench_of(cell)

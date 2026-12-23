@@ -19,16 +19,17 @@ import argparse
 import re
 import sys
 from pathlib import Path
+from lib.folders import local
 
 _SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(_SCRIPT_DIR / "lib"))
-sys.path.insert(0, "/home/martin/.xschem/verilogParse/lib")
+sys.path.insert(0, str(local("/home/martin/.xschem/verilogParse/lib")))
 
 from glbls import wrt_yml
 
 DEFAULT_INPUT_CAPAC = 2.0  # fF
 
-_VER_LIB_DIR = Path("/home/martin/.xschem/verilogParse/ver_lib")
+_VER_LIB_DIR = local("/home/martin/.xschem/verilogParse/ver_lib")
 _POWER_CONFIG_ROOT = _SCRIPT_DIR / "PowerConfig"
 
 

@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from lib.folders import local
 from string import Template
 
 import yaml
@@ -129,7 +130,7 @@ class _Library:
         self._mods: dict[str, str] = {}
         for f in CFG['libraries']:
             try:
-                text = _strip_comments(Path(f).read_text(errors='replace'))
+                text = _strip_comments(local(f).read_text(errors='replace'))
             except OSError:
                 continue
             for name, (body, _) in _modules(text).items():
@@ -137,7 +138,7 @@ class _Library:
 
     def ports(self, name: str) -> list[tuple[str, str]] | None:
         if name not in self._mods:
-            f = Path(CFG['ver_lib']) / f'{name}.v'
+            f = local(CFG['ver_lib']) / f'{name}.v'
             if not f.exists():
                 return None
             body = _modules(_strip_comments(f.read_text(errors='replace'))).get(name)

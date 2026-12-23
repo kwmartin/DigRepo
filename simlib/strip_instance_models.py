@@ -27,6 +27,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from lib.folders import local
 from string import Template
 
 import yaml
@@ -139,7 +140,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument('--apply', action='store_true', help='write the changes (default: dry run)')
     args = ap.parse_args(argv)
 
-    library = Path(CFG['library'])
+    library = local(CFG['library'])
     if args.sch:
         files = [p.resolve() for p in args.sch]
     else:

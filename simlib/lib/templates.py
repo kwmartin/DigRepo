@@ -326,3 +326,10 @@ plot VPR#branch
 
 .end
 '''
+
+# In a DigRepo copy: the copy's own transistor models and libraries (lib/folders.py)
+from lib.folders import in_digrepo, local_text  # noqa: E402
+if in_digrepo:
+    for _name, _text in list(globals().items()):
+        if isinstance(_text, str) and not _name.startswith('_'):
+            globals()[_name] = local_text(_text)

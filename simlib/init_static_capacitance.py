@@ -24,10 +24,11 @@ run_watch.install()      # reports repeated reads and slow steps: docs/run_watch
 import argparse
 import sys
 from pathlib import Path
+from lib.folders import local
 
 _SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(_SCRIPT_DIR / "lib"))
-sys.path.insert(0, "/home/martin/.xschem/verilogParse/lib")
+sys.path.insert(0, str(local("/home/martin/.xschem/verilogParse/lib")))
 
 import glbls
 from glbls import rd_yml

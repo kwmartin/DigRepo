@@ -23,7 +23,9 @@ import sys
 from pathlib import Path
 from string import Template
 
-sys.path.insert(0, '/home/Dropbox/programming/Python/CarrySave/lib')
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from lib.folders import local  # noqa: E402
+sys.path.insert(0, str(local('/home/Dropbox/programming/Python/CarrySave/lib')))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from sch_labels import compact_label   # noqa: E402  (doc/dsp_generate.md item 16)
 from arch_netlist import ARITH, SUPPLY, Struct, bench_name, parallel_arrays, parse_sym, recorder_words, tokens   # noqa: E402

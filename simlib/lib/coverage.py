@@ -11,6 +11,7 @@ from __future__ import annotations
 import random
 import re
 from pathlib import Path
+from lib.folders import local
 
 from lib.glbls import rd_yml
 from lib.wave_data_model import Segment, transitions_to_segments, snap01, fmt_tm_expr, expr_to_abs_time
@@ -19,11 +20,11 @@ from lib.wave_data_model import Segment, transitions_to_segments, snap01, fmt_tm
 # circuit=async|sync lookup -- cascading .mod -> ver_lib/*.v -> aggregate .v
 # ══════════════════════════════════════════════════════════════════════════
 
-_MOD_MODULES_DIR = Path('/home/martin/.xschem/mod_modules')
-_VERILOG_LIB_DIR = Path('/home/martin/.xschem/verilogParse/ver_lib')
+_MOD_MODULES_DIR = local('/home/martin/.xschem/mod_modules')
+_VERILOG_LIB_DIR = local('/home/martin/.xschem/verilogParse/ver_lib')
 _AGGREGATE_V_FILES = [
-    Path('/home/martin/.xschem/std28_lib/diglib28_vl.v'),
-    Path('/home/martin/.xschem/std28_lib/cstm_diglib28_vl.v'),
+    local('/home/martin/.xschem/std28_lib/diglib28_vl.v'),
+    local('/home/martin/.xschem/std28_lib/cstm_diglib28_vl.v'),
 ]
 
 # The only capacitor symbol permitted at the top level of a Coverage

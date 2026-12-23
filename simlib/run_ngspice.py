@@ -38,6 +38,11 @@ def load_models(model_names=None, timeout=10.0):
     from lib.fifo_transfer import FifoConsumer
 
     names = model_names if model_names is not None else _MODEL_NAMES
+    if not any((_HERE / 'lib' / f'{name}.enc').is_file() for name in names):
+        # A DigRepo copy has no encrypted model cards. Its benches use the compiled models (std28_models.inc)
+        # and need none; only a bench with an `.include <name>.mdl` line would, and ngspice names that file.
+        print('[run_ngspice] no encrypted model cards here: the compiled transistor models are used')
+        return {}
     with FifoConsumer(names, encoding='utf-8') as consumer:
         subprocess.Popen(
             [sys.executable, str(_HELPER)],

@@ -22,6 +22,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from lib.folders import local
 from string import Template
 
 import yaml
@@ -119,7 +120,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     tdir = TECHCAL / args.tech
     cfg = yaml.safe_load((tdir / "tech.yml").read_text())
-    sch = Path(cfg["schematic"]).expanduser()
+    sch = local(cfg["schematic"])
     with tempfile.TemporaryDirectory() as td:
         top, sub = netlist(sch, td)
     (tdir / SUBCKTS).write_text(sub)

@@ -36,8 +36,8 @@ import types
 from pathlib import Path
 
 SIMLIB = Path(__file__).resolve().parent.parent
-NGSPICE = SIMLIB.parent
 sys.path.insert(0, str(SIMLIB))
+from lib.folders import NGSPICE_DIR as NGSPICE  # noqa: E402
 os.chdir(SIMLIB)
 import run_sim_ui as R  # noqa: E402
 from lib import verilog_flow as V  # noqa: E402

@@ -40,11 +40,12 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from lib.folders import local
 
 import yaml
 
 SIMLIB = Path(__file__).resolve().parent
-LIB = Path.home() / ".xschem/std28_lib"
+LIB = local("~/.xschem/std28_lib")
 BT = SIMLIB / "PowerConfig/block_timing.yml"
 REG = SIMLIB / "PowerConfig/flip_flops.yml"
 VER = SIMLIB / "PowerConfig/verification.yml"

@@ -32,6 +32,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from lib.folders import local
 from string import Template
 
 import yaml
@@ -84,7 +85,7 @@ def pair_status(cfg: dict) -> list[dict]:
     import gen_tst_schematic as g
     from lib import flip_flops as ff
     shared = _rd(POWER_CONFIG / '_cell_capacitances.yml')
-    sch_dir = Path(_rd(_SIMLIB / 'tst_schematics.yml')['sch_dir']).expanduser()
+    sch_dir = local(_rd(_SIMLIB / 'tst_schematics.yml')['sch_dir'])
     rows = []
     for pair in ff.registry().get('pairs') or []:
         row = {'pair': f"{pair['ungated']['cell']} / {pair['gated']['cell']}",
@@ -178,7 +179,7 @@ def plan(st: dict, redo: bool) -> list[tuple[str, str, list[str]]]:
     """[(stage, description, command)] for what is missing (and stale, with redo)."""
     import gen_tst_schematic as g
     steps = []
-    sch_dir = Path(_rd(_SIMLIB / 'tst_schematics.yml')['sch_dir']).expanduser()
+    sch_dir = local(_rd(_SIMLIB / 'tst_schematics.yml')['sch_dir'])
     # S2: async testbenches for cells that have none yet; flip-flop testbenches of pairs.
     new_async = [r['cell'] for r in st['async'] if r['state'] == 'to do' and r['tb'] != '-'
                  and r['cell'] not in g.EXISTING_TESTBENCHES

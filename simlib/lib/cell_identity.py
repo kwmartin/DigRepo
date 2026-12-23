@@ -14,13 +14,14 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from lib.folders import local
 from typing import Any, Callable
 
 from lib import cell_inventory as ci
 from lib import flip_flops as ff
 from lib import power_utils
 
-VER_LIB = Path('/home/martin/.xschem/verilogParse/ver_lib')
+VER_LIB = local('/home/martin/.xschem/verilogParse/ver_lib')
 _SCH_PATH_RE = re.compile(r'^//\s*sch_path:\s*(\S+)', re.M)
 _BUS_SUFFIX = re.compile(r'\[[^\]]*\]$')
 

@@ -28,11 +28,12 @@ import re
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
+from lib.folders import local
 from string import Template
 
 _SIMLIB = Path(__file__).resolve().parent
 sys.path.insert(0, str(_SIMLIB / 'lib'))
-sys.path.insert(0, '/home/martin/.xschem/verilogParse/lib')
+sys.path.insert(0, str(local('/home/martin/.xschem/verilogParse/lib')))
 
 import glbls                                   # noqa: E402
 from glbls import rd_yml                       # noqa: E402
@@ -164,7 +165,7 @@ def _node_bits(node, widths: dict, warn: list) -> list[str]:
     return []
 
 
-VER_LIB = Path('/home/martin/.xschem/verilogParse/ver_lib')
+VER_LIB = local('/home/martin/.xschem/verilogParse/ver_lib')
 _KEYWORDS = {'input', 'output', 'inout', 'wire', 'reg', 'logic', 'signed'}
 
 
@@ -371,7 +372,7 @@ def report(dut: str, c: dict) -> str:
 
 # ── steps 3-6: arcs, loops, longest path, margins ───────────────────────────
 
-SYM_DIR = Path.home() / '.xschem' / 'std28_lib' / 'diglib28' / 'sym'
+SYM_DIR = local('~/.xschem/std28_lib/diglib28/sym')
 VERIFICATION = _SIMLIB / 'PowerConfig' / 'verification.yml'
 
 

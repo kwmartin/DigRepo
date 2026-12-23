@@ -46,6 +46,7 @@ import subprocess
 import sys
 from datetime import date
 from pathlib import Path
+from lib.folders import home_dir, local
 
 _SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(_SCRIPT_DIR))
@@ -53,10 +54,10 @@ sys.path.insert(0, str(_SCRIPT_DIR))
 from lib.glbls import rd_yml          # noqa: E402
 import lib.power_utils as power_utils  # noqa: E402
 
-VERILOG_PARSE = Path.home() / '.xschem' / 'verilogParse'
-CIRCUIT_LIB = Path('/home/Dropbox/programming/Swift/TwosCmplt/Resources/CircuitLib')
+VERILOG_PARSE = local('~/.xschem/verilogParse')
+CIRCUIT_LIB = local('/home/Dropbox/programming/Swift/TwosCmplt/Resources/CircuitLib')
 POWER_CONFIG = _SCRIPT_DIR / 'PowerConfig'
-BACKUP_ROOT = Path.home() / f'leftovers-{date.today().isoformat()}' / 'regen-power-testbench'
+BACKUP_ROOT = home_dir() / f'leftovers-{date.today().isoformat()}' / 'regen-power-testbench'
 SUPPLIES = ('VDD', 'VSS')
 
 

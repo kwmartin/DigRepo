@@ -13,6 +13,7 @@ import shutil
 import subprocess
 from datetime import datetime
 from pathlib import Path
+from lib.folders import NGSPICE_DIR, local, local_text
 from collections import defaultdict
 import lib.glbls as glbls
 from lib.glbls import rd_file, wrt_file, rd_yml, wrt_yml, sv2glbls, rfsh_glbls
@@ -20,11 +21,11 @@ from lib.tb_parser import strip_bus_brackets
 from lib.spice_netlist import SubcktInfo, _SUBCKT_RE, _ENDS_RE, _XINST_RE, _join_continuations
 
 _SCRIPT_DIR   = Path(__file__).resolve().parent.parent    # SimLib/ (this file is in SimLib/lib/)
-_NGSPICE_ROOT = _SCRIPT_DIR.parent              # .../NgSpice/
+_NGSPICE_ROOT = NGSPICE_DIR                     # .../NgSpice/
 
-_XSCHEMRC     = Path('~/.xschem/xschemrc').expanduser()
+_XSCHEMRC     = local('~/.xschem/xschemrc')
 _SYS_XSCHEMRC = Path('/usr/local/share/xschem/xschemrc')
-_DIG_LIB_SEL  = Path('~/.xschem/dig_lib_sel.tcl').expanduser()
+_DIG_LIB_SEL  = local('~/.xschem/dig_lib_sel.tcl')
 
 
 def _write_dig_lib_sel() -> None:
@@ -1239,7 +1240,7 @@ def _ng_error_context(tb_text: str, proj_dir: Path, err_text: str) -> str | None
         for line in text.splitlines():
             m = _inc_re.match(line)
             if m:
-                raw = m.group(1).replace('~', str(Path.home()))
+                raw = local_text(m.group(1)).replace('~', str(Path.home()))
                 p = Path(raw) if Path(raw).is_absolute() else base / raw
                 if p.suffix.lower() == '.mdl':
                     pass  # model files not counted in 'new internal' numbering

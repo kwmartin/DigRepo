@@ -19,12 +19,13 @@ import os
 import re
 from collections import defaultdict
 from pathlib import Path
+from lib.folders import local
 
 import yaml
 
 from lib import flip_flops as ff
 
-LIB_ROOT = Path('/home/martin/.xschem/verilogParse/lib/std28_lib')
+LIB_ROOT = local('/home/martin/.xschem/verilogParse/lib/std28_lib')
 CELL_LIBS = ('diglib28', 'cstmdig28', 'km_lib')
 TB_DIR = LIB_ROOT / 'km_tb_lib' / 'sch'
 _SIMLIB = Path(__file__).resolve().parent.parent

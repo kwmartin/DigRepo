@@ -42,6 +42,7 @@ import sys
 import time
 from collections import Counter
 from pathlib import Path
+from lib.folders import local
 from string import Template
 
 _SIMLIB = Path(__file__).resolve().parent
@@ -127,7 +128,7 @@ def simulate(win, R, tb: str, cfg: dict, roles: dict, inst_name: str,
     raw = win._last_raw_path
     if raw is None or not Path(raw).exists() or Path(raw).stat().st_mtime < t0:
         raise RuntimeError('SPICE run failed')
-    vcd = Path.home() / '.xschem/simulations' / f'{tb.lower()}_tb.vcd'
+    vcd = local('~/.xschem/simulations') / f'{tb.lower()}_tb.vcd'
     t1 = time.time()
     win._on_run_verilog(simulator='iVerilog')
     while (not vcd.exists() or vcd.stat().st_mtime < t1) and time.time() - t1 < 600:

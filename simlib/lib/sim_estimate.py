@@ -28,11 +28,12 @@ import math
 import re
 from datetime import datetime
 from pathlib import Path
+from lib.folders import local
 from statistics import median
 
 from lib.glbls import rd_yml, wrt_yml
 
-CALIBRATION_FILE = Path('~/.xschem/sim_time_calibration.yml').expanduser()
+CALIBRATION_FILE = local('~/.xschem/sim_time_calibration.yml')
 DEFAULT_K = 4.8e-6            # s per transistor per time point (fit to the runs above)
 DEFAULT_VECS_PER_DEV = 3.6    # saved vectors per transistor (save all + savecurrents)
 BREAKPOINT_FACTOR = 1.02      # extra points at source edges (1-2.5 % measured)

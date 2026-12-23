@@ -26,21 +26,22 @@ import argparse
 import subprocess
 from datetime import datetime
 from pathlib import Path
+from lib.folders import NGSPICE_DIR, in_digrepo, local, local_text
 from collections import defaultdict, Counter
 from typing import Any
 
 # ── path setup ────────────────────────────────────────────────────────────────
 _SCRIPT_DIR   = Path(__file__).resolve().parent
-_NGSPICE_ROOT = _SCRIPT_DIR.parent              # .../NgSpice/
+_NGSPICE_ROOT = NGSPICE_DIR                     # .../NgSpice/
 _LIB_DIR      = _SCRIPT_DIR / 'lib'
 
 # PySide6 lives in a non-standard venv; keep consistent with view_waveforms.py
-_VENV_PYTHON = '/home/Dropbox/programming/Python/lib/venv312/bin/python3'
-_VENV_SITE   = '/home/Dropbox/programming/Python/lib/venv312/lib/python3.12/site-packages'
+_VENV_PYTHON = str(local('/home/Dropbox/programming/Python/lib/venv312/bin/python3'))
+_VENV_SITE   = str(local('/home/Dropbox/programming/Python/lib/venv312/lib/python3.12/site-packages'))
 # Arch Sim button: CarrySave tools/port_bench.py ports the bench just run in iVerilog to the
 # architectural simulator (Struct) and compares every net, period by period (CarrySave
 # docs/procedures/flow.md 3.9; designer, 2026-12-14).
-_CARRYSAVE_DIR = '/home/Dropbox/programming/Python/CarrySave'
+_CARRYSAVE_DIR = str(local('/home/Dropbox/programming/Python/CarrySave'))
 # Count Power's tooltip (the check box is greyed out unless iVerilog is chosen; docs/Power_Estimation.md 2.6)
 _COUNT_POWER_TIP = (
     'iVerilog only. On: every net bit\'s changes are counted while the simulation runs (the VCD goes '
@@ -50,6 +51,10 @@ _COUNT_POWER_TIP = (
     'the displayed nodes (all with Save All Nodes). Off: the whole VCD is written and converted, as '
     'before. Arch Sim + Timing does not need it: it always calculates power (Disp Meas, Arch Power Tree). '
     'docs/Power_Estimation.md section 2.6. Saved per project in save_prefs.yml.')
+# In a DigRepo copy the counting program (Rust, vcd_count) is absent unless $VCD_COUNT_BIN names one: always off then.
+_COUNT_POWER_ABSENT = in_digrepo and not os.access(os.environ.get('VCD_COUNT_BIN', ''), os.X_OK)
+_COUNT_POWER_NONE = ('Not available: it needs the program vcd_count, which is not part of DigRepo. Without it the whole '
+                     'waveform file is written, and Measure Power reads that.')
 _COUNT_POWER_WHY = {        # why it is greyed out, by simulator
     'Arch Sim + Timing': 'Arch Sim + Timing always calculates power as part of the run, over the periods you enter when it starts: '
                          'see Disp Meas, Arch Power Tree.',
@@ -304,7 +309,7 @@ from run_ngspice import load_models, run_batch_fifo
 from lib.wave_data_model import dim_indices
 
 # Each module's 2-d buses, written by parse_verilog: {module: {bus: [[15, 0], [23, 0]]}}
-_PACKED_2D_FILE = Path('/home/martin/.xschem/ast_modules/packed_2d.yml')
+_PACKED_2D_FILE = local('/home/martin/.xschem/ast_modules/packed_2d.yml')
 _packed_2d_cache: dict = {'mtime': None, 'data': {}}
 
 
@@ -4818,6 +4823,10 @@ class SimMainWindow:
         cb = getattr(self, '_count_power_cb', None)
         if cb is None:
             return
+        if _COUNT_POWER_ABSENT:
+            cb.setEnabled(False)
+            cb.setToolTip(_COUNT_POWER_NONE)
+            return
         on = simulator == 'iVerilog'
         cb.setEnabled(on)
         cb.setToolTip(_COUNT_POWER_TIP if on else
@@ -4831,6 +4840,8 @@ class SimMainWindow:
     def _count_power_on(self, module_name: str | None = None) -> bool:
         """Count Power: save_prefs.yml count_power when set; otherwise on (designer, 2026-12-18), except for a
         bench with its own SPICE calibration (_module_has_own_calibration), which reads the full change list."""
+        if _COUNT_POWER_ABSENT:
+            return False
         prefs = getattr(self, '_save_prefs', {}) or {}
         if 'count_power' in prefs:
             return bool(prefs['count_power'])
@@ -11182,7 +11193,7 @@ class SimMainWindow:
 
         text = QTextEdit(dlg)
         text.setReadOnly(True)
-        text.setPlainText(help_text)
+        text.setPlainText(local_text(help_text))
         text.setFont(QFont('Monospace', 10))
         text.setLineWrapMode(QTextEdit.LineWrapMode.WidgetWidth)
         root.addWidget(text)

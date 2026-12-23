@@ -38,6 +38,7 @@ run_watch.install()      # reports repeated reads and slow steps: docs/run_watch
 import argparse
 import re
 from pathlib import Path
+from lib.folders import local
 from string import Template
 
 import yaml
@@ -198,7 +199,7 @@ def gen_sym(tb: dict) -> str:
 
 # ── Async-cell mode ─────────────────────────────────────────────────────────
 
-LIB_ROOT = Path('~/.xschem/verilogParse/lib/std28_lib').expanduser()
+LIB_ROOT = local('~/.xschem/verilogParse/lib/std28_lib')
 AGGREGATE_V = LIB_ROOT / 'diglib28_vl.v'
 CSTM_V = LIB_ROOT / 'cstm_diglib28_vl.v'      # the custom gates: calibrated too (designer, 2026-11-20)
 # Async cells used through a symbol of another library (km_lib) that aren't
@@ -702,8 +703,8 @@ def main():
     global ALLOW_BROKEN
     ALLOW_BROKEN = args.allow_broken
     spec = load_spec()
-    sch_dir = Path(spec['sch_dir']).expanduser()
-    sym_dir = Path(spec['sym_dir']).expanduser()
+    sch_dir = local(spec['sch_dir'])
+    sym_dir = local(spec['sym_dir'])
     if args.restyle is not None:
         return restyle(spec, sch_dir, sym_dir, args.restyle)
     if args.ff_cells:

@@ -36,6 +36,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from lib.folders import local
 from string import Template
 
 import yaml
@@ -270,7 +271,7 @@ def subckt_text(subs, names):
 
 def cell_netlist(cfg, cell, ddir):
     """(ports, inputs, outputs, subckts) of the cell, from xschem's netlist."""
-    lib = Path(cfg["cell_library"]).expanduser().resolve()
+    lib = local(cfg["cell_library"]).resolve()
     sch = next((lib / d / "sch" / f"{cell}.sch" for d in cfg["cell_dirs"]
                 if (lib / d / "sch" / f"{cell}.sch").exists()), None)
     if sch is None:

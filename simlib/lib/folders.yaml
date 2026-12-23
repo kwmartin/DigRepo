@@ -1,0 +1,24 @@
+# Where a DigRepo copy of SimLib finds what the programs name by the designer's folders (lib/folders.py; docs/folders.md).
+# In the designer's own SimLib this table is not used. ~ stands for /home/martin and for the user's own home folder.
+# The longest name that fits is used, so the order of the lines does not matter.
+#   ${root}  the top folder of the DigRepo copy      ${work}    its work folder (ignored by git)
+#   ${python} the Python running now                 ${packages} the folder of that Python's packages
+marker: verilogparse/lib/glbls.py       # a DigRepo copy has this file in ${root}
+work: ${root}/work
+make: [simulations, testbenches]        # folders made in ${work} when they are missing
+folders:
+  ~/.xschem: ${work}                                            # simulations, ast_modules, mod_modules, ...
+  ~/.xschem/xschemrc: ${root}/xschem/xschemrc                   # written by DigRepo's setup.sh
+  ~/.xschem/std28_lib: ${root}/std28_lib
+  ~/.xschem/verilogParse: ${root}/verilogparse
+  ~/.xschem/verilogParse/lib/std28_lib: ${root}/std28_lib
+  ~/IC_Design/Verilog: ${root}/verilog
+  ~/IC_Design/Viewdraw/cnvrtViewDrw: ${work}/cnvrtViewDrw       # SimError.md; the program itself is not in DigRepo
+  ~/IC_Design/Testbenches/NgSpice: ${work}/testbenches          # one folder per test bench
+  ~/IC_Design/Testbenches/NgSpice/osdi_libs: ${root}/models
+  ~/IC_Design/Testbenches/NgSpice/SimLib: ${root}/simlib
+  /home/Dropbox/programming/Swift/TwosCmplt: ${work}/TwosCmplt  # the Swift simulator is not in DigRepo
+  /home/Dropbox/programming/Swift/TwosCmplt/Resources: ${work}  # IVerilogSpcs, SimSpcs, CircuitLib, as in verilogParse
+  /home/Dropbox/programming/Python/CarrySave: ${root}/carrysave
+  /home/Dropbox/programming/Python/lib/venv312/bin/python3: ${python}
+  /home/Dropbox/programming/Python/lib/venv312/lib/python3.12/site-packages: ${packages}

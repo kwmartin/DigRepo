@@ -29,6 +29,7 @@ import argparse
 import re
 import sys
 from pathlib import Path
+from lib.folders import NGSPICE_DIR, local
 from string import Template
 
 import numpy as np
@@ -40,7 +41,7 @@ from lib.templates import testbench_tb
 setTmplt = lambda tmpl, dct : Template(tmpl).substitute(dct)
 
 SIMLIB = Path(__file__).resolve().parent
-NGSPICE = SIMLIB.parent
+NGSPICE = NGSPICE_DIR
 ARCS = SIMLIB / "PowerConfig/block_timing_arcs.yml"
 RESULTS = SIMLIB / "PowerConfig/block_timing.yml"
 TB_DIR = SIMLIB / "TstSchems/tb_timing"
@@ -64,7 +65,7 @@ def subckts(path):
     paths = path if isinstance(path, list) else [path]
     seen, out = set(), []
     for pth in paths:
-        text = Path(str(pth).replace("~", str(Path.home()))).read_text()
+        text = local(pth).read_text()
         for m in re.finditer(r"^\.subckt (\S+).*?^\.ends", text, re.S | re.M):
             if m.group(1) not in seen:
                 seen.add(m.group(1))

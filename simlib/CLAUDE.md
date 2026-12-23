@@ -51,3 +51,5 @@ How to use it, and exactly what it does: `/home/martin/.xschem/verilogParse/DEV_
 
 Every phase must start with a definition of success and failure, and a definition of figure of merite.
 For example, for a process involving Gui development, the figure of merit will include keystrokes required. For a process involving digital circuits, failure will be incorrect waveforms within 0.1 periods of the falling edge of the clock input. The figure of merit will included hold time from the next falling edge and estimated power reduction in percentage. Estimating the figure of merit will considered adequate for errors less than 25%.
+
+- Folder names in SimLib programs go through `local()` of `lib/folders.py`, so that a DigRepo copy uses its own folders: docs/folders.md.

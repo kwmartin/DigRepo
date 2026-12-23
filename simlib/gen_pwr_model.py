@@ -27,6 +27,7 @@ run_watch.install()      # reports repeated reads and slow steps: docs/run_watch
 import argparse
 import re
 from pathlib import Path
+from lib.folders import local
 from string import Template
 
 import init_static_capacitance as isc
@@ -35,7 +36,7 @@ rd_yml = isc.glbls.rd_yml
 
 setTmplt = lambda tmpl, dct : Template(tmpl).substitute(dct)
 
-VERILOG_PARSE = Path.home() / '.xschem' / 'verilogParse'
+VERILOG_PARSE = local('~/.xschem/verilogParse')
 SRC_LIB = VERILOG_PARSE / 'lib' / 'std28_lib' / 'diglib28_vl.v'
 # The custom gates (AB_AC_BC, KM_MXB4_3X1) are in this one (designer, 2026-11-20: calibrated too)
 CSTM_LIB = VERILOG_PARSE / 'lib' / 'std28_lib' / 'cstm_diglib28_vl.v'

@@ -21,7 +21,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'lib'))
-sys.path.insert(0, '/home/martin/IC_Design/Testbenches/NgSpice/SimLib/lib')
+_digrepo_lib = Path(__file__).resolve().parents[2] / 'simlib' / 'lib'      # a DigRepo copy uses its own SimLib
+sys.path.insert(0, str(_digrepo_lib) if _digrepo_lib.is_dir() else '/home/martin/IC_Design/Testbenches/NgSpice/SimLib/lib')
 
 DUT = '''`timescale 1ps/1fs
 module TOP (output wire [3:0][7:0] C);

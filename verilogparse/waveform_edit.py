@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import copy
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -39,6 +40,9 @@ from lib.glbls import *
 # wave_view.py for why this can't collide with this file's own `lib` package
 # (imported just above for lib.glbls).
 _SIMLIB_LIB = '/home/martin/IC_Design/Testbenches/NgSpice/SimLib/lib'
+_DIGREPO_LIB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'simlib', 'lib')
+if os.path.isdir(_DIGREPO_LIB):            # a DigRepo copy uses its own SimLib
+    _SIMLIB_LIB = _DIGREPO_LIB
 if _SIMLIB_LIB not in sys.path:
     sys.path.insert(0, _SIMLIB_LIB)
 

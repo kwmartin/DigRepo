@@ -25,7 +25,7 @@ I.main()
 '''
 STA = ('import sys, sta_margin; sta_margin.coverage(sys.argv[1], '
        'sta_margin._read(sta_margin.SETTINGS) or {})')
-SOLVE = 'import sys, solve_spice_calibration as s; s._discover_candidates(sys.argv[1], "/home/Dropbox/programming/Swift/TwosCmplt/Resources/CircuitLib/")'
+SOLVE = 'import sys; from lib.folders import local; import solve_spice_calibration as s; s._discover_candidates(sys.argv[1], str(local("/home/Dropbox/programming/Swift/TwosCmplt/Resources/CircuitLib")) + "/")'
 
 
 def log_of(log: Path, *cmd: str) -> str:
@@ -70,6 +70,11 @@ def test_slow_step(d: Path) -> None:
 
 
 def test_programs(d: Path) -> None:
+    from lib.folders import in_digrepo, local
+    models = local('/home/Dropbox/programming/Swift/TwosCmplt/Resources/CircuitLib') / f'{BENCH}.yml'
+    if in_digrepo and not models.exists():
+        print(f'SKIPPED test_programs: this DigRepo copy has not built {BENCH} yet (run it once in run_sim_ui.py)')
+        return 'skipped'
     (d / 'new').mkdir()
     t = log_of(d / 'p1', '-c', BUILD, str(d / 'new'), BENCH)
     assert (d / 'new' / 'capacitances.yml').exists()
@@ -82,8 +87,9 @@ def test_programs(d: Path) -> None:
 def main() -> None:
     for f in (test_reads, test_slow_step, test_programs):
         with tempfile.TemporaryDirectory() as d:
-            f(Path(d))
-        print('PASS', f.__name__)
+            skipped = f(Path(d))
+        if not skipped:
+            print('PASS', f.__name__)
 
 
 if __name__ == '__main__':

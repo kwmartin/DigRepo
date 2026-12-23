@@ -49,6 +49,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from lib.folders import local
 from string import Template
 
 import yaml
@@ -56,18 +57,18 @@ import yaml
 import timing_slack
 
 SIMLIB = Path(__file__).resolve().parent
-INC_DIR = Path.home() / ".xschem/verilogParse"   # TECH_DIG.inc (link to the current technology file)
+INC_DIR = local("~/.xschem/verilogParse")   # TECH_DIG.inc (link to the current technology file)
 
 
 def load_cfg():
     c = yaml.safe_load((SIMLIB / "PowerConfig/library.yml").read_text())
     ff = c["flip_flops"]
     per = float(c["conditions"]["per_ps"])
-    models = [Path(str(f).replace("~", str(Path.home())))
+    models = [local(f)
               for f in (c.get("cell_models") or [])]
     models = [m for m in models if m.exists()]
-    models += [Path.home() / ".xschem/std28_lib/diglib28_vl.v",
-               Path.home() / ".xschem/std28_lib/cstm_diglib28_vl.v"]
+    models += [local("~/.xschem/std28_lib/diglib28_vl.v"),
+               local("~/.xschem/std28_lib/cstm_diglib28_vl.v")]
     return ff, per, list(dict.fromkeys(models))
 
 

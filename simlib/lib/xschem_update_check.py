@@ -25,13 +25,14 @@ import subprocess
 import tempfile
 import time
 from pathlib import Path
+from lib.folders import in_digrepo, local
 
-PATCH_DIR = Path('/home/martin/.xschem/verilogParse/xschem_patches')
+PATCH_DIR = local('/home/martin/.xschem/verilogParse/xschem_patches')
 XSUP = Path(os.environ.get('XSUP_SCRIPT', PATCH_DIR / 'update_xschem.sh'))   # override: tests only
 
 
 def _clone() -> Path:
-    return Path(os.environ.get('XSCHEM_SRC', '/home/martin/IC_Design/Xschem/xschem'))
+    return Path(os.environ.get('XSCHEM_SRC', '/home/martin/IC_Design/Xschem/xschem'))   # not used in a DigRepo copy
 
 
 def _share() -> Path:
@@ -171,7 +172,7 @@ def _run_in_terminal(script: Path) -> int | None:
 
 def offer_xsup(parent=None) -> bool:
     """Check xschem; if xsup is needed, offer to run it. Returns False if the user chose to quit."""
-    if os.environ.get('SIMLIB_NO_XSUP_CHECK') == '1':
+    if in_digrepo or os.environ.get('SIMLIB_NO_XSUP_CHECK') == '1':    # xsup updates the designer's xschem
         return True
     try:
         reasons, problems = xsup_reasons()

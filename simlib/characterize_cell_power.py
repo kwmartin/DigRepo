@@ -35,6 +35,7 @@ import argparse
 import os
 import re
 from pathlib import Path
+from lib.folders import NGSPICE_DIR, home_dir
 from string import Template
 
 import numpy as np
@@ -208,7 +209,7 @@ def characterize(spec: dict, spec_dir: Path) -> dict:
 
 # ── Spec generation and automatic classes ──────────────────────────────────────
 
-_NGSPICE_ROOT = isc._SCRIPT_DIR.parent          # .../NgSpice/<Top>/ project dirs
+_NGSPICE_ROOT = NGSPICE_DIR          # .../NgSpice/<Top>/ project dirs
 
 
 def _subckts(netlist: str) -> dict[str, tuple[list[str], list[list[str]]]]:
@@ -838,7 +839,7 @@ def _drop_class_model(top: str, spec_path: Path) -> None:
     from datetime import date
     import gen_pwr_model
     cell = (rd_yml(str(spec_path)) or {}).get('cell')
-    backup = Path.home() / f'leftovers-{date.today().isoformat()}' / 'class-to-toggle' / top
+    backup = home_dir() / f'leftovers-{date.today().isoformat()}' / 'class-to-toggle' / top
     backup.mkdir(parents=True, exist_ok=True)
     pm_path = _NGSPICE_ROOT / top / 'power_models.yml'
     for f in (spec_path, gen_pwr_model.PWR_LIB, pm_path, _SHARED_CELL_CAPAC_PATH):

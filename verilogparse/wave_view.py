@@ -44,6 +44,9 @@ import lib.glbls as _glbls
 # neither analog_subplot.py nor analog_graph.py there import anything as
 # `lib.xxx` internally (verified: they only import each other bare).
 _SIMLIB_LIB = '/home/martin/IC_Design/Testbenches/NgSpice/SimLib/lib'
+_DIGREPO_LIB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'simlib', 'lib')
+if os.path.isdir(_DIGREPO_LIB):            # a DigRepo copy uses its own SimLib
+    _SIMLIB_LIB = _DIGREPO_LIB
 if _SIMLIB_LIB not in sys.path:
     sys.path.insert(0, _SIMLIB_LIB)
 

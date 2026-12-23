@@ -2,6 +2,7 @@ import run_watch
 run_watch.install()      # reports repeated reads and slow steps: docs/run_watch.md
 import sys
 from pathlib import Path
+from lib.folders import local
 
 _LIB = str(Path(__file__).resolve().parent / 'lib')
 # Put SimLib/lib first even when it is already on sys.path: run_sim_ui puts
@@ -17,7 +18,7 @@ for _name in ('analog_subplot', 'analog_graph', 'help_viewer'):
     if _mod is not None and not str(getattr(_mod, '__file__', '') or '').startswith(_LIB):
         del sys.modules[_name]
 
-_VENV_SP = '/home/Dropbox/programming/Python/lib/venv312/lib/python3.12/site-packages'
+_VENV_SP = str(local('/home/Dropbox/programming/Python/lib/venv312/lib/python3.12/site-packages'))
 if _VENV_SP not in sys.path:
     sys.path.insert(0, _VENV_SP)
 

@@ -31,6 +31,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from lib.folders import NGSPICE_DIR
 from string import Template
 
 import init_static_capacitance as isc   # puts lib/ on sys.path
@@ -43,7 +44,7 @@ glbls = isc.glbls
 rd_yml, wrt_yml = glbls.rd_yml, glbls.wrt_yml
 setTmplt = lambda tmpl, dct : Template(tmpl).substitute(dct)
 
-_NGSPICE_ROOT = isc._SCRIPT_DIR.parent
+_NGSPICE_ROOT = NGSPICE_DIR
 _SHARED = isc.POWER_CONFIG_ROOT / '_cell_capacitances.yml'
 
 _DECK = '''* $top leakage: one .op per input vector (characterize_leakage.py)

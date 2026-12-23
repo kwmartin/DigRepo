@@ -12,16 +12,17 @@ import os
 import re
 from collections import defaultdict
 from pathlib import Path
+from lib.folders import local
 from typing import Any
 
 import yaml
 
 _SIMLIB = Path(__file__).resolve().parent.parent
 REGISTRY = _SIMLIB / 'PowerConfig' / 'flip_flops.yml'
-LIB_FILES = [Path('/home/martin/.xschem/std28_lib/diglib28_vl.v'),
-             Path('/home/martin/.xschem/std28_lib/cstm_diglib28_vl.v')]
-SCH_ROOTS = ['/home/martin/.xschem/verilogParse/lib/std28_lib',
-             '/home/martin/.xschem/proj_lib', '/home/martin/.xschem/xschem_library']
+LIB_FILES = [local('/home/martin/.xschem/std28_lib/diglib28_vl.v'),
+             local('/home/martin/.xschem/std28_lib/cstm_diglib28_vl.v')]
+SCH_ROOTS = [str(local(p)) for p in ('/home/martin/.xschem/verilogParse/lib/std28_lib',
+             '/home/martin/.xschem/proj_lib', '/home/martin/.xschem/xschem_library')]
 
 
 def registry(path: Path = REGISTRY) -> dict[str, Any]:

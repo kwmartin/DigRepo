@@ -46,6 +46,7 @@ import sys
 import tempfile
 from datetime import datetime
 from pathlib import Path
+from lib.folders import NGSPICE_DIR, local
 from string import Template
 
 import yaml
@@ -56,10 +57,10 @@ import ff_spice_bench as fb
 setTmplt = lambda tmpl, dct : Template(tmpl).substitute(dct)
 
 SIMLIB = Path(__file__).resolve().parent
-NGSPICE = SIMLIB.parent
+NGSPICE = NGSPICE_DIR
 LIBRARY = SIMLIB / "PowerConfig/library.yml"
-IVERILOG_SHARED = Path("/home/Dropbox/programming/Swift/TwosCmplt/Resources/IVerilogSpcs")
-SWIFT_SPECS = Path("/home/Dropbox/programming/Swift/TwosCmplt/Resources/SimSpcs")
+IVERILOG_SHARED = local("/home/Dropbox/programming/Swift/TwosCmplt/Resources/IVerilogSpcs")
+SWIFT_SPECS = local("/home/Dropbox/programming/Swift/TwosCmplt/Resources/SimSpcs")
 RECORD_NAME = "run_${case}_${tb}.yml"
 BACKUP_DIR = "leftovers-${date}/run-record/${tb}/${run}-${time}"
 
@@ -152,7 +153,7 @@ def regen_events(rec):
 def current_netlist(tb, cfg):
     """Today's netlist of the testbench schematic, as ff_spice_bench makes it."""
     from run_sim_ui import gen_spice_netlist
-    root = Path(str(cfg["symbol_root"]).replace("~", str(Path.home())))
+    root = local(cfg["symbol_root"])
     sch = root / cfg["testbench_lib"] / "sch" / f"{tb}.sch"
     with tempfile.TemporaryDirectory() as td:
         if gen_spice_netlist(sch, Path(td)) is None:

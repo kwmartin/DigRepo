@@ -39,6 +39,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from lib.folders import home_dir, local
 
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 # Automated runs open no waveform viewer (run_sim_ui.py checks this): an
@@ -151,7 +152,7 @@ def run_spice_once(tb_name: str, seed: int, laps: int) -> tuple[bool, str, dict]
     # Coverage replaces the project's stimulus: keep what was there.
     import shutil
     from datetime import date
-    backup = Path.home() / f'leftovers-{date.today().isoformat()}' / 'characterize-cells' / tb_name
+    backup = home_dir() / f'leftovers-{date.today().isoformat()}' / 'characterize-cells' / tb_name
     for f in ('sources.yml', 'coverage.yml'):
         src = win._proj_dir / f
         if src.exists():
@@ -333,7 +334,7 @@ def cell_status() -> list[dict]:
                 row['tb'] = 'TST_' + cell.removeprefix('DG_')
                 # A cell calibrated on a testbench named otherwise (DG_INV16_1X1 on TST_INV16,
                 # ENBL_BFRC on TST_KM_ENBL_BFR2A): the bench whose fit spec names the cell.
-                sch_dir = Path(rd_yml(str(_SCRIPT_DIR / 'tst_schematics.yml'))['sch_dir']).expanduser()
+                sch_dir = local(rd_yml(str(_SCRIPT_DIR / 'tst_schematics.yml'))['sch_dir'])
                 if not (sch_dir / f"{row['tb']}.sch").exists():
                     owner = _spec_owner().get(cell)
                     if owner and (sch_dir / f'{owner}.sch').exists():

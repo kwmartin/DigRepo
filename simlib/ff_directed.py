@@ -22,6 +22,7 @@ changes:
 import re
 from collections import deque
 from pathlib import Path
+from lib.folders import local
 
 import yaml
 
@@ -110,7 +111,7 @@ def next_function(cell):
     entry = (yaml.safe_load(GEN_LIST.read_text()) or {}).get(cell)
     if entry:
         return parse_next(str(entry["next_state"]))
-    lib = (Path.home() / ".xschem/std28_lib/diglib28_vl.v").read_text()
+    lib = local("~/.xschem/std28_lib/diglib28_vl.v").read_text()
     m = re.search(r"^module %s\b.*?^endmodule" % re.escape(cell), lib, re.S | re.M)
     a = re.search(r"assign\s+L0_IN\s*=\s*([^;]+);", m.group(0)) if m else None
     if a:

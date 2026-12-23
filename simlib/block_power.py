@@ -21,6 +21,7 @@ import os
 import sys
 import time
 from pathlib import Path
+from lib.folders import local
 from string import Template
 
 import yaml
@@ -102,7 +103,7 @@ def main() -> int:
         print(f'block_power: could not open {args.design}')
         return 1
     if not args.no_run:
-        vcd = Path.home() / '.xschem/simulations' / f'{args.design.lower()}_tb.vcd'
+        vcd = local('~/.xschem/simulations') / f'{args.design.lower()}_tb.vcd'
         t1 = time.time()
         win._on_run_verilog(simulator='iVerilog')
         while (not vcd.exists() or vcd.stat().st_mtime < t1) and time.time() - t1 < 900:

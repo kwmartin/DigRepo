@@ -16,6 +16,7 @@ import re
 import subprocess
 from datetime import datetime
 from pathlib import Path
+from lib.folders import local
 
 import yaml
 
@@ -49,7 +50,7 @@ class Hierarchy:
 
     def __init__(self):
         cfg = _load(LIBRARY)
-        self.root = Path(str(cfg["symbol_root"]).replace("~", str(Path.home())))
+        self.root = local(cfg["symbol_root"])
         self.index = {}
         for sch in self.root.glob("*/sch/*.sch"):
             self.index.setdefault(sch.stem, []).append(sch)

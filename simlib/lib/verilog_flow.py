@@ -9,8 +9,10 @@ import os
 import re
 import shutil
 import subprocess
+import yaml
 from datetime import datetime
 from pathlib import Path
+from lib.folders import NGSPICE_DIR, home_dir, local, local_text
 from collections import defaultdict, Counter
 from typing import Any
 import lib.glbls as glbls
@@ -21,7 +23,7 @@ from lib.sim_common import (
 )
 
 _SCRIPT_DIR   = Path(__file__).resolve().parent.parent    # SimLib/ (this file is in SimLib/lib/)
-_VENV_PYTHON = '/home/Dropbox/programming/Python/lib/venv312/bin/python3'
+_VENV_PYTHON = str(local('/home/Dropbox/programming/Python/lib/venv312/bin/python3'))
 
 def gen_verilog_netlist(sch_file: Path, out_dir: Path) -> Path | None:
     """Run xschem -b -x -q -n (netlist_type=verilog) to produce a Verilog netlist.
@@ -46,7 +48,7 @@ def gen_verilog_netlist(sch_file: Path, out_dir: Path) -> Path | None:
     return None
 
 
-_PIN_ORDER_PATH = Path('/home/martin/.xschem/ast_modules/pinOrder.yml')
+_PIN_ORDER_PATH = local('/home/martin/.xschem/ast_modules/pinOrder.yml')
 
 
 def _expand_pinorder_entry(base_name: str, bus_range: list) -> list[str]:
@@ -156,7 +158,7 @@ def _pin_mismatch_line(name: str, pin_names: set[str], spice_ports: set[str], sh
 # Group 3b — Verilog hierarchy (from verilogParse's mod_modules/*.mod)
 # ══════════════════════════════════════════════════════════════════════════════
 
-_MOD_MODULES_DIR = Path('/home/martin/.xschem/mod_modules')
+_MOD_MODULES_DIR = local('/home/martin/.xschem/mod_modules')
 
 _MOD_DIR_MAP = {'Input:': 'in', 'Output:': 'out', 'Inout:': 'inout'}
 
@@ -169,7 +171,7 @@ _MOD_INST_KINDS = {'instance', 'async', 'sync', 'subcirc', 'subcircq'}
 # Canonical per-module Verilog sources produced by splitting the aggregate
 # standard-cell library (diglib28_vl.v).  Used as a fallback source of internal
 # nets when the .mod cache is stale or missing declarations.
-_VERILOG_LIB_DIR = Path('/home/martin/.xschem/verilogParse/ver_lib')
+_VERILOG_LIB_DIR = local('/home/martin/.xschem/verilogParse/ver_lib')
 
 # Match "reg/wire/logic [<range>] id1, id2, id3;" declarations. Anchored to
 # the start of the (stripped) line so it only matches standalone internal
@@ -364,8 +366,8 @@ def analog_instances(module_name: str) -> list[str]:
 
 
 # ── Every cell of a digital simulation must have a Verilog module (designer, 2026-11-19) ──
-_MODULE_INDEX_YML = Path('/home/Dropbox/programming/Swift/TwosCmplt/Resources/CircuitLib/module_index.yml')
-_XSCHEM_BASE = Path('/home/martin/.xschem')
+_MODULE_INDEX_YML = local('/home/Dropbox/programming/Swift/TwosCmplt/Resources/CircuitLib/module_index.yml')
+_XSCHEM_BASE = local('/home/martin/.xschem')
 _SIM_ERROR_YAML = Path(__file__).with_name('sim_error.yaml')
 _NOT_CELLS = frozenset({
     'module', 'endmodule', 'input', 'output', 'inout', 'wire', 'reg', 'assign', 'always',
@@ -443,7 +445,7 @@ def missing_verilog_modules(verilog_file: Path) -> dict[str, list[str]]:
 
 
 def _sim_error_text() -> dict:
-    return rd_yml(str(_SIM_ERROR_YAML)) or {}
+    return yaml.load(local_text(_SIM_ERROR_YAML.read_text()), Loader=glbls.PrettySafeLoader) or {}
 
 
 def record_needs_verilog(missing: dict[str, list[str]], source: str) -> str | None:
@@ -452,7 +454,7 @@ def record_needs_verilog(missing: dict[str, list[str]], source: str) -> str | No
     import importlib.util
     try:
         spec = importlib.util.spec_from_file_location(
-            'cnvrt_needsverilog', _sim_error_text()['needs_verilog_py'])
+            'cnvrt_needsverilog', local(_sim_error_text()['needs_verilog_py']))
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         return mod.add(missing, source)
@@ -480,7 +482,7 @@ def write_sim_error(reason: str, module: str, simulator: str, proj_dir: Path,
     setTmplt = lambda tmpl, dct: Template(tmpl).substitute(dct)
     cfg = _sim_error_text()
     r = cfg['reasons'][reason]
-    path = Path(cfg['sim_error_md'])
+    path = local(cfg['sim_error_md'])
     log = Path(proj_dir) / 'verilog' / 'sim.log'
     items_md = ''.join(f'- {i}\n' for i in (items or []))
     details_md = f'## Output\n\n```\n{details.rstrip()}\n```\n' if details.strip() else ''
@@ -727,7 +729,7 @@ def _count_scope_node_transitions(
     )
 
 
-_GEN_VERILOG_TB_SCRIPT = Path('/home/martin/.xschem/verilogParse/gen_verilog_tb.py')
+_GEN_VERILOG_TB_SCRIPT = local('/home/martin/.xschem/verilogParse/gen_verilog_tb.py')
 _GEN_VERILOG_TB_DIR    = _GEN_VERILOG_TB_SCRIPT.parent
 _MAKE_TB_SCRIPT        = _GEN_VERILOG_TB_DIR / 'makeTB.py'
 _WAVE_VIEW_SCRIPT       = _GEN_VERILOG_TB_DIR / 'wave_view.py'
@@ -1041,7 +1043,7 @@ _REGEN_POWER_TB_SCRIPT = _SCRIPT_DIR / 'regen_power_testbench.py'
 # window sets VERILOG_SPECS_DIR, which every verilogParse child inherits (its
 # glbls reads the same variable). IVerilogSpcs stays as the shared copy Swift
 # uses; it is a one-time migration source and is kept in sync if present.
-_IVERILOG_SPECS_DIR_SHARED = Path('/home/Dropbox/programming/Swift/TwosCmplt/Resources/IVerilogSpcs')
+_IVERILOG_SPECS_DIR_SHARED = local('/home/Dropbox/programming/Swift/TwosCmplt/Resources/IVerilogSpcs')
 
 
 def _iverilog_specs_dir() -> Path:
@@ -1067,7 +1069,7 @@ def _checked_in_spec(target: Path) -> Path | None:
     """SimLib's copy of a testbench folder's spec, or None when target is not
     <NgSpice>/<TB>/VerilogSpecs/<file> (e.g. the shared IVerilogSpcs)."""
     try:
-        rel = target.resolve().relative_to(_SCRIPT_DIR.parent)
+        rel = target.resolve().relative_to(NGSPICE_DIR.resolve())
     except ValueError:
         return None
     if len(rel.parts) != 3 or rel.parts[1] != 'VerilogSpecs' or rel.parts[0] == _SCRIPT_DIR.name:
@@ -1075,10 +1077,10 @@ def _checked_in_spec(target: Path) -> Path | None:
     return _CHECKED_IN_SPECS_DIR / rel
 
 
-_SWIFT_SPECS_DIR    = Path('/home/Dropbox/programming/Swift/TwosCmplt/Resources/SimSpcs')
+_SWIFT_SPECS_DIR    = local('/home/Dropbox/programming/Swift/TwosCmplt/Resources/SimSpcs')
 # Legacy location kept only for one-time migration when the new files don't exist.
-_LEGACY_VERILOG_SPECS_DIR = Path('/home/martin/.xschem/modules')
-_VERILOG_SIM_DIR   = Path('/home/martin/.xschem/simulations')
+_LEGACY_VERILOG_SPECS_DIR = local('/home/martin/.xschem/modules')
+_VERILOG_SIM_DIR   = local('/home/martin/.xschem/simulations')
 # Exit code of Edit Input Signals (gen_verilog_tb.py --review-only) and the
 # Waveform Editor (TwosCmplt/tools/wave_display.py) meaning "inputs saved".
 _EXIT_INPUTS_SAVED = 10
@@ -1087,9 +1089,9 @@ _EXIT_INPUTS_SAVED = 10
 # only place a Verilog simulation runs, so it reads that choice here.
 _PARSE_VERILOG_CFG = _GEN_VERILOG_TB_DIR / 'parse_verilog.cfg'
 
-_SWIFT_CFG_PATH      = Path('/home/Dropbox/programming/Swift/TwosCmplt/Config.yaml')
-_SWIFT_IVERILOG_CFG  = Path('/home/Dropbox/programming/Swift/TwosCmplt/swift_iverilog_config.yaml')
-_WAVE_DISPLAY_PY     = Path('/home/Dropbox/programming/Swift/TwosCmplt/tools/wave_display.py')
+_SWIFT_CFG_PATH      = local('/home/Dropbox/programming/Swift/TwosCmplt/Config.yaml')
+_SWIFT_IVERILOG_CFG  = local('/home/Dropbox/programming/Swift/TwosCmplt/swift_iverilog_config.yaml')
+_WAVE_DISPLAY_PY     = local('/home/Dropbox/programming/Swift/TwosCmplt/tools/wave_display.py')
 
 
 def _verilog_sim_viewer_config() -> tuple[str, str]:
@@ -1208,7 +1210,7 @@ def _sync_swift_from_iverilog(swift: Path, iverilog: Path, module_name: str) -> 
         return
     import datetime
     import shutil
-    keep = (Path.home() / f'leftovers-{datetime.date.today().isoformat()}' / 'spec-sync'
+    keep = (home_dir() / f'leftovers-{datetime.date.today().isoformat()}' / 'spec-sync'
             / module_name / f'{swift.parent.name}-{datetime.datetime.now():%H%M%S}.yml')
     keep.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(swift, keep)
@@ -1364,11 +1366,11 @@ def _swift_paths() -> dict:
     ) or {}
     return {
         'dump_dir': swift_cfg.get('directories', {}).get(
-            'dumpDir', '/home/Dropbox/programming/Swift/TwosCmplt/Resources/DumpDir/'),
+            'dumpDir', str(local('/home/Dropbox/programming/Swift/TwosCmplt/Resources/DumpDir')) + '/'),
         'iverilog_specs': swift_iverilog_cfg.get('directories', {}).get(
-            'specsLib', '/home/Dropbox/programming/Swift/TwosCmplt/Resources/IVerilogSpcs/'),
+            'specsLib', str(_IVERILOG_SPECS_DIR_SHARED) + '/'),
         'sim_runner': swift_cfg.get('fileNames', {}).get(
-            'simRunner', '/home/Dropbox/programming/Swift/TwosCmplt/.build/debug/SimRun'),
+            'simRunner', str(local('/home/Dropbox/programming/Swift/TwosCmplt/.build/debug/SimRun'))),
     }
 
 
@@ -1460,7 +1462,7 @@ def locate_verilog_errors(errs: list[str]) -> list[str]:
         path.insert(0, mod)
         if im and im.group(1) not in _VERILOG_KEYWORDS:
             path.append(im.group(2))
-        schs = sorted(Path(cfg['schematic_dirs']).glob(f'*/sch/{here}.sch'))
+        schs = sorted(local(cfg['schematic_dirs']).glob(f'*/sch/{here}.sch'))
         sch = str(schs[0]) if schs else f'{here}.sch (not found)'
         d = dict(message=re.sub(r'^error:\s*', '', m['msg'].strip()), module=here, sch=sch, path=' → '.join(path))
         if im and im.group(1) not in _VERILOG_KEYWORDS:
@@ -1525,7 +1527,7 @@ def fix_instance_models(netlist: Path) -> list[str]:
     from string import Template
     setTmplt = lambda tmpl, dct: Template(tmpl).substitute(dct)
     cfg = _sim_error_text()
-    root = Path(cfg['schematic_dirs'])
+    root = local(cfg['schematic_dirs'])
     text = rd_file(str(netlist))
     schs = dict((m[2], Path(m[1])) for m in re.finditer(
         r'^// sch_path:\s*(\S+)\s*\n(?:.*\n)*?module\s+(\w+)', text, re.M))
@@ -1571,7 +1573,7 @@ def fix_instance_models(netlist: Path) -> list[str]:
         text = patch(text, module, inst, bad, good)
     netlist.write_text(text)
     for module in {f[0] for f in fixes}:
-        v = Path(cfg['ver_lib']) / f'{module}.v'
+        v = local(cfg['ver_lib']) / f'{module}.v'
         if v.exists():
             t = rd_file(str(v))
             for m, inst, bad, good in fixes:
