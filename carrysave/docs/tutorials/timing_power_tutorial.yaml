@@ -395,7 +395,7 @@ sections:
       - ["`--periods N`", "Simulate only the first N periods of the bench (quicker trials)."]
       - ["`--depth N`", "Levels of the power tree printed (default 2). The files always hold the whole tree."]
       - ["`--top K`", "Instances listed per level of the printed tree (default 8); the rest are summed as `(others, N)`."]
-      - ["`CARRYSAVE_SWIFT=1` (before the command)", "Run the F3 check (`Struct`) in Swift too. Without it, F3 runs in Python, slower for large circuits."]
+      - ["`CARRYSAVE_SWIFT=1` (before the command)", "Run the F3 check (`Struct`) in Swift too. This is the default since 2026-12-22; `CARRYSAVE_SWIFT=0` runs F3 in Python, slower for large circuits."]
     after: |
       To print a run's power tree again at another depth without running again:
       `$$PY lib/tp_power_tree.py out/tp/<cell>/power_tree.yaml --depth 3`.

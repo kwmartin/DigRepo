@@ -2890,9 +2890,11 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage("FFT: no bus (multi-bit signal) is shown", 8000)
             return
         names = [short(w) for w in buses]
-        if wave is None:                 # Waves -> FFT...: the first bus with a likely partner
-            wave = next((w for w in buses if self._fft_partner(short(w), names)), buses[0])
         specs_path = WF.specs_path_from_catalog(_glbls.data_dir)
+        prefs = WF.load_prefs(specs_path)    # the entries last plotted for this bench
+        if wave is None:                 # Waves -> FFT...: the last one, else the first with a likely partner
+            wave = (next((w for w in buses if short(w) == prefs.get('real')), None)
+                    or next((w for w in buses if self._fft_partner(short(w), names)), buses[0]))
         impulse = None
         if specs_path is not None:
             try:
@@ -2901,7 +2903,7 @@ class MainWindow(QMainWindow):
                 impulse = None
         times = sampling['times_s']
         dlg = WF.FftDialog(self, [(short(w), w.nbits) for w in buses], short(wave),
-                           self._fft_partner, impulse, specs_path, len(times))
+                           self._fft_partner, impulse, specs_path, len(times), prefs)
         if dlg.exec() != QDialog.Accepted:
             return
         vals = dlg.values()
@@ -2909,6 +2911,7 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage("FFT: the amplitude or a Y limit is not a number, "
                                          "or Y min is not below Y max", 8000)
             return
+        not_kept = WF.save_prefs(specs_path, dlg.prefs())
         real_name, imag_name, offset, amp, ylim, title = vals
         wave = next(w for w in buses if short(w) == real_name)
 
@@ -2932,7 +2935,8 @@ class MainWindow(QMainWindow):
                 f"(before {sampling['clock']} {sampling['edge']}); divided by {amp:g}.")
         win = WF.FftWindow(self, title, h / amp, info, ylim)
         win.show()
-        self.statusBar().showMessage(f"FFT of {name}: {len(h)} samples from period {first}", 8000)
+        self.statusBar().showMessage(f"FFT of {name}: {len(h)} samples from period {first}"
+                                     + (f"; the entries were not saved: {not_kept}" if not_kept else ''), 8000)
 
     def _add_analog_subplot(self, waves, label: str | None = None) -> ViewAnalogSubplotWidget:
         """Build a (container, header, subplot) row, wire its signals, and add

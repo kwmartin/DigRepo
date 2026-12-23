@@ -460,6 +460,20 @@ def check_all(verbose: bool = False) -> list[tuple[str, str]]:
     return not_clean
 
 
+def build_cells_first(name: str, verilog_file, index: dict | None = None) -> None:
+    """In a new clone (glbls.own_work): build the not-clean cells below a module before the module.
+    Their pin names go into glbls.pinFile, which is empty there at first; without them the module's
+    connections by position would get `port: None`. The designer's own folders hold them already."""
+    if not glbls.own_work:
+        return
+    index = index or read_index()
+    mods  = index['modules']
+    cells = reachable_modules(_module_refs(Path(verilog_file), set(mods), name), index) - {name}
+    for cell in _children_first(cells, index):
+        if not mods[cell].get('clean') and run_pipeline_for_module(cell, index) != 'success':
+            raise RuntimeError(f'{cell}, a cell of {name}, could not be built')
+
+
 def run_pipeline_for_module(name: str, index: dict | None = None) -> str:
     """Run the full pipeline for one module.
 
@@ -480,6 +494,7 @@ def run_pipeline_for_module(name: str, index: dict | None = None) -> str:
         return 'fail'
 
     try:
+        build_cells_first(name, verilog_file, index)
         _run_pipeline_steps(str(verilog_file), name)
     except RuntimeError as exc:
         print(f'[module_index] {name} FAILED: {exc}')

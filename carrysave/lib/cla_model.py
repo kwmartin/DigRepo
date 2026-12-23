@@ -123,11 +123,11 @@ def load_netlists(paths):
 
 
 def sch_children(sch):
-  """Counter of the symbols instantiated in an xschem .sch (devices/* excluded)."""
+  """Counter of the symbols instantiated in an xschem .sch (devices/* and custom_devs/*, xschem's own symbols, excluded)."""
   out = Counter()
   for line in Path(sch).read_text().splitlines():
     m = re.match(r'C \{([^}]+)\.sym\}', line)
-    if m and not m.group(1).startswith('devices/'):
+    if m and not m.group(1).startswith(('devices/', 'custom_devs/')):
       out[m.group(1).rsplit('/', 1)[-1]] += 1
   return out
 

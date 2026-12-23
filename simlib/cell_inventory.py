@@ -292,7 +292,7 @@ def main() -> int:
                     help='write docs/CELL_COVERAGE.md: the cells characterized and those not')
     ap.add_argument('--variants', action='store_true',
                     help="each cell's own numbers against those of the cell its model was "
-                         'measured on (agree within 25 %)')
+                         'measured on (agree within 25 %%)')
     args = ap.parse_args()
     if args.variants:
         import init_static_capacitance as isc

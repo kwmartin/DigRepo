@@ -15,7 +15,7 @@ described somewhere).
 | `docs/procedures/python_sim.md` | simulating a circuit in Python: routes A (filters, `dsp_sim.py`) and B (resonators and multipliers, models checked against `Struct`); the DSP YAML format | source of truth (dsp-sim) |
 | `docs/procedures/analysis.md` | characterizing outputs: spectra by tone fit, impulse responses, documentation figures (part of dsp-sim) | source of truth (dsp-sim, part 2) |
 | `docs/procedures/timing_power.md` | timing and power of a netlist period by period: the rules (§2), every command (§3 table), the Swift port ArchTime (§3.1), the tutorial (§3.2), the Julia port TpJulia (§3.3), the checks (§4) | source of truth (timing-power) |
-| `docs/procedures/swift_sim.md` | `Struct` simulations 60-680 times faster through the Swift port (`CARRYSAVE_SWIFT=1`); checking it; extending it when `lib/arch_netlist.py` changes | source of truth (swift-sim) |
+| `docs/procedures/swift_sim.md` | `Struct` simulations 60-680 times faster through the Swift port (the default; Python: `CARRYSAVE_SWIFT=0`); checking it; extending it when `lib/arch_netlist.py` changes | source of truth (swift-sim) |
 | `docs/procedures/xschem_drawing.md` | generating and drawing schematics and symbols | source of truth (xschem-drawing) |
 | `docs/procedures/cell_check.md` | checking a cell the designer drew by hand, in rounds | source of truth (cell-check) |
 | `docs/procedures/csa_naming.md` | the names of the carry-save adder cells | source of truth (csa-naming) |

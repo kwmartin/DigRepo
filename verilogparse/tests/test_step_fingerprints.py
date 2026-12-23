@@ -138,6 +138,7 @@ def test_step_code_lists(tmp: Path):
                   if not m.startswith(('shibokensupport/', 'signature_bootstrap'))}   # PySide's own
         loaded.add(d._STEP_SCRIPT[step])      # run as __main__, so not in sys.modules
         listed = set(d.STEP_CODE[step]) | set(d.STEP_CODE_EXCLUDED.get(step, []))
+        listed.add('import_lib.py')           # hashed by _code_hash on its own (_IMPORT_LIB)
         assert loaded == listed, (step, sorted(loaded - listed), sorted(listed - loaded))
 
 

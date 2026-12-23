@@ -5,8 +5,8 @@
 Run from the CarrySave root. Called by the Sim UI (SimLib run_sim_ui.py, Simulators `Arch Sim` and
 `Arch Sim + Timing`); plan ~/.claude/plans/arch-sim-simulator-ui.md, Part A (designer 2026-12-14). Steps:
 1. the netlist, as Run Simulation makes it for iVerilog, without running iVerilog (SimLib tools/iv_run.py --no-run);
-2. the port (tools/port_bench.py); in timing mode it also compares with the last iVerilog run, check (c), when that
-   run is newer than the schematic and the stimulus (off: --no-iverilog-check, or check_iverilog in arch_run.yaml);
+2. the port (tools/port_bench.py). With check_iverilog in arch_run.yaml (off since 2026-12-22, designer) a timing run
+   also compares with the last iVerilog run, check (c), when that run used this schematic and this stimulus;
 3. the functional run (Struct, lib/arch_netlist.py), periods from the stimulus's FinishTime, written as
    <bench>_arch.vcd in iVerilog's scopes (TB_<bench>.<bench>.<net>); a period's changes at its input-change time
    (zero delay), with the nets inside instances (inner_nets);
@@ -315,8 +315,8 @@ def main():
   if fengine not in CFG['engines']['functional']:
     fengine = CFG['engines']['functional'][0]
     say('fallback', engine=engine, mode='functional', used=fengine)
-  if engine != 'python':                    # Struct in the port's check and in F3: Python took 74 s each (TST_CORDIC4)
-    os.environ['CARRYSAVE_SWIFT'] = '1'
+  # Struct in the port's check and in F3: Swift unless Python was chosen (Python took 74 s each, TST_CORDIC4)
+  os.environ['CARRYSAVE_SWIFT'] = '0' if engine == 'python' else '1'
   save = [n for n in a.save.split(',') if n]
   keep = wanted(save, b)
   names = [n.removeprefix(f'TB_{b}.{b}.').replace('.', '/') + '/' for n in save]
@@ -348,7 +348,7 @@ def main():
   else:
     say('port', bench=b, opt='' if compare else ' --no-compare')
     run('port' + (' and iVerilog check' if compare else ''),
-        [py, 'tools/port_bench.py', b] + ([] if compare else ['--no-compare']) + (['--no-check'] if same else []), b)
+        [py, 'tools/port_bench.py', b] + (['--if-current'] if compare else ['--no-compare']) + (['--no-check'] if same else []), b)
     after = inputs_now(b)
     edited = [f for f in {*before, *after} if before.get(f) != after.get(f)
               and not any(fnmatch.fnmatch(f, p) for p in CFG['inputs']['written'])]

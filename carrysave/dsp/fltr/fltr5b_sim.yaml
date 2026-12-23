@@ -11,7 +11,7 @@
 #
 # Run from the CarrySave root:
 #   vy tools/sim_struct.py dsp/fltr/fltr5b.yml --stim dsp/fltr/fltr5b_sim.yaml
-#   (add CARRYSAVE_SWIFT=1 in front for the fast Swift engine - identical results)
+#   (runs in the fast Swift engine; CARRYSAVE_SWIFT=0 in front: Python - identical results)
 #
 # To plot the FFT of the impulse response (the filter's frequency response), one command:
 #   vy tools/plot_impulse.py dsp/fltr/fltr5b.yml --stim dsp/fltr/fltr5b_sim.yaml --net X5 --normalize 524288 -- -l -80 5

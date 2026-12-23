@@ -200,7 +200,7 @@ STEP_CODE = {
                                'lib/py_config.py', 'lib/verilog_fixups.py'],
 }
 STEP_CODE_EXCLUDED = {'mod': ['parse_verilog.py'] + _PYVERILOG}
-_IMPORT_LIB = '/home/Dropbox/programming/Python/lib/import_lib.py'   # every step imports it
+_IMPORT_LIB = str(_SCRIPT_DIR / 'import_lib.py')   # every step imports it (this repo's own copy since 2026-12-23)
 STEP_OUT = {'verilog': ('ast', 'ast_yml'), 'ast': ('mod',), 'mod': ('circuit_lib', 'unl')}
 _STEP_SCRIPT = {'verilog': 'parse_verilog.py', 'ast': 'parse_ast.py', 'mod': 'parse_mod.py'}
 _INCLUDE_RE = re.compile(r'^[ \t]*`include\s+"([^"]+)"', re.MULTILINE)

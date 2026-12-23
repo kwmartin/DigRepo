@@ -345,12 +345,12 @@ programs:
       main: Reads the command line and either checks files or shows one.
       setup#4: Starts the program when the file is run directly.
   lib/xsch_rate.py:
-    analyzed: '2026-12-20'
+    analyzed: '2026-12-22'
     machine: g23
-    source: 199024cdf472
+    source: 852a112d4049
     tasks: 28/28
     routines:
-      setup: Imports libraries and project modules, loads the settings, and defines a template helper.
+      setup: Imports the needed modules, loads the settings and defines a text-filling helper.
       kind_of: Classifies a file as symbol, bench or cell.
       sch_counts: Counts violations and checked items for each connectivity rule of a schematic.
       points: 'Lists every placed point of the drawing: wire ends and instance pins.'
@@ -367,14 +367,36 @@ programs:
       significant: Decides whether a rating rise is large enough to act on.
       netlist: Produces the SPICE netlist xschem creates from a schematic text.
       improve_file: Improves one schematic, applying changes only when asked and checked.
-      improve_tree: Finds schematics under a folder that could be significantly improved.
+      improve_tree: Finds schematics under a folder that automatic changes would significantly improve.
       rate_file: Prints one file's rule scores and overall rating.
-      rate_tree: Rates a whole folder and writes a summary report.
-      worklist: Writes a list of schematics and symbols that need attention.
+      rate_tree: Rates every schematic and symbol under a folder and reports the results.
+      worklist: Writes a list of files that need attention, for each configured library.
       auto_change: Describes which automatic changes would raise a file's rating.
       run: Scores and rates one file, as the example chain.
-      main: Reads the command line and starts the requested job.
+      main: Reads the command line and runs the requested task.
       setup#3: Starts the program when the file is run directly.
+  lib/xsch_skip.py:
+    analyzed: '2026-12-22'
+    machine: g23
+    source: 8e719d019a34
+    tasks: 16/16
+    routines:
+      setup: Imports tools, loads settings and defines shared helpers.
+      key_of: Turns a file path into its pair's key.
+      files_of: Lists the existing files of a pair.
+      digest: Makes a short fingerprint of a pair's file contents.
+      load: Reads the list file into a dictionary.
+      save: Writes the list file with an explanation on top.
+      developing: Asks git which pairs are being developed.
+      refresh: Brings the list up to date with the pairs being developed.
+      skipped: Tells whether a file's pair is on the list.
+      requested: Takes a pair off the list when its check is requested.
+      set_listed: Puts a pair on the list or takes it off.
+      all_keys: Lists the keys of all pairs in the libraries.
+      pair_key: Turns a command-line argument into a pair key.
+      run: Reports one pair's state without changing anything.
+      main: Handles the command line and shows the list.
+      setup#2: Runs main when the file is executed directly.
   models/cordic/butterfly_model.py:
     analyzed: '2026-12-17'
     machine: g22
@@ -448,6 +470,25 @@ programs:
       setup: Imports helpers, then builds test frequencies, phase sequences, settings W and the array a.
       G: Turns a list of 18 integers into a gain table and an offset value.
       setup#2: Defines gain tables G1-G3 and 16 variants, then runs and prints each one.
+  tools/analyze.py:
+    analyzed: '2026-12-23'
+    machine: g22
+    source: 864d353453eb
+    tasks: 16/16
+    routines:
+      setup: Loads libraries, project modules, settings and math names.
+      ev: Turns a number or a text expression into a value.
+      bench_struct: Builds the circuit model with the analysis file's bench changes applied.
+      vectors: Produces the list of input data vectors.
+      write_stimulus: Writes the bench's stimulus files into the analysis output folder.
+      run: Simulates the bench, copies its recordings and optionally compares them.
+      struct_run: Runs the Struct model through the same period sequence as the bench.
+      write_cols: Writes columns of numbers to a text file.
+      struct_file: Saves one signal from the Struct results as decimal columns.
+      signed: Converts a hexadecimal string to a signed integer.
+      decimal_file: Converts a signal's recorder files into signed decimal columns.
+      main: Runs the whole analysis from command line to report.
+      setup#2: Starts `main` when the file is run as a script.
   tools/arch_bench.py:
     analyzed: '2026-12-21'
     machine: g22
@@ -458,6 +499,33 @@ programs:
       step: Runs one pipeline step, logs its output, times it, and stops on failure.
       main: 'The main routine: parses arguments, then runs the eight pipeline steps in order.'
       setup#2: 'Entry point: runs main() only when the file is executed directly.'
+  tools/arch_run.py:
+    analyzed: '2026-12-23'
+    machine: g22
+    source: bcb542a74087
+    tasks: 27/27
+    routines:
+      setup: Imports modules, loads the settings file and defines two small helpers.
+      run: Runs an external command and stops the program if it fails.
+      inputs_now: Records change time and size of files that steps 1 and 2 may read.
+      made_now: Fingerprints the files that steps 1 and 2 produce.
+      sha: Returns the SHA-256 hash of a file's content.
+      Vcd: Builds and writes a VCD waveform file laid out like iVerilog's.
+      Vcd.__init__: Stores the signals and aliases that the VCD will contain.
+      Vcd._id: Turns a number into a short VCD identifier code.
+      Vcd.header: Builds the declaration part of the VCD file.
+      Vcd.value: Formats one value change as a VCD line.
+      Vcd.write: Writes the header and all value changes to the VCD file.
+      pin_aliases: Lists every instance pin and the net bits it is wired to.
+      widths_aliases: Traces each pin alias to a real net of the flat design.
+      wanted: Makes a test for which nets the `--save` option asks for.
+      kept: Reduces the nets and aliases to those that must be saved.
+      inner_nets: Recomputes the values of nets inside instances, at all levels.
+      functional: Runs the functional simulation and turns the results into timed changes.
+      timed_events: Converts the Python engine's single-bit changes into multi-bit net values.
+      deeper_tree: Prints the power tree as deep as fits a line limit.
+      main: Runs the whole simulation flow, from bench name to waveform file.
+      setup#2: Runs `main` when the file is started as a script.
   tools/arch_vcheck.py:
     analyzed: '2026-12-18'
     machine: g22
@@ -506,6 +574,39 @@ programs:
       label: Makes a one-line label for a bench.
       main: Reads the command options, selects benches and prints their entries.
       setup#2: Runs main() when the file is executed as a script.
+  tools/cell_check.py:
+    analyzed: '2026-12-23'
+    machine: g22
+    source: 388456864de2
+    tasks: 27/27
+    routines:
+      setup: Imports libraries and loads settings, paths, message templates and patterns.
+      run: Runs an external command and returns its exit code and output.
+      Report: Collects the report text and counts findings by severity.
+      Report.__init__: Starts an empty report with zero counts.
+      Report.section: Adds a section heading to the report.
+      Report.add: Records one finding and counts it.
+      Report.raw: Appends text to the report unchanged.
+      cell_paths: Turns a cell argument into its name and schematic file path.
+      flow_netlist: Applies the design flow's fix-ups to a netlist, in the flow's order.
+      file_list: Writes the file list that tells iverilog what to read.
+      classify: Assigns a check code to a compiler message.
+      balanced: Extracts the contents of a bracketed group.
+      items: Splits a list at its top-level commas.
+      port_count: Counts the ports in a module's header.
+      port_counts: Builds a table of port counts for known modules.
+      check_ports: Reports instances with the wrong number of positional connections.
+      elaborate: Compiles the design with iverilog and turns messages into findings.
+      sym_attrs: Reads three properties from a symbol file.
+      check_models: Reports instances whose MODEL differs from the symbol's default.
+      check_ver_lib: Lists netlist sub-modules that have no file in ver_lib.
+      git_head: Returns a file's text as last committed in git.
+      changed_models: Finds models used by the cell whose text differs from the last commit.
+      model_text: Returns the source text of one model, or None.
+      sensitivity: Reports signals read in an always block but missing from its list.
+      lint: Lints each model with verilator and adds findings to the report.
+      main: Runs all checks on one cell, writes the report and exits.
+      setup#2: Runs `main` when the file is executed as a script.
   tools/cordic24_check.py:
     analyzed: '2026-12-18'
     machine: g23
@@ -646,6 +747,18 @@ programs:
       kill_opened: Sends a terminate signal to every recorded xschem process and clears the list.
       main: 'Main entry: handles close and install modes, else runs the fixer and views the result.'
       setup#2: Runs main when the file is executed as a script and exits with its code.
+  tools/fix_xsym.py:
+    analyzed: '2026-12-22'
+    machine: g23
+    source: 661f81107bd9
+    tasks: 13/13
+    routines:
+      setup: Loads modules, settings and the shared symbol layout tool.
+      k_attrs: Reads a symbol's type and digital flag from its K block.
+      ports: Lists the schematic's ports with directions, from top to bottom.
+      digital: Decides whether the cell is digital, and says why.
+      main: Runs the whole fix, from command line to checked symbol.
+      setup#2: Starts the program when the file is run directly.
   tools/km_inc/cell_sta.py:
     analyzed: '2026-12-22'
     machine: g22
@@ -721,6 +834,33 @@ programs:
       cmd_make: 'The make command: generates, checks, compares and optionally installs the cells.'
       main: Reads the command line and runs the chosen command.
       setup#2: Runs main when the file is executed directly.
+  tools/port_bench.py:
+    analyzed: '2026-12-23'
+    machine: g22
+    source: a4a0ac061e34
+    tasks: 26/26
+    routines:
+      setup: Imports libraries and project modules, and loads the settings file.
+      module_text: Finds the file and text that define a Verilog module.
+      instances: Lists the module types instantiated inside a module.
+      net_check: Reports nets with several drivers, or with readers but no driver.
+      schematic_of: Finds the schematic file path recorded for a module.
+      word_model: Picks the word model configured for a module name.
+      gate_files_text: Joins a gate file's text with the text of all its sub-cell files.
+      builtin: Gives the built-in model for a module name, if any.
+      is_moore: Tests whether a cell's outputs avoid depending directly on its inputs.
+      async_inputs: Finds the inputs that reach asynchronous load or clear pins.
+      lut_of: Looks up a gate's truth table.
+      Porter: Builds the structural files for one bench and certifies word models.
+      Porter.__init__: Sets up paths, empty records and earlier certification results.
+      Porter.build: Writes a module's structural YAML, building its sub-modules first.
+      Porter.certify: Checks a word model against the module's gate version.
+      read_vcd: Reads chosen signals' value changes from a VCD file.
+      value_at: Gives a signal's value at a given time.
+      other_stimulus: Checks whether the iVerilog dump used a different stimulus.
+      stop: Ends the program without a comparison, with exit code 2.
+      main: Ports a bench to Struct and compares it with iVerilog.
+      setup#2: Runs main when the file is executed directly.
   tools/results_doc.py:
     analyzed: '2026-12-22'
     machine: g22
@@ -728,6 +868,33 @@ programs:
     tasks: 3/3
     routines:
       setup: Loads the inputs, builds each circuit's text, then writes the page.
+  tools/sch_review/km_coeff_gen6_layouts.py:
+    analyzed: '2026-12-22'
+    machine: g23
+    source: b1e89cdb260b
+    tasks: 21/21
+    routines:
+      setup: Describes the program, imports libraries and loads a font for measuring text.
+      text_w: Estimates the drawn width of a text at a given text size.
+      setup#2: Sets symbol sizes and spacing, then reads the instances from the original schematic.
+      owner: Finds which instance a point belongs to.
+      setup#3: Assigns each source line to an instance or the fixed list, then merges buffers.
+      rects: Lists the rectangles an instance would cover at a given position.
+      foot: Gives an instance's total extent relative to its origin.
+      setup#4: Defines snap, which rounds a coordinate to the placement grid.
+      grid: Places instances in a table of equal cells, filled row by row.
+      flow: Places rows of instances, each at its own natural width.
+      size: Measures the width and height of a placement without keeping it.
+      setup#5: Defines the instance groups and the anchor coordinates used by the layouts.
+      L1: 'Layout 1: datapath on top, ring in the middle, C grid below.'
+      L2: 'Layout 2: C grid on top, ring and datapath side by side below.'
+      L3: 'Layout 3: drivers on top, datapath and ring in the middle, C grid below.'
+      L4: 'Layout 4: datapath and drivers on top, then ring, then C grid.'
+      fixed_rects: Lists the rectangles covered by the title and the fixed ports and labels.
+      setup#6: Defines two small rectangle helpers used in scoring.
+      score: Computes size, overlap and balance scores for one layout.
+      write: Writes a new schematic file with instances moved to their new positions.
+      setup#7: Runs all four layouts, writes their files and scores, and prints a summary.
   tools/sfg_draw.py:
     analyzed: '2026-12-19'
     machine: g23
@@ -861,3 +1028,33 @@ programs:
       python_loop: Simulates every period in Python and checks values and arrival times.
       main: Runs the circuit timing simulation, checks it, writes reports and prints results.
       setup#2: Runs main when the file is run as a script.
+  tools/v2struct.py:
+    analyzed: '2026-12-23'
+    machine: g22
+    source: 0d0c2d1aa88b
+    tasks: 13/13
+    routines:
+      setup: Imports tools and defines the model table and output templates.
+      sym_index: Builds a lookup from model name to symbol file path.
+      module: Extracts one module's ports, wires and instances from Verilog text.
+      compress: Shortens a list of bit names into compact range text.
+      rows2d: Merges consecutive rows of a two-dimensional net into one range.
+      convert: Turns one Verilog module into structural YAML text.
+      main: Handles the command line, runs the conversion and writes the file.
+      setup#2: Runs `main` when the file is executed directly.
+  tools/xschem_commands_doc.py:
+    analyzed: '2026-12-22'
+    machine: g23
+    source: 30d6633e032b
+    tasks: 10/10
+    routines:
+      setup: Imports libraries and loads the YAML settings and text templates.
+      extract: Reads the manual and returns each command's syntax and description lines.
+      classify: Attaches group, verdict and note to commands; finds new and gone ones.
+      first_sentence: Returns the first sentence of a description, shortened if too long.
+      cell: Escapes the pipe character for a Markdown table cell.
+      version: Returns the installed xschem's version line.
+      write: Writes the document with one table per group and returns verdict counts.
+      run: Looks up one command's group and verdict without writing anything.
+      main: Reads the options and runs the check, example or document writing.
+      setup#2: Calls main when the file is run directly.

@@ -92,15 +92,20 @@ def select(repo, spec):
   return chosen, missing
 
 
-def stage(repo, rels, dst):
-  """Copy the named paths (None = all) of the source's HEAD commit into the folder dst."""
+def stage(repo, rels, dst, follow=()):
+  """Copy the named paths (None = all) of the source's HEAD commit into the folder dst.
+  follow: the extras. One that is a link to a full path is copied as the contents of the file it leads to."""
   dst.mkdir(parents=True, exist_ok=True)
   if rels is not None and not rels:
     return
   data = git(repo, 'archive', 'HEAD', *(['--', *rels] if rels else []), binary=True)
   if data:
     with tarfile.open(fileobj=io.BytesIO(data)) as t:
-      t.extractall(dst, filter='data')
+      links = [m for m in t if m.issym() and m.name in follow and Path(m.linkname).is_absolute()]
+      t.extractall(dst, [m for m in t if m not in links], filter='data')
+      for m in links:
+        (dst / m.name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(m.linkname, dst / m.name)
 
 
 def dep_check(lib, sharedir, roots=(), only=None):
@@ -369,7 +374,7 @@ def stage_marks(name, repo, spec, st, dest_rel, extra):
   for r in todo['remove']:
     if r not in extra:
       (st / dest_rel / r).unlink()  # inside this run's own staging folder
-  stage(repo, sorted({*todo['add'], *todo['change'], *extra}), st / dest_rel)
+  stage(repo, sorted({*todo['add'], *todo['change'], *extra}), st / dest_rel, extra)
   for key, values in todo['problems']:
     print(f'{name}: ' + setTmplt(CFG[key], values))
   counts = {k: len(todo[k]) for k in ('add', 'change', 'remove', 'left')}
@@ -501,7 +506,7 @@ def stage_rules(sources, manifest, extras, st, P):
       continue
     if (st / dest_rel).exists():
       shutil.rmtree(st / dest_rel)  # inside this run's own staging folder
-    stage(repo, rels, st / dest_rel)
+    stage(repo, rels, st / dest_rel, ex)
     print(f'{name} @ {shas[name][:10]}: {len(rels)} files staged -> {dest_rel}/')
     plan.append((name, dest_rel, set(rels)))
   return shas, plan, ex_keys, todos, bad

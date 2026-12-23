@@ -259,6 +259,24 @@ class MarksTest(Base):
     self.assertEqual(sh(self.dig, 'git', 'status', '--porcelain'), '')           # updates.yml went with it
     self.assertIn('sync/updates.yml', sh(self.dig, 'git', 'show', '--name-only', '--format=', 'HEAD'))
 
+  def test_extra_that_is_a_link(self):
+    """A listed link to a file outside the source is copied as that file's contents; one not listed is left out."""
+    write(self.tmp / 'outside/R.v', 'module R; endmodule\n')
+    for n in ('R.v', 'L.v'):
+      (self.src / n).symlink_to(self.tmp / 'outside/R.v')
+    commit_all(self.src)
+    write(self.dig / 'sync/extras.yaml', yaml.safe_dump({'lib': [{'path': 'R.v'}]}))
+    self.marks(include=['tb/TST_2'])
+    commit_all(self.dig)
+    r = self.sync('--accept-new'); self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+    self.assertFalse((self.dig / 'std28_lib/R.v').is_symlink())
+    self.assertEqual(self.text('R.v'), 'module R; endmodule\n')
+    self.assertNotIn('L.v', self.names())
+    write(self.dig / 'sync/extras.yaml', yaml.safe_dump({'lib': [{'path': 'R.v'}, {'path': 'L.v'}]}))
+    (self.tmp / 'outside/R.v').unlink()
+    commit_all(self.dig)
+    self.assertNotEqual(self.sync().returncode, 0)          # the file it leads to is gone
+
   def test_exclude_and_partial(self):
     self.marks(include=['tb/TST_1'], exclude=['tb/TST_2'], partial=['k/U'])
     r = self.sync('--accept-new'); self.assertEqual(r.returncode, 0, r.stdout + r.stderr)

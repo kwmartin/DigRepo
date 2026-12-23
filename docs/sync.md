@@ -153,68 +153,68 @@ In the order of the file. Section 7 has a heading for each, with the line-by-lin
 - `select` (line 80). The files a manifest entry's rules choose: the single files, every file of the whole folders, and every file of
   the named cells, less the excluded ones. Also returns listed files the source does not track (an error).
 - `stage` (line 95). Copies files from a repository's last commit into a folder, using `git archive` (so uncommitted edits are never
-  copied) and unpacking the result.
+  copied) and unpacking the result. An exception that is a link to a file outside the source is copied as that file's contents.
 
 **The dependency check (step 4)**
 
-- `dep_check` (line 106). Reads every staged schematic and looks up every symbol it places, the way xschem would. Returns each symbol
+- `dep_check` (line 111). Reads every staged schematic and looks up every symbol it places, the way xschem would. Returns each symbol
   found nowhere, and each staged symbol whose schematic is not staged, with the schematics that use them.
-- `dep_check.found` (line 115). Inside `dep_check`: where one symbol path is found, or None.
-- `report_missing` (line 135). When `dep_check` found gaps: follows them into the source through every level, separates real gaps
+- `dep_check.found` (line 120). Inside `dep_check`: where one symbol path is found, or None.
+- `report_missing` (line 140). When `dep_check` found gaps: follows them into the source through every level, separates real gaps
   (a symbol the source does not have) from harmless ones (a primitive symbol with no schematic), and prints manifest lines. Returns
   whether anything is really missing. Since the closure was added, this fires only for sources without roots, or for a symbol a source
   lacks altogether.
 
 **Reading the source's last commit, and the exceptions**
 
-- `head_files` (line 172). The files of a source's last commit.
-- `cat_files` (line 177). The text of many files of the last commit, read with a single git command (`git cat-file --batch`), which is
+- `head_files` (line 177). The files of a source's last commit.
+- `cat_files` (line 182). The text of many files of the last commit, read with a single git command (`git cat-file --batch`), which is
   much faster than one command per file.
-- `extra_files` (line 196). Turns the exceptions list into files: an entry is a file, or a folder meaning every file under it. Returns
+- `extra_files` (line 201). Turns the exceptions list into files: an entry is a file, or a folder meaning every file under it. Returns
   the files, and entries that match nothing (an error).
 
 **The closure (step 3)**
 
-- `cell_index` (line 214). A table from each cell to its files, for every folder the closure may take cells from: all folders of the
+- `cell_index` (line 219). A table from each cell to its files, for every folder the closure may take cells from: all folders of the
   source except those copied whole.
-- `closure` (line 227). Starting from the seeds (component paths written in schematics), finds every cell of the source that is needed,
+- `closure` (line 232). Starting from the seeds (component paths written in schematics), finds every cell of the source that is needed,
   level by level (section 3). Returns each cell with who needed it first.
-- `staged_refs` (line 264). Every component placed in the staged schematics of all destination folders: the seeds that make the
+- `staged_refs` (line 269). Every component placed in the staged schematics of all destination folders: the seeds that make the
   SimLib and verilogParse copies, and std28_lib's whole folders (until 2026-12-23), pull in the cells they use.
 
 **The lock file and --check**
 
-- `sha256` (line 274). A file's SHA-256 fingerprint, or None.
-- `load_yaml` (line 281). A YAML file's content, or an empty dictionary.
-- `write_lock` (line 288). Writes the lock file: the fingerprints of the manifest and exceptions list, and per source its commit and
+- `sha256` (line 279). A file's SHA-256 fingerprint, or None.
+- `load_yaml` (line 286). A YAML file's content, or an empty dictionary.
+- `write_lock` (line 293). Writes the lock file: the fingerprints of the manifest and exceptions list, and per source its commit and
   (with roots) its cells.
-- `lock_cells` (line 307). The cells the lock file records for one source.
-- `check` (line 313). The `--check` command (section 1.3).
+- `lock_cells` (line 312). The cells the lock file records for one source.
+- `check` (line 318). The `--check` command (section 1.3).
 
 **The exceptions list commands**
 
-- `edit_extras` (line 428). `--add-extra` and `--remove-extra`: changes `sync/extras.yaml`, refusing a path the source does not track.
-- `move_aside` (line 398). `--move-aside`: takes files or folders out of the copy of a source with marks, and commits that.
+- `edit_extras` (line 433). `--add-extra` and `--remove-extra`: changes `sync/extras.yaml`, refusing a path the source does not track.
+- `move_aside` (line 403). `--move-aside`: takes files or folders out of the copy of a source with marks, and commits that.
 
 **The steps of a sync**
 
-- `marks_plan` (line 358). For a source that follows the marks of `sync/updates.yml` (std28_lib): what they ask for, compared with
+- `marks_plan` (line 363). For a source that follows the marks of `sync/updates.yml` (std28_lib): what they ask for, compared with
   DigRepo's copy. The work is done in `sync/marks.py` and `sync/dep_graph.py`, explained in `docs/deps_ui.md`.
-- `stage_marks` (line 364). Step 2 for such a source: only the files of included and excluded cells change.
-- `marks_dep_check` (line 382). Step 4 for such a source: the included schematics must be complete.
-- `run_tests` (line 466). Step 5: DigRepo's unit tests on the staged copy.
-- `stage_rules` (line 476). Step 2, for every source.
-- `grow` (line 510). Step 3: the closure of each source with roots, held cells, and the closure's files staged.
-- `apply_plan` (line 562). Step 6's copying: DigRepo made equal to the stage, dropped files moved aside, counted.
-- `sync` (line 589). Steps 1 to 6 in order, with the refusals, the dry run and the commit.
+- `stage_marks` (line 369). Step 2 for such a source: only the files of included and excluded cells change.
+- `marks_dep_check` (line 387). Step 4 for such a source: the included schematics must be complete.
+- `run_tests` (line 471). Step 5: DigRepo's unit tests on the staged copy.
+- `stage_rules` (line 481). Step 2, for every source.
+- `grow` (line 515). Step 3: the closure of each source with roots, held cells, and the closure's files staged.
+- `apply_plan` (line 567). Step 6's copying: DigRepo made equal to the stage, dropped files moved aside, counted.
+- `sync` (line 594). Steps 1 to 6 in order, with the refusals, the dry run and the commit.
 
 **The example and the program**
 
-- `example` (line 648). Builds the example in a throw-away folder: a made-up source and a small DigRepo with a copy of this program,
+- `example` (line 653). Builds the example in a throw-away folder: a made-up source and a small DigRepo with a copy of this program,
   synced once; then changes the source.
-- `show` (line 686). `--example`: prints the example's sync step by step, and with `--debug` runs it again in the debugger. Uses
+- `show` (line 691). `--example`: prints the example's sync step by step, and with `--debug` runs it again in the debugger. Uses
   CarrySave's `lib/step_by_step.py` (from DigRepo's copy of CarrySave).
-- `main` (line 702). Reads the command line and opens the window (no arguments), or calls `show`, `edit_extras`, `move_aside`, `check` or `sync`.
+- `main` (line 707). Reads the command line and opens the window (no arguments), or calls `show`, `edit_extras`, `move_aside`, `check` or `sync`.
 
 ## 3. Step 3: the closure
 
@@ -272,7 +272,7 @@ In the debugger (section 5.2), at the end of `closure`:
 
     found = {('tb', 'TB'): 'root', ('k', 'U'): 'staged symbol', ('k', 'C'): 'tb/sch/TB.sch'}
 
-and in `grow`, after line 543: `new` = `[('k', 'C')]`, `left` = `[('k', 'A'), ('k', 'B')]`. `grow` then stages the 5 files of the cells
+and in `grow`, after line 548: `new` = `[('k', 'C')]`, `left` = `[('k', 'A'), ('k', 'B')]`. `grow` then stages the 5 files of the cells
 found that step 2 has not staged (`add`: `k/sch/C.sch`, `k/sch/U.sch`, `k/sym/C.sym`, `tb/sch/TB.sch`, `tb/sym/TB.sym`), and prints
 `lib closure: 3 cells, 5 more files staged (1 new, 2 no longer needed)`.
 
@@ -334,17 +334,17 @@ Starting with `.venv/bin/python sync/sync.py --example --debug`:
 
 | At | Type | You should see |
 |---|---|---|
-| the start of `main` | `c` | the arrow at line 480, the start of `stage_rules` |
-| `stage_rules`, line 480 | `r` | `lib @ 8959a7b72d: 3 files staged -> std28_lib/`, then `--Return--` at line 507 |
-| line 507 | `p rels` | `['k/sym/U.sym', 'lib/sch/INV.sch', 'lib/sym/INV.sym']` |
-| | `c` | the arrow at line 514, the start of `grow` |
-| `grow`, line 514 | `c` | the arrow at line 232, the start of `closure` |
-| `closure`, line 232 | `r`, then `p found` | `{('tb', 'TB'): 'root', ('k', 'U'): 'staged symbol', ('k', 'C'): 'tb/sch/TB.sch'}` |
-| line 261 | `n` four times | back in `grow`, the arrow at line 544 |
-| line 544 | `p new, left` | `([('k', 'C')], [('k', 'A'), ('k', 'B')])` |
-| | `c` | `lib closure: 3 cells, ...`, `unit tests: pass (no tests/ folder)`, then the arrow at line 565, the start of `apply_plan` |
-| `apply_plan`, line 565 | `r` | four lines `removed from selection, moved aside: ...`, then `--Return--` at line 586 |
-| line 586 | `p added, changed, removed` | `(2, 1, 4)` |
+| the start of `main` | `c` | the arrow at line 485, the start of `stage_rules` |
+| `stage_rules`, line 485 | `r` | `lib @ 8959a7b72d: 3 files staged -> std28_lib/`, then `--Return--` at line 512 |
+| line 512 | `p rels` | `['k/sym/U.sym', 'lib/sch/INV.sch', 'lib/sym/INV.sym']` |
+| | `c` | the arrow at line 519, the start of `grow` |
+| `grow`, line 519 | `c` | the arrow at line 237, the start of `closure` |
+| `closure`, line 237 | `r`, then `p found` | `{('tb', 'TB'): 'root', ('k', 'U'): 'staged symbol', ('k', 'C'): 'tb/sch/TB.sch'}` |
+| line 266 | `n` four times | back in `grow`, the arrow at line 549 |
+| line 549 | `p new, left` | `([('k', 'C')], [('k', 'A'), ('k', 'B')])` |
+| | `c` | `lib closure: 3 cells, ...`, `unit tests: pass (no tests/ folder)`, then the arrow at line 570, the start of `apply_plan` |
+| `apply_plan`, line 570 | `r` | four lines `removed from selection, moved aside: ...`, then `--Return--` at line 591 |
+| line 591 | `p added, changed, removed` | `(2, 1, 4)` |
 | | `c` | `committed: added 2, changed 1, removed 4`, and the program ends |
 
 ### 5.3 What the program prints for the example
@@ -365,34 +365,34 @@ committed: added 2, changed 1, removed 4
 The steps of the example's sync (above: what the program prints). The names are the program's variables;
 compare them in the debugger (--example --debug).
 
-stage_rules (line 476): step 2: the rule-based selection (dirs: lib) and the exceptions, staged
+stage_rules (line 481): step 2: the rule-based selection (dirs: lib) and the exceptions, staged
 
       shas = {'lib': '8959a7b72d7aad978325f8fad7aff4c39fd6e8af'}   source -> its HEAD commit
       rels = ['k/sym/U.sym', 'lib/sch/INV.sch', 'lib/sym/INV.sym']   files staged: lib/ whole + the exception U.sym
    ex_keys = {'lib': {('k', 'U')}}   cells of the exceptions (approved by being listed)
 
-closure (line 227): step 3: the cells needed, followed through every level
+closure (line 232): step 3: the cells needed, followed through every level
 
      seeds = [['tb/sch/TB.sch', 'root'], ['k/sym/U.sym', 'staged symbol'], ['lib/sym/INV.sym', 'staged symbol'], ['devices/ipin.sym', 'std28_lib/lib/sch/INV.sch']]   (ref, who wrote it): the root, the exceptions' symbols, refs in staged schematics
      found = {('tb', 'TB'): 'root', ('k', 'U'): 'staged symbol', ('k', 'C'): 'tb/sch/TB.sch'}   (folder, cell) -> who needs it first
 
-grow (line 510): step 3: compared with the lock file of the first sync
+grow (line 515): step 3: compared with the lock file of the first sync
 
        new = [['k', 'C']]   cells not public yet (published: --accept-new)
       left = [['k', 'A'], ['k', 'B']]   cells no longer needed
        add = ['k/sch/C.sch', 'k/sch/U.sch', 'k/sym/C.sym', 'tb/sch/TB.sch', 'tb/sym/TB.sym']   files staged for the closure
 
-dep_check (line 106): step 4: anything a staged schematic uses but the stage lacks
+dep_check (line 111): step 4: anything a staged schematic uses but the stage lacks
 
       need =           {}   missing ref -> who uses it (empty = nothing missing)
 
-apply_plan (line 562): step 6: DigRepo made equal to the stage
+apply_plan (line 567): step 6: DigRepo made equal to the stage
 
      added =            2   files new in DigRepo
    changed =            1   files whose bytes changed
    removed =            4   files moved aside
 
-sync (line 589): step 6: the commit
+sync (line 594): step 6: the commit
 
        msg = sync: lib
 
@@ -803,2501 +803,2525 @@ Returns both.
 
 #### `stage` (line 95)
 
-**95: `def stage(repo, rels, dst):`**
+**95: `def stage(repo, rels, dst, follow=()):`**
 
-Defines `stage`.
+Defines `stage`. `follow` is empty unless the caller gives the exceptions of `sync/extras.yaml`.
 
-**96: `  """Copy the named paths (None = all) of the source's HEAD commit into the folder dst."""`**
+**96: `  """Copy the named paths (None = all) of the source's HEAD commit into the folder dst.`**
 
 Its description: copies files from the source's last commit into a folder. rels = None means every file.
 
-**97: `  dst.mkdir(parents=True, exist_ok=True)`**
+**97: `  follow: the extras. One that is a link to a full path is copied as the contents of the file it leads to."""`**
+
+A link is a small file that only names another file. std28_lib's `OUT_BUS24.v` is a link to `/home/martin/IC_Design/Verilog/OUT_BUS24.v`,
+which does not exist on another computer, so DigRepo needs the contents. Only files the designer listed as exceptions are treated this way:
+a file outside the source must never get into DigRepo unnoticed.
+
+**98: `  dst.mkdir(parents=True, exist_ok=True)`**
 
 Makes the folder, and the folders above it, if needed.
 
-**98: `  if rels is not None and not rels:`**
+**99: `  if rels is not None and not rels:`**
 
 An empty list means nothing to copy:
 
-**99: `    return`**
+**100: `    return`**
 
 so it stops here. (Without this, `git archive HEAD` with no paths would copy everything.)
 
-**100: `  data = git(repo, 'archive', 'HEAD', *(['--', *rels] if rels else []), binary=True)`**
+**101: `  data = git(repo, 'archive', 'HEAD', *(['--', *rels] if rels else []), binary=True)`**
 
 Asks git for a tar file of the last commit, limited to the paths after `--` when there are some. A tar file is one file that holds
 many, with their folders.
 
-**101: `  if data:`**
+**102: `  if data:`**
 
 If git produced anything,
 
-**102: `    with tarfile.open(fileobj=io.BytesIO(data)) as t:`**
+**103: `    with tarfile.open(fileobj=io.BytesIO(data)) as t:`**
 
 open the bytes as a tar file in memory,
 
-**103: `      t.extractall(dst, filter='data')`**
+**104: `      links = [m for m in t if m.issym() and m.name in follow and Path(m.linkname).is_absolute()]`**
 
-and unpack it into dst. `filter='data'` refuses anything unsafe, such as a link pointing outside dst.
+Find the exceptions that are links to a full path (one starting with `/`). `issym()` is true for a link; `linkname` is the path it leads to.
+
+**105: `      t.extractall(dst, [m for m in t if m not in links], filter='data')`**
+
+Unpack everything else into dst. `filter='data'` refuses anything unsafe, such as a link pointing outside dst: any other link of that kind
+still stops the sync.
+
+**106: `      for m in links:`**
+
+For each of those links:
+
+**107: `        (dst / m.name).parent.mkdir(parents=True, exist_ok=True)`**
+
+make its folder if needed,
+
+**108: `        shutil.copyfile(m.linkname, dst / m.name)`**
+
+and write an ordinary file with the contents of the file it leads to, as that file is now (it is outside the source's git, so there is no
+committed version). If it does not exist, the sync stops with an error and DigRepo is not changed.
 
 ### 7.5 The dependency check (step 4)
 
-#### `dep_check` (line 106)
+#### `dep_check` (line 111)
 
-**106: `def dep_check(lib, sharedir, roots=(), only=None):`**
+**111: `def dep_check(lib, sharedir, roots=(), only=None):`**
 
 Defines `dep_check`, the dependency check of step 4.
 
-**107: `  """Return manifest lines for what staged schematics need but the stage lacks.`**
+**112: `  """Return manifest lines for what staged schematics need but the stage lacks.`**
 
 Its description: returns what the staged schematics need but the stage does not hold.
 
-**108: `  A ref resolves like xschem does: file-relative when it starts with '../' or './' (from the`**
+**113: `  A ref resolves like xschem does: file-relative when it starts with '../' or './' (from the`**
 
 A component path ("ref") is looked up as xschem looks it up: a path starting `../` or `./` is relative to the schematic's own folder;
 
-**109: `  referring schematic's folder), else against xschem_library, xschem_library/devices, the extra`**
+**114: `  referring schematic's folder), else against xschem_library, xschem_library/devices, the extra`**
 
 any other path is tried in xschem's own library, then its `devices` folder,
 
-**110: `  roots (xschem_roots: stage-relative xschem_library_path roots) and the dest folder itself.`**
+**115: `  roots (xschem_roots: stage-relative xschem_library_path roots) and the dest folder itself.`**
 
 then the extra library folders of `xschem_roots` in `sync.yaml`, then the destination folder itself.
 
-**111: `  only: check these schematics of lib, not all."""`**
+**116: `  only: check these schematics of lib, not all."""`**
 
 With `only`, just the schematics named are checked: for a source with marks, the included ones. The quotes end the description.
 
-**112: `  libpath = [Path(sharedir) / 'xschem_library', Path(sharedir) / 'xschem_library' / 'devices', *roots, lib]`**
+**117: `  libpath = [Path(sharedir) / 'xschem_library', Path(sharedir) / 'xschem_library' / 'devices', *roots, lib]`**
 
 The folders to search, in that order. sharedir is where xschem is installed (`/usr/local/share/xschem`).
 
-**113: `  need = {}`**
+**118: `  need = {}`**
 
 The result: missing ref -> the set of schematics that use it.
 
-**114: `  names = {f.name for f in lib.rglob('*') if f.is_file()}`**
+**119: `  names = {f.name for f in lib.rglob('*') if f.is_file()}`**
 
 The names of all staged files, used to see whether a symbol's schematic is staged.
 
-#### `dep_check.found` (line 115)
+#### `dep_check.found` (line 120)
 
-**115: `  def found(ref, sch):`**
+**120: `  def found(ref, sch):`**
 
 A function inside `dep_check`: where a ref is found, or None.
 
-**116: `    if ref.startswith('../') or ref.startswith('./'):`**
+**121: `    if ref.startswith('../') or ref.startswith('./'):`**
 
 A relative ref
 
-**117: `      return (sch.parent / ref).resolve()`**
+**122: `      return (sch.parent / ref).resolve()`**
 
 is taken from the schematic's folder.
 
-**118: `    return next(((d / ref) for d in libpath if (d / ref).is_file()), None)`**
+**123: `    return next(((d / ref) for d in libpath if (d / ref).is_file()), None)`**
 
 Any other ref: the first library folder that holds the file, or None if none does.
 
-**119: `  for sch in sorted(lib.rglob('*.sch') if only is None else [lib / r for r in only]):`**
+**124: `  for sch in sorted(lib.rglob('*.sch') if only is None else [lib / r for r in only]):`**
 
 For every staged schematic, or only those named in `only`,
 
-**120: `    for ref in REF.findall(sch.read_text(errors='replace')):`**
+**125: `    for ref in REF.findall(sch.read_text(errors='replace')):`**
 
 and every component it places:
 
-**121: `      p = found(ref, sch)`**
+**126: `      p = found(ref, sch)`**
 
 where the component's symbol is;
 
-**122: `      parts = Path(ref).parts`**
+**127: `      parts = Path(ref).parts`**
 
 the ref's parts (folder names and file name);
 
-**123: `      user = str(sch.relative_to(lib))`**
+**128: `      user = str(sch.relative_to(lib))`**
 
 the schematic, as a path inside the destination, to report who needs it.
 
-**124: `      if p is None:`**
+**129: `      if p is None:`**
 
 If the symbol is found nowhere,
 
-**125: `        need.setdefault(ref, set()).add(user)`**
+**130: `        need.setdefault(ref, set()).add(user)`**
 
 record it as missing, with this schematic as a user,
 
-**126: `        continue`**
+**131: `        continue`**
 
 and go to the next component.
 
-**127: `      if lib in p.parents and p.suffix == '.sym':`**
+**132: `      if lib in p.parents and p.suffix == '.sym':`**
 
 If the symbol is one of the staged files (not xschem's own),
 
-**128: `        m = SCH_ATTR.search(p.read_text(errors='replace'))`**
+**133: `        m = SCH_ATTR.search(p.read_text(errors='replace'))`**
 
 look for a `schematic=` setting in it.
 
-**129: `        cand = Path(m.group(1)).name if m else Path(ref).with_suffix('.sch').name`**
+**134: `        cand = Path(m.group(1)).name if m else Path(ref).with_suffix('.sch').name`**
 
 The schematic behind the symbol: the one named by `schematic=`, or else the symbol's name with `.sch`.
 
-**130: `        if cand not in names and len(parts) > 1:`**
+**135: `        if cand not in names and len(parts) > 1:`**
 
 If that schematic is not staged (and the ref has a folder),
 
-**131: `          need.setdefault(f'{parts[0]}/sch/{cand}', set()).add(user)`**
+**136: `          need.setdefault(f'{parts[0]}/sch/{cand}', set()).add(user)`**
 
 record `FOLDER/sch/NAME.sch` as missing. It may not exist at all (a primitive); `report_missing` sorts that out.
 
-**132: `  return need`**
+**137: `  return need`**
 
 Returns what is missing; empty when nothing is.
 
-#### `report_missing` (line 135)
+#### `report_missing` (line 140)
 
-**135: `def report_missing(repo, lib, need, spec, roots=()):`**
+**140: `def report_missing(repo, lib, need, spec, roots=()):`**
 
 Defines `report_missing`, called by `sync` when `dep_check` found something missing.
 
-**136: `  """Follow the missing items through the source (every level) and print them as manifest lines.`**
+**141: `  """Follow the missing items through the source (every level) and print them as manifest lines.`**
 
 Its description: it follows the missing items into the source, through every level, and prints them as lines to paste into the
 manifest.
 
-**137: `  Return True if anything is missing; a schematic the source lacks too (a primitive or Verilog-only`**
+**142: `  Return True if anything is missing; a schematic the source lacks too (a primitive or Verilog-only`**
 
 It returns True if anything is truly missing. A missing schematic that the source does not have either is not counted: its symbol
 is a primitive or has only a Verilog model,
 
-**138: `  symbol, e.g. spice/sym/NMOS.sym) is not."""`**
+**143: `  symbol, e.g. spice/sym/NMOS.sym) is not."""`**
 
 such as `spice/sym/NMOS.sym`, which has no schematic anywhere.
 
-**139: `  tracked = set(l for l in git(repo, 'ls-files').splitlines() if l)`**
+**144: `  tracked = set(l for l in git(repo, 'ls-files').splitlines() if l)`**
 
 The source's tracked files.
 
-**140: `  cells, unknown, seen = {}, {}, set()`**
+**145: `  cells, unknown, seen = {}, {}, set()`**
 
 cells: folder -> cell names to add to the manifest. unknown: symbols the source does not have at all. seen: refs already handled.
 
-**141: `  while need:`**
+**146: `  while need:`**
 
 As long as something is missing:
 
-**142: `    add = []`**
+**147: `    add = []`**
 
 the files to stage in this round.
 
-**143: `    for ref, users in need.items():`**
+**148: `    for ref, users in need.items():`**
 
 For each missing ref and the schematics that use it:
 
-**144: `      if ref in seen:`**
+**149: `      if ref in seen:`**
 
 already handled in an earlier round:
 
-**145: `        continue`**
+**150: `        continue`**
 
 skip it.
 
-**146: `      seen.add(ref)`**
+**151: `      seen.add(ref)`**
 
 Mark it handled.
 
-**147: `      folder, cell = cell_of(ref)`**
+**152: `      folder, cell = cell_of(ref)`**
 
 Its library folder and cell name.
 
-**148: `      if ref not in tracked:`**
+**153: `      if ref not in tracked:`**
 
 If the source does not have the file:
 
-**149: `        if ref.endswith('.sym'):`**
+**154: `        if ref.endswith('.sym'):`**
 
 a missing symbol is a real error, to be fixed in the source,
 
-**150: `          unknown.setdefault(ref, set()).update(users)`**
+**155: `          unknown.setdefault(ref, set()).update(users)`**
 
 so it is recorded with its users;
 
-**151: `        continue  # a missing .sch: the symbol is a primitive or Verilog-only, nothing to copy`**
+**156: `        continue  # a missing .sch: the symbol is a primitive or Verilog-only, nothing to copy`**
 
 a missing schematic means a primitive, as the comment says: nothing to copy.
 
-**152: `      hits = [r for r in tracked if r.startswith(folder + '/') and cell_of(r)[1] == cell]`**
+**157: `      hits = [r for r in tracked if r.startswith(folder + '/') and cell_of(r)[1] == cell]`**
 
 The source has it: every file of that cell.
 
-**153: `      cells.setdefault(folder, set()).add(cell)`**
+**158: `      cells.setdefault(folder, set()).add(cell)`**
 
 Record the cell for the printout,
 
-**154: `      add += hits`**
+**159: `      add += hits`**
 
 and stage its files.
 
-**155: `    if not add:`**
+**160: `    if not add:`**
 
 Nothing new to stage:
 
-**156: `      break`**
+**161: `      break`**
 
 stop.
 
-**157: `    stage(repo, add, lib)`**
+**162: `    stage(repo, add, lib)`**
 
 Copy the new cells into the stage,
 
-**158: `    need = {k: v for k, v in dep_check(lib, CFG['xschem_sharedir'], roots).items() if k not in seen}`**
+**163: `    need = {k: v for k, v in dep_check(lib, CFG['xschem_sharedir'], roots).items() if k not in seen}`**
 
 and check again: the new cells may need further cells. Refs already handled are left out.
 
-**159: `  if not cells and not unknown:`**
+**164: `  if not cells and not unknown:`**
 
 Nothing at all was missing:
 
-**160: `    return False`**
+**165: `    return False`**
 
 report no problem.
 
-**161: `  print(CFG['missing_head'])`**
+**166: `  print(CFG['missing_head'])`**
 
 Prints the heading "Missing: ... Add to the manifest:".
 
-**162: `  for folder in sorted(cells):`**
+**167: `  for folder in sorted(cells):`**
 
 For each folder with missing cells,
 
-**163: `    tag = '' if folder in (spec.get('cells') or {}) else '   # folder not in the manifest yet'`**
+**168: `    tag = '' if folder in (spec.get('cells') or {}) else '   # folder not in the manifest yet'`**
 
 note when the folder is not yet under `cells:` in the manifest,
 
-**164: `    print(f'    {folder}: [{", ".join(sorted(cells[folder]))}]{tag}')`**
+**169: `    print(f'    {folder}: [{", ".join(sorted(cells[folder]))}]{tag}')`**
 
 and print a line in the manifest's own form, `folder: [A, B]`.
 
-**165: `  if unknown:`**
+**170: `  if unknown:`**
 
 If symbols are missing from the source itself,
 
-**166: `    print('  Not in the source repo at all (fix at the source):')`**
+**171: `    print('  Not in the source repo at all (fix at the source):')`**
 
 print a second heading,
 
-**167: `    for ref, users in sorted(unknown.items()):`**
+**172: `    for ref, users in sorted(unknown.items()):`**
 
 and for each such symbol
 
-**168: `      print(f'    {ref}    # used by {len(users)}, e.g. {sorted(users)[0]}')`**
+**173: `      print(f'    {ref}    # used by {len(users)}, e.g. {sorted(users)[0]}')`**
 
 how many schematics use it, and one of them.
 
-**169: `  return True`**
+**174: `  return True`**
 
 Report that something is missing; `sync` then refuses.
 
 ### 7.6 Reading the source's last commit, and the exceptions
 
-#### `head_files` (line 172)
+#### `head_files` (line 177)
 
-**172: `def head_files(repo):`**
+**177: `def head_files(repo):`**
 
 Defines `head_files`.
 
-**173: `  """Paths tracked in the source's HEAD commit (what git archive HEAD copies)."""`**
+**178: `  """Paths tracked in the source's HEAD commit (what git archive HEAD copies)."""`**
 
 Its description: the files of the last commit, which is what `git archive HEAD` copies. (`select` uses `git ls-files`, which also
 lists files added but not committed; the closure must see only committed files.)
 
-**174: `  return [l for l in git(repo, 'ls-tree', '-r', '--name-only', 'HEAD').splitlines() if l]`**
+**179: `  return [l for l in git(repo, 'ls-tree', '-r', '--name-only', 'HEAD').splitlines() if l]`**
 
 `git ls-tree -r --name-only HEAD` lists every file of that commit, one per line.
 
-#### `cat_files` (line 177)
+#### `cat_files` (line 182)
 
-**177: `def cat_files(repo, rels):`**
+**182: `def cat_files(repo, rels):`**
 
 Defines `cat_files`.
 
-**178: `  """{rel: text} of the HEAD blobs named, read in one git cat-file --batch call."""`**
+**183: `  """{rel: text} of the HEAD blobs named, read in one git cat-file --batch call."""`**
 
 Its description: the text of many files of the last commit, read with one git command. A blob is git's word for a file's content.
 Starting git once per file would be much slower: the real closure reads hundreds of schematics.
 
-**179: `  if not rels:`**
+**184: `  if not rels:`**
 
 No files asked for:
 
-**180: `    return {}`**
+**185: `    return {}`**
 
 nothing to read.
 
-**181: `  rels = list(rels)`**
+**186: `  rels = list(rels)`**
 
 A list, so that the order below is fixed.
 
-**182: `  ask = ''.join(f'HEAD:{r}\n' for r in rels).encode()`**
+**187: `  ask = ''.join(f'HEAD:{r}\n' for r in rels).encode()`**
 
 The request: one line `HEAD:path` per file, as bytes.
 
-**183: `  data = subprocess.run(['git', '-C', str(repo), 'cat-file', '--batch'], input=ask, capture_output=True, check=True).stdout`**
+**188: `  data = subprocess.run(['git', '-C', str(repo), 'cat-file', '--batch'], input=ask, capture_output=True, check=True).stdout`**
 
 `git cat-file --batch` reads such lines and answers each with a header line `SHA blob SIZE`, the content, and a newline (or
 `PATH missing`).
 
-**184: `  out, pos = {}, 0`**
+**189: `  out, pos = {}, 0`**
 
 out: the result; pos: where the next answer starts in data.
 
-**185: `  for r in rels:`**
+**190: `  for r in rels:`**
 
 The answers come in the order asked:
 
-**186: `    eol = data.index(b'\n', pos)`**
+**191: `    eol = data.index(b'\n', pos)`**
 
 the end of the header line,
 
-**187: `    head = data[pos:eol].split()`**
+**192: `    head = data[pos:eol].split()`**
 
 the header's words,
 
-**188: `    pos = eol + 1`**
+**193: `    pos = eol + 1`**
 
 and the content starts after it.
 
-**189: `    if len(head) == 3:`**
+**194: `    if len(head) == 3:`**
 
 Three words: the file exists (a missing one gives two).
 
-**190: `      size = int(head[2])`**
+**195: `      size = int(head[2])`**
 
 Its size in bytes,
 
-**191: `      out[r] = data[pos:pos + size].decode(errors='replace')`**
+**196: `      out[r] = data[pos:pos + size].decode(errors='replace')`**
 
 its text; bytes that are not valid text become a replacement mark instead of stopping the program.
 
-**192: `      pos += size + 1`**
+**197: `      pos += size + 1`**
 
 Skip the content and its closing newline.
 
-**193: `  return out`**
+**198: `  return out`**
 
 Returns path -> text.
 
-#### `extra_files` (line 196)
+#### `extra_files` (line 201)
 
-**196: `def extra_files(tracked, entries, excl=()):`**
+**201: `def extra_files(tracked, entries, excl=()):`**
 
 Defines `extra_files`, which turns the exceptions list into files.
 
-**197: `  """Expand the extras entries (a tracked file, or a folder = every tracked file under it, minus`**
+**202: `  """Expand the extras entries (a tracked file, or a folder = every tracked file under it, minus`**
 
 Its description: an entry is one tracked file, or a folder, meaning every tracked file under it
 
-**198: `  the exclude patterns) -> (files, entries that match nothing)."""`**
+**203: `  the exclude patterns) -> (files, entries that match nothing)."""`**
 
 less the exclude patterns. It returns the files, and the entries that match nothing (errors).
 
-**199: `  files, missing = set(), []`**
+**204: `  files, missing = set(), []`**
 
 The two results.
 
-**200: `  tset = set(tracked)`**
+**205: `  tset = set(tracked)`**
 
 The tracked files as a set, for fast lookup.
 
-**201: `  for e in entries or []:`**
+**206: `  for e in entries or []:`**
 
 For each entry (none if the source has no exceptions):
 
-**202: `    p = str(e['path']).rstrip('/')`**
+**207: `    p = str(e['path']).rstrip('/')`**
 
 its path, without a final `/`.
 
-**203: `    if p in tset:`**
+**208: `    if p in tset:`**
 
 A tracked file:
 
-**204: `      files.add(p)`**
+**209: `      files.add(p)`**
 
 add it,
 
-**205: `      continue`**
+**210: `      continue`**
 
 and go to the next entry.
 
-**206: `    under = {r for r in tracked if r.startswith(p + '/') and not excluded(r, excl)}`**
+**211: `    under = {r for r in tracked if r.startswith(p + '/') and not excluded(r, excl)}`**
 
 Otherwise take it as a folder: every tracked file under it, less the excluded ones.
 
-**207: `    if under:`**
+**212: `    if under:`**
 
 If there are any,
 
-**208: `      files |= under`**
+**213: `      files |= under`**
 
 add them;
 
-**209: `    else:`**
+**214: `    else:`**
 
 otherwise
 
-**210: `      missing.append(p)`**
+**215: `      missing.append(p)`**
 
 the entry matches nothing.
 
-**211: `  return files, missing`**
+**216: `  return files, missing`**
 
 Returns both.
 
 ### 7.7 The closure (step 3)
 
-#### `cell_index` (line 214)
+#### `cell_index` (line 219)
 
-**214: `def cell_index(tracked, spec):`**
+**219: `def cell_index(tracked, spec):`**
 
 Defines `cell_index`.
 
-**215: `  """(folder, cell) -> its tracked files, for the folders the closure may draw from: every top`**
+**220: `  """(folder, cell) -> its tracked files, for the folders the closure may draw from: every top`**
 
 Its description: a table from each cell to its files, for the folders the closure may take cells from: all of them except the
 folders copied whole,
 
-**216: ``  folder of the source except the whole `dirs:` folders (those are copied whole anyway)."""``**
+**221: ``  folder of the source except the whole `dirs:` folders (those are copied whole anyway)."""``**
 
 since those are copied in full anyway (in std28_lib until 2026-12-23: diglib28, cstmdig28, spice, custom_devs).
 
-**217: `  excl = spec.get('exclude', [])`**
+**222: `  excl = spec.get('exclude', [])`**
 
 The exclude patterns.
 
-**218: `  whole = set(spec.get('dirs', []))`**
+**223: `  whole = set(spec.get('dirs', []))`**
 
 The folders copied whole.
 
-**219: `  idx = {}`**
+**224: `  idx = {}`**
 
 The table.
 
-**220: `  for r in tracked:`**
+**225: `  for r in tracked:`**
 
 For each tracked file:
 
-**221: `    p = Path(r)`**
+**226: `    p = Path(r)`**
 
 as a Path,
 
-**222: `    if len(p.parts) > 1 and p.parts[0] not in whole and not excluded(r, excl):`**
+**227: `    if len(p.parts) > 1 and p.parts[0] not in whole and not excluded(r, excl):`**
 
 if it is inside a folder, that folder is not copied whole, and no pattern excludes it,
 
-**223: `      idx.setdefault(cell_of(r), []).append(r)`**
+**228: `      idx.setdefault(cell_of(r), []).append(r)`**
 
 add it to its cell's list.
 
-**224: `  return idx`**
+**229: `  return idx`**
 
 Returns the table.
 
-#### `closure` (line 227)
+#### `closure` (line 232)
 
-**227: `def closure(repo, spec, seeds, sharedir):`**
+**232: `def closure(repo, spec, seeds, sharedir):`**
 
 Defines `closure`, the heart of step 3 (section 3).
 
-**228: `  """Cells of the source needed by the seeds, followed through every level.`**
+**233: `  """Cells of the source needed by the seeds, followed through every level.`**
 
 Its description: the cells of the source that the seeds need, followed through every level.
 
-**229: `  seeds: [(ref, user)], refs written in staged or root schematics (library-path refs such as`**
+**234: `  seeds: [(ref, user)], refs written in staged or root schematics (library-path refs such as`**
 
 A seed is a pair: a component path as written in a schematic, and who wrote it (for the report).
 
-**230: `  km_lib/sym/X.sym). A ref resolves as xschem does: xschem's own libraries first, then this source.`**
+**235: `  km_lib/sym/X.sym). A ref resolves as xschem does: xschem's own libraries first, then this source.`**
 
 A ref belongs to xschem itself if xschem's libraries have it; otherwise it is looked up in this source.
 
-**231: `  A symbol's schematic= attribute names a further cell. Returns {(folder, cell): first user}."""`**
+**236: `  A symbol's schematic= attribute names a further cell. Returns {(folder, cell): first user}."""`**
 
 A symbol can name its schematic with `schematic=`, which may be another cell. The result: (folder, cell) -> who needed it first.
 
-**232: `  tracked = head_files(repo)`**
+**237: `  tracked = head_files(repo)`**
 
 The files of the source's last commit,
 
-**233: `  tset = set(tracked)`**
+**238: `  tset = set(tracked)`**
 
 as a set,
 
-**234: `  idx = cell_index(tracked, spec)`**
+**239: `  idx = cell_index(tracked, spec)`**
 
 and the table of cells it may take.
 
-**235: `  shared = [Path(sharedir) / 'xschem_library', Path(sharedir) / 'xschem_library' / 'devices']`**
+**240: `  shared = [Path(sharedir) / 'xschem_library', Path(sharedir) / 'xschem_library' / 'devices']`**
 
 xschem's own two library folders.
 
-**236: `  found, work = {}, list(seeds)`**
+**241: `  found, work = {}, list(seeds)`**
 
 found: the result. work: the refs to look at in this round, starting with the seeds.
 
-**237: `  while work:`**
+**242: `  while work:`**
 
 Round after round, as long as there are refs to look at (one round per level of the hierarchy):
 
-**238: `    syms, schs, nxt = [], [], []`**
+**243: `    syms, schs, nxt = [], [], []`**
 
 syms: symbols met in this round; schs: schematics of newly found cells; nxt: refs for the next round.
 
-**239: `    for ref, user in work:`**
+**244: `    for ref, user in work:`**
 
 For each ref:
 
-**240: `      if ref.startswith('../') or ref.startswith('./') or ref not in tset:`**
+**245: `      if ref.startswith('../') or ref.startswith('./') or ref not in tset:`**
 
 a relative ref, or one this source does not have, is not this source's business
 
-**241: `        continue`**
+**246: `        continue`**
 
 (it is skipped).
 
-**242: `      if any((d / ref).is_file() for d in shared):`**
+**247: `      if any((d / ref).is_file() for d in shared):`**
 
 A ref xschem itself has (such as `devices/ipin.sym`) is xschem's,
 
-**243: `        continue`**
+**248: `        continue`**
 
 and is skipped too.
 
-**244: `      key = cell_of(ref)`**
+**249: `      key = cell_of(ref)`**
 
 Its cell.
 
-**245: `      if key in idx and key not in found:`**
+**250: `      if key in idx and key not in found:`**
 
 A cell the closure may take, met for the first time:
 
-**246: `        found[key] = user`**
+**251: `        found[key] = user`**
 
 record it, with who needed it,
 
-**247: `        schs += [r for r in idx[key] if r.endswith('.sch')]`**
+**252: `        schs += [r for r in idx[key] if r.endswith('.sch')]`**
 
 and read its schematics in this round.
 
-**248: `      if ref.endswith('.sym'):`**
+**253: `      if ref.endswith('.sym'):`**
 
 A symbol (even of a whole folder):
 
-**249: `        syms.append((ref, user))`**
+**254: `        syms.append((ref, user))`**
 
 read it too, for its `schematic=`.
 
-**250: `    text = cat_files(repo, set(schs) | {r for r, _ in syms})`**
+**255: `    text = cat_files(repo, set(schs) | {r for r, _ in syms})`**
 
 Read all of this round's files with one git command.
 
-**251: `    for r in schs:`**
+**256: `    for r in schs:`**
 
 For each new schematic,
 
-**252: `      for ref in REF.findall(text.get(r, '')):`**
+**257: `      for ref in REF.findall(text.get(r, '')):`**
 
 each component it places
 
-**253: `        if ref.startswith('../') or ref.startswith('./'):`**
+**258: `        if ref.startswith('../') or ref.startswith('./'):`**
 
 (a relative one
 
-**254: `          ref = posixpath.normpath(posixpath.join(posixpath.dirname(r), ref))`**
+**259: `          ref = posixpath.normpath(posixpath.join(posixpath.dirname(r), ref))`**
 
 is first written from the source's top, by joining it to the schematic's folder)
 
-**255: `        nxt.append((ref, r))`**
+**260: `        nxt.append((ref, r))`**
 
 is looked at in the next round, with this schematic as its user.
 
-**256: `    for r, user in syms:`**
+**261: `    for r, user in syms:`**
 
 For each symbol,
 
-**257: `      m = SCH_ATTR.search(text.get(r, ''))`**
+**262: `      m = SCH_ATTR.search(text.get(r, ''))`**
 
 look for `schematic=`;
 
-**258: `      if m and m.group(1) in tset and cell_of(m.group(1)) not in found:`**
+**263: `      if m and m.group(1) in tset and cell_of(m.group(1)) not in found:`**
 
 if it names a file of the source whose cell is not found yet,
 
-**259: `        nxt.append((m.group(1), user))`**
+**264: `        nxt.append((m.group(1), user))`**
 
 look at that file in the next round.
 
-**260: `    work = nxt`**
+**265: `    work = nxt`**
 
 The next round.
 
-**261: `  return found`**
+**266: `  return found`**
 
 Returns the cells found.
 
-#### `staged_refs` (line 264)
+#### `staged_refs` (line 269)
 
-**264: `def staged_refs(st, dests):`**
+**269: `def staged_refs(st, dests):`**
 
 Defines `staged_refs`.
 
-**265: `  """[(ref, user)] of every component ref in the staged schematics of the given dest folders."""`**
+**270: `  """[(ref, user)] of every component ref in the staged schematics of the given dest folders."""`**
 
 Its description: every component placed in the staged schematics of the given destination folders, as seeds for the closure.
 
-**266: `  out = []`**
+**271: `  out = []`**
 
 The result.
 
-**267: `  for d in dests:`**
+**272: `  for d in dests:`**
 
 For each destination folder,
 
-**268: `    for sch in sorted((st / d).rglob('*.sch')):`**
+**273: `    for sch in sorted((st / d).rglob('*.sch')):`**
 
 each staged schematic in it,
 
-**269: `      user = str(sch.relative_to(st))`**
+**274: `      user = str(sch.relative_to(st))`**
 
 named from the staging folder (for example `std28_lib/km_tb_lib/sch/TST_LDI_RSNTR4.sch`),
 
-**270: `      out += [(ref, user) for ref in REF.findall(sch.read_text(errors='replace'))]`**
+**275: `      out += [(ref, user) for ref in REF.findall(sch.read_text(errors='replace'))]`**
 
 and each component it places.
 
-**271: `  return out`**
+**276: `  return out`**
 
 Returns the list.
 
 ### 7.8 The lock file and --check
 
-#### `sha256` (line 274)
+#### `sha256` (line 279)
 
-**274: `def sha256(path):`**
+**279: `def sha256(path):`**
 
 Defines `sha256`.
 
-**275: `  """SHA-256 of a file's bytes, or None if there is no such file."""`**
+**280: `  """SHA-256 of a file's bytes, or None if there is no such file."""`**
 
 Its description. SHA-256 is a 64-hex-digit fingerprint of a file: any change to the file changes it.
 
-**276: `  if not path.is_file():`**
+**281: `  if not path.is_file():`**
 
 No such file:
 
-**277: `    return None`**
+**282: `    return None`**
 
 None.
 
-**278: `  return hashlib.sha256(path.read_bytes()).hexdigest()`**
+**283: `  return hashlib.sha256(path.read_bytes()).hexdigest()`**
 
 Otherwise the fingerprint, in hexadecimal.
 
-#### `load_yaml` (line 281)
+#### `load_yaml` (line 286)
 
-**281: `def load_yaml(path):`**
+**286: `def load_yaml(path):`**
 
 Defines `load_yaml`.
 
-**282: `  """The YAML file's content, or {} if it is missing or empty."""`**
+**287: `  """The YAML file's content, or {} if it is missing or empty."""`**
 
 Its description.
 
-**283: `  if not path.is_file():`**
+**288: `  if not path.is_file():`**
 
 No such file:
 
-**284: `    return {}`**
+**289: `    return {}`**
 
 an empty dictionary.
 
-**285: `  return yaml.safe_load(path.read_text()) or {}`**
+**290: `  return yaml.safe_load(path.read_text()) or {}`**
 
 Otherwise its content; an empty file reads as None, which becomes an empty dictionary.
 
-#### `write_lock` (line 288)
+#### `write_lock` (line 293)
 
-**288: `def write_lock(shas, cells):`**
+**293: `def write_lock(shas, cells):`**
 
 Defines `write_lock`.
 
-**289: `  """Write sync/selection.lock.yaml: per source its SHA and (sources with roots) the closure's cells."""`**
+**294: `  """Write sync/selection.lock.yaml: per source its SHA and (sources with roots) the closure's cells."""`**
 
 Its description: the lock file holds, per source, the commit copied and, for a source with roots, the cells of its closure.
 
-**290: `  sources = {}`**
+**295: `  sources = {}`**
 
 The per-source part.
 
-**291: `  for n, s in shas.items():`**
+**296: `  for n, s in shas.items():`**
 
 For each source and its commit:
 
-**292: `    sources[n] = {'sha': s}`**
+**297: `    sources[n] = {'sha': s}`**
 
 its commit,
 
-**293: `    if n in cells:`**
+**298: `    if n in cells:`**
 
 and, if it has a closure,
 
-**294: `      sources[n]['cells'] = {f: sorted(c) for f, c in sorted(cells[n].items())}`**
+**299: `      sources[n]['cells'] = {f: sorted(c) for f, c in sorted(cells[n].items())}`**
 
 its cells: folder -> sorted names, folders sorted.
 
-**295: `  lock = {'manifest_sha256': sha256(SYNC / 'manifest.yaml'), 'extras_sha256': sha256(SYNC / 'extras.yaml'),`**
+**300: `  lock = {'manifest_sha256': sha256(SYNC / 'manifest.yaml'), 'extras_sha256': sha256(SYNC / 'extras.yaml'),`**
 
 The whole file: the fingerprints of the manifest and of the exceptions list (so that `--check` sees an edit of either),
 
-**296: `          'updates_sha256': sha256(UPDATES), 'sources': sources}`**
+**301: `          'updates_sha256': sha256(UPDATES), 'sources': sources}`**
 
 and of the marks file (None if there is none), and the per-source part.
 
-**297: `  before = load_yaml(LOCK)`**
+**302: `  before = load_yaml(LOCK)`**
 
 The lock file as the last sync left it.
 
-**298: `  names = yaml.safe_load((SYNC / 'manifest.yaml').read_text())`**
+**303: `  names = yaml.safe_load((SYNC / 'manifest.yaml').read_text())`**
 
 The manifest, for the names of all sources and their order.
 
-**299: `  skipped = {n: s for n, s in (before.get('sources') or {}).items() if n in names and n not in shas}`**
+**304: `  skipped = {n: s for n, s in (before.get('sources') or {}).items() if n in names and n not in shas}`**
 
 The sources that are in the manifest and were recorded before, but were left out of this sync.
 
-**300: `  if skipped:  # --only: what is recorded of the other sources stays, so --check still sees what they lack`**
+**305: `  if skipped:  # --only: what is recorded of the other sources stays, so --check still sees what they lack`**
 
 If there are any,
 
-**301: `    lock['sources'] = {n: {**skipped, **sources}[n] for n in names if n in {**skipped, **sources}}`**
+**306: `    lock['sources'] = {n: {**skipped, **sources}[n] for n in names if n in {**skipped, **sources}}`**
 
 their old entries are kept, in the order of the manifest,
 
-**302: `    lock.update({k: before.get(k) for k in ('manifest_sha256', 'extras_sha256')})`**
+**307: `    lock.update({k: before.get(k) for k in ('manifest_sha256', 'extras_sha256')})`**
 
 and so are the old checksums of the manifest and of the exceptions list: a change in those may concern a source that was left out, and `--check` must still report it.
 
-**303: `  text = yaml.safe_dump(lock, sort_keys=False, width=110, default_flow_style=None)`**
+**308: `  text = yaml.safe_dump(lock, sort_keys=False, width=110, default_flow_style=None)`**
 
 As YAML text, keys in the order given, lines up to 110 characters; `default_flow_style=None` writes each list of names on one
 line, `km_lib: [A, B, ...]`.
 
-**304: `  LOCK.write_text(CFG['lock_header'] + text)`**
+**309: `  LOCK.write_text(CFG['lock_header'] + text)`**
 
 Written with the header from `sync.yaml`, which says the file is generated.
 
-#### `lock_cells` (line 307)
+#### `lock_cells` (line 312)
 
-**307: `def lock_cells(lock, name):`**
+**312: `def lock_cells(lock, name):`**
 
 Defines `lock_cells`.
 
-**308: `  """{(folder, cell)} the lock file records for one source."""`**
+**313: `  """{(folder, cell)} the lock file records for one source."""`**
 
 Its description.
 
-**309: `  entry = (lock.get('sources') or {}).get(name) or {}`**
+**314: `  entry = (lock.get('sources') or {}).get(name) or {}`**
 
 The source's part of the lock file, or empty.
 
-**310: `  return {(f, c) for f, cs in (entry.get('cells') or {}).items() for c in cs}`**
+**315: `  return {(f, c) for f, cs in (entry.get('cells') or {}).items() for c in cs}`**
 
 Its cells as (folder, cell) pairs.
 
-#### `check` (line 313)
+#### `check` (line 318)
 
-**313: `def check(sources, manifest, extras):`**
+**318: `def check(sources, manifest, extras):`**
 
 Defines `check`, the `--check` command (section 1.3).
 
-**314: `  """--check: is a sync needed? Exit 0 = up to date, 1 = needed. Reads git and the lock file only."""`**
+**319: `  """--check: is a sync needed? Exit 0 = up to date, 1 = needed. Reads git and the lock file only."""`**
 
 Its description: exit code 0 means no sync is needed, 1 means one is. It reads only git and the lock file.
 
-**315: `  lock = load_yaml(LOCK)`**
+**320: `  lock = load_yaml(LOCK)`**
 
 The lock file.
 
-**316: `  if not lock:`**
+**321: `  if not lock:`**
 
 None yet:
 
-**317: `    print(CFG['check_no_lock'])`**
+**322: `    print(CFG['check_no_lock'])`**
 
 say so,
 
-**318: `    return 1`**
+**323: `    return 1`**
 
 a sync is needed.
 
-**319: `  stale = []`**
+**324: `  stale = []`**
 
 The reasons a sync is needed.
 
-**320: `  for f in ('manifest', 'extras'):`**
+**325: `  for f in ('manifest', 'extras'):`**
 
 For the manifest and the exceptions list:
 
-**321: `    if lock.get(f'{f}_sha256') != sha256(SYNC / f'{f}.yaml'):`**
+**326: `    if lock.get(f'{f}_sha256') != sha256(SYNC / f'{f}.yaml'):`**
 
 if the file's fingerprint differs from the one recorded,
 
-**322: `      stale.append(setTmplt(CFG['check_edited'], {'file': f'sync/{f}.yaml'}))`**
+**327: `      stale.append(setTmplt(CFG['check_edited'], {'file': f'sync/{f}.yaml'}))`**
 
 it was edited since the last sync.
 
-**323: `  P = digpaths.table(ROOT)`**
+**328: `  P = digpaths.table(ROOT)`**
 
 The DigRepo folders by name.
 
-**324: `  for name, spec in manifest.items():`**
+**329: `  for name, spec in manifest.items():`**
 
 For each source:
 
-**325: `    repo = Path(sources[name])`**
+**330: `    repo = Path(sources[name])`**
 
 its folder,
 
-**326: `    old = ((lock.get('sources') or {}).get(name) or {}).get('sha')`**
+**331: `    old = ((lock.get('sources') or {}).get(name) or {}).get('sha')`**
 
 the commit last copied,
 
-**327: `    head = git(repo, 'rev-parse', 'HEAD').strip()`**
+**332: `    head = git(repo, 'rev-parse', 'HEAD').strip()`**
 
 its last commit now.
 
-**328: `    if spec.get('marks'):`**
+**333: `    if spec.get('marks'):`**
 
 A source that follows marks:
 
-**329: `      if old != head or lock.get('updates_sha256') != sha256(UPDATES):`**
+**334: `      if old != head or lock.get('updates_sha256') != sha256(UPDATES):`**
 
 if neither the source's commit nor the marks changed since the last sync, there is nothing to look at. Otherwise
 
-**330: `        todo = marks_plan(name, repo, spec, P[spec['dest']].relative_to(ROOT))`**
+**335: `        todo = marks_plan(name, repo, spec, P[spec['dest']].relative_to(ROOT))`**
 
 work out what a sync would do (about half a second).
 
-**331: `        if todo['add'] or todo['change'] or todo['remove']:`**
+**336: `        if todo['add'] or todo['change'] or todo['remove']:`**
 
 If it would change anything,
 
-**332: `          stale.append(setTmplt(CFG['check_marks'], {'name': name, **{k: len(todo[k]) for k in ('add', 'change', 'remove')}}))`**
+**337: `          stale.append(setTmplt(CFG['check_marks'], {'name': name, **{k: len(todo[k]) for k in ('add', 'change', 'remove')}}))`**
 
 report how many files it would add, change and remove.
 
-**333: `      continue`**
+**338: `      continue`**
 
 The rest of the loop is for sources that follow rules.
 
-**334: `    if old == head:`**
+**339: `    if old == head:`**
 
 The same:
 
-**335: `      continue`**
+**340: `      continue`**
 
 nothing changed in this source.
 
-**336: `    if not old:`**
+**341: `    if not old:`**
 
 A source the lock file does not know:
 
-**337: `      stale.append(setTmplt(CFG['check_new_source'], {'name': name}))`**
+**342: `      stale.append(setTmplt(CFG['check_new_source'], {'name': name}))`**
 
 needs a sync.
 
-**338: `      continue`**
+**343: `      continue`**
 
 Next source.
 
-**339: `    changed = [l for l in git(repo, 'diff', '--name-only', old, head).splitlines() if l]`**
+**344: `    changed = [l for l in git(repo, 'diff', '--name-only', old, head).splitlines() if l]`**
 
 The files changed between the two commits (`git diff --name-only`), deleted files included.
 
-**340: `    tracked = head_files(repo)`**
+**345: `    tracked = head_files(repo)`**
 
 The files of the last commit.
 
-**341: `    sel = set(select(repo, spec)[0])`**
+**346: `    sel = set(select(repo, spec)[0])`**
 
 What DigRepo takes from it: the manifest's rules,
 
-**342: `    sel |= extra_files(tracked, extras.get(name), spec.get('exclude', []))[0]`**
+**347: `    sel |= extra_files(tracked, extras.get(name), spec.get('exclude', []))[0]`**
 
 the exceptions,
 
-**343: `    keys = lock_cells(lock, name) | {(f, c) for f, cs in (spec.get('roots') or {}).items() for c in cs}`**
+**348: `    keys = lock_cells(lock, name) | {(f, c) for f, cs in (spec.get('roots') or {}).items() for c in cs}`**
 
 the cells of the last closure and the roots,
 
-**344: `    sel |= {r for k, rs in cell_index(tracked, spec).items() if k in keys for r in rs}`**
+**349: `    sel |= {r for k, rs in cell_index(tracked, spec).items() if k in keys for r in rs}`**
 
 with all their files,
 
-**345: `    dest_rel = P[spec['dest']].relative_to(ROOT)`**
+**350: `    dest_rel = P[spec['dest']].relative_to(ROOT)`**
 
 and every file DigRepo holds now in the source's folder
 
-**346: `    sel |= {str(Path(p).relative_to(dest_rel)) for p in git(ROOT, 'ls-files', str(dest_rel)).splitlines() if p}`**
+**351: `    sel |= {str(Path(p).relative_to(dest_rel)) for p in git(ROOT, 'ls-files', str(dest_rel)).splitlines() if p}`**
 
 (this catches a selected file that the source deleted).
 
-**347: `    hits = sorted(c for c in changed if c in sel)`**
+**352: `    hits = sorted(c for c in changed if c in sel)`**
 
 The changed files that DigRepo takes. A change in a selected schematic that places a new cell is among them, so a new
 dependency is never missed.
 
-**348: `    if hits:`**
+**353: `    if hits:`**
 
 If there are any,
 
-**349: `      stale.append(setTmplt(CFG['check_changed'], {'name': name, 'n': len(hits), 'old': old[:10],`**
+**354: `      stale.append(setTmplt(CFG['check_changed'], {'name': name, 'n': len(hits), 'old': old[:10],`**
 
 record how many, the two commits, and the first file,
 
-**350: `                                                  'head': head[:10], 'first': hits[0]}))`**
+**355: `                                                  'head': head[:10], 'first': hits[0]}))`**
 
 (the rest of the values).
 
-**351: `  if stale:`**
+**356: `  if stale:`**
 
 Any reason found:
 
-**352: `    print('\n'.join(stale))`**
+**357: `    print('\n'.join(stale))`**
 
 print them,
 
-**353: `    return 1`**
+**358: `    return 1`**
 
 and say a sync is needed.
 
-**354: `  print(CFG['check_up_to_date'])`**
+**359: `  print(CFG['check_up_to_date'])`**
 
 No reason: print "up to date",
 
-**355: `  return 0`**
+**360: `  return 0`**
 
 and return 0.
 
 ### 7.9 The exceptions list commands
 
-#### `marks_plan` (line 358)
+#### `marks_plan` (line 363)
 
-**358: `def marks_plan(name, repo, spec, dest_rel):`**
+**363: `def marks_plan(name, repo, spec, dest_rel):`**
 
 Defines `marks_plan`, used by the sync, by `--check` and by `tests/test_round_trip.py`.
 
-**359: `  """What the marks of sync/updates.yml mean for one source at its last commit (marks.plan)."""`**
+**364: `  """What the marks of sync/updates.yml mean for one source at its last commit (marks.plan)."""`**
 
 Its description.
 
-**360: `  choice = marks.choice_at_head(name, repo, ROOT, str(dest_rel), CFG['xschem_sharedir'], stage, SYNC)`**
+**365: `  choice = marks.choice_at_head(name, repo, ROOT, str(dest_rel), CFG['xschem_sharedir'], stage, SYNC)`**
 
 Read the source's last commit, build the graph of its cells, and apply the marks to it.
 
-**361: `  return marks.plan(choice, ROOT, str(dest_rel), spec.get('exclude', []))`**
+**366: `  return marks.plan(choice, ROOT, str(dest_rel), spec.get('exclude', []))`**
 
 Compare the result with DigRepo's copy: the files to add, change and remove, and the reasons to refuse. Files that match the manifest's `exclude` patterns are never copied.
 
-#### `stage_marks` (line 364)
+#### `stage_marks` (line 369)
 
-**364: `def stage_marks(name, repo, spec, st, dest_rel, extra):`**
+**369: `def stage_marks(name, repo, spec, st, dest_rel, extra):`**
 
 Defines `stage_marks`: step 2 for a source with marks.
 
-**365: `  """Step 2 for a source with marks: st holds DigRepo's own copy already; take the excluded files out of it`**
+**370: `  """Step 2 for a source with marks: st holds DigRepo's own copy already; take the excluded files out of it`**
 
 Unlike a source with rules, the staged copy starts from DigRepo's own copy, because files without a mark must stay as they are.
 
-**366: `  and put the new and changed files of the included cells (and the extras) in.`**
+**371: `  and put the new and changed files of the included cells (and the extras) in.`**
 
 Only the files the marks speak of are touched.
 
-**367: `  Returns (files now staged, marks.plan's result)."""`**
+**372: `  Returns (files now staged, marks.plan's result)."""`**
 
 It returns every file staged for this source, and the plan.
 
-**368: `  todo = marks_plan(name, repo, spec, dest_rel)`**
+**373: `  todo = marks_plan(name, repo, spec, dest_rel)`**
 
 What the marks ask for.
 
-**369: `  for r in todo['remove']:`**
+**374: `  for r in todo['remove']:`**
 
 Each file of an excluded cell
 
-**370: `    if r not in extra:`**
+**375: `    if r not in extra:`**
 
 that is not on the exceptions list
 
-**371: `      (st / dest_rel / r).unlink()  # inside this run's own staging folder`**
+**376: `      (st / dest_rel / r).unlink()  # inside this run's own staging folder`**
 
 is taken out of the staging folder. DigRepo's own file is moved aside later, by `apply_plan`.
 
-**372: `  stage(repo, sorted({*todo['add'], *todo['change'], *extra}), st / dest_rel)`**
+**377: `  stage(repo, sorted({*todo['add'], *todo['change'], *extra}), st / dest_rel, extra)`**
 
 The new and changed files of the included cells, and the exceptions, are copied from the source's last commit.
 
-**373: `  for key, values in todo['problems']:`**
+**378: `  for key, values in todo['problems']:`**
 
 Each reason to refuse
 
-**374: `    print(f'{name}: ' + setTmplt(CFG[key], values))`**
+**379: `    print(f'{name}: ' + setTmplt(CFG[key], values))`**
 
 is printed; its text is in `sync.yaml`. `stage_rules` then refuses the sync.
 
-**375: `  counts = {k: len(todo[k]) for k in ('add', 'change', 'remove', 'left')}`**
+**380: `  counts = {k: len(todo[k]) for k in ('add', 'change', 'remove', 'left')}`**
 
 The numbers of files for the report:
 
-**376: `  cells = sum(len(c) for c in todo['cells'].values())`**
+**381: `  cells = sum(len(c) for c in todo['cells'].values())`**
 
 and the number of included cells.
 
-**377: `  print(setTmplt(CFG['marks_line'], {'name': name, 'cells': cells, **counts}))`**
+**382: `  print(setTmplt(CFG['marks_line'], {'name': name, 'cells': cells, **counts}))`**
 
 One line, for example `std28_lib marks: 0 cells included; 0 files to add, ...`.
 
-**378: `  staged = {str(p.relative_to(st / dest_rel)) for p in (st / dest_rel).rglob('*') if p.is_file()}`**
+**383: `  staged = {str(p.relative_to(st / dest_rel)) for p in (st / dest_rel).rglob('*') if p.is_file()}`**
 
 Every file now in the staged copy, named from its top folder.
 
-**379: `  return staged, todo`**
+**384: `  return staged, todo`**
 
 Both results.
 
-#### `marks_dep_check` (line 382)
+#### `marks_dep_check` (line 387)
 
-**382: `def marks_dep_check(name, lib, todo, roots):`**
+**387: `def marks_dep_check(name, lib, todo, roots):`**
 
 Defines `marks_dep_check`: step 4 for a source with marks.
 
-**383: `  """Step 4 for a source with marks: every symbol an included schematic uses is staged. Schematics without a`**
+**388: `  """Step 4 for a source with marks: every symbol an included schematic uses is staged. Schematics without a`**
 
 An included schematic must be complete in DigRepo.
 
-**384: `  mark are only counted. Returns True if something is missing."""`**
+**389: `  mark are only counted. Returns True if something is missing."""`**
 
 A schematic without a mark may lack a symbol: nobody asked for it to be kept up to date.
 
-**385: `  included = [r for r in (*todo['add'], *todo['change'], *todo['same']) if r.endswith('.sch')]`**
+**390: `  included = [r for r in (*todo['add'], *todo['change'], *todo['same']) if r.endswith('.sch')]`**
 
 The schematics of the included cells.
 
-**386: `  need = dep_check(lib, CFG['xschem_sharedir'], roots, included)`**
+**391: `  need = dep_check(lib, CFG['xschem_sharedir'], roots, included)`**
 
 What they use that the staged copy lacks.
 
-**387: `  bad = {ref: users for ref, users in need.items() if ref.endswith('.sym')}   # no .sch: a primitive`**
+**392: `  bad = {ref: users for ref, users in need.items() if ref.endswith('.sym')}   # no .sch: a primitive`**
 
 A missing schematic is no fault here: a primitive such as NMOS has only a symbol, and the graph has already followed the others.
 
-**388: `  for ref, users in sorted(bad.items()):`**
+**393: `  for ref, users in sorted(bad.items()):`**
 
 Each missing symbol
 
-**389: `    print(setTmplt(CFG['marks_missing'], {'name': name, 'sch': sorted(users)[0], 'ref': ref}))`**
+**394: `    print(setTmplt(CFG['marks_missing'], {'name': name, 'sch': sorted(users)[0], 'ref': ref}))`**
 
 is printed with a schematic that uses it. This happens when a cell is marked Partial and DigRepo does not have it.
 
-**390: `  others = [r for r in todo['left'] if r.endswith('.sch')]`**
+**395: `  others = [r for r in todo['left'] if r.endswith('.sch')]`**
 
 The schematics without a mark.
 
-**391: `  lacking = {u for ref, users in dep_check(lib, CFG['xschem_sharedir'], roots, others).items()`**
+**396: `  lacking = {u for ref, users in dep_check(lib, CFG['xschem_sharedir'], roots, others).items()`**
 
 Those of them that use a symbol the copy lacks,
 
-**392: `             if ref.endswith('.sym') for u in users}`**
+**397: `             if ref.endswith('.sym') for u in users}`**
 
 each counted once.
 
-**393: `  if lacking:`**
+**398: `  if lacking:`**
 
 If there are any,
 
-**394: `    print(setTmplt(CFG['marks_leftover'], {'name': name, 'n': len(lacking)}))`**
+**399: `    print(setTmplt(CFG['marks_leftover'], {'name': name, 'n': len(lacking)}))`**
 
 a note says how many.
 
-**395: `  return bool(bad)`**
+**400: `  return bool(bad)`**
 
 True refuses the sync.
 
-#### `move_aside` (line 398)
+#### `move_aside` (line 403)
 
-**398: `def move_aside(manifest, name, paths):`**
+**403: `def move_aside(manifest, name, paths):`**
 
 Defines `move_aside`, the `--move-aside` command.
 
-**399: `  """--move-aside: take files or folders out of the copy of a source with marks, and commit only that. A file`**
+**404: `  """--move-aside: take files or folders out of the copy of a source with marks, and commit only that. A file`**
 
 It commits only the files named, nothing else that may be changed in DigRepo.
 
-**400: `  that was moved by hand already is taken as moved."""`**
+**405: `  that was moved by hand already is taken as moved."""`**
 
 So it also completes a move made by hand.
 
-**401: `  spec = manifest.get(name) or {}`**
+**406: `  spec = manifest.get(name) or {}`**
 
 The source's manifest entry.
 
-**402: `  if not spec.get('marks'):`**
+**407: `  if not spec.get('marks'):`**
 
 A source that follows rules
 
-**403: `    print(setTmplt(CFG['aside_not_marks'], {'name': name}))`**
+**408: `    print(setTmplt(CFG['aside_not_marks'], {'name': name}))`**
 
 would get the files back at the next sync, so this is refused:
 
-**404: `    return 1`**
+**409: `    return 1`**
 
 nothing is moved.
 
-**405: `  P = digpaths.table(ROOT)`**
+**410: `  P = digpaths.table(ROOT)`**
 
 The folder names of `paths.yaml`.
 
-**406: `  dest_rel = P[spec['dest']].relative_to(ROOT)`**
+**411: `  dest_rel = P[spec['dest']].relative_to(ROOT)`**
 
 The source's folder in DigRepo, for example `std28_lib`.
 
-**407: `  aside = P['work'] / 'removed' / time.strftime('%Y-%m-%d_%H%M%S')`**
+**412: `  aside = P['work'] / 'removed' / time.strftime('%Y-%m-%d_%H%M%S')`**
 
 Where the files go: `work/removed/` and the date and time.
 
-**408: `  where = [str(dest_rel / p.rstrip('/')) for p in paths]`**
+**413: `  where = [str(dest_rel / p.rstrip('/')) for p in paths]`**
 
 The paths as seen from DigRepo's top folder, for example `std28_lib/km_lib`.
 
-**409: `  n = 0`**
+**414: `  n = 0`**
 
 The number of files, counted
 
-**410: `  for path in where:`**
+**415: `  for path in where:`**
 
 over all paths, before anything is moved.
 
-**411: `    tracked = [r for r in git(ROOT, 'ls-files', path).splitlines() if r]`**
+**416: `    tracked = [r for r in git(ROOT, 'ls-files', path).splitlines() if r]`**
 
 The files git knows under this path.
 
-**412: `    if not tracked or Path(path) == dest_rel:`**
+**417: `    if not tracked or Path(path) == dest_rel:`**
 
 If there are none, or the path is the whole copy,
 
-**413: `      print(setTmplt(CFG['aside_nothing'], {'name': name, 'path': path}))`**
+**418: `      print(setTmplt(CFG['aside_nothing'], {'name': name, 'path': path}))`**
 
 say so
 
-**414: `      return 1`**
+**419: `      return 1`**
 
 and stop.
 
-**415: `    n += len(tracked)`**
+**420: `    n += len(tracked)`**
 
 Otherwise add them to the count.
 
-**416: `  for path in where:`**
+**421: `  for path in where:`**
 
 Now the move: for every path
 
-**417: `    for r in git(ROOT, 'ls-files', path).splitlines():`**
+**422: `    for r in git(ROOT, 'ls-files', path).splitlines():`**
 
 and every file git knows under it
 
-**418: `      if (ROOT / r).is_file():`**
+**423: `      if (ROOT / r).is_file():`**
 
 that has not been moved by hand already,
 
-**419: `        (aside / r).parent.mkdir(parents=True, exist_ok=True)`**
+**424: `        (aside / r).parent.mkdir(parents=True, exist_ok=True)`**
 
 make its folder in `work/removed/...`
 
-**420: `        shutil.move(ROOT / r, aside / r)`**
+**425: `        shutil.move(ROOT / r, aside / r)`**
 
 and move it there. Nothing is deleted.
 
-**421: `  values = {'name': name, 'paths': ', '.join(paths), 'n': n, 'aside': rel(P['work'] / 'removed')}`**
+**426: `  values = {'name': name, 'paths': ', '.join(paths), 'n': n, 'aside': rel(P['work'] / 'removed')}`**
 
 The values for the commit message:
 
-**422: `  msg = setTmplt(CFG['aside_msg'], values)`**
+**427: `  msg = setTmplt(CFG['aside_msg'], values)`**
 
 its text is `aside_msg` in `sync.yaml`. It starts with `sync:`, as DigRepo's commit check requires of commits that change a copy.
 
-**423: `  subprocess.run(['git', '-C', str(ROOT), 'commit', '-q', '-m', msg, '--', *where], check=True)`**
+**428: `  subprocess.run(['git', '-C', str(ROOT), 'commit', '-q', '-m', msg, '--', *where], check=True)`**
 
 Commit the removal of these paths, and only that.
 
-**424: `  print(msg)`**
+**429: `  print(msg)`**
 
 Show the message
 
-**425: `  return 0`**
+**430: `  return 0`**
 
 and end without an error.
 
-#### `edit_extras` (line 428)
+#### `edit_extras` (line 433)
 
-**428: `def edit_extras(sources, name, paths, note, remove=False):`**
+**433: `def edit_extras(sources, name, paths, note, remove=False):`**
 
 Defines `edit_extras`, the `--add-extra` and `--remove-extra` commands.
 
-**429: `  """--add-extra / --remove-extra: change sync/extras.yaml (each path checked against the source)."""`**
+**434: `  """--add-extra / --remove-extra: change sync/extras.yaml (each path checked against the source)."""`**
 
 Its description: each path added is first checked against the source.
 
-**430: `  extras = load_yaml(SYNC / 'extras.yaml')`**
+**435: `  extras = load_yaml(SYNC / 'extras.yaml')`**
 
 The exceptions list as it is now.
 
-**431: `  entries = list(extras.get(name) or [])`**
+**436: `  entries = list(extras.get(name) or [])`**
 
 This source's entries (a copy, to change).
 
-**432: `  have = {str(e['path']).rstrip('/') for e in entries}`**
+**437: `  have = {str(e['path']).rstrip('/') for e in entries}`**
 
 Their paths.
 
-**433: `  bad = False`**
+**438: `  bad = False`**
 
 Set when a path cannot be added or removed.
 
-**434: `  if remove:`**
+**439: `  if remove:`**
 
 Removing:
 
-**435: `    gone = {p.rstrip('/') for p in paths}`**
+**440: `    gone = {p.rstrip('/') for p in paths}`**
 
 the paths to remove;
 
-**436: `    for p in sorted(gone - have):`**
+**441: `    for p in sorted(gone - have):`**
 
 those not in the list
 
-**437: `      print(setTmplt(CFG['extras_not_listed'], {'name': name, 'path': p}))`**
+**442: `      print(setTmplt(CFG['extras_not_listed'], {'name': name, 'path': p}))`**
 
 are reported,
 
-**438: `      bad = True`**
+**443: `      bad = True`**
 
 as an error;
 
-**439: `    entries = [e for e in entries if str(e['path']).rstrip('/') not in gone]`**
+**444: `    entries = [e for e in entries if str(e['path']).rstrip('/') not in gone]`**
 
 the others are dropped from the entries.
 
-**440: `  else:`**
+**445: `  else:`**
 
 Adding:
 
-**441: `    if name not in sources:`**
+**446: `    if name not in sources:`**
 
 a source not in the sources file
 
-**442: `      print(setTmplt(CFG['extras_no_source'], {'name': name}))`**
+**447: `      print(setTmplt(CFG['extras_no_source'], {'name': name}))`**
 
 is reported,
 
-**443: `      return 1`**
+**448: `      return 1`**
 
 and nothing is written.
 
-**444: `    tracked = head_files(Path(sources[name]))`**
+**449: `    tracked = head_files(Path(sources[name]))`**
 
 The files of the source's last commit.
 
-**445: `    for p in paths:`**
+**450: `    for p in paths:`**
 
 For each path to add:
 
-**446: `      p = p.rstrip('/')`**
+**451: `      p = p.rstrip('/')`**
 
 without a final `/`;
 
-**447: `      if p in have:`**
+**452: `      if p in have:`**
 
 already listed:
 
-**448: `        print(setTmplt(CFG['extras_already'], {'name': name, 'path': p}))`**
+**453: `        print(setTmplt(CFG['extras_already'], {'name': name, 'path': p}))`**
 
 say so,
-
-**449: `        continue`**
-
-and skip it.
-
-**450: `      files, missing = extra_files(tracked, [{'path': p}])`**
-
-What the path would copy.
-
-**451: `      if missing:`**
-
-Nothing (not a tracked file or folder):
-
-**452: `        print(setTmplt(CFG['extras_untracked'], {'name': name, 'path': p}))`**
-
-report it,
-
-**453: `        bad = True`**
-
-as an error,
 
 **454: `        continue`**
 
 and skip it.
 
-**455: `      entries.append({'path': p, 'added': time.strftime('%Y-%m-%d'), 'note': note or ''})`**
+**455: `      files, missing = extra_files(tracked, [{'path': p}])`**
+
+What the path would copy.
+
+**456: `      if missing:`**
+
+Nothing (not a tracked file or folder):
+
+**457: `        print(setTmplt(CFG['extras_untracked'], {'name': name, 'path': p}))`**
+
+report it,
+
+**458: `        bad = True`**
+
+as an error,
+
+**459: `        continue`**
+
+and skip it.
+
+**460: `      entries.append({'path': p, 'added': time.strftime('%Y-%m-%d'), 'note': note or ''})`**
 
 Otherwise add an entry with today's date and the note.
 
-**456: `      print(setTmplt(CFG['extras_added'], {'name': name, 'path': p, 'n': len(files)}))`**
+**461: `      print(setTmplt(CFG['extras_added'], {'name': name, 'path': p, 'n': len(files)}))`**
 
 Report it, with the number of files it copies.
 
-**457: `  if entries:`**
+**462: `  if entries:`**
 
 If the source has entries left,
 
-**458: `    extras[name] = entries`**
+**463: `    extras[name] = entries`**
 
 store them;
 
-**459: `  else:`**
+**464: `  else:`**
 
 otherwise
 
-**460: `    extras.pop(name, None)`**
+**465: `    extras.pop(name, None)`**
 
 remove the source from the list.
 
-**461: `  body = yaml.safe_dump(extras, sort_keys=False) if extras else ''`**
+**466: `  body = yaml.safe_dump(extras, sort_keys=False) if extras else ''`**
 
 The list as YAML (nothing if empty),
 
-**462: `  (SYNC / 'extras.yaml').write_text(CFG['extras_header'] + body)`**
+**467: `  (SYNC / 'extras.yaml').write_text(CFG['extras_header'] + body)`**
 
 written with its explanatory header from `sync.yaml`.
 
-**463: `  return 1 if bad else 0`**
+**468: `  return 1 if bad else 0`**
 
 Exit code 1 if any path was wrong.
 
 ### 7.10 The steps of a sync
 
-#### `run_tests` (line 466)
+#### `run_tests` (line 471)
 
-**466: `def run_tests(tree):`**
+**471: `def run_tests(tree):`**
 
 Defines `run_tests`, step 5.
 
-**467: `  """Run DigRepo's unit tests (tests/) inside the staged tree: (passed, last line of their report)."""`**
+**472: `  """Run DigRepo's unit tests (tests/) inside the staged tree: (passed, last line of their report)."""`**
 
 Its description: runs DigRepo's unit tests on the staged copy; returns whether they passed, and the last line of their report.
 
-**468: `  tests = tree / 'tests'`**
+**473: `  tests = tree / 'tests'`**
 
 The staged copy's test folder.
 
-**469: `  if not tests.is_dir():`**
+**474: `  if not tests.is_dir():`**
 
 None (as in the example):
 
-**470: `    return True, 'no tests/ folder'`**
+**475: `    return True, 'no tests/ folder'`**
 
 counts as passed.
 
-**471: `  r = subprocess.run([sys.executable, '-m', 'unittest', 'discover', '-s', str(tests), '-t', str(tree)],`**
+**476: `  r = subprocess.run([sys.executable, '-m', 'unittest', 'discover', '-s', str(tests), '-t', str(tree)],`**
 
 Runs `python -m unittest discover` on it, from the staged copy's top, so the tests see the staged files, not DigRepo's.
 
-**472: `                     capture_output=True, text=True, cwd=tree)`**
+**477: `                     capture_output=True, text=True, cwd=tree)`**
 
 (Output kept, as text; run in the staged copy.)
 
-**473: `  return r.returncode == 0, (r.stdout + r.stderr).strip().splitlines()[-1:]`**
+**478: `  return r.returncode == 0, (r.stdout + r.stderr).strip().splitlines()[-1:]`**
 
 Passed if the exit code is 0; the report's last line, such as `OK (skipped=2)`.
 
-#### `stage_rules` (line 476)
+#### `stage_rules` (line 481)
 
-**476: `def stage_rules(sources, manifest, extras, st, P):`**
+**481: `def stage_rules(sources, manifest, extras, st, P):`**
 
 Defines `stage_rules`, step 2 (section 1, table).
 
-**477: `  """Step 2: stage each source's rule-based selection plus its extras into the staging folder st.`**
+**482: `  """Step 2: stage each source's rule-based selection plus its extras into the staging folder st.`**
 
 Its description: copies each source's rule-based selection and its exceptions into the staging folder st.
 
-**478: `  Returns (shas, plan, ex_keys, todos, bad): plan = [(source, dest folder, set of staged paths)],`**
+**483: `  Returns (shas, plan, ex_keys, todos, bad): plan = [(source, dest folder, set of staged paths)],`**
 
 It returns the source commits, the plan (per source: its name, its destination folder, the set of files staged), the cells of the exceptions,
 
-**479: `  todos = {source with marks: marks.plan's result}."""`**
+**484: `  todos = {source with marks: marks.plan's result}."""`**
 
 the plans of the sources with marks, and whether there was an error.
 
-**480: `  shas, plan, ex_keys, todos, bad = {}, [], {}, {}, False`**
+**485: `  shas, plan, ex_keys, todos, bad = {}, [], {}, {}, False`**
 
 The five results, empty.
 
-**481: `  for name, spec in manifest.items():`**
+**486: `  for name, spec in manifest.items():`**
 
 For each source, in the manifest's order:
 
-**482: `    repo = Path(sources[name])`**
+**487: `    repo = Path(sources[name])`**
 
 its folder on this machine.
 
-**483: `    if git(repo, 'status', '--porcelain', '--untracked-files=no').strip():`**
+**488: `    if git(repo, 'status', '--porcelain', '--untracked-files=no').strip():`**
 
 If it has uncommitted changes,
 
-**484: `      print(f'note: {name} has uncommitted changes; only its HEAD is copied')`**
+**489: `      print(f'note: {name} has uncommitted changes; only its HEAD is copied')`**
 
 say that only its last commit is copied (a note, not an error).
 
-**485: `    shas[name] = git(repo, 'rev-parse', 'HEAD').strip()`**
+**490: `    shas[name] = git(repo, 'rev-parse', 'HEAD').strip()`**
 
 Its last commit.
 
-**486: `    rels, missing = select(repo, spec)`**
+**491: `    rels, missing = select(repo, spec)`**
 
 The manifest's rules,
 
-**487: `    ex, ex_missing = extra_files(head_files(repo), extras.get(name), spec.get('exclude', []))`**
+**492: `    ex, ex_missing = extra_files(head_files(repo), extras.get(name), spec.get('exclude', []))`**
 
 and its exceptions.
 
-**488: `    if missing:`**
+**493: `    if missing:`**
 
 A file listed under `files:` that the source does not track:
 
-**489: `      print(f'{name}: manifest files not tracked in the source: {missing}')`**
+**494: `      print(f'{name}: manifest files not tracked in the source: {missing}')`**
 
 report it,
 
-**490: `      bad = True`**
+**495: `      bad = True`**
 
 an error.
 
-**491: `    if ex_missing:`**
+**496: `    if ex_missing:`**
 
 An exception that matches nothing:
 
-**492: `      print(setTmplt(CFG['extras_missing'], {'name': name, 'paths': ex_missing}))`**
+**497: `      print(setTmplt(CFG['extras_missing'], {'name': name, 'paths': ex_missing}))`**
 
 report it,
 
-**493: `      bad = True`**
+**498: `      bad = True`**
 
 an error.
 
-**494: `    rels = sorted(set(rels) | ex)`**
+**499: `    rels = sorted(set(rels) | ex)`**
 
 Rules and exceptions together.
 
-**495: `    ex_keys[name] = {cell_of(r) for r in ex if '/' in r}`**
+**500: `    ex_keys[name] = {cell_of(r) for r in ex if '/' in r}`**
 
 The cells of the exceptions: listing one counts as approving it, so `grow` never holds them.
 
-**496: `    dest_rel = P[spec['dest']].relative_to(ROOT)`**
+**501: `    dest_rel = P[spec['dest']].relative_to(ROOT)`**
 
 The destination folder inside DigRepo, for example `std28_lib`.
 
-**497: `    if spec.get('marks'):`**
+**502: `    if spec.get('marks'):`**
 
 A source that follows marks:
 
-**498: `      staged, todos[name] = stage_marks(name, repo, spec, st, dest_rel, ex)`**
+**503: `      staged, todos[name] = stage_marks(name, repo, spec, st, dest_rel, ex)`**
 
 change only what the marks ask for (`stage_marks`),
 
-**499: `      bad = bad or bool(todos[name]['problems'])`**
+**504: `      bad = bad or bool(todos[name]['problems'])`**
 
 note whether there is a reason to refuse,
 
-**500: `      plan.append((name, dest_rel, staged))`**
+**505: `      plan.append((name, dest_rel, staged))`**
 
 add it to the plan,
 
-**501: `      continue`**
+**506: `      continue`**
 
 and go on to the next source.
 
-**502: `    if (st / dest_rel).exists():`**
+**507: `    if (st / dest_rel).exists():`**
 
 The staging folder starts as a copy of DigRepo; its old copy of this source
 
-**503: `      shutil.rmtree(st / dest_rel)  # inside this run's own staging folder`**
+**508: `      shutil.rmtree(st / dest_rel)  # inside this run's own staging folder`**
 
 is removed first. This removes only files inside this run's own staging folder, as the comment says.
 
-**504: `    stage(repo, rels, st / dest_rel)`**
+**509: `    stage(repo, rels, st / dest_rel, ex)`**
 
 Copy the selection from the source's last commit.
 
-**505: `    print(f'{name} @ {shas[name][:10]}: {len(rels)} files staged -> {dest_rel}/')`**
+**510: `    print(f'{name} @ {shas[name][:10]}: {len(rels)} files staged -> {dest_rel}/')`**
 
 Report it: `lib @ 8959a7b72d: 3 files staged -> std28_lib/` in the example.
 
-**506: `    plan.append((name, dest_rel, set(rels)))`**
+**511: `    plan.append((name, dest_rel, set(rels)))`**
 
 Add the source to the plan.
 
-**507: `  return shas, plan, ex_keys, todos, bad`**
+**512: `  return shas, plan, ex_keys, todos, bad`**
 
 Returns the five results.
 
-#### `grow` (line 510)
+#### `grow` (line 515)
 
-**510: `def grow(sources, manifest, plan, ex_keys, todos, st, accept_new):`**
+**515: `def grow(sources, manifest, plan, ex_keys, todos, st, accept_new):`**
 
 Defines `grow`, step 3 (section 3).
 
-**511: `  """Step 3: for each source with roots, stage every cell the roots, the extras and the staged`**
+**516: `  """Step 3: for each source with roots, stage every cell the roots, the extras and the staged`**
 
 Its description: for each source with roots, stages every cell that the roots, the exceptions and the staged schematics need.
 
-**512: `  schematics need (the closure). Cells not in the lock file yet are held unless accept_new.`**
+**517: `  schematics need (the closure). Cells not in the lock file yet are held unless accept_new.`**
 
 Cells the lock file does not list are held unless `--accept-new` was given.
 
-**513: `  Changes plan in place; returns (cells, held, news, lefts, bad)."""`**
+**518: `  Changes plan in place; returns (cells, held, news, lefts, bad)."""`**
 
 It adds the closure's files to the plan, and returns the cells, whether anything is held, the lists of new cells and of cells no
 longer needed (for the commit message), and whether there was an error.
 
-**514: `  lock = load_yaml(LOCK)`**
+**519: `  lock = load_yaml(LOCK)`**
 
 The lock file of the last sync.
 
-**515: `  cells, held, news, lefts, bad = {}, False, [], [], False`**
+**520: `  cells, held, news, lefts, bad = {}, False, [], [], False`**
 
 The five results, empty.
 
-**516: `  for i, (name, dest_rel, rels) in enumerate(plan):`**
+**521: `  for i, (name, dest_rel, rels) in enumerate(plan):`**
 
 For each source in the plan, with its place i in the plan:
 
-**517: `    spec = manifest[name]`**
+**522: `    spec = manifest[name]`**
 
 its manifest entry.
 
-**518: `    if name in todos:`**
+**523: `    if name in todos:`**
 
 For a source with marks the cells are known already (`marks.plan`):
 
-**519: `      cells[name], new = todos[name]['cells'], todos[name]['new']`**
+**524: `      cells[name], new = todos[name]['cells'], todos[name]['new']`**
 
 those included, for the lock file, and those of which DigRepo has no file yet.
 
-**520: `      news += new`**
+**525: `      news += new`**
 
 The new ones and
 
-**521: `      lefts += todos[name]['gone']`**
+**526: `      lefts += todos[name]['gone']`**
 
 the excluded ones whose files are removed go into the commit message.
 
-**522: `      if new and not accept_new:`**
+**527: `      if new and not accept_new:`**
 
 New cells become public only with `--accept-new`.
 
-**523: `        held = True`**
+**528: `        held = True`**
 
 Without it the sync stops before step 6,
 
-**524: `        print(setTmplt(CFG['held_head'], {'name': name, 'n': len(new)}) + ''.join(f'\n    {k}' for k in new))`**
+**529: `        print(setTmplt(CFG['held_head'], {'name': name, 'n': len(new)}) + ''.join(f'\n    {k}' for k in new))`**
 
 and lists them.
 
-**525: `      continue`**
+**530: `      continue`**
 
 The closure below is for sources with roots.
 
-**526: `    if 'roots' not in spec:`**
+**531: `    if 'roots' not in spec:`**
 
 No roots (CarrySave, SimLib, verilogParse):
 
-**527: `      continue`**
+**532: `      continue`**
 
 nothing to do.
 
-**528: `    repo = Path(sources[name])`**
+**533: `    repo = Path(sources[name])`**
 
 Its folder.
 
-**529: `    idx = cell_index(head_files(repo), spec)`**
+**534: `    idx = cell_index(head_files(repo), spec)`**
 
 The table of cells the closure may take.
 
-**530: `    seeds = []`**
+**535: `    seeds = []`**
 
 The seeds: first the roots.
 
-**531: `    for folder, names in (spec.get('roots') or {}).items():`**
+**536: `    for folder, names in (spec.get('roots') or {}).items():`**
 
 For each folder of roots
 
-**532: `      for c in names:`**
+**537: `      for c in names:`**
 
 and each root cell in it:
 
-**533: `        if (folder, c) not in idx:`**
+**538: `        if (folder, c) not in idx:`**
 
 a root the source does not have
 
-**534: `          print(setTmplt(CFG['root_missing'], {'name': name, 'cell': f'{folder}/{c}'}))`**
+**539: `          print(setTmplt(CFG['root_missing'], {'name': name, 'cell': f'{folder}/{c}'}))`**
 
 is reported,
 
-**535: `          bad = True`**
+**540: `          bad = True`**
 
 as an error;
 
-**536: `        else:`**
+**541: `        else:`**
 
 otherwise
 
-**537: `          seeds.append((idx[(folder, c)][0], 'root'))`**
+**542: `          seeds.append((idx[(folder, c)][0], 'root'))`**
 
 one of its files is a seed: that is enough to find the cell.
 
-**538: `    seeds += [(r, 'staged symbol') for r in sorted(rels) if r.endswith('.sym')]`**
+**543: `    seeds += [(r, 'staged symbol') for r in sorted(rels) if r.endswith('.sym')]`**
 
 Every staged symbol is a seed too: an exception's symbol makes its own cell found, and any symbol's `schematic=` is followed.
 
-**539: `    seeds += staged_refs(st, [d for _, d, _ in plan])`**
+**544: `    seeds += staged_refs(st, [d for _, d, _ in plan])`**
 
 And every component placed in any staged schematic, in every destination folder: this is how the SimLib and verilogParse
 copies, and std28_lib's whole folders (until 2026-12-23), pull in the cells they use.
 
-**540: `    found = closure(repo, spec, seeds, CFG['xschem_sharedir'])`**
+**545: `    found = closure(repo, spec, seeds, CFG['xschem_sharedir'])`**
 
 The closure.
 
-**541: `    before = lock_cells(lock, name)`**
+**546: `    before = lock_cells(lock, name)`**
 
 The cells published by the last sync.
 
-**542: `    new = sorted(k for k in found if k not in before and k not in ex_keys[name])  # extras: approved`**
+**547: `    new = sorted(k for k in found if k not in before and k not in ex_keys[name])  # extras: approved`**
 
 The cells needed now but not published before, less the exceptions' own cells (approved by being listed).
 
-**543: `    left = sorted(before - set(found))`**
+**548: `    left = sorted(before - set(found))`**
 
 The cells published before but no longer needed.
 
-**544: `    news += [f'{f}/{c}' for f, c in new]`**
+**549: `    news += [f'{f}/{c}' for f, c in new]`**
 
 Both written as `folder/cell`, for the commit message.
 
-**545: `    lefts += [f'{f}/{c}' for f, c in left]`**
+**550: `    lefts += [f'{f}/{c}' for f, c in left]`**
 
 (The second list.)
 
-**546: `    if new and not accept_new:`**
+**551: `    if new and not accept_new:`**
 
 New cells, and no `--accept-new`:
 
-**547: `      held = True`**
+**552: `      held = True`**
 
 the sync is held,
 
-**548: `      print(setTmplt(CFG['held_head'], {'name': name, 'n': len(new)}))`**
+**553: `      print(setTmplt(CFG['held_head'], {'name': name, 'n': len(new)}))`**
 
 with a heading,
 
-**549: `      for k in new:`**
+**554: `      for k in new:`**
 
 and, for each new cell,
 
-**550: `        print(f'    {k[0]}/{k[1]}    # needed by {found[k]}')`**
+**555: `        print(f'    {k[0]}/{k[1]}    # needed by {found[k]}')`**
 
 a line naming who needs it.
 
-**551: `    add = sorted({r for k in found for r in idx[k]} - rels)`**
+**556: `    add = sorted({r for k in found for r in idx[k]} - rels)`**
 
 The files of the cells found that are not staged yet,
 
-**552: `    stage(repo, add, st / dest_rel)`**
+**557: `    stage(repo, add, st / dest_rel)`**
 
 are staged,
 
-**553: `    plan[i] = (name, dest_rel, rels | set(add))`**
+**558: `    plan[i] = (name, dest_rel, rels | set(add))`**
 
 and added to the plan.
 
-**554: `    cells[name] = {}`**
+**559: `    cells[name] = {}`**
 
 The cells found, by folder, for the lock file:
 
-**555: `    for f, c in found:`**
+**560: `    for f, c in found:`**
 
 each one
 
-**556: `      cells[name].setdefault(f, set()).add(c)`**
+**561: `      cells[name].setdefault(f, set()).add(c)`**
 
 under its folder.
 
-**557: `    print(setTmplt(CFG['closure_line'], {'name': name, 'cells': len(found), 'files': len(add),`**
+**562: `    print(setTmplt(CFG['closure_line'], {'name': name, 'cells': len(found), 'files': len(add),`**
 
 Report the closure: cells found, files added, new cells, cells no longer needed.
 
-**558: `                                         'new': len(new), 'left': len(left)}))`**
+**563: `                                         'new': len(new), 'left': len(left)}))`**
 
 (The rest of the values.)
 
-**559: `  return cells, held, news, lefts, bad`**
+**564: `  return cells, held, news, lefts, bad`**
 
 Returns the five results.
 
-#### `apply_plan` (line 562)
+#### `apply_plan` (line 567)
 
-**562: `def apply_plan(plan, st, aside):`**
+**567: `def apply_plan(plan, st, aside):`**
 
 Defines `apply_plan`, the copying part of step 6.
 
-**563: `  """Step 6: make DigRepo's copied folders equal to the stage. A file no longer selected is moved`**
+**568: `  """Step 6: make DigRepo's copied folders equal to the stage. A file no longer selected is moved`**
 
 Its description: makes DigRepo's copied folders the same as the staged ones. A file no longer selected is moved
 
-**564: `  to aside (never deleted). Returns (added, changed, removed) file counts."""`**
+**569: `  to aside (never deleted). Returns (added, changed, removed) file counts."""`**
 
 to the folder aside, never deleted. It returns the numbers of files added, changed and moved aside.
 
-**565: `  added = changed = removed = 0`**
+**570: `  added = changed = removed = 0`**
 
 The three counts.
 
-**566: `  for name, dest_rel, rels in plan:`**
+**571: `  for name, dest_rel, rels in plan:`**
 
 For each source:
 
-**567: `    have = {str(Path(p).relative_to(dest_rel)) for p in git(ROOT, 'ls-files', str(dest_rel)).splitlines() if p}`**
+**572: `    have = {str(Path(p).relative_to(dest_rel)) for p in git(ROOT, 'ls-files', str(dest_rel)).splitlines() if p}`**
 
 the files DigRepo holds now in its folder.
 
-**568: `    for r in sorted(have - rels):`**
+**573: `    for r in sorted(have - rels):`**
 
 Each one no longer selected:
 
-**569: `      src = ROOT / dest_rel / r`**
+**574: `      src = ROOT / dest_rel / r`**
 
 where it is,
 
-**570: `      tgt = aside / dest_rel / r`**
+**575: `      tgt = aside / dest_rel / r`**
 
 where it goes (`work/removed/<stamp>/...`),
 
-**571: `      tgt.parent.mkdir(parents=True, exist_ok=True)`**
+**576: `      tgt.parent.mkdir(parents=True, exist_ok=True)`**
 
 make the folder,
 
-**572: `      shutil.move(src, tgt)`**
+**577: `      shutil.move(src, tgt)`**
 
 move it,
 
-**573: `      removed += 1`**
+**578: `      removed += 1`**
 
 count it,
 
-**574: `      print(f'removed from selection, moved aside: {dest_rel / r} -> {rel(tgt)}')`**
+**579: `      print(f'removed from selection, moved aside: {dest_rel / r} -> {rel(tgt)}')`**
 
 and report it.
 
-**575: `    for r in sorted(rels):`**
+**580: `    for r in sorted(rels):`**
 
 Each selected file:
 
-**576: `      s = st / dest_rel / r`**
+**581: `      s = st / dest_rel / r`**
 
 its staged copy,
 
-**577: `      t = ROOT / dest_rel / r`**
+**582: `      t = ROOT / dest_rel / r`**
 
 its place in DigRepo.
 
-**578: `      if not t.exists():`**
+**583: `      if not t.exists():`**
 
 Not in DigRepo yet:
 
-**579: `        added += 1`**
+**584: `        added += 1`**
 
 an addition.
 
-**580: `      elif t.read_bytes() != s.read_bytes():`**
+**585: `      elif t.read_bytes() != s.read_bytes():`**
 
 In DigRepo with other bytes:
 
-**581: `        changed += 1`**
+**586: `        changed += 1`**
 
 a change.
 
-**582: `      else:`**
+**587: `      else:`**
 
 The same bytes:
 
-**583: `        continue`**
+**588: `        continue`**
 
 nothing to do.
 
-**584: `      t.parent.mkdir(parents=True, exist_ok=True)`**
+**589: `      t.parent.mkdir(parents=True, exist_ok=True)`**
 
 Make the folder,
 
-**585: `      shutil.copy2(s, t)`**
+**590: `      shutil.copy2(s, t)`**
 
 and copy the file (with its dates).
 
-**586: `  return added, changed, removed`**
+**591: `  return added, changed, removed`**
 
 Returns the counts.
 
-#### `sync` (line 589)
+#### `sync` (line 594)
 
-**589: `def sync(a, sources, manifest, extras, others=()):`**
+**594: `def sync(a, sources, manifest, extras, others=()):`**
 
 Defines `sync`, which does steps 1 to 6.
 
-**590: `  """Steps 1 to 6 of a sync (see the top of this file). Returns the exit code.`**
+**595: `  """Steps 1 to 6 of a sync (see the top of this file). Returns the exit code.`**
 
 Its description: it returns the program's exit code.
 
-**591: `  others: the manifest entries left out by --only; their copies are only checked against the new stage."""`**
+**596: `  others: the manifest entries left out by --only; their copies are only checked against the new stage."""`**
 
 `others` holds the sources left out by `--only`.
 
-**592: `  P = digpaths.table(ROOT)`**
+**597: `  P = digpaths.table(ROOT)`**
 
 The DigRepo folders by name.
 
-**593: `  own = str(UPDATES.relative_to(ROOT))  # the marks: committed with the sync that follows them`**
+**598: `  own = str(UPDATES.relative_to(ROOT))  # the marks: committed with the sync that follows them`**
 
 The marks file may be changed: pressing Update in the window does that, and this sync commits it.
 
-**594: `  if [l for l in git(ROOT, 'status', '--porcelain', '--untracked-files=no').splitlines() if l[3:] != own]:`**
+**599: `  if [l for l in git(ROOT, 'status', '--porcelain', '--untracked-files=no').splitlines() if l[3:] != own]:`**
 
 Step 1: DigRepo has uncommitted changes to any other tracked file:
 
-**595: `    print('refused: DigRepo has uncommitted changes')`**
+**600: `    print('refused: DigRepo has uncommitted changes')`**
 
 refuse,
 
-**596: `    return 1`**
+**601: `    return 1`**
 
 with exit code 1.
 
-**597: `  stamp = a.stamp or time.strftime('%Y-%m-%d_%H%M%S')`**
+**602: `  stamp = a.stamp or time.strftime('%Y-%m-%d_%H%M%S')`**
 
 The run's name: given by `--stamp`, or the date and time, for example `2026-12-18_132241`.
 
-**598: `  st = P['work'] / 'staging' / stamp`**
+**603: `  st = P['work'] / 'staging' / stamp`**
 
 The staging folder, `work/staging/<stamp>`.
 
-**599: `  stage(ROOT, None, st)  # DigRepo's own HEAD; each source's dest is then replaced below`**
+**604: `  stage(ROOT, None, st)  # DigRepo's own HEAD; each source's dest is then replaced below`**
 
 It starts as a copy of DigRepo's own last commit; each source's folder is then replaced by `stage_rules`.
 
-**600: `  roots = [st / r for r in CFG.get('xschem_roots', ())]  # stage-relative xschem_library_path roots`**
+**605: `  roots = [st / r for r in CFG.get('xschem_roots', ())]  # stage-relative xschem_library_path roots`**
 
 The extra xschem library folders of `sync.yaml`, inside the staging folder (in DigRepo: only `std28_lib`).
 
-**601: `  shas, plan, ex_keys, todos, bad = stage_rules(sources, manifest, extras, st, P)`**
+**606: `  shas, plan, ex_keys, todos, bad = stage_rules(sources, manifest, extras, st, P)`**
 
 Step 2.
 
-**602: `  cells, held, news, lefts, bad_roots = grow(sources, manifest, plan, ex_keys, todos, st, a.accept_new)`**
+**607: `  cells, held, news, lefts, bad_roots = grow(sources, manifest, plan, ex_keys, todos, st, a.accept_new)`**
 
 Step 3.
 
-**603: `  bad = bad or bad_roots`**
+**608: `  bad = bad or bad_roots`**
 
 An error in either.
 
-**604: `  for name, dest_rel, rels in plan:`**
+**609: `  for name, dest_rel, rels in plan:`**
 
 Step 4, for each source:
 
-**605: `    if name in todos:`**
+**610: `    if name in todos:`**
 
 For a source with marks
 
-**606: `      bad = marks_dep_check(name, st / dest_rel, todos[name], roots) or bad`**
+**611: `      bad = marks_dep_check(name, st / dest_rel, todos[name], roots) or bad`**
 
 only the included schematics must be complete;
 
-**607: `      continue`**
+**612: `      continue`**
 
 the check below is for the others.
 
-**608: `    need = dep_check(st / dest_rel, CFG['xschem_sharedir'], roots)`**
+**613: `    need = dep_check(st / dest_rel, CFG['xschem_sharedir'], roots)`**
 
 what its staged schematics need but the stage lacks;
 
-**609: `    if need and report_missing(Path(sources[name]), st / dest_rel, need, manifest[name], roots):`**
+**614: `    if need and report_missing(Path(sources[name]), st / dest_rel, need, manifest[name], roots):`**
 
 if anything, follow it through the source and print it;
 
-**610: `      bad = True`**
+**615: `      bad = True`**
 
 a real gap is an error.
 
-**611: `  for name, spec in dict(others).items():`**
+**616: `  for name, spec in dict(others).items():`**
 
 For every source left out by `--only`:
 
-**612: `    lib = st / P[spec['dest']].relative_to(ROOT)`**
+**617: `    lib = st / P[spec['dest']].relative_to(ROOT)`**
 
 its copy in the staging folder, which is DigRepo's present copy.
 
-**613: `    need = dep_check(lib, CFG['xschem_sharedir'], roots) if lib.is_dir() and not spec.get('marks') else {}`**
+**618: `    need = dep_check(lib, CFG['xschem_sharedir'], roots) if lib.is_dir() and not spec.get('marks') else {}`**
 
 What its schematics lack now. A SimLib schematic may use a std28_lib cell that this sync removes. A source with marks is not checked, because it was not changed.
 
-**614: `    if need and report_missing(Path(sources[name]), lib, need, spec, roots):`**
+**619: `    if need and report_missing(Path(sources[name]), lib, need, spec, roots):`**
 
 If something is really missing,
 
-**615: `      bad = True`**
+**620: `      bad = True`**
 
 the sync is refused, as for the sources that are synced.
 
-**616: `  ok, msg = run_tests(st)`**
+**621: `  ok, msg = run_tests(st)`**
 
 Step 5.
 
-**617: `  print(f'unit tests: {"pass" if ok else "FAIL"} ({msg})')`**
+**622: `  print(f'unit tests: {"pass" if ok else "FAIL"} ({msg})')`**
 
 Report it.
 
-**618: `  if bad or not ok:`**
+**623: `  if bad or not ok:`**
 
 Any error, or a failed test:
 
-**619: `    print(f'refused: nothing changed in DigRepo (stage kept in {rel(st)})')`**
+**624: `    print(f'refused: nothing changed in DigRepo (stage kept in {rel(st)})')`**
 
 refuse; the staging folder is kept for inspection,
 
-**620: `    return 1`**
+**625: `    return 1`**
 
 exit code 1.
 
-**621: `  if held:`**
+**626: `  if held:`**
 
 New cells held:
 
-**622: `    print(setTmplt(CFG['held_tail'], {'stage': rel(st)}))`**
+**627: `    print(setTmplt(CFG['held_tail'], {'stage': rel(st)}))`**
 
 say so,
 
-**623: `    return 3`**
+**628: `    return 3`**
 
 exit code 3; nothing changed.
 
-**624: `  if a.dry_run:`**
+**629: `  if a.dry_run:`**
 
 A dry run
 
-**625: `    print(f'dry run: stage in {rel(st)}')`**
+**630: `    print(f'dry run: stage in {rel(st)}')`**
 
 stops here, naming the staging folder,
 
-**626: `    return 0`**
+**631: `    return 0`**
 
 with exit code 0.
 
-**627: `  added, changed, removed = apply_plan(plan, st, P['work'] / 'removed' / stamp)`**
+**632: `  added, changed, removed = apply_plan(plan, st, P['work'] / 'removed' / stamp)`**
 
 Step 6: copy, moving dropped files to `work/removed/<stamp>`.
 
-**628: `  write_lock(shas, cells)`**
+**633: `  write_lock(shas, cells)`**
 
 Write the lock file.
 
-**629: `  marks.finish(todos, SYNC)`**
+**634: `  marks.finish(todos, SYNC)`**
 
 Take the Exclude marks that are done out of `sync/updates.yml`: their files are gone, and a file without a mark is never copied again
 (`docs/deps_ui.md`, section 3). `todos` holds the plan of each source with marks.
 
-**630: `  dests = [str(d) for _, d, _ in plan]`**
+**635: `  dests = [str(d) for _, d, _ in plan]`**
 
 The destination folders,
 
-**631: `  dests += [own] if UPDATES.is_file() else []`**
+**636: `  dests += [own] if UPDATES.is_file() else []`**
 
 The marks go into the same commit as the files they asked for.
 
-**632: `  subprocess.run(['git', '-C', str(ROOT), 'add', '-A', '--', *dests, str(LOCK.relative_to(ROOT))], check=True)`**
+**637: `  subprocess.run(['git', '-C', str(ROOT), 'add', '-A', '--', *dests, str(LOCK.relative_to(ROOT))], check=True)`**
 
 which git records, with the lock file (`git add -A` also records the files moved away).
 
-**633: `  if not git(ROOT, 'status', '--porcelain').strip():`**
+**638: `  if not git(ROOT, 'status', '--porcelain').strip():`**
 
 Nothing differs from DigRepo's last commit:
 
-**634: `    print('nothing to commit: DigRepo already matches the sources')`**
+**639: `    print('nothing to commit: DigRepo already matches the sources')`**
 
 say so,
 
-**635: `    return 0`**
+**640: `    return 0`**
 
 done.
 
-**636: `  if a.no_commit:`**
+**641: `  if a.no_commit:`**
 
 `--no-commit`:
 
-**637: `    print('applied, not committed (--no-commit)')`**
+**642: `    print('applied, not committed (--no-commit)')`**
 
 stop before committing,
 
-**638: `    return 0`**
+**643: `    return 0`**
 
 done.
 
-**639: `  cell_lines = setTmplt(CFG['commit_cells'], {'new': ', '.join(news) or '-', 'left': ', '.join(lefts) or '-'})`**
+**644: `  cell_lines = setTmplt(CFG['commit_cells'], {'new': ', '.join(news) or '-', 'left': ', '.join(lefts) or '-'})`**
 
 The commit message's lines about cells newly public and no longer needed (`-` for none),
 
-**640: `  sha_lines = '\n'.join(f'  {n} {s}' for n, s in shas.items())`**
+**645: `  sha_lines = '\n'.join(f'  {n} {s}' for n, s in shas.items())`**
 
 one line per source commit,
 
-**641: `  msg = setTmplt(CFG['commit_msg'], {'sources': ', '.join(shas), 'added': added, 'changed': changed,`**
+**646: `  msg = setTmplt(CFG['commit_msg'], {'sources': ', '.join(shas), 'added': added, 'changed': changed,`**
 
 and the whole message, from the template in `sync.yaml`.
 
-**642: `                                     'removed': removed, 'shas': sha_lines, 'cells': cell_lines})`**
+**647: `                                     'removed': removed, 'shas': sha_lines, 'cells': cell_lines})`**
 
 (The rest of the values.)
 
-**643: `  subprocess.run(['git', '-C', str(ROOT), 'commit', '-q', '-m', msg], check=True)`**
+**648: `  subprocess.run(['git', '-C', str(ROOT), 'commit', '-q', '-m', msg], check=True)`**
 
 Commit.
 
-**644: `  print(f'committed: added {added}, changed {changed}, removed {removed}')`**
+**649: `  print(f'committed: added {added}, changed {changed}, removed {removed}')`**
 
 Report the counts,
 
-**645: `  return 0`**
+**650: `  return 0`**
 
 exit code 0.
 
 ### 7.11 The example
 
-#### `example` (line 648)
+#### `example` (line 653)
 
-**648: `def example(top):`**
+**653: `def example(top):`**
 
 Defines `example`, which builds the worked example (section 5).
 
-**649: `  """--example: build the example of sync.yaml in the folder top: a source repo, and a DigRepo made of`**
+**654: `  """--example: build the example of sync.yaml in the folder top: a source repo, and a DigRepo made of`**
 
 Its description: in the folder top, it makes a source repository and a small DigRepo from this DigRepo's `sync/`, `digpaths.py`,
 
-**650: `  this DigRepo's sync/, digpaths.py, paths.yaml and .gitignore, synced once already. Then the source`**
+**655: `  this DigRepo's sync/, digpaths.py, paths.yaml and .gitignore, synced once already. Then the source`**
 
 `paths.yaml` and `.gitignore`, and syncs once. Then it changes the source and commits,
 
-**651: `  is changed and committed. Returns (the example DigRepo's sync.py as a module, the arguments to show)."""`**
+**656: `  is changed and committed. Returns (the example DigRepo's sync.py as a module, the arguments to show)."""`**
 
 and returns the small DigRepo's copy of this program, loaded as a module, and the arguments of the sync to show.
 
-**652: `  ex = CFG['example']`**
+**657: `  ex = CFG['example']`**
 
 The example's description in `sync.yaml`.
 
-**653: `  os.environ.update(ex['git_env'])  # fixed names and dates: the same commit SHAs on every run`**
+**658: `  os.environ.update(ex['git_env'])  # fixed names and dates: the same commit SHAs on every run`**
 
 Fixed author names and dates for git, so every run makes the same commit SHAs and prints the same text, as the comment says.
 
-**654: `  src = top / 'source'`**
+**659: `  src = top / 'source'`**
 
 The made-up source,
 
-**655: `  dig = top / 'DigRepo'`**
+**660: `  dig = top / 'DigRepo'`**
 
 and the small DigRepo.
 
-**656: `  for path, text in ex['source'].items():`**
+**661: `  for path, text in ex['source'].items():`**
 
 Each file of the source
 
-**657: `    (src / path).parent.mkdir(parents=True, exist_ok=True)`**
+**662: `    (src / path).parent.mkdir(parents=True, exist_ok=True)`**
 
 gets its folder,
 
-**658: `    (src / path).write_text(text)`**
+**663: `    (src / path).write_text(text)`**
 
 and its text.
 
-**659: `  git(top, 'init', '-q', '-b', 'main', str(src))`**
+**664: `  git(top, 'init', '-q', '-b', 'main', str(src))`**
 
 The source becomes a git repository,
 
-**660: `  git(src, 'add', '-A')`**
+**665: `  git(src, 'add', '-A')`**
 
 with every file,
 
-**661: `  git(src, 'commit', '-q', '-m', 'example source')`**
+**666: `  git(src, 'commit', '-q', '-m', 'example source')`**
 
 committed.
 
-**662: `  dig.mkdir()`**
+**667: `  dig.mkdir()`**
 
 The small DigRepo's folder.
 
-**663: `  for f in ('digpaths.py', 'paths.yaml', '.gitignore'):`**
+**668: `  for f in ('digpaths.py', 'paths.yaml', '.gitignore'):`**
 
 These three files
 
-**664: `    shutil.copy2(ROOT / f, dig / f)`**
+**669: `    shutil.copy2(ROOT / f, dig / f)`**
 
 are copied from this DigRepo.
 
-**665: `  skip = shutil.ignore_patterns('tests', '__pycache__', 'extras.yaml', 'selection.lock.yaml', 'manifest.yaml',`**
+**670: `  skip = shutil.ignore_patterns('tests', '__pycache__', 'extras.yaml', 'selection.lock.yaml', 'manifest.yaml',`**
 
 The files of `sync/` that the example does not take over: the tests, compiled files, and DigRepo's own lists, because the example has its own.
 
-**666: `                                'updates.yml')`**
+**671: `                                'updates.yml')`**
 
 The marks of the real DigRepo have no place in the example.
 
-**667: `  shutil.copytree(SYNC, dig / 'sync', ignore=skip)`**
+**672: `  shutil.copytree(SYNC, dig / 'sync', ignore=skip)`**
 
 `sync.py` and `sync.yaml`.
 
-**668: `  (dig / 'sync/manifest.yaml').write_text(yaml.safe_dump(ex['manifest'], sort_keys=False))`**
+**673: `  (dig / 'sync/manifest.yaml').write_text(yaml.safe_dump(ex['manifest'], sort_keys=False))`**
 
 The example's manifest,
 
-**669: `  (dig / 'sync/extras.yaml').write_text(CFG['extras_header'] + yaml.safe_dump(ex['extras'], sort_keys=False))`**
+**674: `  (dig / 'sync/extras.yaml').write_text(CFG['extras_header'] + yaml.safe_dump(ex['extras'], sort_keys=False))`**
 
 and its exceptions list.
 
-**670: `  sources = top / 'sources.yaml'`**
+**675: `  sources = top / 'sources.yaml'`**
 
 The sources file,
 
-**671: `  sources.write_text(yaml.safe_dump({name: str(src) for name in ex['manifest']}))`**
+**676: `  sources.write_text(yaml.safe_dump({name: str(src) for name in ex['manifest']}))`**
 
 naming the made-up source's folder.
 
-**672: `  git(top, 'init', '-q', '-b', 'main', str(dig))`**
+**677: `  git(top, 'init', '-q', '-b', 'main', str(dig))`**
 
 The small DigRepo becomes a git repository,
 
-**673: `  git(dig, 'add', '-A')`**
+**678: `  git(dig, 'add', '-A')`**
 
 with every file,
 
-**674: `  git(dig, 'commit', '-q', '-m', 'example DigRepo')`**
+**679: `  git(dig, 'commit', '-q', '-m', 'example DigRepo')`**
 
 committed.
 
-**675: `  spec = importlib.util.spec_from_file_location('sync_example', dig / 'sync/sync.py')`**
+**680: `  spec = importlib.util.spec_from_file_location('sync_example', dig / 'sync/sync.py')`**
 
 The small DigRepo's `sync.py` is loaded as a module named `sync_example`, so that its own ROOT is the small DigRepo:
 
-**676: `  copy = importlib.util.module_from_spec(spec)`**
+**681: `  copy = importlib.util.module_from_spec(spec)`**
 
 the module,
 
-**677: `  spec.loader.exec_module(copy)`**
+**682: `  spec.loader.exec_module(copy)`**
 
 run once to define its functions.
 
-**678: `  with redirect_stdout(io.StringIO()):  # the first sync is set-up; only the second one is shown`**
+**683: `  with redirect_stdout(io.StringIO()):  # the first sync is set-up; only the second one is shown`**
 
 Its printing is hidden for the first sync, which is only set-up:
 
-**679: `    copy.main(['--sources', str(sources), '--accept-new', '--stamp', 'first'])`**
+**684: `    copy.main(['--sources', str(sources), '--accept-new', '--stamp', 'first'])`**
 
 it publishes TB, A, B and U.
 
-**680: `  for path, text in ex['change'].items():`**
+**685: `  for path, text in ex['change'].items():`**
 
 The change:
 
-**681: `    (src / path).write_text(text)`**
+**686: `    (src / path).write_text(text)`**
 
 TB now places C instead of A;
 
-**682: `  git(src, 'commit', '-q', '-am', 'example change')`**
+**687: `  git(src, 'commit', '-q', '-am', 'example change')`**
 
 committed.
 
-**683: `  return copy, ['--sources', str(sources), '--accept-new', '--stamp', 'example']`**
+**688: `  return copy, ['--sources', str(sources), '--accept-new', '--stamp', 'example']`**
 
 Returns the module and the arguments of the sync to show.
 
-#### `show` (line 686)
+#### `show` (line 691)
 
-**686: `def show(a):`**
+**691: `def show(a):`**
 
 Defines `show`, the `--example` command.
 
-**687: `  """--example: print every step of the example's sync; with --debug, then run it again in the debugger."""`**
+**692: `  """--example: print every step of the example's sync; with --debug, then run it again in the debugger."""`**
 
 Its description.
 
-**688: `  sys.path.insert(0, str(ROOT / 'carrysave' / 'lib'))`**
+**693: `  sys.path.insert(0, str(ROOT / 'carrysave' / 'lib'))`**
 
 The step-by-step helper is CarrySave's `lib/step_by_step.py`, found in DigRepo's copy of CarrySave:
 
-**689: `  import step_by_step as sbs`**
+**694: `  import step_by_step as sbs`**
 
 it is loaded as sbs.
 
-**690: `  top = Path(tempfile.mkdtemp(prefix='sync_example_'))`**
+**695: `  top = Path(tempfile.mkdtemp(prefix='sync_example_'))`**
 
 A new throw-away folder under `/tmp`, such as `/tmp/sync_example_qhdy9dth`.
 
-**691: `  copy, args = example(top)`**
+**696: `  copy, args = example(top)`**
 
 The example, built in it.
 
-**692: `  sbs.show_example(copy.__file__, copy.main, args, CFG, {}, {})`**
+**697: `  sbs.show_example(copy.__file__, copy.main, args, CFG, {}, {})`**
 
 Runs the second sync, records the variables of each function as it returns, and prints those listed under `example: steps:` in
 `sync.yaml` (section 5.3).
 
-**693: `  if a.debug:`**
+**698: `  if a.debug:`**
 
 With `--debug`:
 
-**694: `    top2 = Path(tempfile.mkdtemp(prefix='sync_example_'))`**
+**699: `    top2 = Path(tempfile.mkdtemp(prefix='sync_example_'))`**
 
 a second throw-away folder,
 
-**695: `    copy2, args2 = example(top2)`**
+**700: `    copy2, args2 = example(top2)`**
 
 a fresh example (the first one has already been synced),
 
-**696: `    stops = [s for s in a.stops.split(',') if s]`**
+**701: `    stops = [s for s in a.stops.split(',') if s]`**
 
 the functions to stop in,
 
-**697: `    head = setTmplt(CFG['texts']['debug_head'], {'top': top2, 'stops': '$stops'})`**
+**702: `    head = setTmplt(CFG['texts']['debug_head'], {'top': top2, 'stops': '$stops'})`**
 
 the debugger's heading, naming the folder (`$stops` is kept for the helper to fill),
 
-**698: `    sbs.debug(copy2.__file__, copy2.main, args2, stops, head)`**
+**703: `    sbs.debug(copy2.__file__, copy2.main, args2, stops, head)`**
 
 and the same sync, run in Python's debugger.
 
-**699: `  return 0`**
+**704: `  return 0`**
 
 Exit code 0.
 
 ### 7.12 The program
 
-#### `main` (line 702)
+#### `main` (line 707)
 
-**702: `def main(argv=None):`**
+**707: `def main(argv=None):`**
 
 Defines `main`, which reads the command line. argv = None means the real command line; the example passes its own list.
 
-**703: `  if argv is None and len(sys.argv) == 1:`**
+**708: `  if argv is None and len(sys.argv) == 1:`**
 
 Started from the terminal without any argument:
 
-**704: `    import deps_ui`**
+**709: `    import deps_ui`**
 
 load the window. It is loaded only here, so that a sync does not need the window library PySide6.
 
-**705: `    return deps_ui.main()`**
+**710: `    return deps_ui.main()`**
 
 Open it. The program ends when the window is closed.
 
-**706: `  ap = argparse.ArgumentParser()`**
+**711: `  ap = argparse.ArgumentParser()`**
 
 The command-line reader.
 
-**707: `  ap.add_argument('--sources')`**
+**712: `  ap.add_argument('--sources')`**
 
 `--sources FILE`, the sources file.
 
-**708: `  ap.add_argument('--dry-run', action='store_true', help='stage and check only')`**
+**713: `  ap.add_argument('--dry-run', action='store_true', help='stage and check only')`**
 
 `--dry-run`: stop after the checks.
 
-**709: `  ap.add_argument('--only', nargs='+', metavar='SOURCE', help='only these sources')`**
+**714: `  ap.add_argument('--only', nargs='+', metavar='SOURCE', help='only these sources')`**
 
 `--only SOURCE...`
 
-**710: `  ap.add_argument('--no-commit', action='store_true', help='apply to the tree, do not commit')`**
+**715: `  ap.add_argument('--no-commit', action='store_true', help='apply to the tree, do not commit')`**
 
 `--no-commit`: copy but do not commit.
 
-**711: `  ap.add_argument('--accept-new', action='store_true', help='publish cells the closure newly needs')`**
+**716: `  ap.add_argument('--accept-new', action='store_true', help='publish cells the closure newly needs')`**
 
 `--accept-new`: publish new cells.
 
-**712: `  ap.add_argument('--check', action='store_true', help='only report whether a sync is needed (exit 0 = no)')`**
+**717: `  ap.add_argument('--check', action='store_true', help='only report whether a sync is needed (exit 0 = no)')`**
 
 `--check`: only say whether a sync is needed.
 
-**713: `  ap.add_argument('--add-extra', nargs='+', metavar='SOURCE PATH', help='add paths to sync/extras.yaml')`**
+**718: `  ap.add_argument('--add-extra', nargs='+', metavar='SOURCE PATH', help='add paths to sync/extras.yaml')`**
 
 `--add-extra SOURCE PATH...`: one or more words after it.
 
-**714: `  ap.add_argument('--remove-extra', nargs='+', metavar='SOURCE PATH', help='remove paths from sync/extras.yaml')`**
+**719: `  ap.add_argument('--remove-extra', nargs='+', metavar='SOURCE PATH', help='remove paths from sync/extras.yaml')`**
 
 `--remove-extra SOURCE PATH...`.
 
-**715: `  ap.add_argument('--move-aside', nargs='+', metavar='SOURCE PATH', help='take files or folders out of the copy')`**
+**720: `  ap.add_argument('--move-aside', nargs='+', metavar='SOURCE PATH', help='take files or folders out of the copy')`**
 
 `--move-aside SOURCE PATH...`
 
-**716: `  ap.add_argument('--note', default='', help='with --add-extra: why the paths are added')`**
+**721: `  ap.add_argument('--note', default='', help='with --add-extra: why the paths are added')`**
 
 `--note TEXT`, stored with an added exception.
 
-**717: `  ap.add_argument('--stamp', help='name of the staging folder (default: date and time)')`**
+**722: `  ap.add_argument('--stamp', help='name of the staging folder (default: date and time)')`**
 
 `--stamp NAME`, the staging folder's name.
 
-**718: `  ap.add_argument('--example', action='store_true', help='print every step of a small made-up sync')`**
+**723: `  ap.add_argument('--example', action='store_true', help='print every step of a small made-up sync')`**
 
 `--example`.
 
-**719: `  ap.add_argument('--debug', action='store_true', help='with --example: then step through it in the debugger')`**
+**724: `  ap.add_argument('--debug', action='store_true', help='with --example: then step through it in the debugger')`**
 
 `--debug`, with `--example`.
 
-**720: `  ap.add_argument('--stops', default=','.join(CFG['example']['stops']), help='functions to stop in, comma-separated')`**
+**725: `  ap.add_argument('--stops', default=','.join(CFG['example']['stops']), help='functions to stop in, comma-separated')`**
 
 `--stops F,G`: by default the four functions under `example: stops:` in `sync.yaml`.
 
-**721: `  a = ap.parse_args(argv)`**
+**726: `  a = ap.parse_args(argv)`**
 
 Read the options.
 
-**722: `  if a.example:`**
+**727: `  if a.example:`**
 
 `--example`:
 
-**723: `    return show(a)`**
+**728: `    return show(a)`**
 
 show it.
 
-**724: `  if not a.sources:`**
+**729: `  if not a.sources:`**
 
 Everything else needs the sources file. If it was not given,
 
-**725: `    a.sources = Path(load_yaml(SYNC / 'deps_ui.yaml')['sources_file']).expanduser()`**
+**730: `    a.sources = Path(load_yaml(SYNC / 'deps_ui.yaml')['sources_file']).expanduser()`**
 
 take the file named in `sync/deps_ui.yaml`. `expanduser` replaces `~` by the home folder.
 
-**726: `  sources = yaml.safe_load(Path(a.sources).read_text())`**
+**731: `  sources = yaml.safe_load(Path(a.sources).read_text())`**
 
 Source name -> folder.
 
-**727: `  manifest = yaml.safe_load((SYNC / 'manifest.yaml').read_text())`**
+**732: `  manifest = yaml.safe_load((SYNC / 'manifest.yaml').read_text())`**
 
 The manifest.
 
-**728: `  others = {}`**
+**733: `  others = {}`**
 
 The sources left out: none, unless
 
-**729: `  if a.only:`**
+**734: `  if a.only:`**
 
 `--only` was given.
 
-**730: `    if set(a.only) - set(manifest):`**
+**735: `    if set(a.only) - set(manifest):`**
 
 A name that is not in the manifest
 
-**731: `      ap.error(f'--only: not in the manifest: {sorted(set(a.only) - set(manifest))}')`**
+**736: `      ap.error(f'--only: not in the manifest: {sorted(set(a.only) - set(manifest))}')`**
 
 is a typing mistake: say so and stop (exit code 2).
 
-**732: `    others = {n: s for n, s in manifest.items() if n not in a.only}`**
+**737: `    others = {n: s for n, s in manifest.items() if n not in a.only}`**
 
 Otherwise split the manifest: the sources left out
 
-**733: `    manifest = {n: s for n, s in manifest.items() if n in a.only}`**
+**738: `    manifest = {n: s for n, s in manifest.items() if n in a.only}`**
 
 and those to sync. Everything after this sees only the second part.
 
-**734: `  extras = load_yaml(SYNC / 'extras.yaml')`**
+**739: `  extras = load_yaml(SYNC / 'extras.yaml')`**
 
 The exceptions list.
 
-**735: `  if a.add_extra or a.remove_extra:`**
+**740: `  if a.add_extra or a.remove_extra:`**
 
 Adding or removing exceptions:
 
-**736: `    args = a.add_extra or a.remove_extra`**
+**741: `    args = a.add_extra or a.remove_extra`**
 
 the words given,
 
-**737: `    if len(args) < 2:`**
+**742: `    if len(args) < 2:`**
 
 fewer than a source and one path:
 
-**738: `      print(CFG['extras_usage'])`**
+**743: `      print(CFG['extras_usage'])`**
 
 print how to use it,
 
-**739: `      return 1`**
+**744: `      return 1`**
 
 exit code 1;
 
-**740: `    return edit_extras(sources, args[0], args[1:], a.note, remove=bool(a.remove_extra))`**
+**745: `    return edit_extras(sources, args[0], args[1:], a.note, remove=bool(a.remove_extra))`**
 
 otherwise change the list.
 
-**741: `  if a.move_aside:`**
+**746: `  if a.move_aside:`**
 
 `--move-aside`:
 
-**742: `    if len(a.move_aside) < 2:`**
+**747: `    if len(a.move_aside) < 2:`**
 
 it needs a source and at least one path;
 
-**743: `      print(CFG['aside_usage'])`**
+**748: `      print(CFG['aside_usage'])`**
 
 otherwise its usage is printed
 
-**744: `      return 1`**
+**749: `      return 1`**
 
 and nothing is done.
 
-**745: `    return move_aside(manifest, a.move_aside[0], a.move_aside[1:])`**
+**750: `    return move_aside(manifest, a.move_aside[0], a.move_aside[1:])`**
 
 Move them and commit.
 
-**746: `  if a.check:`**
+**751: `  if a.check:`**
 
 `--check`:
 
-**747: `    return check(sources, manifest, extras)`**
+**752: `    return check(sources, manifest, extras)`**
 
 answer it.
 
-**748: `  return sync(a, sources, manifest, extras, others)`**
+**753: `  return sync(a, sources, manifest, extras, others)`**
 
 Otherwise do a sync.
 
-**751: `if __name__ == '__main__':`**
+**756: `if __name__ == '__main__':`**
 
 When the file is run as a program (not loaded as a module, as the example does):
 
-**752: `  sys.exit(main())`**
+**757: `  sys.exit(main())`**
 
 run `main` and exit with its code.

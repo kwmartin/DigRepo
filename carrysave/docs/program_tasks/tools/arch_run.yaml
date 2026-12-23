@@ -1,0 +1,366 @@
+program: tools/arch_run.py
+analyzed: '2026-12-23'
+machine: g22
+model: sonnet
+source: bcb542a74087
+complete: true
+overview: |-
+  The input is the name of a bench (a test setup that drives a circuit), a mode and options. The mode is functional (values only) or timing (values with delays and power).
+  The program builds the netlist (the list of parts and their connections) and ports it (converts it for this simulator).
+  It then computes the signal values. In timing mode, separate timing and power tools supply the time of each change.
+  The result is a VCD (Value Change Dump) waveform file, a text record of signal changes over time.
+  The exit code is 0 when done, 1 for differences found by checks, 2 for an early stop, and 3 for cells without timing data.
+overview_check: 743d0202f16d
+lines:
+  1: setup
+  43: run
+  51: inputs_now
+  72: made_now
+  81: sha
+  85: Vcd
+  88: Vcd.__init__
+  97: Vcd._id
+  103: Vcd.header
+  132: Vcd.value
+  134: Vcd.write
+  148: pin_aliases
+  170: widths_aliases
+  191: wanted
+  200: kept
+  209: inner_nets
+  237: functional
+  262: timed_events
+  281: deeper_tree
+  297: main
+  298: main/1
+  318: main/2
+  333: main/3
+  364: main/4
+  379: main/5
+  408: main/6
+  423: setup#2
+tasks:
+  setup:
+    lines: 1-40
+    hash: 0a38df62d9ed
+    summary: Imports modules, loads the settings file and defines two small helpers.
+    check: 5d63a992ab62
+    text: |-
+      The docstring (the description at the top of the file) gives the command line, the steps and the exit codes.
+      Standard Python modules and `yaml` are imported. YAML is a text format for structured data.
+      `ROOT` is the current folder. Its `lib` and `tools` folders are added to the module search path.
+      The project modules are then imported: `fast_yaml`, `Struct` and `_split` from `arch_netlist`, `port_bench`, `tp_power_tree` and `tp_run`. A comment says `fast_yaml` makes YAML loading use the faster libyaml library.
+      `Struct` is the class later used to simulate a netlist.
+      `setTmplt` fills `$name` placeholders in a text from a dictionary.
+      `CFG` holds the settings from `tools/arch_run.yaml`, and `MSG` holds its message texts.
+      `say` fills in the message with a given key and prints it at once.
+  run:
+    lines: 43-48
+    hash: fdb10a9221cb
+    summary: Runs an external command and stops the program if it fails.
+    check: 97f8589a60ab
+    text: |-
+      Inputs are a step name, the command, the bench name, the accepted exit codes (`ok`, by default only 0) and an optional working folder.
+      The command runs as a subprocess, which is a separate program started from this one.
+      If its exit code is accepted, that code is returned.
+      Otherwise the `stopped` message is printed with the bench, step and code.
+      The program then exits with 1 if the command returned 1, and with 2 for any other code.
+  inputs_now:
+    lines: 51-69
+    hash: bf5248da7e33
+    summary: Records change time and size of files that steps 1 and 2 may read.
+    check: 42d77efd8d94
+    text: |-
+      The input is the bench name. The `inputs` settings list the file endings, folder trees, single folders and named files.
+      The inner function `scan` reads one folder. It records each file with a listed ending as `[modification time in ns (nanoseconds), size]`.
+      Each folder in `trees` is scanned with all its subfolders, using its absolute (full) path. It skips `.git`, `__pycache__` and symbolic links (shortcuts) to folders.
+      Each folder in `folders` is scanned without its subfolders.
+      Each entry in `files` has the bench name filled in. It gets the same time and size pair, or `None` if the file does not exist.
+      The result is a dictionary from file path to these values. The docstring of the program says steps 1 and 2 are reused when nothing they read has changed.
+  made_now:
+    lines: 72-78
+    hash: b913169c95b9
+    summary: Fingerprints the files that steps 1 and 2 produce.
+    check: 2d4e057818e6
+    text: |-
+      The input is the bench name. It is also made in lower case for filling in folder names.
+      The list starts with the compiled bench source, `<bench>_tb.v`, in the simulation folder set by `port_bench`.
+      Then all `*.yml` files of the `master_dir` and `copy_dir` folders are added, sorted by name within each folder. These are the ported netlists.
+      The result maps each file path to its SHA-256 hash (a fingerprint of the content), or `None` for a missing file.
+  sha:
+    lines: 81-82
+    hash: f6e91cdb845e
+    summary: Returns the SHA-256 hash of a file's content.
+    check: 29c11df0e382
+    text: |-
+      The input is a file path. If the file exists, its bytes are read and hashed, and the hash is returned as hexadecimal text.
+      If it does not exist, the result is `None`.
+  Vcd:
+    lines: 85-145
+    hash: 541e487a97c0
+    summary: Builds and writes a VCD waveform file laid out like iVerilog's.
+    check: d821aee8f32a
+    text: |-
+      A scope is a named level in the VCD, like a folder. iVerilog is a Verilog simulator.
+      The outer scope `TB_<bench>` holds the bench's ports (its outside signals). The inner scope `<bench>` holds every net (a connecting wire or group of wires). Instances (parts placed inside the circuit) get sub-scopes.
+      Attributes: `bench`, `ports`, `ids` (short code of each net), `w` (bit width of each name), `al` (aliases, extra names for bits of a net) and `of` (aliases grouped by net). `lines` starts empty and is not used by these methods.
+      `header` builds the declarations and assigns codes with `_id`. `value` formats one change. `write` combines them into the file.
+  Vcd.__init__:
+    lines: 88-96
+    hash: 0df570c98d95
+    summary: Stores the signals and aliases that the VCD will contain.
+    check: 03b7b4f41c74
+    text: |-
+      Inputs are the bench name, the net widths, the port names and optional aliases. Each alias is `name: (net, lo, width)`: it shows `width` bits of a net, starting at bit `lo`. It is used for instance pins (connection points of an instance).
+      `ids` and `lines` start empty.
+      `al` keeps only aliases whose net is in `widths` and whose own name is not already a net.
+      `w` is the net widths plus the width of each kept alias.
+      `of` lists, for each net, its aliases with their start bit and width, so `write` can update them together.
+  Vcd._id:
+    lines: 97-102
+    hash: 0f1e3a9b078e
+    summary: Turns a number into a short VCD identifier code.
+    check: 684000549dfc
+    text: |-
+      The input `k` is a count starting at 0, and 1 is added to it.
+      The loop repeatedly subtracts 1 and divides by 94. Each remainder selects one of the 94 printable characters from `!` to `~`.
+      The result is a unique short text: one character for the first 94 numbers, longer after that.
+  Vcd.header:
+    lines: 103-131
+    hash: b6c2dccda504
+    summary: Builds the declaration part of the VCD file.
+    check: 1286fbd8975f
+    text: |-
+      Names like `a/b/n` in `w` are split at `/` into a tree of nested dictionaries, one level per instance.
+      The output starts with a timescale of 1 fs (femtosecond) and the scope `TB_<bench>`.
+      The inner function `var` gives a name a code if it has none. It returns a declaration with width, code and short name, plus a bit range when wider than 1.
+      The ports are declared first, and their codes are remembered.
+      The scope `<bench>` is then opened, and `walk` goes through the tree, opening a sub-scope for each instance.
+      A port found again in the tree is declared with the same code, so it is one signal shown twice. Other names go through `var`.
+      Both outer scopes are closed, the definitions are ended, and the list of lines is returned.
+  Vcd.value:
+    lines: 132-133
+    hash: 0b2b2cbe581f
+    summary: Formats one value change as a VCD line.
+    check: '654150514955'
+    text: |-
+      Inputs are a name and its new integer value.
+      A 1-bit signal gives the value followed directly by the code.
+      A wider signal gives `b`, the value in binary, a space and the code.
+  Vcd.write:
+    lines: 134-145
+    hash: 54ec6b05d5e4
+    summary: Writes the header and all value changes to the VCD file.
+    check: aa57cd997b3a
+    text: |-
+      Inputs are a file path and events `(time in ps (picoseconds), net, value)` in any order.
+      `header` is built first, which also assigns the codes.
+      The events are sorted by time. Events at the same time keep their given order.
+      Each time is converted to whole fs. A `#time` line is added only when this differs from the previous one.
+      Each event adds the net's value line. It also adds a line for every alias of that net, with the alias's bits cut out of the value.
+      The header and body are joined and written to the file.
+  pin_aliases:
+    lines: 148-167
+    hash: 58996daaf76b
+    summary: Lists every instance pin and the net bits it is wired to.
+    check: 24504664cf63
+    text: |-
+      The input `top` is the path of the ported top netlist file.
+      The inner function `walk` reads a YAML file and goes through each instance and each of its pins.
+      It accepts a wiring that is a name, optionally with one bit `[i]` or a range `[hi:lo]`. Other text, such as a concatenation (several signals joined), is skipped.
+      The entry is `inst/PIN: (net, lowest bit, width)`. The lowest bit is 0 and the width is `None` when no bits are given.
+      If the instance's cell (its type) has its own `file`, `walk` reads it too, adding the instance name to the front of the names.
+      The result is the dictionary of all entries.
+  widths_aliases:
+    lines: 170-188
+    hash: 93cd989916e9
+    summary: Traces each pin alias to a real net of the flat design.
+    check: b15b17729037
+    text: |-
+      Inputs are the pin aliases `al` and the widths of the nets in the flat graph (the design with all levels merged).
+      The inner function `res` resolves one alias. It reuses an earlier result, and it stops after 50 levels.
+      If the alias points to a known net, it keeps that net and start bit. A missing width becomes the net's width.
+      If it points to another pin alias, that one is resolved first. The two start bits are added, and a missing width is taken from the upper result.
+      This follows a pin wired to a port of its cell up to the level above.
+      Aliases that cannot be resolved are left out. The result is a dictionary `alias: (net, lo, width)`.
+  wanted:
+    lines: 191-197
+    hash: a48c21b03d44
+    summary: Makes a test for which nets the `--save` option asks for.
+    check: 60e03aba944f
+    text: |-
+      Inputs are the list of saved names and the bench name. An empty list gives `None`, which means every net.
+      From each name, the prefix `TB_<bench>.<bench>.` is removed, anything from the first `[` is cut, and dots become `/`.
+      The result is a function `keep(net)`.
+      It is true if the net itself is in the wanted set, or if any instance above it is. So naming an instance selects everything below it.
+  kept:
+    lines: 200-206
+    hash: 763f483cab81
+    summary: Reduces the nets and aliases to those that must be saved.
+    check: 60e4a313e7b1
+    text: |-
+      Inputs are the net widths, aliases, port names and the `keep` test. If `keep` is `None`, widths and aliases are returned unchanged.
+      Otherwise only aliases that pass `keep` remain.
+      A net remains if it passes `keep`, is a port, or is the source of a remaining alias. Aliases need their source net to get values.
+      The result is the pair of reduced widths and aliases.
+  inner_nets:
+    lines: 209-234
+    hash: be18c4cb3704
+    summary: Recomputes the values of nets inside instances, at all levels.
+    check: a75d56971b6b
+    text: |-
+      Inputs are a `Struct` `s`, its values for each period (`res`), the `swift` engine flag and an optional `need` test. A period is one step of the bench's stimulus.
+      `walk` looks at each instance. It skips cells without their own `file`, cells with a `model`, instance arrays (`n` not 1) and instances that `need` rejects.
+      For the others, it gets the cell's own `Struct` and sets its engine flag.
+      For every period, it builds each input pin's value bit by bit, from the parent's nets or from constants. The values pass through `_split` (not shown) and the cell is simulated with `run_cycles`.
+      The widths and values are stored under `instance/net` names.
+      It then repeats this inside that instance.
+      The result is the widths and one dictionary of values per period. This is needed because `Struct` returns only its own nets.
+  functional:
+    lines: 237-259
+    hash: f7cebf86ca3a
+    summary: Runs the functional simulation and turns the results into timed changes.
+    check: 3e76b9a91b23
+    text: |-
+      Inputs are the bench name, the bench specification, the top netlist, the engine, the `inner` flag and the `need` test.
+      It creates a `Struct`, using Swift if the engine is `swift`. `tp_run.read_bench` gives the period length and, for each period, the input values and their change times.
+      All periods are simulated, and only this run is timed.
+      If `inner` is set, nets inside instances are added with `inner_nets`. With more periods than `inner_max_periods`, they are skipped with a message.
+      An event `(time, net, value)` is recorded only when a value changes. An input uses its own change time within the period.
+      Other nets use the earliest time among the changed inputs, so they have zero delay. In the first period, or if no input changed, this is the period start.
+      It returns the `Struct`, period length, number of periods, events and run time in seconds.
+  timed_events:
+    lines: 262-278
+    hash: 892be366c94b
+    summary: Converts the Python engine's single-bit changes into multi-bit net values.
+    check: 3759ab1678f7
+    text: |-
+      The input `changes` holds the period length, initial bit values and change events. `widths` is not used.
+      Only initial entries with names ending in `]`, such as `n[j]`, are kept, in sorted order. Sorting gives the same VCD for every engine.
+      Each net's width is its highest bit number plus 1. Its starting value is assembled from its bits and recorded at time 0.
+      The change events for these bits are sorted by absolute time (period number times period length, plus offset), then by bit name.
+      Each event flips one bit and records the net's new whole value at that time.
+      The result is the net widths and the list of events `(time, net, value)`.
+  deeper_tree:
+    lines: 281-294
+    hash: 1710256fb455
+    summary: Prints the power tree as deep as fits a line limit.
+    check: ae213bd9830e
+    text: |-
+      Inputs are `text`, the output of tools/tp_run.py, and `tree_file`, a saved power tree file in YAML (a plain text data format).
+      The settings `power_tree` give `min_depth`, the starting number of tree levels, and `max_lines`, the line limit.
+      The tree is loaded and rendered as text at `min_depth`. This first rendering is also the best so far.
+      The depth then grows by one level at a time, and the tree is rendered again each time.
+      The loop stops when a deeper rendering equals the best one (nothing new to show) or has more than `max_lines` lines.
+      The result is `text` with the `min_depth` rendering replaced by the best rendering.
+      This shows as much detail as fits. The `min_depth` tree stays even if it is itself over the limit.
+  main:
+    lines: 297-420
+    hash: 5ddac531460c
+    summary: Runs the whole simulation flow, from bench name to waveform file.
+    check: f6c7aa876039
+    text: |-
+      Inputs are command line arguments: a bench name, a mode (functional or timing) and options.
+      The purpose is to build and port the netlist, simulate it, and write a VCD (Value Change Dump) waveform file.
+      It returns the exit code: 0 when done, 1 if the timing tool fails, 3 if cells lack timing data. Failed external steps run through `run` stop the program.
+      Order: read options and pick engines, then build the netlist if needed.
+      Next, port it and, in timing mode, possibly check it against iVerilog (another Verilog simulator).
+      Then prepare the functional run, which is the whole job in functional mode.
+      Timing mode goes on to run the timing and power tools, and then writes the timed waveform.
+  main/1:
+    lines: 297-317
+    hash: 981bb40ee52f
+    summary: Reads the command line options and picks the simulation engines.
+    check: 5d46d8e1fbf3
+    text: |-
+      An argument parser is set up. It reads the command line.
+      It takes the bench name and a required `--mode`, functional or timing.
+      `--engine` picks the simulator code: swift (default), python, julia or rust.
+      `--no-iverilog-check` skips the comparison with iVerilog, a Verilog simulator. `--save` limits which nodes or instances are saved.
+      `--fresh` redoes the netlist (list of parts and connections), the port (conversion for this simulator) and the iVerilog check.
+      `--power-from` and `--power-periods` choose which periods count for power in timing mode.
+      `b` is the bench name, `lb` is its lower-case form, and `sub` holds both for filling in path templates.
+      If the engine is not allowed for this mode, the first allowed one is used and a `fallback` message is shown.
+      `fengine` is the engine for the functional run. It starts as `engine`.
+  main/2:
+    lines: 318-332
+    hash: 133f93e71a79
+    summary: Finishes engine setup, handles the save list, and refreshes the netlist.
+    check: e80f0ef47f89
+    text: |-
+      If `fengine` cannot do a functional run, the first functional engine replaces it, with a message.
+      The environment variable `CARRYSAVE_SWIFT` (a setting passed on to child programs) is 0 for the python engine and 1 otherwise. It controls whether Swift handles Struct (the netlist structure) work.
+      `--save` is split at commas into a list, and `keep` becomes a test for which nets (wires) to save.
+      `names` rewrites each entry as a slash-separated path, without the bench's `TB_` prefix.
+      `need` is a test of whether a path lies above or below a saved name. Without `--save` it is empty (None).
+      `ready.json` records the last good build. It is ignored with `--fresh` or if it does not exist.
+      `same` is true only if the recorded input files and produced files match the current ones.
+      If not, tools/iv_run.py builds the netlist with `--no-run`, so iVerilog is not run.
+  main/3:
+    lines: 333-362
+    hash: 32e75d91b20e
+    summary: Ports the netlist if needed, optionally checking against an earlier iVerilog run.
+    check: 48a197bba9da
+    text: |-
+      `spec` is the port's description file, `src` the bench source, and `vcd_iv` the waveform from the last iVerilog run.
+      `compare` is true only in timing mode, with the check enabled in the settings and not switched off by option.
+      The check is dropped, with a `stale` message, if the iVerilog waveform is missing. It is also dropped if `spec` or the schematic (circuit drawing file) is newer than that waveform.
+      `checked` identifies what would be compared: the hash (content fingerprint) of `spec`, and the waveform's change time and size. It is empty without a check.
+      The port is reused if `same` holds and either no check is wanted or the recorded `checked` matches.
+      Otherwise tools/port_bench.py runs. It gets `--if-current` to check, or `--no-compare` not to. It also gets `--no-check` if `same` holds.
+      Afterwards the inputs are read again. Files that changed during the steps count as edited, except those matching patterns of files the steps write.
+      If any were edited, `ready.json` is deleted, because it is unknown which version was read.
+      Otherwise `ready.json` is saved with the date, `checked`, the produced files' fingerprints and the inputs.
+  main/4:
+    lines: 364-378
+    hash: f0d29d46df78
+    summary: Defines the functional run and finishes here in functional mode.
+    check: 3fd093922bbd
+    text: |-
+      `top` is the netlist file, `arch_vcd` the output waveform path, and `al` lists the instance pins and the nets wired to them.
+      The inner function `write_functional` runs the functional simulation with `fengine`, including nets inside instances.
+      The saved ports are the inputs and outputs.
+      A pin wired to a net or a slice (part of a multi-bit net) becomes an alias, a second name for it. Other inner nets get their own entries.
+      `kept` then reduces the nets and aliases to those `--save` asks for.
+      The VCD is written to a `.part` file and renamed to `arch_vcd` when complete. Only events for kept nets are included.
+      A `functional` message reports the run.
+      In functional mode the function is called and the exit code is 0.
+  main/5:
+    lines: 379-407
+    hash: d8871a9f37d7
+    summary: Runs the timing and power tools and handles their failures.
+    check: 06f7d6687b0b
+    text: |-
+      If the engine cannot give change times per net, the first one that can replaces it, with a message.
+      `nc` is the file for net change times. The command for tools/tp_run.py asks for it, with the tree at minimum depth and `--port` for engines other than python.
+      The power period options are added if given.
+      tp_run.py starts in the background, while tools/tp_inventory.py runs at the same time.
+      If the inventory fails, tp_run.py is killed. The functional waveform is still written.
+      A `missing` message then lists the output lines mentioning missing items (or the whole output) and earlier measured times. The exit code is 3.
+      Otherwise the program waits for tp_run.py. If the inventory said it was registering a flip-flop (a one-bit memory cell), tp_run.py is run again.
+      On success, `deeper_tree` expands the power tree. The tool's output is then printed.
+      If tp_run.py failed, the functional waveform is written, a `stopped` message is shown and the exit code is 1.
+  main/6:
+    lines: 408-420
+    hash: 5d4c5227995f
+    summary: Writes the timed waveform file and ends successfully.
+    check: 08d6bed6851a
+    text: |-
+      `Struct` loads the netlist from `top`.
+      The change times in `nc` are turned into net widths `w` and events `ev`, which are timed value changes.
+      `tports` are the inputs and outputs that appear among those nets.
+      Pin aliases are traced to these nets, and `kept` applies the `--save` choice.
+      Events for nets that were not kept are removed.
+      The VCD is written to the `.part` file, then renamed to `arch_vcd`.
+      A `timed_vcd` message gives the file and the event count minus the number of nets.
+      The exit code is 0.
+  setup#2:
+    lines: 423-424
+    hash: 996c41d794f3
+    summary: Runs `main` when the file is started as a script.
+    check: d8bac4ad717a
+    text: |-
+      This block runs only when the file is executed directly, not when another file imports it.
+      It calls `main`, which does all the work.
+      The number `main` returns is passed to `sys.exit`, so it becomes the program's exit code.
+      Other programs or scripts can use that code to tell how the run ended.

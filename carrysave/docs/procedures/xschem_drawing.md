@@ -74,7 +74,7 @@ i) all of the sub circuits, such as CSA24_A2S1.sym and CLA24.sym and KM_REGS24.s
 ii) The schematic generation program will place the sub-circuits in the schematic and will make a symbol for the generated dsp block. Inititially, we will only support a few sub-circuits until we get the process right.
 iii) when placing subcircuits wiring will start at the middle block. The blocks will be placed in one row for now. Wires from the left will come under the blocks starting with the closest block, and being lower the further the block is. If a wire can be connected cleanly without crossing other wires, it will come from the left.
 iv) It will be similar for wires from following blocks; these will favor being on top, but can be on the bottom if it helps prevent crossovers.
-v) all wires will have labels: such as lab_pin.sym and lab_wire.sym.
+v) all wires will have labels: such as custom_devs/lab1_pin.sym and lab1_wire.sym (std28_lib's own copies; nothing is placed from xschem's `devices` library, designer 2026-12-23).
 vi) The schematic will have input pins that match the pins in the generated symbol file. the last input pin will be VDD,VSS and then output pins will follow.
 vii) The symbol will include @name and @symname.
 viii) The symbol pins will be numbered top to bottom on the left, excluding the VDD,VSS pin, and then top to bottom on the right for the outputs, and then the VDD,VSS pin using sim_pinnumber=i.
@@ -153,7 +153,7 @@ viii) The symbol pins will be numbered top to bottom on the left, excluding the 
       downward into a tall strip (designer 2026-11-28: the earlier "nothing extends past its right end" was never
       meant as a hard limit).
    ii) Ports (designer 2026-11-28, replaces 30g pitch with VDD,VSS before the outputs): one column, the first
-       port at (title_x + 20, title_y + 120), (title_x, title_y) = the position of devices/title.sym. In the
+       port at (title_x + 20, title_y + 120), (title_x, title_y) = the position of custom_devs/title.sym. In the
        symbol's pin order: inputs (ipin) 15g apart, 20g gap, inouts (iopin) 15g apart, 20g gap, outputs (opin)
        15g apart, 20g gap, VDD,VSS. Port names must equal the symbol's pin names, else nothing is changed.
        Applied by the pin phase (item 0) as each schematic is edited.

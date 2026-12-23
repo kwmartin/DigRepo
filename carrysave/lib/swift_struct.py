@@ -2,7 +2,8 @@
 (Sources/TwosCmplt/ArchStruct.swift): the same two's complement operations, 200-685 times faster. How to use it,
 check it and extend it: docs/procedures/swift_sim.md. Settings: lib/swift_struct.yaml.
 
-  CARRYSAVE_SWIFT=1 vy SCRIPT ...       Struct.run_cycles / Struct.step_many run in Swift (Python if Swift cannot)
+  vy SCRIPT ...                         Struct.run_cycles / Struct.step_many run in Swift (Python if Swift cannot)
+  CARRYSAVE_SWIFT=0 vy SCRIPT ...       in Python (the default until 2026-12-22)
   CARRYSAVE_SWIFT=check vy SCRIPT ...   both, every net of every period compared; Python's results are returned
   Struct(yml, swift=True)               the same for one Struct, whatever the environment (False: always Python)
 
@@ -43,8 +44,7 @@ def say(msg):
 def mode(s):
   """'' (Python), '1' (Swift) or 'check' (both, compared) for Struct s"""
   sw = getattr(s, 'swift', None)
-  if sw is None: sw = os.environ.get('CARRYSAVE_SWIFT', '')
-  if sw is True: sw = '1'
+  if sw is None: sw = os.environ.get('CARRYSAVE_SWIFT') or '1'      # Swift is the default (designer, 2026-12-22)
   if sw in (False, '0', 'no', 'off', ''): return ''
   return 'check' if sw == 'check' else '1'
 
@@ -60,7 +60,8 @@ def build():
   srcs = [PKG / f for f in CFG['sources']]
   if BIN.exists() and all(f.stat().st_mtime <= BIN.stat().st_mtime for f in srcs if f.exists()): return True
   say(f'building ArchSim in {PKG} (about 1 min)')
-  r = subprocess.run(CFG['build'], cwd=PKG, capture_output=True, text=True)
+  try: r = subprocess.run(CFG['build'], cwd=PKG, capture_output=True, text=True)
+  except OSError as e: say(f'ArchSim build failed: {e}'); return False      # no Swift on this machine: Python
   if r.returncode != 0 or not BIN.exists():
     say('ArchSim build failed: ' + (r.stderr or r.stdout).strip().splitlines()[-1][:200]); return False
   return True

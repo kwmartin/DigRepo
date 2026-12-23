@@ -1,0 +1,207 @@
+program: tools/analyze.py
+analyzed: '2026-12-23'
+machine: g22
+model: sonnet
+source: 864d353453eb
+complete: true
+overview: |-
+  The program takes a NAME and reads analysis/NAME.yaml. YAML is a plain-text settings format. The file names a bench (a test setup for a circuit), its changes, the signals to study, and analysis options.
+  It builds the stimulus, which is the input data fed to the circuit. With --rerun it simulates the bench in iVerilog, a simulator for the Verilog hardware language. With --check it then compares the results with Struct, the project's own model of the circuit.
+  If the file says `source: struct`, Struct produces the signals itself and no iVerilog run is involved.
+  Each signal becomes a text file of signed decimal numbers. The script lib/anal_functs.py analyzes these, either as a tone fit (matching a single frequency) or as impulse responses (reactions to a single pulse).
+  It gives out those data files, plots, a report in out/analysis/NAME/report.md, and the report text on screen.
+overview_check: e4c460d26bdf
+lines:
+  1: setup
+  33: ev
+  38: bench_struct
+  55: vectors
+  67: write_stimulus
+  82: run
+  100: struct_run
+  113: write_cols
+  119: struct_file
+  126: signed
+  131: decimal_file
+  145: main
+  146: main/1
+  176: main/2
+  206: main/3
+  213: setup#2
+tasks:
+  setup:
+    lines: 1-30
+    hash: b4faa4d13bdd
+    summary: Loads libraries, project modules, settings and math names.
+    check: 567ea5d03fc2
+    text: |-
+      The opening docstring (the description text at the top) explains the command line, the steps and the file locations.
+      Standard modules are imported for command-line options, math, files, running other programs and timing. `Template` fills placeholders in text, and `yaml` reads and writes YAML.
+      `ROOT` is the folder one level above the script's folder. Its `lib` and `tools` folders are added to the import search path.
+      From the project, `Struct` (the circuit model), `bench_name` and `arch_vectors` (test data and bench files) are imported.
+      `setTmplt` fills a text template with values from a dictionary (a table of names and values).
+      `CFG` holds the texts and paths read from tools/analyze.yaml.
+      `MATH` collects the public names of the `math` module, plus `round` and `abs`, for use by `ev`.
+  ev:
+    lines: 33-35
+    hash: f48eae810e67
+    summary: Turns a number or a text expression into a value.
+    check: 9b37c38bb027
+    text: |-
+      It takes a value `v` and a dictionary `env` of known names, here the bench's fixed values (constant settings).
+      If `v` is a string, Python evaluates it as an expression. The expression can use the names in `MATH` and `env`, with Python's built-in functions switched off. A name in `env` overrides the same name in `MATH`.
+      Anything that is not a string is returned unchanged.
+  bench_struct:
+    lines: 38-52
+    hash: 1afb6ab11476
+    summary: Builds the circuit model with the analysis file's bench changes applied.
+    check: f2c65bfef118
+    text: |-
+      The input `an` is the content of NAME.yaml.
+      Swift is a compiled programming language, and Struct has a port (a second version) in it. For `source: struct`, the `swift` option is the value of the environment variable `CARRYSAVE_SWIFT` (a setting passed in by the shell). If that is unset or empty, it is `True`. For other sources it is `None`.
+      `Struct` is then loaded from the bench's YAML file under the SimLib path (the project's library of circuit files).
+      Each entry under `set` changes the model's `bench` section.
+      For `fixed`, a copy of the current fixed values is updated one by one. Each new value is computed with `ev` and cut to a whole number. Later expressions can use earlier values.
+      Any other key simply replaces the bench entry, without evaluation.
+      The changes are made in memory only, and the changed model is returned.
+  vectors:
+    lines: 55-64
+    hash: 48622a17df5c
+    summary: Produces the list of input data vectors.
+    check: eb56934dc1d6
+    text: |-
+      A vector here is one set of values for the data pins (the circuit's data inputs), used in one period (one clock step).
+      It takes the model `s` and the analysis settings `an`.
+      If `an` defines an `impulse`, the pin names come from the bench's `data` list. If the bench has none, they are the names given in the impulse values.
+      The first vector holds the impulse values, with 0 for any pin not mentioned.
+      It is followed by `length - 1` vectors of all zeros, so the circuit's response to one pulse can be seen.
+      Without an impulse, `arch_vectors.vectors(s, 0)` supplies the vectors by the bench's own rule.
+  write_stimulus:
+    lines: 67-79
+    hash: 7c8b907f4db4
+    summary: Writes the bench's stimulus files into the analysis output folder.
+    check: 2a08ac5f67ff
+    text: |-
+      It takes the model, the settings, the target folder `d` and the `check` flag. It creates the folder and gets the vectors.
+      The bench name `tb` is the model's name if the block is marked `top`. Otherwise `bench_name` gives it.
+      `arch_vectors.write_top` (for a top block) or `write_cell` (otherwise) writes the files. Expected output values are requested only when `check` is set. The result `sp` is the bench specification.
+      If `an` has `dump`, the specification is changed to record only that part in a VCD file (Value Change Dump, a record of signal changes over time). The specification is then saved to `<tb>.yml`. This avoids a large full dump.
+      It returns the bench name, the number of vectors and the number of preamble entries. The preamble is a list of setup periods before the data.
+  run:
+    lines: 82-97
+    hash: b76858518aa8
+    summary: Simulates the bench, copies its recordings and optionally compares them.
+    check: 214b6265b2b1
+    text: |-
+      It runs `makeTB.py` for bench `tb` in the verilogParse folder. The environment variable `VERILOG_SPECS_DIR` points it to the stimulus in `d`.
+      It prints the run time and the return code (0 means success). On failure it prints the end of the program's output and stops.
+      It then creates `run_dir` and copies recorder files (`.dat` files of logged signal values) from the simulation folder. These are the files the signals name, plus all files matching `<tb>_*.dat`, so that a comparison can cover them all.
+      With `check`, `arch_vectors.py compare` compares the copied files with the expected values.
+      It prints the last line of that comparison's output, or the end of its error text if there is no output. The comparison's return code is not checked.
+  struct_run:
+    lines: 100-110
+    hash: 8808dff1c061
+    summary: Runs the Struct model through the same period sequence as the bench.
+    check: c81f65a57941
+    text: |-
+      It takes the model, the settings and the data vectors `vs`, and builds one set of input values per period.
+      Period 0 has the fixed values, with the init pins (start-up inputs, found by `arch_vectors._inits`) set to 1.
+      Next come the preamble periods: the fixed values, overridden by each preamble entry.
+      Then come the data periods. Every model input takes the vector's value or 0, and the fixed values override these.
+      One extra period with an empty vector is added, so the output after the last vector's clock edge exists.
+      The model runs these periods and saves the nets (named internal connections) listed by all signals.
+      It returns the results and the elapsed time in seconds.
+  write_cols:
+    lines: 113-116
+    hash: e42f4231fe1a
+    summary: Writes columns of numbers to a text file.
+    check: 7de491637173
+    text: |-
+      It takes a list of columns and an output path.
+      The row count `n` is the length of the shortest column, so extra values in longer columns are dropped.
+      Each row holds one value from every column, separated by spaces.
+      It writes the rows to the file and returns `n`.
+  struct_file:
+    lines: 119-123
+    hash: 3c2d05928236
+    summary: Saves one signal from the Struct results as decimal columns.
+    check: 3e85726d273f
+    text: |-
+      It takes the signal settings `sg`, the model, the results, the index `first` of data vector 0, the output path and a scale factor.
+      The starting period is `first` plus the signal's `start` (default 0).
+      It takes `length` periods from there, or all remaining ones if no length is given.
+      For each net in the signal, `s.signed` reads the value as a signed number, which is then multiplied by `scale`.
+      `write_cols` writes one column per net and its row count is returned.
+  signed:
+    lines: 126-128
+    hash: 7e85a29dbb55
+    summary: Converts a hexadecimal string to a signed integer.
+    check: 597aa3ead0bb
+    text: |-
+      Hexadecimal (hex) is base-16 notation. The inputs are a hex string `h` and a width `bits`.
+      Only the lowest `bits` bits of the number are kept.
+      If the top bit of these is 1, 2 to the power `bits` is subtracted, giving a negative number. This is two's complement, the usual way to store signed integers.
+  decimal_file:
+    lines: 131-142
+    hash: 0eeb76cf057c
+    summary: Converts a signal's recorder files into signed decimal columns.
+    check: e1da21b6041b
+    text: |-
+      It takes the signal settings, the folder with the recordings, the index `first` of data vector 0, the output path and a scale factor.
+      For each of the signal's files, it reads the lines, trims spaces and drops blank lines.
+      It starts at line `first` plus `start` (default 0). It takes `length` lines, or all remaining ones if no length is given.
+      If any selected line has a character that is not a hex digit, the program stops. The message gives the file, the line number (counted without blank lines) and the text.
+      Otherwise each value is converted with `signed` and multiplied by `scale`.
+      `write_cols` writes one column per file and its row count is returned.
+  main:
+    lines: 145-210
+    hash: 88792e6cfd90
+    summary: Runs the whole analysis from command line to report.
+    check: e97372c22bd1
+    text: |-
+      Its inputs are the command-line arguments: NAME, `--rerun`, `--check`, `--no-show` and `--ylim`. It also reads analysis/NAME.yaml.
+      Its purpose is to get the signal data, analyze it and report the results.
+      Part 1 reads the settings and obtains the data source: a Struct run, or written stimulus with an optional simulation.
+      Part 2 converts each signal to decimal files and runs the analysis.
+      Part 3 builds, saves and prints the report.
+  main/1:
+    lines: 145-175
+    hash: 4c1c7b9355e5
+    summary: Reads options and settings, then prepares or produces the signal data.
+    check: 77d5c08282a7
+    text: |-
+      The options are defined with `argparse`, Python's command-line reader, and the docstring serves as help text. `--ylim` takes two whole numbers, plot limits in dB (decibels, a logarithmic scale).
+      The settings are read from NAME.yaml. The output folder `out` gets subfolders `VerilogSpecs` (stimulus) and `run` (recordings). `bench_struct` builds the model.
+      For `source: struct`, `--rerun` or `--check` stops the program with a message. Otherwise it gets the vectors, counts them and the preamble entries (`P`), and calls `struct_run`. It builds a description `tb` with the cell name, period count, run time and engine (which version of Struct ran). It prints this and creates `out`.
+      For other sources, `write_stimulus` writes the stimulus and returns `tb`, the vector count and `P`. `run` is called only with `--rerun`. So `--check` alone writes expected values but compares nothing, and later steps read whatever recordings are already in `run`.
+      Finally it takes the bench's fixed values and sets `first = P + 2`. This is the position, counted from 0, of the output for data vector 0.
+  main/2:
+    lines: 176-205
+    hash: 960b47d837e8
+    summary: Converts each signal to decimal form and runs the analysis script.
+    check: 8fb79a822ee8
+    text: |-
+      With an impulse, values are scaled by 1 divided by its amplitude (size); otherwise the scale is 1. The tone frequency `F` is computed with `ev` if `freq` is given, else it is `None`.
+      The command for `anal_functs.py` gets the options listed in NAME.yaml. With `--ylim`, every `-l` or `--lims` option and its two values are removed, and `-l LOW HIGH` is added. `--no-show` is passed on if set.
+      For each signal, `<name>.txt` is written with `struct_file` or `decimal_file`, and its path is remembered.
+      If there is a frequency, the script runs once per signal with `--freq`, set to `F` times the signal's `sign` (default 1). It writes a `.fit.yml` result file and a `.png` plot image. The results are read back and formatted: missing values become `-` and decimals get 6 significant digits. They fill one report row.
+      If there is no frequency, the script runs once on all files, writing impulse.png and impulse.yml. Each signal's result is formatted to 6 significant digits and made into a row.
+      A failing analysis run raises an error, which stops the program.
+  main/3:
+    lines: 206-210
+    hash: a3af0e0b3ab5
+    summary: Builds the report, saves it and prints it.
+    check: dd6e8b09ec5f
+    text: |-
+      It picks the `report_fit` template if there is a frequency, else `report_impulse`.
+      The template is filled with the analysis name, bench description, bench YAML, fixed values, vector count, computed frequency and output folder.
+      It also gets the signal rows, the frequency expression and the impulse amplitude. The last two show `-` when absent.
+      The text is written to `report.md` in the output folder and printed.
+  setup#2:
+    lines: 213-214
+    hash: ca1d766e1f08
+    summary: Starts `main` when the file is run as a script.
+    check: 13cd9ce75a0a
+    text: |-
+      The condition is true only when the file is executed directly, not when it is imported by other code.
+      In that case `main()` runs the analysis.

@@ -298,7 +298,7 @@ CarrySave root) takes one structural YAML (3.3) through eight steps and stops at
 
 Each step prints its seconds; step 7 prints its start time. The longest so far is TST_CMPLX_FLTR3D,
 204 s of iVerilog for 1,625 vectors. A run over a minute goes in the background, watched by
-`tools/progress.sh OUTPUT_FILE`, one line a minute.
+`tools/progress.sh OUTPUT_FILE 240`, one line every 4 minutes (240 s).
 
 **Which bench name** (designer's question, 2026-11-30): a cell's bench is named by `bench: {name: ...}` in the cell's
 YAML, else TST_<CELL> (`lib/arch_netlist.py` `bench_name()`). `tools/arch_bench.py` prints it in step 1 ("wrote
@@ -510,7 +510,7 @@ The flow of 3.7 goes from a YAML to a schematic. This section is the other direc
 our most important processes"): a circuit drawn by hand and simulated in iVerilog first (SimLib run_sim_ui) is ported to
 the architectural simulation `Struct`, with iVerilog as the reference. Plan `~/.claude/plans/port-bench-iverilog-to-struct.md`.
 
-`vy tools/port_bench.py BENCH [--spec FILE] [--vcd FILE] [--no-compare] [--no-check]` (CarrySave root; seconds;
+`vy tools/port_bench.py BENCH [--spec FILE] [--vcd FILE] [--no-compare] [--no-check] [--if-current]` (CarrySave root; seconds;
 settings and texts in `tools/port_bench.yaml`). Run the bench in iVerilog first (the tool stops if the bench's
 schematic is newer than the compiled source `~/.xschem/simulations/<BENCH>_tb.v`). In the Sim UI (SimLib `run_sim_ui.py`) the
 menu item **Simulation → Compare Arch Sim with iVerilog** (was the Arch Sim button) runs exactly this command on the
@@ -521,7 +521,8 @@ Simulator list has **Arch Sim** (functional, `Struct`) and **Arch Sim + Timing**
 and power). They are chosen like iVerilog, in the open UI started from SimLib: no restart and no change of folder
 (section 1). Run Simulation runs, in the CarrySave root, `vy tools/arch_run.py BENCH --mode functional|timing --engine E` (settings and texts in
 `tools/arch_run.yaml`): (1) the iVerilog netlist and testbench, not simulated (SimLib `tools/iv_run.py --no-run`); (2) the
-port, with the iVerilog compare when the iVerilog run is newer than the bench's spec and schematic; (3) the functional
+port (no iVerilog compare since 2026-12-22, designer: the menu item above does it on request; `check_iverilog: true` in
+`tools/arch_run.yaml` brings it back for timing runs); (3) the functional
 run, waveforms `~/.xschem/simulations/<bench>_arch.vcd`; (4) timing: `tools/tp_inventory.py`, then `tools/tp_run.py`
 (`docs/procedures/timing_power.md` rule 9b); the waveforms are rewritten at each net's own time with every engine
 (Python, Swift, Rust, Julia: `timed_events` in `tools/arch_run.yaml`, Part B item 1, 2026-12-14), and the power tree is
@@ -547,7 +548,7 @@ modes from the real window (offscreen), timed VCD 1,162 changes; TST_LDI_RSNTR4 
 
 `port_bench.py` exit codes:
  0 = no differences, 1 = differences (the
-first ones listed), 2 = stopped before comparing (no iVerilog run, schematic newer, a design-rule finding, a circuit
+first ones listed), 2 = stopped before comparing (no iVerilog run, or one with another stimulus, schematic newer, a design-rule finding, a circuit
 Struct cannot simulate). Then:
 0. **Design rule checks** (designer, 2026-12-14), before anything is ported; any finding stops the tool:
    `tools/cell_check.py <lib>/<BENCH>` (`docs/procedures/cell_check.md` checks C1-C4: instances against their
@@ -572,7 +573,13 @@ Struct cannot simulate). Then:
    bus (KM_MX_16X20, `D[15][19:0]`), whose module ports the flow renames (`D15_`): its pins are taken from its own
    file, without `sym:`. Before that, `Struct` read such pins as 0 without a message.
 3. The YAMLs go to `SIMLIB/dsp/ported/<bench>/` (master) and are copied to CarrySave `dsp/ported/<bench>/`.
-4. `Struct` runs the bench's stimulus (`~/IC_Design/Testbenches/NgSpice/<BENCH>/VerilogSpecs/<BENCH>.yml`, read by
+4. The iVerilog run must have used the bench's stimulus (2026-12-22): its clock period, run length and every saved input,
+   period by period, are read from the dump and compared with the spec. File dates are not used, since a spec copied
+   from the other machine keeps its old date. If they differ the tool says how and stops (`NOT COMPARED`, exit 2; with
+   `--if-current`, used by `tools/arch_run.py`, exit 0); inputs that were not saved are named as not checked.
+   Then `Struct`, in Swift since 2026-12-22 (`CARRYSAVE_SWIFT=0`: in Python; TST_CMPLX_FLTR5, 1067 periods: 0.8 s
+   against 130 s),
+   runs the bench's stimulus (`~/IC_Design/Testbenches/NgSpice/<BENCH>/VerilogSpecs/<BENCH>.yml`, read by
    `tools/tp_run.py` `read_bench`), one period per bench period; every net of the bench module that the dump
    `~/.xschem/simulations/<bench>_tb.vcd` holds (outputs, internal nets and recorder outputs; inputs left out) is
    compared with iVerilog's value 1 ps before the period ends. **Success: 0 differences** (designer, 2026-12-14). As

@@ -19,8 +19,8 @@ assert not dst.exists() and not sdst.exists(), 'CMPLX_REG2A exists already'
 MX, MY = 1040, 370                       # MLT origin in CMPLX_REG1.sch
 old_mlt = lambda x, y: (1015 <= x <= 1045 and 395 <= y <= 545) or (1235 <= x <= 1265 and 415 <= y <= 485)
 buf4 = lambda x, y: 1570 <= x <= 1690 and 600 <= y <= 670
-STUB_L = 'N $x1 $y $x2 $y {lab=$lab}\nC {devices/$sym} $x1 $y 0 0 {name=$name lab=$lab pinnumber=1}'
-STUB_R = 'N $x1 $y $x2 $y {lab=$lab}\nC {devices/$sym} $x2 $y 0 1 {name=$name lab=$lab pinnumber=1}'
+STUB_L = 'N $x1 $y $x2 $y {lab=$lab}\nC {custom_devs/$sym} $x1 $y 0 0 {name=$name lab=$lab pinnumber=1}'
+STUB_R = 'N $x1 $y $x2 $y {lab=$lab}\nC {custom_devs/$sym} $x2 $y 0 1 {name=$name lab=$lab pinnumber=1}'
 NEW_MLT = [('L', 30, 'XR[19:0]'), ('L', 50, 'XQ[19:0]'), ('L', 70, 'RC[15:0][23:0]'), ('L', 90, 'QC[15:0][23:0]'),
            ('L', 110, 'VDD,VSS'), ('R', 30, 'OR[23:0]'), ('R', 50, 'OQ[23:0]'), ('R', 70, 'OVFR'), ('R', 90, 'OVFQ')]
 RENAME = [('RC[15:0]_[24:0]', 'RC[15:0][23:0]'), ('QC[15:0]_[24:0]', 'QC[15:0][23:0]'), ('OR[23:4]', 'OR[22:3]'),
@@ -35,7 +35,7 @@ for ln in src.read_text().split('\n'):
     if old_mlt(x1, y1) or buf4(x1, y1) or 'lab=QDK[1:0]' in ln: removed += 1; continue
   if c:
     x, y = float(c[2]), float(c[3])
-    if c[1].startswith('devices/lab_pin') and (old_mlt(x, y) or buf4(x, y)): removed += 1; continue
+    if c[1].startswith(('devices/lab_pin', 'custom_devs/lab')) and (old_mlt(x, y) or buf4(x, y)): removed += 1; continue
     if 'lab=QDK[1:0]' in ln or 'name=BUF_4 ' in ln: removed += 1; continue
   ln = ln.replace('km_lib/sym/KM_CMPLX_MULT3.sym', 'km_lib/sym/KM_CMPLX_MULT4.sym')
   ln = ln.replace('{name=BUF[0:3] ', '{name=BUFC ')
@@ -47,7 +47,7 @@ for ln in src.read_text().split('\n'):
 k = 100
 for side, dy, lab in NEW_MLT:
   k += 1
-  sym = 'lab_pin2.sym' if lab == 'VDD,VSS' else 'lab_pin.sym'
+  sym = 'lab_pin2.sym' if lab == 'VDD,VSS' else 'lab1_pin.sym'
   if side == 'L':
     out.insert(-1, setTmplt(STUB_L, dict(x1=MX - 20, x2=MX, y=MY + dy, lab=lab, sym=sym, name=f'g{k}')))
   else:

@@ -19,6 +19,10 @@ names:                               # string.Template texts; ${hex} = the value
 # commit, then regex substitutions, then exact edits; each edit must match exactly once.
 templates:
   commit: 510f9be3
+  symbols:                           # [old, new]: the drawings of that commit place xschem's symbols from devices/;
+    - ['{devices/lab_pin.sym}', '{custom_devs/lab1_pin.sym}']      # std28_lib now has its own (designer, 2026-12-23)
+    - ['{devices/lab_wire.sym}', '{custom_devs/lab1_wire.sym}']
+    - ['{devices/', '{custom_devs/']
   word.sch:
     from: rom16_lib/sch/WRD_0X20.sch
     count: 20
@@ -69,22 +73,22 @@ wide:
         N 880 690 890 690 {lab=VDD,VSS}
         N 950 670 970 670 {lab=OUT[20]}
         C {custom_devs/lab_pin2.sym} 880 690 0 0 {name=g50 lab=VDD,VSS pinnumber=1}
-        C {devices/lab_pin.sym} 970 670 0 1 {name=g51 lab=OUT[20] pinnumber=1}
+        C {custom_devs/lab1_pin.sym} 970 670 0 1 {name=g51 lab=OUT[20] pinnumber=1}
         C {diglib28/sym/${tie_20}.sym} 890 640 0 0 {name=TI20 spiceprefix=X}
         N 380 770 390 770 {lab=VDD,VSS}
         N 450 750 470 750 {lab=OUT[21]}
         C {custom_devs/lab_pin2.sym} 380 770 0 0 {name=g52 lab=VDD,VSS pinnumber=1}
-        C {devices/lab_pin.sym} 470 750 0 1 {name=g53 lab=OUT[21] pinnumber=1}
+        C {custom_devs/lab1_pin.sym} 470 750 0 1 {name=g53 lab=OUT[21] pinnumber=1}
         C {diglib28/sym/${tie_21}.sym} 390 720 0 0 {name=TI21 spiceprefix=X}
         N 630 770 640 770 {lab=VDD,VSS}
         N 700 750 720 750 {lab=OUT[22]}
         C {custom_devs/lab_pin2.sym} 630 770 0 0 {name=g54 lab=VDD,VSS pinnumber=1}
-        C {devices/lab_pin.sym} 720 750 0 1 {name=g55 lab=OUT[22] pinnumber=1}
+        C {custom_devs/lab1_pin.sym} 720 750 0 1 {name=g55 lab=OUT[22] pinnumber=1}
         C {diglib28/sym/${tie_22}.sym} 640 720 0 0 {name=TI22 spiceprefix=X}
         N 880 770 890 770 {lab=VDD,VSS}
         N 950 750 970 750 {lab=OUT[23]}
         C {custom_devs/lab_pin2.sym} 880 770 0 0 {name=g56 lab=VDD,VSS pinnumber=1}
-        C {devices/lab_pin.sym} 970 750 0 1 {name=g57 lab=OUT[23] pinnumber=1}
+        C {custom_devs/lab1_pin.sym} 970 750 0 1 {name=g57 lab=OUT[23] pinnumber=1}
         C {diglib28/sym/${tie_23}.sym} 890 720 0 0 {name=TI23 spiceprefix=X}
     word.sym:
       replace: [['[19:0]', '[23:0]', 2]]

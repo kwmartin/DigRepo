@@ -69,7 +69,7 @@ vdb parse_ast.py ~/.xschem/ast_modules/Qd_DDFS_TB.yml
 vdb cnvrt2Yalsim.py ~/.xschem/mod_modules/TFF.mod
 
 # Top-level (runs full pipeline)
-python ver2Unified.py /home/martin/.xschem/simulations/Qd_DDFS_TB.v
+vy ver2Unified.py /home/martin/.xschem/simulations/Qd_DDFS_TB.v
 
 # Re-run pipeline for one module (also updates CircuitLib and pipeline_deps.yml)
 vy update_unl.py ver_lib/DVDR4.v
@@ -78,7 +78,7 @@ vy update_unl.py ver_lib/DVDR4.v
 vy lib/module_index.py stale               # report only
 vy lib/module_index.py refresh [CELL ...]  # all stale cells, or the named ones
 
-vy is an alias for /home/Dropbox/programming/Python/lib/venv312/bin/python3
+# vy is an alias for /home/Dropbox/programming/Python/lib/venv312/bin/python3
 
 # Check / rebuild stale modules
 vy update_unl.py --check                   # list stale modules
@@ -86,13 +86,15 @@ vy update_unl.py --update-all --dry-run    # preview what would run
 vy update_unl.py --update-all              # re-run all stale modules
 
 # Waveform editor
-python waveform_edit.py <basename>        # loads <basename>.yml
-python wave_edit.py <basename>
+vy waveform_edit.py <basename>            # loads <basename>.yml
+vy wave_edit.py <basename>
 ```
 
-`vdb` = `/home/Dropbox/programming/Python/lib/venv/bin/python3 -m pdb` (defined in `~/.bash_aliases`). Python interpreter: `/home/Dropbox/programming/Python/lib/venv/bin/python3` (Python 3.12).
+`vdb` = `/home/Dropbox/programming/Python/lib/venv312/bin/python3 -m pdb` (defined in `~/.bash_aliases`). Python interpreter: `/home/Dropbox/programming/Python/lib/venv312/bin/python3` (Python 3.12).
 
 ## Key directories (defined in `lib/glbls.py`)
+
+The written folders below are the designer's where they exist. In a DigRepo clone on another computer they are in its `work/` folder; `VERILOGPARSE_WORK=<folder>` names another one, to try a clone here without touching the designer's (2026-12-23). A new clone builds a cell's sub-cells first (`module_index.build_cells_first`), so their pin names are known.
 
 | Variable | Path |
 |---|---|
@@ -119,13 +121,13 @@ All shared paths, configuration variables, and state live here. Key utilities:
 - `find_file(filename, directories)`, `find_files(directory, suffix)`
 - `write_modules(verilog_text, output_dir)` — splits a multi-module .v file into per-module files; copies xschem's `// sch_path:` / `// sym_path:` comments into each file as a provenance header
 - `read_provenance(verilog_file)` — returns that header as `{'sch_path': Path, 'sym_path': Path}`
+- `copy_mod_to_circlib(mod_file, module_name)` — applies `glbls.opr_map` operator renames and `subcirc→sync` substitution, writes `twos_cmplt_dir/<module>.yml`; supersedes the standalone `prepare_yml.py`
 
 ### `lib/ver_lib_refresh.py` — keeps schematic cells in `ver_lib` current
 - `scan()` — every `verilog_netlist=true` cell in `ver_lib` with status `current` / `stale` (`.sch`/`.sym` newer than the `.v`) / `no_sch` (recorded schematic gone)
 - `refresh(names=None)` — batch-xschem re-netlist of the stale (or named) cells through a one-instance wrapper of the symbol (so port order = symbol order), split back with `write_modules()`
 - Never touches `verilog_primitive=true` cells or header-less non-xschem (hand-written) files
 - Called by `module_index.update_aggregate_libraries()`, which `run_sim_ui.py` runs before every Verilog simulation
-- `copy_mod_to_circlib(mod_file, module_name)` — applies `glbls.opr_map` operator renames and `subcirc→sync` substitution, writes `twos_cmplt_dir/<module>.yml`; supersedes the standalone `prepare_yml.py`
 
 ### `lib/deps.py` — pipeline dependency tracking
 Reads/writes `twos_cmplt_dir/pipeline_deps.yml`. Called automatically by `run_pipeline` after every successful run; also used by `update_unl.py --check` / `--update-all`.
@@ -184,22 +186,13 @@ Top-level script that orchestrates the full pipeline: runs `parse_verilog → pa
 - `Swift` + `iVerilog` simulator: calls `vcd2swift.convert()` then `wave_display.py TB_<module> --config swift_iverilog_config.yaml`
 - `Swift` + `Swift` simulator: opens `wave_display.py <module> --config Config.yaml` directly (no VCD conversion needed)
 
-**Swift constants** (module top-level, read from `Config.yaml` and `swift_iverilog_config.yaml`):
-- `_SWIFT_CFG_PATH` — `/home/Dropbox/programming/Swift/TwosCmplt/Config.yaml`
-- `_SWIFT_IVERILOG_CFG` — the iverilog-specific config
-- `_SWIFT_DUMP_DIR` — DumpDir for Map/Chngs files
-- `_SWIFT_IVERILOG_SPCS` — IVerilogSpcs directory
-- `_SWIFT_SIM_RUNNER` — path to compiled SimRun binary (from `Config.yaml fileNames.simRunner`)
+**Swift settings:** `gen_verilog_tb.py` reads neither `Config.yaml` nor `swift_iverilog_config.yaml` (its unused constants were removed on 2026-12-23); the Swift constants are in SimLib's `lib/verilog_flow.py`.
 
 **Spec format compatibility:** The Python-generated spec YAML (`Constants` as dict, string `FinishTime` like `"64*PER"`, `TimeSpcs` with `tm`/`vls`) is directly parseable by Swift's `loadSpecs()` decoder in `Sim.swift`.
 
 ### `parse_mod.py` — current status and known issues (May 2026)
 
 `parse_mod.py` reads a `.mod` file (output of `parse_ast.py`), separates ports into inPrts/outPrts via `cnvrt_mdl()`, calls `copy_mod_to_circlib()` to write `twos_cmplt_dir/<module>.yml`, then writes the `.unl` file to `glbls.libDrctry`. The CircuitLib write happens before the `.unl` write to keep timestamps in pipeline order. It is still being hardened.
-
-**Recent fixes applied this session:**
-- `parse_ast.py`: added `| decl` as an alternative to `p_exec` so that Verilog modules with `Decl:` nodes appearing after `Always:`/`Initial:` blocks in the pyverilog AST parse correctly (grammar previously required all decls before exec items). PLY may print a conflict warning — this is benign, default resolution is correct.
-- `parse_mod.py` `compile_vrlgs()` line ~776: added `if mods is None: continue` guard before `for mod in mods:` so a parse failure doesn't cascade into a `TypeError`.
 
 **Known remaining issues to address:**
 - `parse_mod.py` is tested on `../mod_modules/DVDR4.mod` but may fail on other modules with unusual Verilog constructs.

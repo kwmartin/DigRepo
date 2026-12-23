@@ -1,0 +1,267 @@
+program: tools/sch_review/km_coeff_gen6_layouts.py
+analyzed: '2026-12-22'
+machine: g23
+model: sonnet
+source: b1e89cdb260b
+complete: true
+overview: |-
+  The program takes an original schematic file (a circuit drawing) for KM_COEFF_GEN6 and an output folder.
+  The file format belongs to xschem, a schematic editor. An instance is one placed copy of a symbol (a reusable circuit drawing).
+  It groups each instance with its nearby wires and labels, and merges four clock buffers into one array instance (one instance standing for several copies).
+  It then places the instances in four different arrangements, keeping the title, ports (the circuit's external connections) and their labels unchanged.
+  It writes one schematic per arrangement, plus scores.yaml with the scores. YAML is a readable text format for data.
+  It also prints a short summary of each arrangement's scores.
+overview_check: 4191767d3dcb
+lines:
+  1: setup
+  9: text_w
+  12: setup#2
+  27: owner
+  33: setup#3
+  51: rects
+  64: foot
+  69: setup#4
+  70: grid
+  80: flow
+  90: size
+  94: setup#5
+  100: L1
+  107: L2
+  113: L3
+  120: L4
+  128: fixed_rects
+  138: setup#6
+  141: score
+  161: write
+  179: setup#7
+tasks:
+  setup:
+    lines: 1-8
+    hash: d73b0b8d14f3
+    summary: Describes the program, imports libraries and loads a font for measuring text.
+    check: b43449d1b4b9
+    text: |-
+      The docstring (the description text at the top) says what the program does and how to run it. It points to item 15 of a drawing procedure document.
+      It imports re (regular expressions, which are text patterns), sys (command line arguments), subprocess (running other programs), itertools and yaml (writing YAML files).
+      It also imports Path (file paths) and ImageFont (from PIL, an image library).
+      It runs fc-match, a system tool that finds font files, to get the file for the "Sans" font.
+      It loads that font at size 100 as FONT. text_w later uses it to measure label widths.
+  text_w:
+    lines: 9-10
+    hash: 9067468c40ca
+    summary: Estimates the drawn width of a text at a given text size.
+    check: 0e250d324937
+    text: |-
+      The inputs are a string t and a text size ts.
+      It measures the string's length in FONT, multiplies by 0.083, and scales by ts divided by 0.2.
+      It returns that width in schematic coordinate units. rects and fixed_rects use it to build boxes around label texts.
+  setup#2:
+    lines: 12-25
+    hash: 4aeb60e6a44e
+    summary: Sets symbol sizes and spacing, then reads the instances from the original schematic.
+    check: f119335e1394
+    text: |-
+      SIZE gives, for each known symbol, its pin width, pin height and the height of name text above its origin (reference point).
+      TITLE is the fixed rectangle covered by the title block. GRID (10) is the placement step, and GAP (20) is the spacing between items.
+      The file named by the first command line argument is read and split into lines, stored as src.
+      Each line starting with "C" (a component line) is checked with a regular expression for its symbol, x, y and name.
+      If the symbol is in SIZE, inst records it under its name, with symbol, position and an empty list of lines.
+      The names are also added to the list order, which the shown code does not use again.
+  owner:
+    lines: 27-31
+    hash: 54c207f15850
+    summary: Finds which instance a point belongs to.
+    check: 00f72dccd018
+    text: |-
+      The inputs are the coordinates x and y.
+      It checks each instance in inst, using its symbol's width w and height h.
+      The point matches if x is within the width, widened by 15 on each side, and y is within the height.
+      It returns the name of the first matching instance. If none matches, it returns None.
+  setup#3:
+    lines: 33-49
+    hash: d0197892dbf5
+    summary: Assigns each source line to an instance or the fixed list, then merges buffers.
+    check: bab0db9df47a
+    text: |-
+      For a line starting with "N" (a wire segment), owner is applied to its first end point.
+      For a "C" line, the name is read. If it is an instance name, the line belongs to that instance.
+      Otherwise, if it is a lab_pin symbol (a net label, naming a wire), owner is applied to its position. Other components get no owner.
+      A line with an owner goes into that instance's lines. All other lines go into fixed, which is later written unchanged.
+      Then BUF_25, BUF_26 and BUF_27 are deleted from inst, along with the lines assigned to them.
+      BUF_24 is renamed to BUFFR_[0:3], both as the key in inst and in the "name=" text of its lines. This one array instance stands for the four parallel buffers from CLK to CLKB.
+  rects:
+    lines: 51-62
+    hash: ba24dd6cd461
+    summary: Lists the rectangles an instance would cover at a given position.
+    check: ea6b5dcfe33e
+    text: |-
+      The inputs are an instance name n and a new origin x, y. It works out the shift dx, dy from the original position.
+      The first rectangle is the block itself. It starts higher by the name text height and extends 12 below the pin height.
+      It then looks through the instance's lines for lab_pin and lab_pin2 labels with rotation 0, and shifts each one by dx, dy.
+      The text size is 0.33 for lab_pin and 0.2 for lab_pin2. text_w gives the text width.
+      If the flip flag (mirroring) is 1, the text box lies to the right of the label point. Otherwise it lies to the left.
+      It returns the list of rectangles as (left, top, right, bottom). These are used for sizing and overlap checks.
+  foot:
+    lines: 64-67
+    hash: 5e0034a6df25
+    summary: Gives an instance's total extent relative to its origin.
+    check: 6454ba9a7860
+    text: |-
+      The input is an instance name n.
+      It calls rects with the origin at (0, 0).
+      It returns the smallest left and top and the largest right and bottom over all rectangles. This is the footprint, the whole space the instance needs.
+  setup#4:
+    lines: 69-69
+    hash: 2a5bc773c686
+    summary: Defines snap, which rounds a coordinate to the placement grid.
+    check: 1803a25915e5
+    text: |-
+      snap is a small function that rounds a value to the nearest multiple of GRID (10).
+      grid and flow use it so that instance origins land on the grid.
+  grid:
+    lines: 70-78
+    hash: 1cd5257216fb
+    summary: Places instances in a table of equal cells, filled row by row.
+    check: 4becd5870d06
+    text: |-
+      The inputs are a list of names, the column count, the top-left corner x, y and the position dictionary pos.
+      It gets each footprint with foot. The cell width and height are the largest footprint width and height plus GAP.
+      Each name's row and column come from its index in the list.
+      The origin is set so the footprint's left and top meet the cell corner, then snapped. It is stored in pos.
+      It returns the bounding box (bbox, the enclosing rectangle) of all cells as (left, top, right, bottom), without the last gap.
+  flow:
+    lines: 80-88
+    hash: 5e849229cca8
+    summary: Places rows of instances, each at its own natural width.
+    check: 3b64d0ed66e1
+    text: |-
+      The inputs are a list of rows of names, a start corner x, y, the dictionary pos and an argument align that is not used.
+      Within a row, instances go left to right. Each is shifted by its footprint offsets, snapped and stored in pos.
+      The next one starts one footprint width plus GAP further right.
+      The next row starts below the tallest footprint of the current row, plus GAP.
+      It returns the enclosing rectangle (left, top, right, bottom), without the trailing gaps.
+  size:
+    lines: 90-92
+    hash: 23c6c8de8fd6
+    summary: Measures the width and height of a placement without keeping it.
+    check: c9609197a08a
+    text: |-
+      The inputs are a placing function fn and its arguments.
+      It calls fn with an empty, throwaway position dictionary added.
+      It returns the width and height of the resulting bounding box. The layouts use this to center one grid relative to another.
+  setup#5:
+    lines: 94-98
+    hash: 23743343d883
+    summary: Defines the instance groups and the anchor coordinates used by the layouts.
+    check: 69d61b29ab4f
+    text: |-
+      G1 holds 16 names: TILO[23:0] and RG1 to RG15. The source comment calls them C[0..15].
+      RING holds D_0 to D_7.
+      G3 holds X4, X1, CLA1 and RG0, the datapath (the chain that processes the data). The comment gives its order as UPD, CF, SUM, RSUM.
+      DRV holds the clock drivers, buffers and tie cells (cells giving a constant 1 or 0).
+      X0 (340) is a left edge to the right of the ports, Y0 (120) is the top, and PB (310) is a height below the ports.
+  L1:
+    lines: 100-106
+    hash: 3ab1177a8b62
+    summary: 'Layout 1: datapath on top, ring in the middle, C grid below.'
+    check: 023461b427ec
+    text: |-
+      The input is pos, which this layout fills with positions.
+      It first measures the widths of the 4-column G1 grid and RING grid.
+      G3 is placed as one row at X0, Y0.
+      RING is placed as 4 columns by 2 rows below it, with a gap of twice GAP, centered relative to the G1 width.
+      G1 is placed as a 4 by 4 grid at X0, twice GAP below the ring.
+      The DRV instances are stacked in one column at x 60, starting at height PB, under the ports.
+  L2:
+    lines: 107-112
+    hash: 52dfb45fe817
+    summary: 'Layout 2: C grid on top, ring and datapath side by side below.'
+    check: 2c1e92b8396f
+    text: |-
+      The input is pos, which gets filled with positions.
+      G1 is placed as a 4 by 4 grid at X0, Y0.
+      RING is placed as 4 by 2 at X0, twice GAP below G1.
+      G3 is placed as two rows of two, to the right of the ring at the same height.
+      The DRV instances are stacked in one column at x 60, starting at height PB.
+  L3:
+    lines: 113-119
+    hash: 93d1f4e53aaa
+    summary: 'Layout 3: drivers on top, datapath and ring in the middle, C grid below.'
+    check: 940eb136e093
+    text: |-
+      The input is pos, which gets filled with positions.
+      All DRV instances are placed in one row at X0, Y0.
+      G3 is placed as two rows of two at x 60, height PB, under the ports.
+      RING is placed as 4 by 2 to the right of G3, at height PB.
+      The width of the G1 grid is measured. G1 is then centered between x 60 and the ring's right edge.
+      G1 starts twice GAP below the lower of the ring and G3.
+  L4:
+    lines: 120-126
+    hash: 50b7debf411b
+    summary: 'Layout 4: datapath and drivers on top, then ring, then C grid.'
+    check: 78b464affae6
+    text: |-
+      The input is pos, which gets filled with positions.
+      G3 is placed as two rows of two at X0, Y0.
+      DRV is placed to its right, as a row of three over a row of two.
+      The widths of the G1 and RING grids are measured.
+      RING is placed as 4 by 2, centered relative to the G1 width, below the lower of the two top groups.
+      G1 is placed as a 4 by 4 grid at X0, twice GAP below the ring.
+  fixed_rects:
+    lines: 128-136
+    hash: c0ab0f724aca
+    summary: Lists the rectangles covered by the title and the fixed ports and labels.
+    check: 2eadab1cce91
+    text: |-
+      It takes no arguments and starts the list with TITLE.
+      It searches the fixed lines for lab_pin, lab_pin2, ipin (input port) and opin (output port) symbols with rotation 0.
+      For each, it measures the label text at size 0.33.
+      A lab_pin or lab_pin2 with flip flag 1 gets a box to the right of its point.
+      All others get a box reaching from left of the text to 5 past the point.
+      It returns the list, which score uses to detect overlaps with fixed items.
+  setup#6:
+    lines: 138-139
+    hash: d73734c3bb9c
+    summary: Defines two small rectangle helpers used in scoring.
+    check: 512f0506ae6d
+    text: |-
+      hit is true when two rectangles overlap. Rectangles that only touch at an edge do not count.
+      area returns a rectangle's width times its height.
+      Both are used by score.
+  score:
+    lines: 141-159
+    hash: 45d83530814f
+    summary: Computes size, overlap and balance scores for one layout.
+    check: 1625bd1e1303
+    text: |-
+      The input is pos. It builds every instance's rectangles and the fixed ones, then the enclosing box, its width W, height H and ratio W/H.
+      A collision is a pair of instances with overlapping rectangles, or an instance overlapping the title or ports.
+      a_aspect is 10 for a ratio from 1.5 to 1.86, and drops by 20 per unit outside that range. c_collisions is 10 minus 3 per collision.
+      fill is the summed footprint area divided by W times H. d_compact is 10 times fill divided by 0.7.
+      off is the distance from the G1 group's center to the drawing's center, divided by half the diagonal. f_central is 10 times (1 minus off).
+      G_middle_horiz is 10 times (1 minus 2 off). It is multiplied by 0.3 if the G1 width/height ratio (g1_ratio) is below 1.2.
+      The scores named above are limited to 0 to 10 and rounded to one decimal.
+      It returns a dictionary with W, H, ratio, the collision list, fill, g1_ratio and these scores.
+  write:
+    lines: 161-177
+    hash: 87b664ce64ef
+    summary: Writes a new schematic file with instances moved to their new positions.
+    check: 7656fe4d661b
+    text: |-
+      The inputs are the position dictionary pos and the output path.
+      The output starts with the fixed lines, unchanged.
+      For each instance, it works out the shift from the old origin to the new one.
+      In its wire lines ("N"), both end points are shifted. In its component lines ("C"), the position is shifted. The rest of each line is kept, and other lines are copied as they are.
+      It creates the parent folders if needed and writes the lines to the file.
+  setup#7:
+    lines: 179-189
+    hash: b08f09cd6a62
+    summary: Runs all four layouts, writes their files and scores, and prints a summary.
+    check: 72fae97aca02
+    text: |-
+      For each of L1 to L4, numbered 1 to 4, it starts an empty pos and runs the layout.
+      An assert (a check that stops the program on failure) requires that exactly the instances in inst were placed.
+      write saves the schematic to OUTDIR/altN/KM_COEFF_GEN6.sch, where OUTDIR is the second command line argument.
+      The layout's docstring and its score results are stored in res under altN.
+      res is written to OUTDIR/scores.yaml, keeping the key order.
+      Finally, for each layout it prints selected scores and at most the first six collisions.

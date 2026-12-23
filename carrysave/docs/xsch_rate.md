@@ -109,7 +109,7 @@ on the top and bottom, a VSSA pin, no VDD,VSS) is drawn otherwise and is not rat
 ports for `port-column`) is left out of that file's rating: there is nothing to judge.
 
 **The aspect ratio.** Width and height are those of the box around every wire end and instance pin, with the title's line (x - 160 to
-x + 1020 of `devices/title.sym`). Score 1 from 1.38 to 1.98, the range the layout tools accept (item 15.1; target 1.5-1.86); below 1.38
+x + 1020 of `custom_devs/title.sym`). Score 1 from 1.38 to 1.98, the range the layout tools accept (item 15.1; target 1.5-1.86); below 1.38
 it falls linearly to 0 at 0.9, above 1.98 to 0 at 3.0. A drawing no wider than the title's line is as narrow as it can be (item 15.1,
 small cells), so a ratio above the range does not count against it: `CMPLX_REG2A.sch` has 2.19 and scores 1. The ends 0.9 and 3.0 are
 proposed, not the designer's.
@@ -534,7 +534,7 @@ its place.
 
 **65: `    left, right = CFG['title']['left'], CFG['title']['right']`**
 
-The title's line runs from x - 160 to x + 1020 (`devices/title.sym`).
+The title's line runs from x - 160 to x + 1020 (`custom_devs/title.sym`).
 
 **66: `    tol = CFG['title']['tolerance']`**
 

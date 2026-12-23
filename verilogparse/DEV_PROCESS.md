@@ -45,6 +45,7 @@ The only times it needs you:
 | `xschem: N new upstream commits ...: run xsup` | Only information: Stefan Schippers has pushed new xschem commits that this machine's clone (`/home/martin/IC_Design/Xschem/xschem`) doesn't have. When convenient, type `xsup` on that machine: it pulls, re-applies our patches, builds and installs (`xschem_patches/README.md`). `up to date` needs nothing. |
 | `out/: N file(s) no converter tool wrote` ... `NOT synchronized: cnvrtViewDrw` | Files in `cnvrtViewDrw/out/` were saved by hand (e.g. from an xschem started with `cnvrt.xschemrc`), not written by the converter. Copy any you want to keep into std28_lib, then `cd /home/martin/IC_Design/Viewdraw/cnvrtViewDrw && vy lib/handsaved.py --move` (each goes to `~/leftovers-<date>/cnvrtViewDrw-out/`, nothing deleted), then `devsync` again. Nothing of cnvrtViewDrw was committed. |
 | `SimLib: tools/check_models.py failed` (above it: `std28_bsimimg.osdi is MISSING` or `DIFFERS from the committed build`) | The compiled std28 transistor models (`/home/martin/IC_Design/Testbenches/NgSpice/osdi_libs/std28_bsimimg.osdi`, confidential, not in git) on that machine are not the build whose SHA-256 is committed in SimLib `tools/bake_models_installed.yaml`: every std28 SPICE run there would fail. On that machine: `cd /home/martin/IC_Design/Testbenches/NgSpice/SimLib && vy tools/bake_models.py`, then `devsync` again. Nothing was changed. |
+| `TwosCmplt_Rust: tools/build_tools.py failed` (above it: `Rust tools out of date`, or cargo's error) | The Rust programs (`vcd_count` for *Count Power*, `vcd_filter` for the Waveform Viewer, `tp_rust` for *Arch Sim + Timing* with the Rust engine, `archsim_gen` and `archsim_run` for the Rust functional simulator) are older than their source on that machine. After `devsync --check` or `--dry-run`: type `devsync`, which builds them. After `devsync` itself: the build failed; tell Claude. |
 | `STOP: tell Claude` | Something devsync doesn't handle; nothing more was changed. |
 
 **During a session** you work as before: commit when you like (or not; devsync commits what is left),
@@ -80,7 +81,7 @@ Repositories (`devsync.yaml` `repos`, in this order, a submodule before its pare
 | cmddb | `/home/martin/cmddb` (a DuckDB database of useful command-line tools and the `cmdinfo` lookup command; the database and venv are git-ignored, so run `~/cmddb/rebuild.sh` on a machine after its scripts change; added 2026-12-02) | the branch g22 is on |
 | DigRepo | `/home/Dropbox/IC_Design/DigRepo` (the public tool repository: copies from the other repositories, made only by its `sync/sync.py`; plan `~/.claude/plans/we-will-start-to-pure-wadler-of-01dd1241-2b47-4291-904a-86faac5fd42c.md`; added 2026-12-03, `github: false` until it has a GitHub repository) | the branch g22 is on |
 | TwosCmpltLib | `/home/Dropbox/programming/julia/TwosCmpltLib` (fast Julia two's-complement fixed-point library; public GitHub repository kwmartin/TwosCmpltLib; added 2026-12-09, row added 2026-12-11 — it was missing from this table) | the branch g22 is on |
-| TwosCmplt_Rust | `/home/Dropbox/programming/Rust/TwosCmplt_Lib` (Rust two's-complement fixed-point library, the fourth of the compatible family; public GitHub repository kwmartin/TwosCmplt_Rust; added 2026-12-11) | the branch g22 is on |
+| TwosCmplt_Rust | `/home/Dropbox/programming/Rust/TwosCmplt_Lib` (Rust two's-complement fixed-point library, the fourth of the compatible family; public GitHub repository kwmartin/TwosCmplt_Rust; added 2026-12-11; postcheck `tools/build_tools.py`, §2.4) | the branch g22 is on |
 
 `local_only` (never committed, never compared): `.serena`, `.codegraph`, `.claude/settings.local.json`.
 Everything a repository's `.gitignore` ignores is also left alone.
@@ -230,7 +231,7 @@ If every repository matches (and it isn't a dry run):
 
 Then the **postcheck** of each repository that has one (`postcheck` in devsync.yaml; designer, 2026-12-08),
 also in a dry run and in `devsync --check`: on each machine, `vy <repo>/<postcheck>` in the repository.
-A non-zero exit shows its output and makes the result DIFFERENT (`--check`: DIFFERENT); it changes nothing,
+A non-zero exit shows its output and makes the result DIFFERENT (`--check`: DIFFERENT); it changes no repository,
 and the GitHub push above has already happened, since the repositories themselves match. A machine without
 the script yet skips it (`not there yet`). It runs after the sync, not before like **b3**'s precheck, so a
 machine checks against what it has just received. SimLib's is `tools/check_models.py`: the compiled std28
@@ -240,6 +241,15 @@ machine), must exist and have the SHA-256 committed in `tools/bake_models_instal
 and devsync says what to run there. (Added after g22 ran from 2026-12-02 to 2026-12-08 without the library
 that SimLib f383003a, synced from g23, required: 99 of 101 nightly SPICE steps failed each night, unseen.)
 SimLib's `nightly_calibration.py` runs the same check first and runs nothing if it fails.
+
+TwosCmplt_Rust's postcheck is `tools/build_tools.py` (designer, 2026-12-22): on each machine it runs
+`cargo build --release --offline` for `vcd_count`, `vcd_filter`, `tp_rust`, `archsim_gen` and `archsim_run` (`TOOLS` in
+the script), which builds a program only when its source is
+newer (`target/` is ignored by git, so the built programs are never synced). In `devsync --check` and `--dry-run`
+devsync adds the arguments of `postcheck_look` (`--look`): the script then only says what is out of date and builds
+nothing. (Added after `vcd_count`, synced to g23 on 2026-12-17, was found never built there on 2026-12-22, so that
+Count Power could not run. The last three were added the same day: `tp_rust` on g23 was older than its option
+`--changes`, which stopped Arch Sim + Timing with the Rust engine.)
 
 Then the saved iterations (`git for-each-ref refs/heads/iter` in std28_lib), then **xschem**
 (designer, 2026-11-15): on each machine, `xschem_check` from devsync.yaml
@@ -315,7 +325,8 @@ run; a second run doing nothing; a run from g22; std28_lib edits on main kept (k
 (s), saved with `ver_lib` netlists under the default name, and a dry run with such edits (added
 2026-11-07; `register` itself is skipped in the tests); the postcheck (added 2026-12-08, cases 20a, 20b: a stand-in
 `tools/check_models.py` committed in the synthetic SimLib passes where `NgSpice/models.ok` exists: on both,
-MATCH; missing on g22, DIFFERENT with its message, from the run and from `--check`). After each, the two state numbers must be equal exactly
+MATCH; missing on g22, DIFFERENT with its message, from the run and from `--check`; added 2026-12-22, case 20c: a stand-in
+`tools/build_tools.py` gets no argument in a run and `--look` in `--check` and `--dry-run`). After each, the two state numbers must be equal exactly
 when the run printed MATCH. Then single changes on g23, each of which must change the state number (edit
 one byte, new file, deleted file, commit, branch switch, new iteration branch, std28_lib moved, an edit in
 `.claude`) or must not (a `.serena` file, a timestamp-only touch).

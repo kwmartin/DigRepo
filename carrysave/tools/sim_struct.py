@@ -48,7 +48,7 @@ def main():
     parser.add_argument('netlist', help='the Struct netlist YAML to simulate')
     parser.add_argument('--stim', required=True, help='the stimulus YAML (save + inputs)')
     parser.add_argument('--engine', choices=('swift', 'python'), default=None,
-                        help='swift (the fast port) or python; default: CARRYSAVE_SWIFT, else python')
+                        help='swift (the fast port) or python; default: CARRYSAVE_SWIFT, else swift')
     parser.add_argument('--out', default='', help='write the rows to this file (default: stdout)')
     parser.add_argument('--net', default=None,
                         help="write only this net's signed values, one per line, no header and no period column "

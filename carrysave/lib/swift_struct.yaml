@@ -12,7 +12,7 @@ sources:                                                    # rebuilt when any i
 # CLEAR, ALOAD, CLOCK, _split/_join, Struct). Its SHA-256 when the port was last checked equal to Python
 # (`vy lib/swift_struct.py check`, then `vy lib/swift_struct.py accept`); if the file changes, Struct uses Python.
 section: [SUPPLY = , PARALLEL_MODELS = ]
-accepted_hash: da3052a94ccb05cf194fbb5d0537b4c960ff27608f92075959dfec61a8437dd3
-accepted_note: 2026-12-22 10:51 after check passed
+accepted_hash: 958c4cc11d49fd3a8a385bfab99a54189a9b5856921d57918e280f70a9cf0e1f
+accepted_note: 2026-12-22 21:21 after check passed
 simlib: /home/martin/IC_Design/Testbenches/NgSpice/SimLib  # where `check` looks for structural YAML files (dsp/)
 check_periods: 200                                          # periods of random inputs per netlist in `check`

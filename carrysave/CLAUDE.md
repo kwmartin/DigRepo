@@ -48,11 +48,11 @@ it) in `~/.claude/PROCEDURES.yaml`, which a SessionStart hook prints at every st
 (`docs/procedures/xschem_drawing.md`, read before changing any schematic or symbol), carrysave-flow (`docs/procedures/flow.md`), dsp-sim
 (`docs/procedures/python_sim.md`), signed-coefficient (`docs/designs/signed_coefficient.md`), csa-naming (`docs/procedures/csa_naming.md`), cell-check
 (`docs/procedures/cell_check.md`, checking a cell the designer drew by hand, in rounds), swift-sim
-(`docs/procedures/swift_sim.md`: `CARRYSAVE_SWIFT=1` runs `Struct` in its Swift port, 60-680 times faster; read before
+(`docs/procedures/swift_sim.md`: `Struct` runs in its Swift port, 60-680 times faster, unless `CARRYSAVE_SWIFT=0`; read before
 changing `MODELS`, `SEQ` or `Struct` in `lib/arch_netlist.py`), sfg-figures (`docs/procedures/sfg_figures.md`: a
 block's signal-flow-graph figure for a paper, from the `figure:` section of its YAML, by `tools/sfg_draw.py`),
 timing-power (`docs/procedures/timing_power.md`: timing and power of a netlist period by period - Python
-TimedSim, Swift ArchTime, Julia TpJulia, Rust tpsim; was missing from this list, added 2026-12-10), lut-gen
+TimedSim, Swift ArchTime, Julia TpJulia, Rust tpsim), lut-gen
 (`docs/procedures/lut_gen.md`: fixed look-up tables of 16 words x 20 bits from a YAML file, `tools/lut_gen.py`), python-docs
 (`docs/procedures/python_docs.md`: explaining a Python program in a document, template `docs/radix16_model.md`) and add-circuit
 (`docs/procedures/add_circuit.md`: adding a circuit to the flow - the four-simulator verification chain,

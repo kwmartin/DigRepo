@@ -15,8 +15,8 @@ vy tools/sim_struct.py dsp/cmplx/cmplx_fltr5b.yml --stim dsp/cmplx/cmplx_fltr5b_
 ```
 
 That prints one row per clock period — the period number, then each saved net as a signed value. Add
-`--out FILE` to write the rows to a file, and put `CARRYSAVE_SWIFT=1` in front (or `--engine swift`) for the
-fast Swift engine; both give identical results. `--help` prints the usage. To plot a filter's frequency
+`--out FILE` to write the rows to a file, and `--engine python` (or `CARRYSAVE_SWIFT=0` in front) for
+Python instead of the fast Swift engine; both give identical results. `--help` prints the usage. To plot a filter's frequency
 response from its impulse response, see section 6.
 
 ## 1. What a Struct netlist is, and what simulates it
@@ -92,7 +92,7 @@ events:
 Run it:
 
 ```
-CARRYSAVE_SWIFT=1 vy tools/sim_struct.py dsp/cmplx/cmplx_fltr5b.yml --stim dsp/cmplx/cmplx_fltr5b_sim.yaml
+vy tools/sim_struct.py dsp/cmplx/cmplx_fltr5b.yml --stim dsp/cmplx/cmplx_fltr5b_sim.yaml
 ```
 
 The rows from period 41 on are the impulse response. Because the impulse is at period 41, Swift period *i*

@@ -106,6 +106,8 @@ def main():
     dct = {"projDir": projDir,
            "ntLstDir": glbls.ntLstDir,
            "libDir":libDir,
+           "cellLib": glbls.ver_lib,
+           "extraVerilog": '',
            "base": baseName}
 
     inCmds = setTmpl(inCmd, dct)

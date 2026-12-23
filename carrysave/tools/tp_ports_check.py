@@ -179,7 +179,7 @@ def main(argv=None, ports=None):
     global _READS
     _READS = set()                                       # record from here: netlist, bench, cell data, code
     f = Flat(a.netlist)
-    s = Struct(a.netlist)
+    s = Struct(a.netlist, swift=False)                   # the Python reference: never the Swift port
     per, vecs = read_bench(a.bench, f.top.inputs)
     if a.periods:
         vecs = vecs[:a.periods]

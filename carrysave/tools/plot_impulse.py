@@ -44,7 +44,7 @@ def main():
                         help='the impulse amplitude to divide by (e.g. 524288 = 2^19), so the FFT reads '
                              'as gain with 0 dB = unity')
     parser.add_argument('--engine', choices=('swift', 'python'), default=None,
-                        help='sim_struct.py engine: swift (fast) or python; default: CARRYSAVE_SWIFT, else python')
+                        help='sim_struct.py engine: swift (fast) or python; default: CARRYSAVE_SWIFT, else swift')
     parser.add_argument('--out', default=None,
                         help='where to write the impulse column (default: out/<netlist-stem>_<net>.txt)')
     args = parser.parse_args(my_args)

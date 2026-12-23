@@ -16,7 +16,10 @@ xschem_check: /home/martin/.xschem/verilogParse/xschem_patches/check_xschem_upda
 # precheck: a script in the repo, run on both machines before its uncommitted files are committed; failing
 # stops the repo (cnvrtViewDrw: files in out/ saved by hand, not by the converter; designer, 2026-11-17).
 # postcheck: a script in the repo, run on both machines after the sync (and by --check); failing makes the
-# result DIFFERENT (SimLib: the compiled std28 models, outside git, must be the committed build; designer, 2026-12-08).
+# result DIFFERENT (SimLib: the compiled std28 models, outside git, must be the committed build; designer, 2026-12-08;
+# TwosCmplt_Rust: builds vcd_count, vcd_filter, tp_rust, archsim_gen and archsim_run when their source is newer than
+# the program, designer, 2026-12-22).
+# postcheck_look: the postcheck's arguments in --check and --dry-run, with which it changes nothing.
 # github: false: no GitHub repository yet, so g22 doesn't push it (delete the key once origin exists).
 repos:
   - {name: std28_lib, path: /home/martin/.xschem/verilogParse/lib/std28_lib, iterations: true, branch: main}
@@ -30,7 +33,7 @@ repos:
   - {name: cmddb, path: /home/martin/cmddb}   # DuckDB database of command-line tools (designer, 2026-12-02)
   - {name: DigRepo, path: /home/Dropbox/IC_Design/DigRepo, github: false}   # the public tool repo, copies made by its sync/sync.py (designer, 2026-12-03)
   - {name: TwosCmpltLib, path: /home/Dropbox/programming/julia/TwosCmpltLib}   # fast Julia two's-complement fixed-point library, public GitHub repo kwmartin/TwosCmpltLib (designer, 2026-12-09)
-  - {name: TwosCmplt_Rust, path: /home/Dropbox/programming/Rust/TwosCmplt_Lib}   # Rust two's-complement fixed-point library, fourth of the compatible family; public GitHub repo kwmartin/TwosCmplt_Rust (designer, 2026-12-11)
+  - {name: TwosCmplt_Rust, path: /home/Dropbox/programming/Rust/TwosCmplt_Lib, postcheck: tools/build_tools.py, postcheck_look: [--look]}   # Rust two's-complement fixed-point library, fourth of the compatible family; public GitHub repo kwmartin/TwosCmplt_Rust (designer, 2026-12-11)
 
 local_only: [.serena, .codegraph, .claude/settings.local.json]   # tool caches: never committed, never compared
 carried: [iter, diverged]       # branch families copied to the other machine (fast-forward only)

@@ -5,7 +5,7 @@
 #
 # Run from the CarrySave root:
 #   vy tools/sim_struct.py dsp/cmplx/cmplx_fltr5b.yml --stim dsp/cmplx/cmplx_fltr5b_sim.yaml
-#   (add CARRYSAVE_SWIFT=1 in front for the fast Swift engine - identical results)
+#   (runs in the fast Swift engine; CARRYSAVE_SWIFT=0 in front: Python - identical results)
 #
 # Period 0 clears (INIT the filter, INITK the tables); periods 1..40 are quiet while the coefficient
 # tables fill (KM_COEFF_GEN3 refills every 16 periods); period 41 is the impulse (XR = 2^18 = 262144).

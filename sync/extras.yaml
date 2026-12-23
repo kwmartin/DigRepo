@@ -2,3 +2,10 @@
 # Per source, a list of {path, added, note}; path = a tracked file, or a folder (every tracked
 # file under it, minus the source's exclude patterns). Their .sch/.sym files are also closure
 # roots. Edit by hand, or with sync.py --add-extra / --remove-extra (they check the path).
+std28_lib:
+- path: OUT_BUS20.v
+  added: '2026-12-23'
+  note: recorder modules the test benches use (designer)
+- path: OUT_BUS24.v
+  added: '2026-12-23'
+  note: recorder modules the test benches use (designer)

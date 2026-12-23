@@ -1,0 +1,178 @@
+program: tools/fix_xsym.py
+analyzed: '2026-12-22'
+machine: g23
+model: sonnet
+source: 661f81107bd9
+complete: true
+overview: |-
+  The program takes a cell file path and options. A cell is one circuit block in the library. A symbol is the drawing that stands for the cell in other drawings. A schematic is the drawing of the circuit inside it.
+  It works on a symbol made by the `a` key of xschem, a circuit drawing program. That key makes a symbol from a schematic.
+  It reads the symbol's pins (connection points) and the schematic's ports (the cell's external signals), and checks that their names match.
+  It builds a new box symbol with standard pin positions, numbering and settings, and saves it in the library's `sym` folder.
+  It moves or copies the old symbol into a run folder, which holds the files of this one run. With `--dry-run`, the library is not changed.
+  It gives out the new symbol, a text report, a check result and, if rendering works, a picture `new.png`.
+overview_check: 76d73cd83c14
+lines:
+  1: setup
+  48: k_attrs
+  57: ports
+  70: digital
+  95: main
+  96: main/1
+  119: main/2
+  135: main/3
+  157: main/4
+  185: main/5
+  198: main/6
+  214: main/7
+  239: setup#2
+tasks:
+  setup:
+    lines: 1-45
+    hash: 959daf091978
+    summary: Loads modules, settings and the shared symbol layout tool.
+    check: 91617c0693f3
+    text: |-
+      The script's opening docstring (description text) explains the job, the options and the steps.
+      It imports standard modules for command line options, dates, text patterns, file copying, running other programs and paths. It also imports `Template` for filling `$` placeholders in text, and `yaml` for reading YAML (a plain-text settings format).
+      `setTmplt` is a short function that fills a template with values from a dictionary.
+      `ROOT` is the folder one level above the script's folder.
+      `CFG` holds the settings read from `tools/fix_xsym.yaml`. `T` is its text templates and `M` its messages.
+      The `tools` folder is added to Python's module search path. Then `sym_pinnumber` is imported as `sp`. Later code uses it to read xschem records and lay out the box.
+  k_attrs:
+    lines: 48-54
+    hash: 7a3d8e62b705
+    summary: Reads a symbol's type and digital flag from its K block.
+    check: 600e9a79acc7
+    text: |-
+      Input is the path of a symbol file.
+      The file is split into records (the separate entries of an xschem file). Unreadable characters are replaced.
+      The first record starting with `K ` is the K block, which holds the symbol's settings. Its attributes (name=value settings) are parsed.
+      It returns `type` and `verilog_netlist`, with quotes stripped from the second. A netlist is a text list of a circuit's parts and connections. Verilog is a language for describing digital circuits.
+      A missing `verilog_netlist` counts as `'false'`. Without any K block, it returns `None` and `'false'`.
+  ports:
+    lines: 57-67
+    hash: 1d1f8c19215a
+    summary: Lists the schematic's ports with directions, from top to bottom.
+    check: 5df5be7860c3
+    text: |-
+      Input is the schematic file path.
+      It looks only at `C ` records, which are placed symbols (instances).
+      For each, it takes the symbol's file name without braces or folders.
+      If that name is in the `port_syms` setting, the instance is a port. It stores the y position, x position, label (`lab`, or `?` if missing) and direction given by the setting.
+      The entries are sorted by y, then x, which gives the column order.
+      It returns a list of (name, direction) pairs. The order later decides pin placement.
+  digital:
+    lines: 70-92
+    hash: 9cbb1bd919e2
+    summary: Decides whether the cell is digital, and says why.
+    check: e8e4f28fea3f
+    text: |-
+      Inputs are the cell name and the schematic path. The output is True or False plus a reason text.
+      If a Verilog file `<cell>.v` exists in the `ver_lib` folder, the cell is digital at once.
+      Otherwise it checks each instance (placed symbol) in the schematic and finds that symbol's file. If the file is not found, the answer is False.
+      It reads the symbol's type and `verilog_netlist` with `k_attrs`. Types listed in `aid_types` are skipped.
+      Any other instance must be a `subcircuit` (a block with its own inner circuit) with `verilog_netlist` equal to `true`. The first one that is not gives False.
+      If no instance was counted, the answer is False. Otherwise it is True, with the number of instances.
+  main:
+    lines: 95-236
+    hash: b0679bf904df
+    summary: Runs the whole fix, from command line to checked symbol.
+    check: 54d75b7586ca
+    text: |-
+      Input is the command line: a file path and the options `--dry-run`, `--circuit`, `--force` and `--review`.
+      The purpose is to replace an xschem-made symbol with the standard one.
+      Outputs are the new symbol, a saved copy of the old one, a report, possibly a picture, and an exit code.
+      The sections in order: read options and find files; set up the run folder and reporting; compare pins and ports and check other users; decide cell kind and build the layout; report the pin order; install the file; check and render.
+  main/1:
+    lines: 95-117
+    hash: 50119170a04e
+    summary: Reads the options and finds the symbol and schematic.
+    check: f20d401a2896
+    text: |-
+      It defines the file argument and the four options, then reads them.
+      The path is made absolute, with `~` expanded. The library folder is two levels up, and the cell name is the file name without its ending.
+      The file must sit in a folder named `sch` or `sym`, or the program stops with a message.
+      It forms three paths: the symbol in `sch`, the symbol in `sym` and the schematic in `sch`.
+      The source symbol is the one in `sch` if it exists, else the one in `sym`. It stops if neither exists, or if the schematic is missing.
+      It reads the source text. Without `--force`, it stops if the text does not look fresh from the `a` key. That means it has no `P 4` polygon (four-point outline), already has a `B 4` box, or contains `sim_pinnumber` (the standard pin number setting).
+  main/2:
+    lines: 119-133
+    hash: 36c1a7009423
+    summary: Creates the run folder and the reporting helpers.
+    check: d68bcb43c942
+    text: |-
+      It notes the current time.
+      The run folder is `<review folder>/<cell>/xsym_<date-time>`. The review folder comes from `--review`, else from the settings.
+      It creates the subfolders `orig` and `sym` in it.
+      `rep` collects the report lines.
+      `say` fills a message template, adds the line to `rep` and prints it.
+      `stop` does the same, then writes `report.txt` and exits with code 1, meaning failure.
+  main/3:
+    lines: 135-155
+    hash: 84aa0482ee70
+    summary: Compares pins with ports and guards symbols already in use.
+    check: 56b9f5d09887
+    text: |-
+      It collects each pin of the source symbol from its `B 5` records (pin boxes), with its direction (`in` if not given).
+      It gets the schematic ports with `ports`.
+      If any name is only in the symbol or only in the schematic, it stops and lists them.
+      For each port except the supply (the power pin name in the settings), a different pin direction is reported. The message says it is fixed, since the new symbol uses the port directions.
+      If the `sym` symbol already exists and `--force` is not given, it runs `rg` (a text search program). This finds schematics under the `std28_lib` folder that mention `<lib>/sym/<cell>.sym` in braces.
+      The cell's own schematic is left out. If others remain, it stops and lists them, because pins may move.
+  main/4:
+    lines: 157-183
+    hash: 2d9c2e1b0725
+    summary: Picks cell settings, writes a skeleton symbol and lays it out.
+    check: 99e8547f198e
+    text: |-
+      It calls `digital` and reports whether the cell is digital or analog, with the reason.
+      The circuit kind is `--circuit` if given. Otherwise it is `sync` (clocked) if a port has the clock name from the settings, else `async` (unclocked). This is reported too.
+      Non-supply inputs go on the left. All ports whose direction is not `in` go on the right. The supply goes at the bottom left. The box height follows the longer side, and its width starts at 60.
+      It builds the header (with `verilog_netlist` set to true for now), the box and one record per pin, numbered in placement order. Each pin is a small square 5 units wide.
+      This skeleton (rough first version) is written into the run folder and loaded as a document.
+      `sp.fix_symbol` then applies the standard layout. The `log` function it is given does nothing. If no layout results, the program stops.
+      If the cell is not digital, the first `verilog_netlist=true` is changed to false. The final text is written to the run folder.
+  main/5:
+    lines: 185-196
+    hash: 38678a459d1c
+    summary: Reports the final pins in number order.
+    check: e64a8ea57f02
+    text: |-
+      It reads the attributes of every `B 5` pin record in the new symbol text.
+      It sorts them by `sim_pinnumber`, as whole numbers.
+      It reports one line listing each pin as number, name and direction.
+      This shows the result of the layout.
+  main/6:
+    lines: 198-212
+    hash: 7fe0e14d9a7b
+    summary: Installs the new symbol, or keeps it in the run folder.
+    check: 290bb69e6c0e
+    text: |-
+      With `--dry-run`, the source symbol is copied to `orig`. The new symbol stays only in the run folder, and that file becomes the target for checking.
+      Otherwise, if the source is the symbol in `sch`, it is moved into `orig`.
+      If the source is the symbol in `sym`, it is copied into `orig`.
+      The new text is then written to `<lib>/sym/<cell>.sym`, which becomes the target.
+      Each action is reported.
+  main/7:
+    lines: 214-236
+    hash: 242d991cb104
+    summary: Checks the result, renders a picture and saves the report.
+    check: 349b9285da58
+    text: |-
+      It runs `sym_pinnumber.py` on the target with `--check`, which asks for proposed changes.
+      Output lines containing `->` are proposed changes. Those naming the target are about the symbol. Those naming the schematic are about its ports, and are ignored in a dry run.
+      Each symbol change is reported. If there are none, it reports that the check passed.
+      Port names with proposed schematic changes are reported together.
+      It runs xschem, from the `std28_lib` folder and with a 60 second limit, to draw the symbol to `new.png`.
+      If the picture exists, it reports its path. Otherwise it reports the last 300 characters of the error or output text.
+      It reports the report path and writes `report.txt`.
+      It returns 1 if the symbol still had proposed changes, else 0.
+  setup#2:
+    lines: 239-240
+    hash: 996c41d794f3
+    summary: Starts the program when the file is run directly.
+    check: 94cea1d182bb
+    text: |-
+      When the script is run, not imported, it calls `main`.
+      The value `main` returns becomes the program's exit code, the number that tells the caller of success or failure.

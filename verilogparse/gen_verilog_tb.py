@@ -27,22 +27,6 @@ from lib.verilog_fixups import fix_array_power_pins, fix_row_bus_ports
 import circuit_defaults
 import bus_label_check
 
-# ── Swift viewer constants ────────────────────────────────────────────────────
-_SWIFT_CFG_PATH      = '/home/Dropbox/programming/Swift/TwosCmplt/Config.yaml'
-_SWIFT_IVERILOG_CFG  = '/home/Dropbox/programming/Swift/TwosCmplt/swift_iverilog_config.yaml'
-_WAVE_DISPLAY_PY     = '/home/Dropbox/programming/Swift/TwosCmplt/tools/wave_display.py'
-_swift_cfg           = rd_yml(_SWIFT_CFG_PATH) or {}
-_swift_iverilog_cfg  = rd_yml(_SWIFT_IVERILOG_CFG) or {}
-_SWIFT_DUMP_DIR      = _swift_cfg.get('directories', {}).get(
-                           'dumpDir',
-                           '/home/Dropbox/programming/Swift/TwosCmplt/Resources/DumpDir/')
-_SWIFT_IVERILOG_SPCS = _swift_iverilog_cfg.get('directories', {}).get(
-                           'specsLib',
-                           '/home/Dropbox/programming/Swift/TwosCmplt/Resources/IVerilogSpcs/')
-_SWIFT_SIM_RUNNER    = _swift_cfg.get('fileNames', {}).get(
-                           'simRunner',
-                           '/home/Dropbox/programming/Swift/TwosCmplt/.build/debug/SimRun')
-
 # ══════════════════════════════════════════════════════════════════════════════
 # Group 1 — Argument handling
 # ══════════════════════════════════════════════════════════════════════════════
@@ -288,6 +272,10 @@ def run_pipeline(verilog_file, module_name):
     _comment_out_spice_includes(verilog_file)
     _reorder_assigns_in_file(verilog_file)
     _fix_array_power_pins_in_file(verilog_file)
+
+    if glbls.own_work:                     # a clone: the cells' pin names must be there first
+        from lib.module_index import build_cells_first
+        build_cells_first(module_name, verilog_file)
 
     # Only the steps whose fingerprint or outputs changed (lib/deps.py, 2026-11-19).
     run_needed_steps(module_name, verilog_file, _run_step)

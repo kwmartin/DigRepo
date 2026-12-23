@@ -277,11 +277,13 @@ def precheck(repo):
       say('precheck_stop', machine=m, name=repo['name'], script=script)
       raise Stop
 
-def postcheck():
+def postcheck(look=False):
   """Each repository's check after the sync (devsync.yaml `postcheck`, a script in the repository run with
   `python` on both machines; designer, 2026-12-08): SimLib's tools/check_models.py checks that the compiled
   std28 models, outside git, are the build whose SHA-256 is committed (g22 ran without them from 2026-12-02).
-  A failure makes the result DIFFERENT; nothing is changed. Skipped on a machine without the script.
+  A failure makes the result DIFFERENT. Skipped on a machine without the script. TwosCmplt_Rust's
+  tools/build_tools.py builds the programs whose source is newer (designer, 2026-12-22); with look, or in a dry
+  run, a script gets `postcheck_look`'s arguments, with which it must change nothing.
   Returns True when every check passed."""
   ok = True
   for repo in CFG['repos']:
@@ -292,7 +294,8 @@ def postcheck():
       if run(m, ['test', '-f', script]).returncode:
         say('postcheck_missing', machine=m, script=script)
         continue
-      r = run(m, [CFG['python'], script], cwd=loc(m, repo['path']))
+      args = repo.get('postcheck_look', []) if look or DRY else []
+      r = run(m, [CFG['python'], script, *args], cwd=loc(m, repo['path']))
       if r.returncode:
         print('\n'.join('  | ' + l for l in (r.stdout + r.stderr).splitlines()), flush=True)
         say('postcheck_fail', machine=m, name=repo['name'], script=repo['postcheck'])
@@ -676,7 +679,7 @@ def check():
     a, b = both[MACHINES[0]][0][name], both[MACHINES[1]][0][name]
     say('check_row', name=name.ljust(14), a=a, b=b, state='same' if a == b else 'DIFFERENT')
   same = both[MACHINES[0]][1] == both[MACHINES[1]][1]
-  same = postcheck() and same                  # files outside git that the repositories need (SimLib's models)
+  same = postcheck(look=True) and same         # files outside git that the repositories need (SimLib's models)
   say('check_total', a=both[MACHINES[0]][1], b=both[MACHINES[1]][1], state='SAME' if same else 'DIFFERENT')
   return same
 

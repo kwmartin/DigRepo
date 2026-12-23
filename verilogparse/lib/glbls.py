@@ -135,10 +135,21 @@ XSCHEM_BASE = INSTALL_DIR.parent                       # ~/.xschem/
 lib_dir     = str(INSTALL_DIR / 'lib') + '/'
 modules_dir = str(INSTALL_DIR / 'modules') + '/'
 
+# Working folders, written by the programs (designer, 2026-12-23): the designer's own where both exist;
+# elsewhere (a DigRepo clone on another computer) work/ beside this copy, which git ignores there.
+# VERILOGPARSE_WORK=<folder> names another one, to try a clone here without touching the designer's.
+_work_xschem = Path('/home/martin/.xschem')
+_work_swift = Path('/home/Dropbox/programming/Swift/TwosCmplt/Resources')
+_work_env = os.environ.get('VERILOGPARSE_WORK')
+own_work = bool(_work_env) or not ((_work_xschem / 'ast_modules').is_dir() and _work_swift.is_dir())
+if own_work:
+    _work_xschem = _work_swift = Path(_work_env).resolve() if _work_env else INSTALL_DIR.parent / 'work'
+_run_base = _work_xschem if own_work else XSCHEM_BASE
+
 proj_dir    = str(XSCHEM_BASE / 'proj_lib') + '/'
-sim_dir     = str(XSCHEM_BASE / 'simulations') + '/'
-spcs_dir    = str(XSCHEM_BASE / 'modules') + '/'
-data_dir    = str(XSCHEM_BASE / 'data') + '/'
+sim_dir     = str(_run_base / 'simulations') + '/'
+spcs_dir    = str(_run_base / 'modules') + '/'
+data_dir    = str(_run_base / 'data') + '/'
 
 out_file        = ''
 base_name       = ''
@@ -148,10 +159,10 @@ yml_spcs_file   = ''
 
 netDrctry = '/home/martin/.xschem/verilogParse/netLists/'
 LineLength = 48
-ast_modules = '/home/martin/.xschem/ast_modules/'
-astStore = '/home/martin/.xschem/ast_store/'
-mod_modules = '/home/martin/.xschem/mod_modules/'
-mod_test_drctry = '/home/martin/.xschem/mod_test_modules/'
+ast_modules = str(_work_xschem / 'ast_modules') + '/'
+astStore = str(_work_xschem / 'ast_store') + '/'
+mod_modules = str(_work_xschem / 'mod_modules') + '/'
+mod_test_drctry = str(_work_xschem / 'mod_test_modules') + '/'
 
 # std28_lib base: the submodule checkout inside the working repo, or — in a DigRepo copy,
 # where git archive ships neither the submodule nor the top-level TECH_DIG.inc symlink —
@@ -193,9 +204,9 @@ pinOrdrFls = [ \
               ]
 #              '/home/martin/.xschem/std28_lib/diglib28/pin/pinOrder.yml', \
 #              '/home/martin/.xschem/std_dig_lib/pin/pinOrder.yml', \ # This file is missing VSS everywhere
-libDrctry = '/home/martin/.xschem/unl_modules/'
+libDrctry = str(_work_xschem / 'unl_modules') + '/'
 ver_lib = str(INSTALL_DIR / 'ver_lib') + '/'
-pinFile = '/home/martin/.xschem/ast_modules/pinOrder.yml'
+pinFile = ast_modules + 'pinOrder.yml'
 
 # Modules whose schematic instantiations may carry intentional per-instance
 # parameters beyond the default "name" and "MODEL".  The instance-cleanup
@@ -225,10 +236,12 @@ module_index_skip_file = lib_dir + 'module_index_skip.yml'
 # Designer's list of obsolete designs (entries with `ignore: true`), shared
 # with SimLib's cell_inventory.py and sim_compare.py.
 cell_exemptions_file = str(Path.home() / 'IC_Design/Testbenches/NgSpice/SimLib/PowerConfig/cell_exemptions.yml')
-twos_cmplt_dir = '/home/Dropbox/programming/Swift/TwosCmplt/Resources/CircuitLib/'
-specs_dir = '/home/Dropbox/programming/Swift/TwosCmplt/Resources/SimSpcs/'
+if not os.path.exists(cell_exemptions_file):
+    cell_exemptions_file = str(INSTALL_DIR.parent / 'simlib/PowerConfig/cell_exemptions.yml')   # DigRepo's copy
+twos_cmplt_dir = str(_work_swift / 'CircuitLib') + '/'
+specs_dir = str(_work_swift / 'SimSpcs') + '/'
 # Shared IVerilogSpcs copy, kept up to date for Swift (utils.sync_all_specs).
-iverilog_specs_dir_shared = '/home/Dropbox/programming/Swift/TwosCmplt/Resources/IVerilogSpcs/'
+iverilog_specs_dir_shared = str(_work_swift / 'IVerilogSpcs') + '/'
 # The iVerilog main spec: SimLib's run_sim_ui sets VERILOG_SPECS_DIR to
 # <NgSpice>/<tb_name>/VerilogSpecs/ for every child it launches; CLI runs
 # without it keep the shared location.
@@ -237,6 +250,17 @@ if not iverilog_specs_dir.endswith('/'):
     iverilog_specs_dir += '/'
 default_mod_file=ast_modules + 'circMods.yml'
 mods_lst = ast_modules + 'mods_list.yml'
+if own_work:                               # a new clone has none of them yet
+    vrlg_drctrys.append(str(INSTALL_DIR.parent / 'verilog') + '/')   # DigRepo's folder for other modules
+    vrlg_drcts.append(str(INSTALL_DIR.parent / 'verilog') + '/')
+    for _d in (ast_modules, astStore, mod_modules, mod_test_drctry, libDrctry, twos_cmplt_dir, specs_dir,
+               iverilog_specs_dir_shared, sim_dir, spcs_dir, data_dir):
+        os.makedirs(_d, exist_ok=True)
+    libs, vrlg_drctrys, vrlg_drcts, pinOrdrFls = ([_p for _p in _l if os.path.exists(_p)]   # the libraries it has
+                                                  for _l in (libs, vrlg_drctrys, vrlg_drcts, pinOrdrFls))
+    if not os.path.exists(pinFile):
+        with atomic_open(pinFile) as _fp:
+            _fp.write('{}\n')
 pinOrdrDct = {}
 add_mod = True
 mods = []
@@ -251,6 +275,8 @@ FIXPINS = True
 pin_order_fl = ''
 eps = 2.22044604925e-16
 vpython = '/home/Dropbox/programming/Python/lib/venv312/bin/python3'
+if not os.path.exists(vpython):
+    vpython = sys.executable               # the Python running now, e.g. DigRepo's .venv
 compile_files = False
 
 clck_start = 0

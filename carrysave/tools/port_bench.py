@@ -1,6 +1,6 @@
 """Port a bench simulated in iVerilog to the architectural simulation (Struct, lib/arch_netlist.py) and check it.
 
-  vy tools/port_bench.py BENCH [--spec FILE] [--vcd FILE] [--no-compare]      (CarrySave root)
+  vy tools/port_bench.py BENCH [--spec FILE] [--vcd FILE] [--no-compare] [--if-current]      (CarrySave root)
 
 Run the bench in iVerilog first (run_sim_ui, or verilogParse makeTB.py). Then, with iVerilog as the reference:
 1. The circuit iVerilog compiled (~/.xschem/simulations/<bench>_tb.v; modules not in it from ver_lib) is walked
@@ -15,7 +15,8 @@ Run the bench in iVerilog first (run_sim_ui, or verilogParse makeTB.py). Then, w
 3. The YAMLs are written to SimLib dsp/ported/<bench>/ (master) and copied to CarrySave dsp/ported/<bench>/.
 4. Struct runs the bench's stimulus (its VerilogSpecs, tools/tp_run.py read_bench) one period per bench period;
    every output of the bench module is compared with iVerilog's value read from the dump just before the period
-   ends (before its clock edge). Success: 0 differences in every period (designer, 2026-12-14).
+   ends (before its clock edge). Success: 0 differences in every period (designer, 2026-12-14). First the dump's
+   own clock and inputs are checked against the stimulus (other_stimulus): a run with another one is not compared.
 
 Plan: ~/.claude/plans/port-bench-iverilog-to-struct.md. Procedure: docs/procedures/add_circuit.md.
 """
@@ -285,6 +286,39 @@ def value_at(ch, t):
   return v
 
 
+def other_stimulus(ch, spec, per, vecs, width):
+  """(why, unchecked): why = how the dump whose changes are ch was made with another stimulus than spec (None: no
+  difference found); unchecked = the inputs and clocks the dump does not hold. Contents, not file dates: a stimulus
+  copied from the other machine keeps its old date (designer, 2026-12-22, TST_CMPLX_FLTR5: 14,618 false differences)."""
+  y = yaml.safe_load(Path(spec).read_text())
+  tm = lambda x: float(eval(str(x), {'__builtins__': {}}, {'PER': per}))
+  clocks = {c['clkNm']: tm(c.get('per', 'PER')) for c in y.get('Clock') or []}
+  unchecked = [c for c in clocks if c not in ch]
+  end = None
+  for c, p in clocks.items():
+    ups = [t for t, v in ch.get(c, []) if v == 1]
+    if len(ups) > 2 and abs(ups[2] - ups[1] - p) > 1:
+      return f'its clock {c} has a period of {ups[2] - ups[1]:g} ps, the stimulus {p:g} ps', unchecked
+    if c in ch: end = ch[c][-1][0]
+  n_run = len(vecs)
+  if end is not None and 'FinishTime' in y:
+    if abs(end - tm(y['FinishTime'])) > per:
+      return f'it ran for {end / per:.0f} periods, the stimulus for {tm(y["FinishTime"]) / per:.0f}', unchecked
+    n_run = min(n_run, int(end / per))
+  for i in (vecs[0][0] if vecs else ()):
+    if i in clocks: continue
+    if i not in ch:
+      unchecked.append(i); continue
+    k, v, c = 0, None, ch[i]
+    for n in range(n_run):
+      t = (n + 1) * per - CFG['sample_before_end_ps']
+      while k < len(c) and c[k][0] <= t: v = c[k][1]; k += 1
+      want = vecs[n][0][i] & ((1 << width[i]) - 1)
+      if v is not None and v != want:
+        return f'its input {i} is {v:#x} in period {n}, the stimulus {want:#x}', unchecked
+  return None, unchecked
+
+
 def stop(msg):
     """End without a comparison: exit code 2 (1 = differences found, 0 = none), so a caller such as
     the Sim UI's Arch Sim button can tell a stopped port from a failed comparison."""
@@ -295,6 +329,8 @@ def main():
   ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
   ap.add_argument('bench'); ap.add_argument('--spec'); ap.add_argument('--vcd')
   ap.add_argument('--no-compare', action='store_true', help='write and certify only')
+  ap.add_argument('--if-current', action='store_true',
+                  help='an iVerilog run with another stimulus: say so and end without comparing, exit 0 (arch_run.py)')
   ap.add_argument('--no-check', action='store_true', help='skip step 0 (cell_check.py and the net check)')
   a = ap.parse_args()
   b, lb = a.bench, a.bench.lower()
@@ -343,17 +379,28 @@ def main():
              f'where the drivers disagree, and an undriven input is z; fix the schematic, rerun iVerilog, run this again)')
   spec = Path(a.spec or setTmplt(CFG['spec'], sub))
   vcd = Path(a.vcd or Path(CFG['sim_dir']) / f'{lb}_tb.vcd')
-  if spec.stat().st_mtime > vcd.stat().st_mtime: print(f'WARNING: {spec} is newer than {vcd}: rerun iVerilog')
-  if pr.src.stat().st_mtime > vcd.stat().st_mtime: print(f'WARNING: {pr.src} is newer than {vcd}')
+  if not vcd.exists(): stop(f'{vcd}: no iVerilog run to compare with; run the bench in iVerilog first')
+  if sch and sch.exists() and sch.stat().st_mtime > vcd.stat().st_mtime:    # Arch Sim rewrites pr.src without a run
+    stop(f'{sch} is newer than the iVerilog run {vcd}: run the bench in iVerilog again')
   import tp_run
   per, vecs = tp_run.read_bench(spec, s.inputs)
-  seq = [v for v, _ in vecs]
-  res = s.run_cycles(seq)
   # compared: every net of the bench module that the dump holds, its outputs and its internal nets (a bench
   # with recorders may have none; the recorded nets are internal), inputs left out. A recorder's output is the recorded
   # net one period late (arch_netlist.SEQ 'rec'), so it stands in for a recorded net that was not saved
   nets = [n for n in s.width if n not in s.inputs]
-  ch = read_vcd(vcd, [f'TB_{b}', b], set(nets))
+  clocks = {c['clkNm'] for c in yaml.safe_load(spec.read_text()).get('Clock') or []}
+  dump = read_vcd(vcd, [f'TB_{b}', b], set(nets) | set(s.inputs) | clocks)
+  why, unchecked = other_stimulus(dump, spec, per, vecs, s.width)
+  if why:
+    msg = setTmplt(CFG['other_stimulus'], dict(bench=b, vcd=vcd, spec=spec, why=why)).rstrip()
+    if not a.if_current: stop(msg)
+    print(msg); return
+  if unchecked:
+    late = spec.stat().st_mtime > vcd.stat().st_mtime
+    print(setTmplt(CFG['unchecked'], dict(names=', '.join(unchecked))).rstrip()
+          + (f'\n  WARNING: {spec} is newer than the iVerilog run: rerun iVerilog if these changed' if late else ''))
+  ch = {n: c for n, c in dump.items() if n in nets}
+  res = s.run_cycles([v for v, _ in vecs])
   missing = [o for o in s.outputs if o not in ch]
   if missing: stop(f'{vcd}: outputs {missing} not in scope TB_{b}.{b}')
   recout = set()                                # recorder outputs

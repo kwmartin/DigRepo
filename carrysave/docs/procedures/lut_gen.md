@@ -61,7 +61,8 @@ For the table named `<name>`:
 | `LOOK_UP_<name>` | km_lib | COEFFS_<name>, the multiplexer KM_MX_16X20 and the register KM_RGE20; `O[19:0]` is the register's output. One clock of delay from SL to O |
 
 The templates `tools/lut_templates/*.tmpl` (filled with `setTmplt`) come from the designer's WRD_0X20, COEFFS_X0 and LOOK_UP
-at std28_lib commit 510f9be3. Every change made to those drawings is listed in `tools/lut_gen.yaml`, section `templates`.
+at std28_lib commit 510f9be3. Every change made to those drawings is listed in `tools/lut_gen.yaml`, section `templates`;
+its `symbols` list puts std28_lib's own symbols (`custom_devs/`) in place of xschem's (`devices/`) that those drawings had.
 To change a drawing: draw and commit it, set `commit:` there, run `templates`, then `make`.
 
 A 24-bit table has `WRD24_<hex>` with 24 tie cells, `[23:0]` for `[19:0]`, KM_MX_16X24 and KM_RGE24. Its templates,

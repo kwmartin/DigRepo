@@ -1,8 +1,8 @@
 program: lib/xsch_rate.py
-analyzed: '2026-12-20'
+analyzed: '2026-12-22'
 machine: g23
 model: sonnet
-source: 199024cdf472
+source: 852a112d4049
 complete: true
 overview: |-
   The program takes xschem files (a circuit drawing tool): schematics (.sch, circuit drawings) and symbols (.sym, the block icons for circuits).
@@ -14,47 +14,49 @@ overview: |-
 overview_check: 8647c5a555c7
 lines:
   1: setup
-  21: kind_of
-  28: sch_counts
-  49: points
-  55: layout_counts
-  79: aspect_score
-  88: sym_parts
-  104: sym_counts
-  130: scores
-  150: rating
-  161: move_title
-  193: fix_stubs
-  203: setup#2
-  207: improvements
-  224: significant
-  230: netlist
-  242: improve_file
-  275: improve_tree
-  297: rate_file
-  313: rate_tree
-  349: worklist
-  350: worklist/1
-  360: worklist/2
-  391: worklist/3
-  398: auto_change
-  406: run
-  414: main
-  452: setup#3
+  22: kind_of
+  29: sch_counts
+  50: points
+  56: layout_counts
+  80: aspect_score
+  89: sym_parts
+  105: sym_counts
+  131: scores
+  151: rating
+  162: move_title
+  194: fix_stubs
+  204: setup#2
+  208: improvements
+  225: significant
+  231: netlist
+  243: improve_file
+  276: improve_tree
+  300: rate_file
+  316: rate_tree
+  356: worklist
+  357: worklist/1
+  371: worklist/2
+  400: worklist/3
+  411: auto_change
+  419: run
+  427: main
+  470: setup#3
 tasks:
   setup:
-    lines: 1-18
-    hash: 3c1fa8e0d4f1
-    summary: Imports libraries and project modules, loads the settings, and defines a template helper.
-    check: bca3a8f0fd0d
+    lines: 1-19
+    hash: 10fa9dc74002
+    summary: Imports the needed modules, loads the settings and defines a text-filling helper.
+    check: d0e945593e0c
     text: |-
-      The standard modules argparse, collections, subprocess, sys and time are imported, plus Path (file paths), Template (text with placeholders) and yaml (reads YAML, a plain-text settings format).
-      The folder lib under the current folder is added to Python's module search path.
-      Three project modules are then imported: step_by_step as sbs, xsch_items as xi (finds connections and faults) and xsch_parser as xp (reads the file's records).
-      CFG holds the settings loaded from the .yaml file with the same name as this script. Later code reads rules, weights and limits from it.
-      setTmplt fills the $ placeholders of a text with values from a dictionary.
+      The top text in quotes describes the program and how to run it.
+      It imports standard modules (ready-made code files), including `argparse` to read command-line arguments (words typed after the program name). `collections` is used for counting and grouping, and `time` for timing and dates.
+      `Path` handles file paths, `Template` fills placeholders in texts, and `yaml` reads and writes YAML, a plain-text settings format.
+      The `lib` folder under the current folder is put first on the module search path, so the project's own modules can be imported from it.
+      These are `step_by_step` (as `sbs`, for the example and debugging), `xsch_items` (as `xi`), `xsch_parser` (as `xp`, checks files) and `xsch_skip` (as `xs`, decides which files to leave out).
+      `CFG` holds the settings, read from the YAML file that has the same name as the program.
+      `setTmplt` takes a text with `$name` placeholders and a dictionary (name-value pairs), and returns the filled text.
   kind_of:
-    lines: 21-25
+    lines: 22-26
     hash: b172945dcc4d
     summary: Classifies a file as symbol, bench or cell.
     check: f803cf0a51e4
@@ -65,7 +67,7 @@ tasks:
       All other files are 'cell', an ordinary circuit block.
       The kind decides which rules apply to the file.
   sch_counts:
-    lines: 28-46
+    lines: 29-47
     hash: 09b123b6da05
     summary: Counts violations and checked items for each connectivity rule of a schematic.
     check: 45149ecfe12b
@@ -78,7 +80,7 @@ tasks:
       The output maps each rule name to a pair: (violations, items checked).
       The rules cover missing subcircuits (child circuit files), detached stubs (short wire pieces), floating labels, label width against pin width, ports reaching instances, one name per net (a set of connected points), unique names, zero-length wires and outdated wire names.
   points:
-    lines: 49-52
+    lines: 50-53
     hash: 308f37fd476b
     summary: 'Lists every placed point of the drawing: wire ends and instance pins.'
     check: 3b631123fe28
@@ -89,7 +91,7 @@ tasks:
       A symbol's drawn body is not read, so its pins stand in for it.
       The result is a list of (x, y) points, used to measure the drawing's extent.
   layout_counts:
-    lines: 55-76
+    lines: 56-77
     hash: e359906e0899
     summary: Measures title position, positive coordinates, port column and aspect ratio.
     check: 565a7f657c59
@@ -103,7 +105,7 @@ tasks:
       The aspect ratio (width divided by height, 0 if the height is 0) is returned with a flag: whether the drawing is no wider than the title, within tolerance.
       Each other rule is returned as (violations, items).
   aspect_score:
-    lines: 79-85
+    lines: 80-86
     hash: 78f48ded8370
     summary: Turns a width-to-height ratio into a score from 0 to 1.
     check: 723cfb934869
@@ -115,7 +117,7 @@ tasks:
       A ratio below the range falls in the same way, from 1 at the low limit to 0 at zero_low.
       Scores never go below 0.
   sym_parts:
-    lines: 88-101
+    lines: 89-102
     hash: 2726e76fe7b4
     summary: Extracts the box, pins and texts of a box-shaped symbol.
     check: db53fb7024bb
@@ -128,7 +130,7 @@ tasks:
       Each text record becomes (text, x, y, vertical size).
       The result is the box, the pins and the texts.
   sym_counts:
-    lines: 104-127
+    lines: 105-128
     hash: dd0b0141d268
     summary: Counts violations of the drawing rules for a digital box symbol.
     check: a4bfc0ed8a75
@@ -142,7 +144,7 @@ tasks:
       Text sizes are checked for pin-name texts and @symname against the configured sizes.
       The output maps each rule to (violations, items).
   scores:
-    lines: 130-147
+    lines: 131-148
     hash: f9e219077edf
     summary: Scores every rule that applies to one file.
     check: 2c7f2bf5b9cc
@@ -154,7 +156,7 @@ tasks:
       Other results with at least one item score 1 minus violations divided by items, never below 0. Rules with no items are left out.
       The output maps each rule id to (score, violations or ratio, items or 'ratio').
   rating:
-    lines: 150-158
+    lines: 151-159
     hash: d2a4bccb0967
     summary: Combines rule scores into one file rating from 0 to 10.
     check: c017e7b087c3
@@ -166,7 +168,7 @@ tasks:
       A fixed penalty per fault is subtracted, because a fault matters more than its share of items suggests.
       The result is never below 0. It is None if there are no weights, meaning no rule was scored.
   move_title:
-    lines: 161-190
+    lines: 162-191
     hash: 808ec7a2d9be
     summary: Moves the title next to the ports, then shifts the drawing to a set spot.
     check: 854fc28f9737
@@ -181,7 +183,7 @@ tasks:
       Every wire and instance is shifted by that amount, and the title is placed directly at title_at.
       Only positions change, so the netlist (the list of electrical connections) cannot change.
   fix_stubs:
-    lines: 193-200
+    lines: 194-201
     hash: 2598df14b3e9
     summary: Reconnects stubs that were moved off their pins.
     check: 17b8275547ee
@@ -193,7 +195,7 @@ tasks:
       Otherwise the moves are applied and the new text is returned.
       This changes the connections on purpose, because pins get joined again.
   setup#2:
-    lines: 203-204
+    lines: 204-205
     hash: bfd6a3568f50
     summary: Registers the two automatic improvements and the minimum gain.
     check: cc0e7d52e3ea
@@ -203,7 +205,7 @@ tasks:
       MIN_GAIN is a one-item list holding the configured minimum relative rating rise.
       The --min-gain option changes it for one run. The significance test reads it.
   improvements:
-    lines: 207-221
+    lines: 208-222
     hash: 3067a6320c66
     summary: Tries each improvement in turn and keeps those that raise the rating.
     check: e9a1c5a97bc4
@@ -215,7 +217,7 @@ tasks:
       The new text is rated again. It is kept only if the rating is higher than the current best.
       The output is the starting rating, the kept steps as (name, rating) pairs, and the final text.
   significant:
-    lines: 224-227
+    lines: 225-228
     hash: e863d5c419af
     summary: Decides whether a rating rise is large enough to act on.
     check: 31af85ace435
@@ -225,7 +227,7 @@ tasks:
       If the old rating is 0, any rise above 0 counts.
       The result is True or False.
   netlist:
-    lines: 230-239
+    lines: 231-240
     hash: 3b2be65c5f33
     summary: Produces the SPICE netlist xschem creates from a schematic text.
     check: a8e7ef3eb25b
@@ -237,7 +239,7 @@ tasks:
       If the .spice output file exists, its lines are returned, except comment lines starting with '**'.
       Otherwise the result is None, so nothing gets changed.
   improve_file:
-    lines: 242-272
+    lines: 243-273
     hash: 9e47106a5c16
     summary: Improves one schematic, applying changes only when asked and checked.
     check: a6d846f4be8f
@@ -252,21 +254,21 @@ tasks:
       A rejected change prints a message and returns 1, leaving the file as it was.
       An accepted change saves the old text under `old` in the work folder and overwrites the file. It then rates the file again and returns 0.
   improve_tree:
-    lines: 275-294
-    hash: 00cbe8a2c8fe
-    summary: Finds schematics under a folder that could be significantly improved.
-    check: 496d1839c4fb
+    lines: 276-297
+    hash: 10c607c0d321
+    summary: Finds schematics under a folder that automatic changes would significantly improve.
+    check: e77a63ceb796
     text: |-
-      The input is `root`, a folder. Every `.sch` (schematic, circuit drawing) file under it is checked.
-      Files that `xp.verdict` calls foreign, unsupported or error are skipped.
-      For each other file, `improvements` tries the automatic changes.
-      A file is counted if there are steps and `significant` accepts the rise in rating (score from 0 to 10).
-      For each counted file it notes the gain, the old rating, the change names and the file name.
-      It prints the number of files, the time taken and a count for each kind of change.
-      It writes a YAML (plain-text settings format) report, listing the largest gains first.
-      No schematic is changed. It returns the list of counted files.
+      Input: `root`, a folder. It gets the current skip data (which files to leave out) from `xs.refresh()`.
+      It visits every `.sch` file under `root` in sorted order, including subfolders. Skipped files are passed over.
+      It reads each file, keeping any bytes that are not valid text. Files that the parser (file-reading code) judges `foreign`, `unsupported` or `error` are passed over.
+      `improvements` returns the starting rating and the successful steps, each with a change name and the rating after it.
+      A file is kept if there are steps and the rise to the last rating is significant. Its gain, starting rating, change names and path are recorded.
+      It counts how often each change occurs and prints a summary with the time taken.
+      It writes a YAML report with the folder, the file count, the counts per change and the files listed by largest gain. Missing report folders are created.
+      It prints where the report is and returns the list of kept files. This shows what could be gained; the function itself changes no schematic.
   rate_file:
-    lines: 297-310
+    lines: 300-313
     hash: 779dc261d5eb
     summary: Prints one file's rule scores and overall rating.
     check: 6aab928658b7
@@ -279,66 +281,75 @@ tasks:
       Then, for each rule, it prints the score, the rule's text and either a ratio or a count of violations among checked items.
       It returns the mark.
   rate_tree:
-    lines: 313-346
-    hash: a4f38739aae1
-    summary: Rates a whole folder and writes a summary report.
-    check: 3824375be725
+    lines: 316-353
+    hash: 2b15d261726b
+    summary: Rates every schematic and symbol under a folder and reports the results.
+    check: dcb24bac605c
     text: |-
-      The input is `root`, a folder. It gathers every `.sch` (circuit drawing) and `.sym` (symbol, a circuit's block icon) file under it.
-      Files judged foreign, unsupported or error are skipped.
-      Each other file is scored by rule, and `rating` gives its mark from 0 to 10. Files with no mark are left out of the ratings, but their rule scores still count.
-      For each rule with results, it works out the mean score and how many files score exactly 1. It also lists the lowest-scoring files.
-      By kind (cell, bench, symbol), it works out the mean rating and lists the lowest-rated files.
-      It prints these figures, except the file lists.
-      It writes everything to a YAML (plain-text settings format) report and returns the same data.
+      Input: `root`, a folder. All `.sch` and `.sym` files under it are collected and sorted.
+      Files marked by the skip module are left out. The number of distinct skip keys (labels from `xs.key_of`) among them is printed.
+      Each remaining file is read. Files the parser judges `foreign`, `unsupported` or `error` are passed over.
+      `scores` gives a score for each rule. These are gathered per rule, and `rating` combines them into the file's mark, kept with its kind and path if there is one.
+      It prints the number of rated files and the time taken.
+      For each rule with scores, it works out the mean and the number of files scoring exactly 1, prints them, and notes the lowest-scoring files.
+      It groups the marks by kind (`cell`, `bench` for test bench, `sym` for symbol), lowest first, and computes each group's mean.
+      It writes all this, with the lowest-rated files per kind, to a YAML report. The settings limit how many files are listed.
+      It prints the mean per kind and the report's location, and returns the report data.
   worklist:
-    lines: 349-395
-    hash: b96de54a9a59
-    summary: Writes a list of schematics and symbols that need attention.
-    check: baa4c868f1b3
+    lines: 356-408
+    hash: 698c477f5667
+    summary: Writes a list of files that need attention, for each configured library.
+    check: 4cef51f9faea
     text: |-
-      The input is the `worklist` part of the settings, which names the libraries (folders of circuit files) to check.
-      The purpose is a list to look at now and then: files with faults, and faultless files that are rated low or otherwise need work.
-      The output is a Markdown (simple text formatting) file and a printed message. The function returns the two totals.
-      First it prepares settings and counters. Next it examines each library and builds its part of the text. Last it writes the file and reports.
+      It takes no arguments; the libraries, thresholds and texts come from the `worklist` settings.
+      Its purpose is to show which files have faults (violations of rules classed as `fault`) and which others are rated low or could be improved.
+      It writes a Markdown file (plain text with simple formatting marks), prints a closing line and returns the total counts.
+      Part 1 describes the list and prepares the totals and the per-library lists.
+      Part 2 examines each file of a library, then sorts the findings and turns them into table rows.
+      Part 3 builds each library's text, then writes the whole file after all libraries are done.
   worklist/1:
-    lines: 349-359
-    hash: d510c742f409
-    summary: Prepares the settings, timer and empty containers.
-    check: b8923f0e83cd
+    lines: 356-370
+    hash: 32d430c57a77
+    summary: Explains the work list and prepares the data for each library.
+    check: 2a807296513d
     text: |-
-      The docstring (description text inside the function) states the purpose: list files with faults, then other files needing attention.
-      `W` is set to the work list settings, and `T` to the text templates (fill-in texts) within them.
-      `t0` records the start time, to report later how long the run took.
-      `parts` starts as an empty list, which will hold one block of text per library (folder of circuit files).
-      `totals` starts as an empty counter for the numbers of files listed.
+      The text in quotes states the plan: schematics with faults come first, most faults first. Then come files without faults that need attention, lowest rating first.
+      It also says that old lowercase copies of uppercase files are only counted.
+      `W` holds the work list settings and `T` its text templates. `t0` records the start time.
+      `parts` will collect one text per library. `totals` is a counter for both kinds of entries over all libraries.
+      `skip` is the current skip data from `xs.refresh()`.
+      The loop then takes each configured library and finds its folder under `lib_root`, the settings' base folder for libraries.
+      For that library it starts an empty `faults` list, an empty `low` list, a `twins` count of zero and an empty `held` set for skipped files.
   worklist/2:
-    lines: 360-390
-    hash: d0ea50adf986
-    summary: Checks each library's files and builds its two tables.
-    check: b172a2684f87
+    lines: 371-399
+    hash: 02b7960fa1e1
+    summary: Sorts each library file into faults or low ratings, then formats rows.
+    check: a6c6475da5ab
     text: |-
-      For each library, it looks at all `.sch` (circuit drawing) and `.sym` (block icon) files in sorted order. A lowercase-named file with an uppercase-named twin is only counted, as an old copy.
-      Files judged foreign, unsupported or error are skipped. So are files with no rating (0 to 10) after `scores` and `rating`.
-      Faults are violations of rules whose class is `fault`. Other rules scoring below 1 are noted as weak, with the score cut to two decimals.
-      A file with faults goes in the fault list, with its fault counts, rating, kind and weak rules.
-      A faultless file rated under 10 is checked by `auto_change` for helpful automatic changes. It is also checked for a score below 1 on any `always` rule.
-      It goes in the low list if its rating is under the limit for its kind, an automatic change helps, or an `always` rule fails.
-      The fault list is sorted by most faults, then lowest rating, then name. The low list is sorted by lowest rating, then name. Both sizes are added to the totals.
-      Each entry becomes a table row. The library's block gets these rows (or a "none" text), both list sizes, the twin count and the cell and symbol limits.
+      It visits all `.sch` and `.sym` files. A lowercase name with an uppercase twin of the same type is counted in `twins` and passed over. A file to be skipped has its key added to `held`.
+      Files judged `foreign`, `unsupported` or `error`, or without a rating, are passed over.
+      `by_rule` holds the nonzero violation counts of `fault` rules. `weak` lists the other rules scoring below 1, with scores cut to two decimals.
+      A file with faults goes into `faults` with its total count, rating, path, kind, fault rules and weak rules.
+      A file without faults and rated below 10 goes into `low` if it is below its kind's threshold, `auto_change` suggests a change, or an `always` rule scores below 1. A missing `always` rule counts as passed.
+      So a file without faults rated 10 is never listed.
+      `faults` is sorted by most violations, then lowest rating, then name. `low` is sorted by lowest rating, then name. Both counts are added to `totals`.
+      Each entry becomes a row from a template, with `-` for empty fields.
+      `not_checked` names the skipped entries, using the second `/`-separated piece of each key, or a "nobody" text if there are none.
   worklist/3:
-    lines: 391-395
-    hash: 7eb06234d68d
-    summary: Writes the work list file and reports the totals.
-    check: 98f94f319491
+    lines: 400-408
+    hash: fd58b828d7f7
+    summary: Builds each library's text, writes the work list and returns totals.
+    check: 88dd4ccf4bb8
     text: |-
-      It fills the heading template with today's date, the seconds taken, the library names and the two totals.
-      It appends all the library blocks to that heading.
-      It writes the result to the file named in the work list settings, replacing any earlier content.
-      It prints a message with the file name, the totals and the time taken.
+      Still inside the library loop, it fills the library template and adds the result to `parts`.
+      The template gets the library name, the fault and low counts, the number of twins and of skipped keys, and the `not_checked` names.
+      It also gets the thresholds for cells and symbols, and the two sets of rows. An empty set is replaced by a "none" text.
+      After all libraries, it fills the heading with the date, the seconds taken, the library names and the total counts.
+      The heading and all library texts are joined and written to the work list file.
+      It prints a closing line with the file name, counts and time.
       It returns `totals`.
   auto_change:
-    lines: 398-403
+    lines: 411-416
     hash: 2e9d8a3dce8b
     summary: Describes which automatic changes would raise a file's rating.
     check: 673816ea1fc5
@@ -350,7 +361,7 @@ tasks:
       It returns each kept change with the rating reached, such as `move-title -> 9.9`, separated by commas. This is empty if none was kept.
       It does not apply the `significant` test.
   run:
-    lines: 406-411
+    lines: 419-424
     hash: 87598a12e51c
     summary: Scores and rates one file, as the example chain.
     check: 40915ebb4dca
@@ -360,21 +371,22 @@ tasks:
       `rating` combines the scores into one mark from 0 to 10.
       It returns both the rule scores and the mark, and prints nothing itself.
   main:
-    lines: 414-449
-    hash: 34d969bf63cc
-    summary: Reads the command line and starts the requested job.
-    check: 2c6d5273fce1
+    lines: 427-467
+    hash: b5c7a9816b10
+    summary: Reads the command line and runs the requested task.
+    check: ee58ec21c943
     text: |-
-      The inputs are command-line arguments: file or folder paths and options.
-      `--worklist` writes the work list and stops there.
-      `--example` or `--debug` shows every step of `run` on the example file set in the settings. `--debug` then also steps through it in a debugger (a tool for pausing code), stopping in the `--stops` functions. Then it ends.
-      Otherwise it uses the given paths, or the default library (folder of circuit files). A relative path that is not found is looked for under the settings' `lib_root` folder.
-      `--min-gain` changes, for this run, the share by which a rating must rise to count.
-      With `--improve`, folders go to `improve_tree` and files to `improve_file`. `--apply` makes the changes only for files.
-      Without `--improve`, folders go to `rate_tree` and files to `rate_file`.
-      A path that does not exist gets a "no file" message.
+      It defines and reads the arguments: paths and the options `--improve`, `--apply`, `--min-gain`, `--worklist`, `--example`, `--debug` and `--stops`.
+      `--worklist` comes first: it writes the work list and stops there.
+      `--example` or `--debug` runs the configured example file and shows every step. `--debug` then also opens the debugger (a tool for stepping through code), stopping in the `--stops` functions.
+      Otherwise it takes the given paths, or the configured library if there are none. A relative path that does not exist is looked for under `lib_root`.
+      `--min-gain` replaces the minimum share by which a rating must rise, for this run.
+      With `--improve`, a folder goes to `improve_tree`, which only counts, even with `--apply`. A missing or skipped file gets a message.
+      Any other file goes to `improve_file`, which makes changes only with `--apply`; in that case `xs.requested` is then called for the file.
+      Without `--improve`, a folder goes to `rate_tree` and a missing file gets a message.
+      An existing file is passed to `xs.requested` and then to `rate_file`, which prints its scores and rating.
   setup#3:
-    lines: 452-453
+    lines: 470-471
     hash: abf59c67b9f1
     summary: Starts the program when the file is run directly.
     check: 5d6d81ba0f57

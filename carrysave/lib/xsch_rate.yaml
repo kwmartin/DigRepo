@@ -9,7 +9,7 @@ bench_prefix: TST_          # a schematic whose name starts with this is a test 
 kind_names: {cell: cells, bench: benches, sym: symbols}
 pin_layer: 5                # a symbol's pins are boxes on layer 5 (as in lib/xsch_items.yaml)
 
-title:                      # devices/title.sym: its line runs from x - 160 to x + 1020 at its own y (xschem_drawing.md item 10i)
+title:                      # custom_devs/title.sym: its line runs from x - 160 to x + 1020 at its own y (xschem_drawing.md item 10i)
   left: -160
   right: 1020
   tolerance: 10             # grid units a drawing may reach past the title's left end or above it

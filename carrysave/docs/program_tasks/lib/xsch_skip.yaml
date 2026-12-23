@@ -1,0 +1,207 @@
+program: lib/xsch_skip.py
+analyzed: '2026-12-22'
+machine: g23
+model: sonnet
+source: 8e719d019a34
+complete: true
+overview: |-
+  This program manages the "do_not_check" list, kept as a YAML file (a plain-text format for structured data).
+  Each entry is a pair: a schematic (circuit drawing, .sch file) and a symbol (the block that stands for it, .sym file) with the same name.
+  It takes in command-line options, its settings file, the pair files and the status from git (a version control tool).
+  It adds pairs being developed: files git does not yet track, or changed files not yet committed (saved in git's history).
+  Asking for a check of a pair takes it off the list. Pairs can also be added or removed by hand.
+  Other check programs can use its functions to skip listed pairs.
+  It gives out the updated list file and printed messages.
+overview_check: 02bf61ea53df
+lines:
+  1: setup
+  20: key_of
+  29: files_of
+  36: digest
+  44: load
+  52: save
+  58: developing
+  69: refresh
+  89: skipped
+  94: requested
+  109: set_listed
+  121: all_keys
+  130: pair_key
+  139: run
+  152: main
+  183: setup#2
+tasks:
+  setup:
+    lines: 1-17
+    hash: a7ed72ef8814
+    summary: Imports tools, loads settings and defines shared helpers.
+    check: 6f698e37baa1
+    text: |-
+      The program imports standard modules for command-line options, hashing, running other programs, search paths and time.
+      It also imports Path (file paths), Template (text with blanks to fill in) and yaml (reads and writes YAML, a plain-text data format).
+      It puts the lib folder under the current directory first on the module search path. Then it imports step_by_step as sbs, which main uses for its example and debug options.
+      CFG holds the settings, read from the .yaml file next to this program with the same name.
+      setTmplt fills the blanks of a template text with values from a dictionary. It is used to build messages and the list file's header.
+      LIB_ROOT is the libraries' top folder, taken from the lib_root setting.
+  key_of:
+    lines: 20-26
+    hash: d3bfa57d0cc6
+    summary: Turns a file path into its pair's key.
+    check: 9f78b4127c10
+    text: |-
+      The input is a path to a file.
+      The path and LIB_ROOT are both resolved, meaning made absolute with links followed.
+      If the file is not somewhere under LIB_ROOT, the result is None.
+      Otherwise the first folder below LIB_ROOT is taken as the library name.
+      The result is the key LIBRARY/NAME, where NAME is the file name without its extension.
+      So a .sch file and a .sym file of the same name in one library share a key.
+  files_of:
+    lines: 29-33
+    hash: 846970f42c3b
+    summary: Lists the existing files of a pair.
+    check: 6b69e7fceccc
+    text: |-
+      The input is a key, which is split at "/" into library and name.
+      For each folder in the subfolders setting, it builds the path of NAME.sch and of NAME.sym inside that library.
+      It returns only the paths that are existing files. The list is empty if there are none.
+  digest:
+    lines: 36-41
+    hash: b15d8ba30cd1
+    summary: Makes a short fingerprint of a pair's file contents.
+    check: c7e7a64ddc5e
+    text: |-
+      The input is a pair's key.
+      It starts a SHA-1 hash (a fingerprint computed from data; different contents give a different value in practice).
+      It feeds in the bytes of each file from files_of, in order.
+      It returns the first 12 hexadecimal (base 16) characters.
+      Comparing this value with a stored one shows whether the files changed.
+  load:
+    lines: 44-49
+    hash: ece8a779faae
+    summary: Reads the list file into a dictionary.
+    check: 1e8c2556175c
+    text: |-
+      It reads the file named by the list setting and parses it as YAML. A missing or empty file gives an empty dictionary.
+      It returns a dictionary with two parts, each empty if absent.
+      "do_not_check" maps each listed key to its date (since) and reason (why).
+      "checked" maps a key to the hash of its files, stored when the pair was taken off or its check was requested.
+  save:
+    lines: 52-55
+    hash: 8656c83df54d
+    summary: Writes the list file with an explanation on top.
+    check: 3c5060d0aa1b
+    text: |-
+      The input is the list dictionary.
+      It fills today's date into the header text from the settings.
+      It turns the dictionary into YAML with keys sorted.
+      It writes the header followed by the YAML to the list file, replacing the old contents.
+  developing:
+    lines: 58-66
+    hash: bba283722b48
+    summary: Asks git which pairs are being developed.
+    check: 48889339283c
+    text: |-
+      It runs "git status" in LIB_ROOT, limited to the libraries in the settings. The options ask for a script-friendly output and name every untracked file (one git does not yet follow).
+      Each output line describes one changed or untracked file.
+      The first three characters (the status code and a space) are cut off.
+      For a renamed file, only the new name after " -> " is kept. Surrounding quote marks are removed.
+      For each .sch or .sym file, the pair's key is added to a set (a collection without duplicates).
+      It returns that set. The code does not check whether git failed, so a failure with no output looks like nothing being developed.
+  refresh:
+    lines: 69-86
+    hash: 796d6e211235
+    summary: Brings the list up to date with the pairs being developed.
+    check: 3d69f611a4b8
+    text: |-
+      It loads the list and gets the set of pairs being developed.
+      It deletes the stored hash of every pair that is no longer being developed, since it is not needed.
+      It then goes through the developed pairs in sorted order. A pair already listed is left alone.
+      A pair whose stored hash equals its current hash is also left alone: it was taken off and has not changed since.
+      Every other pair is added, with today's date and the automatic reason from the settings.
+      The list is saved only if a pair was added or a hash was deleted.
+      If pairs were added, a message gives their number, their keys and the list file.
+      It returns the list dictionary.
+  skipped:
+    lines: 89-91
+    hash: 2541b799635b
+    summary: Tells whether a file's pair is on the list.
+    check: 327a35c5db67
+    text: |-
+      The inputs are a file path and the list dictionary from load or refresh.
+      It finds the file's key with key_of.
+      It returns True if that key is in "do_not_check", otherwise False.
+  requested:
+    lines: 94-106
+    hash: ad69da550f87
+    summary: Takes a pair off the list when its check is requested.
+    check: b9c3528b97da
+    text: |-
+      The input is a file path. If it does not exist as given, it is looked for under LIB_ROOT.
+      The path is turned into a key. A file outside LIB_ROOT is ignored.
+      It loads the list and removes the pair from "do_not_check" if it is there.
+      If the pair was not listed and is not being developed, it stops without saving.
+      Otherwise it stores the current hash of the pair's files, so refresh will not add the pair again until they change.
+      It saves the list. If the pair had been listed, it prints that it was removed.
+      It returns no value.
+  set_listed:
+    lines: 109-118
+    hash: 3307c727d013
+    summary: Puts a pair on the list or takes it off.
+    check: e5bb3b99509f
+    text: |-
+      The inputs are a key, a flag "on" and a reason "why". It first loads the list.
+      If on is true, the pair is listed with today's date and the reason, and any stored hash for it is removed.
+      If on is false, the pair is removed from the list and its current hash is stored. This counts as asking for its check.
+      The list is then saved.
+  all_keys:
+    lines: 121-127
+    hash: b83e1f9c5714
+    summary: Lists the keys of all pairs in the libraries.
+    check: 57e18066f17b
+    text: |-
+      For each library in the settings, it searches the library folder and all folders below it for .sch and .sym files.
+      Each file gives the key LIBRARY/NAME. A set keeps each key only once.
+      It returns the keys as a sorted list.
+  pair_key:
+    lines: 130-136
+    hash: dff89c9170fb
+    summary: Turns a command-line argument into a pair key.
+    check: 5498d25e3308
+    text: |-
+      The input is the text the user gave.
+      If it does not end in .sch or .sym, it is taken to be a key already and returned unchanged.
+      Otherwise it is treated as a file path. If that path does not exist, it is looked for under LIB_ROOT.
+      It returns the result of key_of, which is None for a file outside LIB_ROOT.
+  run:
+    lines: 139-149
+    hash: e7dd5510f614
+    summary: Reports one pair's state without changing anything.
+    check: 82176aaabfb9
+    text: |-
+      The input is a key. It loads the list.
+      It collects the pair's files as paths relative to LIB_ROOT.
+      It notes whether the pair is listed, its current hash, its stored hash and whether it is being developed.
+      would_add is true if the pair is being developed, is not listed and the two hashes differ. A missing stored hash counts as different. This is the same rule refresh uses.
+      It returns the files, the listed flag and would_add.
+  main:
+    lines: 152-180
+    hash: 86fc1a122f5f
+    summary: Handles the command line and shows the list.
+    check: e7d6448f4600
+    text: |-
+      It defines the options --add, --remove, --why, --refresh, --example, --debug and --stops, then reads them.
+      With --example or --debug, it calls run on the example pair from the settings and has sbs show the steps.
+      With --debug, it then also steps through run in the debugger (a tool that pauses a program), stopping in the functions named by --stops. In both cases it then ends.
+      Otherwise it handles the --add pairs first, then the --remove pairs, turning each into a key with pair_key.
+      A pair with no files gets a "no such pair" message and is skipped. Others are changed with set_listed and confirmed by a message.
+      An argument that pair_key turns into None, or a key without exactly one "/", would cause an error in files_of.
+      Finally it gets the list, using refresh if --refresh was given and load if not.
+      It prints a heading with the number of listed pairs, then each pair's key, date and reason, sorted by key.
+  setup#2:
+    lines: 183-184
+    hash: abf59c67b9f1
+    summary: Runs main when the file is executed directly.
+    check: 4b13d777959a
+    text: |-
+      The test on __name__ (Python's name for how a file was loaded) is true only when this file is run as a program.
+      In that case main is called. When another file imports this one, main is not run.

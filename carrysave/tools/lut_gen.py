@@ -62,12 +62,14 @@ def cmd_templates(_):
   TDIR.mkdir(exist_ok=True)
   spec = CFG['templates']
   for name, s in spec.items():
-    if name == 'commit':
+    if name in ('commit', 'symbols'):
       continue
     text = subprocess.run(['git', 'show', f'{spec["commit"]}:{s["from"]}'], cwd=STD, check=True,
                           capture_output=True, text=True).stdout
     if '$' in text:
       sys.exit(f'{s["from"]}: holds a $, which string.Template would read as a name')
+    for old, new in spec['symbols']:
+      text = text.replace(old, new)
     text, count = re.subn(s['sub'][0], s['sub'][1], text)
     if count != s['count']:
       sys.exit(f'{name}: {count} substitutions, {s["count"]} expected')

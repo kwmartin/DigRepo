@@ -50,7 +50,7 @@ Naming carry-save adder cells: `docs/procedures/csa_naming.md`. Drawing a block'
 | `flow.md` | carrysave-flow | conventions, the eleven stages, every flow script, the benches |
 | `python_sim.md` | dsp-sim | simulating a circuit in Python, routes A and B |
 | `timing_power.md` | timing-power | timing and power of a netlist period by period (`tools/tp_run.py`, Swift ArchTime with `--swift`, Julia TpJulia in 3.3); tutorial: `docs/tutorials/timing_power_tutorial.md` |
-| `swift_sim.md` | swift-sim | `Struct` simulations 60-680 times faster through the Swift port (`CARRYSAVE_SWIFT=1`); checking it; extending it when `lib/arch_netlist.py` changes |
+| `swift_sim.md` | swift-sim | `Struct` simulations 60-680 times faster through the Swift port (the default; Python: `CARRYSAVE_SWIFT=0`); checking it; extending it when `lib/arch_netlist.py` changes |
 | `analysis.md` | (part of dsp-sim) | spectra, impulse responses, documentation figures |
 | `xschem_drawing.md` | xschem-drawing | generating and drawing schematics and symbols |
 | `cell_check.md` | cell-check | checking a cell the designer drew, in rounds |

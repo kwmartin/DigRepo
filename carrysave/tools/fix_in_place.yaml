@@ -6,7 +6,7 @@ simlib_tools: /home/martin/IC_Design/Testbenches/NgSpice/SimLib/tools   # place.
 review_dir: docs/sch_review                  # relative to the CarrySave root; one run folder per run under <CELL>/
 python: /home/Dropbox/programming/Python/lib/venv312/bin/python3
 
-title_ref: devices/title.sym
+title_ref: /title.sym             # the end of the name: custom_devs/title.sym (std28_lib) or devices/title.sym
 title_frame: [-160, 1020]                   # title.sym spans x-160 .. x+1020 (docs/procedures/xschem_drawing.md item 10i)
 title_bottom: 20                            # drawn bottom of title.sym below its instance origin (measured on the
                                             # KM_COEFF_GEN5 render: ink bottom y=60 with origin y=40, designer

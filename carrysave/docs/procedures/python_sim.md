@@ -273,7 +273,7 @@ coefficients are multiplier inputs, not shifts, and they are judged by their out
    the figure of merit, for resonators the largest spur near the tone (`docs/designs/ldi_resonator.md`).
 3. **The cell's netlist.** The architecture of the chosen variant is written as a structural YAML in SimLib
    (`SIMLIB/dsp/cmplx/<cell>.yml`, format in `docs/procedures/flow.md` 3.3) and simulated cycle by cycle by `Struct`
-   (`lib/arch_netlist.py`). `CARRYSAVE_SWIFT=1` runs `Struct` in its Swift port, 60-680 times faster, the same on every
+   (`lib/arch_netlist.py`). `Struct` runs in its Swift port (Python: `CARRYSAVE_SWIFT=0`), 60-680 times faster, the same on every
    net (`docs/procedures/swift_sim.md`).
 4. **Check model = netlist.** A short script runs `Struct` on the YAML's bench stimulus and the model with the same
    coefficients and start state, and counts the periods where the outputs differ; it must be 0. Example:

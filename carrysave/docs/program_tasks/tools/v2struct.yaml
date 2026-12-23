@@ -1,0 +1,186 @@
+program: tools/v2struct.py
+analyzed: '2026-12-23'
+machine: g22
+model: sonnet
+source: 0d0c2d1aa88b
+complete: true
+overview: |-
+  The input is a Verilog file (Verilog is a hardware description language), a module name and an output path. A module is one named circuit block.
+  The program reads the module's ports (outside connections), wires (internal connections) and instances (placed copies of other modules).
+  It matches each instance to a symbol file (`.sym`, the drawing of a part and its pins) and to a model (a description of what the part does) or a sub-cell file.
+  It puts the instances in evaluation order, meaning the order in which their values can be computed.
+  The output is a YAML (a structured text format) file that lists the block, its inputs, outputs, cells and instances. This lets a cell's model start from its real connections.
+overview_check: 754c6a846703
+lines:
+  1: setup
+  45: sym_index
+  62: module
+  76: compress
+  88: rows2d
+  99: convert
+  100: convert/1
+  118: convert/2
+  150: convert/3
+  166: convert/4
+  188: convert/5
+  203: main
+  219: setup#2
+tasks:
+  setup:
+    lines: 1-42
+    hash: 8b75c4dc6034
+    summary: Imports tools and defines the model table and output templates.
+    check: 6532e2d39498
+    text: |-
+      The docstring (the description text at the top) explains the command line and the conversion rules.
+      Standard library imports handle caching, command-line arguments, regular expressions (regex, text patterns), file paths and text templates.
+      The `lib` folder and the script's own folder are added to Python's import search path.
+      From `arch_netlist` come `MODELS` (not used in this file), `STD28` (the symbol library folder), `SEQ`, `SUPPLY`, `parse_sym` and `pinkey`. `convert` uses them to find registers, skip supply pins and read symbol pins.
+      From `arch_vcheck` come `expand` and `split_top`, which `convert` uses to break instance connections into bits.
+      `setTmplt` fills the `$name` placeholders in a template.
+      `MODEL_OF` is an ordered list of module name patterns and their built-in models. The first match wins.
+      `HEAD` is the template for the file's opening comment. `INST` is the template for one instance line.
+  sym_index:
+    lines: 45-59
+    hash: 334a5f803db5
+    summary: Builds a lookup from model name to symbol file path.
+    check: 8e23a7bb3745
+    text: |-
+      It takes no inputs. It searches four library folders under `STD28`, reading the `.sym` files of each in sorted order.
+      A file's model name is the word after `MODEL=`. Without one, the file stem (name without extension) is used.
+      It removes a leading `DG_` from the model name to get a base name.
+      Each file gets a rank: 2 if the stem equals the base name, 1 if the stem starts with the base name plus `_`, otherwise 0.
+      A file is stored if its model is new or it outranks the stored one. Between two rank 2 files, the later one wins.
+      It returns a dictionary of model name to relative path. This prefers the normal cell over other cells carrying the same model name.
+      The result is cached (remembered), so the symbols are read only once per run.
+  module:
+    lines: 62-73
+    hash: cbbd8e985b2b
+    summary: Extracts one module's ports, wires and instances from Verilog text.
+    check: 1d607450e606
+    text: |-
+      Inputs are the file text and a module name. A regex finds the text between `module name` and `endmodule`. If there is none, the program stops with a message.
+      It finds each `input wire` and `output wire` declaration. Each bit range `[a:b]` becomes a width, `a-b+1`.
+      A comma list of names is split into separate ports, unless the whole text equals `SUPPLY`. Each port is stored as (direction, name, widths).
+      `wires` maps each wire declared with one bit range to its width.
+      `insts` lists each instance as (module name, instance name, connection text). A parameter block `#(...)` is skipped.
+      It returns `ports`, `wires` and `insts`.
+  compress:
+    lines: 76-85
+    hash: c2bfba4a43ee
+    summary: Shortens a list of bit names into compact range text.
+    check: 1fa6d50081b6
+    text: |-
+      The input is a list of bit names, most significant bit (MSB, the highest) first.
+      A name ending in an index, such as `A[7]`, is split into its base name and number.
+      If it has the same base as the previous part and its number is one lower, that range is extended downward.
+      Otherwise a new part is started. Names without an index stay as they are.
+      Each part is written as `name`, `A[3]` or `A[7:4]`.
+      A single part is returned alone. Several are joined inside `{...}`.
+  rows2d:
+    lines: 88-96
+    hash: a13e22027558
+    summary: Merges consecutive rows of a two-dimensional net into one range.
+    check: 178f5dda176c
+    text: |-
+      A net is a named connection. A two-dimensional (2-D) net has a row index and a bit index.
+      The input is an expression string. Outer braces are removed and it is split at commas.
+      Every part must look like `NAME[row][hi:lo]`. There must be at least two parts, all with the same name and bit range.
+      The row numbers must also count down by one.
+      If all this holds, it returns `NAME[first:last][hi:lo]`. Otherwise it returns the expression unchanged.
+  convert:
+    lines: 99-200
+    hash: 6088dec83bcf
+    summary: Turns one Verilog module into structural YAML text.
+    check: 337fcbef51c8
+    text: |-
+      Inputs are the Verilog file path and module name. Options give sub-cell files (`subs`), register modules (`state`), a lookup table source (`lut`), chosen models and a `draw` mode for schematic drawing only.
+      It returns the YAML text, a list of notes, the instance count and the cell count.
+      It raises `ValueError` for instances that cannot be converted, or for a loop outside `draw` mode.
+      The sections run in this order: read the module, choose each instance's cell, connect its pins, order the instances, then write the text.
+  convert/1:
+    lines: 99-116
+    hash: 98e51b48f474
+    summary: Reads the module and prepares the data used later.
+    check: 27878bb34eb7
+    text: |-
+      The docstring describes the options. Missing `subs` and `models` become empty dictionaries.
+      An empty object `a` holds the file path as text, the module name and a list copy of `state`.
+      `module` reads the ports, wires and instances from the file.
+      Ports with one dimension are added to `wires`, because they are nets too.
+      `sym_index` supplies the model-to-symbol lookup.
+      `dims2` collects the 2-D ports, but the later code never uses it. `pnames` is the set of port names.
+      Empty containers are made for notes, cells, instance rows and missing items.
+      The file is read again into `src_text`. `pin_dir` will hold each cell's pin directions.
+  convert/2:
+    lines: 118-149
+    hash: 7a343dc0231d
+    summary: Chooses each instance's model, symbol, pins and cell entry.
+    check: aeeb262cdc72
+    text: |-
+      The helper `bit` turns `VSS` into `1'b0` (constant 0) and `VDD` into `1'b1` (constant 1). Outside `draw` mode, it renames a non-port `NAME[k][j]` to `NAME__k[j]`.
+      For each instance, the model comes from `models`, else from the first full match in `MODEL_OF`.
+      An instance with no symbol is recorded as missing and skipped.
+      With no model and no sub-file, `lut` (if given) is asked for a table. A table makes the model `lut`.
+      If there is still no model or sub-file, and this is not `draw` mode, the instance is recorded as missing and skipped.
+      The symbol is read to get pin order, widths and directions. The cell name is the symbol's file stem.
+      A special case applies to a sub-file module whose symbol has pins named like `D[15]` and whose Verilog is in the same file. If the pin counts agree, pins take the module's port names and directions, matched by position, keeping the symbol's widths. Supply pins stay supply pins. The `sym` entry is removed and a note is added once.
+  convert/3:
+    lines: 150-165
+    hash: 6a9aaf4c5d0c
+    summary: Records cell properties, connects pins and reports missing items.
+    check: d886a23abd67
+    text: |-
+      The cell entry gets `file` for a sub-file, `model` if there is one, and the inputs and table for a lookup table.
+      It is marked `state` (holds registers) if the model is in `SEQ` or the module is in the given state list. In `draw` mode, a part with no model or sub-file is also marked, as it may hide registers.
+      The connection text is split into arguments, and each is expanded into bits. These are paired with the pins by position, and supply pins are skipped.
+      If an argument is one whole net wider than the pin, the pin takes its low bits and a note is added.
+      Otherwise, if it is one whole net and the pin is wider than 1 bit, it is expanded to all the net's bits.
+      Each bit goes through `bit`, then `compress` shortens the list. In `draw` mode, `rows2d` also merges rows.
+      The instance is saved in `rows`. After all instances, any missing items raise `ValueError`, listing them all.
+  convert/4:
+    lines: 166-187
+    hash: e2030b759bea
+    summary: Sorts instances into evaluation order and gives each a level.
+    check: 86bf5341157b
+    text: |-
+      `net_of` returns the net names in an expression, ignoring constants such as `1'b0`.
+      `drv` maps each net to the instances that drive it (connect to it with an output pin).
+      `state` now becomes the set of instances whose cells hold registers.
+      The loop repeatedly picks the first remaining instance whose input drivers are all already placed, are state instances, or are itself.
+      If none is ready, `draw` mode appends the rest as they are. Otherwise there is a combinational loop (signals feeding back without a register), and `ValueError` names the instances left.
+      A level is a depth number. State instances get 0.
+      Any other instance gets 1 plus the highest level among its non-state drivers that already have a level. With none, it gets 1.
+  convert/5:
+    lines: 188-200
+    hash: c66caef38f40
+    summary: Writes the YAML text and returns it with counts.
+    check: 26af61e4ee66
+    text: |-
+      `io` lists the input or output ports, leaving out the supply entry. A 2-D port's width is written as its list of two widths. A port with no range has width 1.
+      If there are no such ports, it writes `[]`.
+      The header comment is filled with the module name, source path and notes.
+      Then come the `block` line, `draw_only: true` in `draw` mode, the inputs and the outputs.
+      Each cell is written with its properties.
+      Each instance is written in evaluation order with its name, cell, level and pin connections.
+      It returns the text, the notes, the number of instances and the number of cells.
+  main:
+    lines: 203-216
+    hash: 79caa105cd92
+    summary: Handles the command line, runs the conversion and writes the file.
+    check: e33e18c2f504
+    text: |-
+      The arguments are the Verilog file, the module name and the output path.
+      Options are `--sub CELL=FILE.yml` and `--state CELL`, both repeatable, and `--draw`.
+      The `--sub` values are turned into a dictionary and passed with the rest to `convert`. No `lut` or `models` are passed.
+      A `ValueError` ends the program with its message, so no file is written.
+      Otherwise the text is saved to the output path.
+      It prints the instance and cell counts, the number of warnings if any, and each note.
+  setup#2:
+    lines: 219-220
+    hash: ca1d766e1f08
+    summary: Runs `main` when the file is executed directly.
+    check: 30c8a3d12d42
+    text: |-
+      The check `__name__ == '__main__'` is true only when the file is run as a script.
+      In that case `main` is called. Importing the file does not start a conversion.

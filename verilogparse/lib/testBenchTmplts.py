@@ -115,13 +115,11 @@ ${dsplyLines}
 inCmd = \
 '''
 ${ntLstDir}${base}_tb.v
-/home/martin/IC_Design/Verilog/REGS.v
-/home/martin/IC_Design/Verilog/rom_lu.v
--y /home/martin/.xschem/verilogParse/ver_lib/
+${extraVerilog}-y ${cellLib}
 -y ${verLib}
 -y ${projDir}
 +libdir-nocase+${verLib}
-+incdir+/home/martin/.xschem/verilogParse/ver_lib/
++incdir+${cellLib}
 +incdir+${verLib}
 +incdir+${libDir}
 +incdir+${instDir}

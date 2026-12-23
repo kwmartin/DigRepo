@@ -10,19 +10,21 @@ python, `/home/Dropbox/programming/Python/lib/venv312/bin/python3`.
 
 ## 1. Using it
 
-Set one environment variable; no script changes:
+Swift is the default since 2026-12-22 (designer: a program that did not ask for Swift ran in Python without saying so;
+the Sim UI's comparison with iVerilog took 130 s instead of 0.8 s). One environment variable changes it:
 
 ```
-CARRYSAVE_SWIFT=1 vy models/ldi_resonator/check_ldi_rsntr4.py 3000
+vy models/ldi_resonator/check_ldi_rsntr4.py 3000           # Swift
+CARRYSAVE_SWIFT=0 vy models/ldi_resonator/check_ldi_rsntr4.py 3000     # Python
 CARRYSAVE_SWIFT=check vy tools/signed_c/gen7_check.py      # both, every net compared, Python's results used
 ```
 
 | Setting | Effect |
 |---|---|
-| `CARRYSAVE_SWIFT` unset or `0` | Python, as before |
-| `CARRYSAVE_SWIFT=1` | `Struct.run_cycles` and `Struct.step_many` run in Swift; Python when Swift cannot (one line on stderr says why) |
+| `CARRYSAVE_SWIFT=0` | Python |
+| `CARRYSAVE_SWIFT` unset, empty or `1` | `Struct.run_cycles` and `Struct.step_many` run in Swift; Python when Swift cannot (one line on stderr says why) |
 | `CARRYSAVE_SWIFT=check` | both run; one line per call: periods, nets, differences (must be 0), Python and Swift seconds |
-| `Struct(yml, swift=True)` / `swift=False` / `swift='check'` | the same for one `Struct`, whatever the environment |
+| `Struct(yml, swift=True)` / `swift=False` / `swift='check'` | the same for one `Struct`, whatever the environment (`tools/tp_ports_check.py` uses `swift=False`: its reference is Python) |
 
 What runs in Swift:
 

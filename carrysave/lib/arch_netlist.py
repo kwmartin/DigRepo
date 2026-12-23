@@ -352,7 +352,7 @@ class Struct:
   cache = {}
 
   def __init__(self, ymlfile, use_models=True, swift=None):
-    self.swift = swift                         # None: CARRYSAVE_SWIFT decides; True / False / 'check' (lib/swift_struct.py)
+    self.swift = swift                         # None: CARRYSAVE_SWIFT, else Swift; True / False / 'check' (lib/swift_struct.py)
     self.path = Path(ymlfile)
     self.y = yaml.safe_load(self.path.read_text())
     self.name = self.y['block']['name']
@@ -668,9 +668,10 @@ class Struct:
 
   def run_cycles(self, seq, state=None, save=None):
     """seq: one input dict per period; returns the nets of each period (before its clock edge); save: only these nets.
-    With CARRYSAVE_SWIFT=1 (or Struct(..., swift=True)) and no start state, simulated by the Swift port, 200-685 times
-    faster, falling back to Python when it cannot (lib/swift_struct.py, docs/procedures/swift_sim.md)."""
-    if not state and (self.swift or (self.swift is None and os.environ.get('CARRYSAVE_SWIFT'))):
+    With no start state, simulated by the Swift port, 200-685 times faster (the default since 2026-12-22, designer);
+    in Python with Struct(..., swift=False) or CARRYSAVE_SWIFT=0, and when Swift cannot, which it says on stderr
+    (lib/swift_struct.py, docs/procedures/swift_sim.md)."""
+    if not state:
       r = _swift().run(self, seq, 'cycles', save, lambda: self._run_cycles_py(seq))
       if r is not None: return r
     res = self._run_cycles_py(seq, state)
@@ -685,10 +686,9 @@ class Struct:
 
   def step_many(self, inputs, save=None):
     """[self.step(inp, {})[0] for inp in inputs] (each from the empty state, e.g. a multiplier checked over many
-    inputs), in one Swift run when enabled (as run_cycles)."""
-    if self.swift or (self.swift is None and os.environ.get('CARRYSAVE_SWIFT')):
-      r = _swift().run(self, inputs, 'steps', save, lambda: [self.step(i, {})[0] for i in inputs])
-      if r is not None: return r
+    inputs), in one Swift run unless Python is asked for (as run_cycles)."""
+    r = _swift().run(self, inputs, 'steps', save, lambda: [self.step(i, {})[0] for i in inputs])
+    if r is not None: return r
     res = [self.step(i, {})[0] for i in inputs]
     return res if save is None else [{k: x[k] for k in save} for x in res]
 
@@ -698,7 +698,7 @@ class Struct:
 
 
 def _swift():
-  """lib/swift_struct.py, loaded on first use (only when the Swift port is asked for)"""
+  """lib/swift_struct.py, loaded on first use"""
   import importlib.util
   import sys
   if 'swift_struct' not in sys.modules:

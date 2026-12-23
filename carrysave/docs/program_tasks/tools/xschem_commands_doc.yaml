@@ -1,0 +1,132 @@
+program: tools/xschem_commands_doc.py
+analyzed: '2026-12-22'
+machine: g23
+model: sonnet
+source: 30d6633e032b
+complete: true
+overview: |-
+  The program reads the command list from the installed manual of xschem. Tcl is the scripting language whose commands xschem offers.
+  A YAML file (a plain-text settings format) next to the script gives each known command a group, a verdict (our rating) and a note.
+  It writes a Markdown (simple text markup) document with one table of commands per group.
+  It names on screen the commands that are new in the manual or gone from it.
+  The --check option only compares the installed xschem version with the one the verdicts were made for.
+  The --example and --debug options show the steps for one example command instead.
+overview_check: 5fc13e7a19b3
+lines:
+  1: setup
+  19: extract
+  35: classify
+  50: first_sentence
+  58: cell
+  63: version
+  69: write
+  90: run
+  98: main
+  126: setup#2
+tasks:
+  setup:
+    lines: 1-16
+    hash: fffdfed70917
+    summary: Imports libraries and loads the YAML settings and text templates.
+    check: fcd7c7c268b3
+    text: |-
+      The module docstring (the description text at the top of the file) states the purpose and how to run the script.
+      Standard modules are imported for reading options, counting, decoding HTML (web page markup), text patterns, running programs and dates.
+      "yaml" reads YAML files. "Path" handles file paths, and "Template" fills placeholders in text.
+      The "lib" folder under the current directory is added to the import search path. Then "step_by_step" is imported as "sbs", which later shows and debugs the example.
+      "CFG" holds the settings read from the YAML file that has the script's name with the ".yaml" ending.
+      "setTmplt" is a small function that fills a text template with values from a dictionary (a key-to-value table).
+      "T" is the "texts" part of the settings, holding the templates for the document and screen messages.
+  extract:
+    lines: 19-32
+    hash: 02f46dac03e8
+    summary: Reads the manual and returns each command's syntax and description lines.
+    check: af50b8faed5a
+    text: |-
+      The input is the path of the manual. The file is read as text, and undecodable characters are replaced.
+      Everything before the first occurrence of the configured "start" text is cut off.
+      A regular expression (a text search pattern) finds each list item holding a command syntax, followed by its description block.
+      For each match, HTML tags are removed from the description. HTML entities (codes such as "&lt;") are turned back into characters.
+      The description is split into lines, which are trimmed, and empty lines are dropped.
+      The syntax is decoded and trimmed too.
+      The output is a list of pairs (syntax, description lines), in the manual's order.
+      The variables "n_found" and "first" are computed but not used.
+  classify:
+    lines: 35-47
+    hash: ed38b1472c6f
+    summary: Attaches group, verdict and note to commands; finds new and gone ones.
+    check: 4e03a7f6a74d
+    text: |-
+      The input is the list of entries from the manual.
+      First, a lookup table "known" is built from the YAML groups: command name to (group, verdict, note).
+      The name of each manual command is the first word of its syntax.
+      "new" lists manual names that the YAML lacks. "gone" lists YAML names that the manual lacks.
+      The result maps each manual name to its known data. An unknown one gets the "unclassified" group, verdict "?" and an empty note.
+      The variable "n_classified" is computed but not used.
+      The function returns the result, "new" and "gone".
+  first_sentence:
+    lines: 50-55
+    hash: ec8335c190a9
+    summary: Returns the first sentence of a description, shortened if too long.
+    check: f8b2e0a1cc47
+    text: |-
+      The description lines are joined with spaces.
+      The text is split at a period and space that follow a lowercase letter, digit or ")". The first part is kept.
+      If it is longer than the "max_what" setting, it is cut at a word boundary and " ..." is added. This keeps table cells short.
+  cell:
+    lines: 58-60
+    hash: 2eab1303cb7a
+    summary: Escapes the pipe character for a Markdown table cell.
+    check: de7ee9ac99ec
+    text: Each "|" in the text gets a backslash before it. Otherwise it would be read as a column border.
+  version:
+    lines: 63-66
+    hash: 72aeddf4aaa6
+    summary: Returns the installed xschem's version line.
+    check: a947660e3b90
+    text: |-
+      It runs "xschem --version" with a 30-second time limit and captures the output.
+      It returns the first line, trimmed. If there is no output, it returns "unknown".
+  write:
+    lines: 69-87
+    hash: 0c690806ce8c
+    summary: Writes the document with one table per group and returns verdict counts.
+    check: eb8a8024bbb0
+    text: |-
+      The inputs are the manual entries, their classification and the installed version.
+      It counts how many commands have each verdict.
+      It makes an empty row list for each YAML group, in order, plus one for unclassified commands at the end.
+      Each entry becomes a table row from the "row" template: syntax, first sentence, verdict label and note. Syntax, sentence and note are escaped for the table.
+      Each non-empty group gets a numbered heading with its command count, followed by its rows. Empty groups are skipped.
+      A summary text lists each verdict label with its count, leaving out zero counts.
+      The head template, the tables and the tail template are joined, using the total, summary, version, manual and today's date.
+      The text is written to the configured document file. The summary is returned.
+  run:
+    lines: 90-95
+    hash: 00188727d4ae
+    summary: Looks up one command's group and verdict without writing anything.
+    check: 5eb7090072ae
+    text: |-
+      The input is a command name.
+      It reads the configured manual with "extract" and classifies the entries with "classify".
+      It returns the group and verdict of that command. This is the function used for the example.
+  main:
+    lines: 98-123
+    hash: 58ed7c46ad90
+    summary: Reads the options and runs the check, example or document writing.
+    check: 67cb54efa6d2
+    text: |-
+      It defines the options --check, --example, --debug and --stops. --stops names the functions where the debugger (a step-by-step inspection tool) halts.
+      It reads the options and gets the installed xschem version.
+      With --check, it prints whether that version equals "classified_for". It exits with code 0 if so, else 1.
+      With --example or --debug, it runs "run" on the configured example command and shows the steps through "sbs". --debug then also starts the debugger. Then it returns.
+      Otherwise it reads the manual, classifies the commands and writes the document.
+      It prints the document path, command total and verdict counts.
+      It also prints any new or gone command names, and a warning if the version differs from "classified_for".
+  setup#2:
+    lines: 126-127
+    hash: abf59c67b9f1
+    summary: Calls main when the file is run directly.
+    check: c40792736164
+    text: The check on "__name__" is true only when the file is run as a script, not imported. In that case "main"
+      does the work.

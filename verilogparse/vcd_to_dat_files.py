@@ -25,6 +25,7 @@ with only 0/1 values are written exactly as before, and a signal that is never
 """
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -34,6 +35,7 @@ _LIB_DIR    = str(_SCRIPT_DIR / 'lib') + '/'
 if _LIB_DIR not in sys.path:
     sys.path.insert(0, _LIB_DIR)
 
+import glbls
 from glbls import rd_yml, wrt_yml
 from vcd.reader import tokenize, TokenKind
 
@@ -329,8 +331,8 @@ def _stuck_lines(name: str, synthesized: dict, synth_sources: dict, stuck_since:
 # 2-d buses (designer, 2026-11-19): the VCD has C[15:0][23:0] only as C [383:0]; parse_verilog
 # records each module's 2-d buses in packed_2d.yml, and the dat_files.yml entry gets their shape
 # (`dims: [[15, 0], [23, 0]]`) so the viewer can show one row per C[k].
-_MOD_DIR = Path('/home/martin/.xschem/mod_modules')
-_PACKED_2D_FILE = Path('/home/martin/.xschem/ast_modules/packed_2d.yml')
+_MOD_DIR = Path(glbls.mod_modules)
+_PACKED_2D_FILE = Path(glbls.ast_modules) / 'packed_2d.yml'
 
 
 def _instances_of(module: str, cache: dict) -> dict:
@@ -646,7 +648,7 @@ def convert(vcd_path: str, specs_path: str, out_dir: str,
 # ── Convert once, select many times (designer, 2026-12-07) ─────────────────────
 # convert() reads the whole VCD for every selection: 117 s for TST_FILTER_3F's 341 MB dump,
 # on every Display click. convert_all() reads it once after a run and writes every recorded
-# signal's .dat file plus catalog.json; select() then writes dat_files.yml for a selection
+# signal's .dat file plus catalog.json (since 2026-12-22 ensure(), only the displayed ones); select() then writes dat_files.yml for a selection
 # from the catalog alone, in well under a second.
 
 CATALOG_FILE = 'catalog.json'
@@ -742,8 +744,8 @@ def _fresh_key(stamp: dict) -> tuple:
 
 
 def catalog_fresh(vcd_path: str, specs_path: str, out_dir: str) -> bool:
-    """True when <out_dir>/catalog.json was made by convert_all from this VCD and specs as
-    they are now, so select() can be used without reading the VCD again."""
+    """True when <out_dir>/catalog.json was made (ensure, convert_all) from this VCD and specs as
+    they are now. Whether it holds the selection too: covers()."""
     cat = Path(out_dir) / CATALOG_FILE
     if not cat.exists():
         return False
@@ -759,7 +761,16 @@ def convert_all(vcd_path: str, specs_path: str, out_dir: str) -> Path:
     """Read the VCD once and write digital/<f>.dat for every recorded signal (one file per
     VCD id: names sharing an id share it), analog/<f>_a.dat for every bus named in the specs'
     AnalogBuses, and <out_dir>/catalog.json listing them with each one's stuck-signal lines.
-    Returns the catalog's path. Use select() afterwards."""
+    Returns the catalog's path. Use select() afterwards. Since 2026-12-22 ensure() converts only
+    the displayed signals; this is its fallback when vcd_filter is not built."""
+    return _convert_into(vcd_path, vcd_path, specs_path, out_dir)
+
+
+def _convert_into(src_vcd: str, vcd_path: str, specs_path: str, out_dir: str, asked: set[str] | None = None,
+                  top: bool = False, old: dict | None = None, refilter=None) -> Path:
+    """convert_all's work on src_vcd, a VCD made from vcd_path or vcd_path itself. asked: only these names (top: and
+    the test bench's own) become catalog entries, added to old, the catalog made earlier from the same VCD (None: a new
+    one). refilter(buses) gives a VCD that also holds the one-bit signals those valueless buses may be made of."""
     out_dir_p = Path(out_dir)
     digital_dir = out_dir_p / 'digital'
     digital_dir.mkdir(parents=True, exist_ok=True)
@@ -772,24 +783,30 @@ def convert_all(vcd_path: str, specs_path: str, out_dir: str) -> Path:
     except ValueError:
         finish_s = per_s * 64
     sampling = clock_sample_times(specs, constants, finish_s)
-    stamp = _catalog_stamp(vcd_path, specs_path)
+    stamp = old['stamp'] if old else _catalog_stamp(vcd_path, specs_path)
 
     ids: dict[str, list[str]] = {}
-    ts_seconds, changes, sizes, stuck_since, ranges = _parse_vcd_signals(vcd_path, ids)
-    print(f'[vcd_to_dat_files] convert_all: {len(changes)} names, {len(ids)} VCD ids read',
-          flush=True)
+    ts_seconds, changes, sizes, stuck_since, ranges = _parse_vcd_signals(src_vcd, ids)
+    wanted = set(changes)
+    if asked is not None:
+        wanted = {n for n in changes if n in asked or (top and n.count('.') == 1)}
+        dead = [n for n in wanted if sizes.get(n, 1) > 1 and not any(_is_real(v) for _, v in changes[n])]
+        if dead and refilter is not None:
+            ids.clear()
+            ts_seconds, changes, sizes, stuck_since, ranges = _parse_vcd_signals(refilter(dead), ids)
+    print(f'[vcd_to_dat_files] {len(wanted)} names to convert, {len(ids)} VCD ids read', flush=True)
     id_of = {n: i for i, names in ids.items() for n in names}
-    synthesized, synth_sources = _synthesize_dead_buses(set(changes), changes, sizes)
+    synthesized, synth_sources = _synthesize_dead_buses(wanted, changes, sizes)
 
     packed = (rd_yml(str(_PACKED_2D_FILE)) or {}) if _PACKED_2D_FILE.exists() else {}
     mod_cache: dict = {}
     written: dict = {}            # id (or ('synth', name)) -> (fname, fields, values_s)
     analog_written: dict = {}     # same key -> analog file name
-    used_fnames: set[str] = set()
-    signals: dict[str, dict] = {}
-    analog: dict[str, dict] = {}
-    stuck: dict[str, list[str]] = {}
-    for n_done, name in enumerate(sorted(changes)):
+    signals: dict[str, dict] = dict(old['signals']) if old else {}
+    analog: dict[str, dict] = dict(old['analog']) if old else {}
+    stuck: dict[str, list[str]] = dict(old['stuck']) if old else {}
+    used_fnames: set[str] = {e['file'] for e in signals.values()}
+    for n_done, name in enumerate(sorted(wanted), 1):
         key = ('synth', name) if name in synthesized else id_of.get(name, ('name', name))
         nbits = sizes.get(name, 1)
         if key not in written:
@@ -828,17 +845,92 @@ def convert_all(vcd_path: str, specs_path: str, out_dir: str) -> Path:
         if lines:
             stuck[name] = lines
         if n_done % 20000 == 0:
-            print(f'[vcd_to_dat_files] convert_all: {n_done}/{len(changes)} names written',
-                  flush=True)
+            print(f'[vcd_to_dat_files] {n_done}/{len(wanted)} names written', flush=True)
 
     catalog = {'stamp': stamp, 'period_s': per_s, 'finish_s': finish_s, 'sampling': sampling,
                'signals': signals, 'analog': analog, 'stuck': stuck}
+    if asked is not None:         # without 'asked' a catalog holds every signal of the VCD
+        catalog['asked'] = sorted(asked | set((old or {}).get('asked') or []))
+        catalog['top'] = bool(top or (old or {}).get('top'))
     cat_path = out_dir_p / CATALOG_FILE
     tmp = cat_path.with_suffix('.tmp')
     with open(tmp, 'w') as fh:
         json.dump(catalog, fh)
     tmp.replace(cat_path)         # written last: a catalog that exists is complete
     return cat_path
+
+
+# ── Convert only what is displayed (designer, 2026-12-22) ──────────────────────
+# convert_all() holds every signal of the VCD in memory and writes a file for each. ensure() has the Rust program
+# vcd_filter copy the displayed signals into a small VCD first and converts that; a signal displayed later is
+# filtered out then and added to the catalog.
+VCD_FILTER_BIN = os.environ.get('VCD_FILTER_BIN',
+                                '/home/Dropbox/programming/Rust/TwosCmplt_Lib/target/release/vcd_filter')
+
+
+def filter_built() -> bool:
+    """Whether vcd_filter is there, so that ensure() need not convert the whole VCD."""
+    return os.access(VCD_FILTER_BIN, os.X_OK)
+
+
+def _asked_names(selected_signals) -> set[str]:
+    """The names to look for in the VCD: each selected one, and for 'A[3]' also the bus A (as select())."""
+    names = set()
+    for n in map(str, selected_signals or []):
+        names.add(n)
+        m = re.fullmatch(r'(.+)\[(\d+)\]', n)
+        if m:
+            names.add(m.group(1))
+    return names
+
+
+def _not_covered(cat: dict, selected_signals) -> tuple[set[str], bool]:
+    """(names, whether the test bench's own signals) of the selection that this catalog has not looked for yet."""
+    if 'asked' not in cat:
+        return set(), False
+    return _asked_names(selected_signals) - set(cat['asked']), not selected_signals and not cat.get('top')
+
+
+def covers(vcd_path: str, specs_path: str, out_dir: str, selected_signals: list[str] | None = None) -> bool:
+    """True when select() can show the selection without reading the VCD."""
+    if not catalog_fresh(vcd_path, specs_path, out_dir):
+        return False
+    with open(Path(out_dir) / CATALOG_FILE) as fh:
+        return _not_covered(json.load(fh), selected_signals) == (set(), False)
+
+
+def ensure(vcd_path: str, specs_path: str, out_dir: str, selected_signals: list[str] | None = None) -> None:
+    """Convert what the selection needs and the catalog does not hold yet; use select() afterwards."""
+    import subprocess, tempfile
+    old = None
+    names, top = _asked_names(selected_signals), not selected_signals
+    if catalog_fresh(vcd_path, specs_path, out_dir):
+        with open(Path(out_dir) / CATALOG_FILE) as fh:
+            old = json.load(fh)
+        names, top = _not_covered(old, selected_signals)
+        if not names and not top:
+            return
+    if not filter_built():
+        print(f'[vcd_to_dat_files] {VCD_FILTER_BIN} is not built (cargo build --release --bin vcd_filter, in '
+              'TwosCmplt_Lib): converting every signal of the VCD instead, which is slow for a large one', flush=True)
+        convert_all(vcd_path, specs_path, out_dir)
+        return
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='filter_', dir=out_dir) as tmp:
+        keep = Path(tmp) / 'keep'
+        keep.write_text('\n'.join(sorted(names)) + '\n')
+
+        def run(out: str, *opts) -> str:
+            subprocess.run([VCD_FILTER_BIN, str(vcd_path), str(keep), f'{tmp}/{out}', *opts,
+                            *(['--top'] if top else [])], check=True)
+            return f'{tmp}/{out}'
+
+        def refilter(buses: list[str]) -> str:
+            sib = Path(tmp) / 'siblings'
+            sib.write_text('\n'.join(buses) + '\n')
+            return run('bits.vcd', '--siblings', str(sib))
+
+        _convert_into(run('shown.vcd'), vcd_path, specs_path, out_dir, names, top, old, refilter)
 
 
 def select(out_dir: str, selected_signals: list[str] | None = None) -> tuple[Path, list[str]]:

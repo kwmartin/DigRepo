@@ -3,7 +3,8 @@ simlib: /home/martin/IC_Design/Testbenches/NgSpice/SimLib
 python: /home/Dropbox/programming/Python/lib/venv312/bin/python3
 arch_vcd: /home/martin/.xschem/simulations/${lbench}_arch.vcd     # what Display converts for Arch Sim
 net_changes: out/arch/${lbench}/net_changes.json                  # the timing engine's per-net changes (tp_run.py --net-changes)
-check_iverilog: true      # (c): compare with the last iVerilog run before a timing run; false = off (wall time)
+check_iverilog: false     # (c): compare with the last iVerilog run before a timing run; off since 2026-12-22 (designer):
+                          # Simulation -> Compare Arch Sim with iVerilog does it on request
 inner_max_periods: 5000   # functional mode: nets inside instances are saved up to this many periods (memory; time)
 # engines each mode runs in Part A; the others fall back to the first listed, with a note (Part B adds them)
 engines:

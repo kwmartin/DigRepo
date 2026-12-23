@@ -58,7 +58,7 @@ def main():
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('job', help='the job YAML (cases + plot settings)')
     parser.add_argument('--engine', choices=('swift', 'python'), default=None,
-                        help='swift (the fast port) or python; default: CARRYSAVE_SWIFT, else python')
+                        help='swift (the fast port) or python; default: CARRYSAVE_SWIFT, else swift')
     parser.add_argument('--png', default=None, help='save the plot here (default: the job\'s png:)')
     parser.add_argument('--no-show', action='store_true', help='do not open the plot window')
     args = parser.parse_args()
