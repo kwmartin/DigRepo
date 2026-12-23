@@ -106,8 +106,9 @@ def run(tb, no_run=False, count=None):
     w._save_prefs = (rd_yml(str(sp)) if sp.exists() else {}) or {}
     if count is not None:                  # --count / --no-count: this run only, save_prefs.yml unchanged
         w._save_prefs = {**w._save_prefs, 'count_power': count}
-    for m in ('_swapped_power_model_cells', '_class_cells_in_design', '_verilog_dump_plan',
-              '_verilog_sc_at', '_verilog_scope_for_path', '_save_only_shown_enabled'):
+    for m in ('_swapped_power_model_cells', '_class_cells_in_design', '_verilog_dump_plan', '_iverilog_dump_plan',
+              '_verilog_sc_at', '_verilog_scope_for_path', '_save_only_shown_enabled',
+              '_count_power_args', '_count_power_on', '_module_has_own_calibration'):
         setattr(w, m, types.MethodType(getattr(R.SimMainWindow, m), w))
     pr = proj / 'probes.yml'
     R._digital_power_selections.clear()
@@ -116,14 +117,11 @@ def run(tb, no_run=False, count=None):
     swap, _ = w._swapped_power_model_cells(tb, iverilog=True)
     if swap:
         cmd += ['--power-models', ','.join(map(str, swap))]
-    dump, bits = w._verilog_dump_plan(tb, w._save_only_shown_enabled())
+    dump, bits = w._iverilog_dump_plan(tb, w._save_only_shown_enabled())
     if dump:
         cmd += ['--dump', ','.join(dump)]
     pm = proj / 'power_meas_prefs.yml'
     w._power_meas_prefs = (rd_yml(str(pm)) if pm.exists() else {}) or {}
-    w._count_power_args = types.MethodType(R.SimMainWindow._count_power_args, w)
-    w._count_power_on = types.MethodType(R.SimMainWindow._count_power_on, w)
-    w._module_has_own_calibration = types.MethodType(R.SimMainWindow._module_has_own_calibration, w)
     cmd += w._count_power_args(tb)         # Count Power (save_prefs.yml count_power), as the window
     say(f'{tb}: makeTB, {periods:g} periods, power models {len(swap)}, '
         f'dump {len(dump) or "whole testbench"} ({bits} bits)')

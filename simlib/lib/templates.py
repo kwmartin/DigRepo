@@ -61,13 +61,13 @@ N 1170 720 1190 720 {lab=OUT2}
 N 1080 670 1080 720 {lab=OUT}
 N 1080 720 1110 720 {lab=OUT}
 C {custom_devs/lab_pin2.sym} 980 690 0 0 {name=g1 lab=VDD,VSS pinnumber=1}
-C {devices/lab_pin.sym} 980 670 0 0 {name=g2 lab=IN pinnumber=1}
-C {devices/lab_pin.sym} 1100 670 0 1 {name=g3 lab=OUT pinnumber=1}
-C {devices/title.sym} 700 100 0 0 {name=l1 author="Kenneth Martin"}
+C {custom_devs/lab1_pin.sym} 980 670 0 0 {name=g2 lab=IN pinnumber=1}
+C {custom_devs/lab1_pin.sym} 1100 670 0 1 {name=g3 lab=OUT pinnumber=1}
+C {custom_devs/title.sym} 700 100 0 0 {name=l1 author="Kenneth Martin"}
 C {diglib28/sym/${model1}.sym} 1000 640 0 0 {name=${name}}
 C {diglib28/sym/${model2}.sym} 1110 690 0 0 {name=INV2}
 C {custom_devs/lab_pin2.sym} 1090 740 0 0 {name=g1 lab=VDD,VSS pinnumber=1}
-C {devices/lab_pin.sym} 1190 720 0 1 {name=g3 lab=OUT2 pinnumber=1}
+C {custom_devs/lab1_pin.sym} 1190 720 0 1 {name=g3 lab=OUT2 pinnumber=1}
 '''
 
 schem_tmpl2='''** sch_path: /home/martin/IC_Design/Testbenches/NgSpice/tst_inv/sch/TST_INV.sch

@@ -36,7 +36,6 @@ ngspice sch/testbench.sp
 
 ## Known Issues in `lib/glbls.py`
 
-- `PROJECT_ROOT = INSTALL_DIR` references `INSTALL_DIR` which is not defined in this file — likely a copy-paste artifact.
 - The `wrt()` spin-lock references `ky` before assignment; that function is not used by SimLib code.
 
 ## Syncing g23 → g22

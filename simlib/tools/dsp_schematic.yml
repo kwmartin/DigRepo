@@ -89,13 +89,13 @@ templates:
     S {}
     F {}
     E {}
-  title: 'C {devices/title.sym} ${x} ${y} 0 0 {name=l1 author="${author}"}'
+  title: 'C {custom_devs/title.sym} ${x} ${y} 0 0 {name=l1 author="${author}"}'
   inst: 'C {${sym}} ${x} ${y} 0 0 {name=${name} spiceprefix=X}'
   wire: 'N ${x1} ${y1} ${x2} ${y2} {lab=${lab}}'
-  lab_pin: 'C {devices/${sym}} ${x} ${y} 0 ${flip} {name=${name} lab=${lab} pinnumber=1}'
-  lab_wire: 'C {devices/lab_wire.sym} ${x} ${y} 0 0 {name=${name} lab=${lab}}'
-  ipin: 'C {devices/ipin.sym} ${x} ${y} 0 0 {name=${name} lab=${lab} pinnumber=0}'
-  opin: 'C {devices/opin.sym} ${x} ${y} 0 0 {name=${name} lab=${lab} pinnumber=1}'
+  lab_pin: 'C {custom_devs/${sym}} ${x} ${y} 0 ${flip} {name=${name} lab=${lab} pinnumber=1}'
+  lab_wire: 'C {custom_devs/lab1_wire.sym} ${x} ${y} 0 0 {name=${name} lab=${lab}}'
+  ipin: 'C {custom_devs/ipin.sym} ${x} ${y} 0 0 {name=${name} lab=${lab} pinnumber=0}'
+  opin: 'C {custom_devs/opin.sym} ${x} ${y} 0 0 {name=${name} lab=${lab} pinnumber=1}'
   sym_head: |
     v {xschem version=3.4.8RC file_version=1.3
     * xschem is copyright 2022 Stefan Frederik Shippers

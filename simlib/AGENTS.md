@@ -6,7 +6,9 @@ Quick-ramp context for AI agents. Every item here is something an agent would li
 
 ## Python interpreter
 
-**Always use `vy`, never `python3` or `python`.**
+**Always use the `vy` interpreter, never the system `python3` or `python`.** `vy` is an alias for
+`/home/Dropbox/programming/Python/lib/venv312/bin/python3`. Aliases are not defined in
+non-interactive shells, so tools run the full path.
 
 ```bash
 vy run_sim_ui.py          # GUI (primary entry point)
@@ -15,7 +17,7 @@ vy run_ngspice.py         # only if imported as a library; no useful __main__
 ngspice sch/testbench.sp  # interactive ngspice (opens plot windows)
 ```
 
-The alias `vy` resolves to the project venv Python. The venv also self-injects its site-packages at module load (`venv312/site-packages`), so even if `vy` points to a different path the code hardcodes `venv312` internally. Trust the alias, don't override it.
+`run_sim_ui.py` and `view_waveforms.py` add this venv's site-packages (`venv312`) themselves at load.
 
 ---
 
@@ -23,7 +25,7 @@ The alias `vy` resolves to the project venv Python. The venv also self-injects i
 
 | File | Role |
 |---|---|
-| `run_sim_ui.py` | 9311-line PySide6 GUI — the real application |
+| `run_sim_ui.py` | PySide6 GUI — the real application |
 | `view_waveforms.py` | Standalone/in-process waveform viewer (`.raw` files) |
 | `run_ngspice.py` | Simulation engine: `run_batch_fifo()`, `load_models()`, `NgSpicePipe` |
 | `lib/glbls.py` | Persistent globals + YAML I/O helpers; **mutated on disk by `sv2glbls()`** |
@@ -43,12 +45,12 @@ Per-symbol project data (`.spice`, `_tb.sp`, `params.yml`, etc.) lives **outside
 Plaintext model text is never written to the filesystem. `run_batch_fifo()` delivers it through named FIFOs in a tempdir. Do not suggest writing model text to `/tmp/` or any file path.
 
 ### `run_batch()` has a live `breakpoint()`
-`run_ngspice.py` line 187: if ngspice exits non-zero inside `run_batch()`, execution drops into the Python debugger and hangs in non-interactive contexts. Use `run_batch_fifo()` for programmatic simulation.
+In `run_ngspice.py`, if ngspice exits non-zero inside `run_batch()`, execution drops into the Python debugger and hangs in non-interactive contexts. Use `run_batch_fifo()` for programmatic simulation.
 
 ### OSDI path is hardcoded
 Every testbench template includes:
 ```
-pre_osdi /home/martin/IC_Design/Testbenches/NgSpice/osdi_libs/bsimimg.osdi
+pre_osdi /home/martin/IC_Design/Testbenches/NgSpice/osdi_libs/std28_bsimimg.osdi
 ```
 Without this file at that exact path, all BSIM-IMG simulations fail.
 
@@ -106,7 +108,7 @@ There is no pytest suite, no `.github/workflows/`, no pre-commit hooks, and no `
 
 ## CodeGraph
 
-A CodeGraph index exists at `.codegraph/codegraph.db`. Use it before grep/find for code understanding:
+If `.codegraph/codegraph.db` exists, use it before searching files for code understanding:
 
 ```bash
 codegraph explore "<symbol or question>"

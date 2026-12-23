@@ -287,7 +287,7 @@ random input vectors gives 35.9 µW (33.6–38.6).
      `Resources/IVerilogSpcs/<Top>.yml`, runs `iverilog`/`vvp`, and writes
      `~/.xschem/simulations/<top>_tb.vcd`. With *Count Power* (the default, §2.6) the VCD goes through a pipe
      into `vcd_count`, which writes the change counts to `DumpDir/TB_<Top>Counts/`, and the VCD on disk holds only
-     the displayed and probed nodes.
+     the displayed nodes.
    - **Swift:** writes `<Top>Map.json` and `<Top>Chngs.json` to
      `Resources/DumpDir/`.
 4. **Change list.**
@@ -411,7 +411,7 @@ window (designer, 2026-12-12; otherwise simulations are run from the main window
    uses the folder's file (copy the checked-in one over it to run the verified stimulus);
 6. the main window's own choices, made by its own methods: which cells run as power models (`<TB>/power_models.yml`,
    or every cell with class capacitances), and what is saved in the VCD (Save All Nodes in `<TB>/save_prefs.yml`;
-   otherwise the displayed nodes, `<TB>/verilog_display_nodes.yml`, and the digitally probed instances,
+   otherwise the displayed nodes, `<TB>/verilog_display_nodes.yml`, and, with *Count Power* off, the digitally probed instances,
    `<TB>/probes.yml`);
 7. `makeTB.py` (iverilog compile + vvp simulation, writing `~/.xschem/simulations/<tb>_tb.vcd`), timed as the window
    times it for `<TB>/last_sim_time.yml` (wall and CPU time of that one process).
@@ -446,6 +446,14 @@ TST_CSA16_A3 | 0.49 | 0.50 | 1128 | 0.44
 stimulus's periods: 0.49 s / 1,128 = 0.44 ms. Checked against the main window on TST_CMPLX_FLTR3E (g23): 94.44 s from
 the script, 94.74 s from *Run Simulation* on 2026-12-11.
 
+**The viewer's own conversion** is a separate step (`vcd_to_dat_files.ensure`, verilogParse). Since 2026-12-22 it converts
+only the signals ticked in *Display* (the test bench's own when none is): the Rust program `vcd_filter`
+(`TwosCmplt_Lib/src/bin/vcd_filter.rs`, built by `cargo build --release --bin vcd_filter`) copies them out of the VCD
+into a small one, which is then converted. A signal ticked later is copied out then, and added to `catalog.json` in the
+viewer's data folder. TST_CMPLX_FLTR5, VCD of 1,782 MB with every node, 16 displayed signals: 5.9 s and 0.09 GB of
+memory. Where `vcd_filter` is not built, every signal is converted as before, and the terminal says so. Test:
+verilogParse `tests/test_vcd_ensure.py` (the same result as converting everything).
+
 ### 2.6 Counting power during the run (Count Power, since 2026-12-18)
 
 **Count Power is used by iVerilog only.** For any other simulator the main window greys the check box out and its
@@ -453,7 +461,7 @@ tooltip says why; the setting is kept for the next iVerilog run.
 
 | Simulator | Count Power | Where the power comes from |
 |---|---|---|
-| iVerilog | used | On: the changes of every net bit are counted during the run, and the waveform file (VCD) holds only the displayed and probed nodes (all with *Save All Nodes*). Off: every change goes into the VCD, which can be very large and is converted after the run. Then *Measure → Power* |
+| iVerilog | used | On: the changes of every net bit are counted during the run, and the waveform file (VCD) holds only the displayed nodes (all with *Save All Nodes*). Off: every change goes into the VCD, which can be very large and is converted after the run. Then *Measure → Power* |
 | Arch Sim + Timing | ignored | Always calculated as part of the run, over the periods entered when it starts (below): *Disp Meas → Arch Power Tree* |
 | Arch Sim | ignored | None: use Arch Sim + Timing |
 | Swift | ignored | The changes Swift records itself, then *Measure → Power* |
@@ -488,7 +496,9 @@ comes out as before: Measure → Power per instance, and the Power Hierarchy rep
    FIFO, `~/.xschem/simulations/<tb>_tb.vcd`, read while vvp runs by the Rust program **vcd_count**
    (`/home/Dropbox/programming/Rust/TwosCmplt_Lib/src/bin/vcd_count.rs`, built by `cargo build --release`; test
    `tests/vcd_count.rs`). It writes the counts to `DIR` = `DumpDir/TB_<TB>Counts/` and a VCD of only the displayed
-   and probed nodes (the `--dump` list; all of them with *Save All Nodes*), which takes the VCD's place for the viewer.
+   nodes (the `--dump` list; the top schematic's own nodes when none is displayed; all with *Save All Nodes*), which takes
+   the VCD's place for the viewer. Probed instances are not in it since 2026-12-22: their power comes from the counts.
+   It holds an instant only when a kept node changes, one more per period (the status line's progress), and the last one.
 3. Counts are kept per **frame** of F periods (`count_frame` in `save_prefs.yml`, default 1 since 2026-12-22, 16 before) whose edges start at
    S = the fraction of a period of the Measure Power dialog's *Start after* (1.9 gives 0.9, 1.9, 2.9, ...; else 0). Files: `header.json` (timescale, the `$var` list,
    each signal's width and first bit number, the frames), `frame_ptr.u64`, `bit.u32`, `count.u32` (per frame, the
@@ -503,7 +513,7 @@ comes out as before: Measure → Power per instance, and the Power Hierarchy rep
    period costs no simulation time against 16, only disk: 216 against 44 MB of counts for 200 periods of
    TST_CMPLX_FLTR5 (2026-12-22); only the window's part is read.
 
-**Not available from counts:** waveforms of nodes that were not displayed or probed; windows finer than a frame
+**Not available from counts:** waveforms of nodes that were not displayed (inside a probed instance too); windows finer than a frame
 (set `count_frame` smaller and run again); the flip-flop calibration of a testbench with its own
 `spice_calibration.yml` and the Activity Report, which read the change list (run with Count Power off).
 
@@ -1842,7 +1852,7 @@ default for iVerilog, §2.6) the window is whole periods.
    - details in `power_meas_debug.log`.
 
 **Simulation → Activity Rprt** (iVerilog; reads the change list, so after a counted run it sees only the displayed
-and probed nodes and says so: run with *Count Power* off, §2.6) lists every flip-flop (each VCD
+nodes and says so: run with *Count Power* off, §2.6) lists every flip-flop (each VCD
 scope with an `integer chngs` counter) with its `STATE` transitions in a
 window, its activity per period, and its REGS power, plus their sum. This
 is the transition-density ranking that the minimization flow (§12) starts

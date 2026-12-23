@@ -23,7 +23,7 @@ _FB_IN_X  = X_PIN_LEFT    # local x of input pins in generated TST_ sym
 
 def _lab_sym(net_name):
     """lab_pin2 for bus nets (comma-separated), lab_pin for scalars."""
-    return 'devices/lab_pin2.sym' if ',' in net_name else 'devices/lab_pin.sym'
+    return 'custom_devs/lab_pin2.sym' if ',' in net_name else 'custom_devs/lab1_pin.sym'
 
 
 def _clean(v):
@@ -110,7 +110,7 @@ def generate_sch(descriptor):
     sup_x, sup_y = _dut_pin(supply_name, _FB_IN_X, fb_sup_y)
     sup_lab_x = sup_x - _IN_STUB
     out.append(setTmpl(COMPONENT, {
-        'sym': 'devices/lab_pin2.sym',
+        'sym': 'custom_devs/lab_pin2.sym',
         'x': sup_lab_x, 'y': sup_y, 'rot': 0, 'flip': 0,
         'attrs': f"name=p{ctr} lab={supply_name} pinnumber=1",
     }))
@@ -126,7 +126,7 @@ def generate_sch(descriptor):
 
     # Supply ipin + stub + lab_pin2
     out.append(setTmpl(COMPONENT, {
-        'sym': 'devices/ipin.sym',
+        'sym': 'custom_devs/ipin.sym',
         'x': _X_IPIN, 'y': y, 'rot': 0, 'flip': 0,
         'attrs': f"name=p{ctr} lab={supply_name} pinnumber=0",
     }))
@@ -136,7 +136,7 @@ def generate_sch(descriptor):
         'lab': supply_name,
     }))
     out.append(setTmpl(COMPONENT, {
-        'sym': 'devices/lab_pin2.sym',
+        'sym': 'custom_devs/lab_pin2.sym',
         'x': _X_LAB, 'y': y, 'rot': 0, 'flip': 1,
         'attrs': f"name=p{ctr} lab={supply_name} pinnumber=1",
     }))
@@ -148,7 +148,7 @@ def generate_sch(descriptor):
         dname = pin_display_name(pin)
         lsym  = _lab_sym(dname)
         out.append(setTmpl(COMPONENT, {
-            'sym': 'devices/ipin.sym',
+            'sym': 'custom_devs/ipin.sym',
             'x': _X_IPIN, 'y': y, 'rot': 0, 'flip': 0,
             'attrs': f"name=p{ctr} lab={dname} pinnumber=0",
         }))
@@ -183,7 +183,7 @@ def generate_sch(descriptor):
             'lab': dname,
         }))
         out.append(setTmpl(COMPONENT, {
-            'sym': 'devices/opin.sym',
+            'sym': 'custom_devs/opin.sym',
             'x': _X_OUT_LAB, 'y': y, 'rot': 0, 'flip': 0,
             'attrs': f"name=p{ctr} lab={dname} pinnumber=0",
         }))

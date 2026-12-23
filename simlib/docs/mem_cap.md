@@ -37,7 +37,7 @@ the number should be, say) never removes the limit: 20 GB applies, nothing is wa
 
 For iVerilog, the size of the waveform file decides most of it. Before waiving:
 
-- tick *Count Power*: changes are counted during the run, and only the displayed and probed nodes are saved
+- tick *Count Power*: changes are counted during the run, and only the displayed nodes are saved, not the probed instances
   (`docs/Power_Estimation.md` §2.6);
 - untick *Save All Nodes*;
 - simulate fewer periods (`FinishTime` in the bench's `VerilogSpecs/<bench>.yml`).

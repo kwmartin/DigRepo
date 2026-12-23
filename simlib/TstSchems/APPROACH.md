@@ -411,7 +411,7 @@ Each `devices/ipin.sym` is placed at the exact input pin connection point in sch
 coordinates. This point is `(x_sym + X_pin_left, y_sym + pin_y_in_sym)`:
 
 ```
-C {devices/ipin.sym} {x_sym + X_pin_left} {y_sym + pin_y} 0 0
+C {custom_devs/ipin.sym} {x_sym + X_pin_left} {y_sym + pin_y} 0 0
   {name=p<n> lab=<pin_name>}
 ```
 
@@ -423,7 +423,7 @@ C {devices/ipin.sym} {x_sym + X_pin_left} {y_sym + pin_y} 0 0
 Each `devices/opin.sym` is placed at the output pin connection point:
 
 ```
-C {devices/opin.sym} {x_sym + X_pin_right} {y_sym + pin_y} 0 0
+C {custom_devs/opin.sym} {x_sym + X_pin_right} {y_sym + pin_y} 0 0
   {name=p<n> lab=<pin_name>}
 ```
 
@@ -464,12 +464,12 @@ S {}
 V {}
 E {}
 C {../sym/TST_CELLNAME.sym} {x_sym} {y_sym} 0 0 {name=X1 spiceprefix=X <supply>=<supply>}
-C {devices/ipin.sym} {x_sym+X_pin_left} {y_sym+pin_y_0} 0 0 {name=p0 lab=IN0}
-C {devices/ipin.sym} {x_sym+X_pin_left} {y_sym+pin_y_1} 0 0 {name=p1 lab=IN1}
+C {custom_devs/ipin.sym} {x_sym+X_pin_left} {y_sym+pin_y_0} 0 0 {name=p0 lab=IN0}
+C {custom_devs/ipin.sym} {x_sym+X_pin_left} {y_sym+pin_y_1} 0 0 {name=p1 lab=IN1}
 ...
-C {devices/opin.sym} {x_sym+X_pin_right} {y_sym+pin_y_0} 0 0 {name=p<m> lab=OUT0}
+C {custom_devs/opin.sym} {x_sym+X_pin_right} {y_sym+pin_y_0} 0 0 {name=p<m> lab=OUT0}
 ...
-C {devices/ipin.sym} {x_sym+X_pin_left} {y_sym+supply_y} 0 0 {name=p<last> lab=VDD,VSS}
+C {custom_devs/ipin.sym} {x_sym+X_pin_left} {y_sym+supply_y} 0 0 {name=p<last> lab=VDD,VSS}
 ```
 
 ---
@@ -792,9 +792,9 @@ S {}
 V {}
 E {}
 C {../sym/TST_INV.sym} 40 20 0 0 {name=X1 spiceprefix=X VDD=VDD VSS=VSS}
-C {devices/ipin.sym}  50 50 0 0 {name=p0 lab=IN}
-C {devices/opin.sym} 130 50 0 0 {name=p1 lab=OUT}
-C {devices/ipin.sym}  50 60 0 0 {name=p2 lab=VDD,VSS}
+C {custom_devs/ipin.sym}  50 50 0 0 {name=p0 lab=IN}
+C {custom_devs/opin.sym} 130 50 0 0 {name=p1 lab=OUT}
+C {custom_devs/ipin.sym}  50 60 0 0 {name=p2 lab=VDD,VSS}
 ```
 (coordinates: p0 at x_sym+X_pin_left=40+10=50, y_sym+30=50; p1 at x_sym+X_pin_right=40+90=130, etc.)
 

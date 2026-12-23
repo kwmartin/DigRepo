@@ -1553,10 +1553,14 @@ _sim_time_listener = None
 #  - since 2026-12-07 the first view after a run converts every signal once
 #    (vcd_to_dat_files.convert_all: 146,553 .dat files, 967 MB): 164.5 s, peak 3,664,312 kB,
 #    so 341,235,883 B / 164.5 s = 2.07 MB/s (another conversion ran beside it for 139 s);
-#    later Display clicks only select from its catalog.json (0.23 s).
+#    later Display clicks only select from its catalog.json (0.23 s);
+#  - since 2026-12-22 only the displayed signals are converted (vcd_to_dat_files.ensure): the Rust vcd_filter copies
+#    them out of the VCD first, 1,782,447,823 B in 5.5 s on TST_CMPLX_FLTR5 = 326 MB/s. The figures above then count
+#    for the displayed bits' share of the file only; for all of it while vcd_filter is not built.
 _VCD_BYTES_PER_BIT_PERIOD = 2.93
 _VCD_CONVERT_BYTES_PER_S = 2.07e6
 _VCD_RAM_PER_BYTE = 10.6
+_VCD_FILTER_BYTES_PER_S = 3.2e8
 _VCD_NOTICE_BYTES = 1 << 30           # notify above 1 GB of memory (designer, 2026-12-07)
 
 
@@ -1565,8 +1569,7 @@ import sys, json
 sys.path.insert(0, sys.argv[1])
 import vcd_to_dat_files as v
 sel = json.loads(sys.argv[5])
-if not v.catalog_fresh(sys.argv[2], sys.argv[3], sys.argv[4]):
-    v.convert_all(sys.argv[2], sys.argv[3], sys.argv[4])
+v.ensure(sys.argv[2], sys.argv[3], sys.argv[4], sel or None)
 r = v.select(sys.argv[4], sel or None)
 print('@@RESULT@@' + json.dumps({'stuck': list(r[1]),
                                  'missing': list(getattr(v, 'MISSING_SELECTED', []))},
@@ -1575,7 +1578,7 @@ print('@@RESULT@@' + json.dumps({'stuck': list(r[1]),
 
 
 def _convert_vcd_in_process(vcd_path, specs_path, dat_dir, selected_signals, bench=None) -> dict:
-    """vcd_to_dat_files.convert_all (only when its catalog is older than the VCD or specs) and
+    """vcd_to_dat_files.ensure (converts the selected signals its catalog does not hold yet) and
     select, in their own Python process: in a thread of the UI process the conversion holds the
     GIL and the window stops (designer, 2026-12-07). {'stuck': [...], 'missing': [...]}."""
     cap = mem_cap.wrap([_VENV_PYTHON, '-c', _CONVERT_VCD_CODE, str(_GEN_VERILOG_TB_DIR),
@@ -1596,6 +1599,14 @@ def _convert_vcd_in_process(vcd_path, specs_path, dat_dir, selected_signals, ben
     if res is None:
         raise RuntimeError('vcd_to_dat_files.convert gave no result:\n' + r.stderr[-3000:])
     return json.loads(res[len('@@RESULT@@'):])
+
+
+def _vcd_filter_built() -> bool:
+    """Whether the viewer's conversion reads only the displayed signals (vcd_to_dat_files.filter_built)."""
+    if str(_GEN_VERILOG_TB_DIR) not in sys.path:
+        sys.path.insert(0, str(_GEN_VERILOG_TB_DIR))
+    import vcd_to_dat_files
+    return vcd_to_dat_files.filter_built()
 
 
 def _fmt_bytes(n: float) -> str:
@@ -5575,6 +5586,19 @@ class SimMainWindow:
         dump = [a for a, _ in scopes] + signals
         return (dump, bits) if dump else ([], _hier_bits(top))
 
+    def _iverilog_dump_plan(self, module_name: str, only_shown: bool) -> tuple[list[str], int | None]:
+        """_verilog_dump_plan for an iVerilog run. With Count Power on, power comes from the counts, not from the
+        waveform file, so probed instances are not saved in it: only the displayed nodes, or the top schematic's own
+        nodes when none is displayed (designer, 2026-12-22: probing CXRG0 of TST_CMPLX_FLTR5 made the file 321 MB)."""
+        if not (only_shown and self._count_power_on(module_name)):
+            return self._verilog_dump_plan(module_name, only_shown)
+        dump, bits = self._verilog_dump_plan(module_name, True, probes=False)
+        top = getattr(self, '_verilog_top', None)
+        nets = sorted(set(top.ports) | set(top.internal_nets)) if top is not None and not dump else []
+        if not nets:
+            return dump, bits
+        return ([f'TB_{module_name}.{module_name}.{n}' for n in nets], sum(_hier_net_width(top, n) for n in nets))
+
     def _swift_save_list(self, module_name: str, specs_path: Path) -> Path | None:
         """SimRun's --save-list file for this run, <bench>/verilog/swift_save_list.yml: the instances and nodes an
         iVerilog run would save (the whole design with Save All Nodes ticked, or nothing displayed or probed), then
@@ -5634,10 +5658,20 @@ class SimMainWindow:
     def _dump_size_record(self) -> Path:
         return self._proj_dir / 'verilog' / 'dump_size.yml'
 
-    def _estimate_dump(self, bits: int | None, periods: float | None) -> dict | None:
+    def _shown_bits(self, module_name: str) -> int:
+        """Bits of the nodes ticked in Display, or of the test bench's own signals when none is: what the viewer's
+        conversion reads (vcd_to_dat_files.ensure)."""
+        dump, bits = self._verilog_dump_plan(module_name, True, probes=False)
+        top = getattr(self, '_verilog_top', None)
+        if dump or top is None:
+            return bits or 0
+        return sum(_hier_net_width(top, n) for n in set(top.ports) | set(top.internal_nets))
+
+    def _estimate_dump(self, bits: int | None, periods: float | None, shown: int | None = None) -> dict | None:
         """Waveform-file size and viewer-conversion memory of an iVerilog run:
         file = bits x periods x bytes per bit-period (this bench's last run, else 2.93),
-        memory = file x 10.6 (both measured, see _VCD_BYTES_PER_BIT_PERIOD)."""
+        memory = converted part x 10.6 (both measured, see _VCD_BYTES_PER_BIT_PERIOD). The converted part is the share
+        of the shown bits (_shown_bits), or the whole file when shown is None (vcd_filter not built)."""
         if not bits or not periods:
             return None
         factor, source = _VCD_BYTES_PER_BIT_PERIOD, 'TST_FILTER_3F, 2026-12-07'
@@ -5650,8 +5684,11 @@ class SimMainWindow:
         except Exception:
             pass
         size = bits * periods * factor
-        return dict(bits=bits, periods=periods, factor=factor, source=source, bytes=size,
-                    ram=size * _VCD_RAM_PER_BYTE, convert_s=size / _VCD_CONVERT_BYTES_PER_S)
+        conv = size if shown is None else size * min(1.0, shown / bits)
+        return dict(bits=bits, periods=periods, factor=factor, source=source, bytes=size, shown=shown,
+                    ram=conv * _VCD_RAM_PER_BYTE,
+                    convert_s=conv / _VCD_CONVERT_BYTES_PER_S
+                    + (0.0 if shown is None else size / _VCD_FILTER_BYTES_PER_S))
 
     def _dump_notice(self, est: dict, only_shown: bool) -> str:
         """Above 1 GB of memory: ask. 'run', 'shown' (save only displayed & probed, then
@@ -5662,17 +5699,22 @@ class SimMainWindow:
             f'converting it for the Waveform Viewer at about {_fmt_bytes(est["ram"])} of memory '
             f'and {est["convert_s"]:.0f} s.\n\n'
             f'Estimate: {est["bits"]:,} saved bits x {est["periods"]:g} periods x '
-            f'{est["factor"]:.2f} bytes per bit per period ({est["source"]}); memory = file x '
-            f'{_VCD_RAM_PER_BYTE} (measured).\n\n'
-            + ('Only displayed and probed nodes are being saved, but a probed instance saves '
+            f'{est["factor"]:.2f} bytes per bit per period ({est["source"]}); memory = '
+            + ('file' if est['shown'] is None else f'the {est["shown"]:,} displayed bits\' part of it')
+            + f' x {_VCD_RAM_PER_BYTE} (measured).\n\n'
+            + ('Only the displayed nodes are being saved (Count Power is on). Fewer Display ticks, or a '
+               'shorter FinishTime, makes it smaller.' if only_shown and self._count_power_on() else
+               'Only displayed and probed nodes are being saved, but a probed instance saves '
                'every node inside it, and these are probed for power: '
                + (', '.join(sorted(_digital_power_selections)[:6])
                   + (' …' if len(_digital_power_selections) > 6 else '')
                   if _digital_power_selections else 'none')
-               + '. Removing probes (or Display ticks), or a shorter FinishTime, makes it '
+               + '. Ticking Count Power (probed instances are then counted, not saved), removing '
+               'probes (or Display ticks), or a shorter FinishTime, makes it '
                'smaller.' if only_shown else
                'Save All Nodes is ticked, so every node of the design is being saved. '
-               'Unticking it saves only the nodes ticked in Display and the probed instances, '
+               'Unticking it saves only the nodes ticked in Display'
+               + ('' if self._count_power_on() else ' and the probed instances') + ', '
                'which makes the file smaller.'))
         box = QMessageBox(self._win)
         box.setIcon(QMessageBox.Warning)
@@ -6333,7 +6375,7 @@ class SimMainWindow:
             counted = hdr.exists() and (not vcd_path.exists() or hdr.stat().st_mtime >= vcd_path.stat().st_mtime)
             if counted and not compact:
                 msg = (f'{module_name}: the last run counted power during the run (Count Power); its VCD holds only '
-                       'the displayed and probed nodes, so this report covers only those. Run with Count Power off '
+                       'the displayed nodes, so this report covers only those. Run with Count Power off '
                        'for every node (docs/Power_Estimation.md 2.6).')
                 print(f'[run_sim_ui] {msg}')
                 self._status.showMessage(msg)
@@ -8436,9 +8478,10 @@ class SimMainWindow:
                 sim_label = f'iVerilog (power models: {", ".join(map(str, swap))})'
             # What goes into the VCD, and how big it will be (designer, 2026-12-07).
             only_shown = self._save_only_shown_enabled()
-            dump, bits = self._verilog_dump_plan(module_name, only_shown)
+            dump, bits = self._iverilog_dump_plan(module_name, only_shown)
             periods = _specs_periods(specs_path)
-            est = self._estimate_dump(bits, periods)
+            shown = self._shown_bits(module_name) if _vcd_filter_built() else None
+            est = self._estimate_dump(bits, periods, shown)
             if est is not None:
                 print(f'[run_sim_ui] waveform file estimate: {_fmt_bytes(est["bytes"])} '
                       f'({bits:,} bits x {periods:g} periods x {est["factor"]:.2f} B), '
@@ -8452,8 +8495,8 @@ class SimMainWindow:
                     break
                 self._save_all_cb.setChecked(False)            # also saves save_prefs.yml
                 only_shown = True
-                dump, bits = self._verilog_dump_plan(module_name, True)
-                est = self._estimate_dump(bits, periods)       # still large: asked again
+                dump, bits = self._iverilog_dump_plan(module_name, True)
+                est = self._estimate_dump(bits, periods, shown)       # still large: asked again
             if dump:
                 cmd += ['--dump', ','.join(dump)]
                 sim_label += f' (saving {len(dump)} displayed/probed scope(s) and node(s))'
@@ -8705,9 +8748,9 @@ class SimMainWindow:
                     self._abort_dialog('No waveform file', head + '\n' + '\n'.join(errs[:10]))
                     return
                 import vcd_to_dat_files
-                if vcd_to_dat_files.catalog_fresh(vcd_path, specs_path, dat_dir):
-                    # The whole VCD was converted once after the run (convert_all): only the
-                    # viewer's signal list is rewritten (designer, 2026-12-07).
+                if vcd_to_dat_files.covers(vcd_path, specs_path, dat_dir, selected_signals or None):
+                    # Every selected signal was converted since the run: only the viewer's
+                    # signal list is rewritten (designer, 2026-12-07).
                     _yml, stuck_lines = vcd_to_dat_files.select(str(dat_dir),
                                                                 selected_signals or None)
                 else:
@@ -8720,12 +8763,14 @@ class SimMainWindow:
                         print('[run_sim_ui] waveforms are still being converted; the newest run is opened next')
                         return
                     size = vcd_path.stat().st_size
+                    rate = (_VCD_FILTER_BYTES_PER_S if vcd_to_dat_files.filter_built()
+                            else _VCD_CONVERT_BYTES_PER_S)
                     self._converting_vcd = True
                     try:
                         res = self._run_in_worker(
                             lambda: _convert_vcd_in_process(vcd_path, specs_path, dat_dir,
                                                             selected_signals, self._sym_name),
-                            'converting_vcd', est_s=size / _VCD_CONVERT_BYTES_PER_S,
+                            'converting_vcd', est_s=size / rate,
                             size=_fmt_bytes(size))
                     finally:
                         self._converting_vcd = False

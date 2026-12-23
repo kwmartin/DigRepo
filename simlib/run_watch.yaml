@@ -1,0 +1,26 @@
+# Settings and texts of run_watch.py (document: docs/run_watch.md).
+
+max_reads: 20            # an unchanged file read more often than this in one step is reported
+slow_s: 60               # a step that takes longer than this many seconds is reported, with the functions that used the time
+sample_s: 0.25           # how often the program is looked at to see which function is working, in seconds
+functions_shown: 6       # how many functions a report of a slow step names
+between_steps_s: 10      # main window, while no operation runs: reads are counted per this many seconds
+
+# Operations of the main window that are simulations: their time is the simulator's, so they are not reported as slow.
+simulation_steps: [run_iverilog, run_ngspice, run_swift]
+
+# Functions that only wait for another program or thread.
+waiting_functions: [_run_in_worker, _run_streaming, read_out, read_err]
+
+# Files that are not data: the system's, and Python's own.
+ignore_paths: [/proc/, /sys/, /dev/, /usr/, /etc/]
+
+waiting_name: waiting for another program
+between_steps_name: no operation running
+
+texts:
+  repeated: >-
+    REPEATED READS in "${step}": ${files} unchanged file(s) read more than ${limit} times each, ${extra} unnecessary reads.
+    Most: ${file} (${size} KB) ${n} times, by ${by}
+  slow: >-
+    SLOW STEP "${step}": ${s} s. Time by function: ${where}

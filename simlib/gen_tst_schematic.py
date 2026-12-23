@@ -75,16 +75,16 @@ N 730 200 730 230 {lab=COUT}
 N 730 230 770 230 {lab=COUT}
 N 760 250 770 250 {lab=VDD,VSS}
 N 930 200 940 200 {lab=VDD,VSS}
-C {devices/title.sym} 700 100 0 0 {name=l1 author="$author"}
+C {custom_devs/title.sym} 700 100 0 0 {name=l1 author="$author"}
 C {diglib28/sym/IDL_INV1.sym} 940 150 0 0 {name=INV_IDL3  IR=75u IF=75u k=4}
 C {custom_devs/lab_pin2.sym} 930 200 0 0 {name=go1 lab=VDD,VSS pinnumber=1}
-C {devices/lab_pin.sym} 1040 180 0 1 {name=go2 lab=SN pinnumber=1}
+C {custom_devs/lab1_pin.sym} 1040 180 0 1 {name=go2 lab=SN pinnumber=1}
 C {spice/sym/CAP.sym} 1040 200 1 0 {name=CLD1 spiceprefix=C VALUE=5F m=1}
 C {custom_devs/lab_pin2.sym} 1020 320 0 1 {name=go3 lab=VSS pinnumber=1}
 C {custom_devs/lab_wire2.sym} 730 180 0 1 {name=lo1 lab=SUM pinnumber=1}
 C {diglib28/sym/IDL_INV1.sym} 770 200 0 0 {name=INV_IDL2  IR=75u IF=75u k=4}
 C {custom_devs/lab_pin2.sym} 760 250 0 0 {name=go4 lab=VDD,VSS pinnumber=1}
-C {devices/lab_pin.sym} 870 230 0 1 {name=go5 lab=CON pinnumber=1}
+C {custom_devs/lab1_pin.sym} 870 230 0 1 {name=go5 lab=CON pinnumber=1}
 C {spice/sym/CAP.sym} 870 250 1 0 {name=CLD2 spiceprefix=C VALUE=5F m=1}
 C {custom_devs/lab_pin2.sym} 850 370 0 1 {name=go6 lab=VSS pinnumber=1}
 C {custom_devs/lab_wire2.sym} 730 200 0 1 {name=lo2 lab=COUT pinnumber=1}
@@ -141,18 +141,18 @@ def gen_sch(spec: dict, tb: dict) -> str:
     for k, lab in enumerate(stims):
         y = 40 + 20 * k
         out += w(130, y, 160, y, lab)
-        pin_sym = 'devices/lab_pin2.sym' if lab == 'VDD,VSS' else 'devices/lab_pin.sym'
+        pin_sym = 'custom_devs/lab_pin2.sym' if lab == 'VDD,VSS' else 'custom_devs/lab1_pin.sym'
         c(pin_sym, 160, y, f'name=g{next(g)} lab={lab} pinnumber=1', flip=1)
-        c('devices/ipin.sym', 130, y, f'name=g{next(g)} lab={lab} pinnumber=0')
+        c('custom_devs/ipin.sym', 130, y, f'name=g{next(g)} lab={lab} pinnumber=0')
     for k, lab in enumerate(['SUM', 'COUT']):
         y = 40 + 20 * (n + 2 + k)
         out += w(120, y, 140, y, lab)
-        c('devices/opin.sym', 140, y, f'name=g{next(g)} lab={lab} pinnumber=0')
-        c('devices/lab_pin.sym', 120, y, f'name=g{next(g)} lab={lab} pinnumber=1')
+        c('custom_devs/opin.sym', 140, y, f'name=g{next(g)} lab={lab} pinnumber=0')
+        c('custom_devs/lab1_pin.sym', 120, y, f'name=g{next(g)} lab={lab} pinnumber=1')
 
     # DUT and its supply.
     c(tb['dut_sym'], DUT_X, DUT_Y, f"name={tb['dut_name']}")
-    c('devices/lab_pin2.sym', DUT_X, DUT_Y + 30 + 20 * n, f'name=g{next(g)} lab=VDD,VSS pinnumber=1')
+    c('custom_devs/lab_pin2.sym', DUT_X, DUT_Y + 30 + 20 * n, f'name=g{next(g)} lab=VDD,VSS pinnumber=1')
 
     # One driver per input; driver k's output (y_out) routed to DUT row k
     # (y_pin) through a vertical jog at x = 460 + 20k (k > 0).
@@ -169,10 +169,10 @@ def gen_sch(spec: dict, tb: dict) -> str:
             out += w(x0 + 60, y_out, xj, y_out, pin)
             out += w(xj, y_pin, xj, y_out, pin)
             out += w(xj, y_pin, DUT_X, y_pin, pin)
-        c('devices/lab_pin.sym', x0 - 40, y_out, f'name=g{next(g)} lab={stim} pinnumber=1')
+        c('custom_devs/lab1_pin.sym', x0 - 40, y_out, f'name=g{next(g)} lab={stim} pinnumber=1')
         c(drv['sym'], x0, y0, f"name=INV_IDL{drv['first_index'] + k}  {drv['params']}")
-        c('devices/lab_pin2.sym', x0 - 10, y0 + 50, f'name=g{next(g)} lab=VDD,VSS pinnumber=1')
-        c('devices/lab_wire.sym', DUT_X - 20, y_pin, f'name=g{next(g)} lab={pin} pinnumber=1')
+        c('custom_devs/lab_pin2.sym', x0 - 10, y0 + 50, f'name=g{next(g)} lab=VDD,VSS pinnumber=1')
+        c('custom_devs/lab1_wire.sym', DUT_X - 20, y_pin, f'name=g{next(g)} lab={pin} pinnumber=1')
 
     return out + ''.join(comps) + setTmplt(_OUTPUTS, dict(author=spec['author']))
 
@@ -446,7 +446,7 @@ def gen_cell_sch(spec: dict, tb: dict) -> str:
                 sh.w(dx + 60, dy, tx, dy, p)
                 sh.w(tx, min(dy, py), tx, max(dy, py), p)
                 sh.w(tx, py, px, py, p)
-            sh.c('devices/lab_wire.sym', px - 20, py, f'name=g{next(sh.g)} lab={p} pinnumber=1')
+            sh.c('custom_devs/lab1_wire.sym', px - 20, py, f'name=g{next(sh.g)} lab={p} pinnumber=1')
             routed.add(p)
         else:                                   # an input on the right: labels at both ends
             sh.stub(dx + 60, dy, p, right=True)
@@ -461,7 +461,7 @@ def gen_cell_sch(spec: dict, tb: dict) -> str:
     others = [(o, ld) for o, ld in _output_loads(tb['outputs']) if o not in dict(outs)]
     index = {o: i for i, (o, _ld) in enumerate(_output_loads(tb['outputs']))}   # names as before
     sh.outputs_to_loads(right_x, outs, others, cy + 80 * max(len(order), 2) + 100, index)
-    sh.c('devices/title.sym', *L['title'], f"name=l1 author=\"{spec['author']}\"")
+    sh.c('custom_devs/title.sym', *L['title'], f"name=l1 author=\"{spec['author']}\"")
     return sh.text()
 
 def gen_cell_sym(tb: dict) -> str:
@@ -497,7 +497,7 @@ class _Sheet:
 
     def lab(self, x, y, name, flip=0, sym=None):
         """flip=0: text to the left of (x, y); flip=1: to the right."""
-        sym = sym or ('devices/lab_pin2.sym' if name in (SUPPLY, 'VSS') else 'devices/lab_pin.sym')
+        sym = sym or ('custom_devs/lab_pin2.sym' if name in (SUPPLY, 'VSS') else 'custom_devs/lab1_pin.sym')
         self.c(sym, x, y, f'name=g{next(self.g)} lab={name} pinnumber=1', flip=flip)
 
     def stub(self, x, y, name, right, length=None):
@@ -520,12 +520,12 @@ class _Sheet:
             y = y0 + pt * k
             self.w(ix, y, lx, y, name)
             self.lab(lx, y, name, flip=1)
-            self.c('devices/ipin.sym', ix, y, f'name=g{next(self.g)} lab={name} pinnumber=0')
+            self.c('custom_devs/ipin.sym', ix, y, f'name=g{next(self.g)} lab={name} pinnumber=0')
         for k, name in enumerate(outs):
             y = y0 + pt * (len(rows) + 1 + k)
             self.w(ox, y, px, y, name)
             self.lab(ox, y, name, flip=0)
-            self.c('devices/opin.sym', px, y, f'name=g{next(self.g)} lab={name} pinnumber=0')
+            self.c('custom_devs/opin.sym', px, y, f'name=g{next(self.g)} lab={name} pinnumber=0')
 
     def load(self, x, y, out, ld, k, sym='diglib28/sym/IDL_INV1.sym', in_label=False):
         """IDL_INV1 dummy load with its input at (x, y): output -> ld -> 5 fF."""
@@ -556,7 +556,7 @@ class _Sheet:
             iy = py + L['drop'] * k
             if k == 0:
                 self.w(right_x, py, lx, py, name)
-                self.c('devices/lab_wire2.sym', right_x + L['wire_label_dx'], py,
+                self.c('custom_devs/lab_wire2.sym', right_x + L['wire_label_dx'], py,
                        f'name=l{next(self.g)} lab={name} pinnumber=1', flip=1)
             else:
                 tx = right_x + L['turn_dx'] + L['turn_step'] * (n - 1 - k)
@@ -629,7 +629,7 @@ def gen_ff_sch(spec: dict, tb: dict) -> str:
     others = [(o, ld) for o, ld in _output_loads(tb['outputs']) if o not in dict(outs)]
     index = {o: i for i, (o, _ld) in enumerate(_output_loads(tb['outputs']))}   # names as before
     sh.outputs_to_loads(right_x, outs, others, cy + 300, index)
-    sh.c('devices/title.sym', *L['title'], f"name=l1 author=\"{spec['author']}\"")
+    sh.c('custom_devs/title.sym', *L['title'], f"name=l1 author=\"{spec['author']}\"")
     return sh.text()
 
 def gen_ff_sym(tb: dict) -> str:

@@ -42,7 +42,7 @@ _INST_RE = re.compile(r'^C \{([^}]+\.sym)\}[^\n]*?\{([^}]*)\}', re.M)
 _MODEL_RE = re.compile(r'\bMODEL=(\w+)')
 _NAME_RE = re.compile(r'\bname=(\S+)')
 # Symbols that are never a cell under test: wiring, sources, loads.
-_NOT_CELL_DIRS = ('devices/', 'spice/')
+_NOT_CELL_DIRS = ('devices/', 'custom_devs/', 'spice/')
 
 
 def is_behavioural(cell: str) -> bool:

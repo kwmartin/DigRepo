@@ -224,9 +224,9 @@ class Gen:
     self.segs.append((x1, y1, x2, y2, lab))
 
   def label(self, x, y, lab, flip):
-    """Place a net label (lab_pin.sym; lab_pin2.sym for VDD,VSS) at (x, y)."""
+    """Place a net label (lab1_pin.sym; lab_pin2.sym for VDD,VSS) at (x, y)."""
     self.nlab += 1
-    sym = 'lab_pin2.sym' if lab == SUPPLY else 'lab_pin.sym'
+    sym = 'lab_pin2.sym' if lab == SUPPLY else 'lab1_pin.sym'
     self.emit('lab_pin', sym=sym, x=x, y=y, flip=flip, name=f'g{self.nlab}', lab=lab)
 
   def stub_label(self, x, y, lab, left):

@@ -48,8 +48,8 @@ pin, the recorded word width and its signals (recorder files, [real] or [real, i
 e.g. DATA_6, on its name or its waveform, and choose **FFT…**. The dialog lets you choose the
 real part and proposes the imaginary part, guessed from the name (DATA_6 → DATA_7, X3R → X3Q;
 change it if wrong, or "(none)" for a real signal), the offset (5) and the amplitude
-(262144) found in the stimulus, the plot's title (default: FFT of the chosen signals), and the plot's Y max and Y min in dB (default 10 and -80; the
-last values plotted are proposed next time); **Plot** opens the frequency response with its figures and a
+(262144) found in the stimulus, the plot's title (default: FFT of the chosen signals), and the plot's Y max and Y min in dB (default 10 and -80). The
+entries last plotted are remembered for each test bench, in <bench>/fft_prefs.yml; **Plot** opens the frequency response with its figures and a
 toolbar to zoom or save it (PNG, JPEG, PDF or SVG, by the file name's extension). The viewer finds the impulse itself: the earliest data input
 (wider than 1 bit) that becomes non-zero and returns to 0. Details: the viewer's help (F1),
 /home/martin/.xschem/verilogParse/wave_view.md, "FFT of a bus"; code: wave_fft.py there.
