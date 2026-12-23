@@ -1,0 +1,108 @@
+globals:
+  attribs:
+  - !!python/tuple
+    - AC
+    - '1'
+  - !!python/tuple
+    - SPICE.VALUE
+    - '#[DC]'
+  - !!python/tuple
+    - PINORDER
+    - N1 N2
+  - !!python/tuple
+    - ORDER
+    - DC$
+  - !!python/tuple
+    - PREFIX
+    - I
+  - !!python/tuple
+    - REFDES
+    - I?
+  - !!python/tuple
+    - SPICE.MODEL
+    - DC
+  - !!python/tuple
+    - DC
+    - '''ICC'''
+  - !!python/tuple
+    - InstanceParameters
+    - ''
+  bounds: !!python/tuple
+  - 0
+  - 0
+  - 80
+  - 100
+  sheet: CUSTOM
+  type: module
+graphics:
+- numb_pts: 5
+  points:
+  - !!python/tuple
+    - '40'
+    - '30'
+  - !!python/tuple
+    - '40'
+    - '65'
+  - !!python/tuple
+    - '50'
+    - '55'
+  - !!python/tuple
+    - '40'
+    - '65'
+  - !!python/tuple
+    - '30'
+    - '55'
+  type: polyline
+- center: !!python/tuple
+  - 40.0
+  - 50.0
+  radius: 25.0
+  type: circle
+name: ICC_BEH
+pins:
+- endpoints:
+  - !!python/tuple
+    - 40
+    - 0
+  - !!python/tuple
+    - 40
+    - 25
+  id: P2
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: N1
+    position: !!python/tuple
+    - 50
+    - 5
+    rotate: 0
+    size: 10
+    visible: 0
+  name: N1
+  pin_num: 1
+  rotate: 1
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 40
+    - 100
+  - !!python/tuple
+    - 40
+    - 75
+  id: P1
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: N2
+    position: !!python/tuple
+    - 50
+    - 90
+    rotate: 0
+    size: 10
+    visible: 0
+  name: N2
+  pin_num: 2
+  rotate: 0
+  type: IN

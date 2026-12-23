@@ -1,0 +1,99 @@
+bench: TstSchems/tb_directed/DG_TER_3X2/TC_late
+timing_case: TC_late
+per_ps: 100.0
+init_time_ps: 100.0
+criteria_sha1: 89a44ed383d169355ee120dbe0a6c3c7233fc25d
+iverilog_flags:
+- -g2005
+models:
+  DG_TR_FF:
+    file: /home/martin/.xschem/std28_lib/diglib28_vl.v
+    sha1: c414f4eb2eeb6601ee806d4a9fe8e7f0380f175d
+  DG_TER_3X2:
+    file: /home/martin/.xschem/std28_lib/diglib28_vl.v
+    sha1: db0453f428c0b930e4c02a0d3d3449806413ab77
+mismatches: 0
+state_mismatches: 0
+first_mismatches: []
+coverage:
+  path_cases: 4
+  path_targets: 4
+  periods: 7
+  async_exercised: true
+async_checks:
+  count: 2
+  ok: 2
+cells:
+  DG_TR_FF:
+    min_slack_ps: 44.0
+    min_slack_per: 0.44
+    node: tb.dut_u.T
+    edge_ps: 400.0
+    x_after_init: 0
+    chngs: 4
+    clkb_toggles: 19
+    worst_edges:
+    - edge_ps: 400.0
+      slack_ps: 44.0
+      node: tb.dut_u.T
+    - edge_ps: 500.0
+      slack_ps: 44.0
+      node: tb.dut_u.T
+    - edge_ps: 600.0
+      slack_ps: 44.0
+      node: tb.dut_u.T
+    - edge_ps: 700.0
+      slack_ps: 44.0
+      node: tb.dut_u.T
+    - edge_ps: 800.0
+      slack_ps: 44.0
+      node: tb.dut_u.T
+    - edge_ps: 200.0
+      slack_ps: 50.0
+      node: tb.dut_u.CLKB
+    - edge_ps: 300.0
+      slack_ps: 50.0
+      node: tb.dut_u.CLKB
+    - edge_ps: 900.0
+      slack_ps: 50.0
+      node: tb.dut_u.CLKB
+    - edge_ps: 1000.0
+      slack_ps: 50.0
+      node: tb.dut_u.CLKB
+  DG_TER_3X2:
+    min_slack_ps: 44.0
+    min_slack_per: 0.44
+    node: tb.dut_g.CLKB
+    edge_ps: 400.0
+    x_after_init: 0
+    chngs: 4
+    clkb_toggles: 13
+    worst_edges:
+    - edge_ps: 400.0
+      slack_ps: 44.0
+      node: tb.dut_g.CLKB
+    - edge_ps: 500.0
+      slack_ps: 44.0
+      node: tb.dut_g.CLKB
+    - edge_ps: 600.0
+      slack_ps: 44.0
+      node: tb.dut_g.CLKB
+    - edge_ps: 700.0
+      slack_ps: 44.0
+      node: tb.dut_g.CLKB
+    - edge_ps: 800.0
+      slack_ps: 44.0
+      node: tb.dut_g.CLKB
+    - edge_ps: 900.0
+      slack_ps: 50.0
+      node: tb.dut_g.CLKB
+    - edge_ps: 1000.0
+      slack_ps: 50.0
+      node: tb.dut_g.CLKB
+    - edge_ps: 300.0
+      slack_ps: 65.0
+      node: tb.dut_g.R
+logic_pass: true
+coverage_pass: true
+timing_pass: true
+pass: true

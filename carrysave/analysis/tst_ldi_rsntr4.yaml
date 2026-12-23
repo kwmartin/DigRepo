@@ -1,0 +1,16 @@
+# Spectrum of the LDI resonator LDI_RSNTR4 in iVerilog (docs/procedures/analysis.md; designer, 2026-12-03).
+# The P = 64 case, the bench's own values: KCOEF = round(2 sin(pi/64) 2^20) = 102902 (k = KCOEF/2^20),
+# CCOEF = round(sqrt(1 - k^2/4) 2^19) = 523656, O0_ST = 262144*16 = 4194304 (2^18 output units at the loop's 2^-4 scale).
+# Python model: docs/figures/py_ldi_rsntr4_p64.png (v2g, g = 4), which plots the outputs floored to 20 bits; here the
+# whole 24-bit outputs (units of 1/16 output LSB, +24.1 dB), first 16384 samples: 16384/64.0002 = 255.999 cycles.
+bench: TST_LDI_RSNTR4
+yaml: dsp/cmplx/ldi_rsntr4.yml
+set:
+  fixed: {KCOEF: 102902, CCOEF: 523656, O0_ST: 4194304, O1_ST: 0}
+  run: 16390
+dump: CLK                     # VCD of CLK only
+freq: 'asin(KCOEF/2**21)/pi'  # F = asin(k/2)/pi, k = KCOEF/2^20
+signals:                      # start: data vectors skipped (XR, XQ are one period behind O0_); sign -1: clockwise
+  - {name: X, title: 'XR + jXQ', files: [TST_LDI_RSNTR4_2.dat, TST_LDI_RSNTR4_3.dat], bits: 24, start: 2, length: 16384}
+  - {name: O, title: 'O0_ + jO1_', files: [TST_LDI_RSNTR4_0.dat, TST_LDI_RSNTR4_1.dat], bits: 24, start: 2, length: 16384, sign: -1}
+anal_functs: [--freq-search, -l, -60, 130]

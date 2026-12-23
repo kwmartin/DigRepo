@@ -1,0 +1,47 @@
+top: TST_JKS_4X2
+vdd_v: 0.8
+per_ps: 100.0
+generated: true
+windows:
+  - name: quiet
+    start_after:
+        value: 1.0
+        unit: PER
+    n_periods: 4.0
+    measured_power_w: 7.045941945112474e-05
+    transitions:
+        CLK: 8
+        CLKB: 8
+  - name: active
+    start_after:
+        value: 18.0
+        unit: PER
+    n_periods: 4.0
+    measured_power_w: 0.00017835292353689806
+    transitions:
+        CLK: 8
+        CLKB: 8
+        QN1: 4
+        QP1: 4
+        STATE: 4
+known_capacitances_f:
+    J: 0.0
+    K: 0.0
+    INIT: 0.0
+    QP1: 1.8400000000000003e-15
+    QN1: 1.8400000000000003e-15
+    CLK: 0.0
+solve_for:
+  - STATE
+  - CLKB
+overrides:
+    zero_nodes:
+      - QN2
+      - QP2
+    regs_total_capac:
+        STATE: auto
+source:
+    cell: DG_JKS_4X2
+    model_sha: bfd788a5e4f92ea4
+    date: '2026-12-20'
+    spice_wiring: false

@@ -1,0 +1,21 @@
+v {xschem version=3.4.8RC file_version=1.3
+* xschem is copyright 2022 Stefan Frederik Shippers
+* converted from Viewdraw V51
+}
+G {}
+K {type=subcircuit
+format="@name @pinlist @model CODE=@CODE"
+template="name=X1 CODE=0x100000 model=bus_drive"
+spice_sym_def="tcleval(`include \\"[abs_sym_path bus_drive.sp]\\")"
+
+}
+V {}
+S {}
+F {}
+E {}
+L 4 130 60 150 60 {}
+B 5 147.5 57.5 152.5 62.5 {name=OUT dir=out pinnumber=0}
+P 4 4 90 40 90 80 130 60 90 40 {}
+T {@#1:net_name} 125 37.5 0 0 0.15 0.15 {layer=15 hide=instance}
+T {@name} 105 75 0 0 0.2 0.2 {}
+T {@symname} 95 95 0 0 0.2 0.2 {}

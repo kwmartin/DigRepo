@@ -1,0 +1,63 @@
+SPDX-License-Identifier: GPL-2.0-or-later
+
+verilog.awk: keep multi-dimensional net names distinct (D[15][15:0] -> D15_[15:0])
+
+Problem: a schematic with the pins D[1][3:0] and D[0][3:0] (legal in xschem and SPICE) netlists to
+Verilog as two copies of "input [3:0] D", and an instance of it is connected as .D( D[3:0] ) twice.
+xschem's C netlister writes the names correctly ("input D[1][3:0] ;"); verilog.awk's s_b() cuts the
+name at the first '[' while s_i() keeps the index after the last '[', so the first index is lost.
+
+Fix: a rule before all others folds every numeric index except the last into the name, on every line
+outside user architecture code: D[1][3:0] -> D1_[3:0], D[1][2] -> D1_[2]. on_single_line() applies the
+same to the instance lines it reads itself with getline. Lines without "][" are unchanged, so existing
+netlists are byte-identical (checked on 39 schematics without two-index names). POSIX awk (match/substr).
+
+Apply in the xschem source tree:  git apply verilog_nd_names.patch   (or: patch -p1 < verilog_nd_names.patch)
+Version 2, 2026-11-15 (version 1 missed the instance lines read by on_single_line).
+
+--- a/src/verilog.awk
++++ b/src/verilog.awk
+@@ -55,6 +55,17 @@
+  direction["output"]=1
+ }
+ 
++# Multi-dimensional net names. A label such as D[15][15:0] is valid in xschem and in SPICE, but
++# s_b() and s_i() below keep only one index (s_b cuts at the first '[', s_i takes what follows the
++# last one), so the pins D[15][15:0] ... D[0][15:0] all became "input [15:0] D".
++# Every index except the last is folded into the name:
++#   D[15][15:0] -> D15_[15:0]    D[15][7] -> D15_[7]    A[1][2][3:0] -> A1_2_[3:0]
++# Only numeric indices are folded. A pin whose first index is a range (D[7:0][15:0]) is still
++# declared with its last index only. Lines without "][" are not changed. User architecture code
++# (real Verilog, where mem[3][7] is an array element) is not touched. on_single_line() applies it
++# too, to the instance lines it reads itself with getline.
++architecture==0 && /\]\[/ { $0 = flat_nd($0) }
++
+ /^---- start primitive/{primitive_line=""; primitive_mult=$4;primitive=1; next}
+ /^---- end primitive/{
+   primitive=0
+@@ -544,6 +555,17 @@
+ }
+ 
+ 
++# fold all but the last index into the name: D[15][15:0] -> D15_[15:0]
++function flat_nd(s,      seg)
++{
++ while(match(s, /[A-Za-z_][A-Za-z0-9_]*\[[0-9]+\]\[/)) {
++   seg = substr(s, RSTART, RLENGTH - 2)   # D[15
++   sub(/\[/, "", seg)                     # D15
++   s = substr(s, 1, RSTART - 1) seg "_[" substr(s, RSTART + RLENGTH)
++ }
++ return s
++}
++
+ function s_b(n)
+ {
+  sub(/\[.*/,"",n)
+@@ -578,6 +600,6 @@
+   if($i==");") break
+   i++
+  }
+- $0= a
++ $0= flat_nd(a)   # the lines read by getline above did not pass the flat_nd rule
+ }
+ 

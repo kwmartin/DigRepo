@@ -1,0 +1,1245 @@
+program: lib/TwosCmpltLib.py
+analyzed: '2026-12-16'
+machine: g23
+model: sonnet
+source: 484fd1369156
+complete: true
+overview: |-
+  This library takes in integers together with a width in bits (binary digits, 0 or 1).
+  Its main class, TwoCmplt, holds such a number. It may be signed (negative values allowed) or unsigned.
+  Signed numbers use two's complement: the top bit counts as a negative amount.
+  The class provides arithmetic, comparisons, bit logic and shifts, with results cut to a fixed width.
+  The library also provides carry-save adders (CSAs). A CSA turns three numbers into two, a sum word and a carry word, which still add up to the total.
+  Routines built from CSAs multiply by small constants and approximate a small rotation of a pair of numbers.
+  The outputs are TwoCmplt objects or pairs of them.
+overview_check: 7419ec8435a5
+lines:
+  1: setup
+  2: setup/1
+  20: setup/2
+  38: setup/3
+  52: _csChk
+  68: csA3
+  74: csA3p1
+  80: csA2S1m1
+  87: csA2S1
+  95: csS3m2
+  104: csAddN
+  112: csAdd2Subt1
+  116: csAdd3Subt1
+  121: stgkr
+  138: stgkq
+  155: stgk1
+  164: mult4pi
+  171: rotate
+  180: TwoCmplt
+  182: TwoCmplt.__init__
+  199: TwoCmplt.__setattr__
+  209: TwoCmplt.__repr__
+  212: TwoCmplt.__str__
+  216: TwoCmplt.__format__
+  220: TwoCmplt.__int__
+  227: TwoCmplt.__len__
+  230: TwoCmplt._cmpVals
+  239: TwoCmplt.__eq__
+  246: TwoCmplt.__ne__
+  250: TwoCmplt.__lt__
+  254: TwoCmplt.__le__
+  258: TwoCmplt.__gt__
+  262: TwoCmplt.__ge__
+  266: TwoCmplt.__hash__
+  270: TwoCmplt.zero
+  275: TwoCmplt._addSub
+  297: TwoCmplt.__add__
+  300: TwoCmplt.__radd__
+  304: TwoCmplt.__rmul__
+  307: TwoCmplt.__iadd__
+  310: TwoCmplt.__sub__
+  313: TwoCmplt.__rsub__
+  316: TwoCmplt.__isub__
+  319: TwoCmplt.__neg__
+  325: TwoCmplt.__abs__
+  332: TwoCmplt.__invert__
+  336: TwoCmplt._bitwise
+  352: TwoCmplt.__and__
+  355: TwoCmplt.__or__
+  358: TwoCmplt.__xor__
+  365: TwoCmplt.__rshift__
+  370: TwoCmplt.__lshift__
+  377: TwoCmplt.shft
+  381: TwoCmplt.__mul__
+  399: TwoCmplt.multN
+  417: TwoCmplt._divOperand
+  422: TwoCmplt.__truediv__
+  439: TwoCmplt.__floordiv__
+  451: TwoCmplt.floorDiv
+  455: TwoCmplt.floorMod
+  465: TwoCmplt.__mod__
+  474: TwoCmplt.andR
+  478: TwoCmplt.orR
+  481: TwoCmplt.xorR
+  484: TwoCmplt.selBit
+  488: TwoCmplt.selBits
+  491: TwoCmplt.setBit
+  496: TwoCmplt.setBits
+  503: TwoCmplt.set
+  508: TwoCmplt.setNbits
+  518: TwoCmplt.toDbl
+  522: TwoCmplt.bin
+  525: TwoCmplt.hex
+  528: TwoCmplt.display
+  531: TwoCmplt.sgnd
+  534: TwoCmplt.unsgnd
+  537: TwoCmplt.slctBts
+  545: TwoCmplt.getBts
+  549: TwoCmplt.joinBts
+  560: TwoCmplt.resize
+  565: TwoCmplt.bts
+  571: TwoCmplt.trunc
+  577: _sgn
+  584: Glbls
+  593: _clamp
+  598: _mltTruncate
+  602: _fits
+  608: _mk
+  613: floorDiv
+  617: floorMod
+  621: _intSegBits
+  626: concatSegs
+  640: test
+  641: test/1
+  655: test/2
+  670: test/3
+  686: test/4
+  700: test/5
+  717: test/6
+  730: test/7
+  762: test/8
+  782: test/9
+  802: test/10
+  820: test/11
+  850: test/12
+  879: test/13
+  911: test/14
+  931: test/15
+  948: test/16
+  961: setup#2
+tasks:
+  setup:
+    lines: 1-50
+    hash: e9cfe7255984
+    summary: Imports modules, sets the library path, and defines small helper functions.
+    check: 3ccccdcaefd2
+    text: |-
+      This top-level code takes no arguments. It prepares names that the later code uses.
+      First, it imports standard modules and puts the project's lib folder on the module search path.
+      Second, it loads two local files and defines short functions for scaled products and bit picking.
+      Third, it defines more lambdas (small unnamed functions) for two's complement conversion, masks, printing and complex points.
+      The class later uses cmpl2int and int2cmpl from the third part.
+  setup/1:
+    lines: 1-18
+    hash: a5c6b1047c9f
+    summary: Imports standard modules and adds the lib folder to the search path.
+    check: 5c1d4fb11189
+    text: |-
+      It imports os, sys, math, every name from math, cmath (complex math), inspect, Path and copy.
+      It defines path_add, a lambda (small unnamed function). It inserts a folder into sys.path, the list of places Python searches for modules, only if it is not already there.
+      It reads the current working directory as cwd and splits it into its parts.
+      It takes the last part as the project name, proj_name.
+      It builds proj_dir, the current directory plus "/", and lib_dir, which is proj_dir plus "lib/".
+      It puts lib_dir at the front of sys.path, so the local files can be imported.
+  setup/2:
+    lines: 20-36
+    hash: 8345265e0bb1
+    summary: Loads two local files and defines small arithmetic and bit helpers.
+    check: 6c3c892f6826
+    text: |-
+      It imports import_filename and uses it to load glbls.py, then imports the file reading and writing functions rd_file, wrt_file, rd_yml and wrt_yml.
+      It loads lambda_fncts.py the same way and imports all of its names.
+      mk1 computes d times (k1 shifted left 4), then shifts right 8. A shift moves bits, so it multiplies or divides by a power of 2.
+      mk2 does the same but adds d*k2 before the right shift. mk3 computes (d*k0) shifted right 8.
+      gtbt returns bit n of a as 1 or 0.
+      gtLSnb and gtMSnb return the low and high 4 bits of a byte (8 bits).
+      mlt8 multiplies the low bytes of a and b. mlt8shftn shifts that product left by n.
+      slct8n extracts the 8 bits of a that start at bit n.
+  setup/3:
+    lines: 38-50
+    hash: 4bc68f2de50b
+    summary: Defines two's complement helpers, masks, hex negation, and two other tools.
+    check: 17ea15df5d62
+    text: |-
+      cmpl2int reads an n-bit pattern as a signed number. int2cmpl keeps the low n bits of an integer.
+      cmplInvrt negates an n-bit two's complement pattern.
+      cmplMlt multiplies two signed n-bit patterns and keeps 2n bits. cmplMltb returns the upper n bits of that product.
+      invx flips the low N bits. msk makes a mask of n ones, used to keep only the low n bits.
+      i20, i24 and iv negate a value within 20, 24 or n bits and return it as hex (base 16) text.
+      fnd prints the file and line number where a function is defined.
+      xs returns a complex number with size x and angle 2*pi*n/fsOvrf0.
+  _csChk:
+    lines: 52-66
+    hash: 4be281b0a42f
+    summary: Checks that three adder inputs are TwoCmplt objects of equal width.
+    check: 111e35674e99
+    text: |-
+      The inputs are a, b and c.
+      It first checks each one is a TwoCmplt. If not, an assert (a check that raises an error) reports the value and its type.
+      It then checks that all three have the same width, nbits. If not, the error lists the widths.
+      It returns nothing. It protects the carry-save adders from mismatched inputs.
+  csA3:
+    lines: 68-72
+    hash: bd74f2fa80af
+    summary: Carry-save adds three equal-width numbers into a sum and carry.
+    check: 86dbeb5a2b21
+    text: |-
+      The inputs are three TwoCmplt values a, b and c, checked by _csChk.
+      The sum word is a XOR b XOR c. XOR (exclusive or) gives the sum bit in each position without carries.
+      The carry word has a 1 wherever at least two inputs have a 1. It is shifted left one place, since a carry belongs to the next bit.
+      Both words are masked to a's width.
+      It returns (sum, carry). Their total equals a + b + c, wrapped to the width.
+      No carry has to ripple along the bits at this stage.
+  csA3p1:
+    lines: 74-78
+    hash: ca939b5ea8d8
+    summary: Carry-save adds three numbers plus 1.
+    check: d1213896f28b
+    text: |-
+      The inputs are a, b and c, checked by _csChk.
+      The sum word is the XOR of the three.
+      The carry word is the majority bits (1 where at least two inputs are 1), shifted left one place.
+      The shift leaves the LSB (least significant, or lowest, bit) of the carry empty. It is set to 1, which adds 1 for free.
+      Both are masked to the width.
+      It returns (sum, carry), whose total is a + b + c + 1, wrapped.
+  csA2S1m1:
+    lines: 80-85
+    hash: 75520599280e
+    summary: Carry-save computes a + b - c - 1.
+    check: 4f5f96502eac
+    text: |-
+      The inputs are a, b and c, checked by _csChk.
+      It inverts c (flips every bit) to get ci. In two's complement, ci equals -c - 1.
+      The sum word is a XOR b XOR ci.
+      The carry word is the majority of a, b and ci (1 where at least two are 1), shifted left one place.
+      Both are masked to the width.
+      It returns (sum, carry), whose total is a + b - c - 1, wrapped.
+  csA2S1:
+    lines: 87-93
+    hash: 685babed6281
+    summary: Carry-save computes a + b - c.
+    check: 06b3094085be
+    text: |-
+      The inputs are a, b and c, checked by _csChk.
+      It inverts c (flips every bit) to get ci, which equals -c - 1.
+      The sum word is a XOR b XOR ci.
+      The carry word is the majority of a, b and ci, shifted left one place.
+      Its empty lowest bit is set to 1. This cancels the -1 from inverting c.
+      Both are masked to the width.
+      It returns (sum, carry), whose total is a + b - c, wrapped.
+  csS3m2:
+    lines: 95-102
+    hash: aaf06d8f3d8d
+    summary: Carry-save computes -a - b - c - 2.
+    check: 15f74f2d3dc3
+    text: |-
+      The inputs are a, b and c, checked by _csChk.
+      All three are inverted and masked. Each inverted value equals the negative of the input, minus 1.
+      The sum word is the XOR of the three inverted values.
+      The carry word is their majority (1 where at least two are 1), shifted left one place, with its lowest bit set to 1.
+      The three inversions cost -3 and the set bit gives back +1.
+      It returns (sum, carry), whose total is -a - b - c - 2, wrapped.
+  csAddN:
+    lines: 104-110
+    hash: 602f9568ae76
+    summary: Adds a list of three or more numbers using carry-save stages.
+    check: aeffc4ebc095
+    text: |-
+      The input csin is a list of at least three TwoCmplt values of equal width.
+      csA3 first reduces the first three to a sum word s and a carry word c.
+      Each further item is then combined with s and c by another csA3.
+      Finally s + c is done as an ordinary add, which spreads the carries.
+      It returns the total at the inputs' width.
+  csAdd2Subt1:
+    lines: 112-114
+    hash: dbf45f22088a
+    summary: Computes a + b - c for a three-item list.
+    check: a11c79b49725
+    text: |-
+      The input csin holds three equal-width TwoCmplt values.
+      csA2S1 reduces them to a sum word and a carry word for first + second - third.
+      The two words are then added normally.
+      It returns that result at the inputs' width.
+  csAdd3Subt1:
+    lines: 116-119
+    hash: 5fc58f6963f0
+    summary: Computes a + b + c - d for a four-item list.
+    check: 7f35ce0df776
+    text: |-
+      The input csin holds four equal-width TwoCmplt values.
+      csA3 reduces the first three to a sum word and a carry word.
+      csA2S1 adds those two and subtracts the fourth, giving a new pair.
+      The pair is added normally.
+      It returns the result at the inputs' width.
+  stgkr:
+    lines: 121-136
+    hash: 86168360bafc
+    summary: Computes rl - k*xin using carry-save adders.
+    check: 1c0fa0d2d6db
+    text: |-
+      Inputs are rl, xin, a small integer k (meant for -8 to 7) and a width n. rl and xin should be n-bit TwoCmplt values.
+      It stores kp = k + 8 in 4 bits. Each bit of kp selects a shifted copy of xin (times 8, 4, 2 or 1) or an n-bit zero.
+      It also forms xs = xin times 8, to remove the offset of 8.
+      csA3 combines the terms for 8, 4 and 2.
+      csA2S1 adds that stage's carry and the times-1 term, and subtracts xs. The three words now total k*xin.
+      csS3m2 negates that total, minus 2.
+      csA3p1 adds rl and 1. The final add contributes another 1, cancelling the -2.
+      It returns rl - k*xin, wrapped to n bits.
+  stgkq:
+    lines: 138-153
+    hash: e301d2ba06bb
+    summary: Computes qd + k*xin using carry-save adders.
+    check: a7ddebf03f3d
+    text: |-
+      Inputs are qd, xin, a small integer k (meant for -8 to 7) and a width n. qd and xin should be n-bit TwoCmplt values.
+      It stores kp = k + 8 in 4 bits. Each bit of kp selects xin times 8, 4, 2 or 1, or an n-bit zero.
+      It forms xs = xin times 8.
+      csA3 combines the terms for 8, 4 and 2.
+      csA2S1 adds that carry and the times-1 term, and subtracts xs, which removes the offset of 8.
+      A second csA3 merges the earlier sum word with this pair, and a third adds qd.
+      The last two words are added normally.
+      It returns qd + k*xin, wrapped to n bits.
+  stgk1:
+    lines: 155-162
+    hash: 89ed45217ece
+    summary: Multiplies xin by a small constant k with ordinary adds.
+    check: aa1387e39174
+    text: |-
+      Inputs are xin, k (meant for -8 to 7) and a width n, where xin should be n bits wide.
+      It stores kp = k + 8 in 4 bits.
+      Each bit of kp selects xin times 8, 4, 2 or 1, or an n-bit zero.
+      It negates xin times 8 and adds the four selected terms. This removes the offset of 8.
+      It returns k*xin, wrapped to the width. No carry-save adders are used.
+  mult4pi:
+    lines: 164-169
+    hash: 44af15b54ce4
+    summary: Approximates 4π·xin with shifts and adds, then divides by 16.
+    check: e742a6edaea4
+    text: |-
+      The input xin is a TwoCmplt value.
+      csA3 combines xin times 8, xin times 4 and xin divided by 2 (by shifting).
+      Two more csA3 stages add xin/16 and then xin/256.
+      The total factor is about 12.566, which is close to 4π.
+      An ordinary sum, tst, is also computed but never used.
+      It returns the sum word and carry word, each shifted right 4 places.
+      Their total is roughly xin times π/4, if nothing overflows (exceeds the width). Right shifts drop low bits.
+  rotate:
+    lines: 171-178
+    hash: 6fede8946465
+    summary: Approximates a small rotation of the pair (rl, qd).
+    check: e4d2470a55de
+    text: |-
+      Inputs are rl and qd, meant as 24-bit TwoCmplt values, and a step count k (default 1).
+      mult4pi processes qd. Its two words are added, made a signed 24-bit value and shifted right 9, giving trm1.
+      stgkr computes rlo = rl - k*trm1.
+      The same steps on the original rl give trm3.
+      stgkq computes qdo = qd + k*trm3.
+      It returns (rlo, qdo). Each term is about π/2048 times the other value, so the angle is about k·π/2048.
+  TwoCmplt:
+    lines: 180-575
+    hash: ee615f6abf75
+    summary: A fixed-width integer, signed or unsigned, with hardware-like operations.
+    check: fcefb76dbbb0
+    text: |-
+      An object stores val (the bit pattern), nbits (width) and signed.
+      It also stores msk (a mask of nbits ones), ovflw (overflow: the exact result did not fit) and crry (carry out of the top bit).
+      The class-level default msk is 16 ones.
+      __init__ and __setattr__ control how values are stored. Other methods convert to text or int and compare.
+      Arithmetic, bit logic and shift methods return new TwoCmplt objects instead of changing the originals.
+      _cmpVals, _addSub and _bitwise hold the shared work for groups of operators (symbols such as + or <).
+  TwoCmplt.__init__:
+    lines: 182-197
+    hash: 376dc3eb160c
+    summary: Creates a number with a value, width and signedness.
+    check: 5d4d9b620389
+    text: |-
+      Inputs are val, nbits (default 16) and signed (default False).
+      A missing val becomes 0. A TwoCmplt val is turned into its integer value.
+      A negative val forces signed to True.
+      It stores nbits, signed and msk (nbits ones), and sets the flags ovflw and crry to False.
+      These are written with object.__setattr__, which bypasses the class's own attribute rule.
+      Last, it stores val cut to nbits bits.
+  TwoCmplt.__setattr__:
+    lines: 199-207
+    hash: 7f12c4a7b23f
+    summary: Controls how each attribute assignment is stored.
+    check: 3a5d4d4b3862
+    text: |-
+      Python calls this on an assignment such as x.val = 5. Inputs are the attribute name and value.
+      For nbits, signed, msk, ovflw and crry, the value is stored unchanged. This avoids masking booleans (True/False), which count as integers.
+      Otherwise, a TwoCmplt value is stored as its integer value, without masking to this object's width.
+      A plain integer is cut to the width with msk.
+      Any other type is stored unchanged.
+  TwoCmplt.__repr__:
+    lines: 209-210
+    hash: 6b30c98ce8bc
+    summary: Gives the debugging text, same as str.
+    check: 0c0c3cb7b6af
+    text: |-
+      Python uses repr (representation) to show an object, for example inside a list.
+      This returns str(self).
+  TwoCmplt.__str__:
+    lines: 212-214
+    hash: d54558c58237
+    summary: Formats the number as hex plus its bits.
+    check: 03fe1dde951f
+    text: |-
+      It writes val in hex (base 16), prefixed by 0x.
+      The digits are zero-padded to nbits/4, rounded up.
+      It then adds, in parentheses, the text from the bts method, which the code comment calls the nbits-wide bit pattern.
+      It returns that string.
+  TwoCmplt.__format__:
+    lines: 216-218
+    hash: 0adf494f0a4b
+    summary: Applies a format specification to the text form.
+    check: 6405db14d9c9
+    text: |-
+      The input format_spec is the part after the colon in an f-string (formatted string), such as a width.
+      It converts the object with str, applies the specification to that text and returns it.
+  TwoCmplt.__int__:
+    lines: 220-225
+    hash: bbe08b7f58b0
+    summary: Returns the number as a Python integer.
+    check: c52eecc43aa5
+    text: |-
+      If signed is True, cmpl2int reads val as a two's complement number, so it can be negative.
+      Otherwise val is returned as is.
+  TwoCmplt.__len__:
+    lines: 227-228
+    hash: bdd717953309
+    summary: Returns the width in bits.
+    check: 728afef6938e
+    text: len(x) gives nbits, not the value.
+  TwoCmplt._cmpVals:
+    lines: 230-237
+    hash: 04113b7bc6f1
+    summary: Prepares a pair of integers for an ordering comparison.
+    check: 398a0609d33c
+    text: |-
+      The input other is the value to compare with.
+      For a plain integer, it returns self's integer value and other.
+      For a TwoCmplt, it returns both integer values.
+      For any other type, it returns None, meaning they cannot be compared.
+  TwoCmplt.__eq__:
+    lines: 239-244
+    hash: fe03034b7cf4
+    summary: Tests equality by value, and by width between TwoCmplt objects.
+    check: ba538592f365
+    text: |-
+      If other is a plain integer, only self's integer value is compared.
+      If other is not a TwoCmplt, it returns NotImplemented, Python's signal that this method cannot decide.
+      Otherwise both the integer values and the widths must match.
+  TwoCmplt.__ne__:
+    lines: 246-248
+    hash: 57345c56b044
+    summary: Tests inequality as the opposite of equality.
+    check: 678066eafa4e
+    text: |-
+      It calls __eq__ with other.
+      If that gives NotImplemented (cannot decide), it passes it on.
+      Otherwise it returns the opposite True or False.
+  TwoCmplt.__lt__:
+    lines: 250-252
+    hash: 2d85f2074b61
+    summary: Implements the less-than operator.
+    check: d3ce1d5f9932
+    text: |-
+      It gets the integer pair from _cmpVals.
+      If there is none, it returns NotImplemented (cannot compare).
+      Otherwise it returns whether self's value is less than other's. Width is ignored.
+  TwoCmplt.__le__:
+    lines: 254-256
+    hash: 8986d79a97a0
+    summary: Implements the less-than-or-equal operator.
+    check: ccfe0d240181
+    text: |-
+      It gets the integer pair from _cmpVals.
+      If there is none, it returns NotImplemented (cannot compare).
+      Otherwise it returns whether self's value is at most other's. Width is ignored.
+  TwoCmplt.__gt__:
+    lines: 258-260
+    hash: 646565025e37
+    summary: Implements the greater-than operator.
+    check: 7319ffd06130
+    text: |-
+      It gets the integer pair from _cmpVals.
+      If there is none, it returns NotImplemented (cannot compare).
+      Otherwise it returns whether self's value is greater than other's. Width is ignored.
+  TwoCmplt.__ge__:
+    lines: 262-264
+    hash: 601fc20b2a85
+    summary: Implements the greater-than-or-equal operator.
+    check: 7bca03717548
+    text: |-
+      It gets the integer pair from _cmpVals.
+      If there is none, it returns NotImplemented (cannot compare).
+      Otherwise it returns whether self's value is at least other's. Width is ignored.
+  TwoCmplt.__hash__:
+    lines: 266-268
+    hash: 9ca43cc43309
+    summary: Makes the object usable in sets and as a dictionary key.
+    check: 67f4ffd01e24
+    text: |-
+      It returns a hash (a number used for fast lookup) of the integer value and width.
+      Equal TwoCmplt objects therefore hash alike.
+      A plain integer that compares equal generally has a different hash.
+  TwoCmplt.zero:
+    lines: 270-273
+    hash: 6bbad2012b0b
+    summary: Reports whether the value is zero.
+    check: 4e22f2418fd6
+    text: |-
+      It is a property, read as x.zero without parentheses.
+      It returns True when val is 0. It is computed each time, so it cannot be out of date.
+  TwoCmplt._addSub:
+    lines: 275-295
+    hash: 30a6f7a3bbfc
+    summary: Does all addition and subtraction and sets the flags.
+    check: 8edb2da21ac5
+    text: |-
+      Inputs are other (TwoCmplt or int), sub (True to subtract) and rev (True for other - self).
+      The width N is the larger of the two, or self's for an int.
+      It takes both integer values, swaps them if rev, and computes the exact result.
+      It also adds the N-bit patterns, or for subtraction the first plus the flipped second plus 1. Bit N of this gives crry, the carry out.
+      The result is wrapped to N bits and is signed if either input is (a plain int counts if negative).
+      ovflw is set if the exact result does not fit.
+      On overflow in 'saturate' mode, the value is instead clamped to the nearest limit.
+      It returns the new object.
+  TwoCmplt.__add__:
+    lines: 297-298
+    hash: 6bc844b696da
+    summary: Implements self + other.
+    check: 1fe54ebdeebf
+    text: It calls _addSub for an addition and returns the new result.
+  TwoCmplt.__radd__:
+    lines: 300-302
+    hash: 56aa8d4fa48c
+    summary: Implements addition when self is on the right.
+    check: 905bfb938ae8
+    text: |-
+      This handles cases such as 5 + x.
+      Addition gives the same result in either order, so it calls __add__.
+  TwoCmplt.__rmul__:
+    lines: 304-305
+    hash: 2921e28f2e19
+    summary: Implements multiplication when self is on the right.
+    check: 73222377fcc5
+    text: |-
+      This handles cases such as 3 * x.
+      Multiplication gives the same result in either order, so it calls __mul__.
+  TwoCmplt.__iadd__:
+    lines: 307-308
+    hash: 79b160eadc35
+    summary: Implements the += operator.
+    check: abf68d2f4d4f
+    text: |-
+      It calls _addSub for an addition and returns a new object.
+      Python then binds the left-hand name to it. The original object is not changed.
+  TwoCmplt.__sub__:
+    lines: 310-311
+    hash: e4853a34ef4b
+    summary: Implements self - other.
+    check: 8896fbd6915e
+    text: It calls _addSub with sub=True and returns the result.
+  TwoCmplt.__rsub__:
+    lines: 313-314
+    hash: b49149e6f942
+    summary: Implements subtraction when self is on the right.
+    check: 8b0783258025
+    text: |-
+      This handles cases such as 5 - x.
+      It calls _addSub with sub=True and rev=True, so the result is other - self.
+  TwoCmplt.__isub__:
+    lines: 316-317
+    hash: 7de2e040b5bd
+    summary: Implements the -= operator.
+    check: 4e5b86283363
+    text: |-
+      It calls _addSub for a subtraction and returns a new object.
+      The left-hand name is then bound to it. The original object is not changed.
+  TwoCmplt.__neg__:
+    lines: 319-323
+    hash: 1b6e74ceec5e
+    summary: Returns the negative of the number.
+    check: 9a29300eb558
+    text: |-
+      It negates the integer value.
+      It wraps that to the same width in a new object, which is always signed.
+      It sets ovflw if the true negative does not fit the signed range, as for -(-128) in 8 bits.
+      It returns the new object.
+  TwoCmplt.__abs__:
+    lines: 325-330
+    hash: 8ac227cdb13e
+    summary: Returns the absolute value.
+    check: 8933beaa1e05
+    text: |-
+      It takes the absolute value (size without sign) of the integer value.
+      It wraps it to the same width and keeps the signedness.
+      It sets ovflw if the true value does not fit. The most negative signed value wraps back to itself.
+      It returns the new object.
+  TwoCmplt.__invert__:
+    lines: 332-334
+    hash: 2cd96671299a
+    summary: Flips every bit.
+    check: 8aa12f146da6
+    text: |-
+      It applies Python's ~ operator to val.
+      It wraps the result to the same width and keeps the signedness.
+      It returns a new object.
+  TwoCmplt._bitwise:
+    lines: 336-350
+    hash: eb9db82e7b0c
+    summary: Shared work for the AND, OR and XOR operators.
+    check: 5cbde302a7d8
+    text: |-
+      Inputs are other and op, a function that combines two integers.
+      The result is signed if either input is (a plain int counts if negative).
+      For a TwoCmplt, the width N is the larger one. Both values are turned into N-bit patterns, so a narrower signed value is sign-extended (its sign bit is copied upward).
+      For an int, N is self's width and other is cut to N bits.
+      Any other type raises an error through assert.
+      It applies op and returns a new N-bit object.
+  TwoCmplt.__and__:
+    lines: 352-353
+    hash: 18f9b2fc533a
+    summary: Implements bitwise AND.
+    check: 0b506cf73978
+    text: It calls _bitwise with a function for x & y. Each result bit is 1 only if both bits are 1.
+  TwoCmplt.__or__:
+    lines: 355-356
+    hash: 9267fcace0a8
+    summary: Implements bitwise OR.
+    check: a97bff66c49f
+    text: It calls _bitwise with a function for x | y. Each result bit is 1 if either bit is 1.
+  TwoCmplt.__xor__:
+    lines: 358-359
+    hash: 4c5c2f4afbe4
+    summary: Implements bitwise XOR (exclusive or).
+    check: 97f2ee89f090
+    text: It calls _bitwise with a function for x ^ y. Each result bit is 1 if the two bits differ.
+  TwoCmplt.__rshift__:
+    lines: 365-368
+    hash: 355102d200dd
+    summary: Shifts the value right.
+    check: 2c6a4604096d
+    text: |-
+      The input other is the number of places, converted to an integer.
+      It shifts self's integer value right, dropping the low bits.
+      A negative signed value stays negative.
+      It returns a new object with the same width and signedness.
+  TwoCmplt.__lshift__:
+    lines: 370-375
+    hash: 5763ea9ae856
+    summary: Shifts the value left without widening.
+    check: 4dc3d436d60f
+    text: |-
+      The input other is the number of places.
+      It shifts self's integer value left, which multiplies it by a power of 2.
+      It wraps the result to the same width and keeps the signedness.
+      It sets ovflw if the unwrapped value does not fit.
+      It returns the new object.
+  TwoCmplt.shft:
+    lines: 377-379
+    hash: 0d258aa20a1c
+    summary: Another name for the left shift.
+    check: a6af9f432f3a
+    text: It passes other to __lshift__ and returns that result.
+  TwoCmplt.__mul__:
+    lines: 381-397
+    hash: de320ad7a121
+    summary: Multiplies two numbers, optionally keeping only the top bits.
+    check: 46479dcd3bbb
+    text: |-
+      Takes self and `other`, a TwoCmplt (this library's fixed-width integer class) or a plain Python integer.
+      An integer is first made into a TwoCmplt with self's width and signed setting. Width means the number of bits (binary digits). Signed means negative values are allowed.
+      The two values are multiplied. The normal result width is the sum of both widths.
+      The result is signed if either operand (input number) is signed.
+      If truncate mode is on (checked by `_mltTruncate`), the product is shifted right by the smaller width, which drops its low bits. The width then becomes the larger of the two widths.
+      The product is wrapped (cut to its low bits) to the result width.
+      The `ovflw` flag (overflow: the value did not fit) is set to match. The new number is returned.
+  TwoCmplt.multN:
+    lines: 399-415
+    hash: 5fbb07bac218
+    summary: Multiplies, then optionally shifts the product right, with rounding.
+    check: 2b8ab0c1f58c
+    text: |-
+      Takes `other` (a TwoCmplt or an integer) and an optional shift count `rshift`.
+      An integer is first made into a TwoCmplt with self's width and signed setting.
+      The values are multiplied. The width starts as the sum of both widths. The result is signed if either input is.
+      If `rshift` is given and not zero, and `Glbls.roundMode` is 'round', half of the dropped step, 2**(rshift-1), is added first. This rounds the result.
+      The product is then shifted right by `rshift` bits, and the width shrinks by `rshift`.
+      The value is wrapped to that width, `ovflw` records whether it did not fit, and the new number is returned.
+  TwoCmplt._divOperand:
+    lines: 417-420
+    hash: 36c63199b74f
+    summary: Prepares the second operand, width and signedness for division.
+    check: 36f7f09eaa0a
+    text: |-
+      Takes `other`, a TwoCmplt or a plain integer.
+      An integer is made into a TwoCmplt with self's width and signed setting.
+      Returns three things: the converted `other`, the larger of the two widths, and the signed flag from `_sgn` (true if either is signed).
+      The division and remainder methods use this so they all follow the same rules.
+  TwoCmplt.__truediv__:
+    lines: 422-437
+    hash: 45ae160b676e
+    summary: Divides, rounding the quotient toward zero.
+    check: 124b2b5c44c2
+    text: |-
+      `_divOperand` gives the converted divisor, the result width N and the signed setting.
+      If the divisor is 0, the result saturates (is pinned to an extreme value). For a signed result, it is the largest value if self is above 0, else the most negative. For an unsigned result, it is all 1 bits. `ovflw` is set to True and the result is returned.
+      Otherwise the absolute values (sizes without sign) are divided as whole numbers.
+      The quotient is made negative if exactly one input is negative.
+      It is wrapped to N bits. `ovflw` is set if it did not fit, as when the most negative value is divided by -1.
+      The new number is returned.
+  TwoCmplt.__floordiv__:
+    lines: 439-449
+    hash: 5c4913b67992
+    summary: Divides, rounding the quotient down toward minus infinity.
+    check: 1fcac2392699
+    text: |-
+      `_divOperand` gives the converted divisor, the result width and the signed setting.
+      If the divisor is 0, the work is handed to `__truediv__`, so both kinds of division saturate the same way.
+      Otherwise Python's `//` gives the floor quotient (the largest whole number not above the exact result).
+      The quotient is wrapped to the result width.
+      `ovflw` is set if it did not fit, and the new number is returned.
+  TwoCmplt.floorDiv:
+    lines: 451-453
+    hash: b0118ce01100
+    summary: Named form of floor division.
+    check: 85905d767989
+    text: Takes `other` and returns the result of `__floordiv__`, so `x.floorDiv(y)` equals `x // y`.
+  TwoCmplt.floorMod:
+    lines: 455-463
+    hash: 5eb8d389e532
+    summary: Floor remainder, taking the sign of the divisor.
+    check: 1a2255cec2b7
+    text: |-
+      `_divOperand` gives the converted divisor, the result width and the signed setting.
+      Both numbers are read as integers.
+      A divisor of 0 raises `ZeroDivisionError`, Python's divide-by-zero error.
+      Otherwise Python's `a % b` gives the remainder. It matches floor division, so `(a // b) * b + remainder` gives back `a`.
+      The remainder is wrapped to the result width and returned as a new number.
+  TwoCmplt.__mod__:
+    lines: 465-472
+    hash: 9aa729202dd5
+    summary: Remainder, taking the sign of self.
+    check: 1c5f688b1f46
+    text: |-
+      `_divOperand` gives the converted divisor, the result width and the signed setting.
+      A divisor of 0 raises `ZeroDivisionError`, Python's divide-by-zero error.
+      Otherwise the remainder of the absolute values (sizes without sign) is computed.
+      It is kept positive if self is zero or above, and negated if self is negative.
+      The result is wrapped to the result width and returned. This pairs with `/`, which rounds toward zero.
+  TwoCmplt.andR:
+    lines: 474-476
+    hash: 907b42442b0a
+    summary: Tests whether every bit is 1.
+    check: 51f2b8e08581
+    text: |-
+      Compares the stored bits `val` with the mask `msk` (a pattern of all 1s as wide as the number).
+      Returns 1 if they are equal, else 0.
+  TwoCmplt.orR:
+    lines: 478-479
+    hash: a265b53ed10a
+    summary: Tests whether any bit is 1.
+    check: b2ce9223ad92
+    text: Returns 1 if the stored bits `val` are not zero, else 0.
+  TwoCmplt.xorR:
+    lines: 481-482
+    hash: 400849bf36af
+    summary: Gives the parity of the bits.
+    check: 5b2f6a65522f
+    text: |-
+      Writes `val` in binary and counts the 1s.
+      Returns 1 if the count is odd and 0 if even. This is the XOR (exclusive or) of all the bits.
+  TwoCmplt.selBit:
+    lines: 484-486
+    hash: ac30428d4dca
+    summary: Reads one bit.
+    check: 136cafc2e3e9
+    text: |-
+      Shifts `val` right by `n` places and keeps the lowest bit.
+      Returns it as 0 or 1. Bit 0 is the lowest bit.
+  TwoCmplt.selBits:
+    lines: 488-489
+    hash: 1387a8ab812c
+    summary: Reads a range of bits.
+    check: 8ff801cb3b81
+    text: 'Returns `slctBts(n1, n2)`: bits `n1` down to `n2` as a new unsigned (no negative values) number.'
+  TwoCmplt.setBit:
+    lines: 491-494
+    hash: 4d834bdc6b47
+    summary: Changes one bit of this number.
+    check: 4e63a128b4c9
+    text: |-
+      Takes a value `val` and a bit position `n1`.
+      Clears bit `n1`, then puts the lowest bit of `val` there.
+      The object itself is changed, and it is returned.
+  TwoCmplt.setBits:
+    lines: 496-501
+    hash: 0716d6ba3dfc
+    summary: Overwrites a range of bits in this number.
+    check: b1b868106a89
+    text: |-
+      Takes a value `val` and positions `n1` (high) and `n2` (low).
+      An `assert` (a check that stops with an error) requires `n1 >= n2`.
+      A mask `m` of all 1s is built, as wide as the range.
+      The bits from `n2` to `n1` are cleared.
+      The low bits of `val` are moved up to position `n2` and put there.
+      The object itself is changed, and it is returned.
+  TwoCmplt.set:
+    lines: 503-506
+    hash: 9ae441e53791
+    summary: Gives this number a new value.
+    check: 0a418538822b
+    text: |-
+      Assigns `value` to `val`. The value is wrapped (cut) to the current width.
+      The object itself is changed, and it is returned.
+  TwoCmplt.setNbits:
+    lines: 508-516
+    hash: f4cec4ca694d
+    summary: Changes this number's width while keeping its value where possible.
+    check: d004b29179cc
+    text: |-
+      Takes a new width `n`. It first reads the current value as an integer.
+      It stores the new `nbits` (width) and `msk` (all 1s of that width) directly, bypassing the class's own assignment handling.
+      If the value is negative, the number is marked signed (negative values allowed).
+      The value is then stored again. A wider width extends the sign bits. A width too small cuts off high bits.
+      Returns the same object.
+  TwoCmplt.toDbl:
+    lines: 518-520
+    hash: 229555b5475b
+    summary: Converts the value to a float.
+    check: f260c8370db0
+    text: Reads the number as an integer and returns it as a Python float (decimal-point number).
+  TwoCmplt.bin:
+    lines: 522-523
+    hash: 2172ef47fc12
+    summary: Gives the bits as text.
+    check: b0df6035f3f0
+    text: 'Returns `bts()`: the binary digits, padded with leading zeros to the full width.'
+  TwoCmplt.hex:
+    lines: 525-526
+    hash: 469c3965bd3b
+    summary: Gives the bits as hexadecimal text.
+    check: bd90e1d6ebf7
+    text: |-
+      Formats `val` in hexadecimal (base 16), in lower case, with no `0x` prefix.
+      It pads with zeros to enough digits to cover the width, one digit per 4 bits, rounded up.
+  TwoCmplt.display:
+    lines: 528-529
+    hash: 4fee1e048cf8
+    summary: Builds a descriptive text of the number.
+    check: 36c2557d0eea
+    text: |-
+      Returns a string with the bits (after `0b`), the width, `exp: 0` (a fixed text for an exponent) and the signed setting.
+      It does not print anything itself.
+  TwoCmplt.sgnd:
+    lines: 531-532
+    hash: b54706c4135e
+    summary: Makes a signed copy of the same bits.
+    check: bf9e471b022d
+    text: |-
+      Returns a new number with the same bits and width, read as two's complement (the top bit counts as negative).
+      The original is unchanged.
+  TwoCmplt.unsgnd:
+    lines: 534-535
+    hash: 2334684e96a2
+    summary: Makes an unsigned copy of the same bits.
+    check: d1bbf9281ff9
+    text: |-
+      Returns a new number with the same bits and width, read as zero or positive only.
+      The original is unchanged.
+  TwoCmplt.slctBts:
+    lines: 537-543
+    hash: 0c26624bec7a
+    summary: Extracts a range of bits as a new number.
+    check: de0c98b381c1
+    text: |-
+      Takes the high position `n1`, the low position `n2` and an optional `signed` setting (default False).
+      An `assert` (a check that stops with an error) requires `n1 >= n2`.
+      The range size is `n1 - n2 + 1`.
+      `val` is shifted right by `n2`, and a mask (all 1s of the range size) keeps only the wanted bits.
+      Returns them as a new number of that size. The original is unchanged.
+  TwoCmplt.getBts:
+    lines: 545-547
+    hash: fd5dd8a12d88
+    summary: Returns all the bits as an unsigned number.
+    check: 4526ef7865ea
+    text: Makes a new number with the same bits and width, marked unsigned (no negative values).
+  TwoCmplt.joinBts:
+    lines: 549-558
+    hash: a9f8f2c9cc55
+    summary: Joins two numbers' bits end to end.
+    check: 895b52bc7e1f
+    text: |-
+      Takes `other` (a second number) and an optional `signed` setting.
+      Self's bits are shifted left by `other`'s width to make room.
+      `other`'s bits are placed in the low end. Self's bits form the high end.
+      The new width is the sum of both widths.
+      The signed setting is the one given. If none is given, the result is signed if either part is.
+      Returns a new number.
+  TwoCmplt.resize:
+    lines: 560-563
+    hash: a27493859377
+    summary: Makes a copy with a different width.
+    check: 2aa27d12bdd7
+    text: |-
+      Takes a new width `n` and reads the current value as an integer.
+      Builds a new number of width `n` with the same signed setting.
+      A wider width keeps the value of a signed number by extending its sign. A narrower width keeps only the low bits.
+      The original object is unchanged; the new one is returned.
+  TwoCmplt.bts:
+    lines: 565-569
+    hash: aacd02caec66
+    summary: Formats the stored bits as binary text.
+    check: f51235f80845
+    text: |-
+      Returns the binary digits of `val`, without a `0b` prefix.
+      Normally it pads with leading zeros to the full width.
+      If `fmt` is 'short', there is no padding.
+  TwoCmplt.trunc:
+    lines: 571-575
+    hash: 12894e340dc3
+    summary: Keeps only the lowest bits.
+    check: c8c883b56d0a
+    text: |-
+      Takes a width `n` and builds a mask of `n` 1s.
+      The mask keeps the lowest `n` bits of `val`.
+      Returns them as a new number of width `n`, with the same signed setting.
+  _sgn:
+    lines: 577-582
+    hash: db7ea85fb118
+    summary: Decides whether a result should be signed.
+    check: c3c399e523b5
+    text: |-
+      Takes a TwoCmplt `a` and a second operand `b`.
+      If `b` is a TwoCmplt, returns true when either one is signed (negative values allowed).
+      If not, `b` is treated as a plain integer. The answer is true when `a` is signed or `b` is negative.
+  Glbls:
+    lines: 584-591
+    hash: eb43c62d5398
+    summary: Holds library-wide settings.
+    check: ab9e9978f160
+    text: |-
+      `Glbls` stores its settings on the class itself, so they apply to the whole library.
+      `mltTruncate` (default False): when on, `*` keeps only the top bits of the product, as wide as the wider input.
+      `roundMode` (default 'round'): controls whether `multN` rounds when it shifts; 'trunc' means just drop the bits.
+      `addMode` (default 'overflow'): 'saturate' makes `+` and `-` pin a too-large or too-small result to the nearest limit.
+      The class defines no methods.
+  _clamp:
+    lines: 593-596
+    hash: 91d46aba0345
+    summary: Limits a value to the range a width can hold.
+    check: 3d09e5c173f7
+    text: |-
+      Takes an integer `x`, a width `nbits` and a `signed` flag.
+      For signed numbers the range is -2^(nbits-1) to 2^(nbits-1)-1. Here ^ means "to the power of".
+      For unsigned numbers it is 0 to 2^nbits-1.
+      Returns `x` if it is inside the range, else the nearer limit. This is called saturating.
+  _mltTruncate:
+    lines: 598-600
+    hash: 73cf32faa963
+    summary: Checks whether multiply truncation is switched on.
+    check: 38c9b4e90e98
+    text: |-
+      Reads `Glbls.mltTruncate`.
+      Returns true if it is `True`, equals 1, or is the text 'true' (ignoring letter case and outer spaces).
+      Otherwise returns false.
+  _fits:
+    lines: 602-606
+    hash: 93bbfe7c4f84
+    summary: Checks whether an integer fits in a given width.
+    check: 146fb1fa779f
+    text: |-
+      Takes an integer `x`, a width `nbits` and a `signed` flag.
+      For signed numbers, `x` must be from -2^(nbits-1) up to, but not including, 2^(nbits-1). Here ^ means "to the power of".
+      For unsigned numbers, `x` must be from 0 up to, but not including, 2^nbits.
+      Returns true or false. Callers use it to detect overflow (a value too big for its width).
+  _mk:
+    lines: 608-611
+    hash: 37fff7ae01a2
+    summary: Builds a result number, wrapped to its width.
+    check: 017810f8c7e0
+    text: |-
+      Takes an integer `val`, a width `nbits` and a `signed` flag (default False).
+      A mask of `nbits` 1s keeps only the low bits of `val`.
+      Returns a new TwoCmplt with those bits, width and signed setting.
+      Masking first means a negative `val` does not force the result to be signed. The caller's rule decides.
+  floorDiv:
+    lines: 613-615
+    hash: fec520aa57cd
+    summary: Function form of floor division.
+    check: b192dcc95ef6
+    text: Takes `a` and `b` and returns `a // b`, the quotient rounded down.
+  floorMod:
+    lines: 617-619
+    hash: 3d63a1a10ff1
+    summary: Function form of the floor remainder.
+    check: bb727022d6e2
+    text: Takes `a` and `b` and returns `a.floorMod(b)`, the remainder with the sign of the divisor.
+  _intSegBits:
+    lines: 621-624
+    hash: 6e6a526391d7
+    summary: Finds the bit width of a plain integer segment.
+    check: a6de8df8ef22
+    text: |-
+      Takes an integer `n`. A segment is one piece to be joined with others.
+      If `n` is zero or positive, returns the number of bits needed to write it, at least 1.
+      If `n` is negative, returns the fewest bits that hold it in two's complement (top bit counts as negative).
+  concatSegs:
+    lines: 626-638
+    hash: 3469e9781137
+    summary: Joins a list of bit segments into one number.
+    check: 92f7dc256fd8
+    text: |-
+      Takes a list `sgs` of TwoCmplt objects or plain integers. The first item becomes the highest bits.
+      It starts with value 0, width 0 and unsigned.
+      A TwoCmplt item supplies its own width, bits and signed setting.
+      An integer gets its width from `_intSegBits`, is masked to that width, and counts as signed if negative.
+      For each item, the value so far is shifted left to make room and the item's bits are added in. The widths are summed.
+      The result is signed if any item is signed.
+      Returns a new number. The input list is not changed.
+  test:
+    lines: 640-959
+    hash: 344b305b67c8
+    summary: Self-test that exercises the library and stops at the first failed check.
+    check: 769220d5c2c3
+    text: |-
+      It takes no inputs. It builds its own numbers, mostly TwoCmplt objects (fixed-width integers).
+      Most checks use `assert`, a statement that raises an error when its condition is false.
+      It first runs some unchecked examples and a few simple addition checks.
+      It then checks text output, bit slicing and joining, arithmetic, carry-save adders, the constructor, signedness and flags.
+      It ends with other operations, floor division, segment joining and one last unchecked multiply.
+      It returns 0 if it reaches the end.
+  test/1:
+    lines: 640-653
+    hash: ad5b027fd473
+    summary: Multiplies 200 by -11, both directly and in 4-bit pieces, without checks.
+    check: 5dd4a7e50842
+    text: |-
+      `xin` is -11, signed, 8 bits wide. Signed means negative values are allowed. `cf` is 200, unsigned (no negatives), 8 bits.
+      `sm` is `cf*xin`. `sm2` is `sm` shifted right by 8 bits. `sm_int` is `sm2` as a plain Python integer.
+      `xin_bts` takes `xin.val`, the stored value of `xin`.
+      `bts1` is bits 7 to 4 of `xin`, and `bts0` is bits 3 to 0. Bit 0 is the lowest bit.
+      `trm1` is `bts1*cf` with four zero bits attached below it, which moves it up four places.
+      `trm0` is `bts0*cf`.
+      `mlt0` adds the two terms and is printed. Nothing here is asserted.
+  test/2:
+    lines: 655-668
+    hash: 62d825059e4b
+    summary: Checks adding 3 to -11, and prints a few sums and differences.
+    check: 3f845173e310
+    text: |-
+      `a` is -11, signed, 8 bits.
+      `sm1` is `a + 3`, using a plain integer. It must equal -8 as a signed 8-bit number.
+      `sm2` adds a signed 4-bit 3 to `a`. It must also equal signed 8-bit -8.
+      Both `sm1` and `sm2` are printed.
+      `c` is unsigned 8-bit 255. `sm2` is then reused for `c` plus a signed 8-bit 3. This result is not checked.
+      `sb1` is `3 - a`, with the plain integer on the left. It is printed but not checked.
+  test/3:
+    lines: 670-684
+    hash: 1a5e368ffc9f
+    summary: Runs slicing, multiplying, joining and shifting without checking the results.
+    check: 788dfefeda11
+    text: |-
+      `d` takes bits 4 to 1 of `a`.
+      `e` is 16, signed, 6 bits wide.
+      `f` is `a*e`.
+      `g` uses `multN` to multiply `a` by `e` and shift the product right by 6.
+      `h` joins the bits of `a` (upper part) with the bits of `e` (lower part).
+      `i` is `a` shifted right by 4.
+      `x` is built from 250 and `k` from 100, both signed 8-bit. `x_k` is their product.
+      `sm` is that product shifted right by 8.
+      Nothing is printed or asserted, so these lines only show that the operations run without an error.
+  test/4:
+    lines: 686-698
+    hash: 3abf721aaf93
+    summary: 'Checks the text forms of numbers: bit strings, `str`, `repr` and f-strings.'
+    check: 535c2c4611f3
+    text: |-
+      `b` is 127, signed, 20 bits wide.
+      `bts()`, which gives the bits as text, must show all 20 bits of `b`. `bts('short')` must give only `1111111`.
+      For `a` (-11), `bts()` must be `11110101`. A 4-bit zero must give `0000`.
+      `str` must give hex (base 16) followed by the bits in brackets. This is checked for `b`, `a`, 14 in 8 bits and 5 in 6 bits.
+      `repr`, the debugging text, must equal `str` for `a`.
+      The `repr` of a list holding one number must show that same style inside square brackets.
+      An f-string (formatted text) of `a` must also equal `str(a)`.
+  test/5:
+    lines: 700-715
+    hash: 50b82a034d48
+    summary: Checks that `slctBts` extracts the right bits and rejects a reversed range.
+    check: fd882ce07003
+    text: |-
+      `slctBts(hi, lo)` copies bits `hi` down to `lo`. Here the source is `a`, with bits `11110101`.
+      Bits 4 to 1 must give `1010`, 4 bits wide, unsigned.
+      Bits 7 to 4 must give `1111`, 4 bits wide.
+      Bit 0 alone must give `1`, 1 bit wide.
+      Bits 7 to 0 must have the same stored value as `a` and be 8 bits wide.
+      Bits 7 to 4 with `signed=True` must be signed and equal -1.
+      `slctBts(1, 4)` has the high end below the low end. It must raise `AssertionError` (a failed-check error) whose message contains `must be >=`.
+  test/6:
+    lines: 717-728
+    hash: 452505a022f5
+    summary: Checks that `joinBts` places bits end to end with the right signedness.
+    check: 8b7486112874
+    text: |-
+      `e` is signed 6-bit 16.
+      Joining `a` (upper bits) and `e` (lower bits) must give `11110101010000`, 14 bits, signed.
+      With `signed=False`, the same bit pattern must come out unsigned.
+      `u1` is unsigned 2-bit `10`, and `u2` is unsigned 3-bit `011`.
+      Joining them must give `10011`, 5 bits, unsigned.
+      Last, the upper and lower 4-bit halves of `a` are joined again. The result must have the stored value of `a` and be 8 bits wide.
+  test/7:
+    lines: 730-761
+    hash: 3cbca80e32a5
+    summary: Checks arithmetic, bit logic, shifts and multiplication, mostly on -11.
+    check: e3785d29f60a
+    text: |-
+      A helper `chk` asserts a result's value, width and signedness. `u` is unsigned 8-bit 255.
+      Addition and subtraction are checked with plain integers and TwoCmplt numbers. Results that do not fit wrap around, meaning extra high bits are dropped.
+      `y = x` makes a second name for 5. After `x += 3`, `x` must be 8 while `y` stays 5. Then `x -= 10` must give -2.
+      Negation is checked, including -128, which wraps back to -128.
+      The bit operations NOT (`~`), AND (`&`), OR (`|`) and XOR (`^`, exclusive or) are checked.
+      Right shift must keep the sign of `a`, but fill with zeros for unsigned `u`.
+      `a << 2` must give -44. `a << 10` must give 0 at 8 bits and set `ovflw`, the overflow flag (result did not fit).
+      `a * e` must give -176 in 14 bits. `multN` with a right shift of 6 must give -3 in 8 bits.
+  test/8:
+    lines: 762-780
+    hash: 0e97270cae18
+    summary: Checks absolute value, integer operands, mixed signedness and mixed widths.
+    check: fb0a3d2105ed
+    text: |-
+      First, (-6 × 100) shifted right by 8 must be -3, 16 bits wide.
+      `abs` (absolute value) is checked for -11, 5, unsigned 255 and -128. The last wraps to -128.
+      `3 + a`, `3 * a`, `a * 3` and `a * -2` check plain integers on either side.
+      `a.multN(3, rshift=2)` must round: (-33 + 2) shifted right by 2 gives -8.
+      Unsigned AND a plain integer stays unsigned. Unsigned OR a signed number is signed.
+      `0xF & a` must give 5.
+      A 4-bit and a 12-bit operand give a 12-bit result.
+      A narrow signed -1 is sign-extended (its top bit is copied upward). A narrow unsigned 15 is zero-extended (zeros are added).
+  test/9:
+    lines: 782-800
+    hash: ba59f5c324ac
+    summary: Tests the five carry-save adders against ordinary arithmetic on random inputs.
+    check: f1121cac81e6
+    text: |-
+      A carry-save adder (CSA) turns three numbers into a sum word and a carry word.
+      A random generator is seeded with 1, so any failure repeats.
+      `csFns` pairs each of the five adders with a description and a plain formula for its expected total.
+      The test covers widths 1, 4, 8, 20 and 24 bits, both signed and unsigned.
+      Each combination gets 200 rounds. Each round draws three numbers and tries all five adders on them.
+      The sum plus the carry, cut to the width, must equal the formula's result cut the same way.
+      Both output words must also have the input width.
+  test/10:
+    lines: 802-819
+    hash: 1a0c78ff0da6
+    summary: Checks that adders reject bad inputs, and checks the constructor's defaults.
+    check: 0add4977aa0c
+    text: |-
+      Each of the five adders is called with one input of a different width. It is also called with a plain integer as an input.
+      Each call must raise `AssertionError` with the message `widths differ` or `not a TwoCmplt`.
+      The constructor (which creates a number) is then checked.
+      `TwoCmplt(127)` must be 16 bits, unsigned, value 127.
+      `TwoCmplt()` must be 0 with 16 bits.
+      A value of -5 must give a signed number, even with `signed=False`.
+      250 in 8 bits is unsigned by default. With `signed=True` it must read as -6.
+  test/11:
+    lines: 820-848
+    hash: adf278ea1562
+    summary: Checks which results come out signed or unsigned.
+    check: 66f2fa496740
+    text: |-
+      NOT of unsigned 5 must be unsigned 250. Unsigned 3 - 5 must wrap to unsigned 254.
+      The rule tested next: a result is signed if either operand is, and a negative integer counts as signed.
+      `s1` is signed 1 and `u200` is unsigned 200, both 8 bits.
+      Addition and subtraction are tried in both orders, and also with -1.
+      `3 - u200` and `u200 + 1` must stay unsigned.
+      `+=`, `-=`, XOR and AND with mixed operands must give signed results.
+      Multiplying `u200` by -1 must give signed -200 in 16 bits.
+      `csA3` with one signed input must give signed outputs.
+      `concatSegs`, which joins a list of bit segments, must be signed only if a segment is. It must also leave the caller's list unchanged.
+  test/12:
+    lines: 850-877
+    hash: 640a955341dc
+    summary: Checks signed multiplication and the overflow, carry and zero flags.
+    check: bbb966f8dda1
+    text: |-
+      Signed 4-bit -1 times itself must give 1 in 8 bits. Unsigned 200 × 3 must give unsigned 600 in 16 bits.
+      A helper `flg` checks a result's value and two flags.
+      `ovflw` (overflow) means the exact result does not fit.
+      `crry` (carry) is the carry out of the top bit. For subtraction, true means no borrow was needed.
+      Both flags are checked for additions and subtractions near the limits, including `+=`.
+      The `zero` property must be true for 255 + 1 in unsigned 8 bits, and false for 255.
+      They are also checked for left shifts, for negating -128, and for a multiply that fits its wider result.
+  test/13:
+    lines: 879-910
+    hash: 8a6e3ab5b291
+    summary: Checks product widths, division, saturation, bit reductions and bit access.
+    check: 1ddec3928116
+    text: |-
+      Unsigned 4-bit AND 12-bit gives 12 bits. A `multN` case must give -3.
+      With the global setting `Glbls.mltTruncate` on (`True`, `'true'` or `1`), a product keeps only the top bits, at the wider width.
+      With it off, an 8-bit by 12-bit product is 20 bits.
+      `/` must round toward zero, and `%` (remainder) must take the sign of the left number.
+      Division by zero must saturate (stick at a limit) and set overflow. So must -128 / -1 flag overflow.
+      `Glbls.addMode` is set to `'saturate'` to check clamped addition and subtraction, then set to `'overflow'`.
+      `andR`, `orR` and `xorR` test whether all bits are 1, any bit is 1, and the parity (odd count of ones).
+      On `x` (-11), `selBit` and `selBits` read bits. `setBit` then changes `x` to -12.
+  test/14:
+    lines: 911-929
+    hash: b54f17a17983
+    summary: Checks bit setting, conversions, comparisons, extreme shifts and multi-number adders.
+    check: 5e4650e44e51
+    text: |-
+      `setBits` on the changed `x` must give -4.
+      `set(300)` wraps to 44. `setNbits` changes the width, keeping the sign when widening and the low bits when narrowing.
+      `toDbl` (to a float, a decimal number), `hex` and `bin` (bit text) are checked.
+      `==` between TwoCmplt numbers needs equal value and width. Unsigned 255 is not -1.
+      `<` and `>` are checked, as are plain integers on the left of `-`, `+` and `*`.
+      `abs(-128)` must flag overflow.
+      `sgnd` and `unsgnd` reread the same bits as signed or unsigned. `resize` and `trunc` (keep low bits) change width.
+      Shifting by 70 gives 0 with overflow on the left, and -1 for -11 on the right.
+      For the values 1 to 4, `csAddN` must give 10 and `csAdd3Subt1` 2 (1+2+3-4). `csAdd2Subt1` on 4, 2, 1 must give 5 (4+2-1).
+  test/15:
+    lines: 931-947
+    hash: 31c2509f5184
+    summary: Checks floor division and floor remainder.
+    check: 024e04f5918e
+    text: |-
+      Floor division rounds the quotient down, toward minus infinity. So -7 // 2 is -4.
+      It is checked as `//`, as the method `floorDiv` and as the function `floorDiv`.
+      Cases include mixed signs, an exact division, an unsigned number and mixed widths (the result is 8 bits).
+      Dividing by zero and -128 // -1 must give -128 with the overflow flag set.
+      `floorMod` is the matching remainder. It takes the sign of the divisor (the number divided by).
+      For five pairs of values, quotient × divisor + remainder must equal the original number.
+  test/16:
+    lines: 948-959
+    hash: 1cfabd4fe195
+    summary: Checks joining segments that include plain integers, then ends the test.
+    check: 00cae74bc1be
+    text: |-
+      `concatSegs` is given lists mixing TwoCmplt numbers and plain integers.
+      4-bit 3 followed by 5 must give `0011101`: 7 bits, unsigned.
+      2-bit 1 followed by -1 must give 3: 3 bits, signed.
+      -3 followed by a 2-bit 0 must give -12: 5 bits, signed.
+      1-bit 1 followed by 0 must give 2: 2 bits, unsigned.
+      Then `cf` (unsigned 200) is multiplied by `a` (-11). The product is shifted right by 8 and turned into a plain integer, `sm_int`.
+      That last result is not checked. The function returns 0.
+  setup#2:
+    lines: 961-963
+    hash: bc2e8d1054ee
+    summary: Runs a test when the file is executed directly.
+    check: 0e2999db7ad0
+    text: |-
+      This block checks the special variable `__name__`, which Python sets for each file.
+      It equals `'__main__'` only when the file is run directly as a program.
+      It does not when the file is imported, meaning loaded by other code for reuse.
+      When run directly, the block first calls `test()`. The code of `test` is not shown here.
+      It then sets the variable `a` to 1. The lines shown do not use `a` afterwards.

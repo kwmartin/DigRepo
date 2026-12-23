@@ -1,0 +1,172 @@
+v {xschem version=3.4.8RC file_version=1.3
+* xschem is copyright 2022 Stefan Frederik Shippers
+* converted from Viewdraw V51
+}
+G {}
+K {
+type=subcircuit
+format="@spiceprefix@name @pinlist  @symname  M=@M"
+verilog_format="@MODEL #( .circuit( \\"@circuit\\\\\\" ) ) @name ( @pinlist );"
+template="name=X1 spiceprefix=X circuit=analog MODEL=KM_TRN_ARRY4B_12 M=1 M=1"
+generic_type="VDD=string VSS=string MODEL=string circuit=string"
+extra="MODEL circuit"
+verilog_netlist=true
+schematic=../std28_lib/km_lib/sch/KM_TRN_ARRY4B_12.sch
+}
+V {}
+S {}
+F {}
+E {}
+L 4 94 230 80 230 {}
+L 4 94 130 80 130 {}
+L 4 80 118 80 142 {}
+L 4 80 218 80 242 {}
+L 4 76 212 76 216 {}
+L 4 76 212 78 214 {}
+L 4 76 216 78 214 {}
+L 4 80 214 74 214 {}
+L 4 72 206 72 214 {}
+L 4 74 204 74 216 {}
+L 4 80 202 80 206 {}
+L 4 80 214 80 218 {}
+L 4 44 210 72 210 {}
+L 4 80 206 74 206 {}
+L 4 80 146 74 146 {}
+L 4 72 154 72 146 {}
+L 4 74 156 74 144 {}
+L 4 80 158 80 154 {}
+L 4 80 146 80 142 {}
+L 4 78 148 78 144 {}
+L 4 76 146 78 144 {}
+L 4 76 146 78 148 {}
+L 4 44 150 72 150 {}
+L 4 80 154 74 154 {}
+L 4 94 310 80 310 {}
+L 4 94 270 80 270 {}
+L 4 80 246 74 246 {}
+L 4 44 250 72 250 {}
+L 4 80 254 80 258 {}
+L 4 80 242 80 246 {}
+L 4 74 244 74 256 {}
+L 4 72 246 72 254 {}
+L 4 80 254 74 254 {}
+L 4 76 256 78 254 {}
+L 4 76 252 78 254 {}
+L 4 76 252 76 256 {}
+L 4 80 114 74 114 {}
+L 4 44 110 72 110 {}
+L 4 76 106 78 108 {}
+L 4 76 106 78 104 {}
+L 4 78 108 78 104 {}
+L 4 80 106 80 102 {}
+L 4 80 118 80 114 {}
+L 4 74 116 74 104 {}
+L 4 72 114 72 106 {}
+L 4 80 106 74 106 {}
+L 4 44 30 72 30 {}
+L 4 80 34 74 34 {}
+L 4 80 26 74 26 {}
+L 4 72 34 72 26 {}
+L 4 74 36 74 24 {}
+L 4 80 38 80 34 {}
+L 4 80 26 80 22 {}
+L 4 78 28 78 24 {}
+L 4 76 26 78 24 {}
+L 4 76 26 78 28 {}
+L 4 80 66 74 66 {}
+L 4 72 74 72 66 {}
+L 4 74 76 74 64 {}
+L 4 80 78 80 74 {}
+L 4 80 66 80 62 {}
+L 4 76 292 76 296 {}
+L 4 76 292 78 294 {}
+L 4 76 296 78 294 {}
+L 4 80 294 74 294 {}
+L 4 72 286 72 294 {}
+L 4 74 284 74 296 {}
+L 4 80 282 80 286 {}
+L 4 80 294 80 298 {}
+L 4 76 332 76 336 {}
+L 4 76 332 78 334 {}
+L 4 76 336 78 334 {}
+L 4 80 326 74 326 {}
+L 4 80 334 74 334 {}
+L 4 74 324 74 336 {}
+L 4 80 322 80 326 {}
+L 4 80 334 80 338 {}
+L 4 44 290 72 290 {}
+L 4 80 286 74 286 {}
+L 4 78 68 78 64 {}
+L 4 76 66 78 64 {}
+L 4 76 66 78 68 {}
+L 4 44 70 72 70 {}
+L 4 80 38 80 62 {}
+L 4 80 74 74 74 {}
+L 4 72 326 72 334 {}
+L 4 44 330 72 330 {}
+L 4 80 298 80 322 {}
+L 4 94 90 80 90 {}
+L 4 94 50 80 50 {}
+L 4 110 180 80 180 {}
+L 4 80 158 80 202 {}
+L 4 80 258 80 282 {}
+L 4 80 78 80 102 {}
+B 5 137.5 227.5 142.5 232.5 {name=SN4 dir=inout sim_pinnumber=12}
+L 4 140 230 130 230 {}
+T {SN4} 128 230 0 1 0.2 0.2 {vcenter=true}
+B 5 137.5 127.5 142.5 132.5 {name=SP4 dir=inout sim_pinnumber=16}
+L 4 140 130 130 130 {}
+T {SP4} 128 130 0 1 0.2 0.2 {vcenter=true}
+B 5 -2.5 207.5 2.5 212.5 {name=GN4 dir=in sim_pinnumber=4}
+L 4 0 210 10 210 {}
+T {GN4} 12 210 0 0 0.2 0.2 {vcenter=true}
+B 5 -2.5 147.5 2.5 152.5 {name=GP4 dir=in sim_pinnumber=8}
+L 4 0 150 10 150 {}
+T {GP4} 12 150 0 0 0.2 0.2 {vcenter=true}
+B 5 -2.5 327.5 2.5 332.5 {name=GN1 dir=in sim_pinnumber=1}
+L 4 0 330 10 330 {}
+T {GN1} 12 330 0 0 0.2 0.2 {vcenter=true}
+B 5 -2.5 287.5 2.5 292.5 {name=GN2 dir=in sim_pinnumber=2}
+L 4 0 290 10 290 {}
+T {GN2} 12 290 0 0 0.2 0.2 {vcenter=true}
+B 5 -2.5 247.5 2.5 252.5 {name=GN3 dir=in sim_pinnumber=3}
+L 4 0 250 10 250 {}
+T {GN3} 12 250 0 0 0.2 0.2 {vcenter=true}
+B 5 -2.5 27.5 2.5 32.5 {name=GP1 dir=in sim_pinnumber=5}
+L 4 0 30 10 30 {}
+T {GP1} 12 30 0 0 0.2 0.2 {vcenter=true}
+B 5 -2.5 67.5 2.5 72.5 {name=GP2 dir=in sim_pinnumber=6}
+L 4 0 70 10 70 {}
+T {GP2} 12 70 0 0 0.2 0.2 {vcenter=true}
+B 5 -2.5 107.5 2.5 112.5 {name=GP3 dir=in sim_pinnumber=7}
+L 4 0 110 10 110 {}
+T {GP3} 12 110 0 0 0.2 0.2 {vcenter=true}
+B 5 77.5 357.5 82.5 362.5 {name=SN1 dir=inout sim_pinnumber=9}
+L 4 80 360 80 350 {}
+T {SN1} 82 347.5 2 1 0.2 0.2 {vcenter=false}
+B 5 137.5 307.5 142.5 312.5 {name=SN2 dir=inout sim_pinnumber=10}
+L 4 140 310 130 310 {}
+T {SN2} 128 310 0 1 0.2 0.2 {vcenter=true}
+B 5 137.5 267.5 142.5 272.5 {name=SN3 dir=inout sim_pinnumber=11}
+L 4 140 270 130 270 {}
+T {SN3} 128 270 0 1 0.2 0.2 {vcenter=true}
+B 5 77.5 -2.5 82.5 2.5 {name=SP1 dir=inout sim_pinnumber=13}
+L 4 80 0 80 10 {}
+T {SP1} 82 12.5 0 0 0.2 0.2 {vcenter=false}
+B 5 137.5 47.5 142.5 52.5 {name=SP2 dir=inout sim_pinnumber=14}
+L 4 140 50 130 50 {}
+T {SP2} 128 50 0 1 0.2 0.2 {vcenter=true}
+B 5 137.5 87.5 142.5 92.5 {name=SP3 dir=inout sim_pinnumber=15}
+L 4 140 90 130 90 {}
+T {SP3} 128 90 0 1 0.2 0.2 {vcenter=true}
+B 5 137.5 177.5 142.5 182.5 {name=O dir=inout sim_pinnumber=17}
+L 4 140 180 130 180 {}
+T {O} 128 180 0 1 0.2 0.2 {vcenter=true}
+B 5 -2.5 347.5 2.5 352.5 {name=VDDA,VSSA dir=in sim_pinnumber=18}
+L 4 0 350 10 350 {}
+T {12} 50 270 0 0 0.2 0.2 {font=Monospace}
+T {15} 50 90 0 0 0.2 0.2 {font=Monospace}
+A 4 80.000000 180.000000 2.000000 0 360 {}
+B 4 10 10 130 350 {fill=false}
+T {@name} -22.5 -27.5 0 0 0.2 0.2 {}
+T {@symname} -22.5 370 0 0 0.2 0.2 {}

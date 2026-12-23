@@ -1,0 +1,39 @@
+# KM_SCRMBLR: structural file converted by CarrySave tools/v2struct.py from
+# /home/martin/.xschem/verilogParse/ver_lib/KM_SCRMBLR.v
+# (the cell's real connections; a model of the cell, checked by tools/arch_vcheck.py and its bench).
+block: {name: KM_SCRMBLR}
+inputs:
+  - {name: "DIN", width: 1}
+  - {name: "INIT", width: 1}
+  - {name: "CLK", width: 1}
+outputs:
+  - {name: "OP", width: 1}
+  - {name: "ON", width: 1}
+cells:
+  EXOR1_2X1: {sym: diglib28/sym/EXOR1_2X1.sym, model: xor2}
+  DR_3X2: {sym: diglib28/sym/DR_3X2.sym, model: dr, state: True}
+  EXNOR1_2X1: {sym: diglib28/sym/EXNOR1_2X1.sym, model: xnor2}
+instances:
+  - {name: EXNOR1, cell: EXNOR1_2X1, level: 1, pins: {"A": "QP[13]", "B": "QP[16]", "OUT": "EXNR1"}}
+  - {name: EXOR2, cell: EXOR1_2X1, level: 2, pins: {"A": "EXNR1", "B": "DIN", "OUT": "EXR2"}}
+  - {name: DR17, cell: DR_3X2, level: 0, pins: {"D": "EXR2", "R": "INIT", "CLK": "CLK", "QP": "OP", "QN": "ON"}}
+  - {name: DR_0, cell: DR_3X2, level: 0, pins: {"D": "EXR2", "R": "INIT", "CLK": "CLK", "QP": "QP[0]", "QN": "QN[0]"}}
+  - {name: DR_1, cell: DR_3X2, level: 0, pins: {"D": "QP[0]", "R": "INIT", "CLK": "CLK", "QP": "QP[1]", "QN": "QN[1]"}}
+  - {name: DR_2, cell: DR_3X2, level: 0, pins: {"D": "QP[1]", "R": "INIT", "CLK": "CLK", "QP": "QP[2]", "QN": "QN[2]"}}
+  - {name: DR_3, cell: DR_3X2, level: 0, pins: {"D": "QP[2]", "R": "INIT", "CLK": "CLK", "QP": "QP[3]", "QN": "QN[3]"}}
+  - {name: DR_4, cell: DR_3X2, level: 0, pins: {"D": "QP[3]", "R": "INIT", "CLK": "CLK", "QP": "QP[4]", "QN": "QN[4]"}}
+  - {name: DR_5, cell: DR_3X2, level: 0, pins: {"D": "QP[4]", "R": "INIT", "CLK": "CLK", "QP": "QP[5]", "QN": "QN[5]"}}
+  - {name: DR_6, cell: DR_3X2, level: 0, pins: {"D": "QP[5]", "R": "INIT", "CLK": "CLK", "QP": "QP[6]", "QN": "QN[6]"}}
+  - {name: DR_7, cell: DR_3X2, level: 0, pins: {"D": "QP[6]", "R": "INIT", "CLK": "CLK", "QP": "QP[7]", "QN": "QN[7]"}}
+  - {name: DR_8, cell: DR_3X2, level: 0, pins: {"D": "QP[7]", "R": "INIT", "CLK": "CLK", "QP": "QP[8]", "QN": "QN[8]"}}
+  - {name: DR_9, cell: DR_3X2, level: 0, pins: {"D": "QP[8]", "R": "INIT", "CLK": "CLK", "QP": "QP[9]", "QN": "QN[9]"}}
+  - {name: DR_10, cell: DR_3X2, level: 0, pins: {"D": "QP[9]", "R": "INIT", "CLK": "CLK", "QP": "QP[10]", "QN": "QN[10]"}}
+  - {name: DR_11, cell: DR_3X2, level: 0, pins: {"D": "QP[10]", "R": "INIT", "CLK": "CLK", "QP": "QP[11]", "QN": "QN[11]"}}
+  - {name: DR_12, cell: DR_3X2, level: 0, pins: {"D": "QP[11]", "R": "INIT", "CLK": "CLK", "QP": "QP[12]", "QN": "QN[12]"}}
+  - {name: DR_13, cell: DR_3X2, level: 0, pins: {"D": "QP[12]", "R": "INIT", "CLK": "CLK", "QP": "QP[13]", "QN": "QN[13]"}}
+  - {name: DR_14, cell: DR_3X2, level: 0, pins: {"D": "QP[13]", "R": "INIT", "CLK": "CLK", "QP": "QP[14]", "QN": "QN[14]"}}
+  - {name: DR_15, cell: DR_3X2, level: 0, pins: {"D": "QP[14]", "R": "INIT", "CLK": "CLK", "QP": "QP[15]", "QN": "QN[15]"}}
+  - {name: DR_16, cell: DR_3X2, level: 0, pins: {"D": "QP[15]", "R": "INIT", "CLK": "CLK", "QP": "QP[16]", "QN": "QN[16]"}}
+# Bench protocol (CarrySave tools/arch_vectors.py): INIT high over the first clock edge, then one vector per
+# period, compared with Struct.run_cycles (registers load on the falling edge of CLK).
+bench: {protocol: clocked, init: INIT}

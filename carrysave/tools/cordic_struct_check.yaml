@@ -1,0 +1,14 @@
+# Settings and texts of tools/cordic_struct_check.py.
+# advance: clocks by which ZP, S0, REV arrive before their X0, Y0; latency: clocks from X0, Y0 to X, Y.
+circuits:
+  r16: {file: dsp/cordic/cordic_r16.yml, advance: 1, latency: 2}
+  bf14: {file: dsp/cordic/cordic_bf14.yml, advance: 0, latency: 14}
+clocked_phases: 3000          # random phases, a new one each clock, for the clocked check
+max_ratio: 4.0                # load ratio: load of a net / input of the inverter driving it (~/.claude/CLAUDE.md)
+inv2_fF: 0.9155               # input of INV2_1X1; a driver of strength n (NAME<n>_..., FFs: _4X2 -> 4) counts n/2 of it
+texts:
+  phases: '$name: all $n phases, registers as wires: $bad phases where X or Y differs from the Python model'
+  clocked: '$name: $n random phases, one per clock, Struct.run_cycles: $bad outputs differ; X, Y $lat clocks after X0, Y0'
+  size: '$name: $ff flip-flops, $gates other gates: $by'
+  loads: '$name: nets with load ratio over $max (pins only, no wiring): $bad of $nets; also $lib driven from inside the library adders CLA*, CSA*'
+  load: '    $net  $ratio  ($load fF, driven by $drv)'

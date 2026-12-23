@@ -1,0 +1,147 @@
+program: tools/arch_vcheck.py
+analyzed: '2026-12-18'
+machine: g22
+model: sonnet
+source: bc06cfae6c2c
+complete: true
+overview: |-
+  The program takes pairs of files from the command line. Each pair is a structural YAML file describing a generated cell, and the Verilog netlist that xschem (a schematic tool) wrote for that cell's schematic.
+  For each pair it reads the cell's own module from the netlist. It then compares the ports, the set of instances, each instance's cell, and every bit of every pin against what the YAML says. It also checks that every net that is read is driven by something.
+  It prints one summary line per cell, followed by up to 20 differences. The exit code is 1 if any difference was found, otherwise 0. With no arguments, or an odd number of arguments, it exits showing the usage text at the top of the file.
+overview_check: 28c61b944859
+lines:
+  1: setup
+  26: split_top
+  39: expand
+  53: module
+  69: bitname
+  78: model_name
+  85: check
+  86: check/1
+  112: check/2
+  133: check/3
+  161: setup#2
+tasks:
+  setup:
+    lines: 1-23
+    hash: 26a39186f723
+    summary: Imports, path setup, and module-level constants for the netlist check.
+    check: 5ee9c3b3d9b6
+    text: |-
+      Lines 12-15 import re (regular expressions), sys, Path (file paths) and Template (string templates with $names).
+      Line 17 adds the folder lib, next to this script's parent folder, to the import search path. Line 18 then imports helpers from arch_netlist: STD28, SUPPLY, Struct, parallel_arrays, parse_sym and pinkey. The source does not show their code; later code uses them to read the YAML, find symbol files and name pins.
+      Line 20 defines setTmplt, which fills a template string from a dictionary.
+      TIE maps constant 0 to the net name Z and constant 1 to H.
+      PDIMS starts empty and is filled by module() with the two-dimensional ports of the module being checked.
+      LINE is the summary line template used at the end of check().
+  split_top:
+    lines: 26-36
+    hash: 9c1d1ea9feb8
+    summary: Splits a string on commas that are not inside curly braces.
+    check: 433e3a8f3c81
+    text: |-
+      Input: a string s, such as the argument list of an instance.
+      It walks the string one character at a time, keeping a depth counter. A "{" raises the depth and a "}" lowers it. The cur variable collects the current piece.
+      When it sees a comma at depth 0, it saves the stripped piece into out and starts a new piece. Any other character, including the brace characters, is added to cur.
+      At the end, the last piece is added if it is not empty after stripping. Otherwise only the saved pieces are returned.
+      Output: a list of strings. Commas inside braces are kept so that a Verilog concatenation (a group written as {a,b}) stays whole.
+  expand:
+    lines: 39-50
+    hash: 3b91a39cfde6
+    summary: Turns one Verilog connection into a list of single-bit names.
+    check: 7c4f31072653
+    text: |-
+      Input: one connection text arg. Output: a list of bit names, most significant bit (MSB) first.
+      It strips spaces first. Then there are four cases:
+      If the text starts with "{", it is a concatenation. The code removes the outer braces, splits the inside with split_top, and expands each part recursively, joining all results.
+      If the text is exactly "VDD,VSS", it is returned as one item, because that is the supply pin.
+      If it matches a name, optional fixed indexes like [3], and a final range like [7:0], it gives one name per index. The range runs from the high to the low value, or upward if the first number is lower. Each name is the base name, the fixed indexes, then the single index.
+      Otherwise the text is returned as a one-item list.
+  module:
+    lines: 53-66
+    hash: 867a9a845a77
+    summary: Reads one module from netlist text, returning its port widths and instances.
+    check: 7ac18c0e23ae
+    text: |-
+      Inputs: the full netlist text vtext and a module name.
+      Step 1: it searches for the text between "module NAME" and "endmodule". If not found, the program exits with an error message.
+      Step 2: for each input or output wire declaration, it reads the optional range such as [7:0] and the port names. Each range gives a size (high minus low plus 1). A name list like "OP,ON" is split into separate ports, except "VDD,VSS", which stays one name.
+      Step 3: a port's width is the product of two sizes if it has two ranges, the single size if it has one, and 1 if none. Two-range ports are also recorded in the global PDIMS.
+      Step 4: it finds every instance, meaning a cell name, an optional parameter group, an instance name and the argument text. Each is stored as (cell, list of expanded connections), the arguments being split by split_top and expanded by expand.
+      Output: ports (name to width) and insts (instance name to cell and connections).
+  bitname:
+    lines: 69-75
+    hash: 40bee9e7c247
+    summary: Gives the netlist bit name for one net bit from the YAML structure.
+    check: fc7440aea2cd
+    text: |-
+      Inputs: s, the Struct of the cell, and r, a pair describing one bit.
+      If the first item of r is the text '1', the bit is a constant, and the result is the tie net name from TIE (Z or H) for the value in r[1].
+      Otherwise r is a net name and a bit number b.
+      If the net is a two-dimensional one (in s.dims), the width w is the second size, and the name is net[b // w][b % w], meaning row and column.
+      Otherwise a net of width 1 is returned by name alone, and wider nets as net[b].
+      This makes the YAML's bit numbering match how the netlist writes names.
+  model_name:
+    lines: 78-82
+    hash: 3a41989373e1
+    summary: Finds the module name the netlist uses for a cell.
+    check: f00dce5be007
+    text: |-
+      Inputs: a cell name and the path of its symbol (.sym) file.
+      If the file does not exist, the cell name itself is returned.
+      Otherwise it reads the file text and looks for MODEL= followed by a word. If found, that word is returned (for example DG_EXOR1_3X1). If not, the cell name is returned.
+      The reason is that xschem writes the model name, not always the cell name, into the netlist.
+  check:
+    lines: 85-158
+    hash: 8f5552b0bf1c
+    summary: Checks one cell's netlist against its YAML; prints differences and returns their count.
+    check: 17225d0a2117
+    text: |-
+      Inputs: a YAML path and a netlist path. Output: the number of differences found, after printing a summary line and up to 20 differences.
+      Section 1 (lines 85-111) builds the expected instances from the YAML, checking the ports on the way.
+      Section 2 (lines 112-132) adds the constant tie cells, then checks that every net that is read is driven.
+      Section 3 (lines 133-158) compares each instance and each pin bit with the netlist, then prints and returns the count.
+  check/1:
+    lines: 85-111
+    hash: f5ddc881f1ed
+    summary: Checks ports and builds the expected instance table from the YAML.
+    check: b0e10da7dcdf
+    text: |-
+      Line 86 loads the YAML as a Struct. Line 87 reads the netlist and extracts the cell's module. Line 88 starts the list bad and the bit counter nbits.
+      Lines 89-93 build want, the width of each input and output in the YAML. Each is compared with the netlist ports. A port missing, or with another width, is added to bad. The port "VDD,VSS" must also exist.
+      Line 94 sets the folder km_lib next to the netlist's parent folder. Line 95 starts expected and dirs_of, with pin directions already set for the tie cells DG_TILO and DG_TIHI. Line 96 gets parallel_arrays, instances that the generator drew as one array.
+      In the loop over instances (lines 97-111): for a merged instance, the name becomes the array name, and the instance is set to count 1 with starting index k. It finds the symbol file, first in km_lib/sym and otherwise under STD28. It reads the pin order from the symbol. The base name has any "[...]" removed.
+      For each copy, the instance name gets a suffix _N if it is an array, else the base name. It records each pin's direction for the model, and stores in expected the model name, the pin order and each pin's list of bit names, LSB first reversed to MSB first.
+  check/2:
+    lines: 112-132
+    hash: 21f43b4359e5
+    summary: Adds the constant tie cells, then finds nets that are read but never driven.
+    check: b26eea74dcde
+    text: |-
+      Line 113 collects used, every bit name in all expected pins.
+      Lines 114-117: for each constant (Z with cell DG_TILO and instance TILO_Z, H with DG_TIHI and TIHI_H), if the constant is used, nothing in the YAML drives it, and the netlist has that tie instance, the code adds the instance to expected. The pin order comes from the TI_LO or TI_HI symbol, and its OUT pin carries the net. The generator adds these cells itself.
+      Lines 119-120 define bitnames, which lists a port's bit names: row and column names for a 2-D port, the bare name for width 1, else name[i].
+      Line 121 starts driven with every bit of every module port, since inputs drive the inside.
+      Lines 122-129: for each netlist instance that is expected, it takes the pin order and pin directions. For each pin, except the supply pin, an output pin adds its bits to driven. Any other pin is added to reads with the instance name, pin and bits.
+      Lines 130-132: for each read, bits that are not driven, not VSS or VDD and not a constant like 4'b0 are collected. If any, a difference is added that shows up to three.
+  check/3:
+    lines: 133-158
+    hash: 9522a8634e08
+    summary: Compares each instance and pin bit with the YAML, then prints results.
+    check: 7d38782f50d4
+    text: |-
+      Line 133 loops over all instance names from either side, sorted. One missing from the netlist, or not in the YAML, is reported and skipped.
+      Lines 136-138 get the expected and found data. A different cell is reported.
+      Lines 139-144: if the netlist has more arguments than the symbol has pins and some pin name has a comma (like "OP,ON") other than the supply, the extra arguments are merged. Each such pin takes as many arguments as it has names, joined into one list.
+      Line 145: if the count still differs from the symbol, it is reported and the instance skipped.
+      Lines 146-155: for each pin, the supply pin must be ["VDD,VSS"] or ["VDD","VSS"], else it is reported. For the others, nbits grows by the expected bit count. Where the expected bit is Z or H, a netlist VSS or VDD is accepted as Z or H. If the lists differ, a difference with the sizes and up to three differing pairs is added.
+      Line 156 prints the summary from LINE with cell name, instance count, bit count with thousands separators, and difference count. Line 157 prints up to 20 differences. Line 158 returns the count.
+  setup#2:
+    lines: 161-164
+    hash: 4bbad8b250bc
+    summary: Command-line entry point running check on each file pair.
+    check: 6d4af58c267a
+    text: |-
+      This runs only when the file is run as a script. It takes the arguments after the program name.
+      If there are none or the count is odd, the program exits with the usage text (the module docstring).
+      Otherwise it calls check on each consecutive pair (YAML file, netlist), adds up the differences, and exits with 1 if the total is not zero, else 0.

@@ -1,0 +1,41 @@
+# Technology calibration inputs for tech_calibrate.py (docs/StaticAnalysis_101.md,
+# section 1). One folder per technology under SimLib/TechCal/.
+technology: std28
+schematic: ~/.xschem/std28_lib/km_tb_lib/sch/TST_INVRTR.sch
+
+# Simulation conditions (as the SimLib characterization runs)
+options: rseries=0.1m rshunt=1.0e10
+temp_c: 53
+models:
+  - ~/IC_Design/Testbenches/NgSpice/SimLib/TechCal/std28/std28_models.inc   # compiled models (tools/bake_models.py)
+osdi: /home/martin/IC_Design/Testbenches/NgSpice/osdi_libs/std28_bsimimg.osdi
+vdd: 0.8
+params:                      # the technology's .param set (geometry factors)
+  GNOISER: '1'
+  GAMMA: '5e-9'
+  F1: "'4*GAMMA'"
+  J1: "'13*GAMMA'"
+  JL: "'J1'"
+  F2: "'40*GAMMA'"
+  J2: "'40*GAMMA'"
+  VSS: '0.0'
+
+# The calibration circuit (TST_INVRTR): INV0 -> INV2_1X1 -> NV1 -> INV4_1X1, and
+# INV0 -> IDL_INV1 -> NV3 -> INV4_1X1, each output with the nominal wiring.
+wiring_cap: 2f               # nominal wiring capacitance (designer, 2026-10-22)
+wiring_caps: [C1, C3]        # the schematic's caps on NV1 and NV3, set to wiring_cap
+idl_instance: XINV_IDL1
+inv_out: NV1                 # INV2_1X1's output: TR0, TF0
+idl_out: NV3                 # IDL_INV1's output: matched to TR0, TF0
+idl_out_source: BLIM         # the IDL's output source (its current gives the charge)
+load_width: 108              # INV4_1X1's input width (sum of its transistor widths)
+initial_current: 75u         # IR = IF in simulation 1
+edge_at: 100p                # INV0 rises here, falls edge_width later
+edge_width: 200p
+tran_step: 0.1p
+tran_stop: 600p
+
+# The cell library, for gate_line.py (docs/StaticAnalysis_101.md section 2): a cell's
+# schematic is <cell_library>/<dir>/sch/<cell>.sch, the first of cell_dirs that has it.
+cell_library: ~/.xschem/std28_lib
+cell_dirs: [diglib28, cstmdig28, km_lib]

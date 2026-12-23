@@ -1,0 +1,78 @@
+# Settings and texts of models/cordic/radix16b_model.py (the 24-bit two-stage sine and cosine generator, "version C").
+# The digit tables, thresholds and arcsin constants are those of radix16_model.yaml.
+
+# Widths: version C chosen by the designer, 2026-12-17 (docs/decisions.md).
+phase_bits: 24          # of the accumulator's 36: 3 sector, 4 slice, 17 fine
+frac: 23                # fraction bits of X0/Y0, X1/Y1, X, Y and of every adder row; with the sign, 24 bits
+r_frac: 10              # fraction bits kept below r's LSB (2^-21 rad) in the 24-bit angle adder
+
+# Stage 2 makes the amplitude grow by r*r/2. Correction: subtract g*M/2^23, g by a = |r| >> 8 (0..17), one entry per a.
+gain: [0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 8, 8, 8, 8, 16, 16]
+headroom: 4             # table amplitude lowered by 4 * 2^-20, so that no result reaches 1.0
+
+report:
+  samples: 65536
+  words: [848387982, 8483885321, 21588860646]     # frequency words: 0.01235, 0.12346, 0.31416 of the clock
+
+# One phase step by step (`radix16b_model.py PHASE [--debug]`; docs/radix16b_model.md, lib/step_by_step.py).
+# stops: the functions the debugger stops in; run is always the first stop.
+# steps: the printed steps. in: the function; call: which call of it, 0 = the first; values: its variables at its end.
+example:
+  phase: 1693607
+  stops: [angle, stage1, stage2]
+  steps:
+    - in: run
+      what: split the phase and read the tables
+      values: {s0: "bit 21: odd eighth of the turn", s1: "bit 22: odd quarter", s2: "bit 23: second half", sl: "table slice",
+               fine: "lowest 17 bits: place inside the slice", swap: "1 = X and Y exchanged", X0: "cosine of the slice's middle x 2^23",
+               Y0: "sine of the slice's middle x 2^23"}
+    - in: angle
+      what: choose d, and find the angle r left for stage 2
+      values: {z: "distance from the slice's middle, phase steps", zt: "its top 7 bits", neg: "1 = z is negative", m: "size of zt", mag: "|d|",
+               shifts: "places each copy of z is shifted left", rows: "the 5 shifted copies of z", a: "stage 1 angle, units of 2^-21 rad",
+               const: "minus that angle, with 10 more fraction bits, + 512 for rounding", total: "sum of the rows and const",
+               r: "angle left for stage 2, units of 2^-21 rad"}
+    - in: stage1
+      call: 0
+      what: "X1: main = X0, other = Y0"
+      values: {main: "X0", other: "Y0", sub: "1 = subtract the d part", row_a: "a x Y0 / 2^8", row_b: "b x Y0 / 2^8", sub_b: "1 = subtract row_b",
+               turn_a: "row_a with its sign", turn_b: "row_b with its sign", row_sq1: "sq1 x X0 / 2^17", row_sq2: "sq2 x X0 / 2^17",
+               row_sq3: "sq3 x X0 / 2^17", result: "X1"}
+    - in: stage1
+      call: 1
+      what: "Y1: main = Y0, other = X0"
+      values: {main: "Y0", other: "X0", sub: "1 = subtract the d part", row_a: "a x X0 / 2^8", row_b: "b x X0 / 2^8", sub_b: "1 = subtract row_b",
+               turn_a: "row_a with its sign", turn_b: "row_b with its sign", row_sq1: "sq1 x Y0 / 2^17", row_sq2: "sq2 x Y0 / 2^17",
+               row_sq3: "sq3 x Y0 / 2^17", result: "Y1"}
+    - in: stage2
+      call: 0
+      what: "X2: main = X1, other = Y1"
+      values: {main: "X1", other: "Y1", sub: "1 = subtract the r part", digs: "digits of r, lowest first; digit i is worth 4^i",
+               rows: "one row per digit, with its sign", step: "|r| / 256, rounded down", g: "correction for this step", gain_row: "g x X1 / 2^23",
+               result: "X2"}
+    - in: stage2
+      call: 1
+      what: "Y2: main = Y1, other = X1"
+      values: {main: "Y1", other: "X1", sub: "1 = subtract the r part", digs: "digits of r, lowest first; digit i is worth 4^i",
+               rows: "one row per digit, with its sign", step: "|r| / 256, rounded down", g: "correction for this step", gain_row: "g x Y1 / 2^23",
+               result: "Y2"}
+    - in: run
+      what: put the signs on
+      values: {X3: "the final X", Y3: "the final Y"}
+
+texts:
+  example_head: "Phase P = $P of 16777216 = $deg degrees. The names are the program's variables; compare them in the debugger."
+  example_step: |
+
+    $name (line $line): $what
+  example_value: "  $var = $val   $meaning"
+  example_end: |
+
+    Exact cosine and sine x 2^23: $x, $y (the tables are made 32 units small on purpose: headroom)
+  debug_head: |
+
+    Debugger. Stops: the start of run, then $stops (line numbers in brackets).
+    n = next line   s = step into a call   c = go on to the next stop   r = run to the end of this function
+    p NAME = print a variable   l = list the code   q = quit
+  range: 'X, Y before negation, $n random phases: $lo to $hi, units of 2^-23 (must stay 0 to 8388607)'
+  line: 'frequency $f of the clock: largest spur $spur dBc, SNR $snr dB ($n samples)'

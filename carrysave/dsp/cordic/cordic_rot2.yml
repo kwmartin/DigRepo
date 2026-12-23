@@ -1,0 +1,66 @@
+# CORDIC_ROT2: half of stage 2 (one for X2, one for Y2), combinational: S = M -/+ r*OT/2^21, rounded,
+#   and negated when INVRT = 1 (exact two's complement; 2026-12-16). S is signed, 21 bits. Before negation the value is 1 or
+#   more at all 2^20 phases, so the sign S[20] is INVRT itself (an inverter on the adder's top bit would cost 13 ps).
+#   M = the output's own input (X1 for X2), OT = the other one, both 20 bits, never negative. r comes Booth recoded:
+#   digit i (weight 4^i) is ONE[i] + 2*TWO[i], subtracted when NEG[i] = 1. Rows are 24 bits: 23 fraction bits and the sign.
+#   Row i is (digit*OT) >> (18 - 2i): 3 + 2i bits, then the complement of its sign.
+# Negation without an incrementer: -v = ~(v - 1). The adders form v - INVRT, then NS[19:0] inverts every bit. Subtracting
+#   1 output LSB (2^3) is free: row 0's bits 5..3, ~s,s,s = 4 or 3, less INVRT never go below 0: K5 = NOR, K4 = OR, K3 = XOR.
+# Constant: row 0's sign at bit 3 is written ~s,s,s at bits 5..3 and -2^5; the others -2^(3+2i): together
+#   -(2^5 + 2^5 + 2^7 + 2^9 + 2^11 + 2^13 + 2^15) = 0xFF5540, in row 0. Rounding 2^2 is in M's empty bits.
+block: {name: CORDIC_ROT2}
+inputs: [{name: M, width: 20}, {name: OT, width: 20}, {name: ONE, width: 7}, {name: TWO, width: 7}, {name: NEG, width: 7}, {name: INVRT, width: 1}]
+outputs: [{name: S, width: 21}]
+cells:
+  TI_LO: {sym: diglib28/sym/TI_LO.sym, model: tilo}
+  TI_HI: {sym: diglib28/sym/TI_HI.sym, model: tihi}
+  INV2_1X1: {sym: diglib28/sym/INV2_1X1.sym, model: inv}
+  BUF2_1X1: {sym: diglib28/sym/BUF2_1X1.sym, model: buf}
+  BUF4_1X1: {sym: diglib28/sym/BUF4_1X1.sym, model: buf}
+  BUF6_1X1: {sym: diglib28/sym/BUF6_1X1.sym, model: buf}
+  BUF8_1X1: {sym: diglib28/sym/BUF8_1X1.sym, model: buf}
+  BUF16_1X1: {sym: diglib28/sym/BUF16_1X1.sym, model: buf}
+  EXOR1_2X1: {sym: diglib28/sym/EXOR1_2X1.sym, model: xor2}
+  NOR2_2X1: {sym: diglib28/sym/NOR2_2X1.sym, model: nor2}
+  OR2_2X1: {sym: diglib28/sym/OR2_2X1.sym, model: lut, inputs: [A, B], table: {OUT: 14}}
+  BSEL2: {file: bsel2.yml}
+  CSA16_A3: {sym: km_lib/sym/CSA16_A3.sym, model: csa_a3}
+  CSA24_A3: {sym: km_lib/sym/CSA24_A3.sym, model: csa_a3}
+  CLA24: {sym: km_lib/sym/CLA24.sym, model: cla}
+instances:
+  - {name: TILO, cell: TI_LO, pins: {OUT: Z}}
+  - {name: TIHI, cell: TI_HI, pins: {OUT: O}}
+  - {name: "BUFO[14:0]", cell: BUF6_1X1, pins: {IN: "OT[19:5]", OUT: "OB[19:5]"}}
+  - {name: "BONE[6:0]", cell: BUF6_1X1, pins: {IN: "ONE[6:0]", OUT: "ON[6:0]"}}
+  - {name: "BTWO[6:0]", cell: BUF6_1X1, pins: {IN: "TWO[6:0]", OUT: "TW[6:0]"}}
+  - {name: "BNEG[3:0]", cell: BUF8_1X1, pins: {IN: "NEG[3:0]", OUT: "NG[3:0]"}}
+  - {name: "BNEH[2:0]", cell: BUF16_1X1, pins: {IN: "NEG[6:4]", OUT: "NG[6:4]"}}
+  - {name: "INEG[6:1]", cell: INV2_1X1, pins: {IN: "NG[6:1]", OUT: "NGN[6:1]"}}
+  - {name: BINV, cell: BUF16_1X1, pins: {IN: INVRT, OUT: INVB}}
+  - {name: GK5, cell: NOR2_2X1, pins: {A: "NG[0]", B: INVB, OUT: K5}}
+  - {name: GK4, cell: OR2_2X1, pins: {A: "NG[0]", B: INVB, OUT: K4}}
+  - {name: GK3, cell: EXOR1_2X1, pins: {A: "NG[0]", B: INVB, OUT: K3}}
+  - {name: "D0[2:0]", cell: BSEL2, pins: {S1: "ON[0]", D1: "{Z, OB[19:18]}", S2: "TW[0]", D2: "OB[19:17]", OUT: "U0[2:0]"}}
+  - {name: "D1[4:0]", cell: BSEL2, pins: {S1: "ON[1]", D1: "{Z, OB[19:16]}", S2: "TW[1]", D2: "OB[19:15]", OUT: "U1[4:0]"}}
+  - {name: "D2[6:0]", cell: BSEL2, pins: {S1: "ON[2]", D1: "{Z, OB[19:14]}", S2: "TW[2]", D2: "OB[19:13]", OUT: "U2[6:0]"}}
+  - {name: "D3[8:0]", cell: BSEL2, pins: {S1: "ON[3]", D1: "{Z, OB[19:12]}", S2: "TW[3]", D2: "OB[19:11]", OUT: "U3[8:0]"}}
+  - {name: "D4[10:0]", cell: BSEL2, pins: {S1: "ON[4]", D1: "{Z, OB[19:10]}", S2: "TW[4]", D2: "OB[19:9]", OUT: "U4[10:0]"}}
+  - {name: "D5[12:0]", cell: BSEL2, pins: {S1: "ON[5]", D1: "{Z, OB[19:8]}", S2: "TW[5]", D2: "OB[19:7]", OUT: "U5[12:0]"}}
+  - {name: "D6[14:0]", cell: BSEL2, pins: {S1: "ON[6]", D1: "{Z, OB[19:6]}", S2: "TW[6]", D2: "OB[19:5]", OUT: "U6[14:0]"}}
+  - {name: "X0[2:0]", cell: EXOR1_2X1, pins: {A: "U0[2:0]", B: "NG[0]", OUT: "W0[2:0]"}}
+  - {name: "X1[4:0]", cell: EXOR1_2X1, pins: {A: "U1[4:0]", B: "NG[1]", OUT: "W1[4:0]"}}
+  - {name: "X2[6:0]", cell: EXOR1_2X1, pins: {A: "U2[6:0]", B: "NG[2]", OUT: "W2[6:0]"}}
+  - {name: "X3[8:0]", cell: EXOR1_2X1, pins: {A: "U3[8:0]", B: "NG[3]", OUT: "W3[8:0]"}}
+  - {name: "X4[10:0]", cell: EXOR1_2X1, pins: {A: "U4[10:0]", B: "NG[4]", OUT: "W4[10:0]"}}
+  - {name: "X5[12:0]", cell: EXOR1_2X1, pins: {A: "U5[12:0]", B: "NG[5]", OUT: "W5[12:0]"}}
+  - {name: "X6[14:0]", cell: EXOR1_2X1, pins: {A: "U6[14:0]", B: "NG[6]", OUT: "W6[14:0]"}}
+  # rows 0-2 and 3-5 (bits 23..16 of the first are the constant 0xFF, of the second 0); each NEG is added in an empty carry bit
+  - {name: CSA_A, cell: CSA16_A3, pins: {A: "{Z, O, Z, O, Z, O, Z, O, Z, O, K5, K4, K3, W0[2:0]}", B: "{10{Z}, NGN[1], W1[4:0]}", C: "{8{Z}, NGN[2], W2[6:0]}", SUM: "SA[16:0]", CRY: "CA[16:0]"}}
+  - {name: CSA_B, cell: CSA16_A3, pins: {A: "{6{Z}, NGN[3], W3[8:0]}", B: "{4{Z}, NGN[4], W4[10:0]}", C: "{2{Z}, NGN[5], W5[12:0]}", SUM: "SB[16:0]", CRY: "CB[16:0]"}}
+  - {name: CSA_C, cell: CSA24_A3, pins: {A: "{8{O}, SA[15:0]}", B: "{7{Z}, CA[16:1], NG[0]}", C: "{8{Z}, SB[15:0]}", SUM: "SC[24:0]", CRY: "CC[24:0]"}}
+  - {name: CSA_D, cell: CSA24_A3, pins: {A: "{Z, M[19:0], O, Z, Z}", B: "{8{Z}, NGN[6], W6[14:0]}", C: "{7{Z}, CB[16:1], NG[1]}", SUM: "SD[24:0]", CRY: "CD[24:0]"}}
+  - {name: CSA_E, cell: CSA24_A3, pins: {A: "SC[23:0]", B: "{CC[23:1], NG[2]}", C: "SD[23:0]", SUM: "SE[24:0]", CRY: "CE[24:0]"}}
+  - {name: CSA_F, cell: CSA24_A3, pins: {A: "SE[23:0]", B: "{CE[23:1], NG[3]}", C: "{CD[23:1], NG[4]}", SUM: "SF[24:0]", CRY: "CF[24:0]"}}
+  - {name: CPA, cell: CLA24, pins: {A: "SF[23:0]", B: "{CF[23:1], NG[5]}", CI: "NG[6]", CO: CO, G: G, P: P, S: "{SX, SV[19:0], SR[2:0]}"}}
+  - {name: "NS[19:0]", cell: EXOR1_2X1, pins: {A: "SV[19:0]", B: INVB, OUT: "S[19:0]"}}
+  - {name: BSGN, cell: BUF2_1X1, pins: {IN: INVRT, OUT: "S[20]"}}

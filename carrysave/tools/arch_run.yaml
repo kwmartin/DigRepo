@@ -1,0 +1,50 @@
+# tools/arch_run.py: settings and messages (designer 2026-12-14; plan ~/.claude/plans/arch-sim-simulator-ui.md)
+simlib: /home/martin/IC_Design/Testbenches/NgSpice/SimLib
+python: /home/Dropbox/programming/Python/lib/venv312/bin/python3
+arch_vcd: /home/martin/.xschem/simulations/${lbench}_arch.vcd     # what Display converts for Arch Sim
+net_changes: out/arch/${lbench}/net_changes.json                  # the timing engine's per-net changes (tp_run.py --net-changes)
+check_iverilog: true      # (c): compare with the last iVerilog run before a timing run; false = off (wall time)
+inner_max_periods: 5000   # functional mode: nets inside instances are saved up to this many periods (memory; time)
+# engines each mode runs in Part A; the others fall back to the first listed, with a note (Part B adds them)
+engines:
+  functional: [swift, python]
+  timing: [swift, python, julia, rust]      # tools/tp_run.py --port (Part B item 1, 2026-12-14)
+# engines whose timing step gives each net's change times (timed waveforms; designer 2026-12-14: changes must show at
+# their times), each added once its changes equal Python's (tools/tp_ports_check.py, 0 differences at relative 1e-9 on
+# CSA16_A3, LDI_RSNTR4 and the ported TST_INCA); the timing step of any other engine runs in the first of these
+timed_events: [python, swift, rust, julia]
+# characterization times measured (gate_line.py std28 CELL --all), for the estimate given with a missing cell
+characterized_s: {MXN1_3X1: 28.5, EXNOR_3X1: 240, AB_ANC_BNC: 240}
+# steps 1 and 2 (netlist, port) and the iVerilog check are reused while none of these files has changed (time or size),
+# and the stimulus and the iVerilog run are the ones checked; --fresh runs them again. A folder: every file below it.
+inputs:
+  suffixes: [.sch, .sym, .v, .inc, .py, .yaml, .yml]
+  trees: [/home/martin/.xschem/verilogParse/lib, /home/martin/.xschem/verilogParse/ver_lib, /home/martin/.xschem/proj_lib,
+          /home/martin/.xschem/dig_lib, /home/martin/.xschem/std_dig_lib, /home/martin/.xschem/xschem_library,
+          /home/martin/IC_Design/Verilog, /home/martin/IC_Design/Testbenches/NgSpice/SimLib/lib,
+          /home/martin/IC_Design/Testbenches/NgSpice/SimLib/tools, /home/martin/IC_Design/Testbenches/NgSpice/SimLib/TstSchems,
+          /home/martin/IC_Design/Testbenches/NgSpice/SimLib/std_dig_lib, lib, tools]
+  folders: [/home/martin/.xschem/verilogParse, /home/martin/IC_Design/Testbenches/NgSpice/SimLib]   # their own files only
+  files: [/home/martin/.xschem/xschemrc, '/home/martin/IC_Design/Testbenches/NgSpice/${bench}/power_models.yml']
+  # written by the steps themselves (a schematic, symbol or program changed while they run is not: then nothing is reused)
+  written: ['*.v', '*/lib/gate_luts.yaml', '*/lib/port_certified.yaml', '*.yml']
+# the power tree printed: the deepest level whose text fits in max_lines, never fewer than min_depth levels below the
+# bench (TST_CORDIC4: 3 levels, 35 lines; TST_LDI_RSNTR4: 2 levels, 52 lines, its third would make 453)
+power_tree: {min_depth: 2, max_lines: 100}
+msg:
+  reused: "$bench: netlist, port$check unchanged since $when, reused (tools/arch_run.py --fresh runs them again)"
+  netlist: "${bench}: netlist (SimLib tools/iv_run.py --no-run)"
+  port: "${bench}: port (tools/port_bench.py${opt})"
+  stale: "  iVerilog check skipped: ${why}; rerun iVerilog to check against it"
+  fallback: "  engine ${engine} not yet available for ${mode} (Part B of the plan): using ${used}"
+  functional: "${bench}: functional, ${n} periods of ${per} ps, engine ${engine}: ${secs} s; waveforms ${vcd}"
+  inner: "${bench}: nets inside the instances (each inner cell simulated on its own inputs)"
+  inner_skipped: "  nets inside instances not saved: ${n} periods, limit ${most} (inner_max_periods, tools/arch_run.yaml)"
+  timing: "${bench}: timing and power, engine ${engine} (tools/tp_run.py)"
+  timed_vcd: "${bench}: timed waveforms (${events} changes, one per net per half-period, glitches not simulated): ${vcd}"
+  timing_in_python: "  timing step in ${used}, not ${engine}: ${engine} does not yet give each net's change times for the waveforms (timed_events, tools/arch_run.yaml)"
+  missing: |
+    ${bench}: cells without timing data (docs/procedures/timing_power.md rule 1):
+    ${cells}
+    characterize each in SimLib:  vy gate_line.py std28 CELL --all   (${estimate})
+  stopped: "${bench}: stopped at ${step} (exit ${code})"

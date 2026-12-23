@@ -1,0 +1,116 @@
+program: models/cordic/studies/cordic_24bit/variants_model.py
+analyzed: '2026-12-20'
+machine: g23
+model: sonnet
+source: 6d3988aef816
+complete: true
+overview: |-
+  The program takes 36-bit accumulator values (the running phase, where 2^36 is one full turn) and settings for bit widths and variants.
+  "Bit-exact" means the integer arithmetic reproduces the modelled hardware down to every bit.
+  It reads a coarse cosine and sine from a 16-entry table, then rotates that point in two stages to the wanted angle.
+  It gives out two integer arrays: X (cosine side) and Y (sine side).
+  A separate routine measures how clean such an output is: its largest spur (unwanted frequency) and its SNR (signal-to-noise ratio).
+overview_check: 47e8e0dbcf3d
+lines:
+  1: setup
+  11: tables
+  16: copy
+  20: fin
+  25: run
+  26: run/1
+  57: run/2
+  79: spec
+tasks:
+  setup:
+    lines: 1-8
+    hash: 8cbd8e01326c
+    summary: Imports libraries and the radix-16 model, and names its digit tables.
+    check: fab44a286fe0
+    text: |-
+      `sys` and `math` are standard Python modules. `numpy` (np) does arithmetic on whole arrays.
+      Line 6 puts three folders at the front of the module search path, so that the project's own modules can be found.
+      `radix16_model` is imported as `rm`. Later, `run` uses its `ANG['thresholds']` and `EXTRA` values.
+      `D` is a short name for `rm.DIG`. Its entries are used as multipliers (digits) in the first rotation stage, inside `run`.
+      The opening text of the file explains the setting names. LSB means least significant bit, the value of one step of an integer.
+  tables:
+    lines: 11-13
+    hash: be30b532444e
+    summary: Builds the 16-entry cosine and sine tables as integers.
+    check: 2e2ccc3fd345
+    text: |-
+      Inputs: `frac`, the number of fraction bits (binary places after the point), and `gain`, a scale factor.
+      It takes 16 angles at the middles of equal steps of 2π/128. Together they cover 0 to π/4.
+      For cosine and then sine, each value is multiplied by `gain` and by 2^frac.
+      Adding 0.5 and rounding down gives the nearest integer. It is stored as `int64` (64-bit signed integer).
+      Output: a list of two arrays, cosine first. `run` uses them as its starting points.
+  copy:
+    lines: 16-17
+    hash: f85ba6f5c29e
+    summary: Multiplies a value by a digit, then shifts it.
+    check: 192d8d2c3b9a
+    text: |-
+      Inputs: a multiplier `g`, a value `v` and a shift count `n`.
+      It forms `g * v`. If `n` is zero or positive, it shifts left by `n` bits, which multiplies by 2^n.
+      If `n` is negative, it shifts right by `-n` bits. This divides by a power of two and rounds down.
+      The shift comes after the multiplication. `run` and its helpers use this to make each term of an addition.
+  fin:
+    lines: 20-22
+    hash: 5f89d59ebec8
+    summary: Adds a main value and signed terms, then cuts to output precision.
+    check: f6fb801bd14a
+    text: |-
+      Inputs: `main` with `fi` fraction bits, a list of `terms`, the adder's fraction bits `F` and the output's `fo`.
+      `main` is shifted left by `F - fi`, so it has `F` fraction bits.
+      Each term is a pair (value, flag). The value is subtracted where the flag is 1, and added otherwise.
+      If `F` is larger than `fo`, half of one output step is added, so that the final cut rounds to nearest. Otherwise `bias` is added.
+      The sum is shifted right by `F - fo` bits and returned.
+  run:
+    lines: 25-76
+    hash: d824fe1555d8
+    summary: Turns phase values into cosine and sine outputs in two rotation stages.
+    check: dc0d63a65323
+    text: |-
+      Inputs: `acc` (36-bit phase values) and settings for bit widths and variants, such as `bf`, `gc`, `inv` and `coarse`.
+      Purpose: compute, with integer arithmetic, the point (X, Y) for each phase.
+      Output: the two integer arrays X and Y. If `info` is given, it is also filled with range figures.
+      First part (lines 25-55): split the phase, find the small leftover angle `r`, set the gain and look up the start point.
+      Second part (lines 57-76): rotate in two stages, apply the optional final step, record ranges and restore the signs.
+  run/1:
+    lines: 25-55
+    hash: b59b9e3126e9
+    summary: Splits the phase, computes the leftover angle, and picks the start point.
+    check: a7a9e6ebb9fb
+    text: |-
+      `P` is the top `pb` bits of `acc`. Its top three bits are `s2`, `s1` and `s0`, from the highest down. The next four form the table index `sl`, inverted when `s0` is 1.
+      The remaining `k = pb - 7` bits, minus half their range, give a signed offset `z`. `m` is `z` cut down by `k - 7` bits. `neg` marks negative `m`, which is then bit-inverted. `mag` counts how many of `rm.ANG['thresholds']` `m` reaches.
+      `AF` is the number of extra fraction bits for the angle adder: `24 - (R - 7)`, but 8 when `R` is 21 and `pb` is 20.
+      Five shifted copies of `z` (`rows`) add up to `z` times a constant close to 2π, converting it to units of 2^-R radians.
+      `asn` holds seven angles. With `R` 21 and `pb` 20 they are built from `8192 * i + rm.EXTRA[i]`; otherwise from asin(i/256), the inverse sine. `coarse` replaces either with a form built from `rm.EXTRA`.
+      `r` is the row sum plus `asn[mag]` if `neg`, or minus it if not, rounded to drop the `AF` bits.
+      `g` is a gain factor slightly below 1. With `bf` (a final "butterfly", a cross add and subtract), `r` is moved by 2^-10 radians against its sign (`sg`, with zero counted as positive), and `g` gets another value. With `gc` (gain correction, a pair of table and centre), a table value `kk` is chosen by the approximate size of `r` in steps of 2^-13 radians, and `g` comes from the centre.
+      `tables` is called with `g` reduced by `drop` parts in 2^20. The start values `X0`, `Y0` are the cosine and sine entries at `sl`, swapped when `s0` and `s1` differ. `one` is an array of ones, and `n1` is `neg` XOR `s1` (XOR: 1 when the two bits differ).
+  run/2:
+    lines: 57-76
+    hash: a7a698af4c22
+    summary: Rotates twice, optionally adds a butterfly, then sets the output signs.
+    check: 1388457a73b7
+    text: |-
+      `h1` adds to `M` two shifted multiples of the other coordinate `O`, using digits `a` and `b` chosen by `mag`; `sgn` and `b_neg` set their signs. It also subtracts three multiples of `M` (`sq1` to `sq3`). `fin` cuts the result to `mid` fraction bits. It gives `X1`, `Y1`, with opposite directions set by `n1`.
+      `bit(i)` reads bit `i` of `r`, or 0 for a negative `i`. `dg` recodes `r` into `(R - 7) // 2` digits from -2 to 2, one for each pair of bits.
+      `h2` adds to `M` one signed, shifted copy of `O` per digit, which in effect multiplies `O` by `r`. With `gc`, it also subtracts `M` times `kk` times 2^-23. The result has `out` fraction bits and gives `X2`, `Y2`, with directions set by `s1`.
+      With `bf`, each of `X2`, `Y2` gets the other shifted right by 10 added or subtracted. The direction follows the sign `sg`, reversed when `s1` is 1.
+      If `info` is given, it stores the lowest and highest `r`, the largest output divided by 2^out (`mx`), and the smallest raw output integer (`mn`).
+      `q` negates a value: exactly if `inv` is 'exact', otherwise by inverting all bits (`~v`), which gives one step less than the exact negative.
+      The result applies `q` to X where `s2` and `s1` differ, and to Y where `s2` is 1.
+  spec:
+    lines: 79-86
+    hash: 8d5c4669520d
+    summary: Measures the largest spur and the SNR of an output tone.
+    check: a01462b7f6ba
+    text: |-
+      Inputs: arrays `X` and `Y`, the phase step per sample `frq` (out of 2^36), and the sample count `n`.
+      `X` and `Y` become one complex signal `x`. An ideal unit tone `t` is built from the exact phases; Python's unlimited integers prevent overflow.
+      The tone's best-fit size and phase `a` is the average of `x` times the conjugate (mirror image) of `t`.
+      The error `e` is `x` minus the fitted tone.
+      An FFT (fast Fourier transform, which splits a signal into frequencies) of `e`, padded to `4n` points, is scaled by `n` and the tone size. No window (edge tapering) is applied.
+      Outputs: the largest spur in dBc (decibels relative to the main tone), and the SNR in dB (decibels): tone power over average error power.

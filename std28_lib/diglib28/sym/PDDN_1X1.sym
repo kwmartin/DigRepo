@@ -1,0 +1,31 @@
+v {xschem version=3.4.8RC file_version=1.3
+* xschem is copyright 2022 Stefan Frederik Shippers
+* converted from Viewdraw V51
+}
+G {}
+K {
+type=subcircuit
+format="@spiceprefix@name @pinlist  @symname "
+verilog_format="@MODEL #( .circuit( \\"@circuit\\\\\\" ) ) @name ( @pinlist );"
+template="name=X1 spiceprefix=X circuit=async MODEL=STD_PDDN_1X1"
+generic_type="VDD=string VSS=string MODEL=string circuit=string"
+extra="MODEL circuit"
+verilog_netlist=true
+schematic=../std28_lib/diglib28/sch/PDDN_1X1.sch
+verilog_primitive=true
+}
+V {}
+S {}
+F {}
+E {}
+L 4 40 40 0 40 {}
+L 4 30 50 10 50 {}
+B 5 -2.5 27.5 2.5 32.5 {name=E dir=in sim_pinnumber=1}
+L 4 0 30 20 30 {}
+T {E} 2 20 0 0 0.2 0.2 {vcenter=true}
+B 5 17.5 -2.5 22.5 2.5 {name=Z dir=out sim_pinnumber=2}
+L 4 20 0 20 40 {}
+B 5 -2.5 57.5 2.5 62.5 {name=VDD,VSS dir=in sim_pinnumber=3}
+L 4 0 60 10 60 {}
+T {@name} 22.5 -27.5 0 0 0.2 0.2 {}
+T {@symname} 5 70 0 0 0.2 0.2 {}

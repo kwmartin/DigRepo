@@ -1,0 +1,49 @@
+v {xschem version=2.9.7 file_version=1.2
+* xschem is copyright 2022 Stefan Frederik Shippers
+* converted from Viewdraw V51
+}
+S {}
+V {}
+E {}
+K {
+type=primitive
+format="@spiceprefix@name @pinlist @symname"
+verilog_format="@MODEL #(  ) @name ( @pinlist , @VDD , @VSS );"
+template="name=X1 spiceprefix=X   VDD=VDD VSS=VSS MODEL=LANDSCAPE_SHEET_B"
+generic_type=" VDD=string VSS=string MODEL=string"
+verilog_extra="VDD VSS"
+extra="VDD VSS MODEL"
+verilog_netlist=true
+spiceprefix=X
+schematic=../std28_lib/diglib28/sch/LANDSCAPE_SHEET_B.sch
+}
+L 4 1650 60 1650 0 {}
+L 4 1650 50 1650 0 {}
+L 4 3260 1170 3310 1170 {}
+L 4 3260 2210 2810 2210 {}
+P 4 3  3260  2050 2810  2050 2810  2340 {}
+L 4 3040 2210 3040 2140 {}
+L 4 3260 2140 2810 2140 {}
+L 4 3180 2290 3180 2210 {}
+L 4 0 1170 50 1170 {}
+L 4 3260 1170 3310 1170 {}
+L 4 1650 2340 1650 2290 {}
+T {Copyright 2009 Granite Semi} 1700 2330 0 0 0.2 0.2 {font=Monospace}
+T {Confidential and Proprietary.} 1160 2330 0 0 0.2 0.2 {font=Monospace}
+T {2} 2530 30 0 0 0.2 0.2 {font=Monospace}
+T {1} 840 30 0 0 0.2 0.2 {font=Monospace}
+T {A} 3290 550 0 0 0.2 0.2 {font=Monospace}
+T {B} 3290 1720 0 0 0.2 0.2 {font=Monospace}
+T {of} 3210 2260 0 0 0.2 0.2 {font=Monospace}
+T {2} 2530 2320 0 0 0.2 0.2 {font=Monospace}
+T {Circuit} 2820 2080 0 0 0.2 0.2 {font=Monospace}
+T {Date} 2820 2200 0 0 0.2 0.2 {font=Monospace}
+T {Version} 3050 2200 0 0 0.2 0.2 {font=Monospace}
+T {Designer} 2820 2280 0 0 0.2 0.2 {font=Monospace}
+T {Granite Semi} 2840 2240 0 0 0.2 0.2 {font=Monospace}
+T {A} 30 550 0 0 0.2 0.2 {font=Monospace}
+T {B} 30 1720 0 0 0.2 0.2 {font=Monospace}
+T {1} 840 2320 0 0 0.2 0.2 {font=Monospace}
+B 4 50 50 3260 2280 {fill=false}
+T {@name} 0 -25 0 0 0.2 0.2 {}
+T {@symname} 5 2350 0 0 0.2 0.2 {}

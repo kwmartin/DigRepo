@@ -1,0 +1,21 @@
+v {xschem version=2.9.7 file_version=1.2
+* xschem is copyright 2022 Stefan Frederik Shippers
+* converted from Viewdraw V51
+}
+S {}
+V {}
+E {}
+K {
+type=primitive
+format="@spiceprefix@name @pinlist @VALUE m=@m"
+template="name=I1 spiceprefix=I VALUE=1K m=1"
+VALUE=@VALUE
+}
+P 4 5  40  70 40  35 50  45 40  35 30  45 {}
+B 5 37.5 97.5 42.5 102.5 {name=N1 dir=in sim_pinnumber=1}
+L 4 40 100 40 75 {}
+B 5 37.5 -2.5 42.5 2.5 {name=N2 dir=in sim_pinnumber=2}
+L 4 40 0 40 25 {}
+A 4 40.000000 50.000000 25.000000 0 360 {}
+T {@name} 42.5 -27.5 0 0 0.2 0.2 {}
+T {@symname} 42.5 110 0 0 0.2 0.2 {}

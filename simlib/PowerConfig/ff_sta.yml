@@ -1,0 +1,3153 @@
+DG_JKDUR_7X2:
+  cell: DG_JKDUR_7X2
+  symbol: JKLUR_7X2
+  master: LTCHSN_4X1
+  feeder:
+  - S2DIFF_1X2
+  t_close_ps: 4.85
+  setup_from_close_ps:
+    rise: 18.75
+    fall: 21.36
+  inputs:
+    U:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 5.64
+      limit: D
+      t_latest_ps: 80.46
+      slack_TC_std_ps: 55.46
+      slack_TC_late_ps: 24.46
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 4.17
+      limit: D
+      t_latest_ps: 79.32
+      slack_TC_std_ps: 54.32
+      slack_TC_late_ps: 23.32
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 3.05
+      limit: D
+      t_latest_ps: 83.05
+      slack_TC_std_ps: 58.05
+      slack_TC_late_ps: 27.05
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 5.62
+      limit: D
+      t_latest_ps: 77.87
+      slack_TC_std_ps: 52.87
+      slack_TC_late_ps: 21.87
+    L:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 15.77
+      limit: D
+      t_latest_ps: 70.33
+      slack_TC_std_ps: 45.33
+      slack_TC_late_ps: 14.33
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 14.62
+      limit: D
+      t_latest_ps: 68.87
+      slack_TC_std_ps: 43.87
+      slack_TC_late_ps: 12.87
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 20.33
+      limit: D
+      t_latest_ps: 65.77
+      slack_TC_std_ps: 40.77
+      slack_TC_late_ps: 9.77
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 24.28
+      limit: D
+      t_latest_ps: 59.21
+      slack_TC_std_ps: 34.21
+      slack_TC_late_ps: 3.21
+    LI:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 13.88
+      limit: D
+      t_latest_ps: 69.61
+      slack_TC_std_ps: 44.61
+      slack_TC_late_ps: 13.61
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 12.45
+      limit: D
+      t_latest_ps: 73.65
+      slack_TC_std_ps: 48.65
+      slack_TC_late_ps: 17.65
+    J:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 20.61
+      limit: D
+      t_latest_ps: 62.88
+      slack_TC_std_ps: 37.88
+      slack_TC_late_ps: 6.88
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 18.64
+      limit: D
+      t_latest_ps: 67.46
+      slack_TC_std_ps: 42.46
+      slack_TC_late_ps: 11.46
+    K:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 20.67
+      limit: D
+      t_latest_ps: 65.43
+      slack_TC_std_ps: 40.43
+      slack_TC_late_ps: 9.43
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 22.25
+      limit: D
+      t_latest_ps: 61.24
+      slack_TC_std_ps: 36.24
+      slack_TC_late_ps: 5.24
+  clock_to_l1_ps:
+    rise: 19.86
+    fall: 24.99
+  clock_to_q_ps:
+    QN:
+      rise: 28.64
+      fall: 34.09
+    QP:
+      fall: 28.78
+      rise: 33.78
+  feedback:
+    arrival_at_d_ps: 55.05
+    d_edge: rise
+    slack_ps: 31.05
+  worst:
+    TC_std: 34.21
+    TC_late: 3.21
+  margin_ps: 3.0
+  fail_margin_ps: 2.0
+  verdict:
+    TC_std: PASS
+    TC_late: PASS
+DG_JKDEUR_7X2:
+  cell: DG_JKDEUR_7X2
+  symbol: JKLEUR_7X2
+  master: LTCHSN_4X1
+  feeder:
+  - SE2DIFFb_1X2
+  t_close_ps: 3.75
+  setup_from_close_ps:
+    rise: 18.75
+    fall: 21.36
+  inputs:
+    U:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 8.71
+      limit: E
+      t_latest_ps: 55.6
+      slack_TC_std_ps: 30.6
+      slack_TC_late_ps: -0.4
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 8.66
+      limit: E
+      t_latest_ps: 57.61
+      slack_TC_std_ps: 32.61
+      slack_TC_late_ps: 1.61
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 6.16
+      limit: E
+      t_latest_ps: 56.98
+      slack_TC_std_ps: 31.98
+      slack_TC_late_ps: 0.98
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 9.75
+      limit: E
+      t_latest_ps: 58.99
+      slack_TC_std_ps: 33.99
+      slack_TC_late_ps: 2.99
+    L:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 18.98
+      limit: E
+      t_latest_ps: 45.33
+      slack_TC_std_ps: 20.33
+      slack_TC_late_ps: -10.67
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 19.03
+      limit: E
+      t_latest_ps: 47.34
+      slack_TC_std_ps: 22.34
+      slack_TC_late_ps: -8.66
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 23.54
+      limit: E
+      t_latest_ps: 38.04
+      slack_TC_std_ps: 13.04
+      slack_TC_late_ps: -17.96
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 28.69
+      limit: E
+      t_latest_ps: 40.05
+      slack_TC_std_ps: 15.05
+      slack_TC_late_ps: -15.95
+    LI:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 18.29
+      limit: E
+      t_latest_ps: 50.45
+      slack_TC_std_ps: 25.45
+      slack_TC_late_ps: -5.55
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 15.66
+      limit: E
+      t_latest_ps: 48.65
+      slack_TC_std_ps: 23.65
+      slack_TC_late_ps: -7.35
+    J:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 25.02
+      limit: E
+      t_latest_ps: 43.73
+      slack_TC_std_ps: 18.73
+      slack_TC_late_ps: -12.27
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 21.85
+      limit: E
+      t_latest_ps: 42.46
+      slack_TC_std_ps: 17.46
+      slack_TC_late_ps: -13.54
+    K:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 23.88
+      limit: E
+      t_latest_ps: 40.43
+      slack_TC_std_ps: 15.43
+      slack_TC_late_ps: -15.57
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 26.66
+      limit: E
+      t_latest_ps: 42.09
+      slack_TC_std_ps: 17.09
+      slack_TC_late_ps: -13.91
+  clock_to_l1_ps:
+    rise: 21.23
+    fall: 26.36
+  clock_to_q_ps:
+    QN:
+      rise: 30.01
+      fall: 35.46
+    QP:
+      fall: 30.15
+      rise: 35.15
+  feedback:
+    arrival_at_d_ps: 60.81
+    d_edge: fall
+    slack_ps: 21.58
+  worst:
+    TC_std: 13.04
+    TC_late: -17.96
+  margin_ps: 5.0
+  fail_margin_ps: 5.0
+  verdict:
+    TC_std: PASS
+    TC_late: FAIL
+DG_DLUR_6X2:
+  cell: DG_DLUR_6X2
+  symbol: DLUR_6X2
+  master: LTCHSN_4X1
+  feeder:
+  - S2DIFF_1X2
+  t_close_ps: 4.85
+  setup_from_close_ps:
+    rise: 18.75
+    fall: 21.36
+  inputs:
+    U:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 7.87
+      limit: D
+      t_latest_ps: 78.23
+      slack_TC_std_ps: 53.23
+      slack_TC_late_ps: 22.23
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 10.08
+      limit: D
+      t_latest_ps: 73.41
+      slack_TC_std_ps: 48.41
+      slack_TC_late_ps: 17.41
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 9.12
+      limit: D
+      t_latest_ps: 76.98
+      slack_TC_std_ps: 51.98
+      slack_TC_late_ps: 20.98
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 7.41
+      limit: D
+      t_latest_ps: 76.08
+      slack_TC_std_ps: 51.08
+      slack_TC_late_ps: 20.08
+    L:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 14.99
+      limit: D
+      t_latest_ps: 71.11
+      slack_TC_std_ps: 46.11
+      slack_TC_late_ps: 15.11
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 13.46
+      limit: D
+      t_latest_ps: 70.03
+      slack_TC_std_ps: 45.03
+      slack_TC_late_ps: 14.03
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 12.4
+      limit: D
+      t_latest_ps: 73.7
+      slack_TC_std_ps: 48.7
+      slack_TC_late_ps: 17.7
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 14.91
+      limit: D
+      t_latest_ps: 68.58
+      slack_TC_std_ps: 43.58
+      slack_TC_late_ps: 12.58
+    LI:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 15.04
+      limit: D
+      t_latest_ps: 68.45
+      slack_TC_std_ps: 43.45
+      slack_TC_late_ps: 12.45
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 14.13
+      limit: D
+      t_latest_ps: 71.97
+      slack_TC_std_ps: 46.97
+      slack_TC_late_ps: 15.97
+    D:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 15.04
+      limit: D
+      t_latest_ps: 68.45
+      slack_TC_std_ps: 43.45
+      slack_TC_late_ps: 12.45
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 14.13
+      limit: D
+      t_latest_ps: 71.97
+      slack_TC_std_ps: 46.97
+      slack_TC_late_ps: 15.97
+  clock_to_l1_ps:
+    rise: 19.86
+    fall: 24.99
+  clock_to_q_ps:
+    QN:
+      rise: 28.64
+      fall: 34.09
+    QP:
+      fall: 28.78
+      rise: 33.78
+  feedback:
+    arrival_at_d_ps: 34.28
+    d_edge: fall
+    slack_ps: 49.21
+  worst:
+    TC_std: 43.45
+    TC_late: 12.45
+  margin_ps: 3.0
+  fail_margin_ps: 2.0
+  verdict:
+    TC_std: PASS
+    TC_late: PASS
+DG_DLEUR_6X2:
+  cell: DG_DLEUR_6X2
+  symbol: DLEUR_6X2
+  master: LTCHSN_4X1
+  feeder:
+  - SE2DIFFb_1X2
+  t_close_ps: 3.75
+  setup_from_close_ps:
+    rise: 18.75
+    fall: 21.36
+  inputs:
+    U:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 9.44
+      limit: E
+      t_latest_ps: 54.87
+      slack_TC_std_ps: 29.87
+      slack_TC_late_ps: -1.13
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 11.68
+      limit: E
+      t_latest_ps: 56.88
+      slack_TC_std_ps: 31.88
+      slack_TC_late_ps: 0.88
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 10.67
+      limit: E
+      t_latest_ps: 53.64
+      slack_TC_std_ps: 28.64
+      slack_TC_late_ps: -2.36
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 9.01
+      limit: E
+      t_latest_ps: 55.66
+      slack_TC_std_ps: 30.66
+      slack_TC_late_ps: -0.34
+    L:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 16.54
+      limit: E
+      t_latest_ps: 47.77
+      slack_TC_std_ps: 22.77
+      slack_TC_late_ps: -8.23
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 15.05
+      limit: E
+      t_latest_ps: 49.78
+      slack_TC_std_ps: 24.78
+      slack_TC_late_ps: -6.22
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 13.95
+      limit: E
+      t_latest_ps: 50.23
+      slack_TC_std_ps: 25.23
+      slack_TC_late_ps: -5.77
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 16.5
+      limit: E
+      t_latest_ps: 52.24
+      slack_TC_std_ps: 27.24
+      slack_TC_late_ps: -3.76
+    LI:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 16.63
+      limit: E
+      t_latest_ps: 52.11
+      slack_TC_std_ps: 27.11
+      slack_TC_late_ps: -3.89
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 15.68
+      limit: E
+      t_latest_ps: 48.63
+      slack_TC_std_ps: 23.63
+      slack_TC_late_ps: -7.37
+    D:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 16.63
+      limit: E
+      t_latest_ps: 52.11
+      slack_TC_std_ps: 27.11
+      slack_TC_late_ps: -3.89
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 15.68
+      limit: E
+      t_latest_ps: 48.63
+      slack_TC_std_ps: 23.63
+      slack_TC_late_ps: -7.37
+  clock_to_l1_ps:
+    rise: 21.23
+    fall: 26.36
+  clock_to_q_ps:
+    QN:
+      rise: 30.01
+      fall: 35.46
+    QP:
+      fall: 30.15
+      rise: 35.15
+  feedback:
+    arrival_at_d_ps: 37.24
+    d_edge: fall
+    slack_ps: 45.15
+  worst:
+    TC_std: 22.77
+    TC_late: -8.23
+  margin_ps: 5.0
+  fail_margin_ps: 5.0
+  verdict:
+    TC_std: PASS
+    TC_late: FAIL
+DG_DER_3X2:
+  cell: DG_DER_3X2
+  symbol: DER_3X2
+  master: LTCHSN_4X1
+  feeder:
+  - SE2DIFFb_1X2
+  t_close_ps: 3.75
+  setup_from_close_ps:
+    rise: 18.75
+    fall: 21.36
+  inputs:
+    D:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 3.92
+      limit: E
+      t_latest_ps: 64.83
+      slack_TC_std_ps: 39.83
+      slack_TC_late_ps: 8.83
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 3.31
+      limit: E
+      t_latest_ps: 61.0
+      slack_TC_std_ps: 36.0
+      slack_TC_late_ps: 5.0
+  clock_to_l1_ps:
+    rise: 21.23
+    fall: 26.36
+  clock_to_q_ps:
+    QN:
+      rise: 30.01
+      fall: 35.46
+    QP:
+      fall: 30.15
+      rise: 35.15
+  worst:
+    TC_std: 36.0
+    TC_late: 5.0
+  margin_ps: 5.0
+  fail_margin_ps: 5.0
+  verdict:
+    TC_std: PASS
+    TC_late: PASS
+DG_TDER_6X2:
+  cell: DG_TDER_6X2
+  symbol: TDER_6X2
+  master: LTCHSN_4X1
+  feeder:
+  - DIFF_BFRE1
+  t_close_ps: 10.76
+  setup_from_close_ps:
+    rise: 18.75
+    fall: 21.36
+  inputs:
+    LI:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 7.13
+      limit: E
+      t_latest_ps: 62.0
+      slack_TC_std_ps: 37.0
+      slack_TC_late_ps: 6.0
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 5.66
+      limit: E
+      t_latest_ps: 68.56
+      slack_TC_std_ps: 43.56
+      slack_TC_late_ps: 12.56
+    L:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 8.94
+      limit: E
+      t_latest_ps: 65.28
+      slack_TC_std_ps: 40.28
+      slack_TC_late_ps: 9.28
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 7.95
+      limit: E
+      t_latest_ps: 57.77
+      slack_TC_std_ps: 32.77
+      slack_TC_late_ps: 1.77
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 13.71
+      limit: E
+      t_latest_ps: 56.25
+      slack_TC_std_ps: 31.25
+      slack_TC_late_ps: 0.25
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 20.39
+      limit: E
+      t_latest_ps: 48.74
+      slack_TC_std_ps: 23.74
+      slack_TC_late_ps: -7.26
+    T:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 12.48
+      limit: E
+      t_latest_ps: 61.44
+      slack_TC_std_ps: 36.44
+      slack_TC_late_ps: 5.44
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 15.2
+      limit: E
+      t_latest_ps: 53.93
+      slack_TC_std_ps: 28.93
+      slack_TC_late_ps: -2.07
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 10.18
+      limit: E
+      t_latest_ps: 60.92
+      slack_TC_std_ps: 35.92
+      slack_TC_late_ps: 4.92
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 15.72
+      limit: E
+      t_latest_ps: 53.41
+      slack_TC_std_ps: 28.41
+      slack_TC_late_ps: -2.59
+  clock_to_l1_ps:
+    rise: 25.73
+    fall: 30.86
+  clock_to_q_ps:
+    QN:
+      rise: 34.51
+      fall: 39.96
+    QP:
+      fall: 34.65
+      rise: 39.65
+  feedback:
+    arrival_at_d_ps: 56.65
+    d_edge: fall
+    slack_ps: 32.75
+  worst:
+    TC_std: 23.74
+    TC_late: -7.26
+  margin_ps: 5.0
+  fail_margin_ps: 5.0
+  verdict:
+    TC_std: PASS
+    TC_late: FAIL
+DG_DS_3X2:
+  cell: DG_DS_3X2
+  symbol: DS_3X2
+  master: LTCHSN_4X1
+  feeder:
+  - S2DIFF_1X2
+  t_close_ps: 4.85
+  setup_from_close_ps:
+    rise: 18.75
+    fall: 21.36
+  inputs:
+    D:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 0.0
+      limit: D
+      t_latest_ps: 86.1
+      slack_TC_std_ps: 61.1
+      slack_TC_late_ps: 30.1
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 0.0
+      limit: D
+      t_latest_ps: 83.49
+      slack_TC_std_ps: 58.49
+      slack_TC_late_ps: 27.49
+  clock_to_l1_ps:
+    rise: 19.86
+    fall: 24.99
+  clock_to_q_ps:
+    QP:
+      rise: 28.64
+      fall: 34.09
+    QN:
+      fall: 28.78
+      rise: 33.78
+  worst:
+    TC_std: 58.49
+    TC_late: 27.49
+  margin_ps: 3.0
+  fail_margin_ps: 2.0
+  verdict:
+    TC_std: PASS
+    TC_late: PASS
+DG_DES_3X2:
+  cell: DG_DES_3X2
+  symbol: DES_3X2
+  master: LTCHSN_4X1
+  feeder:
+  - SE2DIFFb_1X2
+  t_close_ps: 3.75
+  setup_from_close_ps:
+    rise: 18.75
+    fall: 21.36
+  inputs:
+    D:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 0.0
+      limit: E
+      t_latest_ps: 64.31
+      slack_TC_std_ps: 39.31
+      slack_TC_late_ps: 8.31
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 0.0
+      limit: E
+      t_latest_ps: 68.75
+      slack_TC_std_ps: 43.75
+      slack_TC_late_ps: 12.75
+  clock_to_l1_ps:
+    rise: 21.23
+    fall: 26.36
+  clock_to_q_ps:
+    QP:
+      rise: 30.01
+      fall: 35.46
+    QN:
+      fall: 30.15
+      rise: 35.15
+  worst:
+    TC_std: 39.31
+    TC_late: 8.31
+  margin_ps: 5.0
+  fail_margin_ps: 5.0
+  verdict:
+    TC_std: PASS
+    TC_late: PASS
+DG_JKR_4X2:
+  cell: DG_JKR_4X2
+  symbol: JKR_4X2
+  master: LTCHSN_4X1
+  feeder:
+  - S2DIFF_1X2
+  t_close_ps: 4.85
+  setup_from_close_ps:
+    rise: 18.75
+    fall: 21.36
+  inputs:
+    K:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 6.24
+      limit: D
+      t_latest_ps: 79.86
+      slack_TC_std_ps: 54.86
+      slack_TC_late_ps: 23.86
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 7.06
+      limit: D
+      t_latest_ps: 76.43
+      slack_TC_std_ps: 51.43
+      slack_TC_late_ps: 20.43
+    J:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 5.41
+      limit: D
+      t_latest_ps: 78.08
+      slack_TC_std_ps: 53.08
+      slack_TC_late_ps: 22.08
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 4.32
+      limit: D
+      t_latest_ps: 81.78
+      slack_TC_std_ps: 56.78
+      slack_TC_late_ps: 25.78
+  clock_to_l1_ps:
+    rise: 19.86
+    fall: 24.99
+  clock_to_q_ps:
+    QN:
+      rise: 28.64
+      fall: 34.09
+    QP:
+      fall: 28.78
+      rise: 33.78
+  feedback:
+    arrival_at_d_ps: 41.29
+    d_edge: fall
+    slack_ps: 42.2
+  worst:
+    TC_std: 51.43
+    TC_late: 20.43
+  margin_ps: 3.0
+  fail_margin_ps: 2.0
+  verdict:
+    TC_std: PASS
+    TC_late: PASS
+DG_DX_4X2:
+  cell: DG_DX_4X2
+  symbol: DX_4X2
+  master: LTCHSN_6X1
+  feeder:
+  - S2DIFF_1X2
+  t_close_ps: 4.85
+  setup_from_close_ps:
+    rise: 18.25
+    fall: 17.37
+  inputs:
+    D:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 4.04
+      limit: D
+      t_latest_ps: 83.44
+      slack_TC_std_ps: 58.44
+      slack_TC_late_ps: 27.44
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 3.3
+      limit: D
+      t_latest_ps: 83.3
+      slack_TC_std_ps: 58.3
+      slack_TC_late_ps: 27.3
+  clock_to_l1_ps:
+    rise: 20.53
+    fall: 21.58
+  clock_to_q_ps:
+    QN:
+      rise: 29.31
+      fall: 30.68
+    QP:
+      fall: 29.45
+      rise: 30.37
+  worst:
+    TC_std: 58.3
+    TC_late: 27.3
+  margin_ps: 3.0
+  fail_margin_ps: 2.0
+  verdict:
+    TC_std: PASS
+    TC_late: PASS
+DG_DEX_4X2:
+  cell: DG_DEX_4X2
+  symbol: DEX_4X2
+  master: LTCHSN_6X1
+  feeder:
+  - SE2DIFFb_1X2
+  t_close_ps: 3.75
+  setup_from_close_ps:
+    rise: 18.25
+    fall: 17.37
+  inputs:
+    D:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 3.92
+      limit: E
+      t_latest_ps: 64.83
+      slack_TC_std_ps: 39.83
+      slack_TC_late_ps: 8.83
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 3.31
+      limit: E
+      t_latest_ps: 61.0
+      slack_TC_std_ps: 36.0
+      slack_TC_late_ps: 5.0
+  clock_to_l1_ps:
+    rise: 21.9
+    fall: 22.95
+  clock_to_q_ps:
+    QN:
+      rise: 30.68
+      fall: 32.05
+    QP:
+      fall: 30.82
+      rise: 31.74
+  worst:
+    TC_std: 36.0
+    TC_late: 5.0
+  margin_ps: 5.0
+  fail_margin_ps: 5.0
+  verdict:
+    TC_std: PASS
+    TC_late: PASS
+DG_TR_FF:
+  cell: DG_TR_FF
+  symbol: TR_3X2
+  master: LTCHSN_4X1
+  feeder:
+  - S2DIFF_1X2
+  t_close_ps: 4.85
+  setup_from_close_ps:
+    rise: 18.75
+    fall: 21.36
+  inputs:
+    T:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 5.64
+      limit: D
+      t_latest_ps: 80.46
+      slack_TC_std_ps: 55.46
+      slack_TC_late_ps: 24.46
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 4.17
+      limit: D
+      t_latest_ps: 79.32
+      slack_TC_std_ps: 54.32
+      slack_TC_late_ps: 23.32
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 3.05
+      limit: D
+      t_latest_ps: 83.05
+      slack_TC_std_ps: 58.05
+      slack_TC_late_ps: 27.05
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 5.62
+      limit: D
+      t_latest_ps: 77.87
+      slack_TC_std_ps: 52.87
+      slack_TC_late_ps: 21.87
+  clock_to_l1_ps:
+    rise: 19.86
+    fall: 24.99
+  clock_to_q_ps:
+    QN:
+      rise: 28.64
+      fall: 34.09
+    QP:
+      fall: 28.78
+      rise: 33.78
+  feedback:
+    arrival_at_d_ps: 39.53
+    d_edge: fall
+    slack_ps: 43.96
+  worst:
+    TC_std: 52.87
+    TC_late: 21.87
+  margin_ps: 3.0
+  fail_margin_ps: 2.0
+  verdict:
+    TC_std: PASS
+    TC_late: PASS
+DG_RG_3X1:
+  cell: DG_RG_3X1
+  symbol: RG_3X1
+  master: LTCHR_4X1
+  feeder:
+  - INV2_1X1
+  t_close_ps: 3.3
+  setup_from_close_ps:
+    rise: 15.77
+    fall: 11.09
+  inputs:
+    D:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 0.0
+      limit: D
+      t_latest_ps: 87.53
+      slack_TC_std_ps: 62.53
+      slack_TC_late_ps: 31.53
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 0.0
+      limit: D
+      t_latest_ps: 92.21
+      slack_TC_std_ps: 67.21
+      slack_TC_late_ps: 36.21
+  clock_to_l1_ps:
+    rise: 20.63
+    fall: 18.82
+  clock_to_q_ps: {}
+  worst:
+    TC_std: 62.53
+    TC_late: 31.53
+  margin_ps: 3.0
+  fail_margin_ps: 2.0
+  verdict:
+    TC_std: PASS
+    TC_late: PASS
+DG_REG_3X1:
+  cell: DG_REG_3X1
+  symbol: REG_3X1
+  master: LTCHR_4X1
+  feeder:
+  - SE2DIFFb_1X2
+  t_close_ps: 3.75
+  setup_from_close_ps:
+    rise: 15.77
+    fall: 11.09
+  inputs:
+    D:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 0.0
+      limit: E
+      t_latest_ps: 64.31
+      slack_TC_std_ps: 39.31
+      slack_TC_late_ps: 8.31
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 0.0
+      limit: E
+      t_latest_ps: 68.75
+      slack_TC_std_ps: 43.75
+      slack_TC_late_ps: 12.75
+  clock_to_l1_ps:
+    rise: 20.38
+    fall: 18.57
+  clock_to_q_ps: {}
+  worst:
+    TC_std: 39.31
+    TC_late: 8.31
+  margin_ps: 5.0
+  fail_margin_ps: 5.0
+  verdict:
+    TC_std: PASS
+    TC_late: PASS
+DG_JKS_4X2:
+  cell: DG_JKS_4X2
+  symbol: JKS_4X2
+  master: LTCHSN_4X1
+  feeder:
+  - S2DIFF_1X2
+  t_close_ps: 4.85
+  setup_from_close_ps:
+    rise: 18.75
+    fall: 21.36
+  inputs:
+    K:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 5.41
+      limit: D
+      t_latest_ps: 78.08
+      slack_TC_std_ps: 53.08
+      slack_TC_late_ps: 22.08
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 4.32
+      limit: D
+      t_latest_ps: 81.78
+      slack_TC_std_ps: 56.78
+      slack_TC_late_ps: 25.78
+    J:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 6.24
+      limit: D
+      t_latest_ps: 79.86
+      slack_TC_std_ps: 54.86
+      slack_TC_late_ps: 23.86
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 7.06
+      limit: D
+      t_latest_ps: 76.43
+      slack_TC_std_ps: 51.43
+      slack_TC_late_ps: 20.43
+  clock_to_l1_ps:
+    rise: 19.86
+    fall: 24.99
+  clock_to_q_ps:
+    QP:
+      rise: 28.64
+      fall: 34.09
+    QN:
+      fall: 28.78
+      rise: 33.78
+  feedback:
+    arrival_at_d_ps: 41.29
+    d_edge: fall
+    slack_ps: 42.2
+  worst:
+    TC_std: 51.43
+    TC_late: 20.43
+  margin_ps: 3.0
+  fail_margin_ps: 2.0
+  verdict:
+    TC_std: PASS
+    TC_late: PASS
+DG_TLDER_5X2:
+  cell: DG_TLDER_5X2
+  symbol: TLDER_5X2
+  master: LTCHSN_4X1
+  feeder:
+  - SE2DIFFb_1X2
+  t_close_ps: 3.75
+  setup_from_close_ps:
+    rise: 18.75
+    fall: 21.36
+  inputs:
+    D:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 7.13
+      limit: E
+      t_latest_ps: 61.61
+      slack_TC_std_ps: 36.61
+      slack_TC_late_ps: 5.61
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 5.66
+      limit: E
+      t_latest_ps: 58.65
+      slack_TC_std_ps: 33.65
+      slack_TC_late_ps: 2.65
+    L:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 8.94
+      limit: E
+      t_latest_ps: 55.37
+      slack_TC_std_ps: 30.37
+      slack_TC_late_ps: -0.63
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 7.95
+      limit: E
+      t_latest_ps: 57.38
+      slack_TC_std_ps: 32.38
+      slack_TC_late_ps: 1.38
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 13.71
+      limit: E
+      t_latest_ps: 46.34
+      slack_TC_std_ps: 21.34
+      slack_TC_late_ps: -9.66
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 20.39
+      limit: E
+      t_latest_ps: 48.35
+      slack_TC_std_ps: 23.35
+      slack_TC_late_ps: -7.65
+    T:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 12.48
+      limit: E
+      t_latest_ps: 51.53
+      slack_TC_std_ps: 26.53
+      slack_TC_late_ps: -4.47
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 15.2
+      limit: E
+      t_latest_ps: 53.55
+      slack_TC_std_ps: 28.55
+      slack_TC_late_ps: -2.45
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 10.18
+      limit: E
+      t_latest_ps: 51.01
+      slack_TC_std_ps: 26.01
+      slack_TC_late_ps: -4.99
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 15.72
+      limit: E
+      t_latest_ps: 53.02
+      slack_TC_std_ps: 28.02
+      slack_TC_late_ps: -2.98
+  clock_to_l1_ps:
+    rise: 21.23
+    fall: 26.36
+  clock_to_q_ps:
+    QN:
+      rise: 30.01
+      fall: 35.46
+    QP:
+      fall: 30.15
+      rise: 35.15
+  feedback:
+    arrival_at_d_ps: 52.15
+    d_edge: fall
+    slack_ps: 30.24
+  worst:
+    TC_std: 21.34
+    TC_late: -9.66
+  margin_ps: 5.0
+  fail_margin_ps: 5.0
+  verdict:
+    TC_std: PASS
+    TC_late: FAIL
+DG_DLR_5X2:
+  cell: DG_DLR_5X2
+  symbol: DLR_5X2
+  master: LTCHSN_4X1
+  feeder:
+  - S2DIFF_1X2
+  t_close_ps: 4.85
+  setup_from_close_ps:
+    rise: 18.75
+    fall: 21.36
+  inputs:
+    D:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 5.75
+      limit: D
+      t_latest_ps: 77.74
+      slack_TC_std_ps: 52.74
+      slack_TC_late_ps: 21.74
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 4.78
+      limit: D
+      t_latest_ps: 81.32
+      slack_TC_std_ps: 56.32
+      slack_TC_late_ps: 25.32
+    LI:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 5.75
+      limit: D
+      t_latest_ps: 77.74
+      slack_TC_std_ps: 52.74
+      slack_TC_late_ps: 21.74
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 4.78
+      limit: D
+      t_latest_ps: 81.32
+      slack_TC_std_ps: 56.32
+      slack_TC_late_ps: 25.32
+    L:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 5.64
+      limit: D
+      t_latest_ps: 80.46
+      slack_TC_std_ps: 55.46
+      slack_TC_late_ps: 24.46
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 4.17
+      limit: D
+      t_latest_ps: 79.32
+      slack_TC_std_ps: 54.32
+      slack_TC_late_ps: 23.32
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 3.05
+      limit: D
+      t_latest_ps: 83.05
+      slack_TC_std_ps: 58.05
+      slack_TC_late_ps: 27.05
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 5.62
+      limit: D
+      t_latest_ps: 77.87
+      slack_TC_std_ps: 52.87
+      slack_TC_late_ps: 21.87
+  clock_to_l1_ps:
+    rise: 19.86
+    fall: 24.99
+  clock_to_q_ps:
+    QN:
+      rise: 28.64
+      fall: 34.09
+    QP:
+      fall: 28.78
+      rise: 33.78
+  worst:
+    TC_std: 52.74
+    TC_late: 21.74
+  margin_ps: 3.0
+  fail_margin_ps: 2.0
+  verdict:
+    TC_std: PASS
+    TC_late: PASS
+DG_DLER_5X2:
+  cell: DG_DLER_5X2
+  symbol: DLER_5X2
+  master: LTCHSN_4X1
+  feeder:
+  - SE2DIFFb_1X2
+  t_close_ps: 3.75
+  setup_from_close_ps:
+    rise: 18.75
+    fall: 21.36
+  inputs:
+    D:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 10.15
+      limit: E
+      t_latest_ps: 58.59
+      slack_TC_std_ps: 33.59
+      slack_TC_late_ps: 2.59
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 7.99
+      limit: E
+      t_latest_ps: 56.32
+      slack_TC_std_ps: 31.32
+      slack_TC_late_ps: 0.32
+    LI:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 10.16
+      limit: E
+      t_latest_ps: 58.59
+      slack_TC_std_ps: 33.59
+      slack_TC_late_ps: 2.59
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 7.99
+      limit: E
+      t_latest_ps: 56.32
+      slack_TC_std_ps: 31.32
+      slack_TC_late_ps: 0.32
+    L:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 8.71
+      limit: E
+      t_latest_ps: 55.6
+      slack_TC_std_ps: 30.6
+      slack_TC_late_ps: -0.4
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 8.66
+      limit: E
+      t_latest_ps: 57.61
+      slack_TC_std_ps: 32.61
+      slack_TC_late_ps: 1.61
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 6.16
+      limit: E
+      t_latest_ps: 56.98
+      slack_TC_std_ps: 31.98
+      slack_TC_late_ps: 0.98
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 9.75
+      limit: E
+      t_latest_ps: 58.99
+      slack_TC_std_ps: 33.99
+      slack_TC_late_ps: 2.99
+  clock_to_l1_ps:
+    rise: 21.23
+    fall: 26.36
+  clock_to_q_ps:
+    QN:
+      rise: 30.01
+      fall: 35.46
+    QP:
+      fall: 30.15
+      rise: 35.15
+  worst:
+    TC_std: 30.6
+    TC_late: -0.4
+  margin_ps: 5.0
+  fail_margin_ps: 5.0
+  verdict:
+    TC_std: PASS
+    TC_late: SPICE
+DG_DUR_4X2:
+  cell: DG_DUR_4X2
+  symbol: DUR_4X2
+  master: LTCHSN_4X1
+  feeder:
+  - S2DIFF_1X2
+  t_close_ps: 4.85
+  setup_from_close_ps:
+    rise: 18.75
+    fall: 21.36
+  inputs:
+    D:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 5.75
+      limit: D
+      t_latest_ps: 77.74
+      slack_TC_std_ps: 52.74
+      slack_TC_late_ps: 21.74
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 4.78
+      limit: D
+      t_latest_ps: 81.32
+      slack_TC_std_ps: 56.32
+      slack_TC_late_ps: 25.32
+    U:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 5.64
+      limit: D
+      t_latest_ps: 80.46
+      slack_TC_std_ps: 55.46
+      slack_TC_late_ps: 24.46
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 4.17
+      limit: D
+      t_latest_ps: 79.32
+      slack_TC_std_ps: 54.32
+      slack_TC_late_ps: 23.32
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 3.05
+      limit: D
+      t_latest_ps: 83.05
+      slack_TC_std_ps: 58.05
+      slack_TC_late_ps: 27.05
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 5.62
+      limit: D
+      t_latest_ps: 77.87
+      slack_TC_std_ps: 52.87
+      slack_TC_late_ps: 21.87
+  clock_to_l1_ps:
+    rise: 19.86
+    fall: 24.99
+  clock_to_q_ps:
+    QN:
+      rise: 28.64
+      fall: 34.09
+    QP:
+      fall: 28.78
+      rise: 33.78
+  feedback:
+    arrival_at_d_ps: 39.53
+    d_edge: fall
+    slack_ps: 43.96
+  worst:
+    TC_std: 52.74
+    TC_late: 21.74
+  margin_ps: 3.0
+  fail_margin_ps: 2.0
+  verdict:
+    TC_std: PASS
+    TC_late: PASS
+DG_DEUR_4X2:
+  cell: DG_DEUR_4X2
+  symbol: DEUR_4X2
+  master: LTCHSN_4X1
+  feeder:
+  - SE2DIFFb_1X2
+  t_close_ps: 3.75
+  setup_from_close_ps:
+    rise: 18.75
+    fall: 21.36
+  inputs:
+    D:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 10.16
+      limit: E
+      t_latest_ps: 58.59
+      slack_TC_std_ps: 33.59
+      slack_TC_late_ps: 2.59
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 7.99
+      limit: E
+      t_latest_ps: 56.32
+      slack_TC_std_ps: 31.32
+      slack_TC_late_ps: 0.32
+    U:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 8.71
+      limit: E
+      t_latest_ps: 55.6
+      slack_TC_std_ps: 30.6
+      slack_TC_late_ps: -0.4
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 8.66
+      limit: E
+      t_latest_ps: 57.61
+      slack_TC_std_ps: 32.61
+      slack_TC_late_ps: 1.61
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 6.16
+      limit: E
+      t_latest_ps: 56.98
+      slack_TC_std_ps: 31.98
+      slack_TC_late_ps: 0.98
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 9.75
+      limit: E
+      t_latest_ps: 58.99
+      slack_TC_std_ps: 33.99
+      slack_TC_late_ps: 2.99
+  clock_to_l1_ps:
+    rise: 21.23
+    fall: 26.36
+  clock_to_q_ps:
+    QN:
+      rise: 30.01
+      fall: 35.46
+    QP:
+      fall: 30.15
+      rise: 35.15
+  feedback:
+    arrival_at_d_ps: 45.3
+    d_edge: fall
+    slack_ps: 37.09
+  worst:
+    TC_std: 30.6
+    TC_late: -0.4
+  margin_ps: 5.0
+  fail_margin_ps: 5.0
+  verdict:
+    TC_std: PASS
+    TC_late: SPICE
+DG_DUX_5X2:
+  cell: DG_DUX_5X2
+  symbol: DUX_5X2
+  master: LTCHSN_6X1
+  feeder:
+  - S2DIFF_1X2
+  t_close_ps: 4.85
+  setup_from_close_ps:
+    rise: 18.25
+    fall: 17.37
+  inputs:
+    D:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 5.75
+      limit: D
+      t_latest_ps: 81.73
+      slack_TC_std_ps: 56.73
+      slack_TC_late_ps: 25.73
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 4.78
+      limit: D
+      t_latest_ps: 81.82
+      slack_TC_std_ps: 56.82
+      slack_TC_late_ps: 25.82
+    U:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 5.64
+      limit: D
+      t_latest_ps: 80.96
+      slack_TC_std_ps: 55.96
+      slack_TC_late_ps: 24.96
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 4.17
+      limit: D
+      t_latest_ps: 83.31
+      slack_TC_std_ps: 58.31
+      slack_TC_late_ps: 27.31
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 3.05
+      limit: D
+      t_latest_ps: 83.55
+      slack_TC_std_ps: 58.55
+      slack_TC_late_ps: 27.55
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 5.62
+      limit: D
+      t_latest_ps: 81.86
+      slack_TC_std_ps: 56.86
+      slack_TC_late_ps: 25.86
+  clock_to_l1_ps:
+    rise: 20.53
+    fall: 21.58
+  clock_to_q_ps:
+    QN:
+      rise: 29.31
+      fall: 30.68
+    QP:
+      fall: 29.45
+      rise: 30.37
+  feedback:
+    arrival_at_d_ps: 30.63
+    d_edge: fall
+    slack_ps: 56.85
+  worst:
+    TC_std: 55.96
+    TC_late: 24.96
+  margin_ps: 3.0
+  fail_margin_ps: 2.0
+  verdict:
+    TC_std: PASS
+    TC_late: PASS
+DG_DEUX_5X2:
+  cell: DG_DEUX_5X2
+  symbol: DEUX_5X2
+  master: LTCHSN_6X1
+  feeder:
+  - SE2DIFFb_1X2
+  t_close_ps: 3.75
+  setup_from_close_ps:
+    rise: 18.25
+    fall: 17.37
+  inputs:
+    D:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 10.16
+      limit: E
+      t_latest_ps: 58.59
+      slack_TC_std_ps: 33.59
+      slack_TC_late_ps: 2.59
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 7.99
+      limit: E
+      t_latest_ps: 56.32
+      slack_TC_std_ps: 31.32
+      slack_TC_late_ps: 0.32
+    U:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 8.71
+      limit: E
+      t_latest_ps: 55.6
+      slack_TC_std_ps: 30.6
+      slack_TC_late_ps: -0.4
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 8.66
+      limit: E
+      t_latest_ps: 57.61
+      slack_TC_std_ps: 32.61
+      slack_TC_late_ps: 1.61
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 6.16
+      limit: E
+      t_latest_ps: 56.98
+      slack_TC_std_ps: 31.98
+      slack_TC_late_ps: 0.98
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 9.75
+      limit: E
+      t_latest_ps: 58.99
+      slack_TC_std_ps: 33.99
+      slack_TC_late_ps: 2.99
+  clock_to_l1_ps:
+    rise: 21.9
+    fall: 22.95
+  clock_to_q_ps:
+    QN:
+      rise: 30.68
+      fall: 32.05
+    QP:
+      fall: 30.82
+      rise: 31.74
+  feedback:
+    arrival_at_d_ps: 36.4
+    d_edge: fall
+    slack_ps: 49.98
+  worst:
+    TC_std: 30.6
+    TC_late: -0.4
+  margin_ps: 5.0
+  fail_margin_ps: 5.0
+  verdict:
+    TC_std: PASS
+    TC_late: SPICE
+DG_DLUX_7X2:
+  cell: DG_DLUX_7X2
+  symbol: DLUX_7X2
+  master: LTCHSN_6X1
+  feeder:
+  - S2DIFF_1X2
+  t_close_ps: 4.85
+  setup_from_close_ps:
+    rise: 18.25
+    fall: 17.37
+  inputs:
+    D:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 10.53
+      limit: D
+      t_latest_ps: 76.07
+      slack_TC_std_ps: 51.07
+      slack_TC_late_ps: 20.07
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 10.53
+      limit: D
+      t_latest_ps: 76.95
+      slack_TC_std_ps: 51.95
+      slack_TC_late_ps: 20.95
+    L:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 8.95
+      limit: D
+      t_latest_ps: 77.65
+      slack_TC_std_ps: 52.65
+      slack_TC_late_ps: 21.65
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 11.39
+      limit: D
+      t_latest_ps: 76.09
+      slack_TC_std_ps: 51.09
+      slack_TC_late_ps: 20.09
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 10.4
+      limit: D
+      t_latest_ps: 76.2
+      slack_TC_std_ps: 51.2
+      slack_TC_late_ps: 20.2
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 8.8
+      limit: D
+      t_latest_ps: 78.68
+      slack_TC_std_ps: 53.68
+      slack_TC_late_ps: 22.68
+    LI:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 10.53
+      limit: D
+      t_latest_ps: 76.07
+      slack_TC_std_ps: 51.07
+      slack_TC_late_ps: 20.07
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 10.53
+      limit: D
+      t_latest_ps: 76.95
+      slack_TC_std_ps: 51.95
+      slack_TC_late_ps: 20.95
+    U:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 5.64
+      limit: D
+      t_latest_ps: 80.96
+      slack_TC_std_ps: 55.96
+      slack_TC_late_ps: 24.96
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 4.17
+      limit: D
+      t_latest_ps: 83.31
+      slack_TC_std_ps: 58.31
+      slack_TC_late_ps: 27.31
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 3.05
+      limit: D
+      t_latest_ps: 83.55
+      slack_TC_std_ps: 58.55
+      slack_TC_late_ps: 27.55
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 5.62
+      limit: D
+      t_latest_ps: 81.86
+      slack_TC_std_ps: 56.86
+      slack_TC_late_ps: 25.86
+  clock_to_l1_ps:
+    rise: 20.53
+    fall: 21.58
+  clock_to_q_ps:
+    QP:
+      rise: 29.31
+      fall: 30.68
+    QN:
+      fall: 29.45
+      rise: 30.37
+  feedback:
+    arrival_at_d_ps: 30.63
+    d_edge: fall
+    slack_ps: 56.85
+  worst:
+    TC_std: 51.07
+    TC_late: 20.07
+  margin_ps: 3.0
+  fail_margin_ps: 2.0
+  verdict:
+    TC_std: PASS
+    TC_late: PASS
+DG_DLEUX_7X2:
+  cell: DG_DLEUX_7X2
+  symbol: DLEUX_7X2
+  master: LTCHSN_6X1
+  feeder:
+  - SE2DIFFb_1X2
+  t_close_ps: 3.75
+  setup_from_close_ps:
+    rise: 18.25
+    fall: 17.37
+  inputs:
+    D:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 13.74
+      limit: E
+      t_latest_ps: 50.57
+      slack_TC_std_ps: 25.57
+      slack_TC_late_ps: -5.43
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 14.94
+      limit: E
+      t_latest_ps: 53.8
+      slack_TC_std_ps: 28.8
+      slack_TC_late_ps: -2.2
+    L:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 12.16
+      limit: E
+      t_latest_ps: 50.93
+      slack_TC_std_ps: 25.93
+      slack_TC_late_ps: -5.07
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 15.8
+      limit: E
+      t_latest_ps: 52.95
+      slack_TC_std_ps: 27.95
+      slack_TC_late_ps: -3.05
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 13.61
+      limit: E
+      t_latest_ps: 50.7
+      slack_TC_std_ps: 25.7
+      slack_TC_late_ps: -5.3
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 13.21
+      limit: E
+      t_latest_ps: 52.72
+      slack_TC_std_ps: 27.72
+      slack_TC_late_ps: -3.28
+    LI:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 13.74
+      limit: E
+      t_latest_ps: 50.57
+      slack_TC_std_ps: 25.57
+      slack_TC_late_ps: -5.43
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 14.94
+      limit: E
+      t_latest_ps: 53.8
+      slack_TC_std_ps: 28.8
+      slack_TC_late_ps: -2.2
+    U:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 8.71
+      limit: E
+      t_latest_ps: 55.6
+      slack_TC_std_ps: 30.6
+      slack_TC_late_ps: -0.4
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 8.66
+      limit: E
+      t_latest_ps: 57.61
+      slack_TC_std_ps: 32.61
+      slack_TC_late_ps: 1.61
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 6.16
+      limit: E
+      t_latest_ps: 56.98
+      slack_TC_std_ps: 31.98
+      slack_TC_late_ps: 0.98
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 9.75
+      limit: E
+      t_latest_ps: 58.99
+      slack_TC_std_ps: 33.99
+      slack_TC_late_ps: 2.99
+  clock_to_l1_ps:
+    rise: 21.9
+    fall: 22.95
+  clock_to_q_ps:
+    QP:
+      rise: 30.68
+      fall: 32.05
+    QN:
+      fall: 30.82
+      rise: 31.74
+  feedback:
+    arrival_at_d_ps: 36.4
+    d_edge: fall
+    slack_ps: 49.98
+  worst:
+    TC_std: 25.57
+    TC_late: -5.43
+  margin_ps: 5.0
+  fail_margin_ps: 5.0
+  verdict:
+    TC_std: PASS
+    TC_late: FAIL
+DG_JKDR_6X2:
+  cell: DG_JKDR_6X2
+  symbol: JKLR_6X2
+  master: LTCHSN_4X1
+  feeder:
+  - S2DIFF_1X2
+  t_close_ps: 4.85
+  setup_from_close_ps:
+    rise: 18.75
+    fall: 21.36
+  inputs:
+    L:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 7.48
+      limit: D
+      t_latest_ps: 78.62
+      slack_TC_std_ps: 53.62
+      slack_TC_late_ps: 22.62
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 6.05
+      limit: D
+      t_latest_ps: 77.44
+      slack_TC_std_ps: 52.44
+      slack_TC_late_ps: 21.44
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 9.81
+      limit: D
+      t_latest_ps: 76.29
+      slack_TC_std_ps: 51.29
+      slack_TC_late_ps: 20.29
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 14.56
+      limit: D
+      t_latest_ps: 68.93
+      slack_TC_std_ps: 43.93
+      slack_TC_late_ps: 12.93
+    LI:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 5.32
+      limit: D
+      t_latest_ps: 78.17
+      slack_TC_std_ps: 53.17
+      slack_TC_late_ps: 22.17
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 4.14
+      limit: D
+      t_latest_ps: 81.96
+      slack_TC_std_ps: 56.96
+      slack_TC_late_ps: 25.96
+    J:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 10.92
+      limit: D
+      t_latest_ps: 72.57
+      slack_TC_std_ps: 47.57
+      slack_TC_late_ps: 16.57
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 8.1
+      limit: D
+      t_latest_ps: 78.0
+      slack_TC_std_ps: 53.0
+      slack_TC_late_ps: 22.0
+    K:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 10.11
+      limit: D
+      t_latest_ps: 75.99
+      slack_TC_std_ps: 50.99
+      slack_TC_late_ps: 19.99
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 12.5
+      limit: D
+      t_latest_ps: 70.99
+      slack_TC_std_ps: 45.99
+      slack_TC_late_ps: 14.99
+  clock_to_l1_ps:
+    rise: 19.86
+    fall: 24.99
+  clock_to_q_ps:
+    QN:
+      rise: 28.64
+      fall: 34.09
+    QP:
+      fall: 28.78
+      rise: 33.78
+  feedback:
+    arrival_at_d_ps: 45.3
+    d_edge: fall
+    slack_ps: 38.19
+  worst:
+    TC_std: 43.93
+    TC_late: 12.93
+  margin_ps: 3.0
+  fail_margin_ps: 2.0
+  verdict:
+    TC_std: PASS
+    TC_late: PASS
+DG_JKDER_6X2:
+  cell: DG_JKDER_6X2
+  symbol: JKLER_6X2
+  master: LTCHSN_4X1
+  feeder:
+  - SE2DIFFb_1X2
+  t_close_ps: 3.75
+  setup_from_close_ps:
+    rise: 18.75
+    fall: 21.36
+  inputs:
+    L:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 9.14
+      limit: E
+      t_latest_ps: 55.17
+      slack_TC_std_ps: 30.17
+      slack_TC_late_ps: -0.83
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 8.28
+      limit: E
+      t_latest_ps: 57.19
+      slack_TC_std_ps: 32.19
+      slack_TC_late_ps: 1.19
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 13.7
+      limit: E
+      t_latest_ps: 46.35
+      slack_TC_std_ps: 21.35
+      slack_TC_late_ps: -9.65
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 20.38
+      limit: E
+      t_latest_ps: 48.37
+      slack_TC_std_ps: 23.37
+      slack_TC_late_ps: -7.63
+    LI:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 7.62
+      limit: E
+      t_latest_ps: 61.12
+      slack_TC_std_ps: 36.12
+      slack_TC_late_ps: 5.12
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 5.85
+      limit: E
+      t_latest_ps: 58.46
+      slack_TC_std_ps: 33.46
+      slack_TC_late_ps: 2.46
+    J:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 16.68
+      limit: E
+      t_latest_ps: 52.06
+      slack_TC_std_ps: 27.06
+      slack_TC_late_ps: -3.94
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 11.77
+      limit: E
+      t_latest_ps: 52.54
+      slack_TC_std_ps: 27.54
+      slack_TC_late_ps: -3.46
+    K:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 14.07
+      limit: E
+      t_latest_ps: 50.24
+      slack_TC_std_ps: 25.24
+      slack_TC_late_ps: -5.76
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 18.07
+      limit: E
+      t_latest_ps: 50.67
+      slack_TC_std_ps: 25.67
+      slack_TC_late_ps: -5.33
+  clock_to_l1_ps:
+    rise: 21.23
+    fall: 26.36
+  clock_to_q_ps:
+    QN:
+      rise: 30.01
+      fall: 35.46
+    QP:
+      fall: 30.15
+      rise: 35.15
+  feedback:
+    arrival_at_d_ps: 52.12
+    d_edge: fall
+    slack_ps: 30.27
+  worst:
+    TC_std: 21.35
+    TC_late: -9.65
+  margin_ps: 5.0
+  fail_margin_ps: 5.0
+  verdict:
+    TC_std: PASS
+    TC_late: FAIL
+DG_JKDUS_7X2:
+  cell: DG_JKDUS_7X2
+  symbol: JKLUS_7X2
+  master: LTCHSN_4X1
+  feeder:
+  - S2DIFF_1X2
+  t_close_ps: 4.85
+  setup_from_close_ps:
+    rise: 18.75
+    fall: 21.36
+  inputs:
+    U:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 5.64
+      limit: D
+      t_latest_ps: 80.46
+      slack_TC_std_ps: 55.46
+      slack_TC_late_ps: 24.46
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 4.17
+      limit: D
+      t_latest_ps: 79.32
+      slack_TC_std_ps: 54.32
+      slack_TC_late_ps: 23.32
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 3.05
+      limit: D
+      t_latest_ps: 83.05
+      slack_TC_std_ps: 58.05
+      slack_TC_late_ps: 27.05
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 5.62
+      limit: D
+      t_latest_ps: 77.87
+      slack_TC_std_ps: 52.87
+      slack_TC_late_ps: 21.87
+    L:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 10.83
+      limit: D
+      t_latest_ps: 75.27
+      slack_TC_std_ps: 50.27
+      slack_TC_late_ps: 19.27
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 13.23
+      limit: D
+      t_latest_ps: 70.26
+      slack_TC_std_ps: 45.26
+      slack_TC_late_ps: 14.26
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 19.34
+      limit: D
+      t_latest_ps: 66.76
+      slack_TC_std_ps: 41.76
+      slack_TC_late_ps: 10.76
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 15.56
+      limit: D
+      t_latest_ps: 67.93
+      slack_TC_std_ps: 42.93
+      slack_TC_late_ps: 11.93
+    LI:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 10.1
+      limit: D
+      t_latest_ps: 76.0
+      slack_TC_std_ps: 51.0
+      slack_TC_late_ps: 20.0
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 9.89
+      limit: D
+      t_latest_ps: 73.6
+      slack_TC_std_ps: 48.6
+      slack_TC_late_ps: 17.6
+    J:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 15.7
+      limit: D
+      t_latest_ps: 70.4
+      slack_TC_std_ps: 45.4
+      slack_TC_late_ps: 14.4
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 13.85
+      limit: D
+      t_latest_ps: 69.64
+      slack_TC_std_ps: 44.64
+      slack_TC_late_ps: 13.64
+    K:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 15.86
+      limit: D
+      t_latest_ps: 67.63
+      slack_TC_std_ps: 42.63
+      slack_TC_late_ps: 11.63
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 17.28
+      limit: D
+      t_latest_ps: 68.82
+      slack_TC_std_ps: 43.82
+      slack_TC_late_ps: 12.82
+  clock_to_l1_ps:
+    rise: 19.86
+    fall: 24.99
+  clock_to_q_ps:
+    QP:
+      rise: 28.64
+      fall: 34.09
+    QN:
+      fall: 28.78
+      rise: 33.78
+  feedback:
+    arrival_at_d_ps: 51.43
+    d_edge: rise
+    slack_ps: 34.67
+  worst:
+    TC_std: 41.76
+    TC_late: 10.76
+  margin_ps: 3.0
+  fail_margin_ps: 2.0
+  verdict:
+    TC_std: PASS
+    TC_late: PASS
+DG_JKDEUS_7X2:
+  cell: DG_JKDEUS_7X2
+  symbol: JKLEUS_7X2
+  master: LTCHSN_4X1
+  feeder:
+  - SE2DIFFb_1X2
+  t_close_ps: 3.75
+  setup_from_close_ps:
+    rise: 18.75
+    fall: 21.36
+  inputs:
+    U:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 8.71
+      limit: E
+      t_latest_ps: 55.6
+      slack_TC_std_ps: 30.6
+      slack_TC_late_ps: -0.4
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 8.66
+      limit: E
+      t_latest_ps: 57.61
+      slack_TC_std_ps: 32.61
+      slack_TC_late_ps: 1.61
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 6.16
+      limit: E
+      t_latest_ps: 56.98
+      slack_TC_std_ps: 31.98
+      slack_TC_late_ps: 0.98
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 9.75
+      limit: E
+      t_latest_ps: 58.99
+      slack_TC_std_ps: 33.99
+      slack_TC_late_ps: 2.99
+    L:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 14.04
+      limit: E
+      t_latest_ps: 49.09
+      slack_TC_std_ps: 24.09
+      slack_TC_late_ps: -6.91
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 17.64
+      limit: E
+      t_latest_ps: 51.1
+      slack_TC_std_ps: 26.1
+      slack_TC_late_ps: -4.9
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 22.55
+      limit: E
+      t_latest_ps: 41.76
+      slack_TC_std_ps: 16.76
+      slack_TC_late_ps: -14.24
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 19.97
+      limit: E
+      t_latest_ps: 43.77
+      slack_TC_std_ps: 18.77
+      slack_TC_late_ps: -12.23
+    LI:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 13.31
+      limit: E
+      t_latest_ps: 51.0
+      slack_TC_std_ps: 26.0
+      slack_TC_late_ps: -5.0
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 14.3
+      limit: E
+      t_latest_ps: 54.45
+      slack_TC_std_ps: 29.45
+      slack_TC_late_ps: -1.55
+    J:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 18.91
+      limit: E
+      t_latest_ps: 45.4
+      slack_TC_std_ps: 20.4
+      slack_TC_late_ps: -10.6
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 18.26
+      limit: E
+      t_latest_ps: 50.48
+      slack_TC_std_ps: 25.48
+      slack_TC_late_ps: -5.52
+    K:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 20.27
+      limit: E
+      t_latest_ps: 48.48
+      slack_TC_std_ps: 23.48
+      slack_TC_late_ps: -7.52
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 20.49
+      limit: E
+      t_latest_ps: 43.82
+      slack_TC_std_ps: 18.82
+      slack_TC_late_ps: -12.18
+  clock_to_l1_ps:
+    rise: 21.23
+    fall: 26.36
+  clock_to_q_ps:
+    QP:
+      rise: 30.01
+      fall: 35.46
+    QN:
+      fall: 30.15
+      rise: 35.15
+  feedback:
+    arrival_at_d_ps: 56.01
+    d_edge: rise
+    slack_ps: 28.99
+  worst:
+    TC_std: 16.76
+    TC_late: -14.24
+  margin_ps: 5.0
+  fail_margin_ps: 5.0
+  verdict:
+    TC_std: PASS
+    TC_late: FAIL
+DG_DR_4X2:
+  cell: DG_DR_4X2
+  symbol: DR_4X2
+  master: LTCHSN_4X1
+  feeder:
+  - DIFF_BFR3A
+  t_close_ps: 4.85
+  setup_from_close_ps:
+    rise: 18.75
+    fall: 21.36
+  inputs:
+    D:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 4.04
+      limit: D
+      t_latest_ps: 79.45
+      slack_TC_std_ps: 54.45
+      slack_TC_late_ps: 23.45
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 3.3
+      limit: D
+      t_latest_ps: 82.8
+      slack_TC_std_ps: 57.8
+      slack_TC_late_ps: 26.8
+  clock_to_l1_ps:
+    rise: 19.86
+    fall: 24.99
+  clock_to_q_ps:
+    QN:
+      rise: 28.64
+      fall: 34.09
+    QP:
+      fall: 28.78
+      rise: 33.78
+  worst:
+    TC_std: 54.45
+    TC_late: 23.45
+  margin_ps: 3.0
+  fail_margin_ps: 2.0
+  verdict:
+    TC_std: PASS
+    TC_late: PASS
+DG_DER_4X2:
+  cell: DG_DER_4X2
+  symbol: DER_4X2
+  master: LTCHSN_4X1
+  feeder:
+  - DIFF_BFRE1
+  t_close_ps: 10.76
+  setup_from_close_ps:
+    rise: 18.75
+    fall: 21.36
+  inputs:
+    D:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 3.92
+      limit: E
+      t_latest_ps: 65.21
+      slack_TC_std_ps: 40.21
+      slack_TC_late_ps: 9.21
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 3.31
+      limit: E
+      t_latest_ps: 70.91
+      slack_TC_std_ps: 45.91
+      slack_TC_late_ps: 14.91
+  clock_to_l1_ps:
+    rise: 25.73
+    fall: 30.86
+  clock_to_q_ps:
+    QN:
+      rise: 34.51
+      fall: 39.96
+    QP:
+      fall: 34.65
+      rise: 39.65
+  worst:
+    TC_std: 40.21
+    TC_late: 9.21
+  margin_ps: 5.0
+  fail_margin_ps: 5.0
+  verdict:
+    TC_std: PASS
+    TC_late: PASS
+DG_DR_3X2:
+  cell: DG_DR_3X2
+  symbol: DR_3X2
+  master: LTCHSN_4X1
+  feeder:
+  - S2DIFF2_1X2
+  t_close_ps: 3.08
+  setup_from_close_ps:
+    rise: 18.75
+    fall: 21.36
+  inputs:
+    D:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 4.04
+      limit: D
+      t_latest_ps: 77.68
+      slack_TC_std_ps: 52.68
+      slack_TC_late_ps: 21.68
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 3.3
+      limit: D
+      t_latest_ps: 81.03
+      slack_TC_std_ps: 56.03
+      slack_TC_late_ps: 25.03
+  clock_to_l1_ps:
+    rise: 18.77
+    fall: 23.9
+  clock_to_q_ps:
+    QN:
+      rise: 27.55
+      fall: 33.0
+    QP:
+      fall: 27.69
+      rise: 32.69
+  worst:
+    TC_std: 52.68
+    TC_late: 21.68
+  margin_ps: 3.0
+  fail_margin_ps: 2.0
+  verdict:
+    TC_std: PASS
+    TC_late: PASS
+DG_TDR_6X2:
+  cell: DG_TDR_6X2
+  symbol: TDR_6X2
+  master: LTCHSN_4X1
+  feeder:
+  - DIFF_BFR3A
+  t_close_ps: 11.98
+  setup_from_close_ps:
+    rise: 18.75
+    fall: 21.36
+  inputs:
+    LI:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 4.8
+      limit: D
+      t_latest_ps: 85.82
+      slack_TC_std_ps: 60.82
+      slack_TC_late_ps: 29.82
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 3.9
+      limit: D
+      t_latest_ps: 89.33
+      slack_TC_std_ps: 64.33
+      slack_TC_late_ps: 33.33
+    L:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 7.25
+      limit: D
+      t_latest_ps: 85.98
+      slack_TC_std_ps: 60.98
+      slack_TC_late_ps: 29.98
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 5.66
+      limit: D
+      t_latest_ps: 84.96
+      slack_TC_std_ps: 59.96
+      slack_TC_late_ps: 28.96
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 9.82
+      limit: D
+      t_latest_ps: 83.41
+      slack_TC_std_ps: 58.41
+      slack_TC_late_ps: 27.41
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 14.57
+      limit: D
+      t_latest_ps: 76.05
+      slack_TC_std_ps: 51.05
+      slack_TC_late_ps: 20.05
+    T:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 8.64
+      limit: D
+      t_latest_ps: 84.59
+      slack_TC_std_ps: 59.59
+      slack_TC_late_ps: 28.59
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 9.35
+      limit: D
+      t_latest_ps: 81.27
+      slack_TC_std_ps: 56.27
+      slack_TC_late_ps: 25.27
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 6.4
+      limit: D
+      t_latest_ps: 86.83
+      slack_TC_std_ps: 61.83
+      slack_TC_late_ps: 30.83
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 10.25
+      limit: D
+      t_latest_ps: 80.37
+      slack_TC_std_ps: 55.37
+      slack_TC_late_ps: 24.37
+  clock_to_l1_ps:
+    rise: 26.7
+    fall: 31.83
+  clock_to_q_ps:
+    QN:
+      rise: 35.48
+      fall: 40.93
+    QP:
+      fall: 35.62
+      rise: 40.62
+  feedback:
+    arrival_at_d_ps: 52.15
+    d_edge: fall
+    slack_ps: 38.47
+  worst:
+    TC_std: 51.05
+    TC_late: 20.05
+  margin_ps: 3.0
+  fail_margin_ps: 2.0
+  verdict:
+    TC_std: PASS
+    TC_late: PASS
+DG_JKER_4X2:
+  cell: DG_JKER_4X2
+  symbol: JKER_4X2
+  master: LTCHSN_4X1
+  feeder:
+  - SE2DIFF_1X2
+  t_close_ps: 6.41
+  setup_from_close_ps:
+    rise: 18.75
+    fall: 21.36
+  inputs:
+    K:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 9.53
+      limit: E
+      t_latest_ps: 57.8
+      slack_TC_std_ps: 32.8
+      slack_TC_late_ps: 1.8
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 11.52
+      limit: E
+      t_latest_ps: 54.73
+      slack_TC_std_ps: 29.73
+      slack_TC_late_ps: -1.27
+    J:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 9.87
+      limit: E
+      t_latest_ps: 56.38
+      slack_TC_std_ps: 31.38
+      slack_TC_late_ps: 0.38
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 7.57
+      limit: E
+      t_latest_ps: 59.76
+      slack_TC_std_ps: 34.76
+      slack_TC_late_ps: 3.76
+  clock_to_l1_ps:
+    rise: 22.16
+    fall: 27.29
+  clock_to_q_ps:
+    QN:
+      rise: 30.94
+      fall: 36.39
+    QP:
+      fall: 31.08
+      rise: 36.08
+  feedback:
+    arrival_at_d_ps: 47.95
+    d_edge: fall
+    slack_ps: 37.1
+  worst:
+    TC_std: 29.73
+    TC_late: -1.27
+  margin_ps: 5.0
+  fail_margin_ps: 5.0
+  verdict:
+    TC_std: PASS
+    TC_late: SPICE
+DG_TER_3X2:
+  cell: DG_TER_3X2
+  symbol: TER_3X2
+  master: LTCHSN_4X1
+  feeder:
+  - SE2DIFF_1X2
+  t_close_ps: 6.41
+  setup_from_close_ps:
+    rise: 18.75
+    fall: 21.36
+  inputs:
+    T:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 8.71
+      limit: E
+      t_latest_ps: 58.62
+      slack_TC_std_ps: 33.62
+      slack_TC_late_ps: 2.62
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 8.66
+      limit: E
+      t_latest_ps: 55.12
+      slack_TC_std_ps: 30.12
+      slack_TC_late_ps: -0.88
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 6.16
+      limit: E
+      t_latest_ps: 60.0
+      slack_TC_std_ps: 35.0
+      slack_TC_late_ps: 4.0
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 9.75
+      limit: E
+      t_latest_ps: 56.5
+      slack_TC_std_ps: 31.5
+      slack_TC_late_ps: 0.5
+  clock_to_l1_ps:
+    rise: 22.16
+    fall: 27.29
+  clock_to_q_ps:
+    QN:
+      rise: 30.94
+      fall: 36.39
+    QP:
+      fall: 31.08
+      rise: 36.08
+  feedback:
+    arrival_at_d_ps: 46.23
+    d_edge: fall
+    slack_ps: 38.82
+  worst:
+    TC_std: 30.12
+    TC_late: -0.88
+  margin_ps: 5.0
+  fail_margin_ps: 5.0
+  verdict:
+    TC_std: PASS
+    TC_late: SPICE
+DG_JKES_4X2:
+  cell: DG_JKES_4X2
+  symbol: JKES_4X2
+  master: LTCHSN_4X1
+  feeder:
+  - SE2DIFF_1X2
+  t_close_ps: 6.41
+  setup_from_close_ps:
+    rise: 18.75
+    fall: 21.36
+  inputs:
+    K:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 9.87
+      limit: E
+      t_latest_ps: 56.38
+      slack_TC_std_ps: 31.38
+      slack_TC_late_ps: 0.38
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 7.57
+      limit: E
+      t_latest_ps: 59.76
+      slack_TC_std_ps: 34.76
+      slack_TC_late_ps: 3.76
+    J:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 9.53
+      limit: E
+      t_latest_ps: 57.8
+      slack_TC_std_ps: 32.8
+      slack_TC_late_ps: 1.8
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 11.52
+      limit: E
+      t_latest_ps: 54.73
+      slack_TC_std_ps: 29.73
+      slack_TC_late_ps: -1.27
+  clock_to_l1_ps:
+    rise: 22.16
+    fall: 27.29
+  clock_to_q_ps:
+    QP:
+      rise: 30.94
+      fall: 36.39
+    QN:
+      fall: 31.08
+      rise: 36.08
+  feedback:
+    arrival_at_d_ps: 47.95
+    d_edge: fall
+    slack_ps: 37.1
+  worst:
+    TC_std: 29.73
+    TC_late: -1.27
+  margin_ps: 5.0
+  fail_margin_ps: 5.0
+  verdict:
+    TC_std: PASS
+    TC_late: SPICE
+DG_TLDR_5X2:
+  cell: DG_TLDR_5X2
+  symbol: TLDR_5X2
+  master: LTCHSN_4X1
+  feeder:
+  - S2DIFFB_1X2
+  t_close_ps: 4.85
+  setup_from_close_ps:
+    rise: 18.75
+    fall: 21.36
+  inputs:
+    D:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 4.8
+      limit: D
+      t_latest_ps: 78.69
+      slack_TC_std_ps: 53.69
+      slack_TC_late_ps: 22.69
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 3.9
+      limit: D
+      t_latest_ps: 82.2
+      slack_TC_std_ps: 57.2
+      slack_TC_late_ps: 26.2
+    L:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 7.25
+      limit: D
+      t_latest_ps: 78.85
+      slack_TC_std_ps: 53.85
+      slack_TC_late_ps: 22.85
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 5.66
+      limit: D
+      t_latest_ps: 77.83
+      slack_TC_std_ps: 52.83
+      slack_TC_late_ps: 21.83
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 9.82
+      limit: D
+      t_latest_ps: 76.28
+      slack_TC_std_ps: 51.28
+      slack_TC_late_ps: 20.28
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 14.57
+      limit: D
+      t_latest_ps: 68.92
+      slack_TC_std_ps: 43.92
+      slack_TC_late_ps: 12.92
+    T:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 8.64
+      limit: D
+      t_latest_ps: 77.46
+      slack_TC_std_ps: 52.46
+      slack_TC_late_ps: 21.46
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 9.35
+      limit: D
+      t_latest_ps: 74.14
+      slack_TC_std_ps: 49.14
+      slack_TC_late_ps: 18.14
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 6.4
+      limit: D
+      t_latest_ps: 79.7
+      slack_TC_std_ps: 54.7
+      slack_TC_late_ps: 23.7
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 10.25
+      limit: D
+      t_latest_ps: 73.24
+      slack_TC_std_ps: 48.24
+      slack_TC_late_ps: 17.24
+  clock_to_l1_ps:
+    rise: 19.86
+    fall: 24.99
+  clock_to_q_ps:
+    QN:
+      rise: 28.64
+      fall: 34.09
+    QP:
+      fall: 28.78
+      rise: 33.78
+  feedback:
+    arrival_at_d_ps: 45.31
+    d_edge: fall
+    slack_ps: 38.18
+  worst:
+    TC_std: 43.92
+    TC_late: 12.92
+  margin_ps: 3.0
+  fail_margin_ps: 2.0
+  verdict:
+    TC_std: PASS
+    TC_late: PASS
+DG_LER_4X2:
+  cell: DG_LER_4X2
+  symbol: LER_4X2
+  master: LTCHSN_6X1
+  feeder:
+  - SE2DIFFb_1X2
+  t_close_ps: 3.75
+  setup_from_close_ps:
+    rise: 18.25
+    fall: 17.37
+  inputs:
+    L:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 8.71
+      limit: E
+      t_latest_ps: 55.6
+      slack_TC_std_ps: 30.6
+      slack_TC_late_ps: -0.4
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 8.66
+      limit: E
+      t_latest_ps: 57.61
+      slack_TC_std_ps: 32.61
+      slack_TC_late_ps: 1.61
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 6.16
+      limit: E
+      t_latest_ps: 56.98
+      slack_TC_std_ps: 31.98
+      slack_TC_late_ps: 0.98
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 9.75
+      limit: E
+      t_latest_ps: 58.99
+      slack_TC_std_ps: 33.99
+      slack_TC_late_ps: 2.99
+    D:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 10.16
+      limit: E
+      t_latest_ps: 58.59
+      slack_TC_std_ps: 33.59
+      slack_TC_late_ps: 2.59
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 7.99
+      limit: E
+      t_latest_ps: 56.32
+      slack_TC_std_ps: 31.32
+      slack_TC_late_ps: 0.32
+  clock_to_l1_ps:
+    rise: 21.9
+    fall: 22.95
+  clock_to_q_ps:
+    QN:
+      rise: 30.68
+      fall: 32.05
+    QP:
+      fall: 30.82
+      rise: 31.74
+  feedback:
+    arrival_at_d_ps: 36.4
+    d_edge: fall
+    slack_ps: 49.98
+  worst:
+    TC_std: 30.6
+    TC_late: -0.4
+  margin_ps: 5.0
+  fail_margin_ps: 5.0
+  verdict:
+    TC_std: PASS
+    TC_late: SPICE
+DG_LR_4X2:
+  cell: DG_LR_4X2
+  symbol: LR_4X2
+  master: LTCHSN_6X1
+  feeder:
+  - S2DIFF2_1X2
+  t_close_ps: 3.08
+  setup_from_close_ps:
+    rise: 18.25
+    fall: 17.37
+  inputs:
+    L:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 5.64
+      limit: D
+      t_latest_ps: 79.19
+      slack_TC_std_ps: 54.19
+      slack_TC_late_ps: 23.19
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 4.17
+      limit: D
+      t_latest_ps: 81.54
+      slack_TC_std_ps: 56.54
+      slack_TC_late_ps: 25.54
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 3.05
+      limit: D
+      t_latest_ps: 81.78
+      slack_TC_std_ps: 56.78
+      slack_TC_late_ps: 25.78
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 5.62
+      limit: D
+      t_latest_ps: 80.09
+      slack_TC_std_ps: 55.09
+      slack_TC_late_ps: 24.09
+    D:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 5.75
+      limit: D
+      t_latest_ps: 79.96
+      slack_TC_std_ps: 54.96
+      slack_TC_late_ps: 23.96
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 4.78
+      limit: D
+      t_latest_ps: 80.05
+      slack_TC_std_ps: 55.05
+      slack_TC_late_ps: 24.05
+  clock_to_l1_ps:
+    rise: 19.44
+    fall: 20.49
+  clock_to_q_ps:
+    QN:
+      rise: 28.22
+      fall: 29.59
+    QP:
+      fall: 28.36
+      rise: 29.28
+  feedback:
+    arrival_at_d_ps: 29.54
+    d_edge: fall
+    slack_ps: 56.17
+  worst:
+    TC_std: 54.19
+    TC_late: 23.19
+  margin_ps: 3.0
+  fail_margin_ps: 2.0
+  verdict:
+    TC_std: PASS
+    TC_late: PASS
+KM_DX_4X2:
+  cell: KM_DX_4X2
+  symbol: KM_DX_4X2
+  master: LTCHSN_6X1
+  feeder:
+  - INV2_1X1
+  - INV4_1X1
+  t_close_ps: 3.53
+  setup_from_close_ps:
+    rise: 18.25
+    fall: 17.37
+  inputs:
+    D:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 4.04
+      limit: D
+      t_latest_ps: 82.12
+      slack_TC_std_ps: 57.12
+      slack_TC_late_ps: 26.12
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 3.3
+      limit: D
+      t_latest_ps: 81.98
+      slack_TC_std_ps: 56.98
+      slack_TC_late_ps: 25.98
+  clock_to_l1_ps:
+    rise: 20.57
+    fall: 21.62
+  clock_to_q_ps:
+    QN:
+      rise: 29.35
+      fall: 30.72
+    QP:
+      fall: 29.49
+      rise: 30.41
+  worst:
+    TC_std: 56.98
+    TC_late: 25.98
+  margin_ps: 3.0
+  fail_margin_ps: 2.0
+  verdict:
+    TC_std: PASS
+    TC_late: PASS

@@ -1,0 +1,32 @@
+cell: DG_LTCHS_4X1
+testbench: TST_LATCH_S_4X1
+date: '2026-10-24'
+seed: 1
+periods: 127
+leakage_w: 1.7608240000000002e-07
+rms_per_period: 0.22772443027127917
+internal_capacitances_f:
+  CLK: 6.864030843166128e-17
+  D: 1.2430341342221574e-16
+  QP: 8.316738151549674e-16
+toggles:
+  CLK: 254
+  D: 205
+  QP: 137
+check:
+- name: quiet
+  periods: 13
+  spice_w: 2.3860696236002064e-07
+  predicted_w: 6.153803739626321e-07
+  error: 1.579054558492385
+- name: active
+  periods: 8
+  spice_w: 9.615021461700266e-06
+  predicted_w: 9.562507505409623e-06
+  error: -0.005461657730024161
+- name: whole run
+  periods: 21
+  spice_w: 3.8105743906801133e-06
+  predicted_w: 4.023809757371009e-06
+  error: 0.05595885156117819
+pass: true

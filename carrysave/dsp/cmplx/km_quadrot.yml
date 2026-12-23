@@ -1,0 +1,28 @@
+# KM_QUADROT (designer, 2026-12-20): rotate a complex signal (A + jB) by a quadrant Q (0..3), the building block
+# of the bit-exact CmplxMlt multiplier (KM_CMPLX_MULT5). (RA + jRB) = (A + jB) * j^Q:
+#   Q=0: (A, B)      Q=1: (B, -A)      Q=2: (-A, -B)      Q=3: (-B, A)
+# Negation -A = ~A + 1: ~A by an array of INV1_1X1 (model inv, one bit each - the project's wide-inversion pattern,
+# since model inv is 1-bit), +1 by KM_INC20 (INC = 1); the swap/negate by two 20-bit 4:1 muxes (KM_4TO1_MX, one
+# per bit), D ordered LSB-first so select Q picks: RA -> {A, B, -A, -B}, RB -> {B, -A, -B, A}. Used twice in
+# KM_CMPLX_MULT5: the input rotation (Q = sgnlQd, the signal's quadrant) and the output rotation (Q = coeffQd + sgnlQd).
+block: {name: KM_QUADROT, desc: "quadrant rotation of a complex signal by Q (0..3)", circuit: comb}
+inputs:
+  - {name: A, width: 20}
+  - {name: B, width: 20}
+  - {name: Q, width: 2}
+outputs:
+  - {name: RA, width: 20}
+  - {name: RB, width: 20}
+cells:
+  INV1_1X1:  {sym: diglib28/sym/INV1_1X1.sym, model: inv}
+  KM_INC20:  {sym: km_lib/sym/KM_INC20.sym, model: inc}
+  KM_4TO1_MX: {sym: km_lib/sym/KM_4TO1_MX.sym, model: mux}
+instances:
+  - {name: "INV_A[19:0]", cell: INV1_1X1, level: 0, pins: {IN: "A[19:0]", OUT: "IA[19:0]"}, note: "IA = ~A, bit by bit"}
+  - {name: "INV_B[19:0]", cell: INV1_1X1, level: 0, pins: {IN: "B[19:0]", OUT: "IB[19:0]"}, note: "IB = ~B"}
+  - {name: NRA, cell: KM_INC20, level: 1, pins: {A: "IA[19:0]", INC: "1'b1", S: "NA[19:0]", CO: "COA"}, note: "NA = ~A + 1 = -A"}
+  - {name: NRB, cell: KM_INC20, level: 1, pins: {A: "IB[19:0]", INC: "1'b1", S: "NB[19:0]", CO: "COB"}, note: "NB = ~B + 1 = -B"}
+  - {name: "MXRA[19:0]", cell: KM_4TO1_MX, level: 2, pins: {D: "{NB[${i}], NA[${i}], B[${i}], A[${i}]}", S: "Q[1:0]", OUT: "RA[19:0]"},
+     note: "RA = Q==0 ? A : Q==1 ? B : Q==2 ? -A : -B (slice chunks LSB-first: instance i drives RA[i], matching D's bit i)"}
+  - {name: "MXRB[19:0]", cell: KM_4TO1_MX, level: 2, pins: {D: "{A[${i}], NB[${i}], NA[${i}], B[${i}]}", S: "Q[1:0]", OUT: "RB[19:0]"},
+     note: "RB = Q==0 ? B : Q==1 ? -A : Q==2 ? -B : A"}

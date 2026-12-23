@@ -1,0 +1,31 @@
+period_s: 1e-09
+finish_s: 1.28e-07
+digital:
+  - label: TB_TST_ACCUM3.CLK
+    file: tb_tst_accum3_clk
+    init: 0
+  - label: TB_TST_ACCUM3.FRQ
+    file: tb_tst_accum3_frq
+    nbits: 34
+  - label: TB_TST_ACCUM3.INIT
+    file: tb_tst_accum3_init
+    init: 1
+  - label: TB_TST_ACCUM3.QD_
+    file: tb_tst_accum3_qd
+    nbits: 18
+  - label: TB_TST_ACCUM3.RL_
+    file: tb_tst_accum3_rl
+    nbits: 18
+  - label: TB_TST_ACCUM3.VDD
+    file: tb_tst_accum3_vdd
+    init: 1
+  - label: TB_TST_ACCUM3.VSS
+    file: tb_tst_accum3_vss
+    init: 0
+  - label: TB_TST_ACCUM3.dsplyFile
+    file: tb_tst_accum3_dsplyfile
+    nbits: 32
+  - label: TB_TST_ACCUM3.n
+    file: tb_tst_accum3_n
+    nbits: 32
+analog: []

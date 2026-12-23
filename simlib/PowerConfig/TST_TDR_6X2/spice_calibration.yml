@@ -1,0 +1,34 @@
+top: TST_TDR_6X2
+vdd_v: 0.8
+per_ps: 100.0
+windows:
+  - name: active
+    start_after:
+        value: 8.0
+        unit: PER
+    n_periods: 4.0
+    measured_power_w: 0.00016062
+    transitions:
+        CLK: 8
+        QN1: 4
+        QP1: 4
+        CLKB: 8
+        CN: 8
+        CP: 8
+known_capacitances_f:
+    QP1: '7e-15'
+    QN1: '7e-15'
+    CLK: '7e-15'
+    INIT: '7e-15'
+    T: '7e-15'
+    LI: '7e-15'
+    L: '7e-15'
+    CN: '7e-15'
+    CP: '7e-15'
+solve_for:
+  - CLKB
+overrides:
+    zero_nodes:
+      - QN2
+      - QP2
+    regs_total_capac: {}

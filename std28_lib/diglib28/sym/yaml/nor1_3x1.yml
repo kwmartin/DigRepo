@@ -1,0 +1,175 @@
+globals:
+  attribs:
+  - !!python/tuple
+    - MODEL
+    - DG_NOR1_3X1
+  - !!python/tuple
+    - LEVEL
+    - CELL
+  - !!python/tuple
+    - PINORDER
+    - A B C OUT VDD,VSS
+  - !!python/tuple
+    - '@NAME'
+    - NOR1_3X1
+  - !!python/tuple
+    - REFDES
+    - NOR?
+  - !!python/tuple
+    - Model
+    - DG_NOR1_3X1
+  bounds: !!python/tuple
+  - 0
+  - 0
+  - 50
+  - 80
+  name: NOR1_3X1
+  sheet: CUSTOM
+  type: composite
+graphics:
+- center: !!python/tuple
+  - 35.0
+  - 40.0
+  radius: 5.0
+  type: circle
+- angles: !!python/tuple
+  - 337.3801350519596
+  - 22.61986494804044
+  center: !!python/tuple
+  - -67.0
+  - 40.0
+  radius: 78.0
+  type: arc
+- angles: !!python/tuple
+  - 280.38885781546963
+  - 79.61114218453035
+  center: !!python/tuple
+  - -0.5
+  - 40.0
+  radius: 30.5
+  type: arc
+- anchor: 2
+  location: !!python/tuple
+  - 40
+  - 50
+  rotation: 0
+  size: 10
+  type: text
+  value: '1'
+name: nor1_3x1
+pins:
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 60
+  - !!python/tuple
+    - 8
+    - 60
+  id: P6
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: A
+    position: !!python/tuple
+    - 8
+    - 60
+    rotate: 0
+    size: 15
+    visible: 0
+  name: A
+  pin_num: 1
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 40
+  - !!python/tuple
+    - 11
+    - 40
+  id: P4
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: B
+    position: !!python/tuple
+    - 11
+    - 40
+    rotate: 0
+    size: 15
+    visible: 0
+  name: B
+  pin_num: 2
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 20
+  - !!python/tuple
+    - 8
+    - 20
+  id: P2
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: C
+    position: !!python/tuple
+    - 8
+    - 20
+    rotate: 0
+    size: 15
+    visible: 0
+  name: C
+  pin_num: 3
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 50
+    - 40
+  - !!python/tuple
+    - 40
+    - 40
+  id: P10
+  label:
+    anchor: 8
+    global: 0
+    invert: 0
+    name: OUT
+    position: !!python/tuple
+    - 40
+    - 40
+    rotate: 0
+    size: 15
+    visible: 0
+  name: OUT
+  pin_num: 4
+  rotate: 3
+  type: OUT
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 0
+  - !!python/tuple
+    - 5
+    - 0
+  id: P26
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: VDD,VSS
+    position: !!python/tuple
+    - 5
+    - 0
+    rotate: 0
+    size: 15
+    visible: 0
+  name: VDD,VSS
+  pin_num: 5
+  rotate: 2
+  type: IN

@@ -1,0 +1,91 @@
+# If parameters need to be filled in to this specs file from the command line, list the parameter names under Argv:
+Argv:
+
+# Constants are included at beginning of netlist file as for example `define DLY_MTLPY 1.0
+# Note: one of the constants must be PER
+Constants:
+  PER: 1000
+
+# the module name of the module being tested; this needs to match the name of the yaml file used to configure the testbench
+Module: MULTPLY1_4BITS
+
+# the instatiation name of the module being tested; this needs to match the name in xschem
+Name: mltply1
+
+# The file name that the xschem produced as a netlist containg a single symbol being tested
+Infile: MLTPLY1_4BITS_TB.v
+
+# ignore many of the file names automatically from glbls.baseName
+SetNames: true
+
+# parameter values for the test module
+Params:
+- nbits: 16
+
+# the time increment for displaying top level nodes. When 0, displaying top level
+# nodes is disabled
+DisplayIncr: 1000
+
+# Finish Time
+FinishTime: 16*PER
+
+# Top level nodes to be displayed and the desired format
+DisplayNds:
+- name: IN
+  format: h
+- name: k
+  format: h
+- name: OUT
+  format: d
+
+# Specs for top level node values. If time 0 is specified, it supersedes values
+# specified in bus specs
+TimeSpcs:
+- tm: 0
+  vls:
+  - [VDD, 1]
+  - [VSS, 0]
+  - [IN, 16hffff]
+  - [k, 4h1]
+- tm: 1*PER
+  vls:
+  - [k, 4h2]
+- tm: 2*PER
+  vls:
+  - [k, 4h3]
+- tm: 3*PER
+  vls:
+  - [k, 4h4]
+- tm: 4*PER
+  vls:
+  - [k, 4h5]
+- tm: 5*PER
+  vls:
+  - [k, 4h6]
+- tm: 6*PER
+  vls:
+  - [k, 4h7]
+- tm: 7*PER
+  vls:
+  - [k, 4h8]
+- tm: 8*PER
+  vls:
+  - [k, 4h9]
+- tm: 9*PER
+  vls:
+  - [k, 4ha]
+- tm: 10*PER
+  vls:
+  - [k, 4hb]
+- tm: 11*PER
+  vls:
+  - [k, 4hc]
+- tm: 12*PER
+  vls:
+  - [k, 4hd]
+- tm: 13*PER
+  vls:
+  - [k, 4he]
+- tm: 14*PER
+  vls:
+  - [k, 4hf]

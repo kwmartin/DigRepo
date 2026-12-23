@@ -1,0 +1,30 @@
+v {xschem version=2.9.7 file_version=1.2
+* xschem is copyright 2022 Stefan Frederik Shippers
+* converted from Viewdraw V51
+}
+S {}
+V {}
+E {}
+K {
+type=primitive
+format="@spiceprefix@name @pinlist @symname"
+verilog_format="@MODEL #(  ) @name ( @pinlist , @VDD , @VSS );"
+template="name=X1 spiceprefix=X   VDD=VDD VSS=VSS MODEL=NMOSCAP_IO"
+generic_type=" VDD=string VSS=string MODEL=string"
+verilog_extra="VDD VSS"
+extra="VDD VSS MODEL"
+verilog_netlist=true
+spiceprefix=X
+schematic=../std28_lib/diglib28/sch/NMOSCAP_I_O.sch
+}
+L 4 60 40 50 40 {}
+L 4 60 0 50 0 {}
+L 4 60 0 60 40 {}
+L 4 50 40 50 0 {}
+B 5 97.5 17.5 102.5 22.5 {name=P dir=inout sim_pinnumber=1}
+L 4 100 20 60 20 {}
+B 5 -2.5 17.5 2.5 22.5 {name=N dir=inout sim_pinnumber=2}
+L 4 0 20 40 20 {}
+A 4 15.000000 20.000000 25.000000 -53.130102 106.260205 {}
+T {@name} 0 -30 0 0 0.2 0.2 {}
+T {@symname} 5 52.5 0 0 0.2 0.2 {}

@@ -1,0 +1,9 @@
+# Modules known to have broken Verilog source that isn't fixed yet (see
+# SimLib/docs/ToDo.md for details on each). Listed here so module_index.py's
+# update_all() skips them outright instead of re-attempting (and re-printing
+# a full traceback for) every single run. Remove an entry once its
+# underlying bug is actually fixed -- this is deliberately narrow and
+# manually curated, not an auto-detect mechanism, same convention as
+# verilog_fixups.yml.
+CMPL: {}
+Sine: {}

@@ -1,0 +1,417 @@
+index: 1
+type: Qd_DDFS
+params:
+- type: Str
+  name: circuit
+  value: subcirc
+- type: Int
+  name: delay
+  value: 5
+inPrts:
+- type: Wire
+  name: FRQ
+  direct: Input
+  signed: 'False'
+  width:
+  - 19
+  - 0
+- type: Wire
+  name: R0R_SET
+  direct: Input
+  signed: 'False'
+  width:
+  - 15
+  - 0
+- type: Wire
+  name: R1R_SET
+  direct: Input
+  signed: 'False'
+  width:
+  - 11
+  - 0
+- type: Wire
+  name: R4R_SET
+  direct: Input
+  signed: 'False'
+  width:
+  - 11
+  - 0
+- type: Wire
+  name: R0Q_SET
+  direct: Input
+  signed: 'False'
+  width:
+  - 15
+  - 0
+- type: Wire
+  name: R1Q_SET
+  direct: Input
+  signed: 'False'
+  width:
+  - 11
+  - 0
+- type: Wire
+  name: R4Q_SET
+  direct: Input
+  signed: 'False'
+  width:
+  - 11
+  - 0
+- type: Wire
+  name: INIT
+  direct: Input
+  signed: 'False'
+  width:
+  - 0
+  - 0
+- type: Wire
+  name: CLK
+  direct: Input
+  signed: 'False'
+  width:
+  - 0
+  - 0
+- type: Wire
+  name: VDD
+  direct: Input
+  signed: 'False'
+  width:
+  - 0
+  - 0
+- type: Wire
+  name: VSS
+  direct: Input
+  signed: 'False'
+  width:
+  - 0
+  - 0
+outPrts:
+- type: Wire
+  name: SINE
+  direct: Output
+  signed: 'False'
+  width:
+  - 11
+  - 0
+- type: Wire
+  name: COS
+  direct: Output
+  signed: 'False'
+  width:
+  - 11
+  - 0
+inoutPrts: []
+aCircs: []
+sCircs: []
+cCircs:
+- name: Qd_Accum
+  type: Qd_Accum
+  params:
+  - type: Str
+    name: circuit
+    value: subcirc
+  - type: Int
+    name: delay
+    value: 5
+  inPrts:
+  - type: Input
+    name: FRQ
+    sgmnts:
+    - name: FRQ
+      seg:
+      - 19
+      - 0
+    width:
+    - 19
+    - 0
+    fullPrt: true
+  - type: Input
+    name: R0R_SET
+    sgmnts:
+    - name: R0R_SET
+      seg:
+      - 15
+      - 0
+    width:
+    - 15
+    - 0
+    fullPrt: true
+  - type: Input
+    name: R0Q_SET
+    sgmnts:
+    - name: R0Q_SET
+      seg:
+      - 15
+      - 0
+    width:
+    - 15
+    - 0
+    fullPrt: true
+  - type: Input
+    name: INIT
+    sgmnts:
+    - name: INIT
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  - type: Input
+    name: CLK
+    sgmnts:
+    - name: CLK
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  - type: Input
+    name: VDD
+    sgmnts:
+    - name: VDD
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  - type: Input
+    name: VSS
+    sgmnts:
+    - name: VSS
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  outPrts:
+  - type: Output
+    name: RL_
+    sgmnts:
+    - name: RL_
+      seg:
+      - 15
+      - 0
+    width:
+    - 15
+    - 0
+    fullPrt: true
+  - type: Output
+    name: QD_
+    sgmnts:
+    - name: QD_
+      seg:
+      - 15
+      - 0
+    width:
+    - 15
+    - 0
+    fullPrt: true
+  ioPrts: []
+- name: SINE1
+  type: Sine
+  params:
+  - type: Str
+    name: circuit
+    value: subcirc
+  - type: Int
+    name: delay
+    value: 5
+  inPrts:
+  - type: Input
+    name: R0_
+    sgmnts:
+    - name: RL_
+      seg:
+      - 15
+      - 0
+    width:
+    - 15
+    - 0
+    fullPrt: true
+  - type: Input
+    name: R1_SET
+    sgmnts:
+    - name: R1R_SET
+      seg:
+      - 11
+      - 0
+    width:
+    - 11
+    - 0
+    fullPrt: true
+  - type: Input
+    name: R4_SET
+    sgmnts:
+    - name: R4R_SET
+      seg:
+      - 11
+      - 0
+    width:
+    - 11
+    - 0
+    fullPrt: true
+  - type: Input
+    name: INIT
+    sgmnts:
+    - name: INIT
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  - type: Input
+    name: CLK
+    sgmnts:
+    - name: CLK
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  - type: Input
+    name: VDD
+    sgmnts:
+    - name: VDD
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  - type: Input
+    name: VSS
+    sgmnts:
+    - name: VSS
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  outPrts:
+  - type: Output
+    name: O_
+    sgmnts:
+    - name: SINE
+      seg:
+      - 11
+      - 0
+    width:
+    - 11
+    - 0
+    fullPrt: true
+  ioPrts: []
+- name: COS1
+  type: Sine
+  params:
+  - type: Str
+    name: circuit
+    value: subcirc
+  - type: Int
+    name: delay
+    value: 5
+  inPrts:
+  - type: Input
+    name: R0_
+    sgmnts:
+    - name: QD_
+      seg:
+      - 15
+      - 0
+    width:
+    - 15
+    - 0
+    fullPrt: true
+  - type: Input
+    name: R1_SET
+    sgmnts:
+    - name: R1Q_SET
+      seg:
+      - 11
+      - 0
+    width:
+    - 11
+    - 0
+    fullPrt: true
+  - type: Input
+    name: R4_SET
+    sgmnts:
+    - name: R4Q_SET
+      seg:
+      - 11
+      - 0
+    width:
+    - 11
+    - 0
+    fullPrt: true
+  - type: Input
+    name: INIT
+    sgmnts:
+    - name: INIT
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  - type: Input
+    name: CLK
+    sgmnts:
+    - name: CLK
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  - type: Input
+    name: VDD
+    sgmnts:
+    - name: VDD
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  - type: Input
+    name: VSS
+    sgmnts:
+    - name: VSS
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  outPrts:
+  - type: Output
+    name: O_
+    sgmnts:
+    - name: COS
+      seg:
+      - 11
+      - 0
+    width:
+    - 11
+    - 0
+    fullPrt: true
+  ioPrts: []

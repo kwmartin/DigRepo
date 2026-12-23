@@ -1,0 +1,19 @@
+# The do_not_check list (written by lib/xsch_skip.py on 2026-12-21; docs/xsch_skip.md). Change it with
+#   vy tools/do_not_check_ui.py          (a window: search, tick or untick)
+#   vy lib/xsch_skip.py --add PAIR / --remove PAIR
+# do_not_check: pairs the checks of whole libraries skip (LIBRARY/NAME: its .sch and .sym).
+# checked: pairs whose check was asked for, with the hash of their files then; not put back on the list until those change.
+checked:
+  km_lib/CMPLX_FLTR5: 73a8150b6c05
+  km_lib/CMPLX_FLTR_CORE5: fa6cebb97eae
+  km_tb_lib/TST_CMPLX_FLTR5: f33a055b4030
+do_not_check:
+  km_lib/KM_ROMPPLN_8X20:
+    since: '2026-12-20'
+    why: being developed (uncommitted in std28_lib)
+  km_lib/KM_ROM_DCDR20:
+    since: '2026-12-20'
+    why: being developed (uncommitted in std28_lib)
+  km_tb_lib/TST_STR:
+    since: '2026-12-20'
+    why: 'designer 2026-12-20: not to be checked yet'

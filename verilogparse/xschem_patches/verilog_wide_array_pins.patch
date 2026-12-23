@@ -1,0 +1,115 @@
+SPDX-License-Identifier: GPL-2.0-or-later
+
+verilog_wide_array_pins.patch, version 1 (2026-11-19), against xschem 4d81c7b5, on top of
+verilog_nd_names.patch, verilog_port_slice.patch and verilog_spice_numbers.patch.
+
+In a Verilog netlist, a symbol netlisted by its verilog_format (print_verilog_primitive) that is placed as
+an instance array (name=RG[23:0]) gave each instance ONE net of each pin's net list, cyclically. For a pin
+wider than one bit, such as the power bundle VDD,VSS, every instance got one of the two: RG_23 VDD, RG_22
+VSS, RG_21 VDD, ... (KM_RG24, KM_COEFF_GEN2, CSADDR24 and 40 more std28_lib cells), so each instance had
+one port too few and its power was wrong. The SPICE netlist was right (it passes the pin width, ?2).
+The fix: token.c writes ----width(N) before every pin of N > 1 bits (net_name() already returns the pin's
+width), and verilog.awk gives instance j bits (j-1)*N+1 ... j*N of the pin's nets, cyclically, printed as
+a single instance's bus is printed ({ VDD,VSS}, or BUS[a:b] for consecutive bits).
+Checked: 193 std28_lib schematics (all of verilogParse/ver_lib's sch_path): 43 netlists change, and every
+changed line is an array instance whose wide pin now gets all its bits ({ VDD,VSS}, { VDDA,VSSA},
+{ VOSC,VSSA}); nothing else changes. verilogParse's lib/verilog_fixups.yml list is no longer needed.
+--- a/src/token.c
++++ b/src/token.c
+@@ -3562,6 +3562,18 @@
+ }
+ 
+ /* print verilog element if verilog_format is specified */
++/* Local patch (verilog_wide_array_pins, 2026-11-19): a pin wider than one bit (VDD,VSS, D[3:0]) is
++ * preceded by ----width(N), so verilog.awk gives each instance of an instance array its own N bits
++ * instead of one bit of the net each (RG[23:0] got VDD, VSS, VDD, ... on its VDD,VSS pin). */
++static void verilog_pin_width(char **result, int multip)
++{
++  char w[40];
++  if(multip > 1) {
++    my_snprintf(w, S(w), "----width(%d) ", multip);
++    my_mstrcat(_ALLOC_ID_, result, w, NULL);
++  }
++}
++
+ static void print_verilog_primitive(FILE *fd, int inst) /* netlist switch level primitives, 15112003 */
+ {
+   int i=0, multip, tmp;
+@@ -3735,6 +3747,7 @@
+          if(!int_hash_lookup(&table, name, 1, XINSERT_NOREPLACE)) {
+            if(!first) my_mstrcat(_ALLOC_ID_, &result, " , ", NULL);
+            str_ptr =  net_name(inst,i, &multip, 0, 1);
++           verilog_pin_width(&result, multip); /* local patch: verilog_wide_array_pins */
+            my_mstrcat(_ALLOC_ID_, &result, "----pin(", str_ptr, ") ", NULL);
+            first = 0;
+          }
+@@ -3747,6 +3760,7 @@
+       char *prop = (xctx->inst[inst].ptr + xctx->sym)->rect[PINLAYER][i].prop_ptr;
+       if(!strcmp( get_tok_value(prop,"name",0), token+2)) {
+         str_ptr =  net_name(inst,i, &multip, 0, 1);
++        verilog_pin_width(&result, multip); /* local patch: verilog_wide_array_pins */
+         my_mstrcat(_ALLOC_ID_, &result, "----pin(", str_ptr, ") ", NULL);
+         break;
+       }
+@@ -3808,6 +3822,7 @@
+         si  = get_tok_value(prop, "verilog_ignore",0);
+         if(strboolcmp(si, 1)) {
+           str_ptr =  net_name(inst,n, &multip, 0, 1);
++          verilog_pin_width(&result, multip); /* local patch: verilog_wide_array_pins */
+           my_mstrcat(_ALLOC_ID_, &result, "----pin(", str_ptr, ") ", NULL);
+         }
+       }
+--- a/src/verilog.awk
++++ b/src/verilog.awk
+@@ -74,11 +74,20 @@
+   $0 = primitive_line
+   gsub(/----pin\(/, " ----pin(",$0)
+   gsub(/----name\(/, " ----name(",$0)
++  gsub(/----width\(/, " ----width(",$0)   # local patch verilog_wide_array_pins
+   split($0, primitive_line_sep,  /[^ \n\t]+/)
+   for(j=1;j<= primitive_mult; j++) {
+     prefix=""
++    pin_width=1
+     # print $0 > "/dev/stderr"
+     for(i=1;i<=NF;i++) {
++      # local patch verilog_wide_array_pins: ----width(N) precedes a pin of N bits
++      if($i ~ /^----width\([0-9]+\)$/) {
++         pin_width=$i
++         gsub(/[^0-9]/, "", pin_width)
++         pin_width+=0
++         continue
++      }
+       if($i ~/^#[a-zA-Z_]+#$/) {
+          prefix=$i
+          sub(/^#/,"", prefix)
+@@ -106,11 +115,30 @@
+             printf "}%s", primitive_line_sep[i+1]
+          }
+         }
++        # local patch verilog_wide_array_pins: instance j of an array gets its own pin_width bits,
++        # (j-1)*pin_width+1 ... j*pin_width of the pin's nets (repeated cyclically, as for one bit),
++        # printed as the primitive_mult==1 case prints a whole bus
++        else if(pin_width>1) {
++          for(s=1;s<=pin_width;s++)
++            pin_slice[s] = prim_field_array[1+((j-1)*pin_width+s-1) % pport_mult]
++          if(check2(pin_slice, pin_width))
++           printf "%s[%s:%s] ", prefix s_b(pin_slice[1]),
++              s_i(pin_slice[1]), s_i(pin_slice[pin_width])
++          else {
++            printf " { "
++            for(s=1;s<= pin_width; s++) {
++              printf "%s", prefix pin_slice[s]
++              if(s<pin_width) printf ","
++            }
++            printf "}%s", primitive_line_sep[i+1]
++          }
++        }
+         else
+         # 20060919 end
+ 
+         printf "%s", prim_field_array[1+(j-1) % pport_mult]   #  20140401 1+(j-1) % pport_mult instead of j
+         printf "%s", primitive_line_sep[i+1]
++        pin_width=1
+       }
+       else if($i ~ /^----name\(.*\)/) {
+         sub(/----name\(/,"",prim_field)

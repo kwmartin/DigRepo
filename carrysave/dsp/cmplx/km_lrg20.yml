@@ -1,0 +1,40 @@
+# KM_LRG20: structural file converted by CarrySave tools/v2struct.py from
+# /home/martin/.xschem/verilogParse/ver_lib/KM_LRG20.v
+# (the cell's real connections; a model of the cell, checked by tools/arch_vcheck.py and its bench).
+# KM_LRG20 (designer 2026-11-29): 20-bit load register, 20 LER_4X2 (Q <= D at CLK's falling edge while LD is high,
+# else hold; INIT high loads D at once); CLK and LD each buffered by a BUF20_1X1 (CKBFR1, CKBFR2).
+block: {name: KM_LRG20}
+inputs:
+  - {name: "LD", width: 1}
+  - {name: "D", width: 20}
+  - {name: "INIT", width: 1}
+  - {name: "CLK", width: 1}
+outputs:
+  - {name: "QP", width: 20}
+  - {name: "QN", width: 20}
+cells:
+  LER_4X2: {sym: cstmdig28/sym/LER_4X2.sym, model: ler, state: True}
+  BUF20_1X1: {sym: diglib28/sym/BUF20_1X1.sym, model: buf}
+instances:
+  - {name: CKBFR1, cell: BUF20_1X1, level: 1, pins: {"IN": "CLK", "OUT": "CLKBF"}}
+  - {name: CKBFR2, cell: BUF20_1X1, level: 1, pins: {"IN": "LD", "OUT": "LDBF"}}
+  - {name: LR_19, cell: LER_4X2, level: 0, pins: {"L": "LDBF", "D": "D[19]", "R": "INIT", "CLK": "CLKBF", "QP": "QP[19]", "QN": "QN[19]"}}
+  - {name: LR_18, cell: LER_4X2, level: 0, pins: {"L": "LDBF", "D": "D[18]", "R": "INIT", "CLK": "CLKBF", "QP": "QP[18]", "QN": "QN[18]"}}
+  - {name: LR_17, cell: LER_4X2, level: 0, pins: {"L": "LDBF", "D": "D[17]", "R": "INIT", "CLK": "CLKBF", "QP": "QP[17]", "QN": "QN[17]"}}
+  - {name: LR_16, cell: LER_4X2, level: 0, pins: {"L": "LDBF", "D": "D[16]", "R": "INIT", "CLK": "CLKBF", "QP": "QP[16]", "QN": "QN[16]"}}
+  - {name: LR_15, cell: LER_4X2, level: 0, pins: {"L": "LDBF", "D": "D[15]", "R": "INIT", "CLK": "CLKBF", "QP": "QP[15]", "QN": "QN[15]"}}
+  - {name: LR_14, cell: LER_4X2, level: 0, pins: {"L": "LDBF", "D": "D[14]", "R": "INIT", "CLK": "CLKBF", "QP": "QP[14]", "QN": "QN[14]"}}
+  - {name: LR_13, cell: LER_4X2, level: 0, pins: {"L": "LDBF", "D": "D[13]", "R": "INIT", "CLK": "CLKBF", "QP": "QP[13]", "QN": "QN[13]"}}
+  - {name: LR_12, cell: LER_4X2, level: 0, pins: {"L": "LDBF", "D": "D[12]", "R": "INIT", "CLK": "CLKBF", "QP": "QP[12]", "QN": "QN[12]"}}
+  - {name: LR_11, cell: LER_4X2, level: 0, pins: {"L": "LDBF", "D": "D[11]", "R": "INIT", "CLK": "CLKBF", "QP": "QP[11]", "QN": "QN[11]"}}
+  - {name: LR_10, cell: LER_4X2, level: 0, pins: {"L": "LDBF", "D": "D[10]", "R": "INIT", "CLK": "CLKBF", "QP": "QP[10]", "QN": "QN[10]"}}
+  - {name: LR_9, cell: LER_4X2, level: 0, pins: {"L": "LDBF", "D": "D[9]", "R": "INIT", "CLK": "CLKBF", "QP": "QP[9]", "QN": "QN[9]"}}
+  - {name: LR_8, cell: LER_4X2, level: 0, pins: {"L": "LDBF", "D": "D[8]", "R": "INIT", "CLK": "CLKBF", "QP": "QP[8]", "QN": "QN[8]"}}
+  - {name: LR_7, cell: LER_4X2, level: 0, pins: {"L": "LDBF", "D": "D[7]", "R": "INIT", "CLK": "CLKBF", "QP": "QP[7]", "QN": "QN[7]"}}
+  - {name: LR_6, cell: LER_4X2, level: 0, pins: {"L": "LDBF", "D": "D[6]", "R": "INIT", "CLK": "CLKBF", "QP": "QP[6]", "QN": "QN[6]"}}
+  - {name: LR_5, cell: LER_4X2, level: 0, pins: {"L": "LDBF", "D": "D[5]", "R": "INIT", "CLK": "CLKBF", "QP": "QP[5]", "QN": "QN[5]"}}
+  - {name: LR_4, cell: LER_4X2, level: 0, pins: {"L": "LDBF", "D": "D[4]", "R": "INIT", "CLK": "CLKBF", "QP": "QP[4]", "QN": "QN[4]"}}
+  - {name: LR_3, cell: LER_4X2, level: 0, pins: {"L": "LDBF", "D": "D[3]", "R": "INIT", "CLK": "CLKBF", "QP": "QP[3]", "QN": "QN[3]"}}
+  - {name: LR_2, cell: LER_4X2, level: 0, pins: {"L": "LDBF", "D": "D[2]", "R": "INIT", "CLK": "CLKBF", "QP": "QP[2]", "QN": "QN[2]"}}
+  - {name: LR_1, cell: LER_4X2, level: 0, pins: {"L": "LDBF", "D": "D[1]", "R": "INIT", "CLK": "CLKBF", "QP": "QP[1]", "QN": "QN[1]"}}
+  - {name: LR_0, cell: LER_4X2, level: 0, pins: {"L": "LDBF", "D": "D[0]", "R": "INIT", "CLK": "CLKBF", "QP": "QP[0]", "QN": "QN[0]"}}

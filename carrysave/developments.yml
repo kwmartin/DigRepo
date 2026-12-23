@@ -1,0 +1,538 @@
+# Index of the developments and their result files (designer, 2026-12-02).
+# One section per development. Each entry links to one file, under a key naming the file's type (png:, md:, npz:), and states its date, what the file shows and exactly
+# what was simulated to produce it. Entries are in time order, oldest first; new work on a development is added at
+# the end of its section.
+# Every file described here is in git, under results/<development>/ (designer, 2026-12-02: a file important enough
+# to describe in the documentation is important enough to be in git). The tools write their outputs to out/ (not in
+# git); the files described are copied into results/ when they are added here.
+# Commands are run from the CarrySave root /home/Dropbox/programming/Python/CarrySave; vy = the venv python
+# /home/Dropbox/programming/Python/lib/venv312/bin/python3.
+
+LDI Resonator LDI_RSNTR3 (the circuit):
+  - date: 2026-12-01
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_rsntr3_circuit/X.png
+    shows: >-
+      Spectrum of the output XR + jXQ of the circuit LDI_RSNTR3: the remainder after the fitted tone is subtracted, with
+      the tone drawn back in red (108.4 dB). Tone at bin 257; image -126.5 dBc; largest other bin 23.6 dB (next to the
+      tone); DC 20.5 dB; SFDR 84.8 dB; SNR 80.1 dB.
+    simulated: >-
+      The circuit LDI_RSNTR3 in iVerilog (bench TST_LDI_RSNTR3) with KCOEF = 51652, CCOEF = 523652, start v1 = 262144,
+      w = 0, 16,390 clock periods; 16,384 samples analysed from data period 2. Command:
+      vy tools/analyze.py tst_ldi_rsntr3 --rerun --check (settings in analysis/tst_ldi_rsntr3.yaml).
+  - date: 2026-12-01
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_rsntr3_circuit/O.png
+    shows: >-
+      The same for the loop state O0_ + jO1_ (v1 + jw), which turns clockwise: tone 108.38 dB at -F, its +F component
+      -32.17 dBc (O1_ leads O0_ by 87.19 degrees, not 90).
+    simulated: 'The same iVerilog run as X.png.'
+  - date: 2026-12-01
+    md: /home/Dropbox/programming/Python/CarrySave/results/ldi_rsntr3_circuit/report.md
+    shows: 'The numbers of X.png and O.png in one table.'
+    simulated: 'The same iVerilog run as X.png.'
+  - date: 2026-12-01
+    md: /home/Dropbox/programming/Python/CarrySave/docs/procedures/flow.md
+    shows: >-
+      Section 3.9, table row "tst_ldi_rsntr3" and the paragraph "The image and DC lines of XR + jXQ, predicted": the
+      causes of the bin next to the tone (rounding wander), of the DC (rounding bias / k) and of the image (CCOEF's
+      rounding), with predictions checked against the simulation.
+    simulated: 'The iVerilog run above, and the Python checks described there.'
+
+LDI Resonator with rounding constants:
+  - date: 2026-12-02
+    npz: /home/Dropbox/programming/Python/CarrySave/results/ldi_rounding/r65.npz
+    shows: >-
+      Data only, no plot: O0_, O1_, XR, XQ for 16,390 periods with rounding constants r65 (bits [2:0] of ADD1's state
+      input = 110, ADD2's = 101). r0.npz (none), r4.npz (100/100) and r5.npz (101/101) are the other variants. Results
+      table in docs/designs/ldi_resonator.md, paragraph "Rounding instead of truncating in LDI_RSNTR3's loop": DC 20.5 dB -> -1.8 dB
+      with r65; near-tone bins, SFDR and SNR unchanged.
+    simulated: >-
+      Struct (bit-exact model) of LDI_RSNTR3 with the constants, KCOEF = 51652. Script
+      models/ldi_resonator/studies/ldi_rounding/run_variant.py.
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_rounding/none_r65.png
+    shows: >-
+      Spectrum of XR + jXQ with rounding constants r65: DC +0.13, -0.87 LSB (was +6.46, -8.51); image -126.9 dBc;
+      SFDR 74.5 dB; SNR 69.5 dB.
+    simulated: >-
+      Bit-exact Python model of LDI_RSNTR3 with r65 (ADD1 110, ADD2 101), KCOEF = 51652, CCOEF = 523652, no dither;
+      1,048,576 periods from v1 = 262144, w = 0; spectrum over 262,144 samples. Command:
+      vy models/ldi_resonator/ldi_rsntr3_model.py none_r65 (case none_r65 in models/ldi_resonator/ldi_rsntr3_model.yaml).
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_rounding/half_gain_r65.png
+    shows: >-
+      Spectrum of XR + jXQ with r65 and loop and gain dither: DC -1.17, +1.14 LSB (r65 overcorrects with this dither);
+      image -160.6 dBc; SFDR 78.8 dB; SNR 73.1 dB.
+    simulated: >-
+      As none_r65, with KCOEF 51652 + KFRAC 128/256 and CCOEF 523651 + CFRAC 132/256. Command:
+      vy models/ldi_resonator/ldi_rsntr3_model.py half_gain_r65.
+  - date: 2026-12-02
+    md: /home/Dropbox/programming/Python/CarrySave/docs/procedures/flow.md
+    shows: >-
+      Section 3.9, paragraph "r65 in the bit-exact model, and the DC over the coefficient range": the DC for KCOEF from
+      8235 to 300001 with no constant, r65, r54 and r55 (table only, no plots).
+    simulated: 'Bit-exact Python model, 262,144 periods per KCOEF value (one-off runs; the numbers are in docs/procedures/flow.md only).'
+
+LDI Resonator with Dithering:
+  # Most representative: loop_half_gain.png (both coefficients dithered, a frequency no fixed 20-bit coefficient
+  # gives), read against none.png (no dither). The gains are in the numbers (docs/designs/ldi_resonator.md table), not visible in
+  # the full-band plots.
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_dither/none.png
+    shows: >-
+      Reference: spectrum of XR + jXQ of LDI_RSNTR3 without dither, over a longer record than X.png: image -127.2 dBc;
+      SFDR 71.9 dB; SNR 69.0 dB; DC +6.46, -8.51 LSB.
+    simulated: >-
+      Bit-exact Python model of LDI_RSNTR3 (checked against Struct of the cell, 0 differences in 3000 periods),
+      KCOEF = 51652, CCOEF = 523652, no dither; 1,048,576 periods from v1 = 262144, w = 0; spectrum over 262,144
+      samples. Command: vy models/ldi_resonator/ldi_rsntr3_model.py none.
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_dither/none_257.png
+    shows: 'The same as none.png (identical coefficients; only the reference frequency in the report differs).'
+    simulated: 'As none.png. Command: vy models/ldi_resonator/ldi_rsntr3_model.py none_257.'
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_dither/loop.png
+    shows: >-
+      Spectrum of XR + jXQ with the loop coefficient dithered (one KM_COEFF_GEN7 for MLT1 and MLT2), KFRAC = 1/256:
+      image -127.3 dBc; SFDR 82.4 dB; SNR 75.2 dB. Over five start states SFDR and SNR are no better than without
+      dither (docs/designs/ldi_resonator.md, "Coefficient dither in LDI_RSNTR3").
+    simulated: >-
+      As none.png with KCOEF 51652 + KFRAC 1/256 (F = 257/16384). Command: vy models/ldi_resonator/ldi_rsntr3_model.py loop.
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_dither/loop_gain.png
+    shows: 'As loop.png, with the gain multiplier MLT3 dithered too: image -157.2 dBc (30 dB better); the rest as loop.png.'
+    simulated: 'As loop.png with CCOEF 523651 + CFRAC 136/256. Command: vy models/ldi_resonator/ldi_rsntr3_model.py loop_gain.'
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_dither/loop_half.png
+    shows: >-
+      Spectrum of XR + jXQ with the loop coefficient KCOEF (MLT1, MLT2) dithered by one KM_COEFF_GEN7 between 51652 and
+      51653, averaging KCOEF + KFRAC/256 = 51652 + 128/256 = 51652.5: a frequency halfway between two 20-bit
+      coefficients, which no fixed coefficient can make. Gain multiplier MLT3 not dithered. (Case name: "loop" = the
+      loop coefficient KCOEF is dithered; "half" = KFRAC/256 = 128/256 = 1/2, i.e. half of one KCOEF step.) Results:
+      image -127.0 dBc; SFDR 82.0 dB; SNR 75.4 dB; frequency 1.557e-7 cycles/sample above the run without dither, none.png (predicted 1.519e-7).
+    simulated: 'As none.png with KCOEF 51652 + KFRAC 128/256. Command: vy models/ldi_resonator/ldi_rsntr3_model.py loop_half.'
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_dither/loop_half_gain.png
+    shows: >-
+      As loop_half.png (loop coefficient KCOEF dithered to average 51652.5), with the gain multiplier MLT3 dithered too,
+      its coefficient averaging CCOEF + CFRAC/256 = 523651 + 132/256: image -157.8 dBc.
+    simulated: 'As loop_half.png with CCOEF 523651 + CFRAC 132/256. Command: vy models/ldi_resonator/ldi_rsntr3_model.py loop_half_gain.'
+  - date: 2026-12-02
+    md: /home/Dropbox/programming/Python/CarrySave/docs/procedures/flow.md
+    shows: >-
+      Section 3.9, paragraph "Coefficient dither in LDI_RSNTR3": the results table of these six cases and the
+      conclusions (frequency resolution about 100 times finer; close-in spurs unchanged; image 30 dB better with gain
+      dither).
+    simulated: 'The runs above.'
+
+LDI Resonator with DC accumulator:
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_dc_acc/r65_acc14.png
+    shows: >-
+      The most recent simulated design at the circuit's frequency: spectrum of XR + jXQ with rounding constants r65
+      and a DC accumulator: DC +0.12, +0.19 LSB (circuit: +6.46, -8.51); image -126.9 dBc; SFDR 75.6 dB; SNR 70.2 dB.
+    simulated: >-
+      Bit-exact Python model of LDI_RSNTR3 with r65, KCOEF = 51652, CCOEF = 523652, no dither; each output averaged over
+      2^14 = 16,384 periods from data period 64, the rounded average (XR 0, XQ -1 LSB) subtracted from then on;
+      spectrum over 262,144 samples. Command: vy models/ldi_resonator/ldi_rsntr3_model.py r65_acc14.
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_dc_acc/f400_r65.png
+    shows: 'Spectrum at F = 164/65536 (399.6 periods per cycle) with r65 only: DC -0.75, +6.65 LSB.'
+    simulated: >-
+      Bit-exact Python model with r65, loop and gain dither, KCOEF 8243 + 116/256, CCOEF 524271 + 204/256.
+      Command: vy models/ldi_resonator/ldi_rsntr3_model.py f400_r65.
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_dc_acc/f400_acc16.png
+    shows: 'As f400_r65.png with the DC accumulator (2^16 periods): DC -0.73, +0.60 LSB.'
+    simulated: 'As f400_r65.png plus the accumulator. Command: vy models/ldi_resonator/ldi_rsntr3_model.py f400_acc16.'
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_dc_acc/f160_r65.png
+    shows: 'Spectrum at F = 410/65536 (159.8 periods per cycle) with r65 only: DC -0.68, +1.84 LSB.'
+    simulated: >-
+      As f400_r65.png with KCOEF 20607 + 133/256, CCOEF 524186 + 190/256. Command: vy models/ldi_resonator/ldi_rsntr3_model.py f160_r65.
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_dc_acc/f160_acc16.png
+    shows: 'As f160_r65.png with the DC accumulator (2^16 periods): DC +0.35, -0.16 LSB.'
+    simulated: 'As f160_r65.png plus the accumulator. Command: vy models/ldi_resonator/ldi_rsntr3_model.py f160_acc16.'
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_dc_acc/f20_r65.png
+    shows: 'Spectrum at F = 3277/65536 (20.0 periods per cycle) with r65 only: DC -0.22, -1.28 LSB.'
+    simulated: >-
+      As f400_r65.png with KCOEF 164043 + 91/256, CCOEF 517832 + 92/256. Command: vy models/ldi_resonator/ldi_rsntr3_model.py f20_r65.
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_dc_acc/f20_acc16.png
+    shows: 'As f20_r65.png with the DC accumulator (2^16 periods): DC -0.22, -0.28 LSB.'
+    simulated: 'As f20_r65.png plus the accumulator. Command: vy models/ldi_resonator/ldi_rsntr3_model.py f20_acc16.'
+  - date: 2026-12-02
+    md: /home/Dropbox/programming/Python/CarrySave/results/ldi_dc_acc/report.md
+    shows: 'The numbers of none_r65 and the seven accumulator cases above in one table.'
+    simulated: 'The same runs (one command for all eight cases).'
+  - date: 2026-12-02
+    md: /home/Dropbox/programming/Python/CarrySave/docs/procedures/flow.md
+    shows: >-
+      Section 3.9, paragraph "A DC accumulator on the outputs, after r65": the table, what limits the remaining DC,
+      the cost (roughly 2 x 76 adder and flip-flop bits) and the assessment.
+    simulated: 'The runs above.'
+
+LDI Resonator with a correction word (instead of loop dither):
+  # Most representative: corr_exact_half.png read against results/ldi_rounding/half_gain_r65.png (same K28, dither):
+  # the far-out discrete lines are gone; the close-in skirt is the same.
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_correction/corr_exact_half.png
+    shows: >-
+      Spectrum of XR + jXQ with the exact correction word W = floor(X*KFRAC/2^24) O LSB added to MLT1's and MLT2's
+      products: far-out lines about -20 dB (dither: up to +2 dB), close-in skirt as with dither (SFDR 75.3 dB).
+    simulated: >-
+      Bit-exact Python model of LDI_RSNTR3 with r65, gain dither and the correction row (no cell exists), K28 =
+      51652*256 + 128, 1,048,576 periods from (262144, 0). Command: vy models/ldi_resonator/ldi_rsntr3_model.py corr_exact_half.
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_correction/corr_nib_half.png
+    shows: 'As corr_exact_half.png with the nibble form W = floor(X[19:16]*KFRAC/2^8); identical at KFRAC = 128.'
+    simulated: 'As corr_exact_half.png. Command: vy models/ldi_resonator/ldi_rsntr3_model.py corr_nib_half.'
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_correction/corr_exact_f160.png
+    shows: 'Exact correction word at F = 410/65536 (159.8 periods per cycle); compare results/ldi_dc_acc/f160_r65.png.'
+    simulated: 'As corr_exact_half.png with K28 from F = 410/65536. Command: vy models/ldi_resonator/ldi_rsntr3_model.py corr_exact_f160.'
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_correction/corr_nib_f160.png
+    shows: 'Nibble correction word at F = 410/65536.'
+    simulated: 'As corr_exact_f160.png, nibble form. Command: vy models/ldi_resonator/ldi_rsntr3_model.py corr_nib_f160.'
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_correction/corr_nib_f20.png
+    shows: 'Nibble correction word at F = 3277/65536 (20.0 periods per cycle); compare results/ldi_dc_acc/f20_r65.png.'
+    simulated: 'As corr_nib_f160.png with F = 3277/65536. Command: vy models/ldi_resonator/ldi_rsntr3_model.py corr_nib_f20.'
+  - date: 2026-12-02
+    md: /home/Dropbox/programming/Python/CarrySave/results/ldi_correction/report.md
+    shows: 'The numbers of none_r65, the three dither references and the five correction-word cases in one table.'
+    simulated: 'One command for all nine cases (vy models/ldi_resonator/ldi_rsntr3_model.py none_r65 half_gain_r65 corr_exact_half ...).'
+  - date: 2026-12-02
+    txt: /home/Dropbox/programming/Python/CarrySave/results/ldi_correction/starts.txt
+    shows: 'SFDR, SNR and near-tone level of each case over five start states: the correction word is within the spread.'
+    simulated: 'vy models/ldi_resonator/studies/ldi_correction/starts.py half_gain_r65 corr_exact_half corr_nib_half f160_r65 corr_exact_f160 corr_nib_f160 f20_r65 corr_nib_f20'
+  - date: 2026-12-02
+    md: /home/Dropbox/programming/Python/CarrySave/docs/procedures/flow.md
+    shows: 'Section 3.9, paragraph "Correction word in LDI_RSNTR3, instead of loop dither": definition, cost, table, assessment.'
+    simulated: 'The runs above.'
+
+LDI Resonator with per-period dither (accumulator at the clock rate):
+  # Most representative: pd_word_half.png (the hardware form) read against results/ldi_rounding/half_gain_r65.png
+  # (16-period refill dither, same K28): far-out lines gone, close-in skirt the same.
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_correction/pd_table_half.png
+    shows: 'Spectrum of XR + jXQ, per-period dither, table form, K28 = 51652*256 + 128 (63.8 periods per cycle).'
+    simulated: >-
+      Bit-exact Python model of LDI_RSNTR3 with r65, gain dither and per-period loop dither (table: product from a KCOEF + 1 table when DCI = 1), 1,048,576
+      periods from (262144, 0). Command: vy models/ldi_resonator/ldi_rsntr3_model.py pd_table_half.
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_correction/pd_word_half.png
+    shows: 'Spectrum of XR + jXQ, per-period dither, word form, K28 = 51652*256 + 128 (63.8 periods per cycle).'
+    simulated: >-
+      Bit-exact Python model of LDI_RSNTR3 with r65, gain dither and per-period loop dither (word: KCOEF product + DCI*X[19:16] O LSB), 1,048,576
+      periods from (262144, 0). Command: vy models/ldi_resonator/ldi_rsntr3_model.py pd_word_half.
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_correction/pd_table_f160.png
+    shows: 'Spectrum of XR + jXQ, per-period dither, table form, F = 410/65536 (159.8 periods per cycle).'
+    simulated: >-
+      Bit-exact Python model of LDI_RSNTR3 with r65, gain dither and per-period loop dither (table: product from a KCOEF + 1 table when DCI = 1), 1,048,576
+      periods from (262144, 0). Command: vy models/ldi_resonator/ldi_rsntr3_model.py pd_table_f160.
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_correction/pd_word_f160.png
+    shows: 'Spectrum of XR + jXQ, per-period dither, word form, F = 410/65536 (159.8 periods per cycle).'
+    simulated: >-
+      Bit-exact Python model of LDI_RSNTR3 with r65, gain dither and per-period loop dither (word: KCOEF product + DCI*X[19:16] O LSB), 1,048,576
+      periods from (262144, 0). Command: vy models/ldi_resonator/ldi_rsntr3_model.py pd_word_f160.
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_correction/pd_table_f20.png
+    shows: 'Spectrum of XR + jXQ, per-period dither, table form, F = 3277/65536 (20.0 periods per cycle).'
+    simulated: >-
+      Bit-exact Python model of LDI_RSNTR3 with r65, gain dither and per-period loop dither (table: product from a KCOEF + 1 table when DCI = 1), 1,048,576
+      periods from (262144, 0). Command: vy models/ldi_resonator/ldi_rsntr3_model.py pd_table_f20.
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_correction/pd_word_f20.png
+    shows: 'Spectrum of XR + jXQ, per-period dither, word form, F = 3277/65536 (20.0 periods per cycle).'
+    simulated: >-
+      Bit-exact Python model of LDI_RSNTR3 with r65, gain dither and per-period loop dither (word: KCOEF product + DCI*X[19:16] O LSB), 1,048,576
+      periods from (262144, 0). Command: vy models/ldi_resonator/ldi_rsntr3_model.py pd_word_f20.
+  - date: 2026-12-02
+    md: /home/Dropbox/programming/Python/CarrySave/results/ldi_correction/pd_report.md
+    shows: 'The numbers of the six per-period dither cases in one table.'
+    simulated: 'vy models/ldi_resonator/ldi_rsntr3_model.py pd_table_half pd_word_half pd_table_f160 pd_word_f160 pd_table_f20 pd_word_f20'
+  - date: 2026-12-02
+    txt: /home/Dropbox/programming/Python/CarrySave/results/ldi_correction/pd_starts.txt
+    shows: 'SFDR, SNR and near-tone level over five start states: per-period dither within the spread of refill dither.'
+    simulated: 'vy models/ldi_resonator/studies/ldi_correction/starts.py half_gain_r65 pd_table_half pd_word_half f160_r65 pd_table_f160 pd_word_f160 f20_r65 pd_table_f20 pd_word_f20'
+  - date: 2026-12-02
+    md: /home/Dropbox/programming/Python/CarrySave/docs/procedures/flow.md
+    shows: 'Section 3.9, paragraph "Per-period dither in LDI_RSNTR3": definition, table, assessment.'
+    simulated: 'The runs above.'
+
+LDI Resonator, float reference (ideal loop):
+  # Most representative: half_gain_r65_floatq.png (float loop, outputs rounded) against pd_word_half.png and
+  # results/ldi_rounding/half_gain_r65.png: the ideal is a flat floor with no lines.
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_correction/half_gain_r65_float.png
+    shows: 'Float64 LDI loop, nothing rounded, K28 = 51652*256 + 128: remainder -45 dB (the fit''s numerical limit).'
+    simulated: >-
+      float64 recurrence w' = w - k*v1, v1' = v1 + k*w', XR = (w + w')/2, XQ = c*v1, k = K28/2^27, from (262144, 0),
+      262,144 samples. Command: vy models/ldi_resonator/ldi_reference_float.py half_gain_r65.
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_correction/half_gain_r65_floatq.png
+    shows: 'As half_gain_r65_float.png with XR, XQ rounded to integers: white floor, total -7.8 dB, SFDR 155.7 dB.'
+    simulated: 'The same run (floatq record).'
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_correction/f160_r65_floatq.png
+    shows: 'floatq at F = 410/65536 (159.8 periods per cycle): total -7.8 dB, SFDR 154.8 dB.'
+    simulated: 'vy models/ldi_resonator/ldi_reference_float.py f160_r65'
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_correction/f20_r65_floatq.png
+    shows: 'floatq at F = 3277/65536 (20.0 periods per cycle): total -7.8 dB, SFDR 155.2 dB.'
+    simulated: 'vy models/ldi_resonator/ldi_reference_float.py f20_r65'
+  - date: 2026-12-02
+    md: /home/Dropbox/programming/Python/CarrySave/results/ldi_correction/power_breakdown.md
+    shows: 'Remainder power of the float, floatq, refill-dither and per-period-dither records: total, within 4 and 64 bins, beyond 1000 bins.'
+    simulated: 'vy models/ldi_resonator/studies/ldi_correction/power_breakdown.py (case list as in the file), on the records of the runs above and of models/ldi_resonator/ldi_rsntr3_model.py.'
+  - date: 2026-12-02
+    md: /home/Dropbox/programming/Python/CarrySave/docs/procedures/flow.md
+    shows: 'Section 3.9, paragraph "Float reference: what an ideal LDI loop would leave"; revised assessment of per-period dither.'
+    simulated: 'The runs above.'
+  # fx24f4 = every add, subtract and multiply in the loop in 24-bit two's complement (state: 20-bit output word + 4
+  # bits below the output LSB; coefficient K24/2^23; products rounded to nearest), everything else float64; q = XR, XQ
+  # rounded to integers. pP = K24 = round(2 sin(pi/P) 2^23), P periods per cycle in float.
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_correction/half_gain_r65_fx24f4q.png
+    shows: 'K24 = 826440 (63.75 periods per cycle): remainder 9.5 dB, SFDR 104.7 dB, SNR 98.9 dB.'
+    simulated: 'vy models/ldi_resonator/ldi_reference_float.py --fx 4 half_gain_r65 f160_r65 f20_r65 p64 p160 (docs/designs/ldi_resonator.md, "24-bit loop", steps 1-4), 262,144 samples'
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_correction/f160_r65_fx24f4q.png
+    shows: 'K24 = 329720 (159.84): remainder 15.7 dB, SFDR 95.2 dB, SNR 92.6 dB.'
+    simulated: 'The same command.'
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_correction/f20_r65_fx24f4q.png
+    shows: 'K24 = 2624694 (20.00): remainder 15.1 dB, SFDR 96.6 dB, SNR 93.3 dB.'
+    simulated: 'The same command.'
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_correction/p64_fx24f4q.png
+    shows: 'K24 = 823219 = round(2 sin(pi/64) 2^23) (64.000): remainder -8.4 dB (output rounding only), SFDR 126.6 dB; spurs at multiples of 1/448 (the loop state repeats every 448 periods), largest -19.8 dB at 0.203125: 32.7 dB worse than p160 near 0.2, SNR 116.7 dB.'
+    simulated: 'vy models/ldi_resonator/ldi_reference_float.py --fx 4 --n 262080 p64 p160; 262,080 samples = 4,095 periods of 64.'
+  - date: 2026-12-02
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_correction/p160_fx24f4q.png
+    shows: 'K24 = 329399 = round(2 sin(pi/160) 2^23) (160.000): remainder 12.2 dB, SFDR 98.8 dB, SNR 96.2 dB.'
+    simulated: 'vy models/ldi_resonator/ldi_reference_float.py --fx 4 --n 262080 p64 p160; 262,080 samples = 1,638 periods of 160.'
+  - date: 2026-12-02
+    md: /home/Dropbox/programming/Python/CarrySave/docs/procedures/flow.md
+    shows: 'Section 3.9, paragraph "24-bit loop": what is simulated (steps 1-4), labels, table of the five cases.'
+    simulated: 'The runs above.'
+  - date: 2026-12-03
+    py: /home/Dropbox/programming/Python/CarrySave/models/ldi_resonator/ldi_reference_bbit.py
+    shows: >-
+      Every add, subtract and multiply of the LDI loop and its outputs in B-bit two's complement, truncation (floor)
+      everywhere, B = 20 (the cell's arithmetic without KM_CS_MULT3's extra truncation) and B = 24 (4 bits below the
+      output unit): the largest spur is 22-27 dB lower with B = 24 (28.6-35.2 dB -> 3.3-10.8 dB re 1 output unit^2;
+      SFDR 73-80 -> 97-105 dB) in all five cases.
+    simulated: >-
+      vy models/ldi_resonator/ldi_reference_bbit.py p64 p160 half_gain_r65 f160_r65 f20_r65; start (262144, 0), 262,080
+      samples each; K per case and B as in the script's docstring; no plots.
+  - date: 2026-12-03
+    md: /home/Dropbox/programming/Python/CarrySave/docs/procedures/flow.md
+    shows: 'Section 3.9, paragraph "24-bit arithmetic everywhere, truncation only": what is simulated, labels, table.'
+    simulated: 'The run above.'
+  - date: 2026-12-03
+    py: /home/Dropbox/programming/Python/CarrySave/models/ldi_resonator/ldi_rsntr4_model.py
+    shows: >-
+      LDI_RSNTR4's datapath in bit-exact Python: V1 (24-bit registers, KM_CS_MULT3) fails the designer's limit (largest
+      spur <= B = 24 + 6 dB); 4 fraction bits with KCOEF = round(k 2^20) still fail; a 24-bit-SIG multiplier passes;
+      with g = 4 guard bits (28-bit carry-save adders) the largest spur is +1.3 dB above B = 24 on the mean of 20
+      frequencies (worst +8.5 dB). Chosen: g = 4.
+    simulated: >-
+      vy models/ldi_resonator/ldi_rsntr4_model.py (V1), --diag, --f4, --f4 --wide, --mult (g = 1..6), --sweep (g = 4, P = 16..400,
+      20 log-spaced); start (262144, 0), 262,080 samples each.
+  - date: 2026-12-03
+    md: /home/Dropbox/programming/Python/CarrySave/docs/procedures/flow.md
+    shows: 'Section 3.9, paragraph "LDI_RSNTR4''s datapath": variants 1-6, the choice g = 4.'
+    simulated: 'The runs above.'
+  - date: 2026-12-03
+    py: /home/Dropbox/programming/Python/CarrySave/models/ldi_resonator/check_ldi_rsntr4.py
+    shows: >-
+      The cell LDI_RSNTR4 (SimLib dsp/cmplx/ldi_rsntr4.yml, structural) equals the chosen bit-exact model v2g(g = 4): 0
+      differences in XR, XQ over 3,000 periods. Its bench TST_LDI_RSNTR4: 0 mismatches in 300 periods (iVerilog).
+    simulated: >-
+      Struct of LDI_RSNTR4 with its bench stimulus (KCOEF 102902, CCOEF 523656, O0_ST 4194304, O1_ST 0), 3,000 periods;
+      tools/arch_bench.py, 300 periods. Results in docs/procedures/flow.md 3.7, row TST_LDI_RSNTR4 (load ratio, layout, 716.6 ps).
+
+Complex filter CMPLX_FLTR3, impulse response:
+  - date: 2026-12-01
+    png: /home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr3c_impulse/impulse.png
+    shows: >-
+      |FFT| of the impulse responses of X0 (blue), X1 (green), X2 (magenta), X3 (cyan), 0 dB = unity gain; all peak at
+      F = -0.1094 cycles/sample.
+    simulated: >-
+      The circuit CMPLX_FLTR3 in iVerilog (bench TST_CMPLX_FLTR3C), XR = 2^18 for one period then zeros, 256 periods.
+      Command: vy tools/analyze.py tst_cmplx_fltr3c --rerun --check (settings in analysis/tst_cmplx_fltr3c.yaml).
+  - date: 2026-12-01
+    md: /home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr3c_impulse/report.md
+    shows: 'The numbers of impulse.png (peak gain, gain at F = 0, -3 dB band) in one table.'
+    simulated: 'The same iVerilog run.'
+
+Complex filter CMPLX_FLTR3E, impulse response (Struct in Swift):
+  - date: 2026-12-05
+    png: /home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr3e_impulse/impulse.png
+    shows: >-
+      |FFT| of the impulse responses of X0 (blue), X1 (green), X2 (magenta), X3 (cyan), 0 dB = unity gain; all peak at
+      F = 0.8906 (-0.1094 cycles/sample), as CMPLX_FLTR3 (within 0.001 dB).
+    simulated: >-
+      The cell CMPLX_FLTR3E (SimLib dsp/cmplx/cmplx_fltr3e.yml: two KM_COEFF_GEN5 tables + CMPLX_FLTR3D) by Struct in its
+      Swift port (no iVerilog bench exists), its bench section (RCOEF 314572 = 0.6, QCOEF -262144 = -0.5 in Q1.19, one
+      UPD pulse), XR = 2^18 for one period then zeros, 256 periods. Command: vy tools/analyze.py cmplx_fltr3e
+      (settings in analysis/cmplx_fltr3e.yaml; 1.5 s).
+  - date: 2026-12-05
+    md: /home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr3e_impulse/report.md
+    shows: 'The numbers of impulse.png (peak gain, gain at F = 0, -3 dB band) in one table.'
+    simulated: 'The same Struct run.'
+
+FILTER_3F, third-order filter with KM_CS_MULT4 multipliers:
+  - date: 2026-12-06
+    png: /home/Dropbox/programming/Python/CarrySave/results/filter_3f/filter_3f_error.png
+    shows: >-
+      Impulse response minus the float filter (k = 1/4 exactly), in LSB = 2^-20 of the normalized output, for M3
+      (KM_CS_MULT3: SIG = R[23:4], 24-bit sums; largest 14.39 LSB), M4 (KM_CS_MULT4: 24-bit SIG, 28-bit sums; 4.35 LSB)
+      and FILTER_3E (shifts; 3.45 LSB). Decision D2 (designer): M4.
+    simulated: >-
+      models/filter_3/filter_3f_model.py (bit-exact integer model; each multiplier's product checked against Struct of
+      its cell, 300 random products, 0 mismatches), C = 262144 (c = 1/2, k = c/2 = 1/4), X = 2^20 at cycle 0 then 0,
+      512 cycles. M3 = KM_CS_MULT3 variant, M4 = KM_CS_MULT4 variant. Command: vy models/filter_3/filter_3f_model.py.
+  - date: 2026-12-06
+    png: /home/Dropbox/programming/Python/CarrySave/results/filter_3f/impulse.png
+    shows: >-
+      |FFT| of FILTER_3F's impulse response, 0 dB = unity gain: gain at F = 0 -0.0059 dB, peak +0.0128 dB at F = 0.0176,
+      -3 dB band 0 ... 0.0410 cycles per sample, transmission zero near F = 0.080.
+    simulated: >-
+      The cell FILTER_3F (SimLib dsp/filters/filter_3f.yml) by Struct in its Swift port, the bench protocol (INITK in
+      period 0, INIT in period 17, COEFF = 262144), X = 2^20 for one period then zeros, 512 periods. Command:
+      vy tools/analyze.py filter_3f (settings in analysis/filter_3f.yaml).
+  - date: 2026-12-06
+    md: /home/Dropbox/programming/Python/CarrySave/results/filter_3f/report.md
+    shows: 'The numbers of impulse.png (peak gain, gain at F = 0, -3 dB band) in one table.'
+    simulated: 'The same Struct run.'
+  - date: 2026-12-06
+    md: /home/Dropbox/programming/Python/CarrySave/results/filter_3f/TST_FILTER_3F.md
+    shows: >-
+      Critical path of the bench TST_FILTER_3F: shortest clock period 758.3 ps (estimate), PER sweep passes at 800 ps,
+      fails at 790 ps; a half-period path from the bench input X (applied at mid-period) through MLTX, ADD1A-C, CPA1 to R1.
+    simulated: >-
+      The iVerilog run of TST_FILTER_3F (Verilog cell delays of STD/TECH_DIG.inc, no load dependence). Command:
+      vy tools/timing_path.py TST_FILTER_3F --sweep (about 5 minutes).
+Complex resonator CMPLX_RSNTR1, bench TST_CMPLX_RSNTR3 (N = 16) - timing, power and the four-simulator chain:
+  - date: 2026-12-10
+    png: /home/Dropbox/programming/Python/CarrySave/results/cmplx_rsntr3/X.png
+    shows: >-
+      Spectrum of the output XR + jXQ of the complex resonator CMPLX_RSNTR1 in bench TST_CMPLX_RSNTR3 (N = 16 periods
+      per oscillation): the remainder after the fitted tone is subtracted, with the tone drawn back in red (108.37 dB,
+      262123 LSB). Tone at F = 1/16 = 0.0625 cycles/sample (the search moved 5.97e-05 bins from the coefficient-derived
+      value); image -136.43 dBc; DC 8.47 dB; largest other bin 22.69 dB (one bin below the tone, the
+      product-rounding modulation); SFDR 85.68 dB; SNR 84.20 dB.
+    simulated: >-
+      iVerilog TST_CMPLX_RSNTR3 (SimLib Testbenches; the record of the plan circuit-addition-tst-cmplx-rsntr3, phases
+      1-4: record == Python Struct == Swift ArchSim == Julia ArchStruct, 1048 periods, PER 1000 ps, N = 16: RCOEF
+      484379 = 0x7641b, QCOEF 200636 = 0x30fbc, XR0 262144, XQ0 0; INITK 0..1.1*PER, INIT 17.1..18.1*PER), analysed by
+      `vy tools/analyze.py tst_cmplx_rsntr3 --no-show` (analysis/tst_cmplx_rsntr3.yaml; the zero-padded recorder words
+      sign-extended from their low 20 bits). Timing and power of the same bench: out/tp/cmplx_rsntr1/ (in git) -
+      16063.293 fJ per period = 16063.293 uW; latest output arrival 130.37 ps (XR[18], period 17), STA latest
+      584.813 ps; worst setup slack 331.151 ps, hold 45.104 ps; F3 0 (rule 6 prints apart the power-up period and the
+      period-17 async-load quirk, XR).
+
+Complex filter CMPLX_FLTR3E, bench TST_CMPLX_FLTR3E - timing, power and the five-simulator chain:
+  - date: 2026-12-11
+    png: /home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr3e/impulse.png
+    shows: >-
+      |FFT| of the impulse responses of X0 (blue), X1 (green), X2 (magenta), X3 (cyan), 0 dB = unity gain, with
+      c + jd = e^(+j*39.806 deg): X3 (the output) peaks at +0.014 dB at F = 0.0928, -25.90 dB at F = 0 - FILTER_3E
+      shifted up by 0.1106 cycles per sample. Struct's samples equal the iVerilog bench's recorder samples bit for bit.
+    simulated: >-
+      The cell CMPLX_FLTR3E (SimLib dsp/cmplx/cmplx_fltr3e.yml) by Struct in its Swift port on the bench's stimulus:
+      INIT and INITK in period 0, one UPD pulse, RCOEF 402769, QCOEF 335641 (Q1.19), XR = 2^18 in period 5, then 1,024
+      periods of zeros. Command: vy tools/analyze.py cmplx_fltr3e (analysis/cmplx_fltr3e.yaml; 0.13 s of simulation).
+  - date: 2026-12-11
+    md: /home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr3e/report.md
+    shows: 'The numbers of impulse.png (peak gain, gain at F = 0, -3 dB band) in one table.'
+    simulated: 'The same Struct run.'
+
+Complex filter CMPLX_FLTR3F (clock-gated registers), bench TST_CMPLX_FLTR3F - against CMPLX_FLTR3E:
+  - date: 2026-12-13
+    png: /home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr3f/impulse.png
+    shows: >-
+      |FFT| of the impulse responses of X0 (blue), X1 (green), X2 (magenta), X3 (cyan), 0 dB = unity gain: identical to
+      CMPLX_FLTR3E's (results/cmplx_fltr3e/impulse.png), since the outputs are equal in every period.
+    simulated: >-
+      The cell CMPLX_FLTR3F (SimLib dsp/cmplx/cmplx_fltr3f.yml: CMPLX_FLTR3E with the 160 register flip-flops DX_4X2
+      replaced by the self-clock-gated KM_DEX_4X2) by Struct in its Swift port on the bench's stimulus (as
+      TST_CMPLX_FLTR3E's). Command: vy tools/analyze.py cmplx_fltr3f (analysis/cmplx_fltr3f.yaml).
+  - date: 2026-12-13
+    md: /home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr3f/report.md
+    shows: 'The numbers of impulse.png in one table; equal to results/cmplx_fltr3e/report.md.'
+    simulated: 'The same Struct run.'
+  - date: 2026-12-13
+    yaml: /home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr3f/register_activity.yaml
+    shows: >-
+      Each register's flip-flop output changes per bit per clock over the bench's 1031 charged clocks, most active
+      first (X3R 0.313, X2Q 0.214, X1Q 0.213, X2R 0.212, X1R 0.208; drawn in register_activity.html): the gated flip-flops' internal clock runs on
+      these fractions of the clocks. Equal to CMPLX_FLTR3E's (results/cmplx_fltr3e/register_activity.html).
+    simulated: >-
+      vy tools/tp_run.py SIMLIB/dsp/cmplx/cmplx_fltr3f.yml SIMLIB/Testbenches/TST_CMPLX_FLTR3F/VerilogSpecs/TST_CMPLX_FLTR3F.yml
+      --periods 0 --swift (timing_power.md rule 13); the power and timing comparison with CMPLX_FLTR3E is in
+      docs/records/add_circuit_cmplx_fltr3f_2026-12-13.md.
+
+Two-stage sine and cosine generator (ACCUM5 + CORDIC5), bench TST_CORDIC3:
+  - date: 2026-12-16
+    yaml: /home/Dropbox/programming/Python/CarrySave/results/tst_cordic3/register_activity.yaml
+    shows: 'Each register bank: output changes per bit per clock, over 1,000 clocks, most active first (drawn in register_activity.html).'
+    simulated: >-
+      vy tools/tp_run.py dsp/ported/tst_cordic3/tst_cordic3.yml out/cordic_timing/generator_random.yml --periods 0 --swift:
+      a new random 36-bit frequency word FRQ each clock, 1,001 periods of 1000 ps.
+  - date: 2026-12-16
+    png: /home/Dropbox/programming/Python/CarrySave/docs/figures/net_cordic_spectra.png
+    shows: >-
+      Output spectrum X + jY at output frequencies 0.01235, 0.12346 and 0.31416 x the clock frequency, three panels in one figure (also
+      .pdf): largest spur -120.5, -120.6, -120.4 dBc, SNR 114.2 dB.
+    simulated: >-
+      The circuit's netlist dsp/ported/tst_cordic3/tst_cordic3.yml by Struct in its Swift port, constant FRQ 0x32915f8e, 0x1f9add109,
+      0x506cbdee6, 65,536 samples each. Command: vy tools/doc_figures.py net_cordic_spectra --remake.
+
+24-bit sine and cosine generator (CORDIC_24 = ACCUM6 + CORDIC6), bench TST_CORDIC4:
+  - date: 2026-12-17
+    yaml: /home/Dropbox/programming/Python/CarrySave/results/tst_cordic4/register_activity.yaml
+    shows: 'Each register bank: output changes per bit per clock, over 1,000 clocks, most active first (drawn in register_activity.html).'
+    simulated: >-
+      vy tools/tp_run.py dsp/ported/tst_cordic4/tst_cordic4.yml out/cordic_timing/generator24_random.yml --periods 0 --swift:
+      a new random 36-bit frequency word FRQ each clock, 1,001 periods of 1000 ps.
+  - date: 2026-12-17
+    png: /home/Dropbox/programming/Python/CarrySave/docs/figures/net_cordic24_spectra.png
+    shows: >-
+      Output spectrum X + jY at output frequencies 0.01235, 0.12346 and 0.31416 x the clock frequency, three panels in one figure (also
+      .pdf): largest spur -138.8, -138.8, -138.7 dBc, SNR 127.4, 127.5, 127.5 dB.
+    simulated: >-
+      The circuit's netlist dsp/ported/tst_cordic4/tst_cordic4.yml by Struct in its Swift port, constant FRQ 0x32915f8e, 0x1f9add109,
+      0x506cbdee6, 65,536 samples each. Command: vy tools/doc_figures.py net_cordic24_spectra --remake.
+
+Complex filter CMPLX_FLTR5, bench TST_CMPLX_FLTR5 - five-simulator chain, impulse response, timing and power:
+  - date: 2026-12-21
+    png: /home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr5/impulse.png
+    shows: >-
+      |FFT| of the impulse responses of X0 (blue), X1 (green), X2 (magenta), X3 (cyan), X4 (red), X5 (crimson),
+      0 dB = unity gain; the fifth-order response peaks X0 +3.51 dB at F = 0.0801 and X3 +1.71 dB at F = 0.0479
+      cycles per sample (c + jd = the first Swift set, RCOEF 484378, QCOEF 200636, angle 0.0625 cycles per sample).
+    simulated: >-
+      The cell CMPLX_FLTR5 (CarrySave dsp/cmplx/cmplx_fltr5.yml) by Struct in its Swift port on an impulse run:
+      INIT and INITK in period 0, RCOEF 484378, QCOEF 200636 (Q1.19), 40 periods of zeros while the tables fill,
+      XR = 2^18 in one period then zeros, 1,024 periods. Command: vy tools/analyze.py cmplx_fltr5
+      (analysis/cmplx_fltr5.yaml; 0.18 s of simulation).
+  - date: 2026-12-21
+    md: /home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr5/report.md
+    shows: 'The numbers of impulse.png (peak gain, gain at F = 0, -3 dB band) in one table.'
+    simulated: 'The same Struct run.'
+  - date: 2026-12-21
+    yaml: /home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr5/register_activity.yaml
+    shows: >-
+      Each register's flip-flop output changes per bit per clock over the bench's 1,067 charged clocks, most active
+      first (GENQ/QP 0.469, GENR/QP 0.469, X2Q 0.454, X2R 0.451, X0Q 0.438; drawn in register_activity.html).
+    simulated: >-
+      vy tools/tp_run.py dsp/cmplx/cmplx_fltr5.yml
+      SIMLIB/Testbenches/TST_CMPLX_FLTR5/VerilogSpecs/TST_CMPLX_FLTR5.yml --periods 0 --swift.

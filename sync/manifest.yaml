@@ -1,0 +1,171 @@
+# What DigRepo copies from the source repos. The only list: edit it, then run sync/sync.py.
+# Rule (designer, 2026-12-22): nothing is included in DigRepo unless it is necessary.
+# Per source: dest = a paths.yaml name; files = single files; dirs = whole folders minus exclude
+# patterns; cells = per folder, cell names (every tracked file in that folder whose name is CELL.*);
+# roots = per folder, testbench cells whose every needed cell is copied; marks: true = instead of all these,
+# follow sync/updates.yml, written by sync/deps_ui.py (see std28_lib).
+# sync/extras.yaml lists further files or folders copied in addition (the exceptions list).
+std28_lib:
+  dest: xschem_libs
+  # Follows the marks the designer sets in sync/deps_ui.py (sync/updates.yml; designer, 2026-12-23): included
+  # cells are updated with everything they use, excluded ones removed, all other files of the copy are left as they
+  # are. This replaced files (LICENSE, TECH_DIG.inc, the two Verilog model files), dirs (custom_devs, spice, diglib28,
+  # cstmdig28 copied whole) and roots (km_tb_lib/TST_LDI_RSNTR4): git history, commit ec907ec.
+  marks: true
+  # Never copied, whatever the marks say (a sync that would need one is refused):
+  # D_FF_S_3X2, JK_FF_4X2: no longer used (designer, 2026-12-03).
+  # spice/sym/B_BEH.sym: copied from xschem's library (GPL), placed by no schematic here (2026-12-22, licenses/plan.md
+  # step 3). custom_devs/lab_wire.sym left this list on 2026-12-23: std28_lib keeps its own copies of xschem's symbols.
+  exclude: ['*.sym_bu', '*.sch_bu', '*.bak', '*_bak', '*.sym_bak', '*.sch_bak', '*/sym_bak_*/*', '* *',
+            'diglib28/*/D_FF_S_3X2.*', 'diglib28/*/JK_FF_4X2.*',
+            'spice/sym/B_BEH.sym']
+
+carrysave:
+  dest: carrysave
+  # Decision D2 (designer, 2026-12-07, option A): code + configs + full docs INCLUDING figures.
+  # Left out deliberately: the 112 review-capture schematics (docs/sch_review/** — 42 of their 46
+  # distinct symbol refs live outside CarrySave, e.g. devices/lab_pin2.sym used 1,875 times, so the
+  # dependency check would refuse the copy); the generated out/, results/ and logs folders (absent
+  # from dirs below); top-level dotfiles (a nested .gitignore would hide copied files from
+  # sync.py's git add; .pdbrc is dev-only debugger config). Hygiene: many copied files still embed
+  # /home/... paths until part 2 fixes them at the source, so tests/test_no_home_paths.py does not
+  # scan this dest yet (see CLEAN_DESTS there).
+  # 'docs/sch_review/*' (2026-12-18): '*.sch' alone no longer kept the review captures out; the
+  # folder now also tracks .sym/.v/.spice/.png files (577 of them on 2026-12-18, 44 MB, most
+  # holding /home/... paths). fnmatch's '*' crosses '/', so this covers every subfolder.
+  # dsp/ported/ is kept although SimLib holds the master copy (tools/port_bench.py writes SimLib
+  # dsp/ported/<bench>/ and copies it here): CarrySave's own tools read the copy by a
+  # CarrySave-relative path (tools/cordic24_check.yaml, the tp_run.py commands in
+  # developments.yml), and it is 652 KB. Removing the duplicate is a CarrySave source change.
+  exclude: ['*.sch', '*.log', '* *', 'docs/sch_review/*']
+  files: [booth_mult.py, carry_save.py, cla_char.py, cla_char.yaml, CLAUDE.md, cost_designs.yaml,
+          cost_eval.py, cost_gen.py, cost_gen.yaml, cost_metrics.yaml, cost_report.yaml,
+          csacc_mult.py, csa_mult.py, developments.yml, dsp_sim.py, km_coeff_mult4.py,
+          lut_mult.py, radix16_mult.py]
+  dirs: [analysis, arch, docs, Figs, lib, models, dsp, tools]
+
+simlib:
+  dest: simlib
+  # Step 6 (2026-12-07): code + configs + full docs + tests.
+  # std_dig_lib (SimLib's xschem library: diglib, gsc_lib, gs_diglib, cstmdig, spice) must never be
+  # copied (designer, 2026-12-22): it was added on 2026-12-07 without asking the designer.
+  # Excluded, with reasons:
+  # - '*.enc': the Fernet-encrypted model cards (confidential; the compiled model ships
+  #   via models/ in step 8 instead). The live FIFO delivery path run_ngspice.py ->
+  #   obfsc_decrypt_server.py -> lib/fifo_transfer is kept as code; its .enc inputs are not.
+  # - 'TechCal/std28/gates/*' and 'TechCal/std28/sync/*': generated characterization netlists
+  #   (regenerable from std28_lib via tech_calibrate.py; they embed /home/ sch_path comments).
+  # - 'TstSchems/archived_verilog/*': archived.
+  # - TECH_DIG.inc (top level): a git-tracked symlink to ~/.xschem/verilogParse/TECH_DIG.inc
+  #   (absolute; tarfile's data filter refuses it, and a copy would dangle for downloaders).
+  #   The real file ships with verilogParse later in step 6; SimLib's references to it
+  #   (gen_pwr_model.py:51, ff_equivalence.py:57) are part-2 source fixes.
+  # Top-level, not in files/dirs below (no code reads them, or dev-only): scratch.txt and the
+  # other note/scratch files, measure1.scp, the empty awk files, all_ver_lib_cells.txt,
+  # canonical_cells.txt, phase_ffs.txt, the retired FIFO demo scripts (launcher.py,
+  # helper_daemon*.py, decrypt_server.py, demo_load_obfsct.py, mymodel.*, tst_mymodel.py),
+  # generated .v (DG_JKES_4X2.v, tmp_original_dr.v), the .deb package, pgit, ngbin/,
+  # tmp_gen/, tmp_ver_lib/, tmp_inc/, Claude_Instructions.txt, and top-level dotfiles.
+  # - hello.py (2 copies): its SHA-256 is the key of the .enc model cards (obfuscation/README_OBFUSCATE.md:
+  #   never to be published); found by the scan of 2026-12-22.
+  exclude: ['*.enc', 'TechCal/std28/gates/*', 'TechCal/std28/sync/*', 'TstSchems/archived_verilog/*',
+            'lib/hello.py', 'obfuscation/src/hello.py']
+  files: [README.md, CLAUDE.md, AGENTS.md, block_power.py, block_power.yaml,
+          cell_inventory.py, characterize_cell_power.py, characterize_cells.py, characterize_cells.yml,
+          characterize_divider.py, characterize_ff.py, characterize_latch.py, characterize_leakage.py,
+          characterize_library.py, characterize_timing.py, check_gate_table.py, ff_directed.py,
+          ff_equivalence.py, ff_spice_bench.py, ff_sta.py, ff_sta_validate.py, flip_flops.py,
+          gate_line.py, gen_pwr_model.py, gen_tst.py, gen_tst_schematic.py,
+          generate_default_input_capacitances.py, git_util.py, init_static_capacitance.py,
+          install_calibration_timer.sh, regen_power_testbench.py, run_ngspice.py, run_record.py,
+          run_sim_ui.py, setup.py, sim_compare.py, sine_stimulus.py, sine_stimulus.yaml,
+          solve_spice_calibration.py, sta_margin.py, strip_instance_models.py,
+          strip_instance_models.yaml, tech_calibrate.py, timing_slack.py, tst_schematics.yml,
+          view_waveforms.py]
+  dirs: [TechCal, PowerConfig, TstSchems, Testbenches, lib, docs, dsp, tests,
+         tools, char_lib, obfuscation, systemd]
+
+verilogparse:
+  dest: verilogparse
+  # Step 6 (designer, 2026-12-08): the parser/flow tool code. Excluded, with reasons:
+  # - 'parseVerVen/*': a committed Python 3.8 venv (294 files); DigRepo has its own .venv (step 7).
+  # - 'simulations/*': generated simulation output (167 files).
+  # - 'archive/*': archived (3 files).
+  # - 'ply_/*', 'pyverilog_*': byte-identical duplicate copies of ply/ and pyverilog/
+  #   (designer, 2026-12-08: skip the duplicates).
+  # - top-level scratch/bench files and generated outputs. Every exclude is folder-anchored
+  #   (no leading '*.') so it trims only the top level and never strips the dirs below:
+  #   *.sch/*.sym/*.unl/*.v (bench schematics, symbols, netlists), *.out/*.ast/*.mdls/*.vvp/
+  #   *.fst/*.spice/*.log (generated), *.png/*.pdf/*.svg/*.dat/*.mem/*.jsn (media/data),
+  #   *.tar.gz/*.zip/*.tgz/*.deb (archives), backups (*.py_bu/*.py_/*.py__), dotfiles
+  #   (.claude/.vscode/.codegraph/.serena/.git*), the stray token files (ASSIGN, DECL,
+  #   IOPORT, LVAL, NAME, RVAL, SOURCE, WIDTH, WIRE, IDENT, INTCNST, INTNUMBER_DEC], LPAREN,
+  #   MINUSOP], PLUSOP], PARAMLST, PORTLST, arith_expr], assign], decl], decl_item],
+  #   decl_sig], decl_start, exec], empty], ident_item], int_const], io_port], io_port_list,
+  #   io_port_start, operator, param], param_list_start), recent_files, claude.* notes,
+  #   the odd 0-byte files, and files with a space in the name.
+  # TECH_DIG.inc (top level) and lib/std28_lib are EXCLUDED: TECH_DIG.inc is a symlink to
+  # lib/std28_lib/TECH_DIG.inc and lib/std28_lib is a git submodule. git archive copies neither
+  # a link's target nor submodule contents, so both would dangle / fail copy2 (the real
+  # TECH_DIG.inc content lives in std28_lib, shipped separately as the xschem_libs dest). The
+  # designer's "ship as symlink" choice cannot work — the target is not in the copy.
+  exclude: ['parseVerVen/*', 'simulations/*', 'archive/*', 'ply_/*', 'pyverilog_*',
+            'xschem_patches/upstream/*', 'lib/std28_lib',
+            '.claude/*', '.vscode/*', '.codegraph/*', '.serena/*', '.git/*', '.gitignore',
+            '.gitattributes', '.gitmodules', '.python-version',
+            '/*.sch', '/*.sym', '/*.unl', '/*.v', '/*.out', '/*.ast', '/*.mdls', '/*.vvp',
+            '/*.fst', '/*.spice', '/*.log', '/*.png', '/*.pdf', '/*.svg', '/*.dat', '/*.mem',
+            '/*.jsn', '/*.tar.gz', '/*.zip', '/*.tgz', '/*.deb', '/*.diff',
+            '/*.py_bu', '/*.py_', '/*.py__', '* *',
+            'ASSIGN', 'DECL', 'IOPORT', 'LVAL', 'NAME', 'RVAL', 'SOURCE', 'WIDTH', 'WIRE',
+            'IDENT', 'INTCNST', 'INTNUMBER_DEC]', 'LPAREN', 'MINUSOP]', 'PLUSOP]', 'PARAMLST',
+            'PORTLST', 'arith_expr]', 'assign]', 'decl]', 'decl_item]', 'decl_sig]',
+            'decl_start', 'exec]', 'empty]', 'ident_item]', 'int_const]', 'io_port]',
+            'io_port_list', 'io_port_start', 'operator', 'param]', 'param_list_start',
+            'recent_files', 'claude.chgs', 'claude.do', 'claude.sug', 'cli_cmds', 'colors',
+            'mkxschem', 'ssh2', 'tmp', 'work', 'parser.out', 'hspice.out', 'save.ast',
+            'save1.ast', 'ast.txt', 'ast_examples.ast', 'smpl_100MHz.dat', 'rom0.mem',
+            'rom16.mem', 'ddfs.jsn', 'ddfs.ast', 'ddsf.ast', 'Qd_DDFS_TB.mdls', 'uca-url.svg',
+            'g23.diff', 'testdisk.log', 'debug.log', 'kenneth.tar.gz', 'transfer.tgz',
+            'dig_lib.zip', 'shot.png', 'shot_000.png', 'wv_ed.png', 'code.png', 'xschem_man.pdf',
+            'Sine.pdf', 'Screenshot from 2026-04-29 19-56-18.png']
+  files: [CLAUDE.md, DEV_PROCESS.md, GIT_SYNC_HOME_WORK.md, GitPush.md, PIPELINE.md, README,
+          README.md, README_FLOW, README_re_for_parse_equation, requirements.txt, pyproject.toml,
+          uv.lock, parse_verilog.cfg, main.py,
+          analog_graph.py, analog_subplot.py, bus_label_check.py,
+          change_times_dialog.py, check_quotes.py, check_symbol_k.py, circuit_defaults.py,
+          circuit_lookup.py, cnvrt2Yalsim.py, cnvrt2Yalsim_save.py,
+          debug_helpers.py, devsync.py, devsync.yaml,
+          fix_4_broken.py, fix_circuit_params.py, fix_sym_circuit.py, gen_test_data.py,
+          gen_test_polar.py, gen_verilog_tb.py, getPinOrder.py, git-home-sync.sh,
+          git-post-commit-sync, git-start.sh, git-sync.sh, help_viewer.py, iverilog_runner.py,
+          iverilog_runner.sh, load_waveforms.py, makeTB2.py, make_spcs.py,
+          my_pdb.py, parseArgs.py, parseVlg.py, parse_ast.py, parse_mod.py, parse_unl.py,
+          parse_verilog.py, parsetab.py, pdbrc.py, prepare_yml.py, pyverilog_parse.py,
+          replace_directs.py, restore_sym.py, swift_to_dat_files.py, test_escaping.py,
+          test_parse_unl.py, update_unl.py, vcd2swift.py, vcd_to_dat_files.py, ver2Unified.py,
+          verify_bytes.py, verilog_parse.py, verilogTB.v, verilogTB_snippets.v,
+          verilog_include.txt, vrlg2unet.py, wave_edit.py, wave_view.py, wave_view_help.yml, waveform_edit.py,
+          xschemrc, xschemrc_]
+  dirs: [lib, tests, xschem_patches, modules, ver_lib, ply, pyverilog, NativeViewerData]
+  # NativeViewerData/: waveform-viewer bench data (dat_files.yml + digital/*.dat dumps) that
+  # tests/test_wave_view_bits.py loads (its default bench TST_COEFF_MLTPLY). verilogParse's
+  # .gitignore line 15 ignores NativeViewerData/, but TST_ACCUM3/TST_DES_3X2 were force-added
+  # anyway and TST_COEFF_MLTPLY now joins them (designer, 2026-12-08, option a); git archive
+  # copies only what the source tracks, so the test data had to be committed there first.
+  # xschem_library/ (1757 files) is xschem's own bundled symbol/example library, not the
+  # designer's project library, and the parser tools do not need it (a downloader gets it from
+  # xschem's install); its example schematics reference symbols verilogParse does not track, so
+  # dep_check would refuse the copy. Excluded by omission (not listed in dirs).
+  # ply/ and pyverilog/ are copied into verilogparse/ itself, not split into third_party/
+  # (designer, 2026-12-08: "copy our versions ply and pyverilog directly into DigRepo and
+  # commit them ... anyone that pulls DigRepo will get our copies of both which should make it
+  # easier for them to run the programs"). parse_ast.py's `from ply.lex import lex` and the
+  # tests' `sys.path.insert(0, ROOT)` then resolve from verilogparse/'s own root, exactly as in
+  # the source repo. They are diverged third-party code we maintain — ply/ is David Beazley's
+  # PLY (github.com/dabeaz/ply, BSD licence in file headers, __version__ = '2022_01_02');
+  # pyverilog/ is Pyverilog (Apache License 2.0 in file headers). Neither folder holds a
+  # LICENSE file; the step-12 THIRD_PARTY.md credits them here. The byte-identical ply_/ and
+  # pyverilog_/ duplicate folders stay excluded (see exclude above).
+  # The old third_party/ folder was drained by an empty 'verilogparse_tp' entry (2026-12-08/09);
+  # that entry was removed on 2026-12-18, once third_party/ held no tracked files.

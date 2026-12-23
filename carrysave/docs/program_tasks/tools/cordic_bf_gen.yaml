@@ -1,0 +1,67 @@
+program: tools/cordic_bf_gen.py
+analyzed: '2026-12-16'
+machine: g22
+model: sonnet
+source: 2a28dc3abccc
+complete: true
+overview: |-
+  The program writes a netlist, which is a list of circuit parts and their connections. It is in a form the source calls Struct.
+  It describes the 14 butterflies (calculation stages) of a Python model of CORDIC (Coordinate Rotation Digital Computer, a method that rotates values in small steps).
+  It takes text templates and settings from a YAML file (a plain-text settings format). It takes stage constants from the model.
+  For each stage it fills in bit ranges, signal names, adder sizes and buffer sizes (a buffer is a cell that drives a signal).
+  It writes the result to the output file named in the settings and prints that path.
+overview_check: 820e01553027
+lines:
+  1: setup
+  21: buf
+  26: main
+  57: setup#2
+tasks:
+  setup:
+    lines: 1-18
+    hash: 30017b91304a
+    summary: Loads libraries, the model, a template helper and the settings.
+    check: 6b4b8ceed140
+    text: |-
+      The opening text says what the file generates, how to run it, and that tools/cordic_struct_check.py checks the result against the model.
+      The code imports `sys`, `Path` (file paths), `Template` (text with `$` placeholders) and `yaml` (a YAML reader).
+      `ROOT` is the folder one level above the script's folder. The folder models/cordic under it is added to the import search path.
+      This allows importing `butterfly_model` as `bm`. `main` uses it for the constants and stage numbers.
+      `setTmplt` fills a template's placeholders from a dictionary (a table of names and values). It fails if a value is missing.
+      `CFG` holds the settings from the YAML file with the same name as the script. `buf` and `main` use it.
+  buf:
+    lines: 21-23
+    hash: 93224e203818
+    summary: Picks the smallest listed buffer that can drive a given load.
+    check: 6cfb593b77d2
+    text: |-
+      The input `load` is a capacitance (electrical load) in fF (femtofarads).
+      The function goes through the buffer sizes in `CFG['buffers']` in their listed order.
+      A size `n` can drive up to `4 * n / 2` times `CFG['inv2_fF']`. This keeps the load ratio at most 4.
+      It returns the first size that is large enough. This is the smallest one if the list is in rising order.
+      If no size is large enough, the function raises an error.
+  main:
+    lines: 26-54
+    hash: 0a7a72cb31ee
+    summary: Builds the netlist text stage by stage and writes it to a file.
+    check: 21b1d4ba16c6
+    text: |-
+      It takes no arguments. It gets constants `rot` from `bm.consts(3, True)`, starts the text with `CFG['first']`, and notes adder size 24 as used.
+      It loops over `bm.NST` stages. For stage `j`, the shift amount `k` is `j + bm.K0`. The width of the angle value Z is 17 bits at stage 0, then `18 - j`.
+      It sets signal names, bit ranges and buffer sizes. For X and Y it selects the input, the shifted copy and the last bit shifted out. Stage 0 puts two zero bits on top of its inputs.
+      It adds the filled `stage` template. The last stage names its outputs X and Y, and then the loop stops, so it gets no Z part.
+      For other stages it picks the smallest listed adder size `n` that fits Z, and records it.
+      It turns each bit of the constant `rot[j]` into signal `ZG` for a 1 or `ZP` for a 0. The code comment says this gives the constant when adding and its complement (inverted bits) when subtracting.
+      Unused top adder inputs are tied to zero. Stage 0 builds its Z input from `S0B`, `ZP[12:0]` and three zeros.
+      It sets the output split and buffer sizes for the Z adder and the stored bits (next Z and the REV signal). Then it adds the filled `zstage` template.
+      Finally it makes one `cla` template block (an adder definition) for each used size, in rising order. These go into the `head` template, placed before the stage text.
+      It writes the whole text to the path `CFG['out']` under `ROOT` and prints that path.
+  setup#2:
+    lines: 57-58
+    hash: ca1d766e1f08
+    summary: Runs `main` when the file is executed directly.
+    check: 5a7f2e50d945
+    text: |-
+      The test `__name__ == '__main__'` is true only when the file is run as a program.
+      In that case it calls `main`, which generates and writes the netlist.
+      Importing the file does not call `main`, but the setup lines at the top still run.

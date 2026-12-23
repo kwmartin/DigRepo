@@ -1,0 +1,25 @@
+# Stimulus for FLTR5B: the impulse response of the Swift example Filter5B.swift - In[0] = 2^19 = 524288,
+# then 0 for the remaining 8191 periods.
+#
+# The Swift program powers up its six registers at 0 and applies the impulse at iteration 0, and has no
+# INIT; Struct's power-up loads SET_ = 0 (the TI_LO array tied low, lib/arch_netlist.py step()), so the
+# impulse is applied at period 0 directly - no preamble, no INIT period (as for CMPLX_FLTR_CORE5B,
+# docs/sim_struct.md section 4). Struct position k is the Swift iteration k, so the saved nets match the
+# Swift .dat files line for line: X5 at position k = tools/fltr5b.dat line k+1 (Out[i] = X5 before the
+# update at iteration i), and X0..X5 at position k = tools/states5b.dat line k+1 (States[i] = the six
+# registers before the update).
+#
+# Run from the CarrySave root:
+#   vy tools/sim_struct.py dsp/fltr/fltr5b.yml --stim dsp/fltr/fltr5b_sim.yaml
+#   (add CARRYSAVE_SWIFT=1 in front for the fast Swift engine - identical results)
+#
+# To plot the FFT of the impulse response (the filter's frequency response), one command:
+#   vy tools/plot_impulse.py dsp/fltr/fltr5b.yml --stim dsp/fltr/fltr5b_sim.yaml --net X5 --normalize 524288 -- -l -80 5
+# (tools/plot_impulse.py runs sim_struct.py to write the X5 column - normalised by the impulse 2^19 so
+#  0 dB = unity gain - then anal_functs.py to plot it; anal_functs options follow a bare --.
+#  Details: docs/sim_struct.md section 6.)
+save: [X0, X1, X2, X3, X4, X5]
+periods: 8192
+fixed: {IN: 0, INIT: 0, CLK: 0}
+events:
+  - {at: 0, set: {IN: 524288}}

@@ -1,0 +1,23 @@
+DigRepo - Copyright (C) 2009-2026 Granite SemiCom Inc.
+
+DigRepo is licensed under the Apache License, Version 2.0 (LICENSES/Apache-2.0.txt), except:
+
+- std28_lib/ (the cell library): LaTeX Project Public License 1.3c with an added condition that modified
+  files must be renamed (std28_lib/LICENSE, LICENSES/LPPL-1.3c.txt, LICENSES/LicenseRef-LPPL-rename.txt);
+- third-party files, which keep their own licences: verilogparse/ply/ (BSD-3-Clause, David M. Beazley),
+  verilogparse/pyverilog/ (Apache-2.0, Shinya Takamaeda-Yamazaki and contributors), the pyparsing Verilog
+  example in verilogparse/verilog_parse.py and verilogparse/pyverilog_parse.py (MIT, Paul T. McGuire);
+- verilogparse/xschem_patches/ (our changes to Xschem): GPL-2.0-or-later, like Xschem itself;
+- six symbols in std28_lib/ whose drawing comes from Xschem's library (listed in REUSE.toml):
+  GPL-2.0-or-later, Stefan Frederik Schippers, until they are redrawn.
+
+REUSE.toml gives the licence of every file by path.
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use the files it covers except
+in compliance with the License. You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under the License is
+distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and limitations under the License.

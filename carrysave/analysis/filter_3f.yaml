@@ -1,0 +1,13 @@
+# Impulse response of FILTER_3F: FILTER_3E with each k = c/2 made by a KM_CS_MULT4 multiplier (designer, 2026-12-06;
+# SimLib dsp/filters/filter_3f.yml; docs/procedures/analysis.md). `source: struct`: Struct of the cell in its Swift port,
+# the bench TST_FILTER_3F's protocol (INITK in period 0, INIT in period 17, COEFF = 262144 = c*2^19, c = 1/2, so
+# k = 1/4), then X = 2^20 = 1048576 for one period and zeros; L = 512 periods; h = OUT / 2^20.
+# Expected as FILTER_3E (same k): a transmission zero at F = acos(1 - 2k^2)/(2 pi) = acos(0.875)/(2 pi) = 0.080431
+# cycles per sample, and unity gain at F = 0.
+# One command: vy tools/analyze.py filter_3f   (--no-show: save the plot only)
+source: struct
+yaml: dsp/filters/filter_3f.yml
+impulse: {values: {X: 1048576}, length: 512, amplitude: 1048576}
+signals:
+  - {name: OUT, title: 'OUT', nets: [OUT], start: 0, length: 512}
+anal_functs: [-l, -50, 5]

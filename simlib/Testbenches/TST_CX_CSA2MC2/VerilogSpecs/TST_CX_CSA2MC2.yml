@@ -1,0 +1,14450 @@
+module: TST_CX_CSA2MC2
+Constants:
+  PER: 2500
+Clock:
+- clkNm: CLK
+  per: PER
+FinishTime: 1033*PER
+ResetRelease: 1.1*PER
+TimeSpcs:
+- tm: 0
+  vls:
+  - - CLK
+    - 0
+  - - VDD
+    - 1
+  - - VSS
+    - 0
+  - - S0R
+    - '0x0'
+  - - S1R
+    - '0x0'
+  - - S2R
+    - '0x0'
+  - - S0Q
+    - '0x0'
+  - - S1Q
+    - '0x0'
+  - - S2Q
+    - '0x0'
+- tm: 1.5*PER
+  vls:
+  - - S0R
+    - '0x0'
+  - - S1R
+    - '0x0'
+  - - S2R
+    - '0x0'
+  - - S0Q
+    - '0x0'
+  - - S1Q
+    - '0x0'
+  - - S2Q
+    - '0x0'
+- tm: 2.5*PER
+  vls:
+  - - S0R
+    - '0x1'
+  - - S1R
+    - '0x0'
+  - - S2R
+    - '0x0'
+  - - S0Q
+    - '0x0'
+  - - S1Q
+    - '0x0'
+  - - S2Q
+    - '0x0'
+- tm: 3.5*PER
+  vls:
+  - - S0R
+    - '0x7ffff'
+  - - S1R
+    - '0x0'
+  - - S2R
+    - '0x0'
+  - - S0Q
+    - '0x0'
+  - - S1Q
+    - '0x0'
+  - - S2Q
+    - '0x0'
+- tm: 4.5*PER
+  vls:
+  - - S0R
+    - '0x80000'
+  - - S1R
+    - '0x0'
+  - - S2R
+    - '0x0'
+  - - S0Q
+    - '0x0'
+  - - S1Q
+    - '0x0'
+  - - S2Q
+    - '0x0'
+- tm: 5.5*PER
+  vls:
+  - - S0R
+    - '0xfffff'
+  - - S1R
+    - '0x0'
+  - - S2R
+    - '0x0'
+  - - S0Q
+    - '0x0'
+  - - S1Q
+    - '0x0'
+  - - S2Q
+    - '0x0'
+- tm: 6.5*PER
+  vls:
+  - - S0R
+    - '0x0'
+  - - S1R
+    - '0x0'
+  - - S2R
+    - '0x0'
+  - - S0Q
+    - '0x0'
+  - - S1Q
+    - '0x0'
+  - - S2Q
+    - '0x0'
+- tm: 7.5*PER
+  vls:
+  - - S0R
+    - '0x0'
+  - - S1R
+    - '0x1'
+  - - S2R
+    - '0x0'
+  - - S0Q
+    - '0x0'
+  - - S1Q
+    - '0x0'
+  - - S2Q
+    - '0x0'
+- tm: 8.5*PER
+  vls:
+  - - S0R
+    - '0x0'
+  - - S1R
+    - '0x7ffff'
+  - - S2R
+    - '0x0'
+  - - S0Q
+    - '0x0'
+  - - S1Q
+    - '0x0'
+  - - S2Q
+    - '0x0'
+- tm: 9.5*PER
+  vls:
+  - - S0R
+    - '0x0'
+  - - S1R
+    - '0x80000'
+  - - S2R
+    - '0x0'
+  - - S0Q
+    - '0x0'
+  - - S1Q
+    - '0x0'
+  - - S2Q
+    - '0x0'
+- tm: 10.5*PER
+  vls:
+  - - S0R
+    - '0x0'
+  - - S1R
+    - '0xfffff'
+  - - S2R
+    - '0x0'
+  - - S0Q
+    - '0x0'
+  - - S1Q
+    - '0x0'
+  - - S2Q
+    - '0x0'
+- tm: 11.5*PER
+  vls:
+  - - S0R
+    - '0x0'
+  - - S1R
+    - '0x0'
+  - - S2R
+    - '0x0'
+  - - S0Q
+    - '0x0'
+  - - S1Q
+    - '0x0'
+  - - S2Q
+    - '0x0'
+- tm: 12.5*PER
+  vls:
+  - - S0R
+    - '0x0'
+  - - S1R
+    - '0x0'
+  - - S2R
+    - '0x1'
+  - - S0Q
+    - '0x0'
+  - - S1Q
+    - '0x0'
+  - - S2Q
+    - '0x0'
+- tm: 13.5*PER
+  vls:
+  - - S0R
+    - '0x0'
+  - - S1R
+    - '0x0'
+  - - S2R
+    - '0x7ffff'
+  - - S0Q
+    - '0x0'
+  - - S1Q
+    - '0x0'
+  - - S2Q
+    - '0x0'
+- tm: 14.5*PER
+  vls:
+  - - S0R
+    - '0x0'
+  - - S1R
+    - '0x0'
+  - - S2R
+    - '0x80000'
+  - - S0Q
+    - '0x0'
+  - - S1Q
+    - '0x0'
+  - - S2Q
+    - '0x0'
+- tm: 15.5*PER
+  vls:
+  - - S0R
+    - '0x0'
+  - - S1R
+    - '0x0'
+  - - S2R
+    - '0xfffff'
+  - - S0Q
+    - '0x0'
+  - - S1Q
+    - '0x0'
+  - - S2Q
+    - '0x0'
+- tm: 16.5*PER
+  vls:
+  - - S0R
+    - '0x0'
+  - - S1R
+    - '0x0'
+  - - S2R
+    - '0x0'
+  - - S0Q
+    - '0x0'
+  - - S1Q
+    - '0x0'
+  - - S2Q
+    - '0x0'
+- tm: 17.5*PER
+  vls:
+  - - S0R
+    - '0x0'
+  - - S1R
+    - '0x0'
+  - - S2R
+    - '0x0'
+  - - S0Q
+    - '0x1'
+  - - S1Q
+    - '0x0'
+  - - S2Q
+    - '0x0'
+- tm: 18.5*PER
+  vls:
+  - - S0R
+    - '0x0'
+  - - S1R
+    - '0x0'
+  - - S2R
+    - '0x0'
+  - - S0Q
+    - '0x7ffff'
+  - - S1Q
+    - '0x0'
+  - - S2Q
+    - '0x0'
+- tm: 19.5*PER
+  vls:
+  - - S0R
+    - '0x0'
+  - - S1R
+    - '0x0'
+  - - S2R
+    - '0x0'
+  - - S0Q
+    - '0x80000'
+  - - S1Q
+    - '0x0'
+  - - S2Q
+    - '0x0'
+- tm: 20.5*PER
+  vls:
+  - - S0R
+    - '0x0'
+  - - S1R
+    - '0x0'
+  - - S2R
+    - '0x0'
+  - - S0Q
+    - '0xfffff'
+  - - S1Q
+    - '0x0'
+  - - S2Q
+    - '0x0'
+- tm: 21.5*PER
+  vls:
+  - - S0R
+    - '0x0'
+  - - S1R
+    - '0x0'
+  - - S2R
+    - '0x0'
+  - - S0Q
+    - '0x0'
+  - - S1Q
+    - '0x0'
+  - - S2Q
+    - '0x0'
+- tm: 22.5*PER
+  vls:
+  - - S0R
+    - '0x0'
+  - - S1R
+    - '0x0'
+  - - S2R
+    - '0x0'
+  - - S0Q
+    - '0x0'
+  - - S1Q
+    - '0x1'
+  - - S2Q
+    - '0x0'
+- tm: 23.5*PER
+  vls:
+  - - S0R
+    - '0x0'
+  - - S1R
+    - '0x0'
+  - - S2R
+    - '0x0'
+  - - S0Q
+    - '0x0'
+  - - S1Q
+    - '0x7ffff'
+  - - S2Q
+    - '0x0'
+- tm: 24.5*PER
+  vls:
+  - - S0R
+    - '0x0'
+  - - S1R
+    - '0x0'
+  - - S2R
+    - '0x0'
+  - - S0Q
+    - '0x0'
+  - - S1Q
+    - '0x80000'
+  - - S2Q
+    - '0x0'
+- tm: 25.5*PER
+  vls:
+  - - S0R
+    - '0x0'
+  - - S1R
+    - '0x0'
+  - - S2R
+    - '0x0'
+  - - S0Q
+    - '0x0'
+  - - S1Q
+    - '0xfffff'
+  - - S2Q
+    - '0x0'
+- tm: 26.5*PER
+  vls:
+  - - S0R
+    - '0x0'
+  - - S1R
+    - '0x0'
+  - - S2R
+    - '0x0'
+  - - S0Q
+    - '0x0'
+  - - S1Q
+    - '0x0'
+  - - S2Q
+    - '0x0'
+- tm: 27.5*PER
+  vls:
+  - - S0R
+    - '0x0'
+  - - S1R
+    - '0x0'
+  - - S2R
+    - '0x0'
+  - - S0Q
+    - '0x0'
+  - - S1Q
+    - '0x0'
+  - - S2Q
+    - '0x1'
+- tm: 28.5*PER
+  vls:
+  - - S0R
+    - '0x0'
+  - - S1R
+    - '0x0'
+  - - S2R
+    - '0x0'
+  - - S0Q
+    - '0x0'
+  - - S1Q
+    - '0x0'
+  - - S2Q
+    - '0x7ffff'
+- tm: 29.5*PER
+  vls:
+  - - S0R
+    - '0x0'
+  - - S1R
+    - '0x0'
+  - - S2R
+    - '0x0'
+  - - S0Q
+    - '0x0'
+  - - S1Q
+    - '0x0'
+  - - S2Q
+    - '0x80000'
+- tm: 30.5*PER
+  vls:
+  - - S0R
+    - '0x0'
+  - - S1R
+    - '0x0'
+  - - S2R
+    - '0x0'
+  - - S0Q
+    - '0x0'
+  - - S1Q
+    - '0x0'
+  - - S2Q
+    - '0xfffff'
+- tm: 31.5*PER
+  vls:
+  - - S0R
+    - '0x424e6'
+  - - S1R
+    - '0x4a6f1'
+  - - S2R
+    - '0xaf6d1'
+  - - S0Q
+    - '0xe8d79'
+  - - S1Q
+    - '0xaf1ff'
+  - - S2Q
+    - '0xcd502'
+- tm: 32.5*PER
+  vls:
+  - - S0R
+    - '0xd96e1'
+  - - S1R
+    - '0xe3d6e'
+  - - S2R
+    - '0x2f8b9'
+  - - S0Q
+    - '0xa6ea1'
+  - - S1Q
+    - '0x3b05e'
+  - - S2Q
+    - '0xaa8b2'
+- tm: 33.5*PER
+  vls:
+  - - S0R
+    - '0x25ac4'
+  - - S1R
+    - '0xde85e'
+  - - S2R
+    - '0x39a44'
+  - - S0Q
+    - '0xa415c'
+  - - S1Q
+    - '0xbbe8f'
+  - - S2Q
+    - '0x2ff7c'
+- tm: 34.5*PER
+  vls:
+  - - S0R
+    - '0x2155a'
+  - - S1R
+    - '0x1221b'
+  - - S2R
+    - '0x88043'
+  - - S0Q
+    - '0xd885b'
+  - - S1Q
+    - '0x36c2a'
+  - - S2Q
+    - '0xbea42'
+- tm: 35.5*PER
+  vls:
+  - - S0R
+    - '0x4b6ea'
+  - - S1R
+    - '0x7ac5'
+  - - S2R
+    - '0x6e7c0'
+  - - S0Q
+    - '0x2054f'
+  - - S1Q
+    - '0xd670a'
+  - - S2Q
+    - '0xaf252'
+- tm: 36.5*PER
+  vls:
+  - - S0R
+    - '0x9bc03'
+  - - S1R
+    - '0xff7d5'
+  - - S2R
+    - '0x3b1d'
+  - - S0Q
+    - '0xfe339'
+  - - S1Q
+    - '0x469d3'
+  - - S2Q
+    - '0xd59a0'
+- tm: 37.5*PER
+  vls:
+  - - S0R
+    - '0x258ec'
+  - - S1R
+    - '0x15bf5'
+  - - S2R
+    - '0xdf0c8'
+  - - S0Q
+    - '0xcb4ac'
+  - - S1Q
+    - '0xcf4b1'
+  - - S2Q
+    - '0xe36b0'
+- tm: 38.5*PER
+  vls:
+  - - S0R
+    - '0xce591'
+  - - S1R
+    - '0x432ff'
+  - - S2R
+    - '0xd38ca'
+  - - S0Q
+    - '0x73790'
+  - - S1Q
+    - '0xbea7f'
+  - - S2Q
+    - '0x6fcfd'
+- tm: 39.5*PER
+  vls:
+  - - S0R
+    - '0xf306d'
+  - - S1R
+    - '0x23b6b'
+  - - S2R
+    - '0xcb348'
+  - - S0Q
+    - '0xe0840'
+  - - S1Q
+    - '0x41b79'
+  - - S2Q
+    - '0x5b119'
+- tm: 40.5*PER
+  vls:
+  - - S0R
+    - '0xd9959'
+  - - S1R
+    - '0x3be93'
+  - - S2R
+    - '0x7c9df'
+  - - S0Q
+    - '0xe5f31'
+  - - S1Q
+    - '0xc147e'
+  - - S2Q
+    - '0x8cb95'
+- tm: 41.5*PER
+  vls:
+  - - S0R
+    - '0x906b6'
+  - - S1R
+    - '0xfb3e7'
+  - - S2R
+    - '0x6df8c'
+  - - S0Q
+    - '0xabb4d'
+  - - S1Q
+    - '0x5d3c6'
+  - - S2Q
+    - '0xe37d3'
+- tm: 42.5*PER
+  vls:
+  - - S0R
+    - '0x6e08d'
+  - - S1R
+    - '0xa37e3'
+  - - S2R
+    - '0x5052a'
+  - - S0Q
+    - '0xa7be9'
+  - - S1Q
+    - '0x1e0b4'
+  - - S2Q
+    - '0x58921'
+- tm: 43.5*PER
+  vls:
+  - - S0R
+    - '0xd1d42'
+  - - S1R
+    - '0x983ca'
+  - - S2R
+    - '0xcc5aa'
+  - - S0Q
+    - '0xa23fb'
+  - - S1Q
+    - '0xfc559'
+  - - S2Q
+    - '0x434cb'
+- tm: 44.5*PER
+  vls:
+  - - S0R
+    - '0xb0e04'
+  - - S1R
+    - '0x72c8d'
+  - - S2R
+    - '0x8de1c'
+  - - S0Q
+    - '0x9c76d'
+  - - S1Q
+    - '0xbf97e'
+  - - S2Q
+    - '0xfcb62'
+- tm: 45.5*PER
+  vls:
+  - - S0R
+    - '0x2285c'
+  - - S1R
+    - '0x70bcb'
+  - - S2R
+    - '0xad442'
+  - - S0Q
+    - '0xba9c6'
+  - - S1Q
+    - '0x7182a'
+  - - S2Q
+    - '0x8935b'
+- tm: 46.5*PER
+  vls:
+  - - S0R
+    - '0x2d37d'
+  - - S1R
+    - '0x4b163'
+  - - S2R
+    - '0x33df5'
+  - - S0Q
+    - '0x2dedf'
+  - - S1Q
+    - '0x85cf3'
+  - - S2Q
+    - '0x5b331'
+- tm: 47.5*PER
+  vls:
+  - - S0R
+    - '0x40d90'
+  - - S1R
+    - '0x5f013'
+  - - S2R
+    - '0x759f1'
+  - - S0Q
+    - '0x4302d'
+  - - S1Q
+    - '0x9b01f'
+  - - S2Q
+    - '0x47b70'
+- tm: 48.5*PER
+  vls:
+  - - S0R
+    - '0x65505'
+  - - S1R
+    - '0xe3a70'
+  - - S2R
+    - '0x217ad'
+  - - S0Q
+    - '0x93c38'
+  - - S1Q
+    - '0x7da8d'
+  - - S2Q
+    - '0x8cce8'
+- tm: 49.5*PER
+  vls:
+  - - S0R
+    - '0x3c464'
+  - - S1R
+    - '0x90bb3'
+  - - S2R
+    - '0x3c556'
+  - - S0Q
+    - '0xe2f99'
+  - - S1Q
+    - '0x31c8b'
+  - - S2Q
+    - '0xb3988'
+- tm: 50.5*PER
+  vls:
+  - - S0R
+    - '0x5dcf0'
+  - - S1R
+    - '0x218fd'
+  - - S2R
+    - '0x12c23'
+  - - S0Q
+    - '0x6e2d7'
+  - - S1Q
+    - '0xa6b72'
+  - - S2Q
+    - '0xa10bc'
+- tm: 51.5*PER
+  vls:
+  - - S0R
+    - '0xf4237'
+  - - S1R
+    - '0x76b1f'
+  - - S2R
+    - '0x63c2a'
+  - - S0Q
+    - '0x8ee'
+  - - S1Q
+    - '0xb808a'
+  - - S2Q
+    - '0x6c9fe'
+- tm: 52.5*PER
+  vls:
+  - - S0R
+    - '0xeed7a'
+  - - S1R
+    - '0xde14b'
+  - - S2R
+    - '0xb0fb'
+  - - S0Q
+    - '0x39935'
+  - - S1Q
+    - '0x24496'
+  - - S2Q
+    - '0x7f7eb'
+- tm: 53.5*PER
+  vls:
+  - - S0R
+    - '0xce5c4'
+  - - S1R
+    - '0xb2b8a'
+  - - S2R
+    - '0xd690b'
+  - - S0Q
+    - '0x71f33'
+  - - S1Q
+    - '0xa3992'
+  - - S2Q
+    - '0x40f27'
+- tm: 54.5*PER
+  vls:
+  - - S0R
+    - '0x28e5d'
+  - - S1R
+    - '0xbbafd'
+  - - S2R
+    - '0x69da8'
+  - - S0Q
+    - '0xbc7b3'
+  - - S1Q
+    - '0xde451'
+  - - S2Q
+    - '0x4053b'
+- tm: 55.5*PER
+  vls:
+  - - S0R
+    - '0xe2dd8'
+  - - S1R
+    - '0xc28cb'
+  - - S2R
+    - '0xcd9cb'
+  - - S0Q
+    - '0x59c05'
+  - - S1Q
+    - '0x33fba'
+  - - S2Q
+    - '0xb494a'
+- tm: 56.5*PER
+  vls:
+  - - S0R
+    - '0xda891'
+  - - S1R
+    - '0xa1685'
+  - - S2R
+    - '0x5ff00'
+  - - S0Q
+    - '0x8535d'
+  - - S1Q
+    - '0xb76d4'
+  - - S2Q
+    - '0xa827f'
+- tm: 57.5*PER
+  vls:
+  - - S0R
+    - '0x2312e'
+  - - S1R
+    - '0xe6c4b'
+  - - S2R
+    - '0xf8a75'
+  - - S0Q
+    - '0xb432d'
+  - - S1Q
+    - '0x9a7ef'
+  - - S2Q
+    - '0x3cd73'
+- tm: 58.5*PER
+  vls:
+  - - S0R
+    - '0xb903c'
+  - - S1R
+    - '0x7f107'
+  - - S2R
+    - '0x3632f'
+  - - S0Q
+    - '0xdc8fe'
+  - - S1Q
+    - '0x9e037'
+  - - S2Q
+    - '0xae56'
+- tm: 59.5*PER
+  vls:
+  - - S0R
+    - '0x94b43'
+  - - S1R
+    - '0xb3a8d'
+  - - S2R
+    - '0x975a8'
+  - - S0Q
+    - '0x9e4d'
+  - - S1Q
+    - '0x5bfe6'
+  - - S2Q
+    - '0x95412'
+- tm: 60.5*PER
+  vls:
+  - - S0R
+    - '0xba4a2'
+  - - S1R
+    - '0x91e42'
+  - - S2R
+    - '0x5761a'
+  - - S0Q
+    - '0x2ea17'
+  - - S1Q
+    - '0x4b9a6'
+  - - S2Q
+    - '0x31603'
+- tm: 61.5*PER
+  vls:
+  - - S0R
+    - '0x2a1b9'
+  - - S1R
+    - '0xc9932'
+  - - S2R
+    - '0xaf1ca'
+  - - S0Q
+    - '0x8e27a'
+  - - S1Q
+    - '0x1cbd1'
+  - - S2Q
+    - '0xe68ee'
+- tm: 62.5*PER
+  vls:
+  - - S0R
+    - '0x39be2'
+  - - S1R
+    - '0x2ad60'
+  - - S2R
+    - '0x11b36'
+  - - S0Q
+    - '0x6ddc7'
+  - - S1Q
+    - '0xa4be2'
+  - - S2Q
+    - '0x98594'
+- tm: 63.5*PER
+  vls:
+  - - S0R
+    - '0x8e600'
+  - - S1R
+    - '0xce982'
+  - - S2R
+    - '0x8b16b'
+  - - S0Q
+    - '0xb1f5d'
+  - - S1Q
+    - '0x9f09'
+  - - S2Q
+    - '0xf89a7'
+- tm: 64.5*PER
+  vls:
+  - - S0R
+    - '0x70890'
+  - - S1R
+    - '0xd34a8'
+  - - S2R
+    - '0x57d2b'
+  - - S0Q
+    - '0xa524b'
+  - - S1Q
+    - '0x17b8b'
+  - - S2Q
+    - '0x86ce5'
+- tm: 65.5*PER
+  vls:
+  - - S0R
+    - '0xc2f'
+  - - S1R
+    - '0x20614'
+  - - S2R
+    - '0xff774'
+  - - S0Q
+    - '0x4f829'
+  - - S1Q
+    - '0x1f1ba'
+  - - S2Q
+    - '0x68759'
+- tm: 66.5*PER
+  vls:
+  - - S0R
+    - '0x4d2f4'
+  - - S1R
+    - '0xe81fd'
+  - - S2R
+    - '0x44d98'
+  - - S0Q
+    - '0x90a69'
+  - - S1Q
+    - '0x98e5f'
+  - - S2Q
+    - '0xb2f22'
+- tm: 67.5*PER
+  vls:
+  - - S0R
+    - '0x13d24'
+  - - S1R
+    - '0xf03b3'
+  - - S2R
+    - '0x784ab'
+  - - S0Q
+    - '0x85a30'
+  - - S1Q
+    - '0x5ddfe'
+  - - S2Q
+    - '0xda048'
+- tm: 68.5*PER
+  vls:
+  - - S0R
+    - '0xd5a20'
+  - - S1R
+    - '0x9293'
+  - - S2R
+    - '0x1769'
+  - - S0Q
+    - '0x51d6d'
+  - - S1Q
+    - '0x55b25'
+  - - S2Q
+    - '0x27b23'
+- tm: 69.5*PER
+  vls:
+  - - S0R
+    - '0x7f1e7'
+  - - S1R
+    - '0x8f4c7'
+  - - S2R
+    - '0xf843f'
+  - - S0Q
+    - '0x88636'
+  - - S1Q
+    - '0x84459'
+  - - S2Q
+    - '0xd3083'
+- tm: 70.5*PER
+  vls:
+  - - S0R
+    - '0x7966a'
+  - - S1R
+    - '0x3919f'
+  - - S2R
+    - '0xab647'
+  - - S0Q
+    - '0x350cc'
+  - - S1Q
+    - '0x4beb1'
+  - - S2Q
+    - '0xcc7eb'
+- tm: 71.5*PER
+  vls:
+  - - S0R
+    - '0x8201'
+  - - S1R
+    - '0x604c8'
+  - - S2R
+    - '0x805a3'
+  - - S0Q
+    - '0xb6d75'
+  - - S1Q
+    - '0xe9101'
+  - - S2Q
+    - '0x28364'
+- tm: 72.5*PER
+  vls:
+  - - S0R
+    - '0xbd060'
+  - - S1R
+    - '0x25784'
+  - - S2R
+    - '0x4220e'
+  - - S0Q
+    - '0x6ce47'
+  - - S1Q
+    - '0xaf1db'
+  - - S2Q
+    - '0xd2fe2'
+- tm: 73.5*PER
+  vls:
+  - - S0R
+    - '0xd95fd'
+  - - S1R
+    - '0x37157'
+  - - S2R
+    - '0x42302'
+  - - S0Q
+    - '0x6cc30'
+  - - S1Q
+    - '0x9687f'
+  - - S2Q
+    - '0x3c5b3'
+- tm: 74.5*PER
+  vls:
+  - - S0R
+    - '0x5b064'
+  - - S1R
+    - '0xc5dd8'
+  - - S2R
+    - '0x3e87b'
+  - - S0Q
+    - '0x97933'
+  - - S1Q
+    - '0x49900'
+  - - S2Q
+    - '0x6d8a1'
+- tm: 75.5*PER
+  vls:
+  - - S0R
+    - '0x342f5'
+  - - S1R
+    - '0xa4053'
+  - - S2R
+    - '0x59cf4'
+  - - S0Q
+    - '0x6ce85'
+  - - S1Q
+    - '0x9c16'
+  - - S2Q
+    - '0x51229'
+- tm: 76.5*PER
+  vls:
+  - - S0R
+    - '0x65cb6'
+  - - S1R
+    - '0x75ee9'
+  - - S2R
+    - '0x1635b'
+  - - S0Q
+    - '0x118e5'
+  - - S1Q
+    - '0xc215e'
+  - - S2Q
+    - '0xbacf'
+- tm: 77.5*PER
+  vls:
+  - - S0R
+    - '0x998d1'
+  - - S1R
+    - '0xebda5'
+  - - S2R
+    - '0x10c6'
+  - - S0Q
+    - '0xa7414'
+  - - S1Q
+    - '0xc61b1'
+  - - S2Q
+    - '0x4e6ee'
+- tm: 78.5*PER
+  vls:
+  - - S0R
+    - '0x30bff'
+  - - S1R
+    - '0x7312b'
+  - - S2R
+    - '0x7b116'
+  - - S0Q
+    - '0xfdd2c'
+  - - S1Q
+    - '0x8dfc2'
+  - - S2Q
+    - '0x63c25'
+- tm: 79.5*PER
+  vls:
+  - - S0R
+    - '0x5536b'
+  - - S1R
+    - '0xfb13'
+  - - S2R
+    - '0x4a187'
+  - - S0Q
+    - '0x872ec'
+  - - S1Q
+    - '0x6f599'
+  - - S2Q
+    - '0xf3994'
+- tm: 80.5*PER
+  vls:
+  - - S0R
+    - '0x2311a'
+  - - S1R
+    - '0x25fb6'
+  - - S2R
+    - '0xdd129'
+  - - S0Q
+    - '0xd770'
+  - - S1Q
+    - '0x1ca7b'
+  - - S2Q
+    - '0x5e59d'
+- tm: 81.5*PER
+  vls:
+  - - S0R
+    - '0xd2d12'
+  - - S1R
+    - '0x28008'
+  - - S2R
+    - '0x37e0d'
+  - - S0Q
+    - '0x4ed62'
+  - - S1Q
+    - '0x4da88'
+  - - S2Q
+    - '0x9a6da'
+- tm: 82.5*PER
+  vls:
+  - - S0R
+    - '0x636a7'
+  - - S1R
+    - '0x4a7a5'
+  - - S2R
+    - '0x88b3'
+  - - S0Q
+    - '0x58fc0'
+  - - S1Q
+    - '0x20d68'
+  - - S2Q
+    - '0x19835'
+- tm: 83.5*PER
+  vls:
+  - - S0R
+    - '0x5c6c3'
+  - - S1R
+    - '0x7dabb'
+  - - S2R
+    - '0x711e6'
+  - - S0Q
+    - '0x95d21'
+  - - S1Q
+    - '0xe05e8'
+  - - S2Q
+    - '0x95523'
+- tm: 84.5*PER
+  vls:
+  - - S0R
+    - '0xfd670'
+  - - S1R
+    - '0x6f2bf'
+  - - S2R
+    - '0xb27c'
+  - - S0Q
+    - '0x59dde'
+  - - S1Q
+    - '0x88f93'
+  - - S2Q
+    - '0x4ba49'
+- tm: 85.5*PER
+  vls:
+  - - S0R
+    - '0x211d7'
+  - - S1R
+    - '0xf7b47'
+  - - S2R
+    - '0xcdbd5'
+  - - S0Q
+    - '0xc96a'
+  - - S1Q
+    - '0x529d6'
+  - - S2Q
+    - '0x2aa8e'
+- tm: 86.5*PER
+  vls:
+  - - S0R
+    - '0xe494f'
+  - - S1R
+    - '0xe31f9'
+  - - S2R
+    - '0x8b9f8'
+  - - S0Q
+    - '0xbd5a3'
+  - - S1Q
+    - '0x2029a'
+  - - S2Q
+    - '0xe6ff9'
+- tm: 87.5*PER
+  vls:
+  - - S0R
+    - '0x143a'
+  - - S1R
+    - '0xe5004'
+  - - S2R
+    - '0x3f84e'
+  - - S0Q
+    - '0xe98fd'
+  - - S1Q
+    - '0xde38d'
+  - - S2Q
+    - '0xae7c7'
+- tm: 88.5*PER
+  vls:
+  - - S0R
+    - '0x2655f'
+  - - S1R
+    - '0x16f58'
+  - - S2R
+    - '0x7a9ac'
+  - - S0Q
+    - '0xee8f9'
+  - - S1Q
+    - '0x5f249'
+  - - S2Q
+    - '0x12039'
+- tm: 89.5*PER
+  vls:
+  - - S0R
+    - '0x58502'
+  - - S1R
+    - '0x4399e'
+  - - S2R
+    - '0xcd41c'
+  - - S0Q
+    - '0xd24f0'
+  - - S1Q
+    - '0x36b8a'
+  - - S2Q
+    - '0xc04f'
+- tm: 90.5*PER
+  vls:
+  - - S0R
+    - '0xb7e76'
+  - - S1R
+    - '0x3ce08'
+  - - S2R
+    - '0xaaa57'
+  - - S0Q
+    - '0xd3f0b'
+  - - S1Q
+    - '0xef72d'
+  - - S2Q
+    - '0x3d1cc'
+- tm: 91.5*PER
+  vls:
+  - - S0R
+    - '0x8517e'
+  - - S1R
+    - '0xc943b'
+  - - S2R
+    - '0xeba25'
+  - - S0Q
+    - '0xc373b'
+  - - S1Q
+    - '0x70c6c'
+  - - S2Q
+    - '0x31eeb'
+- tm: 92.5*PER
+  vls:
+  - - S0R
+    - '0x92c22'
+  - - S1R
+    - '0x64a14'
+  - - S2R
+    - '0x9edfc'
+  - - S0Q
+    - '0xde1a'
+  - - S1Q
+    - '0xd6f3a'
+  - - S2Q
+    - '0x8c0f5'
+- tm: 93.5*PER
+  vls:
+  - - S0R
+    - '0xe5c79'
+  - - S1R
+    - '0xd4c5'
+  - - S2R
+    - '0x1d88d'
+  - - S0Q
+    - '0x9d029'
+  - - S1Q
+    - '0x231d0'
+  - - S2Q
+    - '0xf14cc'
+- tm: 94.5*PER
+  vls:
+  - - S0R
+    - '0x88aa6'
+  - - S1R
+    - '0xc28ef'
+  - - S2R
+    - '0xcffae'
+  - - S0Q
+    - '0x5ee95'
+  - - S1Q
+    - '0x8899b'
+  - - S2Q
+    - '0x65844'
+- tm: 95.5*PER
+  vls:
+  - - S0R
+    - '0x4cace'
+  - - S1R
+    - '0x26252'
+  - - S2R
+    - '0xf63c6'
+  - - S0Q
+    - '0x8ba43'
+  - - S1Q
+    - '0x4c400'
+  - - S2Q
+    - '0x42c1b'
+- tm: 96.5*PER
+  vls:
+  - - S0R
+    - '0x163e1'
+  - - S1R
+    - '0x5f67b'
+  - - S2R
+    - '0xd557'
+  - - S0Q
+    - '0xee84a'
+  - - S1Q
+    - '0x7c8a'
+  - - S2Q
+    - '0x2ac29'
+- tm: 97.5*PER
+  vls:
+  - - S0R
+    - '0xba186'
+  - - S1R
+    - '0x3fd3'
+  - - S2R
+    - '0x1b6e7'
+  - - S0Q
+    - '0x862c7'
+  - - S1Q
+    - '0xb754c'
+  - - S2Q
+    - '0x45728'
+- tm: 98.5*PER
+  vls:
+  - - S0R
+    - '0xddc89'
+  - - S1R
+    - '0x17475'
+  - - S2R
+    - '0xffe79'
+  - - S0Q
+    - '0x5569d'
+  - - S1Q
+    - '0xcf1ec'
+  - - S2Q
+    - '0xa09c7'
+- tm: 99.5*PER
+  vls:
+  - - S0R
+    - '0x6ca22'
+  - - S1R
+    - '0x29191'
+  - - S2R
+    - '0x9f440'
+  - - S0Q
+    - '0xfaac2'
+  - - S1Q
+    - '0xd54a1'
+  - - S2Q
+    - '0xac9c8'
+- tm: 100.5*PER
+  vls:
+  - - S0R
+    - '0xb74d1'
+  - - S1R
+    - '0xb3696'
+  - - S2R
+    - '0x4a59a'
+  - - S0Q
+    - '0xeb187'
+  - - S1Q
+    - '0xc312e'
+  - - S2Q
+    - '0xa710'
+- tm: 101.5*PER
+  vls:
+  - - S0R
+    - '0x1c029'
+  - - S1R
+    - '0x183c5'
+  - - S2R
+    - '0x4ef73'
+  - - S0Q
+    - '0x67dfc'
+  - - S1Q
+    - '0xff031'
+  - - S2Q
+    - '0x633f9'
+- tm: 102.5*PER
+  vls:
+  - - S0R
+    - '0x78a26'
+  - - S1R
+    - '0x63dd2'
+  - - S2R
+    - '0x448bf'
+  - - S0Q
+    - '0x269e1'
+  - - S1Q
+    - '0xc8ea6'
+  - - S2Q
+    - '0x26456'
+- tm: 103.5*PER
+  vls:
+  - - S0R
+    - '0x733f5'
+  - - S1R
+    - '0x4d095'
+  - - S2R
+    - '0xf0a'
+  - - S0Q
+    - '0x86bdd'
+  - - S1Q
+    - '0x77de'
+  - - S2Q
+    - '0x883ea'
+- tm: 104.5*PER
+  vls:
+  - - S0R
+    - '0x424f6'
+  - - S1R
+    - '0x46b88'
+  - - S2R
+    - '0x54fad'
+  - - S0Q
+    - '0x39f30'
+  - - S1Q
+    - '0xefeff'
+  - - S2Q
+    - '0xfe002'
+- tm: 105.5*PER
+  vls:
+  - - S0R
+    - '0x3f4f2'
+  - - S1R
+    - '0xf4385'
+  - - S2R
+    - '0xd99f7'
+  - - S0Q
+    - '0xf3d10'
+  - - S1Q
+    - '0xda80d'
+  - - S2Q
+    - '0x5ffee'
+- tm: 106.5*PER
+  vls:
+  - - S0R
+    - '0x6a887'
+  - - S1R
+    - '0x2815a'
+  - - S2R
+    - '0xfe454'
+  - - S0Q
+    - '0xd6037'
+  - - S1Q
+    - '0xc3080'
+  - - S2Q
+    - '0xcd09e'
+- tm: 107.5*PER
+  vls:
+  - - S0R
+    - '0x7bea8'
+  - - S1R
+    - '0x68c03'
+  - - S2R
+    - '0x42ee9'
+  - - S0Q
+    - '0x27b2b'
+  - - S1Q
+    - '0x7608e'
+  - - S2Q
+    - '0x94054'
+- tm: 108.5*PER
+  vls:
+  - - S0R
+    - '0xe6eca'
+  - - S1R
+    - '0xf541a'
+  - - S2R
+    - '0x89646'
+  - - S0Q
+    - '0x7691c'
+  - - S1Q
+    - '0x31a3c'
+  - - S2Q
+    - '0xc42a1'
+- tm: 109.5*PER
+  vls:
+  - - S0R
+    - '0x60256'
+  - - S1R
+    - '0xb6cf3'
+  - - S2R
+    - '0x79e1f'
+  - - S0Q
+    - '0xd4d68'
+  - - S1Q
+    - '0x30d2e'
+  - - S2Q
+    - '0x7704'
+- tm: 110.5*PER
+  vls:
+  - - S0R
+    - '0x92abf'
+  - - S1R
+    - '0xe7dd0'
+  - - S2R
+    - '0x8c0d'
+  - - S0Q
+    - '0x7b600'
+  - - S1Q
+    - '0xd23c5'
+  - - S2Q
+    - '0x8033a'
+- tm: 111.5*PER
+  vls:
+  - - S0R
+    - '0x2dc04'
+  - - S1R
+    - '0x20122'
+  - - S2R
+    - '0x1a563'
+  - - S0Q
+    - '0x168e'
+  - - S1Q
+    - '0x96c03'
+  - - S2Q
+    - '0x22074'
+- tm: 112.5*PER
+  vls:
+  - - S0R
+    - '0x4ea98'
+  - - S1R
+    - '0x14a69'
+  - - S2R
+    - '0xe29b0'
+  - - S0Q
+    - '0xe753e'
+  - - S1Q
+    - '0x7f370'
+  - - S2Q
+    - '0x9238c'
+- tm: 113.5*PER
+  vls:
+  - - S0R
+    - '0x8579a'
+  - - S1R
+    - '0xb9848'
+  - - S2R
+    - '0xd5a34'
+  - - S0Q
+    - '0xe2ec'
+  - - S1Q
+    - '0x36dc6'
+  - - S2Q
+    - '0xb4955'
+- tm: 114.5*PER
+  vls:
+  - - S0R
+    - '0xbecf0'
+  - - S1R
+    - '0xe93f8'
+  - - S2R
+    - '0xa6276'
+  - - S0Q
+    - '0xb0f94'
+  - - S1Q
+    - '0x6dae4'
+  - - S2Q
+    - '0x6ea9'
+- tm: 115.5*PER
+  vls:
+  - - S0R
+    - '0xf596d'
+  - - S1R
+    - '0x88193'
+  - - S2R
+    - '0x5a3a'
+  - - S0Q
+    - '0xc6e24'
+  - - S1Q
+    - '0xdcbdf'
+  - - S2Q
+    - '0xae5fd'
+- tm: 116.5*PER
+  vls:
+  - - S0R
+    - '0x24b6b'
+  - - S1R
+    - '0x4c53f'
+  - - S2R
+    - '0xd6f8e'
+  - - S0Q
+    - '0x9e931'
+  - - S1Q
+    - '0x275bb'
+  - - S2Q
+    - '0xa67ce'
+- tm: 117.5*PER
+  vls:
+  - - S0R
+    - '0xdb79'
+  - - S1R
+    - '0xbb62b'
+  - - S2R
+    - '0x802cc'
+  - - S0Q
+    - '0x6d8ed'
+  - - S1Q
+    - '0xed04c'
+  - - S2Q
+    - '0xc0375'
+- tm: 118.5*PER
+  vls:
+  - - S0R
+    - '0x41e5a'
+  - - S1R
+    - '0x39c88'
+  - - S2R
+    - '0x7c8a0'
+  - - S0Q
+    - '0x581e'
+  - - S1Q
+    - '0x9ba8d'
+  - - S2Q
+    - '0x180c5'
+- tm: 119.5*PER
+  vls:
+  - - S0R
+    - '0x3e610'
+  - - S1R
+    - '0x50faa'
+  - - S2R
+    - '0x87c56'
+  - - S0Q
+    - '0x81060'
+  - - S1Q
+    - '0x2748'
+  - - S2Q
+    - '0x9241b'
+- tm: 120.5*PER
+  vls:
+  - - S0R
+    - '0x730b0'
+  - - S1R
+    - '0xe45a7'
+  - - S2R
+    - '0xc2804'
+  - - S0Q
+    - '0xe8334'
+  - - S1Q
+    - '0x57056'
+  - - S2Q
+    - '0xa727a'
+- tm: 121.5*PER
+  vls:
+  - - S0R
+    - '0x386ef'
+  - - S1R
+    - '0x9bae4'
+  - - S2R
+    - '0xd02f'
+  - - S0Q
+    - '0x864d6'
+  - - S1Q
+    - '0xb35a8'
+  - - S2Q
+    - '0xfe183'
+- tm: 122.5*PER
+  vls:
+  - - S0R
+    - '0x6d5c2'
+  - - S1R
+    - '0x3c449'
+  - - S2R
+    - '0xea002'
+  - - S0Q
+    - '0x8290f'
+  - - S1Q
+    - '0xbd945'
+  - - S2Q
+    - '0x341e'
+- tm: 123.5*PER
+  vls:
+  - - S0R
+    - '0x19b34'
+  - - S1R
+    - '0x5e75b'
+  - - S2R
+    - '0xea068'
+  - - S0Q
+    - '0x25fb1'
+  - - S1Q
+    - '0xee8eb'
+  - - S2Q
+    - '0x777ef'
+- tm: 124.5*PER
+  vls:
+  - - S0R
+    - '0xd1262'
+  - - S1R
+    - '0x5a3b0'
+  - - S2R
+    - '0xd4cfc'
+  - - S0Q
+    - '0x22210'
+  - - S1Q
+    - '0xae6d4'
+  - - S2Q
+    - '0x58439'
+- tm: 125.5*PER
+  vls:
+  - - S0R
+    - '0xb888d'
+  - - S1R
+    - '0x3a028'
+  - - S2R
+    - '0xaaccb'
+  - - S0Q
+    - '0x4893e'
+  - - S1Q
+    - '0x9738b'
+  - - S2Q
+    - '0x17c5d'
+- tm: 126.5*PER
+  vls:
+  - - S0R
+    - '0x41d7b'
+  - - S1R
+    - '0xb67d7'
+  - - S2R
+    - '0x222ee'
+  - - S0Q
+    - '0x20176'
+  - - S1Q
+    - '0xb9e86'
+  - - S2Q
+    - '0x2dad0'
+- tm: 127.5*PER
+  vls:
+  - - S0R
+    - '0x98b5e'
+  - - S1R
+    - '0x1abfe'
+  - - S2R
+    - '0xe740'
+  - - S0Q
+    - '0x8bf8c'
+  - - S1Q
+    - '0xa4465'
+  - - S2Q
+    - '0x2446b'
+- tm: 128.5*PER
+  vls:
+  - - S0R
+    - '0x9c2ca'
+  - - S1R
+    - '0xbc3f6'
+  - - S2R
+    - '0x82f55'
+  - - S0Q
+    - '0x6ab1'
+  - - S1Q
+    - '0xc6685'
+  - - S2Q
+    - '0x76427'
+- tm: 129.5*PER
+  vls:
+  - - S0R
+    - '0xe0577'
+  - - S1R
+    - '0x5b36d'
+  - - S2R
+    - '0x61901'
+  - - S0Q
+    - '0x93fbe'
+  - - S1Q
+    - '0xd0917'
+  - - S2Q
+    - '0x9230a'
+- tm: 130.5*PER
+  vls:
+  - - S0R
+    - '0x7fcfc'
+  - - S1R
+    - '0xce0c1'
+  - - S2R
+    - '0x92680'
+  - - S0Q
+    - '0x8364a'
+  - - S1Q
+    - '0x69f35'
+  - - S2Q
+    - '0x11410'
+- tm: 131.5*PER
+  vls:
+  - - S0R
+    - '0xeed97'
+  - - S1R
+    - '0xdbef2'
+  - - S2R
+    - '0x71c7b'
+  - - S0Q
+    - '0x86fab'
+  - - S1Q
+    - '0xf3d05'
+  - - S2Q
+    - '0x47cd7'
+- tm: 132.5*PER
+  vls:
+  - - S0R
+    - '0x5697e'
+  - - S1R
+    - '0x612af'
+  - - S2R
+    - '0xac1cc'
+  - - S0Q
+    - '0x1fe4e'
+  - - S1Q
+    - '0xe9a39'
+  - - S2Q
+    - '0x34a71'
+- tm: 133.5*PER
+  vls:
+  - - S0R
+    - '0xaf02e'
+  - - S1R
+    - '0x53cdf'
+  - - S2R
+    - '0x6013e'
+  - - S0Q
+    - '0x9477f'
+  - - S1Q
+    - '0x13e5c'
+  - - S2Q
+    - '0xc407e'
+- tm: 134.5*PER
+  vls:
+  - - S0R
+    - '0x7a76c'
+  - - S1R
+    - '0xee823'
+  - - S2R
+    - '0x6a0f7'
+  - - S0Q
+    - '0x4cd61'
+  - - S1Q
+    - '0xd065a'
+  - - S2Q
+    - '0xed973'
+- tm: 135.5*PER
+  vls:
+  - - S0R
+    - '0xc8cb7'
+  - - S1R
+    - '0x6b7e'
+  - - S2R
+    - '0xfc753'
+  - - S0Q
+    - '0xb68c8'
+  - - S1Q
+    - '0x729d8'
+  - - S2Q
+    - '0x63b8b'
+- tm: 136.5*PER
+  vls:
+  - - S0R
+    - '0x69173'
+  - - S1R
+    - '0x7b40d'
+  - - S2R
+    - '0x906e6'
+  - - S0Q
+    - '0xe4fa4'
+  - - S1Q
+    - '0xbfed6'
+  - - S2Q
+    - '0xf99d'
+- tm: 137.5*PER
+  vls:
+  - - S0R
+    - '0x1475d'
+  - - S1R
+    - '0x401b9'
+  - - S2R
+    - '0x372a6'
+  - - S0Q
+    - '0xd37'
+  - - S1Q
+    - '0x2552f'
+  - - S2Q
+    - '0x884a2'
+- tm: 138.5*PER
+  vls:
+  - - S0R
+    - '0x5319c'
+  - - S1R
+    - '0xfd834'
+  - - S2R
+    - '0x4cc60'
+  - - S0Q
+    - '0xd7131'
+  - - S1Q
+    - '0xf7dff'
+  - - S2Q
+    - '0x87ea2'
+- tm: 139.5*PER
+  vls:
+  - - S0R
+    - '0x352ea'
+  - - S1R
+    - '0x6e73b'
+  - - S2R
+    - '0xeef8b'
+  - - S0Q
+    - '0x8fbff'
+  - - S1Q
+    - '0x4b6ae'
+  - - S2Q
+    - '0x2e39'
+- tm: 140.5*PER
+  vls:
+  - - S0R
+    - '0x342ee'
+  - - S1R
+    - '0xa1026'
+  - - S2R
+    - '0xf96ea'
+  - - S0Q
+    - '0xe0547'
+  - - S1Q
+    - '0x16cfd'
+  - - S2Q
+    - '0xbfe7b'
+- tm: 141.5*PER
+  vls:
+  - - S0R
+    - '0x1ce55'
+  - - S1R
+    - '0xa7f47'
+  - - S2R
+    - '0x20eb9'
+  - - S0Q
+    - '0xf4b5f'
+  - - S1Q
+    - '0x11215'
+  - - S2Q
+    - '0x8df80'
+- tm: 142.5*PER
+  vls:
+  - - S0R
+    - '0x62fb6'
+  - - S1R
+    - '0xa0c03'
+  - - S2R
+    - '0x365ee'
+  - - S0Q
+    - '0x503a5'
+  - - S1Q
+    - '0x28bb1'
+  - - S2Q
+    - '0xfddb8'
+- tm: 143.5*PER
+  vls:
+  - - S0R
+    - '0x4036'
+  - - S1R
+    - '0x28f58'
+  - - S2R
+    - '0xb2bf5'
+  - - S0Q
+    - '0x2f6aa'
+  - - S1Q
+    - '0xc9dc'
+  - - S2Q
+    - '0xe399'
+- tm: 144.5*PER
+  vls:
+  - - S0R
+    - '0x3b3eb'
+  - - S1R
+    - '0x6ffd7'
+  - - S2R
+    - '0x90c12'
+  - - S0Q
+    - '0xfc3df'
+  - - S1Q
+    - '0xe22d1'
+  - - S2Q
+    - '0x2d9da'
+- tm: 145.5*PER
+  vls:
+  - - S0R
+    - '0xa8d15'
+  - - S1R
+    - '0xc512b'
+  - - S2R
+    - '0xb574f'
+  - - S0Q
+    - '0x68cf8'
+  - - S1Q
+    - '0xb3576'
+  - - S2Q
+    - '0x14a7d'
+- tm: 146.5*PER
+  vls:
+  - - S0R
+    - '0xcc11f'
+  - - S1R
+    - '0x7ca60'
+  - - S2R
+    - '0xda615'
+  - - S0Q
+    - '0x83653'
+  - - S1Q
+    - '0x27b01'
+  - - S2Q
+    - '0x1c807'
+- tm: 147.5*PER
+  vls:
+  - - S0R
+    - '0xdd51'
+  - - S1R
+    - '0x5942b'
+  - - S2R
+    - '0x9ef4c'
+  - - S0Q
+    - '0xd43a'
+  - - S1Q
+    - '0x84d16'
+  - - S2Q
+    - '0xd1fbf'
+- tm: 148.5*PER
+  vls:
+  - - S0R
+    - '0x855ee'
+  - - S1R
+    - '0xc7543'
+  - - S2R
+    - '0xc827b'
+  - - S0Q
+    - '0xbffb6'
+  - - S1Q
+    - '0x2c9aa'
+  - - S2Q
+    - '0x176e7'
+- tm: 149.5*PER
+  vls:
+  - - S0R
+    - '0xb4c2b'
+  - - S1R
+    - '0xc6803'
+  - - S2R
+    - '0x6d2db'
+  - - S0Q
+    - '0x4e0aa'
+  - - S1Q
+    - '0x6befa'
+  - - S2Q
+    - '0x4c24c'
+- tm: 150.5*PER
+  vls:
+  - - S0R
+    - '0x3ea48'
+  - - S1R
+    - '0x43217'
+  - - S2R
+    - '0x4814d'
+  - - S0Q
+    - '0xce56e'
+  - - S1Q
+    - '0x94363'
+  - - S2Q
+    - '0xb71f2'
+- tm: 151.5*PER
+  vls:
+  - - S0R
+    - '0x8dd19'
+  - - S1R
+    - '0x6aede'
+  - - S2R
+    - '0xe820b'
+  - - S0Q
+    - '0x486dd'
+  - - S1Q
+    - '0x47b9c'
+  - - S2Q
+    - '0xbe434'
+- tm: 152.5*PER
+  vls:
+  - - S0R
+    - '0xb7336'
+  - - S1R
+    - '0x36370'
+  - - S2R
+    - '0x18d2e'
+  - - S0Q
+    - '0xd6de8'
+  - - S1Q
+    - '0xa6e91'
+  - - S2Q
+    - '0x15a03'
+- tm: 153.5*PER
+  vls:
+  - - S0R
+    - '0x29226'
+  - - S1R
+    - '0xc0a8'
+  - - S2R
+    - '0xdb8bf'
+  - - S0Q
+    - '0x1e903'
+  - - S1Q
+    - '0xf7192'
+  - - S2Q
+    - '0xc0a83'
+- tm: 154.5*PER
+  vls:
+  - - S0R
+    - '0x41200'
+  - - S1R
+    - '0x2649a'
+  - - S2R
+    - '0xcee6c'
+  - - S0Q
+    - '0xff319'
+  - - S1Q
+    - '0x383a1'
+  - - S2Q
+    - '0x9fe2c'
+- tm: 155.5*PER
+  vls:
+  - - S0R
+    - '0x4e2e7'
+  - - S1R
+    - '0x19a55'
+  - - S2R
+    - '0x1a6bc'
+  - - S0Q
+    - '0x7e379'
+  - - S1Q
+    - '0x71073'
+  - - S2Q
+    - '0x99490'
+- tm: 156.5*PER
+  vls:
+  - - S0R
+    - '0x1ab5f'
+  - - S1R
+    - '0xbc09'
+  - - S2R
+    - '0xb4529'
+  - - S0Q
+    - '0xe52fb'
+  - - S1Q
+    - '0x93547'
+  - - S2Q
+    - '0x8b898'
+- tm: 157.5*PER
+  vls:
+  - - S0R
+    - '0x6b8ba'
+  - - S1R
+    - '0x2306b'
+  - - S2R
+    - '0xb5bb3'
+  - - S0Q
+    - '0x7a44c'
+  - - S1Q
+    - '0x3bbc8'
+  - - S2Q
+    - '0x7a67f'
+- tm: 158.5*PER
+  vls:
+  - - S0R
+    - '0x54e96'
+  - - S1R
+    - '0xd756c'
+  - - S2R
+    - '0x5d113'
+  - - S0Q
+    - '0x1ff93'
+  - - S1Q
+    - '0x854'
+  - - S2Q
+    - '0xb6664'
+- tm: 159.5*PER
+  vls:
+  - - S0R
+    - '0xe30aa'
+  - - S1R
+    - '0x7d6e0'
+  - - S2R
+    - '0x16973'
+  - - S0Q
+    - '0xb2445'
+  - - S1Q
+    - '0x19e39'
+  - - S2Q
+    - '0xc4f62'
+- tm: 160.5*PER
+  vls:
+  - - S0R
+    - '0xcc406'
+  - - S1R
+    - '0xdb0bb'
+  - - S2R
+    - '0xd1838'
+  - - S0Q
+    - '0x44d22'
+  - - S1Q
+    - '0x72907'
+  - - S2Q
+    - '0x3eb3'
+- tm: 161.5*PER
+  vls:
+  - - S0R
+    - '0x6be07'
+  - - S1R
+    - '0xeb9a5'
+  - - S2R
+    - '0x23a3e'
+  - - S0Q
+    - '0xb4c86'
+  - - S1Q
+    - '0x4fb'
+  - - S2Q
+    - '0xa1d02'
+- tm: 162.5*PER
+  vls:
+  - - S0R
+    - '0x853ed'
+  - - S1R
+    - '0x23e96'
+  - - S2R
+    - '0x3e6a2'
+  - - S0Q
+    - '0x590c0'
+  - - S1Q
+    - '0x26a9d'
+  - - S2Q
+    - '0x6db6f'
+- tm: 163.5*PER
+  vls:
+  - - S0R
+    - '0xe7d8f'
+  - - S1R
+    - '0x6fb0f'
+  - - S2R
+    - '0x4ef0'
+  - - S0Q
+    - '0x5b5ce'
+  - - S1Q
+    - '0x5cbfc'
+  - - S2Q
+    - '0x5415a'
+- tm: 164.5*PER
+  vls:
+  - - S0R
+    - '0xc0669'
+  - - S1R
+    - '0x59569'
+  - - S2R
+    - '0xbf29d'
+  - - S0Q
+    - '0x3161b'
+  - - S1Q
+    - '0x1b607'
+  - - S2Q
+    - '0x25e0d'
+- tm: 165.5*PER
+  vls:
+  - - S0R
+    - '0xbdfb4'
+  - - S1R
+    - '0x28f20'
+  - - S2R
+    - '0x903d3'
+  - - S0Q
+    - '0x2b59f'
+  - - S1Q
+    - '0xa1453'
+  - - S2Q
+    - '0x6d64e'
+- tm: 166.5*PER
+  vls:
+  - - S0R
+    - '0xf17dc'
+  - - S1R
+    - '0xe83f'
+  - - S2R
+    - '0xcc735'
+  - - S0Q
+    - '0xf4f31'
+  - - S1Q
+    - '0x996b8'
+  - - S2Q
+    - '0x6ea7e'
+- tm: 167.5*PER
+  vls:
+  - - S0R
+    - '0xc516a'
+  - - S1R
+    - '0x1f893'
+  - - S2R
+    - '0x7de7f'
+  - - S0Q
+    - '0x69064'
+  - - S1Q
+    - '0x8d394'
+  - - S2Q
+    - '0x35569'
+- tm: 168.5*PER
+  vls:
+  - - S0R
+    - '0xd1431'
+  - - S1R
+    - '0x27785'
+  - - S2R
+    - '0x9e93f'
+  - - S0Q
+    - '0xf3263'
+  - - S1Q
+    - '0x6060f'
+  - - S2Q
+    - '0xccb7d'
+- tm: 169.5*PER
+  vls:
+  - - S0R
+    - '0x5382'
+  - - S1R
+    - '0x65ea4'
+  - - S2R
+    - '0xca273'
+  - - S0Q
+    - '0x64ce8'
+  - - S1Q
+    - '0x57165'
+  - - S2Q
+    - '0xe969f'
+- tm: 170.5*PER
+  vls:
+  - - S0R
+    - '0x6dd54'
+  - - S1R
+    - '0x66736'
+  - - S2R
+    - '0x499c0'
+  - - S0Q
+    - '0x14942'
+  - - S1Q
+    - '0x8e2b5'
+  - - S2Q
+    - '0x3e0ad'
+- tm: 171.5*PER
+  vls:
+  - - S0R
+    - '0x66a4e'
+  - - S1R
+    - '0x2b217'
+  - - S2R
+    - '0xd581c'
+  - - S0Q
+    - '0xf4ee2'
+  - - S1Q
+    - '0x9817d'
+  - - S2Q
+    - '0xc046e'
+- tm: 172.5*PER
+  vls:
+  - - S0R
+    - '0x8ef14'
+  - - S1R
+    - '0xc99c'
+  - - S2R
+    - '0xc8738'
+  - - S0Q
+    - '0x761b9'
+  - - S1Q
+    - '0x70c20'
+  - - S2Q
+    - '0x1a5b9'
+- tm: 173.5*PER
+  vls:
+  - - S0R
+    - '0x8951d'
+  - - S1R
+    - '0xda364'
+  - - S2R
+    - '0xc0155'
+  - - S0Q
+    - '0x832cb'
+  - - S1Q
+    - '0xb8f66'
+  - - S2Q
+    - '0x73cc9'
+- tm: 174.5*PER
+  vls:
+  - - S0R
+    - '0xbe5fb'
+  - - S1R
+    - '0x24980'
+  - - S2R
+    - '0xe4121'
+  - - S0Q
+    - '0xc77c4'
+  - - S1Q
+    - '0x8ed97'
+  - - S2Q
+    - '0xb1be'
+- tm: 175.5*PER
+  vls:
+  - - S0R
+    - '0x8e1fb'
+  - - S1R
+    - '0xb903f'
+  - - S2R
+    - '0x303ca'
+  - - S0Q
+    - '0x6e1d'
+  - - S1Q
+    - '0x3dbf4'
+  - - S2Q
+    - '0xf8dd0'
+- tm: 176.5*PER
+  vls:
+  - - S0R
+    - '0x6f3b6'
+  - - S1R
+    - '0xb72b'
+  - - S2R
+    - '0x7fb1a'
+  - - S0Q
+    - '0x45def'
+  - - S1Q
+    - '0xe6372'
+  - - S2Q
+    - '0x6cb1b'
+- tm: 177.5*PER
+  vls:
+  - - S0R
+    - '0xae95'
+  - - S1R
+    - '0xc6592'
+  - - S2R
+    - '0x59818'
+  - - S0Q
+    - '0x30d05'
+  - - S1Q
+    - '0xbd7a5'
+  - - S2Q
+    - '0xe8813'
+- tm: 178.5*PER
+  vls:
+  - - S0R
+    - '0x757e5'
+  - - S1R
+    - '0x6678c'
+  - - S2R
+    - '0xd92f9'
+  - - S0Q
+    - '0x9da90'
+  - - S1Q
+    - '0x28ead'
+  - - S2Q
+    - '0x70972'
+- tm: 179.5*PER
+  vls:
+  - - S0R
+    - '0xc5662'
+  - - S1R
+    - '0x34be6'
+  - - S2R
+    - '0x6e662'
+  - - S0Q
+    - '0xc10a4'
+  - - S1Q
+    - '0x914aa'
+  - - S2Q
+    - '0x64ad8'
+- tm: 180.5*PER
+  vls:
+  - - S0R
+    - '0xe945'
+  - - S1R
+    - '0x64092'
+  - - S2R
+    - '0x67212'
+  - - S0Q
+    - '0x38c4b'
+  - - S1Q
+    - '0xcd852'
+  - - S2Q
+    - '0xa98c8'
+- tm: 181.5*PER
+  vls:
+  - - S0R
+    - '0xbc334'
+  - - S1R
+    - '0x30f8d'
+  - - S2R
+    - '0x9061f'
+  - - S0Q
+    - '0xe10e4'
+  - - S1Q
+    - '0x6c456'
+  - - S2Q
+    - '0x3461d'
+- tm: 182.5*PER
+  vls:
+  - - S0R
+    - '0x9fc3'
+  - - S1R
+    - '0x97ce'
+  - - S2R
+    - '0xb2fe4'
+  - - S0Q
+    - '0x440e'
+  - - S1Q
+    - '0x72446'
+  - - S2Q
+    - '0x86529'
+- tm: 183.5*PER
+  vls:
+  - - S0R
+    - '0xb95bf'
+  - - S1R
+    - '0xaf698'
+  - - S2R
+    - '0x9ca99'
+  - - S0Q
+    - '0x64a2f'
+  - - S1Q
+    - '0x66eef'
+  - - S2Q
+    - '0xea7bd'
+- tm: 184.5*PER
+  vls:
+  - - S0R
+    - '0xdfe4c'
+  - - S1R
+    - '0x81294'
+  - - S2R
+    - '0x21d37'
+  - - S0Q
+    - '0xdd932'
+  - - S1Q
+    - '0xf5858'
+  - - S2Q
+    - '0x740e0'
+- tm: 185.5*PER
+  vls:
+  - - S0R
+    - '0x1606f'
+  - - S1R
+    - '0x7e08e'
+  - - S2R
+    - '0xf81a1'
+  - - S0Q
+    - '0x7d572'
+  - - S1Q
+    - '0x963ab'
+  - - S2Q
+    - '0xa0fa6'
+- tm: 186.5*PER
+  vls:
+  - - S0R
+    - '0x729f3'
+  - - S1R
+    - '0x14d53'
+  - - S2R
+    - '0xef900'
+  - - S0Q
+    - '0x88e20'
+  - - S1Q
+    - '0x8324c'
+  - - S2Q
+    - '0xb081c'
+- tm: 187.5*PER
+  vls:
+  - - S0R
+    - '0x82283'
+  - - S1R
+    - '0x368a'
+  - - S2R
+    - '0xf568'
+  - - S0Q
+    - '0xb5ff0'
+  - - S1Q
+    - '0xcc31d'
+  - - S2Q
+    - '0x7d3ae'
+- tm: 188.5*PER
+  vls:
+  - - S0R
+    - '0xa3a30'
+  - - S1R
+    - '0x2d5b6'
+  - - S2R
+    - '0x3d56a'
+  - - S0Q
+    - '0xb93ac'
+  - - S1Q
+    - '0x1d19d'
+  - - S2Q
+    - '0x7020'
+- tm: 189.5*PER
+  vls:
+  - - S0R
+    - '0x6b893'
+  - - S1R
+    - '0xb3aa5'
+  - - S2R
+    - '0xef685'
+  - - S0Q
+    - '0x8f64b'
+  - - S1Q
+    - '0xdedbf'
+  - - S2Q
+    - '0x341a4'
+- tm: 190.5*PER
+  vls:
+  - - S0R
+    - '0x7727b'
+  - - S1R
+    - '0x7af07'
+  - - S2R
+    - '0x9293'
+  - - S0Q
+    - '0x6a1e5'
+  - - S1Q
+    - '0xd4358'
+  - - S2Q
+    - '0xaab4'
+- tm: 191.5*PER
+  vls:
+  - - S0R
+    - '0x33bfb'
+  - - S1R
+    - '0x46ed3'
+  - - S2R
+    - '0xbb1e7'
+  - - S0Q
+    - '0xcd3c4'
+  - - S1Q
+    - '0x7fda4'
+  - - S2Q
+    - '0x86a45'
+- tm: 192.5*PER
+  vls:
+  - - S0R
+    - '0xf6b2e'
+  - - S1R
+    - '0x2601b'
+  - - S2R
+    - '0x25cc1'
+  - - S0Q
+    - '0x27bb3'
+  - - S1Q
+    - '0xcb2f0'
+  - - S2Q
+    - '0xd2fc9'
+- tm: 193.5*PER
+  vls:
+  - - S0R
+    - '0xb862b'
+  - - S1R
+    - '0xf916b'
+  - - S2R
+    - '0x46a8'
+  - - S0Q
+    - '0x2d776'
+  - - S1Q
+    - '0x90bcd'
+  - - S2Q
+    - '0x1112f'
+- tm: 194.5*PER
+  vls:
+  - - S0R
+    - '0x4b797'
+  - - S1R
+    - '0x2b3c0'
+  - - S2R
+    - '0xb2013'
+  - - S0Q
+    - '0x79d99'
+  - - S1Q
+    - '0xf61ab'
+  - - S2Q
+    - '0x31b04'
+- tm: 195.5*PER
+  vls:
+  - - S0R
+    - '0xaa86a'
+  - - S1R
+    - '0xfe4bd'
+  - - S2R
+    - '0x7e774'
+  - - S0Q
+    - '0x7fc'
+  - - S1Q
+    - '0x9a8f5'
+  - - S2Q
+    - '0xb7978'
+- tm: 196.5*PER
+  vls:
+  - - S0R
+    - '0x3fa3c'
+  - - S1R
+    - '0x11626'
+  - - S2R
+    - '0x77b73'
+  - - S0Q
+    - '0xc7d84'
+  - - S1Q
+    - '0x1dceb'
+  - - S2Q
+    - '0x1088f'
+- tm: 197.5*PER
+  vls:
+  - - S0R
+    - '0xb879b'
+  - - S1R
+    - '0x985c5'
+  - - S2R
+    - '0x10d4e'
+  - - S0Q
+    - '0x633f7'
+  - - S1Q
+    - '0x86e8a'
+  - - S2Q
+    - '0xb27d8'
+- tm: 198.5*PER
+  vls:
+  - - S0R
+    - '0x2df5e'
+  - - S1R
+    - '0x31277'
+  - - S2R
+    - '0x902c6'
+  - - S0Q
+    - '0xea2c0'
+  - - S1Q
+    - '0xe7c4'
+  - - S2Q
+    - '0xbb65c'
+- tm: 199.5*PER
+  vls:
+  - - S0R
+    - '0x7071'
+  - - S1R
+    - '0x61bfa'
+  - - S2R
+    - '0x9ff89'
+  - - S0Q
+    - '0x34943'
+  - - S1Q
+    - '0xb8301'
+  - - S2Q
+    - '0xffc08'
+- tm: 200.5*PER
+  vls:
+  - - S0R
+    - '0xe3654'
+  - - S1R
+    - '0x736f0'
+  - - S2R
+    - '0xad627'
+  - - S0Q
+    - '0xcde85'
+  - - S1Q
+    - '0xfee41'
+  - - S2Q
+    - '0x54142'
+- tm: 201.5*PER
+  vls:
+  - - S0R
+    - '0x2487d'
+  - - S1R
+    - '0x72b84'
+  - - S2R
+    - '0xa0fc0'
+  - - S0Q
+    - '0x99a82'
+  - - S1Q
+    - '0xa2e47'
+  - - S2Q
+    - '0xc46f2'
+- tm: 202.5*PER
+  vls:
+  - - S0R
+    - '0x2ce4d'
+  - - S1R
+    - '0xe1f6e'
+  - - S2R
+    - '0x23ce0'
+  - - S0Q
+    - '0xd6d5d'
+  - - S1Q
+    - '0x3d8dc'
+  - - S2Q
+    - '0x94557'
+- tm: 203.5*PER
+  vls:
+  - - S0R
+    - '0x85f95'
+  - - S1R
+    - '0xf012d'
+  - - S2R
+    - '0xc9847'
+  - - S0Q
+    - '0xb3c8c'
+  - - S1Q
+    - '0xb6038'
+  - - S2Q
+    - '0xcab00'
+- tm: 204.5*PER
+  vls:
+  - - S0R
+    - '0x92657'
+  - - S1R
+    - '0xb29b3'
+  - - S2R
+    - '0x13d78'
+  - - S0Q
+    - '0x80fc1'
+  - - S1Q
+    - '0xb8cb7'
+  - - S2Q
+    - '0x6dfe8'
+- tm: 205.5*PER
+  vls:
+  - - S0R
+    - '0x832c9'
+  - - S1R
+    - '0xcff4f'
+  - - S2R
+    - '0x2b69d'
+  - - S0Q
+    - '0x664bd'
+  - - S1Q
+    - '0x9e456'
+  - - S2Q
+    - '0x69e71'
+- tm: 206.5*PER
+  vls:
+  - - S0R
+    - '0x3ee2a'
+  - - S1R
+    - '0xc7307'
+  - - S2R
+    - '0x4f0ee'
+  - - S0Q
+    - '0x49646'
+  - - S1Q
+    - '0x73870'
+  - - S2Q
+    - '0xc57fe'
+- tm: 207.5*PER
+  vls:
+  - - S0R
+    - '0xc052c'
+  - - S1R
+    - '0x1a9d'
+  - - S2R
+    - '0x1b59a'
+  - - S0Q
+    - '0xc3a5b'
+  - - S1Q
+    - '0x71430'
+  - - S2Q
+    - '0x751a9'
+- tm: 208.5*PER
+  vls:
+  - - S0R
+    - '0x3c314'
+  - - S1R
+    - '0xb68bd'
+  - - S2R
+    - '0xabc6c'
+  - - S0Q
+    - '0xce59c'
+  - - S1Q
+    - '0xd0d76'
+  - - S2Q
+    - '0x2f74f'
+- tm: 209.5*PER
+  vls:
+  - - S0R
+    - '0x439dc'
+  - - S1R
+    - '0x535a'
+  - - S2R
+    - '0xb841f'
+  - - S0Q
+    - '0xc53cc'
+  - - S1Q
+    - '0x76c81'
+  - - S2Q
+    - '0xf571e'
+- tm: 210.5*PER
+  vls:
+  - - S0R
+    - '0x37b75'
+  - - S1R
+    - '0x8f626'
+  - - S2R
+    - '0x468f2'
+  - - S0Q
+    - '0x9b0a2'
+  - - S1Q
+    - '0x89b83'
+  - - S2Q
+    - '0xe951b'
+- tm: 211.5*PER
+  vls:
+  - - S0R
+    - '0xce898'
+  - - S1R
+    - '0xb48c0'
+  - - S2R
+    - '0x9a10e'
+  - - S0Q
+    - '0xe5ea5'
+  - - S1Q
+    - '0x22f'
+  - - S2Q
+    - '0xa9841'
+- tm: 212.5*PER
+  vls:
+  - - S0R
+    - '0xc80cd'
+  - - S1R
+    - '0xeba90'
+  - - S2R
+    - '0x94864'
+  - - S0Q
+    - '0x20b4f'
+  - - S1Q
+    - '0x6c2c5'
+  - - S2Q
+    - '0x5481f'
+- tm: 213.5*PER
+  vls:
+  - - S0R
+    - '0x3db96'
+  - - S1R
+    - '0xfbc51'
+  - - S2R
+    - '0x70d91'
+  - - S0Q
+    - '0x499e'
+  - - S1Q
+    - '0xb12c0'
+  - - S2Q
+    - '0x66552'
+- tm: 214.5*PER
+  vls:
+  - - S0R
+    - '0x4567f'
+  - - S1R
+    - '0x19b1b'
+  - - S2R
+    - '0x236df'
+  - - S0Q
+    - '0x9193'
+  - - S1Q
+    - '0xe0f5c'
+  - - S2Q
+    - '0x54085'
+- tm: 215.5*PER
+  vls:
+  - - S0R
+    - '0x712cc'
+  - - S1R
+    - '0x73fb'
+  - - S2R
+    - '0x12137'
+  - - S0Q
+    - '0xd86e3'
+  - - S1Q
+    - '0xe409a'
+  - - S2Q
+    - '0x1359a'
+- tm: 216.5*PER
+  vls:
+  - - S0R
+    - '0x1c047'
+  - - S1R
+    - '0xefea1'
+  - - S2R
+    - '0x5d671'
+  - - S0Q
+    - '0x15bc5'
+  - - S1Q
+    - '0x9e7d9'
+  - - S2Q
+    - '0xc3d5e'
+- tm: 217.5*PER
+  vls:
+  - - S0R
+    - '0xaa0e2'
+  - - S1R
+    - '0xc54aa'
+  - - S2R
+    - '0xe623c'
+  - - S0Q
+    - '0xfdf17'
+  - - S1Q
+    - '0x2d0bb'
+  - - S2Q
+    - '0xbf0e8'
+- tm: 218.5*PER
+  vls:
+  - - S0R
+    - '0x91c65'
+  - - S1R
+    - '0x7c693'
+  - - S2R
+    - '0xe11ea'
+  - - S0Q
+    - '0x9256c'
+  - - S1Q
+    - '0x77ab6'
+  - - S2Q
+    - '0x93482'
+- tm: 219.5*PER
+  vls:
+  - - S0R
+    - '0xb6f07'
+  - - S1R
+    - '0x2e3'
+  - - S2R
+    - '0x77708'
+  - - S0Q
+    - '0x82f63'
+  - - S1Q
+    - '0xb7689'
+  - - S2Q
+    - '0x49fe'
+- tm: 220.5*PER
+  vls:
+  - - S0R
+    - '0xf53ea'
+  - - S1R
+    - '0x9e5a8'
+  - - S2R
+    - '0x56fe4'
+  - - S0Q
+    - '0x8d934'
+  - - S1Q
+    - '0xbcb00'
+  - - S2Q
+    - '0xf67b1'
+- tm: 221.5*PER
+  vls:
+  - - S0R
+    - '0x58498'
+  - - S1R
+    - '0x14574'
+  - - S2R
+    - '0xe33b5'
+  - - S0Q
+    - '0x680fe'
+  - - S1Q
+    - '0xc3956'
+  - - S2Q
+    - '0x68c0a'
+- tm: 222.5*PER
+  vls:
+  - - S0R
+    - '0xdb993'
+  - - S1R
+    - '0xe53f1'
+  - - S2R
+    - '0xdfb24'
+  - - S0Q
+    - '0x150d8'
+  - - S1Q
+    - '0x98677'
+  - - S2Q
+    - '0x359a8'
+- tm: 223.5*PER
+  vls:
+  - - S0R
+    - '0xf3516'
+  - - S1R
+    - '0x57496'
+  - - S2R
+    - '0x27cca'
+  - - S0Q
+    - '0x1e5de'
+  - - S1Q
+    - '0x92e7d'
+  - - S2Q
+    - '0x278cd'
+- tm: 224.5*PER
+  vls:
+  - - S0R
+    - '0x13065'
+  - - S1R
+    - '0x635dd'
+  - - S2R
+    - '0x954af'
+  - - S0Q
+    - '0x4ad31'
+  - - S1Q
+    - '0xafe43'
+  - - S2Q
+    - '0x7ef60'
+- tm: 225.5*PER
+  vls:
+  - - S0R
+    - '0x49029'
+  - - S1R
+    - '0xbe930'
+  - - S2R
+    - '0xcfe2e'
+  - - S0Q
+    - '0xab20f'
+  - - S1Q
+    - '0x6ad91'
+  - - S2Q
+    - '0xd0db9'
+- tm: 226.5*PER
+  vls:
+  - - S0R
+    - '0x328aa'
+  - - S1R
+    - '0x7f32f'
+  - - S2R
+    - '0x31803'
+  - - S0Q
+    - '0x1a7a6'
+  - - S1Q
+    - '0x93fcc'
+  - - S2Q
+    - '0x89475'
+- tm: 227.5*PER
+  vls:
+  - - S0R
+    - '0x625c5'
+  - - S1R
+    - '0x4d4c9'
+  - - S2R
+    - '0xbfcb'
+  - - S0Q
+    - '0x13e55'
+  - - S1Q
+    - '0x4e491'
+  - - S2Q
+    - '0x73816'
+- tm: 228.5*PER
+  vls:
+  - - S0R
+    - '0xf97ea'
+  - - S1R
+    - '0x328af'
+  - - S2R
+    - '0x78ec7'
+  - - S0Q
+    - '0x20f3'
+  - - S1Q
+    - '0xaee31'
+  - - S2Q
+    - '0xc1e1'
+- tm: 229.5*PER
+  vls:
+  - - S0R
+    - '0x6d2c3'
+  - - S1R
+    - '0x85336'
+  - - S2R
+    - '0x12354'
+  - - S0Q
+    - '0x79313'
+  - - S1Q
+    - '0x9cb61'
+  - - S2Q
+    - '0x4e469'
+- tm: 230.5*PER
+  vls:
+  - - S0R
+    - '0x35caa'
+  - - S1R
+    - '0xa42b5'
+  - - S2R
+    - '0x1f44c'
+  - - S0Q
+    - '0x9a228'
+  - - S1Q
+    - '0x9df69'
+  - - S2Q
+    - '0xb08af'
+- tm: 231.5*PER
+  vls:
+  - - S0R
+    - '0xacf55'
+  - - S1R
+    - '0x52b43'
+  - - S2R
+    - '0x2bc5'
+  - - S0Q
+    - '0x4d1ef'
+  - - S1Q
+    - '0xf2356'
+  - - S2Q
+    - '0x7896e'
+- tm: 232.5*PER
+  vls:
+  - - S0R
+    - '0x54e6'
+  - - S1R
+    - '0xa61fb'
+  - - S2R
+    - '0x2a7f2'
+  - - S0Q
+    - '0x86ed0'
+  - - S1Q
+    - '0x54276'
+  - - S2Q
+    - '0x9bc8'
+- tm: 233.5*PER
+  vls:
+  - - S0R
+    - '0xcc20a'
+  - - S1R
+    - '0x4ab64'
+  - - S2R
+    - '0xbe184'
+  - - S0Q
+    - '0xc89eb'
+  - - S1Q
+    - '0xbe456'
+  - - S2Q
+    - '0xcea92'
+- tm: 234.5*PER
+  vls:
+  - - S0R
+    - '0x6e046'
+  - - S1R
+    - '0x39f'
+  - - S2R
+    - '0xe9767'
+  - - S0Q
+    - '0x6c558'
+  - - S1Q
+    - '0x22310'
+  - - S2Q
+    - '0xaefad'
+- tm: 235.5*PER
+  vls:
+  - - S0R
+    - '0xf5fc4'
+  - - S1R
+    - '0x6c0cb'
+  - - S2R
+    - '0xcda5'
+  - - S0Q
+    - '0x5eae7'
+  - - S1Q
+    - '0x2751c'
+  - - S2Q
+    - '0x2a9fd'
+- tm: 236.5*PER
+  vls:
+  - - S0R
+    - '0xc03d0'
+  - - S1R
+    - '0x5d5b2'
+  - - S2R
+    - '0xc50f8'
+  - - S0Q
+    - '0xe464a'
+  - - S1Q
+    - '0xac4fd'
+  - - S2Q
+    - '0x62332'
+- tm: 237.5*PER
+  vls:
+  - - S0R
+    - '0x3fa0b'
+  - - S1R
+    - '0x4c9d8'
+  - - S2R
+    - '0xdde52'
+  - - S0Q
+    - '0xb91b4'
+  - - S1Q
+    - '0x83dcc'
+  - - S2Q
+    - '0x7ae14'
+- tm: 238.5*PER
+  vls:
+  - - S0R
+    - '0x34cf5'
+  - - S1R
+    - '0x5e2c'
+  - - S2R
+    - '0x18b1a'
+  - - S0Q
+    - '0x507b5'
+  - - S1Q
+    - '0xfd2db'
+  - - S2Q
+    - '0x2b3c2'
+- tm: 239.5*PER
+  vls:
+  - - S0R
+    - '0xe49c'
+  - - S1R
+    - '0x3f0f4'
+  - - S2R
+    - '0x3840b'
+  - - S0Q
+    - '0x48082'
+  - - S1Q
+    - '0x5b38b'
+  - - S2Q
+    - '0xcb25c'
+- tm: 240.5*PER
+  vls:
+  - - S0R
+    - '0xe4af7'
+  - - S1R
+    - '0x98064'
+  - - S2R
+    - '0xd4aa3'
+  - - S0Q
+    - '0x66375'
+  - - S1Q
+    - '0xd7780'
+  - - S2Q
+    - '0x84ef8'
+- tm: 241.5*PER
+  vls:
+  - - S0R
+    - '0xa1846'
+  - - S1R
+    - '0x4963c'
+  - - S2R
+    - '0x2f5a'
+  - - S0Q
+    - '0x3ac0'
+  - - S1Q
+    - '0xbcf0f'
+  - - S2Q
+    - '0xea86a'
+- tm: 242.5*PER
+  vls:
+  - - S0R
+    - '0x30c2e'
+  - - S1R
+    - '0xc17af'
+  - - S2R
+    - '0xf282b'
+  - - S0Q
+    - '0x42272'
+  - - S1Q
+    - '0xf8660'
+  - - S2Q
+    - '0xebca0'
+- tm: 243.5*PER
+  vls:
+  - - S0R
+    - '0x10e1f'
+  - - S1R
+    - '0x8cd81'
+  - - S2R
+    - '0xbb333'
+  - - S0Q
+    - '0xbb542'
+  - - S1Q
+    - '0x3dde6'
+  - - S2Q
+    - '0x2368c'
+- tm: 244.5*PER
+  vls:
+  - - S0R
+    - '0x1abcf'
+  - - S1R
+    - '0x6aae3'
+  - - S2R
+    - '0xdff68'
+  - - S0Q
+    - '0x64cf7'
+  - - S1Q
+    - '0x71435'
+  - - S2Q
+    - '0xd0aff'
+- tm: 245.5*PER
+  vls:
+  - - S0R
+    - '0x4b69f'
+  - - S1R
+    - '0x50866'
+  - - S2R
+    - '0x8f64a'
+  - - S0Q
+    - '0x416d5'
+  - - S1Q
+    - '0x1080c'
+  - - S2Q
+    - '0xb1553'
+- tm: 246.5*PER
+  vls:
+  - - S0R
+    - '0x6c7c7'
+  - - S1R
+    - '0x48916'
+  - - S2R
+    - '0xa6447'
+  - - S0Q
+    - '0x3a39a'
+  - - S1Q
+    - '0xdd493'
+  - - S2Q
+    - '0x6f371'
+- tm: 247.5*PER
+  vls:
+  - - S0R
+    - '0x1f5f5'
+  - - S1R
+    - '0x7b64d'
+  - - S2R
+    - '0xe4cc6'
+  - - S0Q
+    - '0x3edef'
+  - - S1Q
+    - '0x1af9c'
+  - - S2Q
+    - '0x1111c'
+- tm: 248.5*PER
+  vls:
+  - - S0R
+    - '0x34d9d'
+  - - S1R
+    - '0x1dfa9'
+  - - S2R
+    - '0x556db'
+  - - S0Q
+    - '0x37e28'
+  - - S1Q
+    - '0x2b3de'
+  - - S2Q
+    - '0xad805'
+- tm: 249.5*PER
+  vls:
+  - - S0R
+    - '0x174fc'
+  - - S1R
+    - '0xf8444'
+  - - S2R
+    - '0xa7c96'
+  - - S0Q
+    - '0x58a3c'
+  - - S1Q
+    - '0x6615e'
+  - - S2Q
+    - '0x3f740'
+- tm: 250.5*PER
+  vls:
+  - - S0R
+    - '0x3090d'
+  - - S1R
+    - '0x97a1b'
+  - - S2R
+    - '0x83c3b'
+  - - S0Q
+    - '0x51af2'
+  - - S1Q
+    - '0x1fb8c'
+  - - S2Q
+    - '0x1438b'
+- tm: 251.5*PER
+  vls:
+  - - S0R
+    - '0xae69b'
+  - - S1R
+    - '0x53dc2'
+  - - S2R
+    - '0xf6d65'
+  - - S0Q
+    - '0x69738'
+  - - S1Q
+    - '0x77943'
+  - - S2Q
+    - '0xb013e'
+- tm: 252.5*PER
+  vls:
+  - - S0R
+    - '0x6bf30'
+  - - S1R
+    - '0x6331c'
+  - - S2R
+    - '0x660ce'
+  - - S0Q
+    - '0x1350f'
+  - - S1Q
+    - '0x5dd8f'
+  - - S2Q
+    - '0x91484'
+- tm: 253.5*PER
+  vls:
+  - - S0R
+    - '0x69dc1'
+  - - S1R
+    - '0x82027'
+  - - S2R
+    - '0x2dab4'
+  - - S0Q
+    - '0x42f7e'
+  - - S1Q
+    - '0x4bd42'
+  - - S2Q
+    - '0xc8203'
+- tm: 254.5*PER
+  vls:
+  - - S0R
+    - '0xb0c95'
+  - - S1R
+    - '0x600e4'
+  - - S2R
+    - '0x7ac69'
+  - - S0Q
+    - '0x8bcf8'
+  - - S1Q
+    - '0x1167c'
+  - - S2Q
+    - '0x880b0'
+- tm: 255.5*PER
+  vls:
+  - - S0R
+    - '0x252f7'
+  - - S1R
+    - '0xe8dd7'
+  - - S2R
+    - '0xd7490'
+  - - S0Q
+    - '0x10e64'
+  - - S1Q
+    - '0x5a65c'
+  - - S2Q
+    - '0xa7f58'
+- tm: 256.5*PER
+  vls:
+  - - S0R
+    - '0xd47d7'
+  - - S1R
+    - '0xb6f6e'
+  - - S2R
+    - '0x9dfac'
+  - - S0Q
+    - '0x3531'
+  - - S1Q
+    - '0xa01fd'
+  - - S2Q
+    - '0x551f8'
+- tm: 257.5*PER
+  vls:
+  - - S0R
+    - '0x5b0cd'
+  - - S1R
+    - '0x6aea8'
+  - - S2R
+    - '0x9466a'
+  - - S0Q
+    - '0xe21cd'
+  - - S1Q
+    - '0x6a366'
+  - - S2Q
+    - '0xbeeee'
+- tm: 258.5*PER
+  vls:
+  - - S0R
+    - '0x843c5'
+  - - S1R
+    - '0x631b2'
+  - - S2R
+    - '0xf1de1'
+  - - S0Q
+    - '0x283f1'
+  - - S1Q
+    - '0x1b818'
+  - - S2Q
+    - '0xa7682'
+- tm: 259.5*PER
+  vls:
+  - - S0R
+    - '0x36af9'
+  - - S1R
+    - '0xf4692'
+  - - S2R
+    - '0xe73ee'
+  - - S0Q
+    - '0xb86e7'
+  - - S1Q
+    - '0xed583'
+  - - S2Q
+    - '0x65e99'
+- tm: 260.5*PER
+  vls:
+  - - S0R
+    - '0xd012b'
+  - - S1R
+    - '0xa1b7f'
+  - - S2R
+    - '0xdc480'
+  - - S0Q
+    - '0x80fa5'
+  - - S1Q
+    - '0x1a91b'
+  - - S2Q
+    - '0x9b59a'
+- tm: 261.5*PER
+  vls:
+  - - S0R
+    - '0xb7ecf'
+  - - S1R
+    - '0x34d13'
+  - - S2R
+    - '0x1fd55'
+  - - S0Q
+    - '0xab0bf'
+  - - S1Q
+    - '0xd9122'
+  - - S2Q
+    - '0xa1ee6'
+- tm: 262.5*PER
+  vls:
+  - - S0R
+    - '0x655fc'
+  - - S1R
+    - '0x68f06'
+  - - S2R
+    - '0x7d3ae'
+  - - S0Q
+    - '0xac393'
+  - - S1Q
+    - '0x851f5'
+  - - S2Q
+    - '0xdddb3'
+- tm: 263.5*PER
+  vls:
+  - - S0R
+    - '0x34ae6'
+  - - S1R
+    - '0x67332'
+  - - S2R
+    - '0x90fe3'
+  - - S0Q
+    - '0x127e0'
+  - - S1Q
+    - '0xdcbe4'
+  - - S2Q
+    - '0x453a3'
+- tm: 264.5*PER
+  vls:
+  - - S0R
+    - '0x72e6f'
+  - - S1R
+    - '0xb20e2'
+  - - S2R
+    - '0x705ac'
+  - - S0Q
+    - '0x1d7b'
+  - - S1Q
+    - '0x5dda4'
+  - - S2Q
+    - '0xd359f'
+- tm: 265.5*PER
+  vls:
+  - - S0R
+    - '0x30c93'
+  - - S1R
+    - '0xd2ea5'
+  - - S2R
+    - '0x48da6'
+  - - S0Q
+    - '0x7f711'
+  - - S1Q
+    - '0xd67d2'
+  - - S2Q
+    - '0x465db'
+- tm: 266.5*PER
+  vls:
+  - - S0R
+    - '0xf7086'
+  - - S1R
+    - '0x2e767'
+  - - S2R
+    - '0x5fe86'
+  - - S0Q
+    - '0xae8ef'
+  - - S1Q
+    - '0x498ca'
+  - - S2Q
+    - '0xb902a'
+- tm: 267.5*PER
+  vls:
+  - - S0R
+    - '0x564ff'
+  - - S1R
+    - '0xde516'
+  - - S2R
+    - '0xdd1ce'
+  - - S0Q
+    - '0xc5478'
+  - - S1Q
+    - '0x432d1'
+  - - S2Q
+    - '0xd28a5'
+- tm: 268.5*PER
+  vls:
+  - - S0R
+    - '0x2ebaf'
+  - - S1R
+    - '0xb38b'
+  - - S2R
+    - '0x50b87'
+  - - S0Q
+    - '0xefde5'
+  - - S1Q
+    - '0x1624f'
+  - - S2Q
+    - '0xc24e2'
+- tm: 269.5*PER
+  vls:
+  - - S0R
+    - '0x259fe'
+  - - S1R
+    - '0xf78bb'
+  - - S2R
+    - '0x3b66e'
+  - - S0Q
+    - '0xc1412'
+  - - S1Q
+    - '0xa6bc4'
+  - - S2Q
+    - '0xdd8af'
+- tm: 270.5*PER
+  vls:
+  - - S0R
+    - '0xedd57'
+  - - S1R
+    - '0xe59de'
+  - - S2R
+    - '0x4241c'
+  - - S0Q
+    - '0xe863e'
+  - - S1Q
+    - '0x4b091'
+  - - S2Q
+    - '0xdcc10'
+- tm: 271.5*PER
+  vls:
+  - - S0R
+    - '0x9640d'
+  - - S1R
+    - '0x5d932'
+  - - S2R
+    - '0x79ed'
+  - - S0Q
+    - '0x7a557'
+  - - S1Q
+    - '0x16cc5'
+  - - S2Q
+    - '0x2d588'
+- tm: 272.5*PER
+  vls:
+  - - S0R
+    - '0x92d6f'
+  - - S1R
+    - '0x61401'
+  - - S2R
+    - '0x76f74'
+  - - S0Q
+    - '0x6c5b2'
+  - - S1Q
+    - '0x59f2a'
+  - - S2Q
+    - '0xfb285'
+- tm: 273.5*PER
+  vls:
+  - - S0R
+    - '0x6a50f'
+  - - S1R
+    - '0x19299'
+  - - S2R
+    - '0x5077'
+  - - S0Q
+    - '0xf2a02'
+  - - S1Q
+    - '0x4281b'
+  - - S2Q
+    - '0xf7782'
+- tm: 274.5*PER
+  vls:
+  - - S0R
+    - '0x2d5f3'
+  - - S1R
+    - '0xfa033'
+  - - S2R
+    - '0x3d1db'
+  - - S0Q
+    - '0xcafd0'
+  - - S1Q
+    - '0x11e30'
+  - - S2Q
+    - '0xd8d4c'
+- tm: 275.5*PER
+  vls:
+  - - S0R
+    - '0xd0d6b'
+  - - S1R
+    - '0x251b'
+  - - S2R
+    - '0x429c'
+  - - S0Q
+    - '0x1b620'
+  - - S1Q
+    - '0x6a196'
+  - - S2Q
+    - '0x3cf2c'
+- tm: 276.5*PER
+  vls:
+  - - S0R
+    - '0x2c02f'
+  - - S1R
+    - '0xfee5f'
+  - - S2R
+    - '0x34143'
+  - - S0Q
+    - '0x742d7'
+  - - S1Q
+    - '0xc2703'
+  - - S2Q
+    - '0xbde06'
+- tm: 277.5*PER
+  vls:
+  - - S0R
+    - '0xf60bb'
+  - - S1R
+    - '0x2fead'
+  - - S2R
+    - '0xf7269'
+  - - S0Q
+    - '0xb4006'
+  - - S1Q
+    - '0x54c4e'
+  - - S2Q
+    - '0x1b5de'
+- tm: 278.5*PER
+  vls:
+  - - S0R
+    - '0x8aa8e'
+  - - S1R
+    - '0xca97e'
+  - - S2R
+    - '0x6e850'
+  - - S0Q
+    - '0x86749'
+  - - S1Q
+    - '0x147de'
+  - - S2Q
+    - '0x1eb35'
+- tm: 279.5*PER
+  vls:
+  - - S0R
+    - '0x6c445'
+  - - S1R
+    - '0x95335'
+  - - S2R
+    - '0x9c83d'
+  - - S0Q
+    - '0xe5da4'
+  - - S1Q
+    - '0x6616c'
+  - - S2Q
+    - '0xd4cf7'
+- tm: 280.5*PER
+  vls:
+  - - S0R
+    - '0xc8ef0'
+  - - S1R
+    - '0xddce'
+  - - S2R
+    - '0x72406'
+  - - S0Q
+    - '0xef1a6'
+  - - S1Q
+    - '0x4b3c4'
+  - - S2Q
+    - '0x103bd'
+- tm: 281.5*PER
+  vls:
+  - - S0R
+    - '0xe5353'
+  - - S1R
+    - '0xa0f6b'
+  - - S2R
+    - '0x91fac'
+  - - S0Q
+    - '0x4fb10'
+  - - S1Q
+    - '0x41567'
+  - - S2Q
+    - '0x345b7'
+- tm: 282.5*PER
+  vls:
+  - - S0R
+    - '0xe7802'
+  - - S1R
+    - '0x1ccd2'
+  - - S2R
+    - '0x7ad15'
+  - - S0Q
+    - '0xfaf62'
+  - - S1Q
+    - '0x9a5e0'
+  - - S2Q
+    - '0x12b31'
+- tm: 283.5*PER
+  vls:
+  - - S0R
+    - '0x77e6b'
+  - - S1R
+    - '0x96c4'
+  - - S2R
+    - '0xdbdea'
+  - - S0Q
+    - '0x4b6c3'
+  - - S1Q
+    - '0xbb4ea'
+  - - S2Q
+    - '0xa3f7f'
+- tm: 284.5*PER
+  vls:
+  - - S0R
+    - '0x713f5'
+  - - S1R
+    - '0x2b5e2'
+  - - S2R
+    - '0x5d852'
+  - - S0Q
+    - '0x7f3f1'
+  - - S1Q
+    - '0xc5b02'
+  - - S2Q
+    - '0xd7664'
+- tm: 285.5*PER
+  vls:
+  - - S0R
+    - '0xd65df'
+  - - S1R
+    - '0x32a6a'
+  - - S2R
+    - '0x9a317'
+  - - S0Q
+    - '0x427da'
+  - - S1Q
+    - '0xdf721'
+  - - S2Q
+    - '0x77ea6'
+- tm: 286.5*PER
+  vls:
+  - - S0R
+    - '0x871bc'
+  - - S1R
+    - '0xea9fd'
+  - - S2R
+    - '0x6a3e4'
+  - - S0Q
+    - '0xbb4db'
+  - - S1Q
+    - '0x51185'
+  - - S2Q
+    - '0xdb3d1'
+- tm: 287.5*PER
+  vls:
+  - - S0R
+    - '0x44e8d'
+  - - S1R
+    - '0x60010'
+  - - S2R
+    - '0x27318'
+  - - S0Q
+    - '0x5282a'
+  - - S1Q
+    - '0xec513'
+  - - S2Q
+    - '0xa1c84'
+- tm: 288.5*PER
+  vls:
+  - - S0R
+    - '0x8d732'
+  - - S1R
+    - '0x869a'
+  - - S2R
+    - '0x155e6'
+  - - S0Q
+    - '0x7d7b0'
+  - - S1Q
+    - '0x356f2'
+  - - S2Q
+    - '0xd2c9a'
+- tm: 289.5*PER
+  vls:
+  - - S0R
+    - '0x6c926'
+  - - S1R
+    - '0xd17e4'
+  - - S2R
+    - '0xce5b3'
+  - - S0Q
+    - '0x89aaa'
+  - - S1Q
+    - '0xdb250'
+  - - S2Q
+    - '0xd2628'
+- tm: 290.5*PER
+  vls:
+  - - S0R
+    - '0xc26e1'
+  - - S1R
+    - '0xd4c1c'
+  - - S2R
+    - '0x4af0d'
+  - - S0Q
+    - '0x58579'
+  - - S1Q
+    - '0x6d55d'
+  - - S2Q
+    - '0x9d54e'
+- tm: 291.5*PER
+  vls:
+  - - S0R
+    - '0xf28a4'
+  - - S1R
+    - '0x341a9'
+  - - S2R
+    - '0x633ab'
+  - - S0Q
+    - '0x91570'
+  - - S1Q
+    - '0xa6484'
+  - - S2Q
+    - '0xe38be'
+- tm: 292.5*PER
+  vls:
+  - - S0R
+    - '0xce02'
+  - - S1R
+    - '0xc2f99'
+  - - S2R
+    - '0x7ad8a'
+  - - S0Q
+    - '0x682ff'
+  - - S1Q
+    - '0x81a4b'
+  - - S2Q
+    - '0xe391a'
+- tm: 293.5*PER
+  vls:
+  - - S0R
+    - '0xe8d14'
+  - - S1R
+    - '0x9125d'
+  - - S2R
+    - '0xf5f0d'
+  - - S0Q
+    - '0x28d5'
+  - - S1Q
+    - '0xc09c6'
+  - - S2Q
+    - '0xb52eb'
+- tm: 294.5*PER
+  vls:
+  - - S0R
+    - '0x54f9e'
+  - - S1R
+    - '0x47466'
+  - - S2R
+    - '0xdf4ef'
+  - - S0Q
+    - '0xee2d4'
+  - - S1Q
+    - '0xea62d'
+  - - S2Q
+    - '0x4e202'
+- tm: 295.5*PER
+  vls:
+  - - S0R
+    - '0x13842'
+  - - S1R
+    - '0x9e398'
+  - - S2R
+    - '0x6cba8'
+  - - S0Q
+    - '0x14a3f'
+  - - S1Q
+    - '0x8d180'
+  - - S2Q
+    - '0xd985'
+- tm: 296.5*PER
+  vls:
+  - - S0R
+    - '0x4e17b'
+  - - S1R
+    - '0xbc653'
+  - - S2R
+    - '0x3d9f1'
+  - - S0Q
+    - '0xab0ea'
+  - - S1Q
+    - '0xc8ecf'
+  - - S2Q
+    - '0xae4fd'
+- tm: 297.5*PER
+  vls:
+  - - S0R
+    - '0x359f8'
+  - - S1R
+    - '0x12f2f'
+  - - S2R
+    - '0x8db21'
+  - - S0Q
+    - '0x7091d'
+  - - S1Q
+    - '0x51b1'
+  - - S2Q
+    - '0x20cb0'
+- tm: 298.5*PER
+  vls:
+  - - S0R
+    - '0x7637e'
+  - - S1R
+    - '0x7cd57'
+  - - S2R
+    - '0xf6e01'
+  - - S0Q
+    - '0x35a57'
+  - - S1Q
+    - '0xf5a'
+  - - S2Q
+    - '0x30ed'
+- tm: 299.5*PER
+  vls:
+  - - S0R
+    - '0x1b8c7'
+  - - S1R
+    - '0xf64be'
+  - - S2R
+    - '0xe6943'
+  - - S0Q
+    - '0x2ec5e'
+  - - S1Q
+    - '0xea193'
+  - - S2Q
+    - '0x99dd'
+- tm: 300.5*PER
+  vls:
+  - - S0R
+    - '0x81841'
+  - - S1R
+    - '0x20243'
+  - - S2R
+    - '0x4b862'
+  - - S0Q
+    - '0xdaf8a'
+  - - S1Q
+    - '0x4c52e'
+  - - S2Q
+    - '0x99de'
+- tm: 301.5*PER
+  vls:
+  - - S0R
+    - '0xbbcd9'
+  - - S1R
+    - '0xcec24'
+  - - S2R
+    - '0x94966'
+  - - S0Q
+    - '0xaebf7'
+  - - S1Q
+    - '0x724aa'
+  - - S2Q
+    - '0xf50a3'
+- tm: 302.5*PER
+  vls:
+  - - S0R
+    - '0xb0ee3'
+  - - S1R
+    - '0x71cc7'
+  - - S2R
+    - '0x19664'
+  - - S0Q
+    - '0x4bdf6'
+  - - S1Q
+    - '0x63946'
+  - - S2Q
+    - '0x3b9d8'
+- tm: 303.5*PER
+  vls:
+  - - S0R
+    - '0xe0d99'
+  - - S1R
+    - '0x93e0'
+  - - S2R
+    - '0xe986a'
+  - - S0Q
+    - '0x3280'
+  - - S1Q
+    - '0x7c5c5'
+  - - S2Q
+    - '0x46434'
+- tm: 304.5*PER
+  vls:
+  - - S0R
+    - '0xc842d'
+  - - S1R
+    - '0xa233a'
+  - - S2R
+    - '0xe272b'
+  - - S0Q
+    - '0x7a253'
+  - - S1Q
+    - '0x85830'
+  - - S2Q
+    - '0x2f24d'
+- tm: 305.5*PER
+  vls:
+  - - S0R
+    - '0x2492d'
+  - - S1R
+    - '0x2f1bb'
+  - - S2R
+    - '0x1aad9'
+  - - S0Q
+    - '0x7d4a'
+  - - S1Q
+    - '0xabd17'
+  - - S2Q
+    - '0xed700'
+- tm: 306.5*PER
+  vls:
+  - - S0R
+    - '0x5763b'
+  - - S1R
+    - '0x8ba27'
+  - - S2R
+    - '0x86c6a'
+  - - S0Q
+    - '0x6f60'
+  - - S1Q
+    - '0xace3'
+  - - S2Q
+    - '0x45233'
+- tm: 307.5*PER
+  vls:
+  - - S0R
+    - '0xf2952'
+  - - S1R
+    - '0x29eba'
+  - - S2R
+    - '0x471cd'
+  - - S0Q
+    - '0x51fb4'
+  - - S1Q
+    - '0xa25d5'
+  - - S2Q
+    - '0xa2e2e'
+- tm: 308.5*PER
+  vls:
+  - - S0R
+    - '0x9f593'
+  - - S1R
+    - '0x62367'
+  - - S2R
+    - '0x5b1e8'
+  - - S0Q
+    - '0x3a1c5'
+  - - S1Q
+    - '0x35916'
+  - - S2Q
+    - '0x48781'
+- tm: 309.5*PER
+  vls:
+  - - S0R
+    - '0x8fd89'
+  - - S1R
+    - '0x39a4e'
+  - - S2R
+    - '0x53a28'
+  - - S0Q
+    - '0x53007'
+  - - S1Q
+    - '0x13abb'
+  - - S2Q
+    - '0x61ce7'
+- tm: 310.5*PER
+  vls:
+  - - S0R
+    - '0x2d11f'
+  - - S1R
+    - '0xde43b'
+  - - S2R
+    - '0xa069'
+  - - S0Q
+    - '0x21f53'
+  - - S1Q
+    - '0xe5e64'
+  - - S2Q
+    - '0x88680'
+- tm: 311.5*PER
+  vls:
+  - - S0R
+    - '0x33e42'
+  - - S1R
+    - '0xf5dff'
+  - - S2R
+    - '0xeb619'
+  - - S0Q
+    - '0xab128'
+  - - S1Q
+    - '0x9e675'
+  - - S2Q
+    - '0x77c60'
+- tm: 312.5*PER
+  vls:
+  - - S0R
+    - '0xf4e4f'
+  - - S1R
+    - '0xf2947'
+  - - S2R
+    - '0x78374'
+  - - S0Q
+    - '0xac778'
+  - - S1Q
+    - '0x414fb'
+  - - S2Q
+    - '0xb8a9'
+- tm: 313.5*PER
+  vls:
+  - - S0R
+    - '0x15985'
+  - - S1R
+    - '0xea6a'
+  - - S2R
+    - '0x9f0fa'
+  - - S0Q
+    - '0xad8a8'
+  - - S1Q
+    - '0xb1f7e'
+  - - S2Q
+    - '0x127a3'
+- tm: 314.5*PER
+  vls:
+  - - S0R
+    - '0xade2c'
+  - - S1R
+    - '0x44580'
+  - - S2R
+    - '0xe8ebf'
+  - - S0Q
+    - '0x7939c'
+  - - S1Q
+    - '0x1934a'
+  - - S2Q
+    - '0x78de8'
+- tm: 315.5*PER
+  vls:
+  - - S0R
+    - '0xa5357'
+  - - S1R
+    - '0xe6e26'
+  - - S2R
+    - '0xb41d2'
+  - - S0Q
+    - '0x9da20'
+  - - S1Q
+    - '0xf0fe8'
+  - - S2Q
+    - '0x58785'
+- tm: 316.5*PER
+  vls:
+  - - S0R
+    - '0x40261'
+  - - S1R
+    - '0x79163'
+  - - S2R
+    - '0xee5eb'
+  - - S0Q
+    - '0x97248'
+  - - S1Q
+    - '0x690d'
+  - - S2Q
+    - '0xc76b3'
+- tm: 317.5*PER
+  vls:
+  - - S0R
+    - '0x96c9a'
+  - - S1R
+    - '0x208d7'
+  - - S2R
+    - '0x53fce'
+  - - S0Q
+    - '0xe5107'
+  - - S1Q
+    - '0x84cfa'
+  - - S2Q
+    - '0x4a520'
+- tm: 318.5*PER
+  vls:
+  - - S0R
+    - '0x2c98f'
+  - - S1R
+    - '0x4a2b7'
+  - - S2R
+    - '0x62787'
+  - - S0Q
+    - '0x40f75'
+  - - S1Q
+    - '0x594ea'
+  - - S2Q
+    - '0x6b2ab'
+- tm: 319.5*PER
+  vls:
+  - - S0R
+    - '0x76a84'
+  - - S1R
+    - '0x887d4'
+  - - S2R
+    - '0x67cfa'
+  - - S0Q
+    - '0x2b4d9'
+  - - S1Q
+    - '0x37e28'
+  - - S2Q
+    - '0x1034c'
+- tm: 320.5*PER
+  vls:
+  - - S0R
+    - '0x2b2ea'
+  - - S1R
+    - '0xc61d7'
+  - - S2R
+    - '0x77b28'
+  - - S0Q
+    - '0x3d923'
+  - - S1Q
+    - '0xfdc97'
+  - - S2Q
+    - '0x8477e'
+- tm: 321.5*PER
+  vls:
+  - - S0R
+    - '0xd92e7'
+  - - S1R
+    - '0x6d176'
+  - - S2R
+    - '0x265a0'
+  - - S0Q
+    - '0xd74b2'
+  - - S1Q
+    - '0xa2560'
+  - - S2Q
+    - '0x9cada'
+- tm: 322.5*PER
+  vls:
+  - - S0R
+    - '0x2576c'
+  - - S1R
+    - '0xbaa3'
+  - - S2R
+    - '0x534d9'
+  - - S0Q
+    - '0x24402'
+  - - S1Q
+    - '0xfee50'
+  - - S2Q
+    - '0xa4d53'
+- tm: 323.5*PER
+  vls:
+  - - S0R
+    - '0x56c57'
+  - - S1R
+    - '0xccd55'
+  - - S2R
+    - '0x1a382'
+  - - S0Q
+    - '0xb1e80'
+  - - S1Q
+    - '0x8fbb4'
+  - - S2Q
+    - '0xe4458'
+- tm: 324.5*PER
+  vls:
+  - - S0R
+    - '0x964be'
+  - - S1R
+    - '0xb5e83'
+  - - S2R
+    - '0x82bbe'
+  - - S0Q
+    - '0x73200'
+  - - S1Q
+    - '0xf28a9'
+  - - S2Q
+    - '0x56ae4'
+- tm: 325.5*PER
+  vls:
+  - - S0R
+    - '0x83404'
+  - - S1R
+    - '0x90a88'
+  - - S2R
+    - '0x5d391'
+  - - S0Q
+    - '0x4d1'
+  - - S1Q
+    - '0x355ee'
+  - - S2Q
+    - '0x2586'
+- tm: 326.5*PER
+  vls:
+  - - S0R
+    - '0x94d1f'
+  - - S1R
+    - '0x84aeb'
+  - - S2R
+    - '0xbe7e4'
+  - - S0Q
+    - '0x6b483'
+  - - S1Q
+    - '0x80e0e'
+  - - S2Q
+    - '0x4c0cd'
+- tm: 327.5*PER
+  vls:
+  - - S0R
+    - '0x63fff'
+  - - S1R
+    - '0x276f9'
+  - - S2R
+    - '0x4051d'
+  - - S0Q
+    - '0x83d7d'
+  - - S1Q
+    - '0xd8607'
+  - - S2Q
+    - '0x9500'
+- tm: 328.5*PER
+  vls:
+  - - S0R
+    - '0xfddf9'
+  - - S1R
+    - '0xd563'
+  - - S2R
+    - '0x95ce5'
+  - - S0Q
+    - '0x69e4d'
+  - - S1Q
+    - '0xb5f7c'
+  - - S2Q
+    - '0x39f94'
+- tm: 329.5*PER
+  vls:
+  - - S0R
+    - '0x531df'
+  - - S1R
+    - '0xd7be5'
+  - - S2R
+    - '0x28629'
+  - - S0Q
+    - '0x1c51d'
+  - - S1Q
+    - '0xe86b'
+  - - S2Q
+    - '0x1d457'
+- tm: 330.5*PER
+  vls:
+  - - S0R
+    - '0x9df9a'
+  - - S1R
+    - '0xb96fa'
+  - - S2R
+    - '0xeacce'
+  - - S0Q
+    - '0x79e20'
+  - - S1Q
+    - '0xb0c01'
+  - - S2Q
+    - '0x2cde3'
+- tm: 331.5*PER
+  vls:
+  - - S0R
+    - '0xac472'
+  - - S1R
+    - '0x20368'
+  - - S2R
+    - '0xdbfd4'
+  - - S0Q
+    - '0xdff3b'
+  - - S1Q
+    - '0x69844'
+  - - S2Q
+    - '0x28631'
+- tm: 332.5*PER
+  vls:
+  - - S0R
+    - '0x6dbf4'
+  - - S1R
+    - '0x93ed2'
+  - - S2R
+    - '0x42aab'
+  - - S0Q
+    - '0xb5bd5'
+  - - S1Q
+    - '0xd4c61'
+  - - S2Q
+    - '0x3683a'
+- tm: 333.5*PER
+  vls:
+  - - S0R
+    - '0xb0b2d'
+  - - S1R
+    - '0xbeea2'
+  - - S2R
+    - '0x86202'
+  - - S0Q
+    - '0x833a8'
+  - - S1Q
+    - '0xc7717'
+  - - S2Q
+    - '0xa7ed0'
+- tm: 334.5*PER
+  vls:
+  - - S0R
+    - '0xe99aa'
+  - - S1R
+    - '0x1781'
+  - - S2R
+    - '0xbbe9'
+  - - S0Q
+    - '0x692c4'
+  - - S1Q
+    - '0x383d2'
+  - - S2Q
+    - '0xafbe1'
+- tm: 335.5*PER
+  vls:
+  - - S0R
+    - '0x77b6d'
+  - - S1R
+    - '0xffeb4'
+  - - S2R
+    - '0xb6dce'
+  - - S0Q
+    - '0xb9891'
+  - - S1Q
+    - '0x3de5a'
+  - - S2Q
+    - '0xc126a'
+- tm: 336.5*PER
+  vls:
+  - - S0R
+    - '0x715aa'
+  - - S1R
+    - '0x4775f'
+  - - S2R
+    - '0xa9dcc'
+  - - S0Q
+    - '0x87137'
+  - - S1Q
+    - '0x4b491'
+  - - S2Q
+    - '0x34528'
+- tm: 337.5*PER
+  vls:
+  - - S0R
+    - '0xab622'
+  - - S1R
+    - '0x7da03'
+  - - S2R
+    - '0xf748'
+  - - S0Q
+    - '0xd160d'
+  - - S1Q
+    - '0x69966'
+  - - S2Q
+    - '0xf7e40'
+- tm: 338.5*PER
+  vls:
+  - - S0R
+    - '0xa3825'
+  - - S1R
+    - '0xb7498'
+  - - S2R
+    - '0xdd138'
+  - - S0Q
+    - '0x45c1d'
+  - - S1Q
+    - '0x82d91'
+  - - S2Q
+    - '0x1ce62'
+- tm: 339.5*PER
+  vls:
+  - - S0R
+    - '0xaa349'
+  - - S1R
+    - '0x5b296'
+  - - S2R
+    - '0xa9ed8'
+  - - S0Q
+    - '0x5252a'
+  - - S1Q
+    - '0xa5cfe'
+  - - S2Q
+    - '0x735b6'
+- tm: 340.5*PER
+  vls:
+  - - S0R
+    - '0x738ea'
+  - - S1R
+    - '0x3c498'
+  - - S2R
+    - '0x511ff'
+  - - S0Q
+    - '0xd641e'
+  - - S1Q
+    - '0x20b4d'
+  - - S2Q
+    - '0x54cb0'
+- tm: 341.5*PER
+  vls:
+  - - S0R
+    - '0xe314e'
+  - - S1R
+    - '0xb2245'
+  - - S2R
+    - '0xc6788'
+  - - S0Q
+    - '0x3a668'
+  - - S1Q
+    - '0xa6b84'
+  - - S2Q
+    - '0x4371f'
+- tm: 342.5*PER
+  vls:
+  - - S0R
+    - '0xc0c91'
+  - - S1R
+    - '0x31dbd'
+  - - S2R
+    - '0x507f1'
+  - - S0Q
+    - '0x620ec'
+  - - S1Q
+    - '0x2d3c7'
+  - - S2Q
+    - '0x57a96'
+- tm: 343.5*PER
+  vls:
+  - - S0R
+    - '0x88446'
+  - - S1R
+    - '0x575b4'
+  - - S2R
+    - '0x77b0b'
+  - - S0Q
+    - '0xe099e'
+  - - S1Q
+    - '0xa6140'
+  - - S2Q
+    - '0x9855'
+- tm: 344.5*PER
+  vls:
+  - - S0R
+    - '0xdf8cd'
+  - - S1R
+    - '0x76942'
+  - - S2R
+    - '0x6470b'
+  - - S0Q
+    - '0xcd5c5'
+  - - S1Q
+    - '0x5fa8c'
+  - - S2Q
+    - '0xed9e9'
+- tm: 345.5*PER
+  vls:
+  - - S0R
+    - '0xb46b9'
+  - - S1R
+    - '0xdabda'
+  - - S2R
+    - '0xe2012'
+  - - S0Q
+    - '0x64321'
+  - - S1Q
+    - '0x90ef0'
+  - - S2Q
+    - '0x1ebd4'
+- tm: 346.5*PER
+  vls:
+  - - S0R
+    - '0x98153'
+  - - S1R
+    - '0xf292e'
+  - - S2R
+    - '0xe4491'
+  - - S0Q
+    - '0xe6b58'
+  - - S1Q
+    - '0xeba3b'
+  - - S2Q
+    - '0x7d469'
+- tm: 347.5*PER
+  vls:
+  - - S0R
+    - '0xb7f2'
+  - - S1R
+    - '0x1e931'
+  - - S2R
+    - '0xf9509'
+  - - S0Q
+    - '0xfd104'
+  - - S1Q
+    - '0x18527'
+  - - S2Q
+    - '0x8617f'
+- tm: 348.5*PER
+  vls:
+  - - S0R
+    - '0x8d334'
+  - - S1R
+    - '0xb2f45'
+  - - S2R
+    - '0x7ffc5'
+  - - S0Q
+    - '0xdfdce'
+  - - S1Q
+    - '0xfa9cc'
+  - - S2Q
+    - '0x18db5'
+- tm: 349.5*PER
+  vls:
+  - - S0R
+    - '0x3bcb0'
+  - - S1R
+    - '0xdb481'
+  - - S2R
+    - '0xb54a'
+  - - S0Q
+    - '0x173b1'
+  - - S1Q
+    - '0xf5719'
+  - - S2Q
+    - '0xa16b2'
+- tm: 350.5*PER
+  vls:
+  - - S0R
+    - '0x74f79'
+  - - S1R
+    - '0x162b2'
+  - - S2R
+    - '0x75515'
+  - - S0Q
+    - '0xff47b'
+  - - S1Q
+    - '0x6d448'
+  - - S2Q
+    - '0x8adbf'
+- tm: 351.5*PER
+  vls:
+  - - S0R
+    - '0x46f61'
+  - - S1R
+    - '0x1f12e'
+  - - S2R
+    - '0x7830'
+  - - S0Q
+    - '0xdafc5'
+  - - S1Q
+    - '0x8e737'
+  - - S2Q
+    - '0xfef12'
+- tm: 352.5*PER
+  vls:
+  - - S0R
+    - '0x37502'
+  - - S1R
+    - '0x57761'
+  - - S2R
+    - '0x7fdb1'
+  - - S0Q
+    - '0xa0a11'
+  - - S1Q
+    - '0xfee42'
+  - - S2Q
+    - '0xa6df'
+- tm: 353.5*PER
+  vls:
+  - - S0R
+    - '0xfbc02'
+  - - S1R
+    - '0x8bebd'
+  - - S2R
+    - '0x4eec2'
+  - - S0Q
+    - '0xb2883'
+  - - S1Q
+    - '0x559a7'
+  - - S2Q
+    - '0xf3d8a'
+- tm: 354.5*PER
+  vls:
+  - - S0R
+    - '0x1f401'
+  - - S1R
+    - '0xcf6b1'
+  - - S2R
+    - '0x9b7f4'
+  - - S0Q
+    - '0x45429'
+  - - S1Q
+    - '0x2de78'
+  - - S2Q
+    - '0x96d36'
+- tm: 355.5*PER
+  vls:
+  - - S0R
+    - '0x20570'
+  - - S1R
+    - '0xd5dd3'
+  - - S2R
+    - '0xea47e'
+  - - S0Q
+    - '0x8b77c'
+  - - S1Q
+    - '0x8f046'
+  - - S2Q
+    - '0xd08b5'
+- tm: 356.5*PER
+  vls:
+  - - S0R
+    - '0xe3c6a'
+  - - S1R
+    - '0x66bed'
+  - - S2R
+    - '0x36f9f'
+  - - S0Q
+    - '0x20f0d'
+  - - S1Q
+    - '0x2d3a3'
+  - - S2Q
+    - '0xe399a'
+- tm: 357.5*PER
+  vls:
+  - - S0R
+    - '0x93ed7'
+  - - S1R
+    - '0xbaf80'
+  - - S2R
+    - '0xb10ba'
+  - - S0Q
+    - '0xe4bf7'
+  - - S1Q
+    - '0x2da37'
+  - - S2Q
+    - '0x40d2f'
+- tm: 358.5*PER
+  vls:
+  - - S0R
+    - '0x808b0'
+  - - S1R
+    - '0x9560c'
+  - - S2R
+    - '0x8fda9'
+  - - S0Q
+    - '0x84436'
+  - - S1Q
+    - '0x7fdf0'
+  - - S2Q
+    - '0x332db'
+- tm: 359.5*PER
+  vls:
+  - - S0R
+    - '0x5071f'
+  - - S1R
+    - '0x42d88'
+  - - S2R
+    - '0x725bf'
+  - - S0Q
+    - '0x9e33e'
+  - - S1Q
+    - '0x1c394'
+  - - S2Q
+    - '0x5bc3f'
+- tm: 360.5*PER
+  vls:
+  - - S0R
+    - '0x192e4'
+  - - S1R
+    - '0x5cbb7'
+  - - S2R
+    - '0xf19d'
+  - - S0Q
+    - '0x3df17'
+  - - S1Q
+    - '0xd56b7'
+  - - S2Q
+    - '0x54aec'
+- tm: 361.5*PER
+  vls:
+  - - S0R
+    - '0x3fdba'
+  - - S1R
+    - '0x751e'
+  - - S2R
+    - '0xacad1'
+  - - S0Q
+    - '0x940e1'
+  - - S1Q
+    - '0x1d6f3'
+  - - S2Q
+    - '0x573ad'
+- tm: 362.5*PER
+  vls:
+  - - S0R
+    - '0xe2474'
+  - - S1R
+    - '0x35e4f'
+  - - S2R
+    - '0x74b5'
+  - - S0Q
+    - '0x86e1b'
+  - - S1Q
+    - '0xce397'
+  - - S2Q
+    - '0xd4e0a'
+- tm: 363.5*PER
+  vls:
+  - - S0R
+    - '0x880ec'
+  - - S1R
+    - '0xa5d4f'
+  - - S2R
+    - '0xe86be'
+  - - S0Q
+    - '0xe6251'
+  - - S1Q
+    - '0xe3cf9'
+  - - S2Q
+    - '0xcbec6'
+- tm: 364.5*PER
+  vls:
+  - - S0R
+    - '0x327d'
+  - - S1R
+    - '0x48e8e'
+  - - S2R
+    - '0xcfd6'
+  - - S0Q
+    - '0x1dfa2'
+  - - S1Q
+    - '0x3fcb5'
+  - - S2Q
+    - '0x2c5e8'
+- tm: 365.5*PER
+  vls:
+  - - S0R
+    - '0xb495'
+  - - S1R
+    - '0xd18c4'
+  - - S2R
+    - '0xdd72b'
+  - - S0Q
+    - '0x71ddd'
+  - - S1Q
+    - '0x24e0f'
+  - - S2Q
+    - '0x55ab4'
+- tm: 366.5*PER
+  vls:
+  - - S0R
+    - '0xad143'
+  - - S1R
+    - '0x10ef4'
+  - - S2R
+    - '0xf204e'
+  - - S0Q
+    - '0x88a03'
+  - - S1Q
+    - '0xb3baa'
+  - - S2Q
+    - '0x172e5'
+- tm: 367.5*PER
+  vls:
+  - - S0R
+    - '0xfecec'
+  - - S1R
+    - '0xb8740'
+  - - S2R
+    - '0xa5e9b'
+  - - S0Q
+    - '0xcddc7'
+  - - S1Q
+    - '0x637c7'
+  - - S2Q
+    - '0x56b31'
+- tm: 368.5*PER
+  vls:
+  - - S0R
+    - '0xf9352'
+  - - S1R
+    - '0x93129'
+  - - S2R
+    - '0x377f4'
+  - - S0Q
+    - '0xd90aa'
+  - - S1Q
+    - '0x8de34'
+  - - S2Q
+    - '0x571ff'
+- tm: 369.5*PER
+  vls:
+  - - S0R
+    - '0x6a335'
+  - - S1R
+    - '0x296b5'
+  - - S2R
+    - '0x8b8bd'
+  - - S0Q
+    - '0xc604'
+  - - S1Q
+    - '0x4c43c'
+  - - S2Q
+    - '0x5a0e7'
+- tm: 370.5*PER
+  vls:
+  - - S0R
+    - '0xf5c3f'
+  - - S1R
+    - '0xfe8b1'
+  - - S2R
+    - '0xfdbeb'
+  - - S0Q
+    - '0xdb7e2'
+  - - S1Q
+    - '0xb2ddf'
+  - - S2Q
+    - '0x386f5'
+- tm: 371.5*PER
+  vls:
+  - - S0R
+    - '0x7f3e4'
+  - - S1R
+    - '0xfe38f'
+  - - S2R
+    - '0xf36c7'
+  - - S0Q
+    - '0x482'
+  - - S1Q
+    - '0xf289e'
+  - - S2Q
+    - '0x945a8'
+- tm: 372.5*PER
+  vls:
+  - - S0R
+    - '0xc6ae'
+  - - S1R
+    - '0x216f3'
+  - - S2R
+    - '0xe292b'
+  - - S0Q
+    - '0x728bd'
+  - - S1Q
+    - '0x1bb59'
+  - - S2Q
+    - '0xa6a00'
+- tm: 373.5*PER
+  vls:
+  - - S0R
+    - '0x17e3b'
+  - - S1R
+    - '0x13407'
+  - - S2R
+    - '0x40c51'
+  - - S0Q
+    - '0x35bdb'
+  - - S1Q
+    - '0x5ef00'
+  - - S2Q
+    - '0xad52e'
+- tm: 374.5*PER
+  vls:
+  - - S0R
+    - '0x7bf92'
+  - - S1R
+    - '0x790cf'
+  - - S2R
+    - '0xf43e2'
+  - - S0Q
+    - '0x4d677'
+  - - S1Q
+    - '0x26385'
+  - - S2Q
+    - '0x57031'
+- tm: 375.5*PER
+  vls:
+  - - S0R
+    - '0xa588c'
+  - - S1R
+    - '0xe02e8'
+  - - S2R
+    - '0x80e1b'
+  - - S0Q
+    - '0xcd049'
+  - - S1Q
+    - '0x20437'
+  - - S2Q
+    - '0xc3b9d'
+- tm: 376.5*PER
+  vls:
+  - - S0R
+    - '0xff006'
+  - - S1R
+    - '0xaa0ea'
+  - - S2R
+    - '0xea676'
+  - - S0Q
+    - '0xa401e'
+  - - S1Q
+    - '0x5889e'
+  - - S2Q
+    - '0x8919d'
+- tm: 377.5*PER
+  vls:
+  - - S0R
+    - '0xdeceb'
+  - - S1R
+    - '0x18e96'
+  - - S2R
+    - '0x736ab'
+  - - S0Q
+    - '0xfd6cc'
+  - - S1Q
+    - '0xac66b'
+  - - S2Q
+    - '0x1bea6'
+- tm: 378.5*PER
+  vls:
+  - - S0R
+    - '0xed8c6'
+  - - S1R
+    - '0x7424e'
+  - - S2R
+    - '0xa39ed'
+  - - S0Q
+    - '0x1d29b'
+  - - S1Q
+    - '0x5c718'
+  - - S2Q
+    - '0x89013'
+- tm: 379.5*PER
+  vls:
+  - - S0R
+    - '0xd6fe'
+  - - S1R
+    - '0xe985b'
+  - - S2R
+    - '0x7767b'
+  - - S0Q
+    - '0xf6631'
+  - - S1Q
+    - '0x941d1'
+  - - S2Q
+    - '0x7c022'
+- tm: 380.5*PER
+  vls:
+  - - S0R
+    - '0x45d23'
+  - - S1R
+    - '0xbf5c6'
+  - - S2R
+    - '0x9398c'
+  - - S0Q
+    - '0xa92e1'
+  - - S1Q
+    - '0x41d6'
+  - - S2Q
+    - '0x3eb2b'
+- tm: 381.5*PER
+  vls:
+  - - S0R
+    - '0x40b78'
+  - - S1R
+    - '0xd204'
+  - - S2R
+    - '0x7b434'
+  - - S0Q
+    - '0xba692'
+  - - S1Q
+    - '0x7b67d'
+  - - S2Q
+    - '0x7684c'
+- tm: 382.5*PER
+  vls:
+  - - S0R
+    - '0xb4bf3'
+  - - S1R
+    - '0x4c050'
+  - - S2R
+    - '0x3b4c6'
+  - - S0Q
+    - '0xc8d33'
+  - - S1Q
+    - '0x47dcf'
+  - - S2Q
+    - '0x82e23'
+- tm: 383.5*PER
+  vls:
+  - - S0R
+    - '0xbb914'
+  - - S1R
+    - '0xb283'
+  - - S2R
+    - '0x4891a'
+  - - S0Q
+    - '0x75505'
+  - - S1Q
+    - '0x267ac'
+  - - S2Q
+    - '0x51385'
+- tm: 384.5*PER
+  vls:
+  - - S0R
+    - '0x9f4bc'
+  - - S1R
+    - '0xd7210'
+  - - S2R
+    - '0x599bb'
+  - - S0Q
+    - '0xfe6cd'
+  - - S1Q
+    - '0x96cf0'
+  - - S2Q
+    - '0xe8c89'
+- tm: 385.5*PER
+  vls:
+  - - S0R
+    - '0xf81d0'
+  - - S1R
+    - '0x3a04f'
+  - - S2R
+    - '0xf8888'
+  - - S0Q
+    - '0xe2585'
+  - - S1Q
+    - '0xca8c4'
+  - - S2Q
+    - '0xfff65'
+- tm: 386.5*PER
+  vls:
+  - - S0R
+    - '0xf90d4'
+  - - S1R
+    - '0xdcabc'
+  - - S2R
+    - '0xcb01b'
+  - - S0Q
+    - '0x48d3'
+  - - S1Q
+    - '0x5c1df'
+  - - S2Q
+    - '0x834fe'
+- tm: 387.5*PER
+  vls:
+  - - S0R
+    - '0xeed65'
+  - - S1R
+    - '0x32a96'
+  - - S2R
+    - '0x203e9'
+  - - S0Q
+    - '0xada14'
+  - - S1Q
+    - '0x35854'
+  - - S2Q
+    - '0xb3ae7'
+- tm: 388.5*PER
+  vls:
+  - - S0R
+    - '0x81702'
+  - - S1R
+    - '0x1d6a4'
+  - - S2R
+    - '0x1f96b'
+  - - S0Q
+    - '0x4787b'
+  - - S1Q
+    - '0x9a742'
+  - - S2Q
+    - '0xebf0f'
+- tm: 389.5*PER
+  vls:
+  - - S0R
+    - '0x8ba19'
+  - - S1R
+    - '0xc91f1'
+  - - S2R
+    - '0x356f1'
+  - - S0Q
+    - '0xf5096'
+  - - S1Q
+    - '0xbe4fc'
+  - - S2Q
+    - '0xf55ed'
+- tm: 390.5*PER
+  vls:
+  - - S0R
+    - '0x15620'
+  - - S1R
+    - '0x8b380'
+  - - S2R
+    - '0x7d09e'
+  - - S0Q
+    - '0xd7e98'
+  - - S1Q
+    - '0x4646a'
+  - - S2Q
+    - '0x973ac'
+- tm: 391.5*PER
+  vls:
+  - - S0R
+    - '0xf012d'
+  - - S1R
+    - '0x4c934'
+  - - S2R
+    - '0x25050'
+  - - S0Q
+    - '0x6a246'
+  - - S1Q
+    - '0x6166a'
+  - - S2Q
+    - '0x98f01'
+- tm: 392.5*PER
+  vls:
+  - - S0R
+    - '0xb69f3'
+  - - S1R
+    - '0x6088b'
+  - - S2R
+    - '0x4d9bf'
+  - - S0Q
+    - '0xd4ba7'
+  - - S1Q
+    - '0xd3e2c'
+  - - S2Q
+    - '0x23994'
+- tm: 393.5*PER
+  vls:
+  - - S0R
+    - '0x1cf86'
+  - - S1R
+    - '0x54e15'
+  - - S2R
+    - '0x1363b'
+  - - S0Q
+    - '0x42d79'
+  - - S1Q
+    - '0x3507'
+  - - S2Q
+    - '0x2848e'
+- tm: 394.5*PER
+  vls:
+  - - S0R
+    - '0x8e5d8'
+  - - S1R
+    - '0xfe4e7'
+  - - S2R
+    - '0x7ac1c'
+  - - S0Q
+    - '0x9a5a7'
+  - - S1Q
+    - '0x8917b'
+  - - S2Q
+    - '0x1f9f9'
+- tm: 395.5*PER
+  vls:
+  - - S0R
+    - '0x78dfc'
+  - - S1R
+    - '0x34eb0'
+  - - S2R
+    - '0xe0a4c'
+  - - S0Q
+    - '0x82e30'
+  - - S1Q
+    - '0x3760a'
+  - - S2Q
+    - '0x63ca5'
+- tm: 396.5*PER
+  vls:
+  - - S0R
+    - '0x258ba'
+  - - S1R
+    - '0x5daf9'
+  - - S2R
+    - '0x3f88b'
+  - - S0Q
+    - '0xb8687'
+  - - S1Q
+    - '0xd546e'
+  - - S2Q
+    - '0x2bedf'
+- tm: 397.5*PER
+  vls:
+  - - S0R
+    - '0xcfb5e'
+  - - S1R
+    - '0xf7abc'
+  - - S2R
+    - '0x1ceac'
+  - - S0Q
+    - '0x7a595'
+  - - S1Q
+    - '0x402'
+  - - S2Q
+    - '0x6245b'
+- tm: 398.5*PER
+  vls:
+  - - S0R
+    - '0xfd37f'
+  - - S1R
+    - '0x5c20f'
+  - - S2R
+    - '0xf7f6b'
+  - - S0Q
+    - '0x7e2a8'
+  - - S1Q
+    - '0x46968'
+  - - S2Q
+    - '0x3f5cb'
+- tm: 399.5*PER
+  vls:
+  - - S0R
+    - '0x882c0'
+  - - S1R
+    - '0x3c103'
+  - - S2R
+    - '0xc0c7'
+  - - S0Q
+    - '0x42c33'
+  - - S1Q
+    - '0x825a4'
+  - - S2Q
+    - '0xcfed9'
+- tm: 400.5*PER
+  vls:
+  - - S0R
+    - '0x2c1bd'
+  - - S1R
+    - '0xb6cd'
+  - - S2R
+    - '0xaeb98'
+  - - S0Q
+    - '0x381d2'
+  - - S1Q
+    - '0x27d39'
+  - - S2Q
+    - '0x635b5'
+- tm: 401.5*PER
+  vls:
+  - - S0R
+    - '0x908e4'
+  - - S1R
+    - '0xac837'
+  - - S2R
+    - '0x5439c'
+  - - S0Q
+    - '0xd4b57'
+  - - S1Q
+    - '0x7b638'
+  - - S2Q
+    - '0xf3f73'
+- tm: 402.5*PER
+  vls:
+  - - S0R
+    - '0xf33ac'
+  - - S1R
+    - '0x7404d'
+  - - S2R
+    - '0x85fa0'
+  - - S0Q
+    - '0xbffbb'
+  - - S1Q
+    - '0xf97ef'
+  - - S2Q
+    - '0xf49e0'
+- tm: 403.5*PER
+  vls:
+  - - S0R
+    - '0xb873b'
+  - - S1R
+    - '0x8739f'
+  - - S2R
+    - '0x3a069'
+  - - S0Q
+    - '0x7355a'
+  - - S1Q
+    - '0x40be0'
+  - - S2Q
+    - '0x8e34d'
+- tm: 404.5*PER
+  vls:
+  - - S0R
+    - '0xd137d'
+  - - S1R
+    - '0xf847b'
+  - - S2R
+    - '0xc6d72'
+  - - S0Q
+    - '0x2401a'
+  - - S1Q
+    - '0x24cfd'
+  - - S2Q
+    - '0xcf2b5'
+- tm: 405.5*PER
+  vls:
+  - - S0R
+    - '0xcf4c9'
+  - - S1R
+    - '0xd59c7'
+  - - S2R
+    - '0x4c40d'
+  - - S0Q
+    - '0x485c9'
+  - - S1Q
+    - '0x9130d'
+  - - S2Q
+    - '0x8914e'
+- tm: 406.5*PER
+  vls:
+  - - S0R
+    - '0xe45f3'
+  - - S1R
+    - '0x14011'
+  - - S2R
+    - '0xeb120'
+  - - S0Q
+    - '0x11501'
+  - - S1Q
+    - '0x2ca74'
+  - - S2Q
+    - '0x812b9'
+- tm: 407.5*PER
+  vls:
+  - - S0R
+    - '0x2484c'
+  - - S1R
+    - '0x9d027'
+  - - S2R
+    - '0x4445c'
+  - - S0Q
+    - '0x4b57b'
+  - - S1Q
+    - '0x9b092'
+  - - S2Q
+    - '0x439a1'
+- tm: 408.5*PER
+  vls:
+  - - S0R
+    - '0xf713c'
+  - - S1R
+    - '0xeeeb1'
+  - - S2R
+    - '0xa73b9'
+  - - S0Q
+    - '0x4f5fb'
+  - - S1Q
+    - '0xc34bf'
+  - - S2Q
+    - '0x8508e'
+- tm: 409.5*PER
+  vls:
+  - - S0R
+    - '0xd2756'
+  - - S1R
+    - '0xbc418'
+  - - S2R
+    - '0x799e0'
+  - - S0Q
+    - '0x838b9'
+  - - S1Q
+    - '0x603d3'
+  - - S2Q
+    - '0x27e8a'
+- tm: 410.5*PER
+  vls:
+  - - S0R
+    - '0xcc4b7'
+  - - S1R
+    - '0xc29b'
+  - - S2R
+    - '0x9eeb3'
+  - - S0Q
+    - '0xc60a9'
+  - - S1Q
+    - '0xe2537'
+  - - S2Q
+    - '0x5cdb4'
+- tm: 411.5*PER
+  vls:
+  - - S0R
+    - '0xff45f'
+  - - S1R
+    - '0x17280'
+  - - S2R
+    - '0x772fd'
+  - - S0Q
+    - '0x8ed6b'
+  - - S1Q
+    - '0x582c7'
+  - - S2Q
+    - '0x6952b'
+- tm: 412.5*PER
+  vls:
+  - - S0R
+    - '0x20ee9'
+  - - S1R
+    - '0x49c8c'
+  - - S2R
+    - '0x95a9e'
+  - - S0Q
+    - '0xc0a19'
+  - - S1Q
+    - '0x50bbf'
+  - - S2Q
+    - '0x60349'
+- tm: 413.5*PER
+  vls:
+  - - S0R
+    - '0x50b2b'
+  - - S1R
+    - '0x829da'
+  - - S2R
+    - '0x81a6c'
+  - - S0Q
+    - '0x6173b'
+  - - S1Q
+    - '0xba80f'
+  - - S2Q
+    - '0xfef88'
+- tm: 414.5*PER
+  vls:
+  - - S0R
+    - '0xae5db'
+  - - S1R
+    - '0x1855d'
+  - - S2R
+    - '0x75c77'
+  - - S0Q
+    - '0x49ac8'
+  - - S1Q
+    - '0xa6ac2'
+  - - S2Q
+    - '0xc71bb'
+- tm: 415.5*PER
+  vls:
+  - - S0R
+    - '0xa0b8a'
+  - - S1R
+    - '0x9aea7'
+  - - S2R
+    - '0xe9eb2'
+  - - S0Q
+    - '0x70448'
+  - - S1Q
+    - '0xaee35'
+  - - S2Q
+    - '0x91801'
+- tm: 416.5*PER
+  vls:
+  - - S0R
+    - '0xd93be'
+  - - S1R
+    - '0x706e3'
+  - - S2R
+    - '0x3daa1'
+  - - S0Q
+    - '0xff424'
+  - - S1Q
+    - '0xd9e7c'
+  - - S2Q
+    - '0xd7067'
+- tm: 417.5*PER
+  vls:
+  - - S0R
+    - '0x18b1'
+  - - S1R
+    - '0x99450'
+  - - S2R
+    - '0xd0661'
+  - - S0Q
+    - '0x9f70f'
+  - - S1Q
+    - '0x3b87'
+  - - S2Q
+    - '0x2d409'
+- tm: 418.5*PER
+  vls:
+  - - S0R
+    - '0x9beae'
+  - - S1R
+    - '0x10c2c'
+  - - S2R
+    - '0x462d6'
+  - - S0Q
+    - '0xb2d57'
+  - - S1Q
+    - '0x29a32'
+  - - S2Q
+    - '0xfab2f'
+- tm: 419.5*PER
+  vls:
+  - - S0R
+    - '0xbe2de'
+  - - S1R
+    - '0x2708d'
+  - - S2R
+    - '0x231c0'
+  - - S0Q
+    - '0x2b9ed'
+  - - S1Q
+    - '0xae2c3'
+  - - S2Q
+    - '0xc5a78'
+- tm: 420.5*PER
+  vls:
+  - - S0R
+    - '0x15117'
+  - - S1R
+    - '0xd438'
+  - - S2R
+    - '0x35450'
+  - - S0Q
+    - '0xc781'
+  - - S1Q
+    - '0x65532'
+  - - S2Q
+    - '0xf2503'
+- tm: 421.5*PER
+  vls:
+  - - S0R
+    - '0x9216a'
+  - - S1R
+    - '0x73966'
+  - - S2R
+    - '0xa8a51'
+  - - S0Q
+    - '0x55b65'
+  - - S1Q
+    - '0x5c1ca'
+  - - S2Q
+    - '0x61f56'
+- tm: 422.5*PER
+  vls:
+  - - S0R
+    - '0xddc9f'
+  - - S1R
+    - '0xe15e0'
+  - - S2R
+    - '0x742f'
+  - - S0Q
+    - '0xf4bd6'
+  - - S1Q
+    - '0x31531'
+  - - S2Q
+    - '0x65666'
+- tm: 423.5*PER
+  vls:
+  - - S0R
+    - '0x64a7f'
+  - - S1R
+    - '0xd3895'
+  - - S2R
+    - '0x9caaf'
+  - - S0Q
+    - '0x2b22e'
+  - - S1Q
+    - '0xa7830'
+  - - S2Q
+    - '0xde524'
+- tm: 424.5*PER
+  vls:
+  - - S0R
+    - '0xe30cf'
+  - - S1R
+    - '0x62ad5'
+  - - S2R
+    - '0x599e0'
+  - - S0Q
+    - '0xde940'
+  - - S1Q
+    - '0xa425e'
+  - - S2Q
+    - '0x1d2dd'
+- tm: 425.5*PER
+  vls:
+  - - S0R
+    - '0xb0baa'
+  - - S1R
+    - '0xa3613'
+  - - S2R
+    - '0x28f89'
+  - - S0Q
+    - '0x157b2'
+  - - S1Q
+    - '0x5e2c4'
+  - - S2Q
+    - '0xaea89'
+- tm: 426.5*PER
+  vls:
+  - - S0R
+    - '0x71642'
+  - - S1R
+    - '0x6de7f'
+  - - S2R
+    - '0x9997b'
+  - - S0Q
+    - '0x65649'
+  - - S1Q
+    - '0x8769b'
+  - - S2Q
+    - '0x96e75'
+- tm: 427.5*PER
+  vls:
+  - - S0R
+    - '0x2375b'
+  - - S1R
+    - '0x3994b'
+  - - S2R
+    - '0x3415e'
+  - - S0Q
+    - '0x6e117'
+  - - S1Q
+    - '0x54051'
+  - - S2Q
+    - '0xde455'
+- tm: 428.5*PER
+  vls:
+  - - S0R
+    - '0x16448'
+  - - S1R
+    - '0x1cd37'
+  - - S2R
+    - '0xc567f'
+  - - S0Q
+    - '0xd9170'
+  - - S1Q
+    - '0xe5564'
+  - - S2Q
+    - '0x4c2b2'
+- tm: 429.5*PER
+  vls:
+  - - S0R
+    - '0xbbd84'
+  - - S1R
+    - '0x9c7a'
+  - - S2R
+    - '0x3849f'
+  - - S0Q
+    - '0x80418'
+  - - S1Q
+    - '0x967ba'
+  - - S2Q
+    - '0x9d381'
+- tm: 430.5*PER
+  vls:
+  - - S0R
+    - '0x83bb'
+  - - S1R
+    - '0x1269e'
+  - - S2R
+    - '0x36104'
+  - - S0Q
+    - '0x9cff8'
+  - - S1Q
+    - '0x41259'
+  - - S2Q
+    - '0x5f8d'
+- tm: 431.5*PER
+  vls:
+  - - S0R
+    - '0x99131'
+  - - S1R
+    - '0x2f1c4'
+  - - S2R
+    - '0x9516c'
+  - - S0Q
+    - '0x607f5'
+  - - S1Q
+    - '0x8a9ca'
+  - - S2Q
+    - '0xaa585'
+- tm: 432.5*PER
+  vls:
+  - - S0R
+    - '0x29264'
+  - - S1R
+    - '0xea8bf'
+  - - S2R
+    - '0x80964'
+  - - S0Q
+    - '0xd8f5f'
+  - - S1Q
+    - '0xbf5d4'
+  - - S2Q
+    - '0x629de'
+- tm: 433.5*PER
+  vls:
+  - - S0R
+    - '0xdf7d9'
+  - - S1R
+    - '0x7b1eb'
+  - - S2R
+    - '0x5e7f7'
+  - - S0Q
+    - '0x54959'
+  - - S1Q
+    - '0x72f04'
+  - - S2Q
+    - '0xfa0f7'
+- tm: 434.5*PER
+  vls:
+  - - S0R
+    - '0xdeed4'
+  - - S1R
+    - '0xed9ca'
+  - - S2R
+    - '0xb94e'
+  - - S0Q
+    - '0xb1860'
+  - - S1Q
+    - '0x9a901'
+  - - S2Q
+    - '0x709eb'
+- tm: 435.5*PER
+  vls:
+  - - S0R
+    - '0x1a2bc'
+  - - S1R
+    - '0xcc792'
+  - - S2R
+    - '0xcdf62'
+  - - S0Q
+    - '0x95a54'
+  - - S1Q
+    - '0xacf71'
+  - - S2Q
+    - '0x1f634'
+- tm: 436.5*PER
+  vls:
+  - - S0R
+    - '0x1257c'
+  - - S1R
+    - '0xad389'
+  - - S2R
+    - '0xb27c'
+  - - S0Q
+    - '0xdd3ee'
+  - - S1Q
+    - '0xf0d14'
+  - - S2Q
+    - '0xde43c'
+- tm: 437.5*PER
+  vls:
+  - - S0R
+    - '0x4e8a7'
+  - - S1R
+    - '0xfc808'
+  - - S2R
+    - '0x94d24'
+  - - S0Q
+    - '0xc0571'
+  - - S1Q
+    - '0x9492b'
+  - - S2Q
+    - '0xca008'
+- tm: 438.5*PER
+  vls:
+  - - S0R
+    - '0x61e8b'
+  - - S1R
+    - '0xda5f1'
+  - - S2R
+    - '0x1974a'
+  - - S0Q
+    - '0xd4bf'
+  - - S1Q
+    - '0xb95a5'
+  - - S2Q
+    - '0xa678b'
+- tm: 439.5*PER
+  vls:
+  - - S0R
+    - '0x55b3c'
+  - - S1R
+    - '0x65825'
+  - - S2R
+    - '0x6d63b'
+  - - S0Q
+    - '0x96e01'
+  - - S1Q
+    - '0xcd19e'
+  - - S2Q
+    - '0x1b9a1'
+- tm: 440.5*PER
+  vls:
+  - - S0R
+    - '0xf031d'
+  - - S1R
+    - '0xe1a19'
+  - - S2R
+    - '0x4945c'
+  - - S0Q
+    - '0x74e32'
+  - - S1Q
+    - '0x555d3'
+  - - S2Q
+    - '0x83ca4'
+- tm: 441.5*PER
+  vls:
+  - - S0R
+    - '0xc6793'
+  - - S1R
+    - '0x803c0'
+  - - S2R
+    - '0x73343'
+  - - S0Q
+    - '0x69f31'
+  - - S1Q
+    - '0xe496e'
+  - - S2Q
+    - '0x96c14'
+- tm: 442.5*PER
+  vls:
+  - - S0R
+    - '0x5f850'
+  - - S1R
+    - '0x85e88'
+  - - S2R
+    - '0xddb5'
+  - - S0Q
+    - '0xc69f0'
+  - - S1Q
+    - '0x48fe6'
+  - - S2Q
+    - '0x3d688'
+- tm: 443.5*PER
+  vls:
+  - - S0R
+    - '0xe603e'
+  - - S1R
+    - '0xcfd53'
+  - - S2R
+    - '0x94262'
+  - - S0Q
+    - '0x52eaa'
+  - - S1Q
+    - '0xf97c6'
+  - - S2Q
+    - '0x57dee'
+- tm: 444.5*PER
+  vls:
+  - - S0R
+    - '0xd25cd'
+  - - S1R
+    - '0xf8379'
+  - - S2R
+    - '0xae3cf'
+  - - S0Q
+    - '0x81c05'
+  - - S1Q
+    - '0x2de13'
+  - - S2Q
+    - '0x7de36'
+- tm: 445.5*PER
+  vls:
+  - - S0R
+    - '0x6a613'
+  - - S1R
+    - '0xdb16f'
+  - - S2R
+    - '0x5366'
+  - - S0Q
+    - '0x96491'
+  - - S1Q
+    - '0x559f1'
+  - - S2Q
+    - '0x9b4e6'
+- tm: 446.5*PER
+  vls:
+  - - S0R
+    - '0x37ebe'
+  - - S1R
+    - '0x38dd5'
+  - - S2R
+    - '0xeffbd'
+  - - S0Q
+    - '0xdbb2e'
+  - - S1Q
+    - '0x27e57'
+  - - S2Q
+    - '0xffafb'
+- tm: 447.5*PER
+  vls:
+  - - S0R
+    - '0x586c2'
+  - - S1R
+    - '0x7a503'
+  - - S2R
+    - '0x5e53'
+  - - S0Q
+    - '0x779d9'
+  - - S1Q
+    - '0x27492'
+  - - S2Q
+    - '0x4469f'
+- tm: 448.5*PER
+  vls:
+  - - S0R
+    - '0xb235b'
+  - - S1R
+    - '0x52b91'
+  - - S2R
+    - '0x674e1'
+  - - S0Q
+    - '0xea7cf'
+  - - S1Q
+    - '0x8156c'
+  - - S2Q
+    - '0x23038'
+- tm: 449.5*PER
+  vls:
+  - - S0R
+    - '0xd2048'
+  - - S1R
+    - '0x86784'
+  - - S2R
+    - '0xb21c8'
+  - - S0Q
+    - '0xce204'
+  - - S1Q
+    - '0x36540'
+  - - S2Q
+    - '0x4415d'
+- tm: 450.5*PER
+  vls:
+  - - S0R
+    - '0xbf198'
+  - - S1R
+    - '0x1829b'
+  - - S2R
+    - '0xaf19f'
+  - - S0Q
+    - '0xec2ca'
+  - - S1Q
+    - '0x96ac7'
+  - - S2Q
+    - '0x70e77'
+- tm: 451.5*PER
+  vls:
+  - - S0R
+    - '0x80553'
+  - - S1R
+    - '0x9ff54'
+  - - S2R
+    - '0xea495'
+  - - S0Q
+    - '0x8749b'
+  - - S1Q
+    - '0x99899'
+  - - S2Q
+    - '0xd3067'
+- tm: 452.5*PER
+  vls:
+  - - S0R
+    - '0xf856'
+  - - S1R
+    - '0xf2fba'
+  - - S2R
+    - '0xd6e40'
+  - - S0Q
+    - '0x63840'
+  - - S1Q
+    - '0xa8e14'
+  - - S2Q
+    - '0x2371b'
+- tm: 453.5*PER
+  vls:
+  - - S0R
+    - '0x44480'
+  - - S1R
+    - '0x99899'
+  - - S2R
+    - '0xc5dfd'
+  - - S0Q
+    - '0x7c5cf'
+  - - S1Q
+    - '0xee757'
+  - - S2Q
+    - '0x9249d'
+- tm: 454.5*PER
+  vls:
+  - - S0R
+    - '0xbbbb8'
+  - - S1R
+    - '0x7b925'
+  - - S2R
+    - '0x7a14d'
+  - - S0Q
+    - '0x45e15'
+  - - S1Q
+    - '0xd3d49'
+  - - S2Q
+    - '0xcffdd'
+- tm: 455.5*PER
+  vls:
+  - - S0R
+    - '0x14bae'
+  - - S1R
+    - '0x48a40'
+  - - S2R
+    - '0xd6f8'
+  - - S0Q
+    - '0x1237d'
+  - - S1Q
+    - '0x678fc'
+  - - S2Q
+    - '0xdd12c'
+- tm: 456.5*PER
+  vls:
+  - - S0R
+    - '0x84b6b'
+  - - S1R
+    - '0xca51a'
+  - - S2R
+    - '0xa489f'
+  - - S0Q
+    - '0x3943f'
+  - - S1Q
+    - '0xa86b8'
+  - - S2Q
+    - '0x71829'
+- tm: 457.5*PER
+  vls:
+  - - S0R
+    - '0x84a0f'
+  - - S1R
+    - '0xa5534'
+  - - S2R
+    - '0x5f793'
+  - - S0Q
+    - '0x73dac'
+  - - S1Q
+    - '0xbbbd5'
+  - - S2Q
+    - '0xfa628'
+- tm: 458.5*PER
+  vls:
+  - - S0R
+    - '0x8ee4e'
+  - - S1R
+    - '0x197bc'
+  - - S2R
+    - '0x35334'
+  - - S0Q
+    - '0x39df6'
+  - - S1Q
+    - '0x93b1f'
+  - - S2Q
+    - '0x18e93'
+- tm: 459.5*PER
+  vls:
+  - - S0R
+    - '0x7556b'
+  - - S1R
+    - '0x4047f'
+  - - S2R
+    - '0xcb392'
+  - - S0Q
+    - '0xf60c5'
+  - - S1Q
+    - '0xb3ce0'
+  - - S2Q
+    - '0x3c8d8'
+- tm: 460.5*PER
+  vls:
+  - - S0R
+    - '0xfc2db'
+  - - S1R
+    - '0x5f010'
+  - - S2R
+    - '0xc3a06'
+  - - S0Q
+    - '0x27183'
+  - - S1Q
+    - '0x83121'
+  - - S2Q
+    - '0x193'
+- tm: 461.5*PER
+  vls:
+  - - S0R
+    - '0xab930'
+  - - S1R
+    - '0x5de61'
+  - - S2R
+    - '0x4b07f'
+  - - S0Q
+    - '0xa6250'
+  - - S1Q
+    - '0x8db75'
+  - - S2Q
+    - '0xce920'
+- tm: 462.5*PER
+  vls:
+  - - S0R
+    - '0xfdb69'
+  - - S1R
+    - '0xc569f'
+  - - S2R
+    - '0x1ed61'
+  - - S0Q
+    - '0x58d4d'
+  - - S1Q
+    - '0x6ccd7'
+  - - S2Q
+    - '0xb2bc1'
+- tm: 463.5*PER
+  vls:
+  - - S0R
+    - '0x6e4a1'
+  - - S1R
+    - '0x67bea'
+  - - S2R
+    - '0xb6e49'
+  - - S0Q
+    - '0x35f53'
+  - - S1Q
+    - '0x309a1'
+  - - S2Q
+    - '0x81c8c'
+- tm: 464.5*PER
+  vls:
+  - - S0R
+    - '0xaefab'
+  - - S1R
+    - '0x2f9eb'
+  - - S2R
+    - '0x1cc26'
+  - - S0Q
+    - '0x389ab'
+  - - S1Q
+    - '0xf69cb'
+  - - S2Q
+    - '0x8f2c3'
+- tm: 465.5*PER
+  vls:
+  - - S0R
+    - '0x14ada'
+  - - S1R
+    - '0xb9625'
+  - - S2R
+    - '0xa526c'
+  - - S0Q
+    - '0x5b559'
+  - - S1Q
+    - '0xbfb1b'
+  - - S2Q
+    - '0x3bc6'
+- tm: 466.5*PER
+  vls:
+  - - S0R
+    - '0x8db18'
+  - - S1R
+    - '0x36302'
+  - - S2R
+    - '0x44ea5'
+  - - S0Q
+    - '0x9ab94'
+  - - S1Q
+    - '0x5c9e9'
+  - - S2Q
+    - '0x79bd'
+- tm: 467.5*PER
+  vls:
+  - - S0R
+    - '0xe4900'
+  - - S1R
+    - '0x28957'
+  - - S2R
+    - '0x755a3'
+  - - S0Q
+    - '0xade3f'
+  - - S1Q
+    - '0x8fee5'
+  - - S2Q
+    - '0x28899'
+- tm: 468.5*PER
+  vls:
+  - - S0R
+    - '0xf4851'
+  - - S1R
+    - '0x20fa4'
+  - - S2R
+    - '0x7bf2c'
+  - - S0Q
+    - '0x4f8bb'
+  - - S1Q
+    - '0xd054a'
+  - - S2Q
+    - '0xa8c0f'
+- tm: 469.5*PER
+  vls:
+  - - S0R
+    - '0x9976d'
+  - - S1R
+    - '0x28f12'
+  - - S2R
+    - '0xd45b0'
+  - - S0Q
+    - '0x230f3'
+  - - S1Q
+    - '0x9fa46'
+  - - S2Q
+    - '0x8c75a'
+- tm: 470.5*PER
+  vls:
+  - - S0R
+    - '0x226a6'
+  - - S1R
+    - '0xf471a'
+  - - S2R
+    - '0x3a180'
+  - - S0Q
+    - '0xcb3f6'
+  - - S1Q
+    - '0x46b79'
+  - - S2Q
+    - '0x67195'
+- tm: 471.5*PER
+  vls:
+  - - S0R
+    - '0x389a3'
+  - - S1R
+    - '0x7c0b'
+  - - S2R
+    - '0x9768c'
+  - - S0Q
+    - '0x59ded'
+  - - S1Q
+    - '0x6b070'
+  - - S2Q
+    - '0xdab43'
+- tm: 472.5*PER
+  vls:
+  - - S0R
+    - '0x5d959'
+  - - S1R
+    - '0x477bf'
+  - - S2R
+    - '0x528d'
+  - - S0Q
+    - '0xc7d3b'
+  - - S1Q
+    - '0xfc8d3'
+  - - S2Q
+    - '0x6976f'
+- tm: 473.5*PER
+  vls:
+  - - S0R
+    - '0x7c44c'
+  - - S1R
+    - '0x31948'
+  - - S2R
+    - '0x3560a'
+  - - S0Q
+    - '0x5efd4'
+  - - S1Q
+    - '0xa9a37'
+  - - S2Q
+    - '0xd89cd'
+- tm: 474.5*PER
+  vls:
+  - - S0R
+    - '0x17539'
+  - - S1R
+    - '0x9647c'
+  - - S2R
+    - '0x2559f'
+  - - S0Q
+    - '0x288c9'
+  - - S1Q
+    - '0xf17ba'
+  - - S2Q
+    - '0xa8975'
+- tm: 475.5*PER
+  vls:
+  - - S0R
+    - '0xaac4a'
+  - - S1R
+    - '0x74aac'
+  - - S2R
+    - '0x5bc1a'
+  - - S0Q
+    - '0x5de72'
+  - - S1Q
+    - '0x221e3'
+  - - S2Q
+    - '0x2631e'
+- tm: 476.5*PER
+  vls:
+  - - S0R
+    - '0xb9de4'
+  - - S1R
+    - '0xf9445'
+  - - S2R
+    - '0x3dc42'
+  - - S0Q
+    - '0x4693c'
+  - - S1Q
+    - '0x53d54'
+  - - S2Q
+    - '0x4647b'
+- tm: 477.5*PER
+  vls:
+  - - S0R
+    - '0x47c0a'
+  - - S1R
+    - '0xb1597'
+  - - S2R
+    - '0xa140a'
+  - - S0Q
+    - '0xb234d'
+  - - S1Q
+    - '0x3e51b'
+  - - S2Q
+    - '0xa35e9'
+- tm: 478.5*PER
+  vls:
+  - - S0R
+    - '0xdee4'
+  - - S1R
+    - '0x193'
+  - - S2R
+    - '0xd9373'
+  - - S0Q
+    - '0x8b261'
+  - - S1Q
+    - '0x87879'
+  - - S2Q
+    - '0xbe4fb'
+- tm: 479.5*PER
+  vls:
+  - - S0R
+    - '0x2056e'
+  - - S1R
+    - '0x5503b'
+  - - S2R
+    - '0x10345'
+  - - S0Q
+    - '0xedaef'
+  - - S1Q
+    - '0xe960a'
+  - - S2Q
+    - '0xe46a2'
+- tm: 480.5*PER
+  vls:
+  - - S0R
+    - '0x82856'
+  - - S1R
+    - '0x2baf7'
+  - - S2R
+    - '0x8cb0c'
+  - - S0Q
+    - '0x270c3'
+  - - S1Q
+    - '0xe6826'
+  - - S2Q
+    - '0xa3b5c'
+- tm: 481.5*PER
+  vls:
+  - - S0R
+    - '0x6100'
+  - - S1R
+    - '0x4ce49'
+  - - S2R
+    - '0x1b479'
+  - - S0Q
+    - '0x1aa15'
+  - - S1Q
+    - '0x35010'
+  - - S2Q
+    - '0x25524'
+- tm: 482.5*PER
+  vls:
+  - - S0R
+    - '0xb314a'
+  - - S1R
+    - '0x115c'
+  - - S2R
+    - '0x1d079'
+  - - S0Q
+    - '0x2b350'
+  - - S1Q
+    - '0x8fff1'
+  - - S2Q
+    - '0x49cb3'
+- tm: 483.5*PER
+  vls:
+  - - S0R
+    - '0xcb1ad'
+  - - S1R
+    - '0x49d77'
+  - - S2R
+    - '0x66c99'
+  - - S0Q
+    - '0xbb3a4'
+  - - S1Q
+    - '0xaa7af'
+  - - S2Q
+    - '0x47275'
+- tm: 484.5*PER
+  vls:
+  - - S0R
+    - '0xad9a'
+  - - S1R
+    - '0xe6759'
+  - - S2R
+    - '0x7b7d0'
+  - - S0Q
+    - '0xed627'
+  - - S1Q
+    - '0x5fd02'
+  - - S2Q
+    - '0x7ac8'
+- tm: 485.5*PER
+  vls:
+  - - S0R
+    - '0xacce0'
+  - - S1R
+    - '0xa4100'
+  - - S2R
+    - '0x64778'
+  - - S0Q
+    - '0x78b81'
+  - - S1Q
+    - '0xa9408'
+  - - S2Q
+    - '0x5ccf4'
+- tm: 486.5*PER
+  vls:
+  - - S0R
+    - '0xe6233'
+  - - S1R
+    - '0x97a07'
+  - - S2R
+    - '0xeea91'
+  - - S0Q
+    - '0xc9776'
+  - - S1Q
+    - '0xd0087'
+  - - S2Q
+    - '0xb76ce'
+- tm: 487.5*PER
+  vls:
+  - - S0R
+    - '0xb4c90'
+  - - S1R
+    - '0x42fad'
+  - - S2R
+    - '0xf666e'
+  - - S0Q
+    - '0xd2079'
+  - - S1Q
+    - '0x6e125'
+  - - S2Q
+    - '0x2fc4f'
+- tm: 488.5*PER
+  vls:
+  - - S0R
+    - '0x53fd'
+  - - S1R
+    - '0xf622'
+  - - S2R
+    - '0xce00d'
+  - - S0Q
+    - '0x8feb5'
+  - - S1Q
+    - '0x5c18a'
+  - - S2Q
+    - '0x6f902'
+- tm: 489.5*PER
+  vls:
+  - - S0R
+    - '0x55ca1'
+  - - S1R
+    - '0x509db'
+  - - S2R
+    - '0xf2d52'
+  - - S0Q
+    - '0x4a89e'
+  - - S1Q
+    - '0x667c4'
+  - - S2Q
+    - '0xac16f'
+- tm: 490.5*PER
+  vls:
+  - - S0R
+    - '0x221a2'
+  - - S1R
+    - '0x6a76d'
+  - - S2R
+    - '0xe7caa'
+  - - S0Q
+    - '0x149a8'
+  - - S1Q
+    - '0xc2b'
+  - - S2Q
+    - '0x4c8b5'
+- tm: 491.5*PER
+  vls:
+  - - S0R
+    - '0xd4ea'
+  - - S1R
+    - '0x72c75'
+  - - S2R
+    - '0xb32cf'
+  - - S0Q
+    - '0xee446'
+  - - S1Q
+    - '0x2c2f9'
+  - - S2Q
+    - '0x1d6ce'
+- tm: 492.5*PER
+  vls:
+  - - S0R
+    - '0xb8aa7'
+  - - S1R
+    - '0x5764f'
+  - - S2R
+    - '0xd4e'
+  - - S0Q
+    - '0x512b0'
+  - - S1Q
+    - '0x4ab17'
+  - - S2Q
+    - '0x51ac9'
+- tm: 493.5*PER
+  vls:
+  - - S0R
+    - '0x654c3'
+  - - S1R
+    - '0x7a94e'
+  - - S2R
+    - '0xa07bc'
+  - - S0Q
+    - '0xd20d7'
+  - - S1Q
+    - '0xbe840'
+  - - S2Q
+    - '0x7a676'
+- tm: 494.5*PER
+  vls:
+  - - S0R
+    - '0xad6f5'
+  - - S1R
+    - '0x8d351'
+  - - S2R
+    - '0x31b47'
+  - - S0Q
+    - '0x39b18'
+  - - S1Q
+    - '0xda8e9'
+  - - S2Q
+    - '0x3f64'
+- tm: 495.5*PER
+  vls:
+  - - S0R
+    - '0xdbcf'
+  - - S1R
+    - '0xf8d3d'
+  - - S2R
+    - '0x708b8'
+  - - S0Q
+    - '0x95598'
+  - - S1Q
+    - '0xce96'
+  - - S2Q
+    - '0x1506'
+- tm: 496.5*PER
+  vls:
+  - - S0R
+    - '0xc4ee6'
+  - - S1R
+    - '0x6ae84'
+  - - S2R
+    - '0x78d4a'
+  - - S0Q
+    - '0xe9230'
+  - - S1Q
+    - '0x70845'
+  - - S2Q
+    - '0x192fe'
+- tm: 497.5*PER
+  vls:
+  - - S0R
+    - '0xef87d'
+  - - S1R
+    - '0x815dd'
+  - - S2R
+    - '0x3e107'
+  - - S0Q
+    - '0xc71c7'
+  - - S1Q
+    - '0xa7707'
+  - - S2Q
+    - '0x209dd'
+- tm: 498.5*PER
+  vls:
+  - - S0R
+    - '0xb2863'
+  - - S1R
+    - '0xf4f29'
+  - - S2R
+    - '0x122ce'
+  - - S0Q
+    - '0x2d9e0'
+  - - S1Q
+    - '0xc533d'
+  - - S2Q
+    - '0x26d70'
+- tm: 499.5*PER
+  vls:
+  - - S0R
+    - '0x574bb'
+  - - S1R
+    - '0x2d8e2'
+  - - S2R
+    - '0xbb231'
+  - - S0Q
+    - '0x8986a'
+  - - S1Q
+    - '0xc0cd7'
+  - - S2Q
+    - '0x5bf63'
+- tm: 500.5*PER
+  vls:
+  - - S0R
+    - '0x55d1e'
+  - - S1R
+    - '0x39ef8'
+  - - S2R
+    - '0x650a3'
+  - - S0Q
+    - '0xd7ab1'
+  - - S1Q
+    - '0x6930d'
+  - - S2Q
+    - '0x26c5b'
+- tm: 501.5*PER
+  vls:
+  - - S0R
+    - '0x19a87'
+  - - S1R
+    - '0x743df'
+  - - S2R
+    - '0x91162'
+  - - S0Q
+    - '0x4ab45'
+  - - S1Q
+    - '0xb9b23'
+  - - S2Q
+    - '0x6924b'
+- tm: 502.5*PER
+  vls:
+  - - S0R
+    - '0xf5ac8'
+  - - S1R
+    - '0x2aad1'
+  - - S2R
+    - '0x71b62'
+  - - S0Q
+    - '0x2341a'
+  - - S1Q
+    - '0x8c47c'
+  - - S2Q
+    - '0xe87c6'
+- tm: 503.5*PER
+  vls:
+  - - S0R
+    - '0xa3c8f'
+  - - S1R
+    - '0x91d9'
+  - - S2R
+    - '0xc34be'
+  - - S0Q
+    - '0xd6b75'
+  - - S1Q
+    - '0xa9f91'
+  - - S2Q
+    - '0xb43e1'
+- tm: 504.5*PER
+  vls:
+  - - S0R
+    - '0xf4f97'
+  - - S1R
+    - '0x5a620'
+  - - S2R
+    - '0xd77c7'
+  - - S0Q
+    - '0xccf97'
+  - - S1Q
+    - '0xf6f26'
+  - - S2Q
+    - '0x83dee'
+- tm: 505.5*PER
+  vls:
+  - - S0R
+    - '0x713ef'
+  - - S1R
+    - '0xd35fe'
+  - - S2R
+    - '0x8c2ae'
+  - - S0Q
+    - '0x55d8e'
+  - - S1Q
+    - '0x2b00c'
+  - - S2Q
+    - '0xf5fe0'
+- tm: 506.5*PER
+  vls:
+  - - S0R
+    - '0x8362b'
+  - - S1R
+    - '0xaf2b5'
+  - - S2R
+    - '0x8325c'
+  - - S0Q
+    - '0x143ca'
+  - - S1Q
+    - '0x5b15f'
+  - - S2Q
+    - '0x3ce96'
+- tm: 507.5*PER
+  vls:
+  - - S0R
+    - '0xeed35'
+  - - S1R
+    - '0x49bd6'
+  - - S2R
+    - '0xe0d0b'
+  - - S0Q
+    - '0x48571'
+  - - S1Q
+    - '0xd1fc6'
+  - - S2Q
+    - '0x4c9c1'
+- tm: 508.5*PER
+  vls:
+  - - S0R
+    - '0x4c8a6'
+  - - S1R
+    - '0x1c3a2'
+  - - S2R
+    - '0x94ab2'
+  - - S0Q
+    - '0xe9ada'
+  - - S1Q
+    - '0xdb4ae'
+  - - S2Q
+    - '0xe4af9'
+- tm: 509.5*PER
+  vls:
+  - - S0R
+    - '0x6424b'
+  - - S1R
+    - '0x8917f'
+  - - S2R
+    - '0x95e4d'
+  - - S0Q
+    - '0x3cb04'
+  - - S1Q
+    - '0x312f3'
+  - - S2Q
+    - '0xafa5a'
+- tm: 510.5*PER
+  vls:
+  - - S0R
+    - '0xf0e38'
+  - - S1R
+    - '0x6a56f'
+  - - S2R
+    - '0x92921'
+  - - S0Q
+    - '0xcd7cf'
+  - - S1Q
+    - '0x732f2'
+  - - S2Q
+    - '0x1461c'
+- tm: 511.5*PER
+  vls:
+  - - S0R
+    - '0xdbe9d'
+  - - S1R
+    - '0xd7265'
+  - - S2R
+    - '0x455a7'
+  - - S0Q
+    - '0x91b33'
+  - - S1Q
+    - '0x880c0'
+  - - S2Q
+    - '0xfb8ce'
+- tm: 512.5*PER
+  vls:
+  - - S0R
+    - '0x68dc6'
+  - - S1R
+    - '0x625b0'
+  - - S2R
+    - '0xe5b71'
+  - - S0Q
+    - '0x20a29'
+  - - S1Q
+    - '0x80036'
+  - - S2Q
+    - '0x5d9b0'
+- tm: 513.5*PER
+  vls:
+  - - S0R
+    - '0xf218b'
+  - - S1R
+    - '0x7e051'
+  - - S2R
+    - '0xd2607'
+  - - S0Q
+    - '0x3400f'
+  - - S1Q
+    - '0x1c99d'
+  - - S2Q
+    - '0x358f3'
+- tm: 514.5*PER
+  vls:
+  - - S0R
+    - '0x9626f'
+  - - S1R
+    - '0xe8c20'
+  - - S2R
+    - '0x7db13'
+  - - S0Q
+    - '0xa570f'
+  - - S1Q
+    - '0x270d9'
+  - - S2Q
+    - '0x13bea'
+- tm: 515.5*PER
+  vls:
+  - - S0R
+    - '0xe054f'
+  - - S1R
+    - '0x310b3'
+  - - S2R
+    - '0xd1376'
+  - - S0Q
+    - '0xcc049'
+  - - S1Q
+    - '0xf8881'
+  - - S2Q
+    - '0xc7998'
+- tm: 516.5*PER
+  vls:
+  - - S0R
+    - '0x7d04f'
+  - - S1R
+    - '0xac6f1'
+  - - S2R
+    - '0x24e66'
+  - - S0Q
+    - '0x1a703'
+  - - S1Q
+    - '0xa7930'
+  - - S2Q
+    - '0xb3647'
+- tm: 517.5*PER
+  vls:
+  - - S0R
+    - '0xd67f7'
+  - - S1R
+    - '0x9f95a'
+  - - S2R
+    - '0x455aa'
+  - - S0Q
+    - '0x5374a'
+  - - S1Q
+    - '0xc2625'
+  - - S2Q
+    - '0x34a9c'
+- tm: 518.5*PER
+  vls:
+  - - S0R
+    - '0x7b713'
+  - - S1R
+    - '0xbdde5'
+  - - S2R
+    - '0x62f62'
+  - - S0Q
+    - '0x8d05a'
+  - - S1Q
+    - '0xfba76'
+  - - S2Q
+    - '0x99c3d'
+- tm: 519.5*PER
+  vls:
+  - - S0R
+    - '0xb2de4'
+  - - S1R
+    - '0x49e9c'
+  - - S2R
+    - '0xf859b'
+  - - S0Q
+    - '0xe7e'
+  - - S1Q
+    - '0xc662a'
+  - - S2Q
+    - '0xe9c09'
+- tm: 520.5*PER
+  vls:
+  - - S0R
+    - '0xd4302'
+  - - S1R
+    - '0xc41ea'
+  - - S2R
+    - '0x36514'
+  - - S0Q
+    - '0x6f035'
+  - - S1Q
+    - '0xbecf1'
+  - - S2Q
+    - '0x4f177'
+- tm: 521.5*PER
+  vls:
+  - - S0R
+    - '0x1968d'
+  - - S1R
+    - '0x415d8'
+  - - S2R
+    - '0xc4875'
+  - - S0Q
+    - '0x700'
+  - - S1Q
+    - '0xb034e'
+  - - S2Q
+    - '0xd7427'
+- tm: 522.5*PER
+  vls:
+  - - S0R
+    - '0x665e4'
+  - - S1R
+    - '0x3417e'
+  - - S2R
+    - '0x9500a'
+  - - S0Q
+    - '0xaa7d5'
+  - - S1Q
+    - '0xf66dc'
+  - - S2Q
+    - '0xb8225'
+- tm: 523.5*PER
+  vls:
+  - - S0R
+    - '0xaf0fd'
+  - - S1R
+    - '0xd3b1e'
+  - - S2R
+    - '0x4c019'
+  - - S0Q
+    - '0x27c33'
+  - - S1Q
+    - '0xf6b1b'
+  - - S2Q
+    - '0x9f546'
+- tm: 524.5*PER
+  vls:
+  - - S0R
+    - '0xc8091'
+  - - S1R
+    - '0xf8990'
+  - - S2R
+    - '0x4d604'
+  - - S0Q
+    - '0xfb21'
+  - - S1Q
+    - '0x6adb1'
+  - - S2Q
+    - '0xa8f2c'
+- tm: 525.5*PER
+  vls:
+  - - S0R
+    - '0x58231'
+  - - S1R
+    - '0xe89bd'
+  - - S2R
+    - '0x7172a'
+  - - S0Q
+    - '0xdda4a'
+  - - S1Q
+    - '0xd694f'
+  - - S2Q
+    - '0xdad7'
+- tm: 526.5*PER
+  vls:
+  - - S0R
+    - '0x61550'
+  - - S1R
+    - '0x6dab5'
+  - - S2R
+    - '0xf1664'
+  - - S0Q
+    - '0xc94d3'
+  - - S1Q
+    - '0x4e940'
+  - - S2Q
+    - '0x1c9d3'
+- tm: 527.5*PER
+  vls:
+  - - S0R
+    - '0x5ad5d'
+  - - S1R
+    - '0xd21d1'
+  - - S2R
+    - '0x4b510'
+  - - S0Q
+    - '0xe042c'
+  - - S1Q
+    - '0xc9bbf'
+  - - S2Q
+    - '0xc719f'
+- tm: 528.5*PER
+  vls:
+  - - S0R
+    - '0x1c074'
+  - - S1R
+    - '0x80382'
+  - - S2R
+    - '0x28522'
+  - - S0Q
+    - '0x307d9'
+  - - S1Q
+    - '0xcf5aa'
+  - - S2Q
+    - '0xee928'
+- tm: 529.5*PER
+  vls:
+  - - S0R
+    - '0xbe9e5'
+  - - S1R
+    - '0x245f'
+  - - S2R
+    - '0x2753d'
+  - - S0Q
+    - '0xbc77e'
+  - - S1Q
+    - '0x6c4fd'
+  - - S2Q
+    - '0x39570'
+- tm: 530.5*PER
+  vls:
+  - - S0R
+    - '0xf327'
+  - - S1R
+    - '0xace96'
+  - - S2R
+    - '0xd8589'
+  - - S0Q
+    - '0x349a7'
+  - - S1Q
+    - '0xe090c'
+  - - S2Q
+    - '0x3ba7d'
+- tm: 531.5*PER
+  vls:
+  - - S0R
+    - '0xa24c'
+  - - S1R
+    - '0x20401'
+  - - S2R
+    - '0xc8df2'
+  - - S0Q
+    - '0x38655'
+  - - S1Q
+    - '0x3f44a'
+  - - S2Q
+    - '0xd5346'
+- tm: 532.5*PER
+  vls:
+  - - S0R
+    - '0xfbbdd'
+  - - S1R
+    - '0xca3f1'
+  - - S2R
+    - '0x272bc'
+  - - S0Q
+    - '0xa8b6a'
+  - - S1Q
+    - '0xf20bf'
+  - - S2Q
+    - '0x66970'
+- tm: 533.5*PER
+  vls:
+  - - S0R
+    - '0x4b977'
+  - - S1R
+    - '0xe53ff'
+  - - S2R
+    - '0x8e097'
+  - - S0Q
+    - '0x7337f'
+  - - S1Q
+    - '0x8c8c4'
+  - - S2Q
+    - '0x8db90'
+- tm: 534.5*PER
+  vls:
+  - - S0R
+    - '0xcbbcf'
+  - - S1R
+    - '0xf09b8'
+  - - S2R
+    - '0x5a4e3'
+  - - S0Q
+    - '0xd57fb'
+  - - S1Q
+    - '0xc8313'
+  - - S2Q
+    - '0xc82ca'
+- tm: 535.5*PER
+  vls:
+  - - S0R
+    - '0xccd1d'
+  - - S1R
+    - '0x889fe'
+  - - S2R
+    - '0xa899d'
+  - - S0Q
+    - '0x2def8'
+  - - S1Q
+    - '0xd3f2'
+  - - S2Q
+    - '0xc47c'
+- tm: 536.5*PER
+  vls:
+  - - S0R
+    - '0x73461'
+  - - S1R
+    - '0xa4462'
+  - - S2R
+    - '0x385c1'
+  - - S0Q
+    - '0x49f97'
+  - - S1Q
+    - '0xfed2a'
+  - - S2Q
+    - '0x54148'
+- tm: 537.5*PER
+  vls:
+  - - S0R
+    - '0x6b970'
+  - - S1R
+    - '0x2a164'
+  - - S2R
+    - '0xe1e87'
+  - - S0Q
+    - '0x8b738'
+  - - S1Q
+    - '0x6af40'
+  - - S2Q
+    - '0x7216f'
+- tm: 538.5*PER
+  vls:
+  - - S0R
+    - '0x4256e'
+  - - S1R
+    - '0x11b90'
+  - - S2R
+    - '0x30c07'
+  - - S0Q
+    - '0xa366c'
+  - - S1Q
+    - '0xb7812'
+  - - S2Q
+    - '0xdf983'
+- tm: 539.5*PER
+  vls:
+  - - S0R
+    - '0x19def'
+  - - S1R
+    - '0x2f6b1'
+  - - S2R
+    - '0x79940'
+  - - S0Q
+    - '0x5de56'
+  - - S1Q
+    - '0x87b2e'
+  - - S2Q
+    - '0x9d939'
+- tm: 540.5*PER
+  vls:
+  - - S0R
+    - '0xf4557'
+  - - S1R
+    - '0xbda7c'
+  - - S2R
+    - '0xd5966'
+  - - S0Q
+    - '0x116b2'
+  - - S1Q
+    - '0x11d19'
+  - - S2Q
+    - '0x2d70a'
+- tm: 541.5*PER
+  vls:
+  - - S0R
+    - '0x5b9f3'
+  - - S1R
+    - '0x1ed5f'
+  - - S2R
+    - '0x6db94'
+  - - S0Q
+    - '0x82ad9'
+  - - S1Q
+    - '0xc698e'
+  - - S2Q
+    - '0x5ac9a'
+- tm: 542.5*PER
+  vls:
+  - - S0R
+    - '0x1ab5e'
+  - - S1R
+    - '0xe3be4'
+  - - S2R
+    - '0xb19df'
+  - - S0Q
+    - '0x3fbe5'
+  - - S1Q
+    - '0x4a7c0'
+  - - S2Q
+    - '0x10d0b'
+- tm: 543.5*PER
+  vls:
+  - - S0R
+    - '0x9b19a'
+  - - S1R
+    - '0x3d1d0'
+  - - S2R
+    - '0x5cd1c'
+  - - S0Q
+    - '0xc7d50'
+  - - S1Q
+    - '0x2bc81'
+  - - S2Q
+    - '0x7c6f6'
+- tm: 544.5*PER
+  vls:
+  - - S0R
+    - '0xda6f0'
+  - - S1R
+    - '0x2157a'
+  - - S2R
+    - '0xd6dc6'
+  - - S0Q
+    - '0x1120a'
+  - - S1Q
+    - '0x5bcd3'
+  - - S2Q
+    - '0x19a0e'
+- tm: 545.5*PER
+  vls:
+  - - S0R
+    - '0x5f28c'
+  - - S1R
+    - '0x72e9'
+  - - S2R
+    - '0x36099'
+  - - S0Q
+    - '0xad88a'
+  - - S1Q
+    - '0x598aa'
+  - - S2Q
+    - '0x1029b'
+- tm: 546.5*PER
+  vls:
+  - - S0R
+    - '0x6a1db'
+  - - S1R
+    - '0xd26c1'
+  - - S2R
+    - '0x1f031'
+  - - S0Q
+    - '0x35f4c'
+  - - S1Q
+    - '0xeb22f'
+  - - S2Q
+    - '0x75ea3'
+- tm: 547.5*PER
+  vls:
+  - - S0R
+    - '0x71f35'
+  - - S1R
+    - '0x5b7ee'
+  - - S2R
+    - '0x41ccb'
+  - - S0Q
+    - '0x535a9'
+  - - S1Q
+    - '0x42b1f'
+  - - S2Q
+    - '0xf4033'
+- tm: 548.5*PER
+  vls:
+  - - S0R
+    - '0x293cf'
+  - - S1R
+    - '0xc377c'
+  - - S2R
+    - '0x79533'
+  - - S0Q
+    - '0x6df0b'
+  - - S1Q
+    - '0x69f2f'
+  - - S2Q
+    - '0x5b719'
+- tm: 549.5*PER
+  vls:
+  - - S0R
+    - '0xcb1c7'
+  - - S1R
+    - '0xb0b38'
+  - - S2R
+    - '0x53051'
+  - - S0Q
+    - '0xc911e'
+  - - S1Q
+    - '0x371b5'
+  - - S2Q
+    - '0xb192b'
+- tm: 550.5*PER
+  vls:
+  - - S0R
+    - '0x2b42b'
+  - - S1R
+    - '0xfe1a0'
+  - - S2R
+    - '0xb5652'
+  - - S0Q
+    - '0xc18ad'
+  - - S1Q
+    - '0x28e0c'
+  - - S2Q
+    - '0xef917'
+- tm: 551.5*PER
+  vls:
+  - - S0R
+    - '0x270e4'
+  - - S1R
+    - '0x77451'
+  - - S2R
+    - '0x158f2'
+  - - S0Q
+    - '0x982d5'
+  - - S1Q
+    - '0x8b186'
+  - - S2Q
+    - '0x69fee'
+- tm: 552.5*PER
+  vls:
+  - - S0R
+    - '0x54ed8'
+  - - S1R
+    - '0xbdc66'
+  - - S2R
+    - '0xbec04'
+  - - S0Q
+    - '0xa94ee'
+  - - S1Q
+    - '0x5ce04'
+  - - S2Q
+    - '0x51fd2'
+- tm: 553.5*PER
+  vls:
+  - - S0R
+    - '0xd8207'
+  - - S1R
+    - '0x9beb'
+  - - S2R
+    - '0x3e5ea'
+  - - S0Q
+    - '0xaccd1'
+  - - S1Q
+    - '0x613fc'
+  - - S2Q
+    - '0x32628'
+- tm: 554.5*PER
+  vls:
+  - - S0R
+    - '0xc5b12'
+  - - S1R
+    - '0xc0a77'
+  - - S2R
+    - '0xde84a'
+  - - S0Q
+    - '0xcd12d'
+  - - S1Q
+    - '0xcec4c'
+  - - S2Q
+    - '0x9e955'
+- tm: 555.5*PER
+  vls:
+  - - S0R
+    - '0xae145'
+  - - S1R
+    - '0xe6412'
+  - - S2R
+    - '0x7d891'
+  - - S0Q
+    - '0x97af9'
+  - - S1Q
+    - '0x6d111'
+  - - S2Q
+    - '0x1047'
+- tm: 556.5*PER
+  vls:
+  - - S0R
+    - '0xed61d'
+  - - S1R
+    - '0xffd56'
+  - - S2R
+    - '0x559de'
+  - - S0Q
+    - '0x70157'
+  - - S1Q
+    - '0x6993c'
+  - - S2Q
+    - '0x231b8'
+- tm: 557.5*PER
+  vls:
+  - - S0R
+    - '0xafa7c'
+  - - S1R
+    - '0x18a6c'
+  - - S2R
+    - '0x8b81c'
+  - - S0Q
+    - '0x45c8c'
+  - - S1Q
+    - '0xe834c'
+  - - S2Q
+    - '0x84f16'
+- tm: 558.5*PER
+  vls:
+  - - S0R
+    - '0x54c55'
+  - - S1R
+    - '0xd96f1'
+  - - S2R
+    - '0xd39fe'
+  - - S0Q
+    - '0x5ac1d'
+  - - S1Q
+    - '0xbf110'
+  - - S2Q
+    - '0x934f3'
+- tm: 559.5*PER
+  vls:
+  - - S0R
+    - '0x23079'
+  - - S1R
+    - '0x516a3'
+  - - S2R
+    - '0xea103'
+  - - S0Q
+    - '0xd55c3'
+  - - S1Q
+    - '0xb3131'
+  - - S2Q
+    - '0x480ef'
+- tm: 560.5*PER
+  vls:
+  - - S0R
+    - '0xee0a6'
+  - - S1R
+    - '0x2eff9'
+  - - S2R
+    - '0x865dd'
+  - - S0Q
+    - '0xcda6'
+  - - S1Q
+    - '0xe1434'
+  - - S2Q
+    - '0x83ff6'
+- tm: 561.5*PER
+  vls:
+  - - S0R
+    - '0x8925e'
+  - - S1R
+    - '0xf2ff3'
+  - - S2R
+    - '0xe61a9'
+  - - S0Q
+    - '0xe1a68'
+  - - S1Q
+    - '0xcd1ee'
+  - - S2Q
+    - '0x8cb5e'
+- tm: 562.5*PER
+  vls:
+  - - S0R
+    - '0x32787'
+  - - S1R
+    - '0xa0649'
+  - - S2R
+    - '0xe2574'
+  - - S0Q
+    - '0x6205d'
+  - - S1Q
+    - '0x29a87'
+  - - S2Q
+    - '0xf49af'
+- tm: 563.5*PER
+  vls:
+  - - S0R
+    - '0x82541'
+  - - S1R
+    - '0x1fb90'
+  - - S2R
+    - '0x57edc'
+  - - S0Q
+    - '0xa23f1'
+  - - S1Q
+    - '0x70c7e'
+  - - S2Q
+    - '0x2bba1'
+- tm: 564.5*PER
+  vls:
+  - - S0R
+    - '0x48d34'
+  - - S1R
+    - '0xa2a73'
+  - - S2R
+    - '0x4e07b'
+  - - S0Q
+    - '0xbb41f'
+  - - S1Q
+    - '0xbd3f7'
+  - - S2Q
+    - '0x27873'
+- tm: 565.5*PER
+  vls:
+  - - S0R
+    - '0x66242'
+  - - S1R
+    - '0xb9d25'
+  - - S2R
+    - '0x842a3'
+  - - S0Q
+    - '0xfdd6'
+  - - S1Q
+    - '0x263b6'
+  - - S2Q
+    - '0xa36a0'
+- tm: 566.5*PER
+  vls:
+  - - S0R
+    - '0x28f3f'
+  - - S1R
+    - '0xc135f'
+  - - S2R
+    - '0xb0d80'
+  - - S0Q
+    - '0x14f6'
+  - - S1Q
+    - '0x68431'
+  - - S2Q
+    - '0xcf104'
+- tm: 567.5*PER
+  vls:
+  - - S0R
+    - '0x913fd'
+  - - S1R
+    - '0x6614b'
+  - - S2R
+    - '0xe8e36'
+  - - S0Q
+    - '0xfb83e'
+  - - S1Q
+    - '0x16d31'
+  - - S2Q
+    - '0x52843'
+- tm: 568.5*PER
+  vls:
+  - - S0R
+    - '0x425bc'
+  - - S1R
+    - '0x4bcb8'
+  - - S2R
+    - '0xd81e4'
+  - - S0Q
+    - '0xd14b1'
+  - - S1Q
+    - '0xafe07'
+  - - S2Q
+    - '0x2d175'
+- tm: 569.5*PER
+  vls:
+  - - S0R
+    - '0xcdbbc'
+  - - S1R
+    - '0x55ca5'
+  - - S2R
+    - '0x26f6f'
+  - - S0Q
+    - '0xb33be'
+  - - S1Q
+    - '0x6df73'
+  - - S2Q
+    - '0x145f5'
+- tm: 570.5*PER
+  vls:
+  - - S0R
+    - '0xda2b0'
+  - - S1R
+    - '0x17ede'
+  - - S2R
+    - '0xf7ff1'
+  - - S0Q
+    - '0x4d263'
+  - - S1Q
+    - '0xb6457'
+  - - S2Q
+    - '0xdecd3'
+- tm: 571.5*PER
+  vls:
+  - - S0R
+    - '0xf8084'
+  - - S1R
+    - '0x16a4b'
+  - - S2R
+    - '0x57add'
+  - - S0Q
+    - '0x57976'
+  - - S1Q
+    - '0xaab58'
+  - - S2Q
+    - '0x565cb'
+- tm: 572.5*PER
+  vls:
+  - - S0R
+    - '0xeed61'
+  - - S1R
+    - '0xcca28'
+  - - S2R
+    - '0x29c7d'
+  - - S0Q
+    - '0x64a0d'
+  - - S1Q
+    - '0x9c835'
+  - - S2Q
+    - '0x98aa9'
+- tm: 573.5*PER
+  vls:
+  - - S0R
+    - '0x50854'
+  - - S1R
+    - '0xf3c68'
+  - - S2R
+    - '0x8622d'
+  - - S0Q
+    - '0x27d84'
+  - - S1Q
+    - '0xe13b6'
+  - - S2Q
+    - '0x3335a'
+- tm: 574.5*PER
+  vls:
+  - - S0R
+    - '0x6fec1'
+  - - S1R
+    - '0x32cd9'
+  - - S2R
+    - '0x1ef28'
+  - - S0Q
+    - '0x1a285'
+  - - S1Q
+    - '0x82fa7'
+  - - S2Q
+    - '0x500c6'
+- tm: 575.5*PER
+  vls:
+  - - S0R
+    - '0x9620f'
+  - - S1R
+    - '0xae80a'
+  - - S2R
+    - '0x46921'
+  - - S0Q
+    - '0x38557'
+  - - S1Q
+    - '0xcdd05'
+  - - S2Q
+    - '0x4941e'
+- tm: 576.5*PER
+  vls:
+  - - S0R
+    - '0x4c232'
+  - - S1R
+    - '0xfbf1b'
+  - - S2R
+    - '0x7a374'
+  - - S0Q
+    - '0x7c525'
+  - - S1Q
+    - '0x8ed00'
+  - - S2Q
+    - '0x42296'
+- tm: 577.5*PER
+  vls:
+  - - S0R
+    - '0x6f33'
+  - - S1R
+    - '0x88dfa'
+  - - S2R
+    - '0xe60b4'
+  - - S0Q
+    - '0x3e2bb'
+  - - S1Q
+    - '0xa0197'
+  - - S2Q
+    - '0xc2e66'
+- tm: 578.5*PER
+  vls:
+  - - S0R
+    - '0x47e6d'
+  - - S1R
+    - '0xffd85'
+  - - S2R
+    - '0xea122'
+  - - S0Q
+    - '0xefe26'
+  - - S1Q
+    - '0xc45ae'
+  - - S2Q
+    - '0xe2b70'
+- tm: 579.5*PER
+  vls:
+  - - S0R
+    - '0x98806'
+  - - S1R
+    - '0x26bd7'
+  - - S2R
+    - '0x7f860'
+  - - S0Q
+    - '0xf11ea'
+  - - S1Q
+    - '0xb0bb0'
+  - - S2Q
+    - '0x37e88'
+- tm: 580.5*PER
+  vls:
+  - - S0R
+    - '0x39543'
+  - - S1R
+    - '0x22b76'
+  - - S2R
+    - '0x74db7'
+  - - S0Q
+    - '0x8996e'
+  - - S1Q
+    - '0x5ff9'
+  - - S2Q
+    - '0xe9227'
+- tm: 581.5*PER
+  vls:
+  - - S0R
+    - '0xe015'
+  - - S1R
+    - '0x91a22'
+  - - S2R
+    - '0x996bf'
+  - - S0Q
+    - '0x7a5b5'
+  - - S1Q
+    - '0x87516'
+  - - S2Q
+    - '0x99b2b'
+- tm: 582.5*PER
+  vls:
+  - - S0R
+    - '0xd887c'
+  - - S1R
+    - '0x8493'
+  - - S2R
+    - '0xa353c'
+  - - S0Q
+    - '0x58eef'
+  - - S1Q
+    - '0xbd87f'
+  - - S2Q
+    - '0x6eabc'
+- tm: 583.5*PER
+  vls:
+  - - S0R
+    - '0xaba1d'
+  - - S1R
+    - '0xd8d34'
+  - - S2R
+    - '0x654c0'
+  - - S0Q
+    - '0xa18d4'
+  - - S1Q
+    - '0xba9e8'
+  - - S2Q
+    - '0x886a6'
+- tm: 584.5*PER
+  vls:
+  - - S0R
+    - '0x2d0ad'
+  - - S1R
+    - '0x8bd2d'
+  - - S2R
+    - '0xf848c'
+  - - S0Q
+    - '0x95c0f'
+  - - S1Q
+    - '0x9db13'
+  - - S2Q
+    - '0x6bdb4'
+- tm: 585.5*PER
+  vls:
+  - - S0R
+    - '0x70149'
+  - - S1R
+    - '0xdd845'
+  - - S2R
+    - '0xad456'
+  - - S0Q
+    - '0x7d2b1'
+  - - S1Q
+    - '0x71183'
+  - - S2Q
+    - '0xa9a4a'
+- tm: 586.5*PER
+  vls:
+  - - S0R
+    - '0x4d149'
+  - - S1R
+    - '0xe855c'
+  - - S2R
+    - '0xa1a1b'
+  - - S0Q
+    - '0x8dbd2'
+  - - S1Q
+    - '0xf73a2'
+  - - S2Q
+    - '0xa05f3'
+- tm: 587.5*PER
+  vls:
+  - - S0R
+    - '0x96cb2'
+  - - S1R
+    - '0x9203a'
+  - - S2R
+    - '0xe35d8'
+  - - S0Q
+    - '0xbd12a'
+  - - S1Q
+    - '0x6424e'
+  - - S2Q
+    - '0x8b373'
+- tm: 588.5*PER
+  vls:
+  - - S0R
+    - '0xf558b'
+  - - S1R
+    - '0xb098f'
+  - - S2R
+    - '0xed796'
+  - - S0Q
+    - '0xd159d'
+  - - S1Q
+    - '0xc23c4'
+  - - S2Q
+    - '0x25a8'
+- tm: 589.5*PER
+  vls:
+  - - S0R
+    - '0x15d1c'
+  - - S1R
+    - '0xe733d'
+  - - S2R
+    - '0xe889d'
+  - - S0Q
+    - '0x72f64'
+  - - S1Q
+    - '0x909ef'
+  - - S2Q
+    - '0x35f2b'
+- tm: 590.5*PER
+  vls:
+  - - S0R
+    - '0x75dff'
+  - - S1R
+    - '0xaa83a'
+  - - S2R
+    - '0xd10b4'
+  - - S0Q
+    - '0x27f97'
+  - - S1Q
+    - '0x94a9e'
+  - - S2Q
+    - '0xaa389'
+- tm: 591.5*PER
+  vls:
+  - - S0R
+    - '0xd4b61'
+  - - S1R
+    - '0x78582'
+  - - S2R
+    - '0x90e97'
+  - - S0Q
+    - '0xc51a4'
+  - - S1Q
+    - '0x2cadd'
+  - - S2Q
+    - '0x26bfb'
+- tm: 592.5*PER
+  vls:
+  - - S0R
+    - '0xeffd2'
+  - - S1R
+    - '0x4fee8'
+  - - S2R
+    - '0x38472'
+  - - S0Q
+    - '0x198de'
+  - - S1Q
+    - '0x84062'
+  - - S2Q
+    - '0x5e7'
+- tm: 593.5*PER
+  vls:
+  - - S0R
+    - '0x39fa1'
+  - - S1R
+    - '0xe76a5'
+  - - S2R
+    - '0x11e83'
+  - - S0Q
+    - '0x35d3d'
+  - - S1Q
+    - '0x7ec57'
+  - - S2Q
+    - '0xa1237'
+- tm: 594.5*PER
+  vls:
+  - - S0R
+    - '0x68074'
+  - - S1R
+    - '0x66100'
+  - - S2R
+    - '0x1b45e'
+  - - S0Q
+    - '0xe8c42'
+  - - S1Q
+    - '0xd5861'
+  - - S2Q
+    - '0x21251'
+- tm: 595.5*PER
+  vls:
+  - - S0R
+    - '0x8fef9'
+  - - S1R
+    - '0x9da01'
+  - - S2R
+    - '0x99eaa'
+  - - S0Q
+    - '0x8917d'
+  - - S1Q
+    - '0x279ad'
+  - - S2Q
+    - '0x6ac39'
+- tm: 596.5*PER
+  vls:
+  - - S0R
+    - '0x5904a'
+  - - S1R
+    - '0xf5364'
+  - - S2R
+    - '0xbd865'
+  - - S0Q
+    - '0x6451c'
+  - - S1Q
+    - '0x9cae1'
+  - - S2Q
+    - '0x76364'
+- tm: 597.5*PER
+  vls:
+  - - S0R
+    - '0x6497e'
+  - - S1R
+    - '0xe91d7'
+  - - S2R
+    - '0x562ae'
+  - - S0Q
+    - '0x1a81f'
+  - - S1Q
+    - '0xe77ff'
+  - - S2Q
+    - '0xa2f74'
+- tm: 598.5*PER
+  vls:
+  - - S0R
+    - '0x7aeba'
+  - - S1R
+    - '0xcbd2e'
+  - - S2R
+    - '0x35cc4'
+  - - S0Q
+    - '0x33da4'
+  - - S1Q
+    - '0xac3db'
+  - - S2Q
+    - '0x1fc9'
+- tm: 599.5*PER
+  vls:
+  - - S0R
+    - '0xa3c33'
+  - - S1R
+    - '0xb7be1'
+  - - S2R
+    - '0xb5694'
+  - - S0Q
+    - '0x8b93f'
+  - - S1Q
+    - '0x4506e'
+  - - S2Q
+    - '0xc4dc'
+- tm: 600.5*PER
+  vls:
+  - - S0R
+    - '0x755ce'
+  - - S1R
+    - '0x8df0b'
+  - - S2R
+    - '0x58bee'
+  - - S0Q
+    - '0xe05d8'
+  - - S1Q
+    - '0xae64'
+  - - S2Q
+    - '0x3843'
+- tm: 601.5*PER
+  vls:
+  - - S0R
+    - '0x7a821'
+  - - S1R
+    - '0x6694b'
+  - - S2R
+    - '0xa479f'
+  - - S0Q
+    - '0xbdfc6'
+  - - S1Q
+    - '0x7fece'
+  - - S2Q
+    - '0x76e18'
+- tm: 602.5*PER
+  vls:
+  - - S0R
+    - '0xe7743'
+  - - S1R
+    - '0xe5fc3'
+  - - S2R
+    - '0x4d58a'
+  - - S0Q
+    - '0x2244c'
+  - - S1Q
+    - '0xb0f21'
+  - - S2Q
+    - '0xbdda1'
+- tm: 603.5*PER
+  vls:
+  - - S0R
+    - '0xd1b91'
+  - - S1R
+    - '0x7fd06'
+  - - S2R
+    - '0xba2ac'
+  - - S0Q
+    - '0x7b960'
+  - - S1Q
+    - '0x28776'
+  - - S2Q
+    - '0xb6535'
+- tm: 604.5*PER
+  vls:
+  - - S0R
+    - '0xf84c7'
+  - - S1R
+    - '0x84ce2'
+  - - S2R
+    - '0x2f13e'
+  - - S0Q
+    - '0xc848f'
+  - - S1Q
+    - '0x8b21'
+  - - S2Q
+    - '0x6d0b0'
+- tm: 605.5*PER
+  vls:
+  - - S0R
+    - '0x97b8d'
+  - - S1R
+    - '0xa710f'
+  - - S2R
+    - '0x4b664'
+  - - S0Q
+    - '0x4b65a'
+  - - S1Q
+    - '0x55fd9'
+  - - S2Q
+    - '0x25dea'
+- tm: 606.5*PER
+  vls:
+  - - S0R
+    - '0x26f14'
+  - - S1R
+    - '0xc5a6a'
+  - - S2R
+    - '0xce4a6'
+  - - S0Q
+    - '0x8d31d'
+  - - S1Q
+    - '0x9455'
+  - - S2Q
+    - '0x55d91'
+- tm: 607.5*PER
+  vls:
+  - - S0R
+    - '0x52219'
+  - - S1R
+    - '0x9dc52'
+  - - S2R
+    - '0xfd699'
+  - - S0Q
+    - '0x7e20b'
+  - - S1Q
+    - '0x20718'
+  - - S2Q
+    - '0x9120f'
+- tm: 608.5*PER
+  vls:
+  - - S0R
+    - '0xb337d'
+  - - S1R
+    - '0xb45a7'
+  - - S2R
+    - '0xa2139'
+  - - S0Q
+    - '0x4bb44'
+  - - S1Q
+    - '0x5b917'
+  - - S2Q
+    - '0x2cf7c'
+- tm: 609.5*PER
+  vls:
+  - - S0R
+    - '0x9fe61'
+  - - S1R
+    - '0x4fd2'
+  - - S2R
+    - '0x29dc9'
+  - - S0Q
+    - '0xe312c'
+  - - S1Q
+    - '0xd49c4'
+  - - S2Q
+    - '0x450f8'
+- tm: 610.5*PER
+  vls:
+  - - S0R
+    - '0xd86d8'
+  - - S1R
+    - '0xacbd9'
+  - - S2R
+    - '0xb1551'
+  - - S0Q
+    - '0x3cd5'
+  - - S1Q
+    - '0x98c0'
+  - - S2Q
+    - '0xaa73c'
+- tm: 611.5*PER
+  vls:
+  - - S0R
+    - '0x53918'
+  - - S1R
+    - '0x7efd3'
+  - - S2R
+    - '0x28f33'
+  - - S0Q
+    - '0x3f0fb'
+  - - S1Q
+    - '0xfa32c'
+  - - S2Q
+    - '0x703d6'
+- tm: 612.5*PER
+  vls:
+  - - S0R
+    - '0x3c84'
+  - - S1R
+    - '0x57d29'
+  - - S2R
+    - '0xc47d5'
+  - - S0Q
+    - '0xc6b37'
+  - - S1Q
+    - '0xf2220'
+  - - S2Q
+    - '0xc1eb6'
+- tm: 613.5*PER
+  vls:
+  - - S0R
+    - '0xed9f5'
+  - - S1R
+    - '0xe4402'
+  - - S2R
+    - '0x39fbe'
+  - - S0Q
+    - '0x3a251'
+  - - S1Q
+    - '0xe067d'
+  - - S2Q
+    - '0x8ea6a'
+- tm: 614.5*PER
+  vls:
+  - - S0R
+    - '0x1f0de'
+  - - S1R
+    - '0x8b758'
+  - - S2R
+    - '0x6ee15'
+  - - S0Q
+    - '0xa2a68'
+  - - S1Q
+    - '0xbf0bf'
+  - - S2Q
+    - '0x8fc83'
+- tm: 615.5*PER
+  vls:
+  - - S0R
+    - '0x71243'
+  - - S1R
+    - '0xe6712'
+  - - S2R
+    - '0x3a6d0'
+  - - S0Q
+    - '0x44c3'
+  - - S1Q
+    - '0x9c785'
+  - - S2Q
+    - '0xb7624'
+- tm: 616.5*PER
+  vls:
+  - - S0R
+    - '0x63ea2'
+  - - S1R
+    - '0xe569f'
+  - - S2R
+    - '0xd8444'
+  - - S0Q
+    - '0x9e9d6'
+  - - S1Q
+    - '0xd2621'
+  - - S2Q
+    - '0x1574c'
+- tm: 617.5*PER
+  vls:
+  - - S0R
+    - '0x15514'
+  - - S1R
+    - '0x9ab22'
+  - - S2R
+    - '0xd2893'
+  - - S0Q
+    - '0x18130'
+  - - S1Q
+    - '0x3665b'
+  - - S2Q
+    - '0x81bb3'
+- tm: 618.5*PER
+  vls:
+  - - S0R
+    - '0x36928'
+  - - S1R
+    - '0xcfb75'
+  - - S2R
+    - '0xfd07f'
+  - - S0Q
+    - '0xa4d69'
+  - - S1Q
+    - '0xf1d79'
+  - - S2Q
+    - '0x2c9a9'
+- tm: 619.5*PER
+  vls:
+  - - S0R
+    - '0x92d59'
+  - - S1R
+    - '0xd0172'
+  - - S2R
+    - '0xe31d6'
+  - - S0Q
+    - '0x791d5'
+  - - S1Q
+    - '0x981f3'
+  - - S2Q
+    - '0x517cc'
+- tm: 620.5*PER
+  vls:
+  - - S0R
+    - '0x40b9b'
+  - - S1R
+    - '0x59b68'
+  - - S2R
+    - '0x833f6'
+  - - S0Q
+    - '0x648f5'
+  - - S1Q
+    - '0xa92ec'
+  - - S2Q
+    - '0x9f374'
+- tm: 621.5*PER
+  vls:
+  - - S0R
+    - '0x1c30a'
+  - - S1R
+    - '0x76eda'
+  - - S2R
+    - '0x54020'
+  - - S0Q
+    - '0x8010b'
+  - - S1Q
+    - '0xc318b'
+  - - S2Q
+    - '0x5fd95'
+- tm: 622.5*PER
+  vls:
+  - - S0R
+    - '0xa5cbb'
+  - - S1R
+    - '0x36bda'
+  - - S2R
+    - '0x126f1'
+  - - S0Q
+    - '0xab352'
+  - - S1Q
+    - '0x228db'
+  - - S2Q
+    - '0x20e8b'
+- tm: 623.5*PER
+  vls:
+  - - S0R
+    - '0xf9a81'
+  - - S1R
+    - '0x2b55f'
+  - - S2R
+    - '0x2087f'
+  - - S0Q
+    - '0xccd16'
+  - - S1Q
+    - '0xe16ba'
+  - - S2Q
+    - '0xd7835'
+- tm: 624.5*PER
+  vls:
+  - - S0R
+    - '0xbd635'
+  - - S1R
+    - '0xef068'
+  - - S2R
+    - '0x4abfd'
+  - - S0Q
+    - '0x552a5'
+  - - S1Q
+    - '0x458f0'
+  - - S2Q
+    - '0x8594d'
+- tm: 625.5*PER
+  vls:
+  - - S0R
+    - '0x628e5'
+  - - S1R
+    - '0x8dbd0'
+  - - S2R
+    - '0x20d51'
+  - - S0Q
+    - '0xf8398'
+  - - S1Q
+    - '0x30771'
+  - - S2Q
+    - '0x6ef7c'
+- tm: 626.5*PER
+  vls:
+  - - S0R
+    - '0xfd752'
+  - - S1R
+    - '0x473fe'
+  - - S2R
+    - '0x7f580'
+  - - S0Q
+    - '0x21f62'
+  - - S1Q
+    - '0xd6b78'
+  - - S2Q
+    - '0x8ccf1'
+- tm: 627.5*PER
+  vls:
+  - - S0R
+    - '0xcbe51'
+  - - S1R
+    - '0xafba6'
+  - - S2R
+    - '0x35dcd'
+  - - S0Q
+    - '0x193ad'
+  - - S1Q
+    - '0xbefb3'
+  - - S2Q
+    - '0x9a6ad'
+- tm: 628.5*PER
+  vls:
+  - - S0R
+    - '0xcfb90'
+  - - S1R
+    - '0xc880'
+  - - S2R
+    - '0x15279'
+  - - S0Q
+    - '0x4280b'
+  - - S1Q
+    - '0x5aeca'
+  - - S2Q
+    - '0x5927f'
+- tm: 629.5*PER
+  vls:
+  - - S0R
+    - '0x639ab'
+  - - S1R
+    - '0x8678c'
+  - - S2R
+    - '0x8ea85'
+  - - S0Q
+    - '0xb6317'
+  - - S1Q
+    - '0x8f4f4'
+  - - S2Q
+    - '0x3631c'
+- tm: 630.5*PER
+  vls:
+  - - S0R
+    - '0x7532b'
+  - - S1R
+    - '0x8c0b'
+  - - S2R
+    - '0xe56d4'
+  - - S0Q
+    - '0x225a2'
+  - - S1Q
+    - '0xfa6ea'
+  - - S2Q
+    - '0xddbcf'
+- tm: 631.5*PER
+  vls:
+  - - S0R
+    - '0x7908b'
+  - - S1R
+    - '0x6fe51'
+  - - S2R
+    - '0xe35fe'
+  - - S0Q
+    - '0xf9d6d'
+  - - S1Q
+    - '0x3c704'
+  - - S2Q
+    - '0xfa82f'
+- tm: 632.5*PER
+  vls:
+  - - S0R
+    - '0xe8ef9'
+  - - S1R
+    - '0x253b3'
+  - - S2R
+    - '0xbc3a'
+  - - S0Q
+    - '0xe739d'
+  - - S1Q
+    - '0xb938a'
+  - - S2Q
+    - '0x1e198'
+- tm: 633.5*PER
+  vls:
+  - - S0R
+    - '0x96406'
+  - - S1R
+    - '0x6e35'
+  - - S2R
+    - '0xb08c5'
+  - - S0Q
+    - '0xdabb9'
+  - - S1Q
+    - '0x4bef4'
+  - - S2Q
+    - '0x7f954'
+- tm: 634.5*PER
+  vls:
+  - - S0R
+    - '0xa6bb5'
+  - - S1R
+    - '0x4d78b'
+  - - S2R
+    - '0x75065'
+  - - S0Q
+    - '0x316bc'
+  - - S1Q
+    - '0x39a03'
+  - - S2Q
+    - '0x17b9d'
+- tm: 635.5*PER
+  vls:
+  - - S0R
+    - '0x6f657'
+  - - S1R
+    - '0x48dc1'
+  - - S2R
+    - '0xaa4a8'
+  - - S0Q
+    - '0x47506'
+  - - S1Q
+    - '0xfd6e1'
+  - - S2Q
+    - '0x51484'
+- tm: 636.5*PER
+  vls:
+  - - S0R
+    - '0xdf612'
+  - - S1R
+    - '0xd8154'
+  - - S2R
+    - '0xb21b0'
+  - - S0Q
+    - '0x82937'
+  - - S1Q
+    - '0x78361'
+  - - S2Q
+    - '0x89040'
+- tm: 637.5*PER
+  vls:
+  - - S0R
+    - '0xb22d3'
+  - - S1R
+    - '0xb919f'
+  - - S2R
+    - '0x3c912'
+  - - S0Q
+    - '0xd3e96'
+  - - S1Q
+    - '0x5e00d'
+  - - S2Q
+    - '0x32675'
+- tm: 638.5*PER
+  vls:
+  - - S0R
+    - '0xd2070'
+  - - S1R
+    - '0x7d7af'
+  - - S2R
+    - '0x531a5'
+  - - S0Q
+    - '0xcfe09'
+  - - S1Q
+    - '0xe4aa'
+  - - S2Q
+    - '0xf2772'
+- tm: 639.5*PER
+  vls:
+  - - S0R
+    - '0xd5c3'
+  - - S1R
+    - '0x3cdca'
+  - - S2R
+    - '0x8314'
+  - - S0Q
+    - '0xb410e'
+  - - S1Q
+    - '0xb8636'
+  - - S2Q
+    - '0x929a9'
+- tm: 640.5*PER
+  vls:
+  - - S0R
+    - '0xe037'
+  - - S1R
+    - '0x6371e'
+  - - S2R
+    - '0xd1d47'
+  - - S0Q
+    - '0x61f69'
+  - - S1Q
+    - '0x71aa0'
+  - - S2Q
+    - '0x8ce9f'
+- tm: 641.5*PER
+  vls:
+  - - S0R
+    - '0x83662'
+  - - S1R
+    - '0x23c49'
+  - - S2R
+    - '0x5fb7a'
+  - - S0Q
+    - '0x68433'
+  - - S1Q
+    - '0xbfb25'
+  - - S2Q
+    - '0xdd9c1'
+- tm: 642.5*PER
+  vls:
+  - - S0R
+    - '0xbace6'
+  - - S1R
+    - '0x9fcb1'
+  - - S2R
+    - '0xa773f'
+  - - S0Q
+    - '0x3139'
+  - - S1Q
+    - '0x8c8e2'
+  - - S2Q
+    - '0xea664'
+- tm: 643.5*PER
+  vls:
+  - - S0R
+    - '0x44d78'
+  - - S1R
+    - '0xbcec6'
+  - - S2R
+    - '0x8e34e'
+  - - S0Q
+    - '0x10406'
+  - - S1Q
+    - '0x71936'
+  - - S2Q
+    - '0xcd1c5'
+- tm: 644.5*PER
+  vls:
+  - - S0R
+    - '0x8227e'
+  - - S1R
+    - '0xcd28'
+  - - S2R
+    - '0xf85d3'
+  - - S0Q
+    - '0xeff5d'
+  - - S1Q
+    - '0x8d395'
+  - - S2Q
+    - '0xb8c88'
+- tm: 645.5*PER
+  vls:
+  - - S0R
+    - '0xd0d9d'
+  - - S1R
+    - '0x141d9'
+  - - S2R
+    - '0x79f8d'
+  - - S0Q
+    - '0x47d17'
+  - - S1Q
+    - '0x6ddb8'
+  - - S2Q
+    - '0x6db7a'
+- tm: 646.5*PER
+  vls:
+  - - S0R
+    - '0xdf077'
+  - - S1R
+    - '0xeae16'
+  - - S2R
+    - '0x3e800'
+  - - S0Q
+    - '0x2a51e'
+  - - S1Q
+    - '0xc4ddf'
+  - - S2Q
+    - '0x4a6ef'
+- tm: 647.5*PER
+  vls:
+  - - S0R
+    - '0xb9864'
+  - - S1R
+    - '0xd8ee5'
+  - - S2R
+    - '0x3d148'
+  - - S0Q
+    - '0xeaab9'
+  - - S1Q
+    - '0x2d299'
+  - - S2Q
+    - '0xe97eb'
+- tm: 648.5*PER
+  vls:
+  - - S0R
+    - '0xdf2c8'
+  - - S1R
+    - '0xb194e'
+  - - S2R
+    - '0xe796d'
+  - - S0Q
+    - '0xaee71'
+  - - S1Q
+    - '0x746a1'
+  - - S2Q
+    - '0x858d0'
+- tm: 649.5*PER
+  vls:
+  - - S0R
+    - '0x2fe36'
+  - - S1R
+    - '0x50818'
+  - - S2R
+    - '0x358be'
+  - - S0Q
+    - '0x673fe'
+  - - S1Q
+    - '0x905fe'
+  - - S2Q
+    - '0x57407'
+- tm: 650.5*PER
+  vls:
+  - - S0R
+    - '0x3b7b0'
+  - - S1R
+    - '0x8f22e'
+  - - S2R
+    - '0xe400'
+  - - S0Q
+    - '0xf9023'
+  - - S1Q
+    - '0xa632c'
+  - - S2Q
+    - '0xf8442'
+- tm: 651.5*PER
+  vls:
+  - - S0R
+    - '0xe31e3'
+  - - S1R
+    - '0x18f80'
+  - - S2R
+    - '0x13507'
+  - - S0Q
+    - '0x96bfa'
+  - - S1Q
+    - '0xef032'
+  - - S2Q
+    - '0x69647'
+- tm: 652.5*PER
+  vls:
+  - - S0R
+    - '0x9672'
+  - - S1R
+    - '0x65cf9'
+  - - S2R
+    - '0x3454a'
+  - - S0Q
+    - '0xc7b41'
+  - - S1Q
+    - '0x2260f'
+  - - S2Q
+    - '0x86a50'
+- tm: 653.5*PER
+  vls:
+  - - S0R
+    - '0x77267'
+  - - S1R
+    - '0x1d043'
+  - - S2R
+    - '0x4d211'
+  - - S0Q
+    - '0xcaf57'
+  - - S1Q
+    - '0x7c273'
+  - - S2Q
+    - '0x2219f'
+- tm: 654.5*PER
+  vls:
+  - - S0R
+    - '0x37bbb'
+  - - S1R
+    - '0x8646'
+  - - S2R
+    - '0x834bf'
+  - - S0Q
+    - '0x3cbd9'
+  - - S1Q
+    - '0xb5ff6'
+  - - S2Q
+    - '0x74463'
+- tm: 655.5*PER
+  vls:
+  - - S0R
+    - '0x5daf4'
+  - - S1R
+    - '0xc2000'
+  - - S2R
+    - '0x35c86'
+  - - S0Q
+    - '0xb4829'
+  - - S1Q
+    - '0xb554f'
+  - - S2Q
+    - '0xd6f14'
+- tm: 656.5*PER
+  vls:
+  - - S0R
+    - '0xb5688'
+  - - S1R
+    - '0x39a'
+  - - S2R
+    - '0xbf614'
+  - - S0Q
+    - '0xa6c3d'
+  - - S1Q
+    - '0xfec0d'
+  - - S2Q
+    - '0x8bd0f'
+- tm: 657.5*PER
+  vls:
+  - - S0R
+    - '0x5a3f7'
+  - - S1R
+    - '0x774d9'
+  - - S2R
+    - '0x97853'
+  - - S0Q
+    - '0x55803'
+  - - S1Q
+    - '0x95eaa'
+  - - S2Q
+    - '0xa8cab'
+- tm: 658.5*PER
+  vls:
+  - - S0R
+    - '0x69de8'
+  - - S1R
+    - '0xb7c9b'
+  - - S2R
+    - '0x7354d'
+  - - S0Q
+    - '0x2a3ac'
+  - - S1Q
+    - '0x6f872'
+  - - S2Q
+    - '0x5d75b'
+- tm: 659.5*PER
+  vls:
+  - - S0R
+    - '0x64b94'
+  - - S1R
+    - '0x3e1f1'
+  - - S2R
+    - '0x700b1'
+  - - S0Q
+    - '0xea08a'
+  - - S1Q
+    - '0xc9a1f'
+  - - S2Q
+    - '0x81377'
+- tm: 660.5*PER
+  vls:
+  - - S0R
+    - '0xa1125'
+  - - S1R
+    - '0x73165'
+  - - S2R
+    - '0xe538f'
+  - - S0Q
+    - '0x998f4'
+  - - S1Q
+    - '0xe5fa6'
+  - - S2Q
+    - '0x937f3'
+- tm: 661.5*PER
+  vls:
+  - - S0R
+    - '0x505d6'
+  - - S1R
+    - '0xde91d'
+  - - S2R
+    - '0x3e92b'
+  - - S0Q
+    - '0xed0d9'
+  - - S1Q
+    - '0x8693c'
+  - - S2Q
+    - '0xe0d90'
+- tm: 662.5*PER
+  vls:
+  - - S0R
+    - '0xe8afd'
+  - - S1R
+    - '0xdf35'
+  - - S2R
+    - '0x225db'
+  - - S0Q
+    - '0x698d6'
+  - - S1Q
+    - '0x5fb96'
+  - - S2Q
+    - '0x74a59'
+- tm: 663.5*PER
+  vls:
+  - - S0R
+    - '0x7e648'
+  - - S1R
+    - '0x91871'
+  - - S2R
+    - '0x18ea8'
+  - - S0Q
+    - '0xe2259'
+  - - S1Q
+    - '0xde458'
+  - - S2Q
+    - '0xf354d'
+- tm: 664.5*PER
+  vls:
+  - - S0R
+    - '0xda8a1'
+  - - S1R
+    - '0x41821'
+  - - S2R
+    - '0x52615'
+  - - S0Q
+    - '0xcedb5'
+  - - S1Q
+    - '0xca4d0'
+  - - S2Q
+    - '0x63c92'
+- tm: 665.5*PER
+  vls:
+  - - S0R
+    - '0x3578a'
+  - - S1R
+    - '0xa567d'
+  - - S2R
+    - '0x1c995'
+  - - S0Q
+    - '0xdd35'
+  - - S1Q
+    - '0xa3f9e'
+  - - S2Q
+    - '0x8ba40'
+- tm: 666.5*PER
+  vls:
+  - - S0R
+    - '0x555fe'
+  - - S1R
+    - '0x89da4'
+  - - S2R
+    - '0x5f7ca'
+  - - S0Q
+    - '0xc7a61'
+  - - S1Q
+    - '0xd1227'
+  - - S2Q
+    - '0xaf313'
+- tm: 667.5*PER
+  vls:
+  - - S0R
+    - '0xc146e'
+  - - S1R
+    - '0xad7f8'
+  - - S2R
+    - '0xa3aef'
+  - - S0Q
+    - '0xa2032'
+  - - S1Q
+    - '0xdea30'
+  - - S2Q
+    - '0x4118'
+- tm: 668.5*PER
+  vls:
+  - - S0R
+    - '0x52523'
+  - - S1R
+    - '0x795b7'
+  - - S2R
+    - '0xd9383'
+  - - S0Q
+    - '0x35d5b'
+  - - S1Q
+    - '0xd1926'
+  - - S2Q
+    - '0xf6c74'
+- tm: 669.5*PER
+  vls:
+  - - S0R
+    - '0x91c96'
+  - - S1R
+    - '0xba576'
+  - - S2R
+    - '0x421d2'
+  - - S0Q
+    - '0xc287a'
+  - - S1Q
+    - '0x74a6e'
+  - - S2Q
+    - '0xeaaa'
+- tm: 670.5*PER
+  vls:
+  - - S0R
+    - '0xc7124'
+  - - S1R
+    - '0xd9898'
+  - - S2R
+    - '0xeeeac'
+  - - S0Q
+    - '0x4a4f9'
+  - - S1Q
+    - '0x50e1e'
+  - - S2Q
+    - '0xb3e87'
+- tm: 671.5*PER
+  vls:
+  - - S0R
+    - '0xa7039'
+  - - S1R
+    - '0xb3599'
+  - - S2R
+    - '0xe7ae7'
+  - - S0Q
+    - '0xa8870'
+  - - S1Q
+    - '0xf02aa'
+  - - S2Q
+    - '0x8765b'
+- tm: 672.5*PER
+  vls:
+  - - S0R
+    - '0x2aefe'
+  - - S1R
+    - '0x5441e'
+  - - S2R
+    - '0x7add9'
+  - - S0Q
+    - '0x1f275'
+  - - S1Q
+    - '0x2e618'
+  - - S2Q
+    - '0x8b25a'
+- tm: 673.5*PER
+  vls:
+  - - S0R
+    - '0xc6b97'
+  - - S1R
+    - '0x46160'
+  - - S2R
+    - '0xc5629'
+  - - S0Q
+    - '0x81769'
+  - - S1Q
+    - '0xef82a'
+  - - S2Q
+    - '0xc1d9e'
+- tm: 674.5*PER
+  vls:
+  - - S0R
+    - '0x6af1d'
+  - - S1R
+    - '0x6210c'
+  - - S2R
+    - '0xb74ad'
+  - - S0Q
+    - '0xff268'
+  - - S1Q
+    - '0x65bc'
+  - - S2Q
+    - '0x1c783'
+- tm: 675.5*PER
+  vls:
+  - - S0R
+    - '0x38c92'
+  - - S1R
+    - '0x4c64e'
+  - - S2R
+    - '0x77267'
+  - - S0Q
+    - '0xc0690'
+  - - S1Q
+    - '0x8a7d1'
+  - - S2Q
+    - '0xdd00f'
+- tm: 676.5*PER
+  vls:
+  - - S0R
+    - '0x81fcb'
+  - - S1R
+    - '0x5c800'
+  - - S2R
+    - '0x90bb9'
+  - - S0Q
+    - '0xe2fe7'
+  - - S1Q
+    - '0x90950'
+  - - S2Q
+    - '0xda18d'
+- tm: 677.5*PER
+  vls:
+  - - S0R
+    - '0xa9aab'
+  - - S1R
+    - '0xb577f'
+  - - S2R
+    - '0xbeeb'
+  - - S0Q
+    - '0xd66ec'
+  - - S1Q
+    - '0xcc3b6'
+  - - S2Q
+    - '0xf06bd'
+- tm: 678.5*PER
+  vls:
+  - - S0R
+    - '0xa81f'
+  - - S1R
+    - '0x7421'
+  - - S2R
+    - '0x3795'
+  - - S0Q
+    - '0xe09c8'
+  - - S1Q
+    - '0x98fe8'
+  - - S2Q
+    - '0x581d'
+- tm: 679.5*PER
+  vls:
+  - - S0R
+    - '0x781'
+  - - S1R
+    - '0xca1ec'
+  - - S2R
+    - '0xbe6d9'
+  - - S0Q
+    - '0x19e7f'
+  - - S1Q
+    - '0x6070e'
+  - - S2Q
+    - '0xee9d1'
+- tm: 680.5*PER
+  vls:
+  - - S0R
+    - '0x8b972'
+  - - S1R
+    - '0x3961b'
+  - - S2R
+    - '0xe6d2b'
+  - - S0Q
+    - '0x1dfe2'
+  - - S1Q
+    - '0xa74fa'
+  - - S2Q
+    - '0x2b5a6'
+- tm: 681.5*PER
+  vls:
+  - - S0R
+    - '0xc4cb4'
+  - - S1R
+    - '0x92709'
+  - - S2R
+    - '0x35cad'
+  - - S0Q
+    - '0x68e2d'
+  - - S1Q
+    - '0x6bea7'
+  - - S2Q
+    - '0x78fe2'
+- tm: 682.5*PER
+  vls:
+  - - S0R
+    - '0x6300b'
+  - - S1R
+    - '0x4c699'
+  - - S2R
+    - '0x38782'
+  - - S0Q
+    - '0x1f7ed'
+  - - S1Q
+    - '0x723a6'
+  - - S2Q
+    - '0x960b5'
+- tm: 683.5*PER
+  vls:
+  - - S0R
+    - '0x5c011'
+  - - S1R
+    - '0xfa0f'
+  - - S2R
+    - '0x60c00'
+  - - S0Q
+    - '0x1ea9e'
+  - - S1Q
+    - '0x521b'
+  - - S2Q
+    - '0xc83fe'
+- tm: 684.5*PER
+  vls:
+  - - S0R
+    - '0x81678'
+  - - S1R
+    - '0xa3ca4'
+  - - S2R
+    - '0x5f78f'
+  - - S0Q
+    - '0x3627e'
+  - - S1Q
+    - '0x3e4ec'
+  - - S2Q
+    - '0xb0a0d'
+- tm: 685.5*PER
+  vls:
+  - - S0R
+    - '0xdb43c'
+  - - S1R
+    - '0x2c90d'
+  - - S2R
+    - '0xaf707'
+  - - S0Q
+    - '0x71f23'
+  - - S1Q
+    - '0x3bc57'
+  - - S2Q
+    - '0xef31d'
+- tm: 686.5*PER
+  vls:
+  - - S0R
+    - '0xdec10'
+  - - S1R
+    - '0xe7e93'
+  - - S2R
+    - '0xcc88d'
+  - - S0Q
+    - '0x8b22a'
+  - - S1Q
+    - '0xf7fb'
+  - - S2Q
+    - '0x264a9'
+- tm: 687.5*PER
+  vls:
+  - - S0R
+    - '0x14c3e'
+  - - S1R
+    - '0xc85ce'
+  - - S2R
+    - '0x13349'
+  - - S0Q
+    - '0x9b7a0'
+  - - S1Q
+    - '0xea3ba'
+  - - S2Q
+    - '0xf1ace'
+- tm: 688.5*PER
+  vls:
+  - - S0R
+    - '0xb902e'
+  - - S1R
+    - '0x27694'
+  - - S2R
+    - '0x8d009'
+  - - S0Q
+    - '0x2757f'
+  - - S1Q
+    - '0xa2824'
+  - - S2Q
+    - '0x29faa'
+- tm: 689.5*PER
+  vls:
+  - - S0R
+    - '0xf91d2'
+  - - S1R
+    - '0xa3593'
+  - - S2R
+    - '0x83b55'
+  - - S0Q
+    - '0x3b32c'
+  - - S1Q
+    - '0x958c'
+  - - S2Q
+    - '0x49d21'
+- tm: 690.5*PER
+  vls:
+  - - S0R
+    - '0x349e2'
+  - - S1R
+    - '0x419a'
+  - - S2R
+    - '0x3ea85'
+  - - S0Q
+    - '0x36db0'
+  - - S1Q
+    - '0x9c32b'
+  - - S2Q
+    - '0xca233'
+- tm: 691.5*PER
+  vls:
+  - - S0R
+    - '0x45c8e'
+  - - S1R
+    - '0x1c232'
+  - - S2R
+    - '0xa3b16'
+  - - S0Q
+    - '0x95a6d'
+  - - S1Q
+    - '0xd100'
+  - - S2Q
+    - '0x5271f'
+- tm: 692.5*PER
+  vls:
+  - - S0R
+    - '0xc24f1'
+  - - S1R
+    - '0x7d02d'
+  - - S2R
+    - '0x214b3'
+  - - S0Q
+    - '0x3a6db'
+  - - S1Q
+    - '0x2ad35'
+  - - S2Q
+    - '0xf09f6'
+- tm: 693.5*PER
+  vls:
+  - - S0R
+    - '0xc23a8'
+  - - S1R
+    - '0xd2b9b'
+  - - S2R
+    - '0x39b0'
+  - - S0Q
+    - '0x3f291'
+  - - S1Q
+    - '0x1af51'
+  - - S2Q
+    - '0x90065'
+- tm: 694.5*PER
+  vls:
+  - - S0R
+    - '0x9977f'
+  - - S1R
+    - '0xf5fe1'
+  - - S2R
+    - '0xda839'
+  - - S0Q
+    - '0x57d67'
+  - - S1Q
+    - '0x6e2'
+  - - S2Q
+    - '0x951d8'
+- tm: 695.5*PER
+  vls:
+  - - S0R
+    - '0x23ad7'
+  - - S1R
+    - '0x72a6f'
+  - - S2R
+    - '0x9c45f'
+  - - S0Q
+    - '0xf3c11'
+  - - S1Q
+    - '0x4be48'
+  - - S2Q
+    - '0x4eda8'
+- tm: 696.5*PER
+  vls:
+  - - S0R
+    - '0xca8ad'
+  - - S1R
+    - '0x2321d'
+  - - S2R
+    - '0x51df5'
+  - - S0Q
+    - '0x9c255'
+  - - S1Q
+    - '0x46432'
+  - - S2Q
+    - '0x858f2'
+- tm: 697.5*PER
+  vls:
+  - - S0R
+    - '0xa86f7'
+  - - S1R
+    - '0x2aef2'
+  - - S2R
+    - '0x7251'
+  - - S0Q
+    - '0xfa24c'
+  - - S1Q
+    - '0xe4dc2'
+  - - S2Q
+    - '0x1c1c4'
+- tm: 698.5*PER
+  vls:
+  - - S0R
+    - '0x2d4d3'
+  - - S1R
+    - '0x61ad2'
+  - - S2R
+    - '0xbbf56'
+  - - S0Q
+    - '0x5937e'
+  - - S1Q
+    - '0xd7792'
+  - - S2Q
+    - '0xdd299'
+- tm: 699.5*PER
+  vls:
+  - - S0R
+    - '0xd712f'
+  - - S1R
+    - '0x2b6a4'
+  - - S2R
+    - '0x9b210'
+  - - S0Q
+    - '0x61a7d'
+  - - S1Q
+    - '0x1973e'
+  - - S2Q
+    - '0xb433e'
+- tm: 700.5*PER
+  vls:
+  - - S0R
+    - '0x68f47'
+  - - S1R
+    - '0x3b9a1'
+  - - S2R
+    - '0x2fb6d'
+  - - S0Q
+    - '0x1e8cc'
+  - - S1Q
+    - '0xb638f'
+  - - S2Q
+    - '0xa050a'
+- tm: 701.5*PER
+  vls:
+  - - S0R
+    - '0x223f'
+  - - S1R
+    - '0x1023a'
+  - - S2R
+    - '0x2b704'
+  - - S0Q
+    - '0x68044'
+  - - S1Q
+    - '0xb0d16'
+  - - S2Q
+    - '0x1758a'
+- tm: 702.5*PER
+  vls:
+  - - S0R
+    - '0x9eea3'
+  - - S1R
+    - '0xa48a3'
+  - - S2R
+    - '0xd9ec6'
+  - - S0Q
+    - '0xc017d'
+  - - S1Q
+    - '0xc3d3a'
+  - - S2Q
+    - '0x961a4'
+- tm: 703.5*PER
+  vls:
+  - - S0R
+    - '0xdd758'
+  - - S1R
+    - '0x1c1be'
+  - - S2R
+    - '0x87252'
+  - - S0Q
+    - '0xb0734'
+  - - S1Q
+    - '0x68573'
+  - - S2Q
+    - '0x58fc'
+- tm: 704.5*PER
+  vls:
+  - - S0R
+    - '0xdc411'
+  - - S1R
+    - '0x9ea08'
+  - - S2R
+    - '0x25a7e'
+  - - S0Q
+    - '0x1f61d'
+  - - S1Q
+    - '0xafa5'
+  - - S2Q
+    - '0x4be78'
+- tm: 705.5*PER
+  vls:
+  - - S0R
+    - '0x45c16'
+  - - S1R
+    - '0x7b429'
+  - - S2R
+    - '0xe6cf0'
+  - - S0Q
+    - '0x50a9a'
+  - - S1Q
+    - '0x61a0e'
+  - - S2Q
+    - '0xf100b'
+- tm: 706.5*PER
+  vls:
+  - - S0R
+    - '0x4a915'
+  - - S1R
+    - '0x50c12'
+  - - S2R
+    - '0x2d636'
+  - - S0Q
+    - '0x1f695'
+  - - S1Q
+    - '0xc2d63'
+  - - S2Q
+    - '0x13e81'
+- tm: 707.5*PER
+  vls:
+  - - S0R
+    - '0x3f971'
+  - - S1R
+    - '0x204d8'
+  - - S2R
+    - '0x30888'
+  - - S0Q
+    - '0xb193f'
+  - - S1Q
+    - '0xb51c6'
+  - - S2Q
+    - '0xda96a'
+- tm: 708.5*PER
+  vls:
+  - - S0R
+    - '0xb601c'
+  - - S1R
+    - '0xc670d'
+  - - S2R
+    - '0x49a53'
+  - - S0Q
+    - '0xe7148'
+  - - S1Q
+    - '0xc8117'
+  - - S2Q
+    - '0x79456'
+- tm: 709.5*PER
+  vls:
+  - - S0R
+    - '0xaa92c'
+  - - S1R
+    - '0x67cf3'
+  - - S2R
+    - '0x74088'
+  - - S0Q
+    - '0x2ba03'
+  - - S1Q
+    - '0xed9d3'
+  - - S2Q
+    - '0x10d73'
+- tm: 710.5*PER
+  vls:
+  - - S0R
+    - '0xa949a'
+  - - S1R
+    - '0x4f43b'
+  - - S2R
+    - '0x12f88'
+  - - S0Q
+    - '0x70a20'
+  - - S1Q
+    - '0x816d'
+  - - S2Q
+    - '0xfdf39'
+- tm: 711.5*PER
+  vls:
+  - - S0R
+    - '0xb5ffe'
+  - - S1R
+    - '0x44f82'
+  - - S2R
+    - '0x9bfe1'
+  - - S0Q
+    - '0x8c64b'
+  - - S1Q
+    - '0x1b931'
+  - - S2Q
+    - '0x300ba'
+- tm: 712.5*PER
+  vls:
+  - - S0R
+    - '0xdda78'
+  - - S1R
+    - '0x35d91'
+  - - S2R
+    - '0x1fcc9'
+  - - S0Q
+    - '0x23f45'
+  - - S1Q
+    - '0x26132'
+  - - S2Q
+    - '0x6245b'
+- tm: 713.5*PER
+  vls:
+  - - S0R
+    - '0x489ec'
+  - - S1R
+    - '0xa3c70'
+  - - S2R
+    - '0x9f9b8'
+  - - S0Q
+    - '0x982a6'
+  - - S1Q
+    - '0xb0273'
+  - - S2Q
+    - '0xb84fd'
+- tm: 714.5*PER
+  vls:
+  - - S0R
+    - '0xede88'
+  - - S1R
+    - '0x36b5c'
+  - - S2R
+    - '0x43159'
+  - - S0Q
+    - '0x85642'
+  - - S1Q
+    - '0x9c92'
+  - - S2Q
+    - '0x48557'
+- tm: 715.5*PER
+  vls:
+  - - S0R
+    - '0x2fc8b'
+  - - S1R
+    - '0x884a3'
+  - - S2R
+    - '0x2ca3d'
+  - - S0Q
+    - '0xd946d'
+  - - S1Q
+    - '0xd8c6d'
+  - - S2Q
+    - '0x7c0ca'
+- tm: 716.5*PER
+  vls:
+  - - S0R
+    - '0x67d5d'
+  - - S1R
+    - '0x77c16'
+  - - S2R
+    - '0x6a93f'
+  - - S0Q
+    - '0xfff70'
+  - - S1Q
+    - '0x82129'
+  - - S2Q
+    - '0x9eff4'
+- tm: 717.5*PER
+  vls:
+  - - S0R
+    - '0xe66bf'
+  - - S1R
+    - '0xec7d5'
+  - - S2R
+    - '0x1b24e'
+  - - S0Q
+    - '0xed68f'
+  - - S1Q
+    - '0x612f6'
+  - - S2Q
+    - '0x12ca4'
+- tm: 718.5*PER
+  vls:
+  - - S0R
+    - '0x3576c'
+  - - S1R
+    - '0xc9248'
+  - - S2R
+    - '0x3c770'
+  - - S0Q
+    - '0xef697'
+  - - S1Q
+    - '0xe96dd'
+  - - S2Q
+    - '0x91ffa'
+- tm: 719.5*PER
+  vls:
+  - - S0R
+    - '0x1a594'
+  - - S1R
+    - '0x7882'
+  - - S2R
+    - '0x59603'
+  - - S0Q
+    - '0x15588'
+  - - S1Q
+    - '0xe0912'
+  - - S2Q
+    - '0x25d94'
+- tm: 720.5*PER
+  vls:
+  - - S0R
+    - '0xeb68f'
+  - - S1R
+    - '0x286d5'
+  - - S2R
+    - '0xb24c1'
+  - - S0Q
+    - '0x3358a'
+  - - S1Q
+    - '0x64e35'
+  - - S2Q
+    - '0xf6a4f'
+- tm: 721.5*PER
+  vls:
+  - - S0R
+    - '0x7efb1'
+  - - S1R
+    - '0x37a1c'
+  - - S2R
+    - '0xadf49'
+  - - S0Q
+    - '0x603d3'
+  - - S1Q
+    - '0xffe48'
+  - - S2Q
+    - '0xdb0c'
+- tm: 722.5*PER
+  vls:
+  - - S0R
+    - '0xea502'
+  - - S1R
+    - '0xd635'
+  - - S2R
+    - '0x9c5a5'
+  - - S0Q
+    - '0x5c4a0'
+  - - S1Q
+    - '0xf1ca2'
+  - - S2Q
+    - '0x82461'
+- tm: 723.5*PER
+  vls:
+  - - S0R
+    - '0x6c5e1'
+  - - S1R
+    - '0xf498b'
+  - - S2R
+    - '0x79985'
+  - - S0Q
+    - '0x704be'
+  - - S1Q
+    - '0xda98a'
+  - - S2Q
+    - '0x97aea'
+- tm: 724.5*PER
+  vls:
+  - - S0R
+    - '0xdd5dd'
+  - - S1R
+    - '0x7e2cb'
+  - - S2R
+    - '0xd137e'
+  - - S0Q
+    - '0x4803e'
+  - - S1Q
+    - '0x98485'
+  - - S2Q
+    - '0xb5065'
+- tm: 725.5*PER
+  vls:
+  - - S0R
+    - '0xdb8c'
+  - - S1R
+    - '0x16bcc'
+  - - S2R
+    - '0x85d0f'
+  - - S0Q
+    - '0xa5dea'
+  - - S1Q
+    - '0xc3d4f'
+  - - S2Q
+    - '0xb9b5a'
+- tm: 726.5*PER
+  vls:
+  - - S0R
+    - '0x791f9'
+  - - S1R
+    - '0xf5b44'
+  - - S2R
+    - '0x997c8'
+  - - S0Q
+    - '0x371d2'
+  - - S1Q
+    - '0xd12f2'
+  - - S2Q
+    - '0xe422c'
+- tm: 727.5*PER
+  vls:
+  - - S0R
+    - '0x424e0'
+  - - S1R
+    - '0xcda11'
+  - - S2R
+    - '0x86ddd'
+  - - S0Q
+    - '0xd0636'
+  - - S1Q
+    - '0xdf8ec'
+  - - S2Q
+    - '0x7c763'
+- tm: 728.5*PER
+  vls:
+  - - S0R
+    - '0xf83fc'
+  - - S1R
+    - '0x766bf'
+  - - S2R
+    - '0xe6d34'
+  - - S0Q
+    - '0x474a7'
+  - - S1Q
+    - '0x3a35'
+  - - S2Q
+    - '0x4daf1'
+- tm: 729.5*PER
+  vls:
+  - - S0R
+    - '0x9ea6a'
+  - - S1R
+    - '0x39b9d'
+  - - S2R
+    - '0xb1e02'
+  - - S0Q
+    - '0x694e6'
+  - - S1Q
+    - '0xd4cf5'
+  - - S2Q
+    - '0x2c140'
+- tm: 730.5*PER
+  vls:
+  - - S0R
+    - '0xe1294'
+  - - S1R
+    - '0x5fe0'
+  - - S2R
+    - '0x7b51a'
+  - - S0Q
+    - '0xf312c'
+  - - S1Q
+    - '0x6add7'
+  - - S2Q
+    - '0x7dd91'
+- tm: 731.5*PER
+  vls:
+  - - S0R
+    - '0x181e1'
+  - - S1R
+    - '0xa1d29'
+  - - S2R
+    - '0xd5680'
+  - - S0Q
+    - '0xc77c8'
+  - - S1Q
+    - '0xbf925'
+  - - S2Q
+    - '0xc5209'
+- tm: 732.5*PER
+  vls:
+  - - S0R
+    - '0xdc4ac'
+  - - S1R
+    - '0x48986'
+  - - S2R
+    - '0x5bba6'
+  - - S0Q
+    - '0xa4535'
+  - - S1Q
+    - '0x42612'
+  - - S2Q
+    - '0x8ced0'
+- tm: 733.5*PER
+  vls:
+  - - S0R
+    - '0x55bef'
+  - - S1R
+    - '0xe852a'
+  - - S2R
+    - '0xabfa8'
+  - - S0Q
+    - '0x9cae3'
+  - - S1Q
+    - '0x3c8c0'
+  - - S2Q
+    - '0xc80d'
+- tm: 734.5*PER
+  vls:
+  - - S0R
+    - '0x42d'
+  - - S1R
+    - '0x8bd53'
+  - - S2R
+    - '0x6fa22'
+  - - S0Q
+    - '0x2bd67'
+  - - S1Q
+    - '0x592c3'
+  - - S2Q
+    - '0x6b1fd'
+- tm: 735.5*PER
+  vls:
+  - - S0R
+    - '0x9129b'
+  - - S1R
+    - '0x45a52'
+  - - S2R
+    - '0x809e1'
+  - - S0Q
+    - '0x15b76'
+  - - S1Q
+    - '0xfde90'
+  - - S2Q
+    - '0xf75e3'
+- tm: 736.5*PER
+  vls:
+  - - S0R
+    - '0x24879'
+  - - S1R
+    - '0x454f4'
+  - - S2R
+    - '0xeae90'
+  - - S0Q
+    - '0x5db26'
+  - - S1Q
+    - '0xfbf48'
+  - - S2Q
+    - '0xfa32b'
+- tm: 737.5*PER
+  vls:
+  - - S0R
+    - '0xa92a6'
+  - - S1R
+    - '0x28565'
+  - - S2R
+    - '0x82e2b'
+  - - S0Q
+    - '0x31007'
+  - - S1Q
+    - '0x5314e'
+  - - S2Q
+    - '0xfca47'
+- tm: 738.5*PER
+  vls:
+  - - S0R
+    - '0xf6d4b'
+  - - S1R
+    - '0xb8740'
+  - - S2R
+    - '0x7c41c'
+  - - S0Q
+    - '0x27f2e'
+  - - S1Q
+    - '0xe7d54'
+  - - S2Q
+    - '0x31917'
+- tm: 739.5*PER
+  vls:
+  - - S0R
+    - '0xa05ca'
+  - - S1R
+    - '0x8cec4'
+  - - S2R
+    - '0x1e7cd'
+  - - S0Q
+    - '0x8e62c'
+  - - S1Q
+    - '0x7d131'
+  - - S2Q
+    - '0xf2cc2'
+- tm: 740.5*PER
+  vls:
+  - - S0R
+    - '0x5c6d2'
+  - - S1R
+    - '0x14bd5'
+  - - S2R
+    - '0x66ea1'
+  - - S0Q
+    - '0x48cf6'
+  - - S1Q
+    - '0x1e6df'
+  - - S2Q
+    - '0xa3717'
+- tm: 741.5*PER
+  vls:
+  - - S0R
+    - '0x72a25'
+  - - S1R
+    - '0x713ae'
+  - - S2R
+    - '0x4c085'
+  - - S0Q
+    - '0x2aa5b'
+  - - S1Q
+    - '0x405c4'
+  - - S2Q
+    - '0x7b5c'
+- tm: 742.5*PER
+  vls:
+  - - S0R
+    - '0xcdf88'
+  - - S1R
+    - '0x889be'
+  - - S2R
+    - '0x502f5'
+  - - S0Q
+    - '0xdb9a8'
+  - - S1Q
+    - '0x712d2'
+  - - S2Q
+    - '0xe534'
+- tm: 743.5*PER
+  vls:
+  - - S0R
+    - '0x2178e'
+  - - S1R
+    - '0x85b5d'
+  - - S2R
+    - '0x27532'
+  - - S0Q
+    - '0xfba9c'
+  - - S1Q
+    - '0xf7034'
+  - - S2Q
+    - '0x33b53'
+- tm: 744.5*PER
+  vls:
+  - - S0R
+    - '0xc4e8'
+  - - S1R
+    - '0x6e8d2'
+  - - S2R
+    - '0x9b92d'
+  - - S0Q
+    - '0xfb7ab'
+  - - S1Q
+    - '0x292d0'
+  - - S2Q
+    - '0xabe23'
+- tm: 745.5*PER
+  vls:
+  - - S0R
+    - '0x8cd39'
+  - - S1R
+    - '0xd819d'
+  - - S2R
+    - '0xc5bfc'
+  - - S0Q
+    - '0xf44a6'
+  - - S1Q
+    - '0x9711f'
+  - - S2Q
+    - '0xcee69'
+- tm: 746.5*PER
+  vls:
+  - - S0R
+    - '0xb2e39'
+  - - S1R
+    - '0xe26d0'
+  - - S2R
+    - '0x85711'
+  - - S0Q
+    - '0xd64ae'
+  - - S1Q
+    - '0xf1c03'
+  - - S2Q
+    - '0x42cfa'
+- tm: 747.5*PER
+  vls:
+  - - S0R
+    - '0x71568'
+  - - S1R
+    - '0x15ba3'
+  - - S2R
+    - '0x468d6'
+  - - S0Q
+    - '0xf5e8d'
+  - - S1Q
+    - '0x4c1f7'
+  - - S2Q
+    - '0xc3d12'
+- tm: 748.5*PER
+  vls:
+  - - S0R
+    - '0xe7032'
+  - - S1R
+    - '0x3d618'
+  - - S2R
+    - '0xb8038'
+  - - S0Q
+    - '0xb66b8'
+  - - S1Q
+    - '0xbfabf'
+  - - S2Q
+    - '0x2a8c6'
+- tm: 749.5*PER
+  vls:
+  - - S0R
+    - '0xaa2b1'
+  - - S1R
+    - '0x78e1d'
+  - - S2R
+    - '0xa92f9'
+  - - S0Q
+    - '0xb886d'
+  - - S1Q
+    - '0x48706'
+  - - S2Q
+    - '0x9625f'
+- tm: 750.5*PER
+  vls:
+  - - S0R
+    - '0xe6196'
+  - - S1R
+    - '0xa46f5'
+  - - S2R
+    - '0xd9417'
+  - - S0Q
+    - '0x1467c'
+  - - S1Q
+    - '0xa53d2'
+  - - S2Q
+    - '0xd6e1c'
+- tm: 751.5*PER
+  vls:
+  - - S0R
+    - '0xf8baf'
+  - - S1R
+    - '0x46897'
+  - - S2R
+    - '0xc2744'
+  - - S0Q
+    - '0x9ab7a'
+  - - S1Q
+    - '0x26994'
+  - - S2Q
+    - '0xce1ed'
+- tm: 752.5*PER
+  vls:
+  - - S0R
+    - '0xec669'
+  - - S1R
+    - '0x5e4ba'
+  - - S2R
+    - '0xaf8ed'
+  - - S0Q
+    - '0x9abcf'
+  - - S1Q
+    - '0xe2de8'
+  - - S2Q
+    - '0xc825c'
+- tm: 753.5*PER
+  vls:
+  - - S0R
+    - '0x79fa5'
+  - - S1R
+    - '0xab8d2'
+  - - S2R
+    - '0x6aef'
+  - - S0Q
+    - '0xd1e7b'
+  - - S1Q
+    - '0x51020'
+  - - S2Q
+    - '0xaa16e'
+- tm: 754.5*PER
+  vls:
+  - - S0R
+    - '0xa155b'
+  - - S1R
+    - '0xaf326'
+  - - S2R
+    - '0x2210d'
+  - - S0Q
+    - '0x23ba9'
+  - - S1Q
+    - '0xa5c9'
+  - - S2Q
+    - '0x366c8'
+- tm: 755.5*PER
+  vls:
+  - - S0R
+    - '0xf35d7'
+  - - S1R
+    - '0x3b6b1'
+  - - S2R
+    - '0x4e6ac'
+  - - S0Q
+    - '0xfe669'
+  - - S1Q
+    - '0xa82f5'
+  - - S2Q
+    - '0x43b29'
+- tm: 756.5*PER
+  vls:
+  - - S0R
+    - '0x39125'
+  - - S1R
+    - '0x30364'
+  - - S2R
+    - '0x3471b'
+  - - S0Q
+    - '0x4bbe5'
+  - - S1Q
+    - '0xcbda0'
+  - - S2Q
+    - '0x412c1'
+- tm: 757.5*PER
+  vls:
+  - - S0R
+    - '0x3d714'
+  - - S1R
+    - '0x93f9d'
+  - - S2R
+    - '0x8e515'
+  - - S0Q
+    - '0x5d60'
+  - - S1Q
+    - '0x73929'
+  - - S2Q
+    - '0xc4c'
+- tm: 758.5*PER
+  vls:
+  - - S0R
+    - '0x5390b'
+  - - S1R
+    - '0xb9b54'
+  - - S2R
+    - '0xd5eda'
+  - - S0Q
+    - '0x65176'
+  - - S1Q
+    - '0xfbb43'
+  - - S2Q
+    - '0xd3211'
+- tm: 759.5*PER
+  vls:
+  - - S0R
+    - '0x9a5c7'
+  - - S1R
+    - '0x39e92'
+  - - S2R
+    - '0x572da'
+  - - S0Q
+    - '0xa4925'
+  - - S1Q
+    - '0x11a50'
+  - - S2Q
+    - '0x3dc3'
+- tm: 760.5*PER
+  vls:
+  - - S0R
+    - '0xc7f11'
+  - - S1R
+    - '0x5c255'
+  - - S2R
+    - '0xeccfa'
+  - - S0Q
+    - '0x4dd86'
+  - - S1Q
+    - '0xf8a61'
+  - - S2Q
+    - '0x77697'
+- tm: 761.5*PER
+  vls:
+  - - S0R
+    - '0xf666'
+  - - S1R
+    - '0x754cf'
+  - - S2R
+    - '0xbdd1b'
+  - - S0Q
+    - '0xe0332'
+  - - S1Q
+    - '0x255aa'
+  - - S2Q
+    - '0xe56ba'
+- tm: 762.5*PER
+  vls:
+  - - S0R
+    - '0x50b11'
+  - - S1R
+    - '0x21e6'
+  - - S2R
+    - '0xc5e7b'
+  - - S0Q
+    - '0x1f789'
+  - - S1Q
+    - '0xc29a9'
+  - - S2Q
+    - '0x9eca2'
+- tm: 763.5*PER
+  vls:
+  - - S0R
+    - '0x32a29'
+  - - S1R
+    - '0xa7cde'
+  - - S2R
+    - '0x9d4a7'
+  - - S0Q
+    - '0x89f3f'
+  - - S1Q
+    - '0x8df34'
+  - - S2Q
+    - '0x735d8'
+- tm: 764.5*PER
+  vls:
+  - - S0R
+    - '0x4f864'
+  - - S1R
+    - '0x768ee'
+  - - S2R
+    - '0xec46b'
+  - - S0Q
+    - '0x1a8ac'
+  - - S1Q
+    - '0xc1361'
+  - - S2Q
+    - '0x69cb2'
+- tm: 765.5*PER
+  vls:
+  - - S0R
+    - '0x16d88'
+  - - S1R
+    - '0x6918e'
+  - - S2R
+    - '0xe6f6'
+  - - S0Q
+    - '0x24cac'
+  - - S1Q
+    - '0x99ac0'
+  - - S2Q
+    - '0x3b8b7'
+- tm: 766.5*PER
+  vls:
+  - - S0R
+    - '0x54523'
+  - - S1R
+    - '0x1f0e6'
+  - - S2R
+    - '0x95f4a'
+  - - S0Q
+    - '0x42189'
+  - - S1Q
+    - '0xc3f8b'
+  - - S2Q
+    - '0xdda98'
+- tm: 767.5*PER
+  vls:
+  - - S0R
+    - '0x812eb'
+  - - S1R
+    - '0x63206'
+  - - S2R
+    - '0xa7f36'
+  - - S0Q
+    - '0xd5f1e'
+  - - S1Q
+    - '0xeeac0'
+  - - S2Q
+    - '0xf0c41'
+- tm: 768.5*PER
+  vls:
+  - - S0R
+    - '0xbfdb3'
+  - - S1R
+    - '0x9b200'
+  - - S2R
+    - '0x71108'
+  - - S0Q
+    - '0x8dc6e'
+  - - S1Q
+    - '0xb57bf'
+  - - S2Q
+    - '0xd7896'
+- tm: 769.5*PER
+  vls:
+  - - S0R
+    - '0xfd78d'
+  - - S1R
+    - '0x1db23'
+  - - S2R
+    - '0x7e3c7'
+  - - S0Q
+    - '0x5978c'
+  - - S1Q
+    - '0xc9a5a'
+  - - S2Q
+    - '0xb0a6b'
+- tm: 770.5*PER
+  vls:
+  - - S0R
+    - '0x8749c'
+  - - S1R
+    - '0x80c0f'
+  - - S2R
+    - '0x1599f'
+  - - S0Q
+    - '0x58d1c'
+  - - S1Q
+    - '0xb975c'
+  - - S2Q
+    - '0xe5601'
+- tm: 771.5*PER
+  vls:
+  - - S0R
+    - '0x25556'
+  - - S1R
+    - '0x633a6'
+  - - S2R
+    - '0xea70c'
+  - - S0Q
+    - '0x4d890'
+  - - S1Q
+    - '0xd6d61'
+  - - S2Q
+    - '0x81352'
+- tm: 772.5*PER
+  vls:
+  - - S0R
+    - '0xa9ca8'
+  - - S1R
+    - '0x38f9c'
+  - - S2R
+    - '0xf6738'
+  - - S0Q
+    - '0xd5547'
+  - - S1Q
+    - '0xa955'
+  - - S2Q
+    - '0x91228'
+- tm: 773.5*PER
+  vls:
+  - - S0R
+    - '0xc93ca'
+  - - S1R
+    - '0xfa081'
+  - - S2R
+    - '0xed962'
+  - - S0Q
+    - '0x18474'
+  - - S1Q
+    - '0x48328'
+  - - S2Q
+    - '0x89192'
+- tm: 774.5*PER
+  vls:
+  - - S0R
+    - '0x645f1'
+  - - S1R
+    - '0xd280d'
+  - - S2R
+    - '0xe945'
+  - - S0Q
+    - '0xb4509'
+  - - S1Q
+    - '0xba4d1'
+  - - S2Q
+    - '0xf0e50'
+- tm: 775.5*PER
+  vls:
+  - - S0R
+    - '0x4c6f'
+  - - S1R
+    - '0x68a0b'
+  - - S2R
+    - '0xa6c2d'
+  - - S0Q
+    - '0x47fbd'
+  - - S1Q
+    - '0x86c87'
+  - - S2Q
+    - '0x718df'
+- tm: 776.5*PER
+  vls:
+  - - S0R
+    - '0xabfe3'
+  - - S1R
+    - '0x3c414'
+  - - S2R
+    - '0xb8b96'
+  - - S0Q
+    - '0x57014'
+  - - S1Q
+    - '0xfa71b'
+  - - S2Q
+    - '0x33a0e'
+- tm: 777.5*PER
+  vls:
+  - - S0R
+    - '0xad6a4'
+  - - S1R
+    - '0xcd74c'
+  - - S2R
+    - '0xe30ce'
+  - - S0Q
+    - '0x21d8b'
+  - - S1Q
+    - '0x15f55'
+  - - S2Q
+    - '0xcb708'
+- tm: 778.5*PER
+  vls:
+  - - S0R
+    - '0x8347f'
+  - - S1R
+    - '0x879d1'
+  - - S2R
+    - '0xaa7fa'
+  - - S0Q
+    - '0xbfed5'
+  - - S1Q
+    - '0xf9a4c'
+  - - S2Q
+    - '0xa5a0f'
+- tm: 779.5*PER
+  vls:
+  - - S0R
+    - '0x48b13'
+  - - S1R
+    - '0x3c667'
+  - - S2R
+    - '0xe014f'
+  - - S0Q
+    - '0xd18b4'
+  - - S1Q
+    - '0x9004d'
+  - - S2Q
+    - '0xe416b'
+- tm: 780.5*PER
+  vls:
+  - - S0R
+    - '0xe9666'
+  - - S1R
+    - '0xba344'
+  - - S2R
+    - '0x5e5bc'
+  - - S0Q
+    - '0x6fa6'
+  - - S1Q
+    - '0x50667'
+  - - S2Q
+    - '0xc957'
+- tm: 781.5*PER
+  vls:
+  - - S0R
+    - '0xdaf02'
+  - - S1R
+    - '0xc9660'
+  - - S2R
+    - '0x9b8a0'
+  - - S0Q
+    - '0xf5b88'
+  - - S1Q
+    - '0xa67aa'
+  - - S2Q
+    - '0x196c4'
+- tm: 782.5*PER
+  vls:
+  - - S0R
+    - '0x9b41f'
+  - - S1R
+    - '0x7144'
+  - - S2R
+    - '0xd270e'
+  - - S0Q
+    - '0x3700c'
+  - - S1Q
+    - '0x5b5fa'
+  - - S2Q
+    - '0x6ec4e'
+- tm: 783.5*PER
+  vls:
+  - - S0R
+    - '0xf524'
+  - - S1R
+    - '0x9021a'
+  - - S2R
+    - '0xe139b'
+  - - S0Q
+    - '0xb97b8'
+  - - S1Q
+    - '0x9f5dc'
+  - - S2Q
+    - '0x69971'
+- tm: 784.5*PER
+  vls:
+  - - S0R
+    - '0x11272'
+  - - S1R
+    - '0x7edb7'
+  - - S2R
+    - '0xf5a73'
+  - - S0Q
+    - '0x4a0a2'
+  - - S1Q
+    - '0xec7e5'
+  - - S2Q
+    - '0x72a9'
+- tm: 785.5*PER
+  vls:
+  - - S0R
+    - '0x8d06f'
+  - - S1R
+    - '0x4db60'
+  - - S2R
+    - '0x50ff1'
+  - - S0Q
+    - '0x67ffe'
+  - - S1Q
+    - '0xbee29'
+  - - S2Q
+    - '0x7dbc3'
+- tm: 786.5*PER
+  vls:
+  - - S0R
+    - '0xcd7f7'
+  - - S1R
+    - '0x7e278'
+  - - S2R
+    - '0xd9789'
+  - - S0Q
+    - '0x51d76'
+  - - S1Q
+    - '0x9358a'
+  - - S2Q
+    - '0x3ffb6'
+- tm: 787.5*PER
+  vls:
+  - - S0R
+    - '0xca08d'
+  - - S1R
+    - '0x3560e'
+  - - S2R
+    - '0xf63aa'
+  - - S0Q
+    - '0xbf4f7'
+  - - S1Q
+    - '0xb3e61'
+  - - S2Q
+    - '0xa06cb'
+- tm: 788.5*PER
+  vls:
+  - - S0R
+    - '0x6b795'
+  - - S1R
+    - '0xe9ee0'
+  - - S2R
+    - '0x24fa5'
+  - - S0Q
+    - '0x1415b'
+  - - S1Q
+    - '0x42a89'
+  - - S2Q
+    - '0x6e79e'
+- tm: 789.5*PER
+  vls:
+  - - S0R
+    - '0x8bfc3'
+  - - S1R
+    - '0xb166b'
+  - - S2R
+    - '0xf384b'
+  - - S0Q
+    - '0x3277d'
+  - - S1Q
+    - '0x1c22c'
+  - - S2Q
+    - '0x47a0'
+- tm: 790.5*PER
+  vls:
+  - - S0R
+    - '0x9cb45'
+  - - S1R
+    - '0x991c1'
+  - - S2R
+    - '0xda302'
+  - - S0Q
+    - '0x62f84'
+  - - S1Q
+    - '0x61405'
+  - - S2Q
+    - '0x8ef5'
+- tm: 791.5*PER
+  vls:
+  - - S0R
+    - '0x6f3b9'
+  - - S1R
+    - '0xfa74c'
+  - - S2R
+    - '0xc42d2'
+  - - S0Q
+    - '0xd3780'
+  - - S1Q
+    - '0x604c7'
+  - - S2Q
+    - '0x78a0'
+- tm: 792.5*PER
+  vls:
+  - - S0R
+    - '0x1521'
+  - - S1R
+    - '0x72240'
+  - - S2R
+    - '0x5413a'
+  - - S0Q
+    - '0x72117'
+  - - S1Q
+    - '0xd40b'
+  - - S2Q
+    - '0xbc510'
+- tm: 793.5*PER
+  vls:
+  - - S0R
+    - '0xf0271'
+  - - S1R
+    - '0x72bc'
+  - - S2R
+    - '0x6c896'
+  - - S0Q
+    - '0x7d8b2'
+  - - S1Q
+    - '0xdfcbc'
+  - - S2Q
+    - '0xbdf16'
+- tm: 794.5*PER
+  vls:
+  - - S0R
+    - '0x23dd2'
+  - - S1R
+    - '0x4418d'
+  - - S2R
+    - '0x5bdb6'
+  - - S0Q
+    - '0x3f110'
+  - - S1Q
+    - '0xb12d2'
+  - - S2Q
+    - '0x7eb15'
+- tm: 795.5*PER
+  vls:
+  - - S0R
+    - '0x20a28'
+  - - S1R
+    - '0x55a3f'
+  - - S2R
+    - '0x6bdc3'
+  - - S0Q
+    - '0x115fc'
+  - - S1Q
+    - '0x6d3bb'
+  - - S2Q
+    - '0x391c3'
+- tm: 796.5*PER
+  vls:
+  - - S0R
+    - '0x4f22'
+  - - S1R
+    - '0x9b822'
+  - - S2R
+    - '0x53c85'
+  - - S0Q
+    - '0xe8ff1'
+  - - S1Q
+    - '0xf91d1'
+  - - S2Q
+    - '0x6c62a'
+- tm: 797.5*PER
+  vls:
+  - - S0R
+    - '0x72331'
+  - - S1R
+    - '0xe0454'
+  - - S2R
+    - '0x13188'
+  - - S0Q
+    - '0xcbc69'
+  - - S1Q
+    - '0xaf80d'
+  - - S2Q
+    - '0x3e722'
+- tm: 798.5*PER
+  vls:
+  - - S0R
+    - '0x56463'
+  - - S1R
+    - '0xd8bff'
+  - - S2R
+    - '0x766ee'
+  - - S0Q
+    - '0x8e4d6'
+  - - S1Q
+    - '0xddd9f'
+  - - S2Q
+    - '0x21a59'
+- tm: 799.5*PER
+  vls:
+  - - S0R
+    - '0x2e7a4'
+  - - S1R
+    - '0x87ed1'
+  - - S2R
+    - '0x1aefb'
+  - - S0Q
+    - '0x1883f'
+  - - S1Q
+    - '0x5e0b7'
+  - - S2Q
+    - '0xe01e7'
+- tm: 800.5*PER
+  vls:
+  - - S0R
+    - '0x82422'
+  - - S1R
+    - '0xdea87'
+  - - S2R
+    - '0x7feef'
+  - - S0Q
+    - '0x8b105'
+  - - S1Q
+    - '0x6de9d'
+  - - S2Q
+    - '0x92c5f'
+- tm: 801.5*PER
+  vls:
+  - - S0R
+    - '0xe3397'
+  - - S1R
+    - '0x5eae'
+  - - S2R
+    - '0xc786e'
+  - - S0Q
+    - '0xbda56'
+  - - S1Q
+    - '0xc8a46'
+  - - S2Q
+    - '0x7a5da'
+- tm: 802.5*PER
+  vls:
+  - - S0R
+    - '0xbcdea'
+  - - S1R
+    - '0xb5ab0'
+  - - S2R
+    - '0x5f9f4'
+  - - S0Q
+    - '0xe7540'
+  - - S1Q
+    - '0x7f1fb'
+  - - S2Q
+    - '0x401d2'
+- tm: 803.5*PER
+  vls:
+  - - S0R
+    - '0x6fa64'
+  - - S1R
+    - '0xefbe8'
+  - - S2R
+    - '0x644ed'
+  - - S0Q
+    - '0xe6723'
+  - - S1Q
+    - '0xc34be'
+  - - S2Q
+    - '0xc647'
+- tm: 804.5*PER
+  vls:
+  - - S0R
+    - '0x52627'
+  - - S1R
+    - '0xa6152'
+  - - S2R
+    - '0x685d9'
+  - - S0Q
+    - '0x67ca8'
+  - - S1Q
+    - '0x2087a'
+  - - S2Q
+    - '0x23f51'
+- tm: 805.5*PER
+  vls:
+  - - S0R
+    - '0x37082'
+  - - S1R
+    - '0x829ea'
+  - - S2R
+    - '0x68615'
+  - - S0Q
+    - '0xf3dea'
+  - - S1Q
+    - '0xe2156'
+  - - S2Q
+    - '0x5baff'
+- tm: 806.5*PER
+  vls:
+  - - S0R
+    - '0x3fc56'
+  - - S1R
+    - '0x85200'
+  - - S2R
+    - '0xa4f2b'
+  - - S0Q
+    - '0x2897e'
+  - - S1Q
+    - '0x82f3e'
+  - - S2Q
+    - '0x8b199'
+- tm: 807.5*PER
+  vls:
+  - - S0R
+    - '0x311f'
+  - - S1R
+    - '0x282d4'
+  - - S2R
+    - '0x87dc'
+  - - S0Q
+    - '0x53685'
+  - - S1Q
+    - '0x54a70'
+  - - S2Q
+    - '0xff307'
+- tm: 808.5*PER
+  vls:
+  - - S0R
+    - '0xadb0f'
+  - - S1R
+    - '0xbdb66'
+  - - S2R
+    - '0x208ff'
+  - - S0Q
+    - '0xace5c'
+  - - S1Q
+    - '0x23e92'
+  - - S2Q
+    - '0xc6f4d'
+- tm: 809.5*PER
+  vls:
+  - - S0R
+    - '0x3a4e5'
+  - - S1R
+    - '0xbb5fb'
+  - - S2R
+    - '0x70c3e'
+  - - S0Q
+    - '0xfbd4c'
+  - - S1Q
+    - '0x11941'
+  - - S2Q
+    - '0xbb27e'
+- tm: 810.5*PER
+  vls:
+  - - S0R
+    - '0xc5927'
+  - - S1R
+    - '0xdcc5f'
+  - - S2R
+    - '0x6fdab'
+  - - S0Q
+    - '0x831d2'
+  - - S1Q
+    - '0xda163'
+  - - S2Q
+    - '0xc6f88'
+- tm: 811.5*PER
+  vls:
+  - - S0R
+    - '0xcd37b'
+  - - S1R
+    - '0x9c1c8'
+  - - S2R
+    - '0xf6825'
+  - - S0Q
+    - '0x21465'
+  - - S1Q
+    - '0x1a239'
+  - - S2Q
+    - '0xdf55b'
+- tm: 812.5*PER
+  vls:
+  - - S0R
+    - '0xdf3b6'
+  - - S1R
+    - '0xe40ff'
+  - - S2R
+    - '0x76232'
+  - - S0Q
+    - '0xe615f'
+  - - S1Q
+    - '0x76da7'
+  - - S2Q
+    - '0xbf48c'
+- tm: 813.5*PER
+  vls:
+  - - S0R
+    - '0xc8df3'
+  - - S1R
+    - '0x4e9d8'
+  - - S2R
+    - '0x3fe4'
+  - - S0Q
+    - '0x52e12'
+  - - S1Q
+    - '0x4f761'
+  - - S2Q
+    - '0x5f1c8'
+- tm: 814.5*PER
+  vls:
+  - - S0R
+    - '0xcf43b'
+  - - S1R
+    - '0x255e8'
+  - - S2R
+    - '0x577a'
+  - - S0Q
+    - '0x81361'
+  - - S1Q
+    - '0xc86e9'
+  - - S2Q
+    - '0x6359b'
+- tm: 815.5*PER
+  vls:
+  - - S0R
+    - '0x8c279'
+  - - S1R
+    - '0x73c95'
+  - - S2R
+    - '0x2113'
+  - - S0Q
+    - '0x9a1b5'
+  - - S1Q
+    - '0x128b5'
+  - - S2Q
+    - '0xa7c4a'
+- tm: 816.5*PER
+  vls:
+  - - S0R
+    - '0x4e8e2'
+  - - S1R
+    - '0x1ea1b'
+  - - S2R
+    - '0xa9ead'
+  - - S0Q
+    - '0x4a9ca'
+  - - S1Q
+    - '0xea51f'
+  - - S2Q
+    - '0x9ba98'
+- tm: 817.5*PER
+  vls:
+  - - S0R
+    - '0xbfb35'
+  - - S1R
+    - '0xfa513'
+  - - S2R
+    - '0x9035'
+  - - S0Q
+    - '0xc6925'
+  - - S1Q
+    - '0x9e942'
+  - - S2Q
+    - '0xaeab5'
+- tm: 818.5*PER
+  vls:
+  - - S0R
+    - '0x857be'
+  - - S1R
+    - '0x56a27'
+  - - S2R
+    - '0x740b3'
+  - - S0Q
+    - '0xdaadc'
+  - - S1Q
+    - '0x567c1'
+  - - S2Q
+    - '0xe44d1'
+- tm: 819.5*PER
+  vls:
+  - - S0R
+    - '0xd6c41'
+  - - S1R
+    - '0xd62ae'
+  - - S2R
+    - '0xa4712'
+  - - S0Q
+    - '0x6b573'
+  - - S1Q
+    - '0xf6d6b'
+  - - S2Q
+    - '0x803fe'
+- tm: 820.5*PER
+  vls:
+  - - S0R
+    - '0x2f366'
+  - - S1R
+    - '0xfd9a3'
+  - - S2R
+    - '0x5b7d5'
+  - - S0Q
+    - '0x8ec0f'
+  - - S1Q
+    - '0x257e7'
+  - - S2Q
+    - '0x92d0d'
+- tm: 821.5*PER
+  vls:
+  - - S0R
+    - '0x3a761'
+  - - S1R
+    - '0xaaa0e'
+  - - S2R
+    - '0x29122'
+  - - S0Q
+    - '0x9c68'
+  - - S1Q
+    - '0xa7c3a'
+  - - S2Q
+    - '0x154e5'
+- tm: 822.5*PER
+  vls:
+  - - S0R
+    - '0x53642'
+  - - S1R
+    - '0xb8098'
+  - - S2R
+    - '0xce274'
+  - - S0Q
+    - '0x77e8e'
+  - - S1Q
+    - '0xa4a2a'
+  - - S2Q
+    - '0xb2ed9'
+- tm: 823.5*PER
+  vls:
+  - - S0R
+    - '0x2795e'
+  - - S1R
+    - '0xd1cac'
+  - - S2R
+    - '0x5e3de'
+  - - S0Q
+    - '0x99d13'
+  - - S1Q
+    - '0xd49a6'
+  - - S2Q
+    - '0xa9d10'
+- tm: 824.5*PER
+  vls:
+  - - S0R
+    - '0xbf6b1'
+  - - S1R
+    - '0x3a5df'
+  - - S2R
+    - '0x7928'
+  - - S0Q
+    - '0x49e84'
+  - - S1Q
+    - '0xf43fd'
+  - - S2Q
+    - '0xacac7'
+- tm: 825.5*PER
+  vls:
+  - - S0R
+    - '0x6e46b'
+  - - S1R
+    - '0x5d403'
+  - - S2R
+    - '0xf275b'
+  - - S0Q
+    - '0x1b9cd'
+  - - S1Q
+    - '0x9a750'
+  - - S2Q
+    - '0xa1041'
+- tm: 826.5*PER
+  vls:
+  - - S0R
+    - '0xb44a0'
+  - - S1R
+    - '0x4b5a'
+  - - S2R
+    - '0x52677'
+  - - S0Q
+    - '0x6ec79'
+  - - S1Q
+    - '0x29f5f'
+  - - S2Q
+    - '0x3f9ab'
+- tm: 827.5*PER
+  vls:
+  - - S0R
+    - '0xbf359'
+  - - S1R
+    - '0x2f62c'
+  - - S2R
+    - '0x66b25'
+  - - S0Q
+    - '0x29971'
+  - - S1Q
+    - '0x74988'
+  - - S2Q
+    - '0xfb24b'
+- tm: 828.5*PER
+  vls:
+  - - S0R
+    - '0x9f4b0'
+  - - S1R
+    - '0xb7d17'
+  - - S2R
+    - '0xe68e6'
+  - - S0Q
+    - '0x77b3'
+  - - S1Q
+    - '0x2100b'
+  - - S2Q
+    - '0x562a2'
+- tm: 829.5*PER
+  vls:
+  - - S0R
+    - '0xc701c'
+  - - S1R
+    - '0xdf76'
+  - - S2R
+    - '0xe7a88'
+  - - S0Q
+    - '0xe8d56'
+  - - S1Q
+    - '0x1cda6'
+  - - S2Q
+    - '0xe0b75'
+- tm: 830.5*PER
+  vls:
+  - - S0R
+    - '0x1e099'
+  - - S1R
+    - '0x63201'
+  - - S2R
+    - '0xe496c'
+  - - S0Q
+    - '0xe8aa9'
+  - - S1Q
+    - '0xf54da'
+  - - S2Q
+    - '0x8a729'
+- tm: 831.5*PER
+  vls:
+  - - S0R
+    - '0x9f759'
+  - - S1R
+    - '0xbcab9'
+  - - S2R
+    - '0xcbb93'
+  - - S0Q
+    - '0xd444'
+  - - S1Q
+    - '0xa6d5'
+  - - S2Q
+    - '0x7af93'
+- tm: 832.5*PER
+  vls:
+  - - S0R
+    - '0x7d881'
+  - - S1R
+    - '0xefd46'
+  - - S2R
+    - '0xf32b4'
+  - - S0Q
+    - '0xb0488'
+  - - S1Q
+    - '0x23321'
+  - - S2Q
+    - '0x7c6af'
+- tm: 833.5*PER
+  vls:
+  - - S0R
+    - '0x6ac0f'
+  - - S1R
+    - '0xa56e0'
+  - - S2R
+    - '0x22884'
+  - - S0Q
+    - '0xec61c'
+  - - S1Q
+    - '0x60aeb'
+  - - S2Q
+    - '0x8b32f'
+- tm: 834.5*PER
+  vls:
+  - - S0R
+    - '0xfa1'
+  - - S1R
+    - '0x2c79a'
+  - - S2R
+    - '0xced94'
+  - - S0Q
+    - '0xb33a'
+  - - S1Q
+    - '0x304ad'
+  - - S2Q
+    - '0x6c27'
+- tm: 835.5*PER
+  vls:
+  - - S0R
+    - '0xf5342'
+  - - S1R
+    - '0x73370'
+  - - S2R
+    - '0x33fc5'
+  - - S0Q
+    - '0x57f58'
+  - - S1Q
+    - '0x825fd'
+  - - S2Q
+    - '0x7d28d'
+- tm: 836.5*PER
+  vls:
+  - - S0R
+    - '0x557f2'
+  - - S1R
+    - '0xb64ea'
+  - - S2R
+    - '0x545c4'
+  - - S0Q
+    - '0x64a64'
+  - - S1Q
+    - '0x18904'
+  - - S2Q
+    - '0x85672'
+- tm: 837.5*PER
+  vls:
+  - - S0R
+    - '0x4899'
+  - - S1R
+    - '0x795b0'
+  - - S2R
+    - '0xfda91'
+  - - S0Q
+    - '0x3d613'
+  - - S1Q
+    - '0x9ddad'
+  - - S2Q
+    - '0xaca5'
+- tm: 838.5*PER
+  vls:
+  - - S0R
+    - '0x27b91'
+  - - S1R
+    - '0xdb85f'
+  - - S2R
+    - '0xfad5a'
+  - - S0Q
+    - '0x7a44a'
+  - - S1Q
+    - '0x47d36'
+  - - S2Q
+    - '0xc989f'
+- tm: 839.5*PER
+  vls:
+  - - S0R
+    - '0x9e181'
+  - - S1R
+    - '0xbb8f0'
+  - - S2R
+    - '0x62177'
+  - - S0Q
+    - '0xacb94'
+  - - S1Q
+    - '0x3879e'
+  - - S2Q
+    - '0x6a6e7'
+- tm: 840.5*PER
+  vls:
+  - - S0R
+    - '0x6aa4e'
+  - - S1R
+    - '0x79fae'
+  - - S2R
+    - '0x14ac8'
+  - - S0Q
+    - '0xca0c6'
+  - - S1Q
+    - '0x6f66c'
+  - - S2Q
+    - '0xb6834'
+- tm: 841.5*PER
+  vls:
+  - - S0R
+    - '0xa30f'
+  - - S1R
+    - '0x1286e'
+  - - S2R
+    - '0x68ae3'
+  - - S0Q
+    - '0x910d4'
+  - - S1Q
+    - '0x1e502'
+  - - S2Q
+    - '0x56784'
+- tm: 842.5*PER
+  vls:
+  - - S0R
+    - '0xcc9cf'
+  - - S1R
+    - '0xf20f1'
+  - - S2R
+    - '0x430e0'
+  - - S0Q
+    - '0xeca6e'
+  - - S1Q
+    - '0x1656c'
+  - - S2Q
+    - '0x2bd0f'
+- tm: 843.5*PER
+  vls:
+  - - S0R
+    - '0xdfd28'
+  - - S1R
+    - '0x24360'
+  - - S2R
+    - '0xe83dd'
+  - - S0Q
+    - '0x714bb'
+  - - S1Q
+    - '0x752d5'
+  - - S2Q
+    - '0x36d9a'
+- tm: 844.5*PER
+  vls:
+  - - S0R
+    - '0x106e9'
+  - - S1R
+    - '0x2bd1'
+  - - S2R
+    - '0x76420'
+  - - S0Q
+    - '0x6c14d'
+  - - S1Q
+    - '0xfbe84'
+  - - S2Q
+    - '0x50b49'
+- tm: 845.5*PER
+  vls:
+  - - S0R
+    - '0x96dc8'
+  - - S1R
+    - '0x5a779'
+  - - S2R
+    - '0xa0db'
+  - - S0Q
+    - '0x66558'
+  - - S1Q
+    - '0x2edfa'
+  - - S2Q
+    - '0x303de'
+- tm: 846.5*PER
+  vls:
+  - - S0R
+    - '0xf5de0'
+  - - S1R
+    - '0x381f3'
+  - - S2R
+    - '0x7bfac'
+  - - S0Q
+    - '0xbfc74'
+  - - S1Q
+    - '0x81104'
+  - - S2Q
+    - '0x4b9e4'
+- tm: 847.5*PER
+  vls:
+  - - S0R
+    - '0x8cfc1'
+  - - S1R
+    - '0xf2ad4'
+  - - S2R
+    - '0x92221'
+  - - S0Q
+    - '0x60583'
+  - - S1Q
+    - '0x9dc21'
+  - - S2Q
+    - '0xab6c5'
+- tm: 848.5*PER
+  vls:
+  - - S0R
+    - '0x6924f'
+  - - S1R
+    - '0x8fd99'
+  - - S2R
+    - '0x4f69'
+  - - S0Q
+    - '0xc0c4a'
+  - - S1Q
+    - '0x64294'
+  - - S2Q
+    - '0xebdd3'
+- tm: 849.5*PER
+  vls:
+  - - S0R
+    - '0x5a1b2'
+  - - S1R
+    - '0x5e98'
+  - - S2R
+    - '0xcac36'
+  - - S0Q
+    - '0xa68d3'
+  - - S1Q
+    - '0x5c1d1'
+  - - S2Q
+    - '0x223'
+- tm: 850.5*PER
+  vls:
+  - - S0R
+    - '0xf9450'
+  - - S1R
+    - '0x135f5'
+  - - S2R
+    - '0x263f7'
+  - - S0Q
+    - '0x5b84f'
+  - - S1Q
+    - '0x9002b'
+  - - S2Q
+    - '0xe2c55'
+- tm: 851.5*PER
+  vls:
+  - - S0R
+    - '0xf3e5e'
+  - - S1R
+    - '0x5a020'
+  - - S2R
+    - '0xab6f7'
+  - - S0Q
+    - '0xab780'
+  - - S1Q
+    - '0x3e56'
+  - - S2Q
+    - '0xcbc1d'
+- tm: 852.5*PER
+  vls:
+  - - S0R
+    - '0x6fc45'
+  - - S1R
+    - '0x5e26f'
+  - - S2R
+    - '0xe9fba'
+  - - S0Q
+    - '0x549ad'
+  - - S1Q
+    - '0x309a0'
+  - - S2Q
+    - '0xb3a16'
+- tm: 853.5*PER
+  vls:
+  - - S0R
+    - '0x433a2'
+  - - S1R
+    - '0xb2d31'
+  - - S2R
+    - '0xdefb1'
+  - - S0Q
+    - '0xb6fe7'
+  - - S1Q
+    - '0xca913'
+  - - S2Q
+    - '0x97a9c'
+- tm: 854.5*PER
+  vls:
+  - - S0R
+    - '0x47b19'
+  - - S1R
+    - '0xd8307'
+  - - S2R
+    - '0xaea8a'
+  - - S0Q
+    - '0xfc9c5'
+  - - S1Q
+    - '0x81980'
+  - - S2Q
+    - '0xf6b8c'
+- tm: 855.5*PER
+  vls:
+  - - S0R
+    - '0xdfdd1'
+  - - S1R
+    - '0x33d0'
+  - - S2R
+    - '0x8c70'
+  - - S0Q
+    - '0x64ede'
+  - - S1Q
+    - '0xe263'
+  - - S2Q
+    - '0x5c82c'
+- tm: 856.5*PER
+  vls:
+  - - S0R
+    - '0xd80dd'
+  - - S1R
+    - '0x1432'
+  - - S2R
+    - '0xdb0d1'
+  - - S0Q
+    - '0xf2ae5'
+  - - S1Q
+    - '0x72de1'
+  - - S2Q
+    - '0x9ea4'
+- tm: 857.5*PER
+  vls:
+  - - S0R
+    - '0xa854a'
+  - - S1R
+    - '0x5b718'
+  - - S2R
+    - '0x5926'
+  - - S0Q
+    - '0x7d235'
+  - - S1Q
+    - '0x5cf78'
+  - - S2Q
+    - '0x17d7f'
+- tm: 858.5*PER
+  vls:
+  - - S0R
+    - '0x33389'
+  - - S1R
+    - '0x7aabd'
+  - - S2R
+    - '0x30fdc'
+  - - S0Q
+    - '0xe6a68'
+  - - S1Q
+    - '0x81ffa'
+  - - S2Q
+    - '0xd3092'
+- tm: 859.5*PER
+  vls:
+  - - S0R
+    - '0xdc0aa'
+  - - S1R
+    - '0x2ddd0'
+  - - S2R
+    - '0x10d52'
+  - - S0Q
+    - '0x401a5'
+  - - S1Q
+    - '0xb66c1'
+  - - S2Q
+    - '0x23114'
+- tm: 860.5*PER
+  vls:
+  - - S0R
+    - '0x26f1a'
+  - - S1R
+    - '0x93509'
+  - - S2R
+    - '0xa21b3'
+  - - S0Q
+    - '0xe1e8f'
+  - - S1Q
+    - '0x932db'
+  - - S2Q
+    - '0x3686d'
+- tm: 861.5*PER
+  vls:
+  - - S0R
+    - '0x6d644'
+  - - S1R
+    - '0x17156'
+  - - S2R
+    - '0xa1fb'
+  - - S0Q
+    - '0x4e43c'
+  - - S1Q
+    - '0x66926'
+  - - S2Q
+    - '0x75d10'
+- tm: 862.5*PER
+  vls:
+  - - S0R
+    - '0xdcd73'
+  - - S1R
+    - '0x78b6d'
+  - - S2R
+    - '0x2e1d5'
+  - - S0Q
+    - '0x62552'
+  - - S1Q
+    - '0xb84e8'
+  - - S2Q
+    - '0x9cbd5'
+- tm: 863.5*PER
+  vls:
+  - - S0R
+    - '0xdb152'
+  - - S1R
+    - '0x2444b'
+  - - S2R
+    - '0x59ae4'
+  - - S0Q
+    - '0x689cc'
+  - - S1Q
+    - '0x1411f'
+  - - S2Q
+    - '0x98c6b'
+- tm: 864.5*PER
+  vls:
+  - - S0R
+    - '0x4cdb5'
+  - - S1R
+    - '0xdafde'
+  - - S2R
+    - '0xaf884'
+  - - S0Q
+    - '0xa0ad3'
+  - - S1Q
+    - '0x8d302'
+  - - S2Q
+    - '0x780ea'
+- tm: 865.5*PER
+  vls:
+  - - S0R
+    - '0x99543'
+  - - S1R
+    - '0x334d'
+  - - S2R
+    - '0x2638e'
+  - - S0Q
+    - '0xda741'
+  - - S1Q
+    - '0x5ac3d'
+  - - S2Q
+    - '0xec29a'
+- tm: 866.5*PER
+  vls:
+  - - S0R
+    - '0xb493d'
+  - - S1R
+    - '0x3e7c6'
+  - - S2R
+    - '0xa823b'
+  - - S0Q
+    - '0xfe819'
+  - - S1Q
+    - '0x5d068'
+  - - S2Q
+    - '0xa9615'
+- tm: 867.5*PER
+  vls:
+  - - S0R
+    - '0x4c429'
+  - - S1R
+    - '0xdbf7e'
+  - - S2R
+    - '0x9785'
+  - - S0Q
+    - '0x2edd8'
+  - - S1Q
+    - '0x2f904'
+  - - S2Q
+    - '0xba64b'
+- tm: 868.5*PER
+  vls:
+  - - S0R
+    - '0x80cd7'
+  - - S1R
+    - '0x81129'
+  - - S2R
+    - '0x4ed82'
+  - - S0Q
+    - '0x6e917'
+  - - S1Q
+    - '0x32c1a'
+  - - S2Q
+    - '0x82c75'
+- tm: 869.5*PER
+  vls:
+  - - S0R
+    - '0xe2ce3'
+  - - S1R
+    - '0x7ada5'
+  - - S2R
+    - '0x6be15'
+  - - S0Q
+    - '0x986ee'
+  - - S1Q
+    - '0x37e98'
+  - - S2Q
+    - '0x73b7d'
+- tm: 870.5*PER
+  vls:
+  - - S0R
+    - '0x53990'
+  - - S1R
+    - '0x337c8'
+  - - S2R
+    - '0xe913a'
+  - - S0Q
+    - '0xc4da4'
+  - - S1Q
+    - '0x56de3'
+  - - S2Q
+    - '0x84025'
+- tm: 871.5*PER
+  vls:
+  - - S0R
+    - '0xea0'
+  - - S1R
+    - '0x82868'
+  - - S2R
+    - '0x65a64'
+  - - S0Q
+    - '0x837f2'
+  - - S1Q
+    - '0xa0b55'
+  - - S2Q
+    - '0xd2b0b'
+- tm: 872.5*PER
+  vls:
+  - - S0R
+    - '0x71261'
+  - - S1R
+    - '0x12c8f'
+  - - S2R
+    - '0x34e43'
+  - - S0Q
+    - '0x7006'
+  - - S1Q
+    - '0x7fb96'
+  - - S2Q
+    - '0x333d8'
+- tm: 873.5*PER
+  vls:
+  - - S0R
+    - '0x5397d'
+  - - S1R
+    - '0xd0ba5'
+  - - S2R
+    - '0x4afc0'
+  - - S0Q
+    - '0x37c83'
+  - - S1Q
+    - '0x1bb2d'
+  - - S2Q
+    - '0x79111'
+- tm: 874.5*PER
+  vls:
+  - - S0R
+    - '0x320fc'
+  - - S1R
+    - '0xff2e6'
+  - - S2R
+    - '0x25aec'
+  - - S0Q
+    - '0x7c63c'
+  - - S1Q
+    - '0xb7af0'
+  - - S2Q
+    - '0x36ded'
+- tm: 875.5*PER
+  vls:
+  - - S0R
+    - '0x55041'
+  - - S1R
+    - '0x650ca'
+  - - S2R
+    - '0xacc4d'
+  - - S0Q
+    - '0x1ea22'
+  - - S1Q
+    - '0x7a04'
+  - - S2Q
+    - '0xe206e'
+- tm: 876.5*PER
+  vls:
+  - - S0R
+    - '0xd4539'
+  - - S1R
+    - '0x259f9'
+  - - S2R
+    - '0x53b98'
+  - - S0Q
+    - '0x65540'
+  - - S1Q
+    - '0x86bca'
+  - - S2Q
+    - '0xd873'
+- tm: 877.5*PER
+  vls:
+  - - S0R
+    - '0xc120b'
+  - - S1R
+    - '0xb9e99'
+  - - S2R
+    - '0xb4874'
+  - - S0Q
+    - '0x23435'
+  - - S1Q
+    - '0xfe95f'
+  - - S2Q
+    - '0xda776'
+- tm: 878.5*PER
+  vls:
+  - - S0R
+    - '0x55f9a'
+  - - S1R
+    - '0xffc8e'
+  - - S2R
+    - '0x742e4'
+  - - S0Q
+    - '0x60a9e'
+  - - S1Q
+    - '0xb10a1'
+  - - S2Q
+    - '0x56741'
+- tm: 879.5*PER
+  vls:
+  - - S0R
+    - '0x32300'
+  - - S1R
+    - '0xd8753'
+  - - S2R
+    - '0xc130d'
+  - - S0Q
+    - '0xc2bfa'
+  - - S1Q
+    - '0xe1b1b'
+  - - S2Q
+    - '0x959ad'
+- tm: 880.5*PER
+  vls:
+  - - S0R
+    - '0x77f32'
+  - - S1R
+    - '0x7e75c'
+  - - S2R
+    - '0x329d9'
+  - - S0Q
+    - '0x75132'
+  - - S1Q
+    - '0x6226a'
+  - - S2Q
+    - '0x54909'
+- tm: 881.5*PER
+  vls:
+  - - S0R
+    - '0xab0b9'
+  - - S1R
+    - '0xa242'
+  - - S2R
+    - '0x4f142'
+  - - S0Q
+    - '0x22b6d'
+  - - S1Q
+    - '0xc4a47'
+  - - S2Q
+    - '0x71908'
+- tm: 882.5*PER
+  vls:
+  - - S0R
+    - '0x29dc6'
+  - - S1R
+    - '0xb3dbf'
+  - - S2R
+    - '0x4c6da'
+  - - S0Q
+    - '0x5a503'
+  - - S1Q
+    - '0x82894'
+  - - S2Q
+    - '0x9e47'
+- tm: 883.5*PER
+  vls:
+  - - S0R
+    - '0xa23d6'
+  - - S1R
+    - '0xe339'
+  - - S2R
+    - '0x64c6d'
+  - - S0Q
+    - '0x120e2'
+  - - S1Q
+    - '0xc16a1'
+  - - S2Q
+    - '0x3dd34'
+- tm: 884.5*PER
+  vls:
+  - - S0R
+    - '0x8f786'
+  - - S1R
+    - '0x93251'
+  - - S2R
+    - '0xd08b8'
+  - - S0Q
+    - '0xc088'
+  - - S1Q
+    - '0xe557'
+  - - S2Q
+    - '0xa9ee0'
+- tm: 885.5*PER
+  vls:
+  - - S0R
+    - '0x785b9'
+  - - S1R
+    - '0x7589d'
+  - - S2R
+    - '0x63d30'
+  - - S0Q
+    - '0x15e9e'
+  - - S1Q
+    - '0x63966'
+  - - S2Q
+    - '0x7c268'
+- tm: 886.5*PER
+  vls:
+  - - S0R
+    - '0xd7ac1'
+  - - S1R
+    - '0x942c0'
+  - - S2R
+    - '0xaa799'
+  - - S0Q
+    - '0xac45f'
+  - - S1Q
+    - '0x414ec'
+  - - S2Q
+    - '0xffc9'
+- tm: 887.5*PER
+  vls:
+  - - S0R
+    - '0x91b17'
+  - - S1R
+    - '0x79d42'
+  - - S2R
+    - '0x34ade'
+  - - S0Q
+    - '0x1b265'
+  - - S1Q
+    - '0xfc76b'
+  - - S2Q
+    - '0xa8c60'
+- tm: 888.5*PER
+  vls:
+  - - S0R
+    - '0x290f5'
+  - - S1R
+    - '0xe11ab'
+  - - S2R
+    - '0x22875'
+  - - S0Q
+    - '0x3e762'
+  - - S1Q
+    - '0x11c24'
+  - - S2Q
+    - '0xf70e0'
+- tm: 889.5*PER
+  vls:
+  - - S0R
+    - '0x2bd7b'
+  - - S1R
+    - '0x4f0a5'
+  - - S2R
+    - '0x3c810'
+  - - S0Q
+    - '0x6a685'
+  - - S1Q
+    - '0x87bb'
+  - - S2Q
+    - '0x8ee0c'
+- tm: 890.5*PER
+  vls:
+  - - S0R
+    - '0x856dc'
+  - - S1R
+    - '0x139d5'
+  - - S2R
+    - '0x34e37'
+  - - S0Q
+    - '0x16d7b'
+  - - S1Q
+    - '0xe5364'
+  - - S2Q
+    - '0x40c8a'
+- tm: 891.5*PER
+  vls:
+  - - S0R
+    - '0x85420'
+  - - S1R
+    - '0x7784d'
+  - - S2R
+    - '0x228fe'
+  - - S0Q
+    - '0x7426f'
+  - - S1Q
+    - '0x65335'
+  - - S2Q
+    - '0x2c3e'
+- tm: 892.5*PER
+  vls:
+  - - S0R
+    - '0xe8657'
+  - - S1R
+    - '0x5454c'
+  - - S2R
+    - '0xf4f29'
+  - - S0Q
+    - '0x414e9'
+  - - S1Q
+    - '0x8bb62'
+  - - S2Q
+    - '0x28296'
+- tm: 893.5*PER
+  vls:
+  - - S0R
+    - '0xdef9f'
+  - - S1R
+    - '0xc0a39'
+  - - S2R
+    - '0xad413'
+  - - S0Q
+    - '0x2e35'
+  - - S1Q
+    - '0xe370b'
+  - - S2Q
+    - '0x598c6'
+- tm: 894.5*PER
+  vls:
+  - - S0R
+    - '0xfaba7'
+  - - S1R
+    - '0x6b6a0'
+  - - S2R
+    - '0x879b4'
+  - - S0Q
+    - '0x9daab'
+  - - S1Q
+    - '0x24a91'
+  - - S2Q
+    - '0x9283d'
+- tm: 895.5*PER
+  vls:
+  - - S0R
+    - '0x4e803'
+  - - S1R
+    - '0x848d8'
+  - - S2R
+    - '0x45c77'
+  - - S0Q
+    - '0xf7f7'
+  - - S1Q
+    - '0xbc89a'
+  - - S2Q
+    - '0x19ca4'
+- tm: 896.5*PER
+  vls:
+  - - S0R
+    - '0xb9321'
+  - - S1R
+    - '0x4bdeb'
+  - - S2R
+    - '0xc2a11'
+  - - S0Q
+    - '0x14804'
+  - - S1Q
+    - '0x58238'
+  - - S2Q
+    - '0x8adc6'
+- tm: 897.5*PER
+  vls:
+  - - S0R
+    - '0x55002'
+  - - S1R
+    - '0xfed78'
+  - - S2R
+    - '0x8d990'
+  - - S0Q
+    - '0x4d5ac'
+  - - S1Q
+    - '0xa192d'
+  - - S2Q
+    - '0x20fa8'
+- tm: 898.5*PER
+  vls:
+  - - S0R
+    - '0x12e73'
+  - - S1R
+    - '0x4e2da'
+  - - S2R
+    - '0xd3c38'
+  - - S0Q
+    - '0x70857'
+  - - S1Q
+    - '0xef48a'
+  - - S2Q
+    - '0x32862'
+- tm: 899.5*PER
+  vls:
+  - - S0R
+    - '0x286ba'
+  - - S1R
+    - '0xde9ec'
+  - - S2R
+    - '0x5a2d1'
+  - - S0Q
+    - '0xdab8b'
+  - - S1Q
+    - '0x6f442'
+  - - S2Q
+    - '0x2d99'
+- tm: 900.5*PER
+  vls:
+  - - S0R
+    - '0xbdb7f'
+  - - S1R
+    - '0x1b32e'
+  - - S2R
+    - '0xd8701'
+  - - S0Q
+    - '0xfeb76'
+  - - S1Q
+    - '0x9cc4f'
+  - - S2Q
+    - '0x58e4d'
+- tm: 901.5*PER
+  vls:
+  - - S0R
+    - '0x43180'
+  - - S1R
+    - '0x7b435'
+  - - S2R
+    - '0xe6aed'
+  - - S0Q
+    - '0x5eb6b'
+  - - S1Q
+    - '0xd2c92'
+  - - S2Q
+    - '0x32256'
+- tm: 902.5*PER
+  vls:
+  - - S0R
+    - '0xef0c'
+  - - S1R
+    - '0xce2d2'
+  - - S2R
+    - '0xee909'
+  - - S0Q
+    - '0x434d1'
+  - - S1Q
+    - '0x8c099'
+  - - S2Q
+    - '0xc8fe0'
+- tm: 903.5*PER
+  vls:
+  - - S0R
+    - '0xa4be1'
+  - - S1R
+    - '0x5e47d'
+  - - S2R
+    - '0x50b7f'
+  - - S0Q
+    - '0x5162'
+  - - S1Q
+    - '0x73355'
+  - - S2Q
+    - '0xb6ad5'
+- tm: 904.5*PER
+  vls:
+  - - S0R
+    - '0xf4a1b'
+  - - S1R
+    - '0x7b63b'
+  - - S2R
+    - '0xc00ec'
+  - - S0Q
+    - '0x408c3'
+  - - S1Q
+    - '0x7b4fb'
+  - - S2Q
+    - '0x5fe27'
+- tm: 905.5*PER
+  vls:
+  - - S0R
+    - '0x30446'
+  - - S1R
+    - '0xb3ba8'
+  - - S2R
+    - '0xe9eb8'
+  - - S0Q
+    - '0xac438'
+  - - S1Q
+    - '0xda91f'
+  - - S2Q
+    - '0x10dc8'
+- tm: 906.5*PER
+  vls:
+  - - S0R
+    - '0xf5065'
+  - - S1R
+    - '0x31331'
+  - - S2R
+    - '0x25261'
+  - - S0Q
+    - '0x8bb16'
+  - - S1Q
+    - '0xafd6e'
+  - - S2Q
+    - '0x4a7da'
+- tm: 907.5*PER
+  vls:
+  - - S0R
+    - '0xfd39f'
+  - - S1R
+    - '0x1c392'
+  - - S2R
+    - '0x773b6'
+  - - S0Q
+    - '0xe778b'
+  - - S1Q
+    - '0xe8146'
+  - - S2Q
+    - '0xfb202'
+- tm: 908.5*PER
+  vls:
+  - - S0R
+    - '0x9aa6f'
+  - - S1R
+    - '0xd582f'
+  - - S2R
+    - '0xad990'
+  - - S0Q
+    - '0xd74bf'
+  - - S1Q
+    - '0x78889'
+  - - S2Q
+    - '0x85433'
+- tm: 909.5*PER
+  vls:
+  - - S0R
+    - '0x79ae0'
+  - - S1R
+    - '0xa2ed9'
+  - - S2R
+    - '0xcc201'
+  - - S0Q
+    - '0x8fb4c'
+  - - S1Q
+    - '0x9fe42'
+  - - S2Q
+    - '0x29272'
+- tm: 910.5*PER
+  vls:
+  - - S0R
+    - '0xd1a44'
+  - - S1R
+    - '0x26085'
+  - - S2R
+    - '0x39307'
+  - - S0Q
+    - '0x78d92'
+  - - S1Q
+    - '0x1e863'
+  - - S2Q
+    - '0xc7df9'
+- tm: 911.5*PER
+  vls:
+  - - S0R
+    - '0xe2d4b'
+  - - S1R
+    - '0xb686a'
+  - - S2R
+    - '0xb113'
+  - - S0Q
+    - '0x251e7'
+  - - S1Q
+    - '0x2e0df'
+  - - S2Q
+    - '0x5b576'
+- tm: 912.5*PER
+  vls:
+  - - S0R
+    - '0x76656'
+  - - S1R
+    - '0xfa7c0'
+  - - S2R
+    - '0xcd346'
+  - - S0Q
+    - '0x7f59a'
+  - - S1Q
+    - '0xd140'
+  - - S2Q
+    - '0x1828a'
+- tm: 913.5*PER
+  vls:
+  - - S0R
+    - '0x464d3'
+  - - S1R
+    - '0x1ee78'
+  - - S2R
+    - '0x99a6b'
+  - - S0Q
+    - '0xec751'
+  - - S1Q
+    - '0xeecfa'
+  - - S2Q
+    - '0x294b9'
+- tm: 914.5*PER
+  vls:
+  - - S0R
+    - '0x5c08c'
+  - - S1R
+    - '0xa981c'
+  - - S2R
+    - '0x2bc0a'
+  - - S0Q
+    - '0x65768'
+  - - S1Q
+    - '0x76d17'
+  - - S2Q
+    - '0x69574'
+- tm: 915.5*PER
+  vls:
+  - - S0R
+    - '0x3994c'
+  - - S1R
+    - '0xaf86a'
+  - - S2R
+    - '0x5b83b'
+  - - S0Q
+    - '0xba613'
+  - - S1Q
+    - '0xf12f2'
+  - - S2Q
+    - '0xbe913'
+- tm: 916.5*PER
+  vls:
+  - - S0R
+    - '0x48b98'
+  - - S1R
+    - '0x85a8c'
+  - - S2R
+    - '0xb6a8'
+  - - S0Q
+    - '0x3b877'
+  - - S1Q
+    - '0x5b95'
+  - - S2Q
+    - '0x2986f'
+- tm: 917.5*PER
+  vls:
+  - - S0R
+    - '0x73eb4'
+  - - S1R
+    - '0x20b22'
+  - - S2R
+    - '0x1a6bf'
+  - - S0Q
+    - '0x26114'
+  - - S1Q
+    - '0xc75cd'
+  - - S2Q
+    - '0xdd7f7'
+- tm: 918.5*PER
+  vls:
+  - - S0R
+    - '0xb5638'
+  - - S1R
+    - '0xd318'
+  - - S2R
+    - '0x8b284'
+  - - S0Q
+    - '0x6f809'
+  - - S1Q
+    - '0xd5523'
+  - - S2Q
+    - '0xcea1'
+- tm: 919.5*PER
+  vls:
+  - - S0R
+    - '0x88155'
+  - - S1R
+    - '0xeebb6'
+  - - S2R
+    - '0x42e19'
+  - - S0Q
+    - '0x75238'
+  - - S1Q
+    - '0xa562d'
+  - - S2Q
+    - '0x76200'
+- tm: 920.5*PER
+  vls:
+  - - S0R
+    - '0xad991'
+  - - S1R
+    - '0xa7ba2'
+  - - S2R
+    - '0xc6e28'
+  - - S0Q
+    - '0x86ecc'
+  - - S1Q
+    - '0xeb42f'
+  - - S2Q
+    - '0x2d6bc'
+- tm: 921.5*PER
+  vls:
+  - - S0R
+    - '0x27101'
+  - - S1R
+    - '0xc159b'
+  - - S2R
+    - '0x2371a'
+  - - S0Q
+    - '0x13af9'
+  - - S1Q
+    - '0x4cd41'
+  - - S2Q
+    - '0x90f03'
+- tm: 922.5*PER
+  vls:
+  - - S0R
+    - '0x9ff7'
+  - - S1R
+    - '0xe6ff9'
+  - - S2R
+    - '0x7692f'
+  - - S0Q
+    - '0xc95a3'
+  - - S1Q
+    - '0xb7f1f'
+  - - S2Q
+    - '0x729a'
+- tm: 923.5*PER
+  vls:
+  - - S0R
+    - '0xc73ea'
+  - - S1R
+    - '0xaecc'
+  - - S2R
+    - '0xa0a9'
+  - - S0Q
+    - '0x75645'
+  - - S1Q
+    - '0xe9da6'
+  - - S2Q
+    - '0x24946'
+- tm: 924.5*PER
+  vls:
+  - - S0R
+    - '0x5cfcf'
+  - - S1R
+    - '0xfe48f'
+  - - S2R
+    - '0xe5ea1'
+  - - S0Q
+    - '0xd3c16'
+  - - S1Q
+    - '0x4a055'
+  - - S2Q
+    - '0xf8052'
+- tm: 925.5*PER
+  vls:
+  - - S0R
+    - '0x4ece2'
+  - - S1R
+    - '0xb2314'
+  - - S2R
+    - '0x459a9'
+  - - S0Q
+    - '0x9e9f8'
+  - - S1Q
+    - '0x62479'
+  - - S2Q
+    - '0xaac50'
+- tm: 926.5*PER
+  vls:
+  - - S0R
+    - '0x2003'
+  - - S1R
+    - '0x560de'
+  - - S2R
+    - '0x1cc67'
+  - - S0Q
+    - '0xcd3f2'
+  - - S1Q
+    - '0x8429a'
+  - - S2Q
+    - '0xbc0d7'
+- tm: 927.5*PER
+  vls:
+  - - S0R
+    - '0xb4dba'
+  - - S1R
+    - '0x9f90f'
+  - - S2R
+    - '0x3f217'
+  - - S0Q
+    - '0x26243'
+  - - S1Q
+    - '0xff929'
+  - - S2Q
+    - '0x748ba'
+- tm: 928.5*PER
+  vls:
+  - - S0R
+    - '0x479a9'
+  - - S1R
+    - '0xc81fd'
+  - - S2R
+    - '0x3b3d8'
+  - - S0Q
+    - '0xf9abc'
+  - - S1Q
+    - '0xfcb8d'
+  - - S2Q
+    - '0xf009f'
+- tm: 929.5*PER
+  vls:
+  - - S0R
+    - '0xb7bb3'
+  - - S1R
+    - '0x2b7cc'
+  - - S2R
+    - '0x417f6'
+  - - S0Q
+    - '0xc42ba'
+  - - S1Q
+    - '0xe2ca3'
+  - - S2Q
+    - '0xc2ce3'
+- tm: 930.5*PER
+  vls:
+  - - S0R
+    - '0xb430'
+  - - S1R
+    - '0x6213'
+  - - S2R
+    - '0x124a'
+  - - S0Q
+    - '0x733aa'
+  - - S1Q
+    - '0x20d9a'
+  - - S2Q
+    - '0x81e58'
+- tm: 931.5*PER
+  vls:
+  - - S0R
+    - '0x62849'
+  - - S1R
+    - '0xca2aa'
+  - - S2R
+    - '0xb4503'
+  - - S0Q
+    - '0xc2d34'
+  - - S1Q
+    - '0x94f4f'
+  - - S2Q
+    - '0x8c293'
+- tm: 932.5*PER
+  vls:
+  - - S0R
+    - '0x73360'
+  - - S1R
+    - '0x4fb08'
+  - - S2R
+    - '0xcd20a'
+  - - S0Q
+    - '0x69d8d'
+  - - S1Q
+    - '0xa4c24'
+  - - S2Q
+    - '0xe8b35'
+- tm: 933.5*PER
+  vls:
+  - - S0R
+    - '0xee51'
+  - - S1R
+    - '0x81e3c'
+  - - S2R
+    - '0xac7dd'
+  - - S0Q
+    - '0xa309a'
+  - - S1Q
+    - '0xb942'
+  - - S2Q
+    - '0x4c981'
+- tm: 934.5*PER
+  vls:
+  - - S0R
+    - '0xa5db1'
+  - - S1R
+    - '0x379ce'
+  - - S2R
+    - '0x72101'
+  - - S0Q
+    - '0x6d2cf'
+  - - S1Q
+    - '0x86d3b'
+  - - S2Q
+    - '0x6f3a0'
+- tm: 935.5*PER
+  vls:
+  - - S0R
+    - '0x8cc9a'
+  - - S1R
+    - '0xb236b'
+  - - S2R
+    - '0x89f0f'
+  - - S0Q
+    - '0x8107b'
+  - - S1Q
+    - '0x2e79c'
+  - - S2Q
+    - '0xa9713'
+- tm: 936.5*PER
+  vls:
+  - - S0R
+    - '0x5cd9c'
+  - - S1R
+    - '0x29139'
+  - - S2R
+    - '0x4ab55'
+  - - S0Q
+    - '0x74a81'
+  - - S1Q
+    - '0x6577'
+  - - S2Q
+    - '0xa4a83'
+- tm: 937.5*PER
+  vls:
+  - - S0R
+    - '0xa47e0'
+  - - S1R
+    - '0xded2b'
+  - - S2R
+    - '0xdc2f9'
+  - - S0Q
+    - '0x7e588'
+  - - S1Q
+    - '0xcb83f'
+  - - S2Q
+    - '0x9cdc3'
+- tm: 938.5*PER
+  vls:
+  - - S0R
+    - '0x38286'
+  - - S1R
+    - '0x49925'
+  - - S2R
+    - '0x9cd9d'
+  - - S0Q
+    - '0x38ce6'
+  - - S1Q
+    - '0xc269e'
+  - - S2Q
+    - '0x34768'
+- tm: 939.5*PER
+  vls:
+  - - S0R
+    - '0x9035e'
+  - - S1R
+    - '0xe4cd4'
+  - - S2R
+    - '0x300e6'
+  - - S0Q
+    - '0x4cc97'
+  - - S1Q
+    - '0x9bd70'
+  - - S2Q
+    - '0x9b71b'
+- tm: 940.5*PER
+  vls:
+  - - S0R
+    - '0xc4ae'
+  - - S1R
+    - '0x7fc8c'
+  - - S2R
+    - '0x9444e'
+  - - S0Q
+    - '0xc9629'
+  - - S1Q
+    - '0x9c7a1'
+  - - S2Q
+    - '0xaa92c'
+- tm: 941.5*PER
+  vls:
+  - - S0R
+    - '0x306c4'
+  - - S1R
+    - '0xa0625'
+  - - S2R
+    - '0xb8dee'
+  - - S0Q
+    - '0xe6bf8'
+  - - S1Q
+    - '0xe88bf'
+  - - S2Q
+    - '0x304e2'
+- tm: 942.5*PER
+  vls:
+  - - S0R
+    - '0xab943'
+  - - S1R
+    - '0x5d97e'
+  - - S2R
+    - '0xd268'
+  - - S0Q
+    - '0x99352'
+  - - S1Q
+    - '0x4908f'
+  - - S2Q
+    - '0xc68aa'
+- tm: 943.5*PER
+  vls:
+  - - S0R
+    - '0x80ae7'
+  - - S1R
+    - '0x618dd'
+  - - S2R
+    - '0x30939'
+  - - S0Q
+    - '0x7919c'
+  - - S1Q
+    - '0xa9c91'
+  - - S2Q
+    - '0xe0175'
+- tm: 944.5*PER
+  vls:
+  - - S0R
+    - '0xf6101'
+  - - S1R
+    - '0xa9fed'
+  - - S2R
+    - '0x36f45'
+  - - S0Q
+    - '0x9a84a'
+  - - S1Q
+    - '0xbacc6'
+  - - S2Q
+    - '0x43ff4'
+- tm: 945.5*PER
+  vls:
+  - - S0R
+    - '0xad699'
+  - - S1R
+    - '0x4fbb5'
+  - - S2R
+    - '0x9c1fc'
+  - - S0Q
+    - '0x81a3b'
+  - - S1Q
+    - '0xf40a4'
+  - - S2Q
+    - '0x7b170'
+- tm: 946.5*PER
+  vls:
+  - - S0R
+    - '0xba8fc'
+  - - S1R
+    - '0xc2802'
+  - - S2R
+    - '0x55e4f'
+  - - S0Q
+    - '0x5ca82'
+  - - S1Q
+    - '0xdd68d'
+  - - S2Q
+    - '0xfb66'
+- tm: 947.5*PER
+  vls:
+  - - S0R
+    - '0x66ee2'
+  - - S1R
+    - '0xaa02'
+  - - S2R
+    - '0x5263f'
+  - - S0Q
+    - '0x91856'
+  - - S1Q
+    - '0xc832a'
+  - - S2Q
+    - '0x7b546'
+- tm: 948.5*PER
+  vls:
+  - - S0R
+    - '0xed0cd'
+  - - S1R
+    - '0x156ef'
+  - - S2R
+    - '0xf2e63'
+  - - S0Q
+    - '0x85287'
+  - - S1Q
+    - '0xd8dab'
+  - - S2Q
+    - '0x8bb1a'
+- tm: 949.5*PER
+  vls:
+  - - S0R
+    - '0x52c7c'
+  - - S1R
+    - '0x5800c'
+  - - S2R
+    - '0x3021d'
+  - - S0Q
+    - '0x21802'
+  - - S1Q
+    - '0x2103f'
+  - - S2Q
+    - '0x90bcc'
+- tm: 950.5*PER
+  vls:
+  - - S0R
+    - '0xba392'
+  - - S1R
+    - '0xcae6d'
+  - - S2R
+    - '0x87725'
+  - - S0Q
+    - '0x7a62d'
+  - - S1Q
+    - '0x72fd2'
+  - - S2Q
+    - '0xccb6a'
+- tm: 951.5*PER
+  vls:
+  - - S0R
+    - '0x8a35d'
+  - - S1R
+    - '0xa4ea7'
+  - - S2R
+    - '0x51d48'
+  - - S0Q
+    - '0xc5316'
+  - - S1Q
+    - '0xa9643'
+  - - S2Q
+    - '0x534c5'
+- tm: 952.5*PER
+  vls:
+  - - S0R
+    - '0x91b3d'
+  - - S1R
+    - '0x76e86'
+  - - S2R
+    - '0xe95ab'
+  - - S0Q
+    - '0x891a5'
+  - - S1Q
+    - '0xb0888'
+  - - S2Q
+    - '0x3fac9'
+- tm: 953.5*PER
+  vls:
+  - - S0R
+    - '0x9c192'
+  - - S1R
+    - '0x80157'
+  - - S2R
+    - '0x86c14'
+  - - S0Q
+    - '0xc5ea1'
+  - - S1Q
+    - '0x3fb99'
+  - - S2Q
+    - '0x16c8d'
+- tm: 954.5*PER
+  vls:
+  - - S0R
+    - '0x5af45'
+  - - S1R
+    - '0x8007b'
+  - - S2R
+    - '0x48623'
+  - - S0Q
+    - '0x3f6b7'
+  - - S1Q
+    - '0xe79f'
+  - - S2Q
+    - '0xc3d9'
+- tm: 955.5*PER
+  vls:
+  - - S0R
+    - '0x4c83b'
+  - - S1R
+    - '0x97c8c'
+  - - S2R
+    - '0xe416f'
+  - - S0Q
+    - '0xba37'
+  - - S1Q
+    - '0x4e317'
+  - - S2Q
+    - '0x2d81f'
+- tm: 956.5*PER
+  vls:
+  - - S0R
+    - '0x506b3'
+  - - S1R
+    - '0xf044a'
+  - - S2R
+    - '0x23ff0'
+  - - S0Q
+    - '0x7fff5'
+  - - S1Q
+    - '0x2f9a6'
+  - - S2Q
+    - '0x3a7a5'
+- tm: 957.5*PER
+  vls:
+  - - S0R
+    - '0x9cc12'
+  - - S1R
+    - '0x320d3'
+  - - S2R
+    - '0x19fcd'
+  - - S0Q
+    - '0x1d4e6'
+  - - S1Q
+    - '0x141d2'
+  - - S2Q
+    - '0xf1e63'
+- tm: 958.5*PER
+  vls:
+  - - S0R
+    - '0xc0970'
+  - - S1R
+    - '0x90ccf'
+  - - S2R
+    - '0x8da98'
+  - - S0Q
+    - '0xb61e7'
+  - - S1Q
+    - '0x89f61'
+  - - S2Q
+    - '0x5fbc8'
+- tm: 959.5*PER
+  vls:
+  - - S0R
+    - '0x51e21'
+  - - S1R
+    - '0x91c36'
+  - - S2R
+    - '0x4717a'
+  - - S0Q
+    - '0x5084a'
+  - - S1Q
+    - '0x2e047'
+  - - S2Q
+    - '0x60e08'
+- tm: 960.5*PER
+  vls:
+  - - S0R
+    - '0x18ca5'
+  - - S1R
+    - '0x19a5e'
+  - - S2R
+    - '0xa37fa'
+  - - S0Q
+    - '0x67359'
+  - - S1Q
+    - '0x569b1'
+  - - S2Q
+    - '0x477fc'
+- tm: 961.5*PER
+  vls:
+  - - S0R
+    - '0x55d1f'
+  - - S1R
+    - '0x426d9'
+  - - S2R
+    - '0xfa289'
+  - - S0Q
+    - '0xd6ac0'
+  - - S1Q
+    - '0x3da88'
+  - - S2Q
+    - '0x5f42'
+- tm: 962.5*PER
+  vls:
+  - - S0R
+    - '0x23d74'
+  - - S1R
+    - '0x4cd1b'
+  - - S2R
+    - '0xc8d9d'
+  - - S0Q
+    - '0x482bb'
+  - - S1Q
+    - '0xd780a'
+  - - S2Q
+    - '0x1a022'
+- tm: 963.5*PER
+  vls:
+  - - S0R
+    - '0x2b5e5'
+  - - S1R
+    - '0x7859f'
+  - - S2R
+    - '0x1926c'
+  - - S0Q
+    - '0x643f8'
+  - - S1Q
+    - '0x22a81'
+  - - S2Q
+    - '0xc700e'
+- tm: 964.5*PER
+  vls:
+  - - S0R
+    - '0x67f2'
+  - - S1R
+    - '0xd76fd'
+  - - S2R
+    - '0x408a1'
+  - - S0Q
+    - '0xb8508'
+  - - S1Q
+    - '0x886ec'
+  - - S2Q
+    - '0x39ef7'
+- tm: 965.5*PER
+  vls:
+  - - S0R
+    - '0xcfa0f'
+  - - S1R
+    - '0xe8082'
+  - - S2R
+    - '0xe4f6a'
+  - - S0Q
+    - '0x829f3'
+  - - S1Q
+    - '0x7ae8'
+  - - S2Q
+    - '0xbb772'
+- tm: 966.5*PER
+  vls:
+  - - S0R
+    - '0x4fbcc'
+  - - S1R
+    - '0x146f7'
+  - - S2R
+    - '0x5b73e'
+  - - S0Q
+    - '0x2c19b'
+  - - S1Q
+    - '0x96231'
+  - - S2Q
+    - '0x7108'
+- tm: 967.5*PER
+  vls:
+  - - S0R
+    - '0xd81cf'
+  - - S1R
+    - '0x379be'
+  - - S2R
+    - '0x93963'
+  - - S0Q
+    - '0xf4424'
+  - - S1Q
+    - '0x8a226'
+  - - S2Q
+    - '0xfacab'
+- tm: 968.5*PER
+  vls:
+  - - S0R
+    - '0x56449'
+  - - S1R
+    - '0x44c0'
+  - - S2R
+    - '0xc5326'
+  - - S0Q
+    - '0x5cdc6'
+  - - S1Q
+    - '0x11e51'
+  - - S2Q
+    - '0xa7f13'
+- tm: 969.5*PER
+  vls:
+  - - S0R
+    - '0xa3a98'
+  - - S1R
+    - '0xbf2f6'
+  - - S2R
+    - '0xa2864'
+  - - S0Q
+    - '0x9a3d7'
+  - - S1Q
+    - '0x10ad0'
+  - - S2Q
+    - '0x5c6d0'
+- tm: 970.5*PER
+  vls:
+  - - S0R
+    - '0xceb8'
+  - - S1R
+    - '0xe55b9'
+  - - S2R
+    - '0x2f77f'
+  - - S0Q
+    - '0xc3a50'
+  - - S1Q
+    - '0xd815b'
+  - - S2Q
+    - '0x9071'
+- tm: 971.5*PER
+  vls:
+  - - S0R
+    - '0x9265d'
+  - - S1R
+    - '0x6ed3c'
+  - - S2R
+    - '0x1c2d1'
+  - - S0Q
+    - '0x295a6'
+  - - S1Q
+    - '0xe99e0'
+  - - S2Q
+    - '0x323a1'
+- tm: 972.5*PER
+  vls:
+  - - S0R
+    - '0x40325'
+  - - S1R
+    - '0xcd918'
+  - - S2R
+    - '0xbc5c'
+  - - S0Q
+    - '0xb941b'
+  - - S1Q
+    - '0xd9b8e'
+  - - S2Q
+    - '0x56f84'
+- tm: 973.5*PER
+  vls:
+  - - S0R
+    - '0xf9594'
+  - - S1R
+    - '0xf0165'
+  - - S2R
+    - '0x3caab'
+  - - S0Q
+    - '0xdf36e'
+  - - S1Q
+    - '0xc816d'
+  - - S2Q
+    - '0x59023'
+- tm: 974.5*PER
+  vls:
+  - - S0R
+    - '0xd3efa'
+  - - S1R
+    - '0x6ff99'
+  - - S2R
+    - '0xfca2c'
+  - - S0Q
+    - '0x7f59c'
+  - - S1Q
+    - '0xef073'
+  - - S2Q
+    - '0xf9c90'
+- tm: 975.5*PER
+  vls:
+  - - S0R
+    - '0xe55c'
+  - - S1R
+    - '0x34873'
+  - - S2R
+    - '0x4f3e6'
+  - - S0Q
+    - '0x9fb36'
+  - - S1Q
+    - '0x3be94'
+  - - S2Q
+    - '0x483b6'
+- tm: 976.5*PER
+  vls:
+  - - S0R
+    - '0x24da4'
+  - - S1R
+    - '0xae3c0'
+  - - S2R
+    - '0xfe95d'
+  - - S0Q
+    - '0x24f34'
+  - - S1Q
+    - '0x99ba0'
+  - - S2Q
+    - '0x26101'
+- tm: 977.5*PER
+  vls:
+  - - S0R
+    - '0x3baab'
+  - - S1R
+    - '0xcd99e'
+  - - S2R
+    - '0x334f2'
+  - - S0Q
+    - '0x86bb6'
+  - - S1Q
+    - '0x1b36e'
+  - - S2Q
+    - '0x1cc63'
+- tm: 978.5*PER
+  vls:
+  - - S0R
+    - '0xccf4f'
+  - - S1R
+    - '0x7563f'
+  - - S2R
+    - '0xc4813'
+  - - S0Q
+    - '0xab25c'
+  - - S1Q
+    - '0x34ac2'
+  - - S2Q
+    - '0x64c20'
+- tm: 979.5*PER
+  vls:
+  - - S0R
+    - '0x3ddf4'
+  - - S1R
+    - '0x443e6'
+  - - S2R
+    - '0x58a04'
+  - - S0Q
+    - '0x964e9'
+  - - S1Q
+    - '0x301ea'
+  - - S2Q
+    - '0x75e60'
+- tm: 980.5*PER
+  vls:
+  - - S0R
+    - '0xa71fe'
+  - - S1R
+    - '0x24846'
+  - - S2R
+    - '0x743ea'
+  - - S0Q
+    - '0xca61b'
+  - - S1Q
+    - '0x96e83'
+  - - S2Q
+    - '0x516c6'
+- tm: 981.5*PER
+  vls:
+  - - S0R
+    - '0xf3200'
+  - - S1R
+    - '0x896d5'
+  - - S2R
+    - '0x3eb7f'
+  - - S0Q
+    - '0xe3f7a'
+  - - S1Q
+    - '0x2fe0a'
+  - - S2Q
+    - '0x69c2b'
+- tm: 982.5*PER
+  vls:
+  - - S0R
+    - '0x7321c'
+  - - S1R
+    - '0x5e82e'
+  - - S2R
+    - '0xab22e'
+  - - S0Q
+    - '0xe69b5'
+  - - S1Q
+    - '0x5b912'
+  - - S2Q
+    - '0x890be'
+- tm: 983.5*PER
+  vls:
+  - - S0R
+    - '0x98733'
+  - - S1R
+    - '0xdac0d'
+  - - S2R
+    - '0x5f711'
+  - - S0Q
+    - '0xcebb9'
+  - - S1Q
+    - '0x7c595'
+  - - S2Q
+    - '0x1da35'
+- tm: 984.5*PER
+  vls:
+  - - S0R
+    - '0xcecb'
+  - - S1R
+    - '0xf44ce'
+  - - S2R
+    - '0x87edd'
+  - - S0Q
+    - '0x8c2f4'
+  - - S1Q
+    - '0x8970f'
+  - - S2Q
+    - '0xc6412'
+- tm: 985.5*PER
+  vls:
+  - - S0R
+    - '0x7a91'
+  - - S1R
+    - '0x8d2f3'
+  - - S2R
+    - '0xace5f'
+  - - S0Q
+    - '0x22ba0'
+  - - S1Q
+    - '0xfa7ef'
+  - - S2Q
+    - '0xbcb5e'
+- tm: 986.5*PER
+  vls:
+  - - S0R
+    - '0x2cc4d'
+  - - S1R
+    - '0x54707'
+  - - S2R
+    - '0x40671'
+  - - S0Q
+    - '0x41658'
+  - - S1Q
+    - '0x9a67a'
+  - - S2Q
+    - '0x63be0'
+- tm: 987.5*PER
+  vls:
+  - - S0R
+    - '0xf4b97'
+  - - S1R
+    - '0xe4bdc'
+  - - S2R
+    - '0xb2703'
+  - - S0Q
+    - '0x939a7'
+  - - S1Q
+    - '0x7941b'
+  - - S2Q
+    - '0x8b06c'
+- tm: 988.5*PER
+  vls:
+  - - S0R
+    - '0x5e506'
+  - - S1R
+    - '0x16476'
+  - - S2R
+    - '0x8727f'
+  - - S0Q
+    - '0xb9660'
+  - - S1Q
+    - '0x86690'
+  - - S2Q
+    - '0x118d'
+- tm: 989.5*PER
+  vls:
+  - - S0R
+    - '0x26bd4'
+  - - S1R
+    - '0x34f31'
+  - - S2R
+    - '0xda928'
+  - - S0Q
+    - '0x1c081'
+  - - S1Q
+    - '0xd27dc'
+  - - S2Q
+    - '0xc90c8'
+- tm: 990.5*PER
+  vls:
+  - - S0R
+    - '0x41709'
+  - - S1R
+    - '0xed5f5'
+  - - S2R
+    - '0xb803f'
+  - - S0Q
+    - '0xea3f'
+  - - S1Q
+    - '0xfb18e'
+  - - S2Q
+    - '0x9253'
+- tm: 991.5*PER
+  vls:
+  - - S0R
+    - '0xa9b97'
+  - - S1R
+    - '0x3990e'
+  - - S2R
+    - '0x910a9'
+  - - S0Q
+    - '0xd3dd6'
+  - - S1Q
+    - '0xb8912'
+  - - S2Q
+    - '0x87375'
+- tm: 992.5*PER
+  vls:
+  - - S0R
+    - '0x3bdf4'
+  - - S1R
+    - '0x7cc2f'
+  - - S2R
+    - '0x44ac0'
+  - - S0Q
+    - '0x24b61'
+  - - S1Q
+    - '0x306cb'
+  - - S2Q
+    - '0x6a833'
+- tm: 993.5*PER
+  vls:
+  - - S0R
+    - '0x803e0'
+  - - S1R
+    - '0x9cb08'
+  - - S2R
+    - '0xaf19f'
+  - - S0Q
+    - '0xb3b5f'
+  - - S1Q
+    - '0xac989'
+  - - S2Q
+    - '0xca684'
+- tm: 994.5*PER
+  vls:
+  - - S0R
+    - '0x217c8'
+  - - S1R
+    - '0x3f0f8'
+  - - S2R
+    - '0x8b64d'
+  - - S0Q
+    - '0x7ff91'
+  - - S1Q
+    - '0xb5ade'
+  - - S2Q
+    - '0x159d3'
+- tm: 995.5*PER
+  vls:
+  - - S0R
+    - '0x633db'
+  - - S1R
+    - '0xd7183'
+  - - S2R
+    - '0x8a6bd'
+  - - S0Q
+    - '0x23972'
+  - - S1Q
+    - '0xf8c84'
+  - - S2Q
+    - '0x2d9a8'
+- tm: 996.5*PER
+  vls:
+  - - S0R
+    - '0x9b695'
+  - - S1R
+    - '0xcad92'
+  - - S2R
+    - '0xd492'
+  - - S0Q
+    - '0xcc598'
+  - - S1Q
+    - '0xfce1'
+  - - S2Q
+    - '0x6481e'
+- tm: 997.5*PER
+  vls:
+  - - S0R
+    - '0x4aa4'
+  - - S1R
+    - '0x969c1'
+  - - S2R
+    - '0x4c193'
+  - - S0Q
+    - '0x8ac93'
+  - - S1Q
+    - '0x96820'
+  - - S2Q
+    - '0x25d7f'
+- tm: 998.5*PER
+  vls:
+  - - S0R
+    - '0xab4b4'
+  - - S1R
+    - '0x55355'
+  - - S2R
+    - '0xe8b47'
+  - - S0Q
+    - '0x304d6'
+  - - S1Q
+    - '0x728a7'
+  - - S2Q
+    - '0xa6094'
+- tm: 999.5*PER
+  vls:
+  - - S0R
+    - '0x71de9'
+  - - S1R
+    - '0xef3d7'
+  - - S2R
+    - '0xf4786'
+  - - S0Q
+    - '0xbf4bd'
+  - - S1Q
+    - '0x88980'
+  - - S2Q
+    - '0xc6af2'
+- tm: 1000.5*PER
+  vls:
+  - - S0R
+    - '0x52868'
+  - - S1R
+    - '0xb2bb7'
+  - - S2R
+    - '0x52903'
+  - - S0Q
+    - '0x3d385'
+  - - S1Q
+    - '0x67446'
+  - - S2Q
+    - '0x4b2fd'
+- tm: 1001.5*PER
+  vls:
+  - - S0R
+    - '0xaf16f'
+  - - S1R
+    - '0x74bd2'
+  - - S2R
+    - '0xcb985'
+  - - S0Q
+    - '0xd74d8'
+  - - S1Q
+    - '0x33157'
+  - - S2Q
+    - '0x8ff0a'
+- tm: 1002.5*PER
+  vls:
+  - - S0R
+    - '0xae889'
+  - - S1R
+    - '0xd63c2'
+  - - S2R
+    - '0xf5faf'
+  - - S0Q
+    - '0xb0223'
+  - - S1Q
+    - '0x58fcb'
+  - - S2Q
+    - '0x8fd98'
+- tm: 1003.5*PER
+  vls:
+  - - S0R
+    - '0x3cb72'
+  - - S1R
+    - '0x30c44'
+  - - S2R
+    - '0x2def5'
+  - - S0Q
+    - '0x1c8d7'
+  - - S1Q
+    - '0x3fa44'
+  - - S2Q
+    - '0xfab75'
+- tm: 1004.5*PER
+  vls:
+  - - S0R
+    - '0x199b9'
+  - - S1R
+    - '0xe9f85'
+  - - S2R
+    - '0xa735d'
+  - - S0Q
+    - '0x61f1b'
+  - - S1Q
+    - '0xcbfa3'
+  - - S2Q
+    - '0xe8487'
+- tm: 1005.5*PER
+  vls:
+  - - S0R
+    - '0x27589'
+  - - S1R
+    - '0xc2ec8'
+  - - S2R
+    - '0x72fc7'
+  - - S0Q
+    - '0x64915'
+  - - S1Q
+    - '0xf7da3'
+  - - S2Q
+    - '0xda58e'
+- tm: 1006.5*PER
+  vls:
+  - - S0R
+    - '0x8ce27'
+  - - S1R
+    - '0x46dce'
+  - - S2R
+    - '0xb6f9'
+  - - S0Q
+    - '0x24541'
+  - - S1Q
+    - '0xf8017'
+  - - S2Q
+    - '0x30d50'
+- tm: 1007.5*PER
+  vls:
+  - - S0R
+    - '0xa82b5'
+  - - S1R
+    - '0xcc09b'
+  - - S2R
+    - '0xa9a7b'
+  - - S0Q
+    - '0xe818b'
+  - - S1Q
+    - '0xea80'
+  - - S2Q
+    - '0xb267e'
+- tm: 1008.5*PER
+  vls:
+  - - S0R
+    - '0x2bf0a'
+  - - S1R
+    - '0xe2ecf'
+  - - S2R
+    - '0x26b91'
+  - - S0Q
+    - '0x6d304'
+  - - S1Q
+    - '0x2d3b0'
+  - - S2Q
+    - '0x1b7cd'
+- tm: 1009.5*PER
+  vls:
+  - - S0R
+    - '0x3f160'
+  - - S1R
+    - '0x9fca3'
+  - - S2R
+    - '0xd3414'
+  - - S0Q
+    - '0x50f0e'
+  - - S1Q
+    - '0x6b334'
+  - - S2Q
+    - '0x84691'
+- tm: 1010.5*PER
+  vls:
+  - - S0R
+    - '0xd0962'
+  - - S1R
+    - '0x6f143'
+  - - S2R
+    - '0x8e35d'
+  - - S0Q
+    - '0xb8dff'
+  - - S1Q
+    - '0xa1e4b'
+  - - S2Q
+    - '0x8a330'
+- tm: 1011.5*PER
+  vls:
+  - - S0R
+    - '0x33fa7'
+  - - S1R
+    - '0xebca7'
+  - - S2R
+    - '0xfdf28'
+  - - S0Q
+    - '0x9225b'
+  - - S1Q
+    - '0xe08c3'
+  - - S2Q
+    - '0xfc872'
+- tm: 1012.5*PER
+  vls:
+  - - S0R
+    - '0x7fcca'
+  - - S1R
+    - '0x6092f'
+  - - S2R
+    - '0x3d154'
+  - - S0Q
+    - '0xf0d6b'
+  - - S1Q
+    - '0xba7b1'
+  - - S2Q
+    - '0x5d51a'
+- tm: 1013.5*PER
+  vls:
+  - - S0R
+    - '0x8cfb8'
+  - - S1R
+    - '0x984a1'
+  - - S2R
+    - '0x6ff6d'
+  - - S0Q
+    - '0xc8b78'
+  - - S1Q
+    - '0x8db95'
+  - - S2Q
+    - '0x91427'
+- tm: 1014.5*PER
+  vls:
+  - - S0R
+    - '0xd2fde'
+  - - S1R
+    - '0x14e90'
+  - - S2R
+    - '0x34eeb'
+  - - S0Q
+    - '0xebe9c'
+  - - S1Q
+    - '0xe0d20'
+  - - S2Q
+    - '0x125b6'
+- tm: 1015.5*PER
+  vls:
+  - - S0R
+    - '0xb1827'
+  - - S1R
+    - '0xe7531'
+  - - S2R
+    - '0xe95c8'
+  - - S0Q
+    - '0x8798b'
+  - - S1Q
+    - '0x370b1'
+  - - S2Q
+    - '0xc6eb3'
+- tm: 1016.5*PER
+  vls:
+  - - S0R
+    - '0x1157f'
+  - - S1R
+    - '0x9f197'
+  - - S2R
+    - '0x88a71'
+  - - S0Q
+    - '0xdb386'
+  - - S1Q
+    - '0x1c669'
+  - - S2Q
+    - '0xdf6f7'
+- tm: 1017.5*PER
+  vls:
+  - - S0R
+    - '0xe8ab'
+  - - S1R
+    - '0xcdf73'
+  - - S2R
+    - '0xeb043'
+  - - S0Q
+    - '0x88e57'
+  - - S1Q
+    - '0xb2e8f'
+  - - S2Q
+    - '0x33c55'
+- tm: 1018.5*PER
+  vls:
+  - - S0R
+    - '0xf54b9'
+  - - S1R
+    - '0x3b564'
+  - - S2R
+    - '0xdd0a9'
+  - - S0Q
+    - '0xf9b28'
+  - - S1Q
+    - '0xbe934'
+  - - S2Q
+    - '0x4e5ca'
+- tm: 1019.5*PER
+  vls:
+  - - S0R
+    - '0x27c5c'
+  - - S1R
+    - '0xb574f'
+  - - S2R
+    - '0xdae86'
+  - - S0Q
+    - '0x3758'
+  - - S1Q
+    - '0x7077b'
+  - - S2Q
+    - '0xf898'
+- tm: 1020.5*PER
+  vls:
+  - - S0R
+    - '0x6ad24'
+  - - S1R
+    - '0xb7629'
+  - - S2R
+    - '0xa585f'
+  - - S0Q
+    - '0x906f8'
+  - - S1Q
+    - '0x6bcd7'
+  - - S2Q
+    - '0x3839a'
+- tm: 1021.5*PER
+  vls:
+  - - S0R
+    - '0x95c95'
+  - - S1R
+    - '0x1a145'
+  - - S2R
+    - '0x776ce'
+  - - S0Q
+    - '0xdc799'
+  - - S1Q
+    - '0xde683'
+  - - S2Q
+    - '0x4b4af'
+- tm: 1022.5*PER
+  vls:
+  - - S0R
+    - '0x632c8'
+  - - S1R
+    - '0xc61ec'
+  - - S2R
+    - '0x6b459'
+  - - S0Q
+    - '0x38e64'
+  - - S1Q
+    - '0x8123b'
+  - - S2Q
+    - '0xef96d'
+- tm: 1023.5*PER
+  vls:
+  - - S0R
+    - '0x793e2'
+  - - S1R
+    - '0x6bda4'
+  - - S2R
+    - '0x685a1'
+  - - S0Q
+    - '0xf2b32'
+  - - S1Q
+    - '0x2c0f3'
+  - - S2Q
+    - '0x40641'
+- tm: 1024.5*PER
+  vls:
+  - - S0R
+    - '0x34f8a'
+  - - S1R
+    - '0x2a33f'
+  - - S2R
+    - '0x3b00a'
+  - - S0Q
+    - '0xc7cd0'
+  - - S1Q
+    - '0xea8ff'
+  - - S2Q
+    - '0x8c703'
+- tm: 1025.5*PER
+  vls:
+  - - S0R
+    - '0xd3252'
+  - - S1R
+    - '0xe5684'
+  - - S2R
+    - '0x216f6'
+  - - S0Q
+    - '0xd54c8'
+  - - S1Q
+    - '0x54cd7'
+  - - S2Q
+    - '0x3f63b'
+- tm: 1026.5*PER
+  vls:
+  - - S0R
+    - '0x6476'
+  - - S1R
+    - '0x6b632'
+  - - S2R
+    - '0xf19dc'
+  - - S0Q
+    - '0x21761'
+  - - S1Q
+    - '0xfd925'
+  - - S2Q
+    - '0x9fb41'
+- tm: 1027.5*PER
+  vls:
+  - - S0R
+    - '0x5d1c9'
+  - - S1R
+    - '0xefb12'
+  - - S2R
+    - '0xc2ed4'
+  - - S0Q
+    - '0x41e52'
+  - - S1Q
+    - '0x5ad82'
+  - - S2Q
+    - '0x438b'
+- tm: 1028.5*PER
+  vls:
+  - - S0R
+    - '0x8eddb'
+  - - S1R
+    - '0x9f71f'
+  - - S2R
+    - '0xf59ac'
+  - - S0Q
+    - '0xd7d2d'
+  - - S1Q
+    - '0xcda97'
+  - - S2Q
+    - '0x920f4'
+- tm: 1029.5*PER
+  vls:
+  - - S0R
+    - '0xbb865'
+  - - S1R
+    - '0x32855'
+  - - S2R
+    - '0x32956'
+  - - S0Q
+    - '0x86c57'
+  - - S1Q
+    - '0x4005c'
+  - - S2Q
+    - '0xa314d'
+- tm: 1030.5*PER
+  vls:
+  - - S0R
+    - '0x215ae'
+  - - S1R
+    - '0xa7066'
+  - - S2R
+    - '0x18808'
+  - - S0Q
+    - '0x2ac4e'
+  - - S1Q
+    - '0x35400'
+  - - S2Q
+    - '0x5e7a5'
+generated: true

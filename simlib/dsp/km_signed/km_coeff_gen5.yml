@@ -1,0 +1,80 @@
+# KM_COEFF_GEN5: the table D[k] = k*COEF, k = 0..15, 24-bit two's complement, for a signed 20-bit COEF
+# (Q1.19). Replaces KM_COEFF_GEN2 (unsigned) one for one; the complex multiplier uses two instances (c, d).
+# Table scheme of CarrySave doc/km_coeff_mult4_signed.yml (lut_mult.py mkLUT): 7 CLA24 + 1 inverter row.
+# The 15 entries are held in KM_RGE24 registers clocked only by the one-period update pulse UPD_CLK
+# (JKER_4X2 as in KM_COEFF_GEN2: J = UPD, K = its own QP, R = INIT), so the bus is static between updates.
+# CX = COEF sign-extended to 24 bits; D2, D4, D8, D16 are shifts of CX (wiring).
+block: {name: KM_COEFF_GEN5, desc: "table D[k] = k*COEF (signed), registered, loaded on UPD"}
+inputs:
+  - {name: COEF, width: 20}
+  - {name: UPD, width: 1}
+  - {name: INIT, width: 1}
+  - {name: CLK, width: 1}
+outputs:
+  - {name: D, width: [16, 24]}
+cells:
+  CLA24:     {sym: km_lib/sym/CLA24.sym, model: cla}
+  INV4_1X1:  {sym: diglib28/sym/INV4_1X1.sym, model: inv}
+  TI_LO:     {sym: diglib28/sym/TI_LO.sym, model: tilo}
+  TI_HI:     {sym: diglib28/sym/TI_HI.sym, model: tihi}
+  KM_RGE24:  {sym: km_lib/sym/KM_RGE24.sym, model: reg, state: true}
+  JKER_4X2:  {sym: diglib28/sym/JKER_4X2.sym, model: jk, state: true}
+  BUF20_1X1: {sym: diglib28/sym/BUF20_1X1.sym, model: buf}
+instances:
+  - {name: TILO_Z, cell: TI_LO, level: 0, pins: {OUT: "Z"}, note: "CI = 0"}
+  - {name: TIHI_H, cell: TI_HI, level: 0, pins: {OUT: "H"}, note: "CI = 1"}
+  - {name: "TILO[23:0]", cell: TI_LO, level: 0, pins: {OUT: "D[0][23:0]"}, note: "D0 = 0"}
+  - {name: "INV[23:0]", cell: INV4_1X1, level: 1, pins: {IN: "{4{COEF[19]}, COEF[19:0]}", OUT: "N1[23:0]"},
+     note: "N1 = NOT CX = -C - 1"}
+  - {name: A3, cell: CLA24, level: 2, pins: {A: "{3{COEF[19]}, COEF[19:0], 1'b0}", B: "{4{COEF[19]}, COEF[19:0]}", CI: "Z", S: "S3[23:0]", CO: "CO3", G: "G3", P: "P3"},
+     note: "3C = 2C + C"}
+  - {name: A5, cell: CLA24, level: 2, pins: {A: "{2{COEF[19]}, COEF[19:0], 2'b0}", B: "{4{COEF[19]}, COEF[19:0]}", CI: "Z", S: "S5[23:0]", CO: "CO5", G: "G5", P: "P5"},
+     note: "5C = 4C + C"}
+  - {name: A7, cell: CLA24, level: 2, pins: {A: "{COEF[19], COEF[19:0], 3'b0}", B: "N1[23:0]", CI: "H", S: "S7[23:0]", CO: "CO7", G: "G7", P: "P7"},
+     note: "7C = 8C - C"}
+  - {name: A9, cell: CLA24, level: 2, pins: {A: "{COEF[19], COEF[19:0], 3'b0}", B: "{4{COEF[19]}, COEF[19:0]}", CI: "Z", S: "S9[23:0]", CO: "CO9", G: "G9", P: "P9"},
+     note: "9C = 8C + C"}
+  - {name: A15, cell: CLA24, level: 2, pins: {A: "{COEF[19:0], 4'b0}", B: "N1[23:0]", CI: "H", S: "S15[23:0]", CO: "CO15", G: "G15", P: "P15"},
+     note: "15C = 16C - C"}
+  - {name: A11, cell: CLA24, level: 3, pins: {A: "{COEF[19], COEF[19:0], 3'b0}", B: "S3[23:0]", CI: "Z", S: "S11[23:0]", CO: "CO11", G: "G11", P: "P11"},
+     note: "11C = 8C + 3C"}
+  - {name: A13, cell: CLA24, level: 3, pins: {A: "{S3[21:0], 2'b0}", B: "{4{COEF[19]}, COEF[19:0]}", CI: "Z", S: "S13[23:0]", CO: "CO13", G: "G13", P: "P13"},
+     note: "13C = 12C + C"}
+  - {name: X2, cell: JKER_4X2, level: 0, pins: {J: "UPD", K: "UPD_CLK", R: "INIT", CLK: "CLK", QP: "UPD_CLK", QN: "UPDN"},
+     note: "one-period update pulse UPD_CLK after UPD (as KM_COEFF_GEN2)"}
+  - {name: "BUFC[3:0]", cell: BUF20_1X1, level: 1, pins: {IN: "UPD_CLK", OUT: "CLKB[3:0]"},
+     note: "register clock, four branches of about four registers (sizes to be set by the load-ratio rule)"}
+  - {name: R1, cell: KM_RGE24, level: 4, pins: {D: "{4{COEF[19]}, COEF[19:0]}", INIT: "INIT", CLK: "CLKB[0]", QP: "D[1][23:0]"},
+     note: "D1 = 1*C"}
+  - {name: R2, cell: KM_RGE24, level: 4, pins: {D: "{3{COEF[19]}, COEF[19:0], 1'b0}", INIT: "INIT", CLK: "CLKB[0]", QP: "D[2][23:0]"},
+     note: "D2 = 2*C"}
+  - {name: R3, cell: KM_RGE24, level: 4, pins: {D: "S3[23:0]", INIT: "INIT", CLK: "CLKB[0]", QP: "D[3][23:0]"},
+     note: "D3 = 3*C"}
+  - {name: R4, cell: KM_RGE24, level: 4, pins: {D: "{2{COEF[19]}, COEF[19:0], 2'b0}", INIT: "INIT", CLK: "CLKB[0]", QP: "D[4][23:0]"},
+     note: "D4 = 4*C"}
+  - {name: R5, cell: KM_RGE24, level: 4, pins: {D: "S5[23:0]", INIT: "INIT", CLK: "CLKB[1]", QP: "D[5][23:0]"},
+     note: "D5 = 5*C"}
+  - {name: R6, cell: KM_RGE24, level: 4, pins: {D: "{S3[22:0], 1'b0}", INIT: "INIT", CLK: "CLKB[1]", QP: "D[6][23:0]"},
+     note: "D6 = 6*C"}
+  - {name: R7, cell: KM_RGE24, level: 4, pins: {D: "S7[23:0]", INIT: "INIT", CLK: "CLKB[1]", QP: "D[7][23:0]"},
+     note: "D7 = 7*C"}
+  - {name: R8, cell: KM_RGE24, level: 4, pins: {D: "{COEF[19], COEF[19:0], 3'b0}", INIT: "INIT", CLK: "CLKB[1]", QP: "D[8][23:0]"},
+     note: "D8 = 8*C"}
+  - {name: R9, cell: KM_RGE24, level: 4, pins: {D: "S9[23:0]", INIT: "INIT", CLK: "CLKB[2]", QP: "D[9][23:0]"},
+     note: "D9 = 9*C"}
+  - {name: R10, cell: KM_RGE24, level: 4, pins: {D: "{S5[22:0], 1'b0}", INIT: "INIT", CLK: "CLKB[2]", QP: "D[10][23:0]"},
+     note: "D10 = 10*C"}
+  - {name: R11, cell: KM_RGE24, level: 4, pins: {D: "S11[23:0]", INIT: "INIT", CLK: "CLKB[2]", QP: "D[11][23:0]"},
+     note: "D11 = 11*C"}
+  - {name: R12, cell: KM_RGE24, level: 4, pins: {D: "{S3[21:0], 2'b0}", INIT: "INIT", CLK: "CLKB[2]", QP: "D[12][23:0]"},
+     note: "D12 = 12*C"}
+  - {name: R13, cell: KM_RGE24, level: 4, pins: {D: "S13[23:0]", INIT: "INIT", CLK: "CLKB[3]", QP: "D[13][23:0]"},
+     note: "D13 = 13*C"}
+  - {name: R14, cell: KM_RGE24, level: 4, pins: {D: "{S7[22:0], 1'b0}", INIT: "INIT", CLK: "CLKB[3]", QP: "D[14][23:0]"},
+     note: "D14 = 14*C"}
+  - {name: R15, cell: KM_RGE24, level: 4, pins: {D: "S15[23:0]", INIT: "INIT", CLK: "CLKB[3]", QP: "D[15][23:0]"},
+     note: "D15 = 15*C"}
+# Bench protocol (CarrySave tools/arch_vectors.py): INIT high until 1.1*PER; per coefficient n, from period
+# b = 2 + 4n: COEF and UPD = 1 at (b + 0.5)*PER, UPD = 0 at (b + 1.5)*PER; the table is compared on the
+# falling edge at (b + 4)*PER (recorder line b + 4), the last before the next coefficient.
+bench: {protocol: load, data: [COEF], load: UPD, init: INIT, periods: 4}

@@ -1,0 +1,195 @@
+globals:
+  attribs:
+  - !!python/tuple
+    - MODEL
+    - HADDRC_3X2
+  - !!python/tuple
+    - LEVEL
+    - CELL
+  - !!python/tuple
+    - PINORDER
+    - CIN A ZERO SUM COUT VDD,VSS
+  - !!python/tuple
+    - LEVEL
+    - STDCELL
+  - !!python/tuple
+    - '@NAME'
+    - HADDRC_3X2
+  - !!python/tuple
+    - REFDES
+    - HADDRC?
+  - !!python/tuple
+    - Model
+    - HADDRC_3X2
+  bounds: !!python/tuple
+  - 0
+  - 0
+  - 140
+  - 100
+  name: HADDRC_3X2
+  sheet: CUSTOM
+  type: composite
+graphics:
+- anchor: 8
+  location: !!python/tuple
+  - 140
+  - 45
+  rotation: 0
+  size: 10
+  type: text
+  value: '1'
+- anchor: 8
+  location: !!python/tuple
+  - 140
+  - 75
+  rotation: 0
+  size: 10
+  type: text
+  value: '1'
+- corner1: !!python/tuple
+  - 10
+  - 10
+  corner2: !!python/tuple
+  - 130
+  - 90
+  type: box
+name: haddrc_3x2
+pins:
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 30
+  - !!python/tuple
+    - 10
+    - 30
+  id: P17
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: ZERO
+    position: !!python/tuple
+    - 10
+    - 30
+    rotate: 0
+    size: 15
+    visible: 1
+  name: ZERO
+  pin_num: 3
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 140
+    - 70
+  - !!python/tuple
+    - 130
+    - 70
+  id: P7
+  label:
+    anchor: 8
+    global: 0
+    invert: 0
+    name: SUM
+    position: !!python/tuple
+    - 130
+    - 70
+    rotate: 0
+    size: 15
+    visible: 1
+  name: SUM
+  pin_num: 4
+  rotate: 3
+  type: OUT
+- endpoints:
+  - !!python/tuple
+    - 140
+    - 50
+  - !!python/tuple
+    - 130
+    - 50
+  id: P10
+  label:
+    anchor: 8
+    global: 0
+    invert: 0
+    name: COUT
+    position: !!python/tuple
+    - 130
+    - 50
+    rotate: 0
+    size: 15
+    visible: 1
+  name: COUT
+  pin_num: 5
+  rotate: 3
+  type: OUT
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 70
+  - !!python/tuple
+    - 10
+    - 70
+  id: P6
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: CIN
+    position: !!python/tuple
+    - 10
+    - 70
+    rotate: 0
+    size: 15
+    visible: 1
+  name: CIN
+  pin_num: 1
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 50
+  - !!python/tuple
+    - 10
+    - 50
+  id: P4
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: A
+    position: !!python/tuple
+    - 10
+    - 50
+    rotate: 0
+    size: 15
+    visible: 1
+  name: A
+  pin_num: 2
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 10
+  - !!python/tuple
+    - 10
+    - 10
+  id: P16
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: VDD,VSS
+    position: !!python/tuple
+    - 10
+    - 10
+    rotate: 0
+    size: 16
+    visible: 0
+  name: VDD,VSS
+  pin_num: 6
+  rotate: 2
+  type: BIDIR

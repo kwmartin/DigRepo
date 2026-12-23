@@ -1,0 +1,67 @@
+math_expr = re.compile(
+    r'''^[ \t]*
+        (?P<lhs_sign>[+-]?)                               # optional sign on lhs
+        (?P<lhs>(?:[A-Za-z_][A-Za-z0-9_]*|\d+))           # lhs identifier or int
+        (?:                                               # optional operator + rhs
+            [ \t]*
+            (?P<op>[+\-*/])                               # operator
+            [ \t]*
+            (?P<rhs_sign>[+-]?)                           # optional sign on rhs
+            (?P<rhs>(?:[A-Za-z_][A-Za-z0-9_]*|\d+))       # rhs identifier or int
+        )?
+        [ \t]*$
+    ''',
+    re.VERBOSE,
+)
+
+m = math_expr.fullmatch(s)
+if m:
+    lhs_sign = m.group('lhs_sign')   # '' or '-' or '+'
+    lhs      = m.group('lhs')
+    op       = m.group('op')         # None if no operator
+    rhs_sign = m.group('rhs_sign')   # None if no rhs
+    rhs      = m.group('rhs')        # None if no rhs
+
+Yes, you can add named capturing groups using the (?P<name>...) syntax in Python. Here's the updated regex:
+​
+
+python
+math_expr = re.compile(
+    r'''^[ \t]*
+        (?P<sign1>[+-])?
+        (?P<arg1>[A-Za-z_][A-Za-z0-9_]*|\d+)
+        (?:
+            [ \t]*
+            (?P<op>[+\-*/])
+            [ \t]*
+            (?P<sign2>[+-])?
+            (?P<arg2>[A-Za-z_][A-Za-z0-9_]*|\d+)
+        )?
+        [ \t]*$
+    ''',
+    re.VERBOSE,
+)
+Usage
+After matching, use .groupdict() to get a dictionary of the captured groups:
+​
+
+python
+m = math_expr.match("n - 1")
+if m:
+    print(m.groupdict())
+    # {'sign1': None, 'arg1': 'n', 'op': '-', 'sign2': None, 'arg2': '1'}
+
+m = math_expr.match("-val")
+if m:
+    print(m.groupdict())
+    # {'sign1': '-', 'arg1': 'val', 'op': None, 'sign2': None, 'arg2': None}
+Captured Groups
+Group   Description
+sign1   Optional leading sign on first operand
+arg1    First operand (identifier or integer)
+op  Binary operator (+, -, *, /)
+sign2   Optional sign on second operand
+arg2    Second operand
+Groups that don't participate in the match will be None.
+​
+

@@ -1,0 +1,87 @@
+# Settings and texts of lib/xsch_parser.py (reads xschem .sch and .sym files with PLY).
+# Explained: docs/xsch_parser.md. The language it is the first part of: docs/schem_transforms.md section 5.
+
+# The records the parser reads so far, by their first letter (xschem file format version 1.3,
+# https://xschem.sourceforge.io/stefan/xschem_man/developer_info.html).
+# item: the vocabulary name of the item (docs/schem_transforms.md section 4).
+# template: how the record is written back; its $names are the item's fields, in the order of the file.
+#   {$prop} is a property string: the text between the braces, kept exactly as written (escapes included).
+#   Numbers are kept as the text the file has ("45.000000" stays "45.000000"). $points is a list of numbers, written
+#   with one space between them.
+records:
+  v: {item: version,  template: "v {$prop}"}
+  G: {item: global,   template: "G {$prop}"}     # global property blocks: G general (VHDL), K symbol,
+  K: {item: global,   template: "K {$prop}"}     # V Verilog, S SPICE, F Spectre, E tEDAx
+  V: {item: global,   template: "V {$prop}"}
+  S: {item: global,   template: "S {$prop}"}
+  F: {item: global,   template: "F {$prop}"}
+  E: {item: global,   template: "E {$prop}"}
+  N: {item: wire,     template: "N $x1 $y1 $x2 $y2 {$prop}"}
+  C: {item: instance, template: "C {$symbol} $x $y $rot $flip {$prop}"}
+  T: {item: text,     template: "T {$text} $x $y $rot $flip $xscale $yscale {$prop}"}
+  B: {item: box,      template: "B $layer $x1 $y1 $x2 $y2 {$prop}"}
+  L: {item: line,     template: "L $layer $x1 $y1 $x2 $y2 {$prop}"}
+  A: {item: arc,      template: "A $layer $x $y $r $a $b {$prop}"}       # centre x y, radius, start angle a, sweep b (degrees)
+  P: {item: polygon,  template: "P $layer $npoints $points {$prop}"}    # points: x1 y1 x2 y2 ..., npoints pairs; a list
+
+# The records not read yet: a file with one of them is reported as "unsupported", not as an error.
+later: ["[", "]"]
+
+# The library checked when the program runs with no path.
+library: /home/martin/.xschem/verilogParse/lib/std28_lib
+report: out/xsch_parser/report.yaml      # from the project root; regenerated at every run
+report_files: 20                         # file names listed per verdict in the report
+
+# One file's text step by step (`xsch_parser.py FILE` or `--debug`; docs/xsch_parser.md, lib/step_by_step.py).
+# stops: the functions the debugger stops in; run is always the first stop.
+# steps: the printed steps. in: the function; call: which call of it, 0 = the first; values: its variables at its end.
+example:
+  text: |
+    v {xschem version=3.4.8RC file_version=1.3}
+    G {}
+    K {}
+    N 200 170 220 170 {lab=XR[19:0]}
+    C {devices/ipin.sym} 200 170 0 0 {{name=p1 lab=XR[19:0]}}
+    T {gain \{x2\}}  300 100 0 0 0.4 0.4 {}
+    B 5 -2.5 47.5 2.5 52.5 {name=VDD,VSS dir=in}
+    L 4 0 50 6 50 {}
+    P 4 4 10 10 40 30 10 50 10 10 {}
+    A 4 45.000000 30.000000 5.000000 0 360 {}
+  stops: [parse, round_trip]
+  steps:
+    - in: tokens_of
+      what: cut the text into tokens (the lexer)
+      values: {n: "number of tokens", first: "the first record's tokens"}
+    - in: parse
+      what: group the tokens into records (the grammar)
+      values: {n: "number of records", kinds: "their first letters, in file order"}
+    - in: attrs
+      call: 4
+      what: "the property string of the instance (C) as key=value pairs"
+      values: {prop: "the text between the braces", pairs: "its keys and values"}
+    - in: write
+      what: write the records back, one space between fields
+      values: {n: "number of lines written"}
+    - in: round_trip
+      what: the three verdicts
+      values: {tiles: "1 = the records' raw texts put together give back the file exactly",
+               same: "1 = reading the written text gives the same records",
+               identical: "1 = the written text equals the file, byte for byte"}
+
+texts:
+  example_head: "One xschem file read step by step ($chars characters). The names are the program's variables; compare them in the debugger.\n"
+  example_step: "$name (line $line): $what"
+  example_value: "  $var = $val   $meaning"
+  example_end: "\nVerdict: $verdict"
+  debug_head: "Python's debugger, stopped at the start of run; breakpoints at: $stops. Type c to go on, q to quit."
+  summary_head: "$files files read under $root in $secs s:"
+  summary_row: "  $count  $verdict"
+  summary_end: "Report: $report"
+verdicts:   # one per file, the first that applies
+  foreign: "not an xschem file: it does not begin with a v record"
+  unsupported: "uses a record not read yet (see later:)"
+  error: "lexer or grammar error"
+  gaps: "the records do not cover the whole text"
+  changed: "reading the written text gives different records"
+  canonical: "read; written back byte for byte the same"
+  spacing: "read; written back with the same records but different spacing"

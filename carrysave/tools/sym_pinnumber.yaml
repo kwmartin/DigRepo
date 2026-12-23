@@ -1,0 +1,102 @@
+# Settings and text templates for tools/sym_pinnumber.py (the pin phase: CarrySave docs/procedures/xschem_drawing.md step 0).
+# Units: 1g = one xschem grid unit. Symbol numbers follow SimLib tools/dsp_schematic.yml `sym:` (designer 2026-11-27).
+
+std28_lib: /home/martin/.xschem/verilogParse/lib/std28_lib
+log: logs/sym_pinnumber.log                 # relative to the CarrySave root
+library_path:                               # where symbol references resolve (~/.xschem/xschemrc, 2026-11-28)
+  - /home/martin/.xschem/xschem_library
+  - /usr/local/share/xschem/xschem_library/devices
+  - /usr/local/share/xschem/xschem_library
+  - /home/martin/.xschem/verilogParse/lib/std28_lib
+  - /home/martin/IC_Design/Testbenches/NgSpice/SimLib/std_dig_lib
+leave_list: pin/pin_phase_leave.yml          # in std28_lib (designer 2026-11-28): cells never changed automatically
+leave_header: |
+  # Cells the pin phase (CarrySave tools/sym_pinnumber.py) never changes automatically: the designer chose Leave.
+  # Remove an entry to let the pin phase propose its changes again.
+dialog:
+  width: 1200
+  height: 600
+  timeout: 600                              # seconds; no answer = Defer
+  columns: [File, Change, Old, New]
+ver_lib: /home/martin/.xschem/verilogParse/ver_lib  # hand-written Verilog modules, <CELL>.v
+simlib_tools: /home/martin/IC_Design/Testbenches/NgSpice/SimLib/tools   # text_w() (real font widths)
+
+supply: VDD,VSS
+last_inputs: [INIT, CLK]                    # always the last two inputs, in this order
+port_syms: {ipin.sym: in, iopin.sym: inout, opin.sym: out}
+
+sym:                                        # box symbols (docs/procedures/xschem_drawing.md 6viii, 7, 9)
+  pitch: 20                                 # pin spacing; first pin one pitch below the box top
+  stub: 10                                  # pin to box edge
+  pin_text_in: 12                           # label start, from the pin
+  text_size: 0.2
+  supply_text_size: 0.1
+  supply_label_dy: 5
+  supply_label_dx: -1
+  symname_text_size: 0.15
+  symname_dy: 7
+  name_dxy: [15, 0]                         # @name, from the box's top-left corner (when it must be added; designer 2026-12-13, was [40, 2.5])
+  symname_tol: 2.5                          # a @symname within this of its place (x and y) is kept as the designer put it
+  min_width: 60
+  width_step: 20
+  min_text_gap: 5
+
+sch:                                        # schematic port column (designer 2026-11-28)
+  dx: 20                                    # first port at (title_x + dx, title_y + dy)
+  dy: 120
+  pitch: 15                                 # between ports of one group
+  group_gap: 20                             # between groups: inputs | inouts | outputs | VDD,VSS
+  route_step: 10                            # spacing of added connecting wires
+
+templates:
+  log: '${time} ${file} ${item}: ${old} -> ${new}'
+  note: '${time} ${file} ${item}'
+  pin: 'B 5 ${bx1} ${by1} ${bx2} ${by2} {name=${pin} dir=${dir} sim_pinnumber=${num}}'
+  stub: 'L 4 ${x1} ${y} ${x2} ${y} {}'
+  label: 'T {${text}} ${x} ${y} 0 ${flip} ${ts} ${ts} {vcenter=true}'
+  box: 'B 4 ${x1} ${y1} ${x2} ${y2} {fill=false}'
+  name: 'T {@name} ${x} ${y} 0 0 ${ts} ${ts} {}'
+  symname: 'T {@symname} ${x} ${y} 0 0 ${ts} ${ts} {hcenter=true vcenter=true}'
+  wire: 'N ${x1} ${y1} ${x2} ${y2} {lab=${lab}}'
+  dialog_title: 'Pin phase: ${cell}'
+  dialog_text: '${n} proposed change(s) to ${cell} (CarrySave docs/procedures/xschem_drawing.md step 0). Accept: make them (netlist-checked, reverted if a net changes). Defer: do nothing now. Leave: never change ${cell} automatically.'
+
+  order_title: 'Pin phase: pin order of ${cell} would change'
+  order_text: |
+    The proposed fix changes the pin order of ${cell}.
+
+    Old order: ${old}
+    New order: ${new}
+
+    sim_pinnumber sets the order in which the cell's pins are written in its netlists: the SPICE .subckt line
+    and every instance line, and the Verilog @pinlist. Both are matched by position, not by name. xschem keeps
+    its own netlists consistent, but anything written by hand must change to the new order too:
+      ${vtxt}
+      - any other file that lists the pins in the old order (e.g. a generated pinOrder.yml, to be regenerated).
+
+    The next dialog lists every change. Choose Defer or Leave there if these can't be changed now.
+  order_vfile: '- the Verilog module ${vfile}: its port list.'
+  order_novfile: '- no hand-written Verilog module found (${vfile} does not exist).'
+
+items:                                      # change descriptions: dialog rows and log lines (designer: descriptive)
+  moved_rigid: 'moved ${w} wire(s) and ${l} label(s) along with it'
+  added_wire: 'added a wire from the new point back to the old one'
+  skip_digital: 'skipped: not a digital cell (its symbol has no verilog_netlist=true)'
+  skip_box: 'skipped: not a box symbol (only box symbols are changed, designer 2026-11-28)'
+  pin_position: 'pin ${pin}: moved to its place on the symbol'
+  pin_dir: 'pin ${pin}: direction (dir) set from its side'
+  pin_num: 'pin ${pin}: sim_pinnumber (its netlist position)'
+  pin_stub: 'pin ${pin}: stub line from the pin to the box'
+  pin_label: 'pin ${pin}: label text, size and place'
+  box: 'box outline x1,y1,x2,y2 resized to fit the pins'
+  symname: '@symname (the cell name): size and place'
+  name: '@name (the instance name) text added'
+  duplicate: 'duplicate line or text removed from the symbol'
+  graphics_out: 'WARNING: other graphics lie outside the new box'
+  no_title: 'no title.sym: the column starts at the topmost-left port'
+  port_type: 'port ${lab}: port symbol type matched to its group'
+  port_conn: 'port ${lab}: what is joined to it: ${what}'
+  port_position: 'port ${lab}: moved to its place in the port column'
+  label_width: 'WARNING: instance ${inst} pin ${pin} (${w} nets) has a label'
+  label_width_new: '${w} nets: a different width, check the wiring'
+  inst_conn: 'instance ${inst} pin ${pin}: ${what}'

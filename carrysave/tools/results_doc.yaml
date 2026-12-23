@@ -1,0 +1,31 @@
+# Templates of tools/results_doc.py (writes docs/results.md from results/circuits.yaml and developments.yml).
+out: docs/results.md
+circuits: results/circuits.yaml
+developments: developments.yml
+page: |
+  # $title
+
+  $intro
+
+  ## Summary
+
+  | Circuit | Result | Details |
+  |---|---|---|
+  $rows
+
+  ## Circuits
+
+  $entries
+row: '| $n. $name | $result | `$design` |'
+entry: |
+  ### $n. $name
+
+  - **Python simulation:** $model
+  - **iVerilog bench:** $bench
+  - **Result:** $result
+  - **Details:** `$design`
+  $files
+file_line: '  - `$path`$shows'
+files_head: '- **Plots and data:**'
+unsaved_line: '- **Re-run to see (not saved):** $unsaved'
+none: '—'

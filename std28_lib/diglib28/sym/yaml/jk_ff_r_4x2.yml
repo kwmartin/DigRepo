@@ -1,0 +1,212 @@
+globals:
+  attribs:
+  - !!python/tuple
+    - PINORDER
+    - J K RST CLK Q NQ VDD,VSS
+  - !!python/tuple
+    - MODEL
+    - DG_JKR_4X2
+  - !!python/tuple
+    - REFDES
+    - JK?
+  - !!python/tuple
+    - '@NAME'
+    - JK_FF_R_4X2
+  - !!python/tuple
+    - Model
+    - DG_JKR_4X2
+  bounds: !!python/tuple
+  - 0
+  - 0
+  - 100
+  - 120
+  name: JK_FF_R_4X2
+  sheet: CUSTOM
+  type: composite
+graphics:
+- corner1: !!python/tuple
+  - 10
+  - 10
+  corner2: !!python/tuple
+  - 90
+  - 110
+  type: box
+- anchor: 8
+  location: !!python/tuple
+  - 100
+  - 85
+  rotation: 0
+  size: 10
+  type: text
+  value: '2'
+- anchor: 8
+  location: !!python/tuple
+  - 100
+  - 55
+  rotation: 0
+  size: 10
+  type: text
+  value: '2'
+name: jk_ff_r_4x2
+pins:
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 30
+  - !!python/tuple
+    - 10
+    - 30
+  id: P26
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: CLK
+    position: !!python/tuple
+    - 10
+    - 30
+    rotate: 0
+    size: 12
+    visible: 1
+  name: CLK
+  pin_num: 4
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 90
+  - !!python/tuple
+    - 10
+    - 90
+  id: P1
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: J
+    position: !!python/tuple
+    - 10
+    - 90
+    rotate: 0
+    size: 12
+    visible: 1
+  name: J
+  pin_num: 1
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 70
+  - !!python/tuple
+    - 10
+    - 70
+  id: P32
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: K
+    position: !!python/tuple
+    - 10
+    - 70
+    rotate: 0
+    size: 12
+    visible: 1
+  name: K
+  pin_num: 2
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 100
+    - 60
+  - !!python/tuple
+    - 90
+    - 60
+  id: P20
+  label:
+    anchor: 8
+    global: 0
+    invert: 0
+    name: NQ
+    position: !!python/tuple
+    - 90
+    - 60
+    rotate: 0
+    size: 12
+    visible: 1
+  name: NQ
+  pin_num: 6
+  rotate: 3
+  type: OUT
+- endpoints:
+  - !!python/tuple
+    - 100
+    - 80
+  - !!python/tuple
+    - 90
+    - 80
+  id: P3
+  label:
+    anchor: 8
+    global: 0
+    invert: 0
+    name: Q
+    position: !!python/tuple
+    - 90
+    - 80
+    rotate: 0
+    size: 12
+    visible: 1
+  name: Q
+  pin_num: 5
+  rotate: 3
+  type: OUT
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 50
+  - !!python/tuple
+    - 10
+    - 50
+  id: P31
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: RST
+    position: !!python/tuple
+    - 10
+    - 50
+    rotate: 0
+    size: 12
+    visible: 1
+  name: RST
+  pin_num: 3
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 10
+  - !!python/tuple
+    - 10
+    - 10
+  id: P30
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: VDD,VSS
+    position: !!python/tuple
+    - 10
+    - 10
+    rotate: 0
+    size: 16
+    visible: 0
+  name: VDD,VSS
+  pin_num: 7
+  rotate: 2
+  type: IN

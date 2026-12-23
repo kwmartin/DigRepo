@@ -1,0 +1,80 @@
+bench: TstSchems/tb_directed/DG_TER_3X2/TC_late
+timing_case: TC_late
+criteria_sha1: 89a44ed383d169355ee120dbe0a6c3c7233fc25d
+band_vdd_fraction: 0.1
+cells:
+  DG_TR_FF:
+    edges: 8
+    edges_checked: 8
+    logic_mismatches: 0
+    first_mismatches: []
+    min_slack_ps: 9.25
+    min_slack_per: 0.0925
+    node: v(n.xff.xltch0.xtary0.nmp2#di)
+    edge_ps: 600.5
+    worst_edges:
+    - edge_ps: 600.5
+      slack_ps: 9.25
+      node: v(n.xff.xltch0.xtary0.nmp2#di)
+    - edge_ps: 400.5
+      slack_ps: 11.75
+      node: v(n.xff.xltch0.xtary1.nmp1#di)
+    - edge_ps: 800.5
+      slack_ps: 12.25
+      node: v(n.xff.xltch0.xtary1.nmp1#di)
+    - edge_ps: 900.5
+      slack_ps: 17.25
+      node: v(n.xff.xltch0.xtary1.nmp1#di)
+    - edge_ps: 500.5
+      slack_ps: 28.25
+      node: v(n.xff.xltch0.xtary0.nmn1#di)
+    - edge_ps: 700.5
+      slack_ps: 31.75
+      node: v(n.xff.xltch0.xtary0.nmp1#di)
+    - edge_ps: 200.5
+      slack_ps: 38.25
+      node: v(n.xff.xltch0.xtary1.nmp1#di)
+    - edge_ps: 300.5
+      slack_ps: 38.25
+      node: v(n.xff.xltch0.xtary1.nmp1#di)
+    pass: true
+  DG_TER_3X2:
+    edges: 8
+    edges_checked: 8
+    logic_mismatches: 0
+    first_mismatches: []
+    min_slack_ps: 2.25
+    min_slack_per: 0.0225
+    node: v(n.xff.xltch0.xtary[3].nmn1#si)
+    edge_ps: 400.5
+    worst_edges:
+    - edge_ps: 400.5
+      slack_ps: 2.25
+      node: v(n.xff.xltch0.xtary[3].nmn1#si)
+    - edge_ps: 800.5
+      slack_ps: 2.25
+      node: v(n.xff.xltch0.xtary[3].nmn1#si)
+    - edge_ps: 600.5
+      slack_ps: 2.75
+      node: v(n.xff.xltch0.xtary[3].nmn1#si)
+    - edge_ps: 500.5
+      slack_ps: 8.25
+      node: v(n.xff.xs2d2.xtary1.nmn2#di)
+    - edge_ps: 700.5
+      slack_ps: 10.25
+      node: v(n.xff.xs2d2.xtary1.nmn2#di)
+    - edge_ps: 900.5
+      slack_ps: 15.75
+      node: v(n.xff.xltch0.xtary1.nmp1#di)
+    - edge_ps: 200.5
+      slack_ps: 49.5
+      node: v(n.xff.xs2d2.xtary1.nmn1#di)
+    - edge_ps: 300.5
+      slack_ps: 49.5
+      node: v(n.xff.xs2d2.xtary1.nmn1#di)
+    pass: true
+netlist_sha1:
+  TST_TR_FF: 02cea181c2b2a09c26981feb67cbf8095fd2178f
+  TST_TER_3X2_CAL: 175642fa3a59c370aaae4d2c235f2ea1b0dbef75
+gating_cost_ps: 7.0
+pass: true

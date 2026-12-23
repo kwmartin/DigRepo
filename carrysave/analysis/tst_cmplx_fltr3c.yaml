@@ -1,0 +1,13 @@
+# Impulse response of the signed complex third-order filter CMPLX_FLTR3 (docs/procedures/analysis.md; plan
+# ~/.claude/plans/output-analysis-fft-fit.md). A = 2^18: XR is a 20-bit input (limit 2^19 - 1); the largest output
+# is then 0.195*A = 51,184 (X0, Struct 2026-12-01). The response falls below 2 LSB in 31 periods (X1, X2); X0 and X3
+# settle at a 2 LSB residue (truncation). L = 256 periods.
+bench: TST_CMPLX_FLTR3C
+yaml: dsp/tb/tst_cmplx_fltr3c.yml
+impulse: {values: {XR: 262144}, length: 256, amplitude: 262144}
+signals:
+  - {name: X0, title: 'X0R + jX0Q', files: [TST_CMPLX_FLTR3C_X0R.dat, TST_CMPLX_FLTR3C_X0Q.dat], bits: 20, start: 0, length: 256}
+  - {name: X1, title: 'X1R + jX1Q', files: [TST_CMPLX_FLTR3C_X1R.dat, TST_CMPLX_FLTR3C_X1Q.dat], bits: 20, start: 0, length: 256}
+  - {name: X2, title: 'X2R + jX2Q', files: [TST_CMPLX_FLTR3C_X2R.dat, TST_CMPLX_FLTR3C_X2Q.dat], bits: 20, start: 0, length: 256}
+  - {name: X3, title: 'X3R + jX3Q', files: [TST_CMPLX_FLTR3C_X3R.dat, TST_CMPLX_FLTR3C_X3Q.dat], bits: 20, start: 0, length: 256}
+anal_functs: [-l, -80, 10]

@@ -1,0 +1,91 @@
+# Constants are included at beginning of netlist file as for example `define DLY_MTLPY 1.0
+# Note: one of the constants must be PER
+Constants:
+  DLY_MLTPLY: 1.0
+  HLF_PER: 500
+  PER: 1000
+
+# the module name of the module being tested
+Module: FLTR1
+
+# the instatiation name of the module being tested
+Name: FLTR0
+
+# The file name that the xschem produced as a netlist containg a single symbol being tested
+Infile: FLTR_TB.v
+
+# The file name of the final test verilog file
+Outfile: fltr0_tb.v
+
+# The file for writing nodes to be displayed
+Displayfile: fltr0.out
+
+# The file for storing value change dumps (VCD's) int
+Vcdfile: fltr0.vcd
+
+# ignore all of the above names and automatically set names from glbls.baseName
+SetNames: true
+
+# simulate with specify statements active
+SetSpecify: true
+
+# parameter values for the test module
+Params:
+
+# specification of clocks. When per is specifyed as PER, the period is taken
+# as the value of Constants['PER'] specifyed at the beginning of this file
+Clock:
+- clkNm: CLK
+  per: PER
+  initVal: 0
+  delay: 0
+
+# the time increment for displaying top level nodes. When 0, displaying top level
+# nodes is disabled
+DisplayIncr: 100
+
+# Finish Time
+FinishTime: 1024*PER
+
+# Top level nodes to be displayed and the desired format
+DisplayNds:
+- name: CLK
+  format: b
+- name: INIT
+  format: b
+- name: IN
+  format: h
+- name: OUT
+  format: s
+
+# Top level nodes to be displayed and the desired format
+# valid formats are: d,h,o,b,s and uppper case of these formats
+DisplayNds:
+- name: CLK
+  format: b
+- name: INIT
+  format: b
+- name: OUT
+  format: s
+
+# A simpler version intended for just saving nodes to a file for later analysis
+# Nds are not sent to stout, and no header files
+# Don't define both DisplayNds and SaveNds
+SaveNds:
+- name: OUT
+  format: s
+
+# Set either DisplayNds or SaveNds (or both) to None
+DisplayNds:
+# Specs for top level node values. If time 0 is specified, it supersedes values
+# specified in bus specs
+TimeSpcs:
+- tm: 0
+  vls:
+  - [VDD, 1]
+  - [VSS, 0]
+  - [INIT, 1]
+  - [IN, 16h7160]
+- tm: PER
+  vls:
+  - [INIT, 0]

@@ -1,0 +1,82 @@
+# Settings and report texts of tools/timing_path.py (plan ~/.claude/plans/timing-path-a-from-simulation.md).
+paths:
+  sim_dir: /home/martin/.xschem/simulations
+  verilogparse: /home/martin/.xschem/verilogParse
+  simlib: /home/martin/IC_Design/Testbenches/NgSpice/SimLib
+  models: [/home/martin/.xschem/verilogParse/ver_lib, /home/martin/.xschem/verilogParse/lib/diglib28_vl.v]
+  python: /home/Dropbox/programming/Python/lib/venv312/bin/python3
+  out_dir: out/timing
+  scratch: out/timing/scratch
+clock:
+  active_edge: fall          # the registers load on the falling CLK edge (DG_DX_4X2: negedge CLK)
+  clock_pins: [CLK, CP]      # a flip-flop's clock pin, first found
+  data_pins: [D, T, J, K, BS]  # data inputs of flip-flops and recorders (OUT_BUS24: BS[23:0]) = endpoints
+  setup_ps: 0                # the Verilog models check no setup time
+first_period: 20             # periods before this (start-up, INIT) are not analysed
+next_endpoints: 5
+walk:
+  periods_per_endpoint: 6   # each endpoint's latest periods by arrival are walked back
+  candidates: 300           # then the latest of those overall; ranked by the period each path needs
+sweep:
+  resolution_ps: 10
+  max_runs: 12
+supply_pins: [VDD, VSS]
+
+report: |
+  # Critical timing path: $bench (DUT $dut)
+
+  Run: `$vcd`, PER $per ps, periods $p0-$p1 analysed. Delays: the Verilog cell models as simulated
+  (`$models`), fixed per cell; no load dependence, no setup or hold check. Times are in ps after the bench's
+  falling CLK edge that starts the period.
+
+  **Shortest clock period (estimate): $est ps** at `$endpoint`, period $period: $formula
+  $sweep_line
+
+  ## Worst path, block by block: $start → $endpoint
+
+  | Block | Cell | Settled by (ps) | Takes (ps) |
+  |---|---|---|---|
+  $block_rows
+
+  ## The same path, cell by cell
+
+  | ps | Instance.pin | Cell | Step (ps) |
+  |---|---|---|---|
+  $cell_rows
+
+  ## Next endpoints
+
+  | Endpoint | Period | Launched by | Arrival (ps) | Needs PER (ps) |
+  |---|---|---|---|---|
+  $next_rows
+
+  ## Unknown values (`x`/`z`) on register inputs
+
+  $x_text
+
+  ## Not covered
+
+  - Setup and hold times (the Verilog models check neither); load- and slope-dependent delays.
+  - Paths this stimulus never exercised: a static analysis (plan (B)) can find them.
+  - The walk follows simulation events; where two cells change at the same moment it takes the first.
+sweep_line: '**Checked by PER sweep** (verified stimulus, scratch copy; $nruns runs): passes at $pass ps, fails at $fail ps ($fail_n of $words recorder words wrong).'
+sweep_luck: ' The bench passes below the estimate only by luck: at those periods some register sees `x` at its
+  capture edge and keeps its old value, which happened to be right (see Unknown values). The estimate is the
+  period at which every register input has its real value.'
+sweep_nofail: '**PER sweep** (verified stimulus, scratch copy; $nruns runs): passes at every period tried, down to $lo ps; no failure found.'
+sweep_none: 'Not checked by a PER sweep (run with `--sweep`).'
+x_none: 'None after the last real change of any register input.'
+x_text: |
+  $n register input(s) are `x`/`z` after their last real change. The flip-flop model
+  (`ver_lib/DG_DX_4X2.v`) loads only `if (STATE != D)`: an `x` at the capture edge keeps the OLD value, which
+  passes or fails by luck. Latest `x` end: `$pin` at $end ps (period $period). Shorter than PER = $per_x ps,
+  some register can capture `x`. Source: tri-state multiplexer nodes (DG_MX_4X1) floating while the selects switch.
+block_row: '| $block | $cell | $t | $dt |'
+cell_row: '| $t | `$pin` | $cell | $dt |'
+next_row: '| `$pin` | $period | $launch | $arr | $need |'
+launch_word: {'0.0': falling edge, '0.5': rising edge}
+formula:
+  '0.0': 'a full-period path, launched by the falling CLK edge: PER ≥ data arrival $arr ps − the capturing
+    register''s clock arrival $cap ps (+ setup $setup ps).'
+  '0.5': 'a HALF-period path, launched by the rising CLK edge at mid-period: PER ≥ 2 × (launch $lc ps after that
+    edge + path $d ps − the capturing register''s clock arrival $cap ps) (+ setup $setup ps).'

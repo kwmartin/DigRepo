@@ -1,0 +1,363 @@
+# Licence requirements register for DigRepo (/home/Dropbox/IC_Design/DigRepo).
+# One entry per component whose copyright or licence matters for distributing DigRepo free of charge as open source.
+# Preliminary analysis, 2026-12-18 (Claude, for the designer). Not legal advice: items marked to_verify, and the final
+# licence choice, should be checked by the designer and, for the open questions, a lawyer.
+#
+# Fields of an entry:
+#   id            short name, used in licenses/plan.md and licenses/log.md
+#   what          the component
+#   where         its files in DigRepo (paths relative to the DigRepo root), or "not distributed"
+#   files         how many tracked files (count from `git ls-files`, 2026-12-18)
+#   holder        copyright holder, as the notice in the files says
+#   licence       SPDX identifier (the standard short licence names, https://spdx.org/licenses/)
+#   distributed   true: DigRepo carries the files; false: the user installs it separately
+#   obligations   what we must do to distribute it
+#   gaps          what is missing today
+#   status        open | done | to_verify | decision (the designer must decide)
+#   actions       what to do; "source:" means in the source repository, then sync (DigRepo rule: fix at the source)
+
+summary:
+  tracked_files: 7843                 # git ls-files | wc -l at commit a14a00c, 2026-12-18
+  licence_files_present: 0            # no LICENSE, COPYING, NOTICE or AUTHORS file anywhere in DigRepo today
+  own_work_licence: decision          # see own_work below
+  blocking_items: []   # xschem_symbols settled 2026-12-23 (designer: copied, under the GPL); patents: not for now (designer, 2026-12-22); pyverilog done 2026-12-22
+  decisions_2026_12_18: >-
+    designer: copyright is owned by Granite SemiCom Inc., which has given permission; the models are not from a foundry and
+    not under a non-disclosure agreement (modified publicly available models, several extrapolated and guessed); the 6 xschem
+    symbols will be redrawn; meet all Xschem and Icarus Verilog requirements; PySide6 requirements apply; spicelib is to be
+    included.
+
+# ---------------------------------------------------------------- our own work
+own_work:
+  - id: own_copyright_holder
+    what: everything written by the project (Python, Swift/Julia/Rust when added, schematics, symbols, Verilog, YAML, docs)
+    where: carrysave/, simlib/, verilogparse/ (except ply/, pyverilog/), std28_lib/, sync/, tools/, docs/, tests/
+    holder: Granite SemiCom Inc. (designer, 2026-12-18; the company has given permission for the release)
+    notes: >-
+      12 symbol and YAML files say "Copyright 2009 Granite Semi" (LANDSCAPE_SHEET*.sym in std28_lib/diglib28/sym/ and
+      std28_lib/spice/sym/, and their yaml/ files); 642 of the 702 .sch/.sym files (2026-12-22) say "converted from
+      Viewdraw V51", i.e. they began as Viewdraw designs of the company.
+    obligations: only the copyright holder can licence the work; Granite SemiCom Inc. holds it and has given permission
+    gaps: no copyright statement in DigRepo; no copyright line in most files
+    status: done
+    actions:
+      - "keep the company's permission on record (where it is kept: to be noted in licenses/log.md)"
+      - "done 2026-12-22: \"Granite Semi\" is Granite SemiCom Inc. (designer); stated in licenses/COPYRIGHT, the 12 notices stay as they are"
+
+  - id: own_work_licence
+    what: the licence DigRepo's own work is released under
+    obligations: choose one licence for code and cell library, possibly another for documents
+    decision: >-
+      Apache-2.0 for everything of ours except std28_lib; std28_lib under LPPL-1.3c with an added condition that
+      modified files and cells must be renamed (designer, 2026-12-19). Files: LICENSE, REUSE.toml, LICENSES/,
+      std28_lib/LICENSE (from the std28_lib source repo).
+    status: done
+    options:
+      - licence: Apache-2.0
+        for: permissive; explicit patent licence from contributors; compatible with every dependency below (GPL-3.0 included)
+        against: our code may be used in closed products; incompatible with GPL-2.0-only code (none here once xschem_symbols is resolved)
+      - licence: MIT or BSD-3-Clause
+        for: shortest, most permissive
+        against: no patent licence (matters if the low-power flip-flops are patented later)
+      - licence: GPL-3.0-or-later
+        for: derivatives must stay open
+        against: discourages use by companies and foundries; the encrypted model binary must then be kept clearly separate
+      - licence: CERN-OHL-P-2.0 / CERN-OHL-S-2.0 (schematics only)
+        for: written for hardware designs
+        against: a second licence to explain; Apache-2.0 is also used for hardware (e.g. open PDKs)
+      - licence: CC-BY-4.0 (documents only)
+        for: usual for documentation and figures
+    recommendation: Apache-2.0 for code and cell library, CC-BY-4.0 for docs/ and figures, separate terms for the model binary
+
+  - id: patents
+    what: >-
+      the flip-flops "optimized for significant power reductions, which we believe is new" (docs/about.yaml) and any other
+      new circuit or method
+    obligations: >-
+      publishing is a public disclosure: in most countries it ends the right to patent; the USA allows one year after
+      disclosure. Apache-2.0 also gives users a licence to the contributors' patents on what they contribute.
+    decision: no patenting for now (designer, 2026-12-22); to be looked at once more just before the repository is made public
+    status: accepted
+    actions: [ask once more at the release gate (plan step 12)]
+
+  - id: ai_generated
+    what: code and documents written with Claude (Anthropic)
+    obligations: >-
+      Anthropic's commercial terms assign the outputs to the customer, so no third-party licence applies. Copyright
+      protection of purely machine-written text is uncertain in some countries; this does not block release.
+    status: to_verify
+    actions: [check the terms of the account used; optionally say in README.md that much of the code was written with Claude]
+
+# ---------------------------------------------------------------- third-party code carried in DigRepo
+third_party:
+  - id: ply
+    what: PLY (Python Lex-Yacc), version 2022_01_02, used by the Verilog parser
+    where: verilogparse/ply/ (__init__.py, lex.py, yacc.py)
+    files: 3
+    holder: David M. Beazley (Dabeaz LLC), 2001-2022
+    licence: BSD-3-Clause
+    distributed: true
+    obligations:
+      - keep the copyright notice, conditions and disclaimer in the source files
+      - do not use the author's name to endorse the project
+    done: verilogparse/ply/LICENSE added; yacc.py (the only changed file, a table cache) is marked as modified (2026-12-22)
+    status: done
+    actions:
+      - "source: add verilogparse/ply/LICENSE (the BSD-3-Clause text from upstream, https://github.com/dabeaz/ply)"
+      - record in licenses/THIRD_PARTY.md, with whether it is modified
+
+  - id: pyverilog
+    what: Pyverilog 1.3.0, a Verilog parser and code generator; our copy has diverged (modified)
+    where: verilogparse/pyverilog/
+    files: 155
+    holder: Shinya Takamaeda-Yamazaki and contributors, 2013-2015
+    licence: Apache-2.0
+    distributed: true
+    obligations:
+      - give recipients a copy of the Apache-2.0 licence (section 4a)
+      - modified files carry prominent notices that they were changed (section 4b)
+      - keep all copyright, patent and attribution notices (section 4c)
+      - include upstream's NOTICE file, if it has one (section 4d)
+    done: >-
+      verilogparse/pyverilog/LICENSE added (from the 1.3.0 release; upstream has no NOTICE file); the 4 files that differ from
+      1.3.0 (codegen.py, ast.py, lexer.py, parser.py) are marked as modified (2026-12-22)
+    status: done
+    actions:
+      - "source: add verilogparse/pyverilog/LICENSE (Apache-2.0 text) and NOTICE if upstream has one (https://github.com/PyHDI/Pyverilog)"
+      - "source: diff the copy against upstream 1.3.0; add a 'Modified by ... (year)' line to each changed file"
+      - record in licenses/THIRD_PARTY.md
+
+  - id: pyparsing_verilog_example
+    what: the Verilog grammar example from pyparsing, on which our parsers are based
+    where: verilogparse/verilog_parse.py, verilogparse/pyverilog_parse.py
+    files: 2
+    holder: Paul T. McGuire, 2004-2011
+    licence: MIT
+    distributed: true
+    obligations: [keep the copyright and permission notice in the files (present)]
+    status: done
+    actions: [record in licenses/THIRD_PARTY.md]
+
+  - id: xschem_symbols
+    what: symbols of std28_lib whose drawing is copied from Xschem's own library
+    where: std28_lib/custom_devs/ (bsource, cccs_smsh, lab1_pin, lab1_wire, cccs, code, iopin, ipin, lab_pin, lab_wire, opin, title, vcvs, verilog_preprocessor, verilog_timescale, vsource)
+    holder: Stefan Frederik Schippers, 1998-2026
+    licence: GPL-2.0-or-later
+    distributed: true
+    decision: >-
+      2026-12-23 (designer): std28_lib is to need nothing outside itself. Every symbol of xschem's devices library that it
+      places is copied to std28_lib/custom_devs/ with xschem's licence notice kept, and stays under the GPL. This replaces
+      the decision of 2026-12-18 to redraw the copied symbols as our own.
+    redraw:   # used_by = schematics in DigRepo that place the symbol (rg of the C {...} lines, 2026-12-18)
+      - {file: std28_lib/custom_devs/bsource.sym,           source_repo: std28_lib, used_by: 5,   similar_to: devices/bsource.sym (82 % of its lines the same)}
+      - {file: std28_lib/custom_devs/lab_wire.sym,          source_repo: std28_lib, used_by: 205, similar_to: devices/lab_wire.sym (67 %)}
+      - {file: std28_lib/cnvrt_lib/sym/LAB_PIN_DISP.sym,    source_repo: std28_lib, used_by: 3,   similar_to: no xschem symbol reached 50 %; carries xschem's GPL header}
+      - {file: std28_lib/cnvrt_lib/sym/OPIN_DISP.sym,       source_repo: std28_lib, used_by: 2,   similar_to: devices/opin.sym (60 %)}
+      - {file: std28_lib/spice/sym/B_BEH.sym,               source_repo: std28_lib, used_by: 0,   similar_to: under 50 %; carries xschem's GPL header}
+    state_2026_12_22: >-
+      The GPL comment was deleted from these files on 2026-12-19 (std28_lib 743ab49d, SimLib 678f1a21), but the drawings are
+      still xschem's, so the GPL still applies. Identical drawing lines: lab1_pin 3 of 3, bsource 12 of 13, cccs_smsh 13 of 16
+      (found 2026-12-22, copied from devices/cccs.sym, placed by 2 schematics), OPIN_DISP 4 of 5, lab1_wire 2 of 3,
+      LAB_PIN_DISP 2 of 3. REUSE.toml, LICENSE and THIRD_PARTY.md credit them to Stefan Frederik Schippers under the GPL
+      until they are redrawn. The unused lab_wire.sym and B_BEH.sym are no longer copied (sync/manifest.yaml).
+      Later on 2026-12-22 SimLib's own xschem library left DigRepo, and LAB_PIN_DISP and OPIN_DISP with it (no copied
+      schematic places them): four files are left to redraw, bsource, cccs_smsh, lab1_pin and lab1_wire.
+    check_2026_12_18: >-
+      every tracked .sym (1382) was compared with every symbol of the installed xschem library
+      (/usr/local/share/xschem/xschem_library, 125 symbols) by the share of identical drawing lines; no other symbol
+      reached 50 %. Same-named symbols (RES, IND, NMOS, PMOS, NPN) matched 5-15 %: our own drawings.
+    obligations:
+      - "a redrawn symbol must be drawn anew, not edited from xschem's file, and carry no GPL header"
+      - "it keeps the same pins, pin order and attributes (type, format, template), so the schematics that place it netlist the same"
+    status: done
+    actions:
+      - keep xschem's notice in the copied files; credited in licenses/THIRD_PARTY.md and REUSE.toml
+      - "only if a symbol is ever redrawn: the obligations above, then take it off both lists"
+
+  - id: xschem_file_banner
+    what: the line "xschem is copyright 2022 Stefan Frederik Shippers" in our converted schematics
+    where: 2666 tracked .sch/.sym files
+    licence: none (a tool banner, not a licence statement)
+    distributed: true
+    obligations: none; the files are ours. Their contents are not xschem's code.
+    status: done
+    actions: [say in licenses/COPYRIGHT that this banner names the tool, not the owner of the file]
+
+  - id: bsim_img
+    what: >-
+      BSIM-IMG 102.8.0 (UC Berkeley's independent multi-gate transistor model), a modified copy compiled with our parameter
+      values by simlib/tools/bake_models.py into models/std28_bsimimg.osdi
+    where: models/std28_bsimimg.osdi (binary); the Verilog-A source is not distributed
+    files: 1
+    holder: Regents of the University of California, 2016
+    licence: LicenseRef-BSIM (the CMC in-code statement in bsimimg.va; not an SPDX-listed licence)
+    distributed: true
+    obligations:
+      - (1) do not charge for the University of California code itself (free distribution meets this)
+      - (2) acknowledge the University of California in the product documentation
+      - (3) source redistributions keep the copyright notice, disclaimer and conditions
+      - (4) binary redistributions reproduce the copyright notice, disclaimer and conditions in the documentation
+    gaps: no acknowledgement and no copy of the statement in DigRepo
+    decision: no action on the model's terms (designer, 2026-12-19)
+    status: closed
+    actions:
+      - add licenses/BSIM-IMG.txt (the statement, copied from /home/martin/IC_Design/NgSpice/Openvaf/code/bsimimg.va lines 1-55)
+      - acknowledge UC Berkeley in README.md (transistor models section of docs/about.yaml)
+
+  - id: model_sources
+    what: the "fictitious" model parameter values compiled into models/std28_bsimimg.osdi
+    where: models/std28_bsimimg.osdi, models/std28_models.inc (names only, no values)
+    holder: Granite SemiCom Inc. for the values chosen; the public models they were derived from keep their own terms
+    origin: >-
+      designer, 2026-12-18: not from a foundry and not under a non-disclosure agreement; modified publicly available models,
+      a number of different models extrapolated and guessed.
+    distributed: true
+    obligations:
+      - each public model used as a starting point may carry its own terms (attribution, non-commercial or research-only clauses)
+      - the binary needs stated terms of its own
+    gaps: the public models used are not listed; no terms for the binary
+    decision: no action on the model's terms (designer, 2026-12-19)
+    status: closed
+    actions:
+      - "designer lists the public models used (name, version, where obtained); Claude reads each one's terms and records them here"
+      - "write licenses/MODELS.md: origin statement, the models used and their terms, the terms of the binary"
+      - "terms of the binary: free use and redistribution unchanged; no reverse engineering of the parameters. Say plainly that this file is not open source in the OSI (Open Source Initiative) sense"
+
+  - id: cython_generated_c
+    what: C files generated by Cython from our .pyx files
+    where: simlib/obfuscation/src/*.c, simlib/obfuscation/src/fifo_transfer/*.c
+    licence: our licence (Cython places no restriction on its generated code)
+    distributed: true
+    status: to_verify
+    done: each of the 3 files begins with "Generated by Cython 3.2.5" (2026-12-22)
+    actions: []
+
+# ---------------------------------------------------------------- dependencies installed by the user (not distributed)
+# requirements.txt pins them; pip installs them from PyPI. Licences read from the installed package metadata (.venv, 2026-12-18).
+# Not distributing them means no notice is required; they are listed for credit and for compatibility with our licence.
+python_packages:
+  - {name: numpy,           version: 2.4.4,       licence: BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0}
+  - {name: scipy,           version: 1.17.1,      licence: BSD-3-Clause}
+  - {name: PyYAML,          version: 6.0.3,       licence: MIT}
+  - {name: ruyaml,          version: 0.91.0,      licence: MIT}
+  - {name: pillow,          version: 12.2.0,      licence: MIT-CMU}
+  - {name: matplotlib,      version: 3.10.9,      licence: PSF-based (matplotlib licence)}
+  - {name: pyqtgraph,       version: 0.14.0,      licence: MIT}
+  - {name: pyvcd,           version: 0.4.1,       licence: MIT}
+  - {name: dill,            version: 0.4.1,       licence: BSD-3-Clause}
+  - {name: Jinja2,          version: 3.1.6,       licence: BSD-3-Clause}
+  - {name: cryptography,    version: 48.0.0,      licence: Apache-2.0 OR BSD-3-Clause}
+  - {name: PyJWT,           version: 2.14.0,      licence: MIT}
+  - {name: pbkdf2,          version: 1.3,         licence: MIT}
+  - {name: python-dateutil, version: 2.9.0.post0, licence: Apache-2.0 OR BSD-3-Clause}
+  - {name: pyparsing,       version: 3.3.2,       licence: MIT}
+  - {name: PySide6,         version: 6.11.1,      licence: LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only, note: fine when imported; obligations only if bundled into a binary}
+  - {name: Cython,          version: 3.2.5,       licence: Apache-2.0}
+
+dependency_issues:
+  - id: spicelib
+    what: spicelib 1.6.1 by Nuno Brum (https://github.com/nunobrum/spicelib), used only for RawRead (reading NgSpice .raw result files)
+    holder: Nuno Brum
+    licence: GPL-3.0
+    decision: replace it with our own reader (designer, 2026-12-18)
+    done_2026_12_18: >-
+      SimLib lib/raw_load.py is now our own reader with the same calls (RawRead, get_trace, get_wave, get_trace_names);
+      the 10 importing programs use it; documented in SimLib docs/raw_load.md; tests/test_raw_load.py (8 tests). Checked
+      against spicelib on 5 made-up files and 155 real raw files (14.8 GB): every value identical.
+    status: done
+    done: >-
+      SimLib commit b5ee95f2 (the reader), DigRepo sync eeb63bb (the copy), spicelib removed from DigRepo's requirements.txt;
+      the copy's reader tests pass with spicelib blocked from importing (2026-12-18).
+    note: a spicelib copy outside every repo (/home/martin/IC_Design/NgSpice/SpiceLib/spicelib, named in SimLib's old AGENTS.md) is not distributed
+
+# ---------------------------------------------------------------- programs the user installs (not distributed)
+tools:
+  - id: xschem
+    name: Xschem (schematic editor)
+    licence: GPL-2.0-or-later
+    checked: the LICENSE file of its source, 2026-12-22
+    distributed: false
+    how_used: >-
+      run as a separate program; 1300 of our schematics place symbols from xschem's own library (devices/lab_pin.sym 26453
+      times, ipin 4143, opin 2235, title 1221, lab_wire 809, iopin 201, vcvs 4, vsource 3, cccs 1); those symbols are found in
+      the user's xschem installation (xschem/xschemrc.tmpl appends ${XSCHEM_SHAREDIR}/xschem_library/devices) and are not copied.
+    obligations:
+      - "none while xschem and its library are not distributed: naming a symbol is not copying it"
+      - "the 6 copied symbols are removed by redrawing (xschem_symbols)"
+      - "our patches to xschem (xschem_patches) are GPL-2.0-or-later"
+      - "if xschem is ever shipped (binary, package, image): give its source and the GPL text - not planned"
+    status: done
+    actions: []
+
+  - id: icarus_verilog
+    name: Icarus Verilog (iverilog, vvp)
+    licence: GPL-2.0-or-later
+    checked: /usr/share/doc/iverilog/copyright, 2026-12-22
+    distributed: false
+    how_used: >-
+      run as a separate program by verilogparse/iverilog_runner.py, verilogparse/iverilog_runner.sh and simlib (lib/iverilog_log.py
+      reads its log). No VPI module, header or source file of Icarus Verilog is in DigRepo (search for vpi, .vvp, .vpi, ivlng,
+      2026-12-18: none). Its outputs (simulation results, waveform files) are not covered by its licence.
+    obligations:
+      - "none while it is not distributed and is only run as a program"
+      - "a VPI module (C code loaded into vvp) written later would link with Icarus Verilog: check its licence then"
+      - "if it is ever shipped: give its source and the GPL text - not planned"
+    status: done
+    actions: []
+
+  - id: pyside6
+    name: PySide6 6.11.1 (Qt for Python) and the Qt libraries in its wheels
+    licence: LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only (we use it under LGPL-3.0)
+    distributed: false
+    how_used: imported by the GUI programs (simlib run_sim_ui, the waveform viewer, verilogparse wave dialogs); installed by pip
+    obligations:
+      - "installed by pip from PyPI: credit it and name the LGPL-3.0"
+      - "LGPL-3.0 section 4: the terms of a program that uses the library must allow users to modify it and reverse engineer it to debug their changes; Apache-2.0 allows this. The no-reverse-engineering terms of the model binary must not cover any program that uses PySide6"
+      - "if a packaged application is ever shipped (PyInstaller, AppImage, conda pack): include the LGPL-3.0 and GPL-3.0 texts and Qt's notices, keep Qt as separate shared libraries the user can replace, and say where Qt's source is"
+    status: done
+    actions: ["no LGPL text is needed while Qt is not distributed; a packaged application would need the third obligation above"]
+
+  - {id: ngspice, name: NgSpice,  licence: BSD-3-Clause (mostly; some parts other licences), distributed: false, status: done, actions: []}
+  - {id: openvaf, name: OpenVAF,  licence: GPL-3.0, distributed: false, status: to_verify, actions: [credit; confirm that its compiled output (.osdi) carries no licence condition]}
+  - {id: gtkwave, name: GTKWave,  licence: GPL-2.0-or-later, distributed: false, status: done, actions: []}
+
+xschem_patches:
+  - id: xschem_patches
+    what: our patches to xschem's source code
+    where: verilogparse/xschem_patches/*.patch (4, plus 2 superseded)
+    licence: GPL-2.0-or-later (a change to GPL code is under the GPL when distributed)
+    done: SPDX line added to the 6 patches (2026-12-22); GPL text in LICENSES/
+    status: done
+    actions: []
+
+# ---------------------------------------------------------------- names and other matters
+other:
+  - id: trademarks
+    what: names of other products used in the text - Claude (Anthropic), SMASH (Dolphin), Xschem, NgSpice, GTKWave, Viewdraw
+    obligations: use the names only to refer to the products; do not suggest endorsement
+    status: done
+    actions: [stated in licenses/COPYRIGHT (2026-12-22); the waveform viewer text says it is "based on" SMASH's viewer - keep it as inspiration, no copied code or artwork]
+
+  - id: figures_and_docs
+    what: figures, PDFs and quotations in the docs
+    where: carrysave/docs (29 .png, 8 .pdf), carrysave/Figs (1 .pdf), simlib/docs (1 .jpg)
+    obligations: each must be our own or used with permission
+    status: to_verify
+    checked_2026_12_22: >-
+      the 9 PDFs were made by Matplotlib, LibreOffice Draw and pandoc/LaTeX, none by a publisher (file metadata). The PNG and
+      JPG pictures carry no such information: the designer confirms they are ours.
+    actions: [designer confirms the pictures]
+
+  - id: export_control
+    what: encryption code (simlib/obfuscation/, the cryptography package)
+    obligations: >-
+      publicly available open-source encryption is generally not subject to US export licensing (EAR); whether a notification
+      is still needed depends on the current rules
+    status: to_verify
+
+  - id: contributions
+    what: future contributions from others
+    obligations: contributors must licence their work to the project
+    decision: no Developer Certificate of Origin (designer, 2026-12-22); the terms are stated in licenses/COPYRIGHT
+    status: done
+    actions: []

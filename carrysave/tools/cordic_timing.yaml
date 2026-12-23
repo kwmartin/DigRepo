@@ -1,0 +1,17 @@
+# Settings and texts of tools/cordic_timing.py (timing and power of the two Cordic rotations with one stimulus).
+# The circuits, with their latencies, are those of tools/cordic_struct_check.yaml.
+per_ps: 1000
+periods: 1001                 # the first is the power-up period, not charged
+sequences:                    # the 20-bit phase ACM[19:0], one per clock, the same for both circuits
+  random: {seed: 1, text: "random phases, a new one each clock (high activity)"}
+  tone: {step: 41943, text: "phase step 41943 of 2^20 per clock: a tone at 0.04 of the clock frequency"}
+out: out/cordic_timing        # stimulus files and report.yaml
+input_change: 0.1             # part of the period at which the inputs change
+constant: [INIT]              # inputs that do not switch in operation: no arrival time in the static timing
+texts:
+  spec_head: |
+    # Written by tools/cordic_timing.py: $circuit, $text.
+  stage: '$circuit $bank: latest data $late ps, capturing clock $clock ps, setup $setup ps: shortest period $need ps'
+  power: '$circuit, $seq: $uw uW at $per ps = $fj fJ per sample (leakage $leak fJ)'
+  path: '$circuit, slowest path:'
+  step: '    $late ps  $net  $via'

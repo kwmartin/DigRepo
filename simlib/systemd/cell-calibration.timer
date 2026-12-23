@@ -1,0 +1,13 @@
+# /home/martin/.config/systemd/user/cell-calibration.timer
+# When: every night at 03:00 (designer, 2026-11-20), on g22 only.
+# Installed into ~/.config/systemd/user/ by ../install_calibration_timer.sh. List: systemctl --user list-timers
+[Unit]
+Description=Nightly re-calibration of the leaf cells (SimLib)
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+# if the machine was off or you were logged out at 03:00, run at the next login
+Persistent=true
+
+[Install]
+WantedBy=timers.target

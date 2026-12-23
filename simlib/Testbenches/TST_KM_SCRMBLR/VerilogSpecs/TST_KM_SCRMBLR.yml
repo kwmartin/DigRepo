@@ -1,0 +1,4034 @@
+module: TST_KM_SCRMBLR
+Constants:
+  PER: 2500
+Clock:
+- clkNm: CLK
+  per: PER
+FinishTime: 1005*PER
+ResetRelease: 1.1*PER
+TimeSpcs:
+- tm: 0
+  vls:
+  - - CLK
+    - 0
+  - - VDD
+    - 1
+  - - VSS
+    - 0
+  - - DIN
+    - 0
+  - - INIT
+    - 1
+- tm: 1.1*PER
+  vls:
+  - - INIT
+    - 0
+- tm: 1.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 2.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 3.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 4.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 5.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 6.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 7.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 8.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 9.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 10.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 11.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 12.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 13.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 14.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 15.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 16.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 17.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 18.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 19.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 20.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 21.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 22.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 23.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 24.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 25.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 26.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 27.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 28.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 29.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 30.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 31.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 32.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 33.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 34.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 35.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 36.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 37.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 38.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 39.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 40.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 41.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 42.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 43.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 44.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 45.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 46.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 47.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 48.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 49.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 50.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 51.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 52.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 53.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 54.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 55.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 56.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 57.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 58.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 59.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 60.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 61.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 62.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 63.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 64.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 65.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 66.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 67.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 68.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 69.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 70.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 71.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 72.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 73.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 74.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 75.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 76.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 77.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 78.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 79.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 80.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 81.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 82.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 83.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 84.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 85.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 86.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 87.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 88.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 89.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 90.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 91.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 92.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 93.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 94.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 95.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 96.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 97.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 98.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 99.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 100.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 101.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 102.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 103.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 104.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 105.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 106.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 107.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 108.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 109.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 110.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 111.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 112.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 113.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 114.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 115.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 116.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 117.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 118.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 119.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 120.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 121.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 122.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 123.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 124.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 125.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 126.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 127.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 128.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 129.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 130.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 131.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 132.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 133.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 134.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 135.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 136.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 137.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 138.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 139.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 140.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 141.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 142.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 143.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 144.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 145.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 146.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 147.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 148.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 149.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 150.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 151.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 152.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 153.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 154.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 155.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 156.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 157.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 158.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 159.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 160.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 161.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 162.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 163.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 164.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 165.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 166.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 167.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 168.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 169.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 170.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 171.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 172.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 173.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 174.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 175.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 176.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 177.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 178.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 179.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 180.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 181.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 182.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 183.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 184.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 185.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 186.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 187.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 188.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 189.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 190.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 191.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 192.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 193.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 194.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 195.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 196.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 197.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 198.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 199.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 200.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 201.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 202.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 203.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 204.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 205.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 206.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 207.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 208.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 209.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 210.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 211.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 212.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 213.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 214.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 215.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 216.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 217.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 218.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 219.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 220.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 221.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 222.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 223.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 224.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 225.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 226.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 227.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 228.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 229.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 230.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 231.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 232.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 233.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 234.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 235.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 236.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 237.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 238.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 239.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 240.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 241.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 242.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 243.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 244.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 245.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 246.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 247.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 248.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 249.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 250.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 251.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 252.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 253.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 254.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 255.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 256.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 257.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 258.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 259.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 260.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 261.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 262.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 263.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 264.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 265.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 266.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 267.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 268.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 269.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 270.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 271.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 272.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 273.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 274.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 275.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 276.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 277.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 278.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 279.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 280.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 281.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 282.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 283.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 284.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 285.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 286.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 287.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 288.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 289.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 290.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 291.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 292.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 293.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 294.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 295.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 296.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 297.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 298.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 299.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 300.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 301.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 302.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 303.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 304.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 305.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 306.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 307.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 308.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 309.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 310.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 311.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 312.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 313.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 314.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 315.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 316.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 317.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 318.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 319.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 320.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 321.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 322.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 323.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 324.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 325.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 326.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 327.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 328.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 329.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 330.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 331.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 332.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 333.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 334.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 335.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 336.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 337.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 338.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 339.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 340.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 341.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 342.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 343.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 344.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 345.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 346.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 347.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 348.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 349.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 350.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 351.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 352.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 353.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 354.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 355.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 356.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 357.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 358.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 359.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 360.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 361.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 362.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 363.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 364.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 365.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 366.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 367.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 368.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 369.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 370.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 371.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 372.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 373.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 374.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 375.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 376.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 377.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 378.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 379.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 380.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 381.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 382.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 383.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 384.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 385.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 386.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 387.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 388.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 389.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 390.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 391.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 392.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 393.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 394.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 395.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 396.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 397.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 398.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 399.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 400.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 401.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 402.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 403.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 404.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 405.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 406.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 407.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 408.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 409.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 410.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 411.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 412.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 413.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 414.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 415.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 416.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 417.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 418.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 419.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 420.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 421.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 422.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 423.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 424.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 425.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 426.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 427.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 428.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 429.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 430.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 431.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 432.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 433.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 434.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 435.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 436.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 437.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 438.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 439.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 440.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 441.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 442.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 443.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 444.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 445.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 446.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 447.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 448.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 449.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 450.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 451.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 452.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 453.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 454.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 455.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 456.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 457.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 458.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 459.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 460.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 461.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 462.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 463.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 464.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 465.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 466.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 467.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 468.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 469.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 470.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 471.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 472.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 473.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 474.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 475.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 476.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 477.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 478.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 479.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 480.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 481.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 482.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 483.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 484.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 485.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 486.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 487.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 488.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 489.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 490.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 491.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 492.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 493.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 494.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 495.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 496.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 497.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 498.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 499.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 500.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 501.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 502.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 503.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 504.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 505.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 506.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 507.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 508.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 509.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 510.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 511.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 512.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 513.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 514.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 515.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 516.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 517.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 518.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 519.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 520.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 521.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 522.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 523.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 524.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 525.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 526.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 527.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 528.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 529.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 530.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 531.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 532.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 533.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 534.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 535.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 536.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 537.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 538.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 539.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 540.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 541.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 542.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 543.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 544.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 545.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 546.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 547.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 548.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 549.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 550.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 551.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 552.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 553.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 554.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 555.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 556.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 557.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 558.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 559.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 560.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 561.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 562.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 563.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 564.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 565.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 566.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 567.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 568.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 569.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 570.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 571.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 572.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 573.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 574.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 575.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 576.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 577.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 578.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 579.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 580.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 581.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 582.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 583.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 584.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 585.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 586.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 587.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 588.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 589.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 590.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 591.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 592.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 593.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 594.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 595.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 596.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 597.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 598.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 599.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 600.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 601.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 602.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 603.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 604.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 605.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 606.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 607.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 608.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 609.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 610.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 611.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 612.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 613.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 614.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 615.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 616.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 617.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 618.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 619.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 620.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 621.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 622.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 623.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 624.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 625.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 626.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 627.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 628.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 629.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 630.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 631.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 632.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 633.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 634.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 635.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 636.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 637.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 638.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 639.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 640.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 641.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 642.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 643.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 644.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 645.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 646.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 647.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 648.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 649.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 650.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 651.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 652.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 653.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 654.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 655.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 656.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 657.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 658.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 659.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 660.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 661.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 662.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 663.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 664.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 665.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 666.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 667.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 668.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 669.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 670.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 671.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 672.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 673.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 674.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 675.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 676.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 677.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 678.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 679.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 680.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 681.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 682.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 683.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 684.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 685.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 686.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 687.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 688.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 689.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 690.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 691.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 692.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 693.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 694.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 695.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 696.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 697.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 698.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 699.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 700.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 701.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 702.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 703.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 704.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 705.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 706.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 707.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 708.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 709.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 710.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 711.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 712.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 713.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 714.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 715.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 716.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 717.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 718.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 719.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 720.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 721.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 722.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 723.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 724.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 725.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 726.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 727.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 728.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 729.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 730.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 731.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 732.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 733.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 734.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 735.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 736.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 737.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 738.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 739.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 740.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 741.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 742.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 743.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 744.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 745.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 746.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 747.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 748.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 749.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 750.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 751.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 752.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 753.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 754.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 755.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 756.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 757.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 758.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 759.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 760.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 761.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 762.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 763.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 764.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 765.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 766.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 767.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 768.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 769.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 770.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 771.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 772.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 773.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 774.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 775.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 776.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 777.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 778.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 779.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 780.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 781.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 782.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 783.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 784.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 785.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 786.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 787.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 788.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 789.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 790.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 791.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 792.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 793.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 794.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 795.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 796.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 797.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 798.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 799.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 800.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 801.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 802.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 803.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 804.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 805.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 806.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 807.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 808.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 809.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 810.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 811.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 812.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 813.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 814.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 815.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 816.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 817.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 818.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 819.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 820.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 821.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 822.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 823.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 824.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 825.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 826.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 827.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 828.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 829.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 830.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 831.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 832.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 833.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 834.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 835.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 836.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 837.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 838.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 839.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 840.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 841.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 842.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 843.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 844.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 845.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 846.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 847.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 848.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 849.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 850.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 851.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 852.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 853.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 854.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 855.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 856.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 857.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 858.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 859.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 860.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 861.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 862.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 863.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 864.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 865.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 866.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 867.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 868.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 869.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 870.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 871.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 872.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 873.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 874.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 875.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 876.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 877.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 878.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 879.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 880.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 881.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 882.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 883.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 884.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 885.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 886.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 887.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 888.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 889.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 890.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 891.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 892.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 893.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 894.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 895.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 896.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 897.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 898.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 899.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 900.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 901.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 902.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 903.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 904.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 905.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 906.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 907.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 908.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 909.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 910.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 911.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 912.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 913.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 914.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 915.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 916.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 917.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 918.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 919.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 920.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 921.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 922.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 923.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 924.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 925.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 926.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 927.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 928.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 929.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 930.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 931.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 932.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 933.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 934.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 935.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 936.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 937.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 938.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 939.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 940.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 941.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 942.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 943.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 944.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 945.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 946.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 947.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 948.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 949.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 950.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 951.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 952.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 953.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 954.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 955.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 956.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 957.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 958.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 959.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 960.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 961.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 962.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 963.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 964.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 965.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 966.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 967.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 968.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 969.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 970.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 971.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 972.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 973.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 974.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 975.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 976.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 977.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 978.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 979.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 980.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 981.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 982.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 983.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 984.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 985.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 986.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 987.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 988.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 989.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 990.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 991.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 992.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 993.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 994.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 995.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 996.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 997.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 998.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 999.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 1000.5*PER
+  vls:
+  - - DIN
+    - 1
+- tm: 1001.5*PER
+  vls:
+  - - DIN
+    - 0
+- tm: 1002.5*PER
+  vls:
+  - - DIN
+    - 0
+generated: true

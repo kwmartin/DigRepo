@@ -1,0 +1,22 @@
+v {xschem version=3.4.7 file_version=1.2
+* xschem is copyright 2022 Stefan Frederik Shippers
+* converted from Viewdraw V51
+}
+G {}
+K {type=primitive
+format="A@name @@IN @@OUT limit1 VLOW=@VLOW VHIGH=@VHIGH GAIN=@GAIN"
+template="name=ALIM VLOW=0 VHIGH=0.8 GAIN=1"
+select=VLOW
+}
+V {}
+S {}
+E {}
+L 4 70 60 90 60 {}
+L 4 130 60 150 60 {}
+B 5 67.5 57.5 72.5 62.5 {name=IN dir=in pinnumber=1}
+B 5 147.5 57.5 152.5 62.5 {name=OUT dir=out pinnumber=2}
+P 4 4 90 40 90 80 130 60 90 40 {}
+T {@#0:net_name} 25 37.5 0 0 0.15 0.15 {layer=15 hide=instance}
+T {@#1:net_name} 145 37.5 0 0 0.15 0.15 {layer=15 hide=instance}
+T {@name} 105 75 0 0 0.2 0.2 {}
+T {@symname} 75 95 0 0 0.2 0.2 {}

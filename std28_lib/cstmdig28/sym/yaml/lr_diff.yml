@@ -1,0 +1,153 @@
+globals:
+  attribs:
+  - !!python/tuple
+    - LEVEL
+    - CELL
+  - !!python/tuple
+    - PINORDER
+    - DP,DN RP,RN CP,CN QP,QN VDD,VSS
+  - !!python/tuple
+    - MODEL
+    - DG_LR6X2_DIFF
+  - !!python/tuple
+    - REFDES
+    - L?
+  - !!python/tuple
+    - '@NAME'
+    - LR_DIFF
+  - !!python/tuple
+    - Model
+    - DG_LR6X2_DIFF
+  bounds: !!python/tuple
+  - 0
+  - 0
+  - 160
+  - 100
+  name: LR_DIFF
+  sheet: CUSTOM
+  type: composite
+graphics:
+- corner1: !!python/tuple
+  - 10
+  - 10
+  corner2: !!python/tuple
+  - 150
+  - 90
+  type: box
+name: lr_diff
+pins:
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 70
+  - !!python/tuple
+    - 10
+    - 70
+  id: P1
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: DP,DN
+    position: !!python/tuple
+    - 10
+    - 70
+    rotate: 0
+    size: 12
+    visible: 1
+  name: DP,DN
+  pin_num: 1
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 30
+  - !!python/tuple
+    - 10
+    - 30
+  id: P43
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: RP,RN
+    position: !!python/tuple
+    - 10
+    - 30
+    rotate: 0
+    size: 12
+    visible: 1
+  name: RP,RN
+  pin_num: 2
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 50
+  - !!python/tuple
+    - 10
+    - 50
+  id: P40
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: CP,CN
+    position: !!python/tuple
+    - 10
+    - 50
+    rotate: 0
+    size: 12
+    visible: 1
+  name: CP,CN
+  pin_num: 3
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 160
+    - 70
+  - !!python/tuple
+    - 150
+    - 70
+  id: P41
+  label:
+    anchor: 8
+    global: 0
+    invert: 0
+    name: QP,QN
+    position: !!python/tuple
+    - 150
+    - 70
+    rotate: 0
+    size: 12
+    visible: 1
+  name: QP,QN
+  pin_num: 4
+  rotate: 3
+  type: OUT
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 10
+  - !!python/tuple
+    - 10
+    - 10
+  id: P38
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: VDD,VSS
+    position: !!python/tuple
+    - 10
+    - 10
+    rotate: 0
+    size: 12
+    visible: 0
+  name: VDD,VSS
+  pin_num: 5
+  rotate: 2
+  type: IN

@@ -1,0 +1,100 @@
+globals:
+  attribs:
+  - !!python/tuple
+    - MODEL
+    - CAPLD_IN
+  - !!python/tuple
+    - PINORDER
+    - PH VDD,VSS
+  - !!python/tuple
+    - LEVEL
+    - CELL
+  - !!python/tuple
+    - '@NAME'
+    - CAP_LD4
+  - !!python/tuple
+    - REFDES
+    - CLD?
+  - !!python/tuple
+    - Model
+    - CAPLD_IN
+  bounds: !!python/tuple
+  - 0
+  - 0
+  - 120
+  - 60
+  name: CAP_LD4
+  sheet: CUSTOM
+  type: composite
+graphics:
+- anchor: 2
+  location: !!python/tuple
+  - 50
+  - 20
+  rotation: 0
+  size: 10
+  type: text
+  value: WN=48
+- corner1: !!python/tuple
+  - 10
+  - 10
+  corner2: !!python/tuple
+  - 110
+  - 50
+  type: box
+- anchor: 2
+  location: !!python/tuple
+  - 50
+  - 40
+  rotation: 0
+  size: 10
+  type: text
+  value: WP=64
+name: cap_ld4
+pins:
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 30
+  - !!python/tuple
+    - 10
+    - 30
+  id: P38
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: PH
+    position: !!python/tuple
+    - 10
+    - 30
+    rotate: 0
+    size: 12
+    visible: 1
+  name: PH
+  pin_num: 1
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 10
+  - !!python/tuple
+    - 10
+    - 10
+  id: P42
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: VDD,VSS
+    position: !!python/tuple
+    - 10
+    - 10
+    rotate: 0
+    size: 16
+    visible: 0
+  name: VDD,VSS
+  pin_num: 2
+  rotate: 2
+  type: IN

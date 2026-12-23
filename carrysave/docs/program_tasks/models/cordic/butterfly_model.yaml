@@ -1,0 +1,88 @@
+program: models/cordic/butterfly_model.py
+analyzed: '2026-12-17'
+machine: g22
+model: sonnet
+source: 81d095e23da6
+complete: true
+overview: |-
+  The program models two hardware datapaths, the old Cordic2b and the new Cordic3. A datapath is the chain of circuits that the numbers pass through.
+  CORDIC (coordinate rotation digital computer) finds cosine and sine by many small rotations, using only shifts and additions.
+  Bit-exact means the model's integers match the original bit for bit. The file's header says this was checked against Swift Cordic3 output.
+  It takes in phases (angles), where 2^20 units make one full turn, and two table files of starting values.
+  Three changes can be switched on one at a time: extra angle fraction bits, a separate arctangent constant per stage, and rounded shifts.
+  When run directly, it tries all 1,048,576 phases for six combinations of these changes.
+  It prints error statistics for X (cosine) and Y (sine) against the ideal values.
+overview_check: d30607b6b4b6
+lines:
+  1: setup
+  15: consts
+  21: run
+  49: ideal
+  53: setup#2
+tasks:
+  setup:
+    lines: 1-13
+    hash: 6c622c130bc1
+    summary: Imports libraries, loads two starting tables, and sets two constants.
+    check: 3a63b71a7d4c
+    text: |-
+      The module docstring (the text at the top of the file) says what is modelled, why, and how to run it.
+      The purpose given there is to compute the examples of the document docs/ButterFly_Updates.md.
+      `math` and `sys` are imported from the standard library. `sys` is not used in the lines shown.
+      NumPy, imported as `np`, is a library for calculations on whole arrays (lists of numbers) at once.
+      `RES` is the folder that holds the table files, given as a fixed path.
+      `XT` and `YT` are lists of integers read from `Xtable.dat` and `Ytable.dat`. Each entry is written in hexadecimal (base 16).
+      `run` uses these tables to pick the starting X and Y.
+      `NST` = 14 is the number of rotation stages. `K0` = 5 is the shift amount of the first stage.
+  consts:
+    lines: 15-19
+    hash: 2792d133a363
+    summary: Builds the 14 rotation angles used by the stages.
+    check: 9fa804017aa6
+    text: |-
+      Inputs are `zbits`, the number of extra fraction bits for the angle, and `per_stage`, a true or false switch.
+      Stage j (0 to 13) has shift amount j + 5. A shift by k bits divides by 2^k.
+      Angles are converted from radians to integer units where one full turn is 2^(20 + zbits). The conversion multiplies by that number and divides by 2π.
+      If `per_stage` is true, each stage gets its own arctangent (inverse tangent) of 2^-(j+5), converted and rounded.
+      Otherwise only the first stage's angle is computed, kept unrounded as `start`. It is 5213.4925 when `zbits` is 0.
+      Each stage then gets `start` divided by 2^j, rounded. This halving only approximates the true arctangents.
+      The output is a list of 14 integers.
+  run:
+    lines: 21-47
+    hash: e93243c289b7
+    summary: Turns phases into X and Y by table lookup and 14 rotations.
+    check: cd2d22fedba8
+    text: |-
+      Inputs are the phase `P` (one number or an array), the switches `zbits`, `per_stage` and `rnd`, and an optional list `trace`.
+      The top three of the 20 phase bits give the `sector`, one of eight parts of the turn. Its bits are `b0`, `b1` and `b2`.
+      The next four bits form the table index `slct`. When `b0` is 1, the index is reversed (15 minus index), and X and Y take each other's tables.
+      The low 13 bits, shifted left by `zbits`, form `Z`, the angle still to rotate. When `b0` is 1, one full table step is subtracted, so `Z` is negative or zero.
+      `consts` supplies the stage angles.
+      Each stage shifts X and Y right by k = j + 5. With `rnd` on, half of the last kept unit is added first, which rounds instead of always rounding down.
+      If `Z` is zero or positive, X loses the shifted Y, Y gains the shifted X, and `Z` drops by the stage angle. Otherwise all three signs are reversed.
+      If `trace` is given, the values before each stage and the final values are recorded. This recording works only for a single phase.
+      Finally the sector places the result in the right part of the circle: `b1` swaps X and Y, `b2 XOR b1` (true when the bits differ) negates X, and `b2` negates Y.
+      It returns X and Y as integers, where 2^20 stands for 1.0.
+  ideal:
+    lines: 49-51
+    hash: da1e694e2485
+    summary: Computes the reference cosine and sine for each phase.
+    check: 492c2a6df9a5
+    text: |-
+      The input `P` is a phase or an array of phases, with 2^20 units per turn.
+      It is converted to an angle `a` in radians.
+      The cosine and sine of `a` are multiplied by 2^20 and rounded to the nearest integer.
+      The two integer results serve as the correct answers when measuring the errors of `run`.
+  setup#2:
+    lines: 53-65
+    hash: 4a300c213d04
+    summary: Compares six model variants over all phases and prints error statistics.
+    check: bc538abfc02d
+    text: |-
+      This part runs only when the file is executed directly, not when it is imported.
+      `P` holds every phase from 0 to 2^20 - 1. `ideal` gives the reference values `xi` and `yi`.
+      The six variants are: old (Cordic2b, all changes off), extra Z bits only, per-stage constants only, rounding only, Z bits with constants, and new (Cordic3, all on).
+      "Extra Z bits" means `zbits` = 3 instead of 0.
+      For each variant, `run` computes X and Y. The errors `ex` and `ey` are these minus the reference values.
+      One line is printed per variant. For X and for Y it shows the largest absolute error, the mean error and the standard deviation (`sd`, the spread of the errors).
+      The errors are in integer units, where 2^20 stands for 1.0.

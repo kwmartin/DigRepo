@@ -1,0 +1,32 @@
+# KM_CS_MULT3: one signed product in carry-save form, S + C = C*SIG / 2^16 - (0..3) (mod 2^24), for
+# signed 20-bit C (Q1.19) and SIG. Narrow-to-wide chain of CarrySave arch/km_coeff_mult4_signed.yml
+# (CSA0..CSA3). Sign copies come from each row's buffered SUM[w] and its carry out CRY[w].
+block: {name: KM_CS_MULT3, desc: "signed product C*SIG/2^16 as a carry-save pair (S, C)"}
+inputs:
+  - {name: SIG, width: 20}
+  - {name: D, width: [16, 24]}
+outputs:
+  - {name: S, width: 24}
+  - {name: C, width: 24}
+cells:
+  KM_COEFF_MUX3: {file: km_coeff_mux3.yml, sym: km_lib/sym/KM_COEFF_MUX3.sym}
+  CSA16_A3:      {file: csa16_a3.yml, sym: km_lib/sym/CSA16_A3.sym, model: csa_a3}
+  CSA20_A3:      {sym: km_lib/sym/CSA20_A3.sym, model: csa_a3}
+  CSA24_A3:      {sym: km_lib/sym/CSA24_A3.sym, model: csa_a3}
+  CSA24_A2S1E:   {sym: km_lib/sym/CSA24_A2S1E.sym, model: csa_a2s1e}
+instances:
+  - {name: COEFFMUX, cell: KM_COEFF_MUX3, level: 1,
+     pins: {SIG: "SIG[19:0]", D: "D[15:0][23:0]", V0: "V0[7:0]", V1: "V1[11:0]", V2: "V2[15:0]", V3: "V3[19:0]", V4: "V4[23:0]"},
+     note: "table selections"}
+  - {name: CSA0, cell: CSA16_A3, level: 2,
+     pins: {A: "{8{V0[7]}, V0[7:0]}", B: "{4{V1[11]}, V1[11:0]}", C: "V2[15:0]", SUM: "S0[16:0]", CRY: "CY0[16:0]"},
+     note: "V0 + V1 + V2; 8 copies of V0[7], 4 of V1[11]"}
+  - {name: CSA1, cell: CSA20_A3, level: 3,
+     pins: {A: "{3{S0[16]}, S0[16:0]}", B: "{3{CY0[16]}, CY0[16:0]}", C: "V3[19:0]", SUM: "S1[20:0]", CRY: "CY1[20:0]"},
+     note: "+ V3; S0[16] is the buffered copy of S0[15]"}
+  - {name: CSA2, cell: CSA24_A3, level: 4,
+     pins: {A: "{3{S1[20]}, S1[20:0]}", B: "{3{CY1[20]}, CY1[20:0]}", C: "V4[23:0]", SUM: "S2[24:0]", CRY: "CY2[24:0]"},
+     note: "+ V4; CY2[24] not used"}
+  - {name: CSA3, cell: CSA24_A2S1E, level: 5,
+     pins: {A: "S2[23:0]", B: "CY2[23:0]", C: "D[8][23:0]", ENBL: "SIG[19]", SUM: "{S_24, S[23:0]}", CRY: "{C_24, C[23:0]}"},
+     note: "- 8C when SIG[19] = 1 (D[8] = 8C); S_24, C_24 not used"}

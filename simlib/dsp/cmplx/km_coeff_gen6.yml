@@ -1,0 +1,71 @@
+# KM_COEFF_GEN6: the table C[k] = k*COEFF, k = 0..15, 24-bit two's complement, for a SIGNED 20-bit COEFF (Q1.19),
+# built sequentially and refilled every 16 clock periods (designer, 2026-11-27: option (2), for filters).
+# KM_COEFF_GEN3 (unsigned COEFF) converted from its netlist by CarrySave tools/v2struct.py, with three changes:
+#   1. CLA1.A = {CFB, CFB, CFB, CFB, CF[19:0]}: COEFF sign-extended to 24 bits (KM_COEFF_GEN3: {Z[3:0], CF[19:0]},
+#      zeros, right only for COEFF >= 0); CFB = CF[19] through BUF_S (BUF4_1X1), so CF[19] drives one input.
+#   2. C[0] = 0 from a TI_LO array (KM_COEFF_GEN3: 24 BUF6_1X1 driven from 24 TI_LO).
+#   3. CLA1.CI from its own TI_LO (TILO_Z, net Z0).
+# How it works (as KM_COEFF_GEN3): KM_DVDR4 (X4) counts CLK and pulses UPD one period in 16; on UPD's falling edge
+# X1 (KM_RG20) loads COEFF into CF; RG0 (KM_RG24), cleared while UPD is high, accumulates RSUM = 0, C, 2C, ... on
+# CLK's falling edges through CLA1 (SUM = RSUM + C); the ring of eight DER_4X2 (D_0..D_7, clocked by CLK's
+# complement CN, i.e. mid-period) gives phases PH[15:0]; RGk (KM_RG24) captures SUM = k*C on PH[k]'s falling edge.
+# Levels (placement reading order): control 0 (X4, S2DIFF, ring), X1 1, accumulator 2 (CLA1, RG0), table 3.
+# |15*C| <= 15*(2^19 - 1) = 7,864,305 < 2^23: 24 bits suffice. KM_COEFF_GEN3 is unchanged.
+# 2026-11-29 (the designer's schematic): UPD is an output (the parent's coefficient registers load on it);
+# the CLKB driver is 5 BUF20_1X1 drawn as one array BUFFR_[0:4] (written [4:0] here) (was BUF_24..BUF_27).
+# INIT is buffered by BUFI_[1:0] (2 BUF20_1X1, drawn BUFI_[0:1]; designer 2026-12-03, load ratio): INITB drives X4, X1,
+# RG1-RG15 and D_0-D_7 (load 40.28 fF / 18.31 fF = 2.2); RG0's INIT stays UPD.
+block: {name: KM_COEFF_GEN6, desc: "signed table k*COEFF, refilled every 16 clock periods", circuit: sync}
+inputs:
+  - {name: "CLK", width: 1}
+  - {name: "COEFF", width: 20}
+  - {name: "INIT", width: 1}
+outputs:
+  - {name: "UPD", width: 1}
+  - {name: "C", width: [16, 24]}
+cells:
+  BUF4_1X1: {sym: diglib28/sym/BUF4_1X1.sym, model: buf}
+  BUF20_1X1: {sym: diglib28/sym/BUF20_1X1.sym, model: buf}
+  CLA24: {sym: km_lib/sym/CLA24.sym, model: cla}
+  KM_RG24: {sym: km_lib/sym/KM_RG24.sym, model: rg, state: True}
+  KM_RG20: {sym: km_lib/sym/KM_RG20.sym, model: rg, state: True}
+  KM_DVDR4: {sym: km_lib/sym/KM_DVDR4.sym, file: km_dvdr4.yml}
+  TI_LO: {sym: diglib28/sym/TI_LO.sym, model: tilo}
+  DER_4X2: {sym: diglib28/sym/DER_4X2.sym, model: der, state: True}
+  SE2DIFF_1X2: {sym: diglib28/sym/SE2DIFF_1X2.sym, model: se2diff}
+instances:
+  - {name: "TILO[23:0]", cell: TI_LO, level: 0, pins: {"OUT": "C[0][23:0]"}}
+  - {name: TILO_Z, cell: TI_LO, level: 0, pins: {"OUT": "Z0"}}
+  - {name: BUF_S, cell: BUF4_1X1, level: 1, pins: {"IN": "CF[19]", "OUT": "CFB"}}
+  - {name: "BUFFR_[4:0]", cell: BUF20_1X1, level: 1, pins: {"IN": "CLK", "OUT": "CLKB"}}
+  - {name: "BUFI_[1:0]", cell: BUF20_1X1, level: 1, pins: {"IN": "INIT", "OUT": "INITB"}}
+  - {name: X4, cell: KM_DVDR4, level: 0, pins: {"INIT": "INITB", "CLK": "CLKB", "QP": "QP[3:0]", "QN": "QN[3:0]", "COUT": "UPD"}}
+  - {name: X1, cell: KM_RG20, level: 1, pins: {"D": "COEFF[19:0]", "INIT": "INITB", "CLK": "UPD", "QP": "CF[19:0]"}}
+  - {name: CLA1, cell: CLA24, level: 2, pins: {"A": "{CFB, CFB, CFB, CFB, CF[19:0]}", "B": "RSUM[23:0]", "CI": "Z0", "CO": "CO", "G": "G", "P": "P", "S": "SUM[23:0]"}}
+  - {name: RG1, cell: KM_RG24, level: 3, pins: {"D": "SUM[23:0]", "INIT": "INITB", "CLK": "PH[1]", "QP": "C[1][23:0]"}}
+  - {name: RG0, cell: KM_RG24, level: 2, pins: {"D": "SUM[23:0]", "INIT": "UPD", "CLK": "CLKB", "QP": "RSUM[23:0]"}}
+  - {name: RG2, cell: KM_RG24, level: 3, pins: {"D": "SUM[23:0]", "INIT": "INITB", "CLK": "PH[2]", "QP": "C[2][23:0]"}}
+  - {name: RG3, cell: KM_RG24, level: 3, pins: {"D": "SUM[23:0]", "INIT": "INITB", "CLK": "PH[3]", "QP": "C[3][23:0]"}}
+  - {name: RG5, cell: KM_RG24, level: 3, pins: {"D": "SUM[23:0]", "INIT": "INITB", "CLK": "PH[5]", "QP": "C[5][23:0]"}}
+  - {name: RG6, cell: KM_RG24, level: 3, pins: {"D": "SUM[23:0]", "INIT": "INITB", "CLK": "PH[6]", "QP": "C[6][23:0]"}}
+  - {name: RG7, cell: KM_RG24, level: 3, pins: {"D": "SUM[23:0]", "INIT": "INITB", "CLK": "PH[7]", "QP": "C[7][23:0]"}}
+  - {name: RG4, cell: KM_RG24, level: 3, pins: {"D": "SUM[23:0]", "INIT": "INITB", "CLK": "PH[4]", "QP": "C[4][23:0]"}}
+  - {name: RG9, cell: KM_RG24, level: 3, pins: {"D": "SUM[23:0]", "INIT": "INITB", "CLK": "PH[9]", "QP": "C[9][23:0]"}}
+  - {name: RG10, cell: KM_RG24, level: 3, pins: {"D": "SUM[23:0]", "INIT": "INITB", "CLK": "PH[10]", "QP": "C[10][23:0]"}}
+  - {name: RG11, cell: KM_RG24, level: 3, pins: {"D": "SUM[23:0]", "INIT": "INITB", "CLK": "PH[11]", "QP": "C[11][23:0]"}}
+  - {name: RG8, cell: KM_RG24, level: 3, pins: {"D": "SUM[23:0]", "INIT": "INITB", "CLK": "PH[8]", "QP": "C[8][23:0]"}}
+  - {name: RG13, cell: KM_RG24, level: 3, pins: {"D": "SUM[23:0]", "INIT": "INITB", "CLK": "PH[13]", "QP": "C[13][23:0]"}}
+  - {name: RG14, cell: KM_RG24, level: 3, pins: {"D": "SUM[23:0]", "INIT": "INITB", "CLK": "PH[14]", "QP": "C[14][23:0]"}}
+  - {name: RG15, cell: KM_RG24, level: 3, pins: {"D": "SUM[23:0]", "INIT": "INITB", "CLK": "PH[15]", "QP": "C[15][23:0]"}}
+  - {name: RG12, cell: KM_RG24, level: 3, pins: {"D": "SUM[23:0]", "INIT": "INITB", "CLK": "PH[12]", "QP": "C[12][23:0]"}}
+  - {name: S2DIFF, cell: SE2DIFF_1X2, level: 0, pins: {"IN": "CLK", "E": "1'b1", "OUTP": "CP", "OUTN": "CN"}}
+  - {name: D_0, cell: DER_4X2, level: 0, pins: {"D": "PH[7]", "R": "INITB", "CP": "CN", "CN": "CP", "QP": "PH[8]", "QN": "PH[0]"}}
+  - {name: D_1, cell: DER_4X2, level: 0, pins: {"D": "PH[8]", "R": "INITB", "CP": "CN", "CN": "CP", "QP": "PH[9]", "QN": "PH[1]"}}
+  - {name: D_2, cell: DER_4X2, level: 0, pins: {"D": "PH[9]", "R": "INITB", "CP": "CN", "CN": "CP", "QP": "PH[10]", "QN": "PH[2]"}}
+  - {name: D_3, cell: DER_4X2, level: 0, pins: {"D": "PH[10]", "R": "INITB", "CP": "CN", "CN": "CP", "QP": "PH[11]", "QN": "PH[3]"}}
+  - {name: D_4, cell: DER_4X2, level: 0, pins: {"D": "PH[11]", "R": "INITB", "CP": "CN", "CN": "CP", "QP": "PH[12]", "QN": "PH[4]"}}
+  - {name: D_5, cell: DER_4X2, level: 0, pins: {"D": "PH[12]", "R": "INITB", "CP": "CN", "CN": "CP", "QP": "PH[13]", "QN": "PH[5]"}}
+  - {name: D_6, cell: DER_4X2, level: 0, pins: {"D": "PH[13]", "R": "INITB", "CP": "CN", "CN": "CP", "QP": "PH[14]", "QN": "PH[6]"}}
+  - {name: D_7, cell: DER_4X2, level: 0, pins: {"D": "PH[14]", "R": "INITB", "CP": "CN", "CN": "CP", "QP": "PH[15]", "QN": "PH[7]"}}
+# Bench protocol (CarrySave tools/arch_vectors.py): INIT high over the first edge, then COEFF changes every period.
+bench: {protocol: clocked, init: INIT}

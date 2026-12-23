@@ -1,0 +1,55 @@
+top: TST_DLEUX_7X2
+vdd_v: 0.8
+per_ps: 100.0
+generated: true
+windows:
+  - name: quiet
+    start_after:
+        value: 1.0
+        unit: PER
+    n_periods: 4.0
+    measured_power_w: 3.6915662312255483e-06
+    transitions:
+        CLK: 8
+  - name: active
+    start_after:
+        value: 14.0
+        unit: PER
+    n_periods: 2.0
+    measured_power_w: 0.00014814673360970485
+    transitions:
+        CLK: 4
+        CLKB: 3
+        L: 2
+        LI: 1
+        QN: 2
+        QP: 2
+        STATE: 2
+known_capacitances_f:
+    U: 0.0
+    L: 0.0
+    LI: 0.0
+    D: 0.0
+    INIT: 0.0
+    Q0: 0.0
+    QP: 1.8400000000000003e-15
+    QN: 1.8400000000000003e-15
+    CLKB: 0.0
+    CLK: 0.0
+solve_for:
+  - STATE
+overrides:
+    zero_nodes:
+      - QP_L
+      - QN_L
+    regs_total_capac:
+        STATE: auto
+leakage_adjust_known:
+  - CLK
+merged_unknowns:
+  - CLKB
+source:
+    cell: DG_DLEUX_7X2
+    model_sha: e57f609ccdd4082e
+    date: '2026-12-20'
+    spice_wiring: false

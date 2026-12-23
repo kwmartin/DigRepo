@@ -1,0 +1,80 @@
+program: lib/step_by_step.py
+analyzed: '2026-12-18'
+machine: g23
+model: sonnet
+source: b4f6b5e02075
+complete: true
+overview: |-
+  The program is a helper library for the models in models/cordic/. A model gives it a file, a main function called run, a value to pass in, and settings read from a YAML file (a text format for settings).
+  It has two uses. show_example runs run(value) once, records the local variables of each function call, and prints chosen variables with their meanings, using text templates from the settings.
+  debug runs run(value) in Python's debugger (pdb), stopped at the first line of run and at the start of each function named in stops.
+  Helper functions find where each function starts in the file (def_lines) and record variables at each call's end (record).
+  It gives out printed text and, for debug, an interactive debugger session.
+overview_check: 57a00dfff7f1
+lines:
+  1: setup
+  13: def_lines
+  26: record
+  38: show_example
+  52: debug
+tasks:
+  setup:
+    lines: 1-10
+    hash: 76b8a66239dd
+    summary: Imports tools for parsing, tracing, debugging and templates, and defines setTmplt.
+    check: abff8974f889
+    text: |-
+      Line 6 imports ast (reads Python code as a tree), bdb (the base debugger code, used for its BdbQuit exception), pdb (Python's debugger), and sys (used to set a profile hook, a function Python calls on events like function returns).
+      Line 7 imports Path, for reading a file. Line 8 imports Template, for text with $name slots.
+      Line 10 defines setTmplt. It takes a template string and a dictionary, and fills each $name slot with the dictionary value of that name. Template.substitute raises an error if a name is missing.
+      Later code uses setTmplt to build all printed lines from the texts in the settings.
+  def_lines:
+    lines: 13-23
+    hash: 2c1e8d02c074
+    summary: Maps each function in a file to its def line and first statement line.
+    check: 4cd6f5f69fc1
+    text: |-
+      Input: file, the path of a Python source file.
+      It reads the file and parses it with ast.parse into a tree. It starts with the top-level statements and an empty prefix.
+      The inner function walk goes through each statement in a body. It only acts on function definitions (ast.FunctionDef).
+      For each, the first statement is the second item of the body if the function has a docstring (the text in quotes at its top), otherwise the first item. This skips the docstring.
+      It stores in found, under the name with its prefix, a pair: the line of the def and the line of that first statement.
+      Then it walks the function's own body with the prefix extended by the name and a dot, so an inner function is named outer.inner.
+      It returns the dictionary found. Other code uses it to show def lines and to place breakpoints.
+  record:
+    lines: 26-35
+    hash: 723219d4d66f
+    summary: Runs a function and collects each called function's local variables at its return.
+    check: 8ac90af9d766
+    text: |-
+      Inputs: run, a function, and value, the argument for it.
+      It makes an empty dictionary calls. The inner function at_return is a profile hook: Python calls it on events such as function calls and returns.
+      at_return acts only on 'return' events from code in the same file as run (it compares the file names). For those, it takes the function's qualified name (its dotted name, such as outer.inner) and removes '<locals>.' from it. It copies the frame's local variables into a dict and appends it to the list for that name, created if missing.
+      Then sys.setprofile installs the hook, and run(value) is called. The finally part always removes the hook, even after an error.
+      It returns calls: for each function, a list of variable snapshots, one per call, in call order. Snapshots are taken at the end, so they hold final values.
+  show_example:
+    lines: 38-49
+    hash: 09cc1419a4af
+    summary: Prints chosen variables of a recorded run, using templates from settings.
+    check: 0340741de2e4
+    text: |-
+      Inputs: file, run, value, cfg (the settings), head and end (dictionaries for the first and last texts).
+      It records the run with record, finds def lines with def_lines, and takes the texts from cfg['texts'].
+      It prints the header text filled from head.
+      The helper plain turns a value into something printable: lists and tuples are converted item by item; strings, dicts and None stay as they are; anything else becomes an int. So number-like values print as whole numbers.
+      For each step in cfg['example']['steps'], it reads the function name from 'in' and picks the recorded call given by 'call' (0 if absent).
+      It prints a step line with the name, the def line of that function, and the step's 'what'.
+      Then for each variable and its meaning in 'values', it prints a line with the name right-aligned in 8 characters, the value (after plain) right-aligned in 12, and the meaning.
+      Finally it prints the end text filled from end.
+  debug:
+    lines: 52-58
+    hash: d261536ef814
+    summary: Runs a function in the debugger, stopping at the start of named functions.
+    check: 9a34953d652d
+    text: |-
+      Inputs: file, run, value, stops (function names), head (a text template).
+      It finds def lines with def_lines and creates a debugger, pdb.Pdb().
+      For each name in stops, it sets a breakpoint (a place where the run pauses) in file at that function's first statement line.
+      It prints the head text, filling in stops as a comma-separated list of each name with its breakpoint line in brackets.
+      Then dbg.runcall(run, value) runs run(value) under the debugger. The debugger stops at the start of run and at the breakpoints.
+      If the user quits the debugger, it raises BdbQuit, which is caught and ignored, so the program ends cleanly.

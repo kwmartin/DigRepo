@@ -1,0 +1,30 @@
+v {xschem version=3.4.7 file_version=1.2}
+G {}
+K {type=subcircuit
+format="@name @pinlist @symname"
+spectre_format="@name ( @pinlist ) @symname"
+template="name=x1 circuit=async"
+extra="circuit"
+generic_type="circuit=string"
+}
+V {}
+S {}
+E {}
+L 4 -80 30 -60 30 {}
+L 4 -80 -10 -60 -10 {}
+L 4 -80 10 -60 10 {}
+L 4 60 -10 80 -10 {}
+L 4 60 10 80 10 {}
+B 5 -82.5 27.5 -77.5 32.5 {name=VDD,VSS dir=in pinnumber=4}
+B 5 -82.5 -12.5 -77.5 -7.5 {name=E dir=in sim_number=0}
+B 5 -82.5 7.5 -77.5 12.5 {name=IN dir=in sim_number=1}
+B 5 77.5 -12.5 82.5 -7.5 {name=IN dir=in sim_number=2}
+B 5 77.5 7.5 82.5 12.5 {name=IN dir=in sim_number=3}
+P 4 5 60 -30 -60 -30 -60 30 60 30 60 -30 {}
+T {@symname} -35.5 -1 0 0 0.2 0.2 {}
+T {@name} -35 -12 0 0 0.2 0.2 {}
+T {VDD,VSS} -57.5 21 0 0 0.15 0.15 {}
+T {E} -55 -14 0 0 0.2 0.2 {}
+T {IN} -55 6 0 0 0.2 0.2 {}
+T {OUTP} 55 -14 0 1 0.2 0.2 {}
+T {OUTN} 55 6 0 1 0.2 0.2 {}

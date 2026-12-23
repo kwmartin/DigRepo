@@ -1,0 +1,118 @@
+globals:
+  attribs:
+  - !!python/tuple
+    - MODEL
+    - STD_PDDN_1X1
+  - !!python/tuple
+    - LEVEL
+    - CELL
+  - !!python/tuple
+    - PINORDER
+    - E Z VDD,VSS
+  - !!python/tuple
+    - '@NAME'
+    - PDDN_1X1
+  - !!python/tuple
+    - REFDES
+    - PDDN_?
+  - !!python/tuple
+    - Model
+    - STD_PDDN_1X1
+  bounds: !!python/tuple
+  - 0
+  - 0
+  - 40
+  - 60
+  name: PDDN_1X1
+  sheet: CUSTOM
+  type: composite
+graphics:
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '40'
+    - '20'
+  - !!python/tuple
+    - '0'
+    - '20'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '30'
+    - '10'
+  - !!python/tuple
+    - '10'
+    - '10'
+  type: polyline
+name: pddn_1x1
+pins:
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 30
+  - !!python/tuple
+    - 20
+    - 30
+  id: P2
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: E
+    position: !!python/tuple
+    - 0
+    - 40
+    rotate: 0
+    size: 12
+    visible: 1
+  name: E
+  pin_num: 1
+  rotate: 2
+  type: BIDIR
+- endpoints:
+  - !!python/tuple
+    - 20
+    - 60
+  - !!python/tuple
+    - 20
+    - 20
+  id: P4
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: Z
+    position: !!python/tuple
+    - 20
+    - 50
+    rotate: 0
+    size: 16
+    visible: 0
+  name: Z
+  pin_num: 2
+  rotate: 0
+  type: BIDIR
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 0
+  - !!python/tuple
+    - 10
+    - 0
+  id: P8
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: VDD,VSS
+    position: !!python/tuple
+    - 20
+    - 10
+    rotate: 0
+    size: 16
+    visible: 0
+  name: VDD,VSS
+  pin_num: 3
+  rotate: 2
+  type: BIDIR

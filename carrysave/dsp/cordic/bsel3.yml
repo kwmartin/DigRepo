@@ -1,0 +1,12 @@
+# BSEL3: OUT = (S1 & D1) | (S2 & D2) | (S3 & D3)
+block: {name: BSEL3}
+inputs: [{name: S1, width: 1}, {name: D1, width: 1}, {name: S2, width: 1}, {name: D2, width: 1}, {name: S3, width: 1}, {name: D3, width: 1}]
+outputs: [{name: OUT, width: 1}]
+cells:
+  NAND1_2X1: {sym: diglib28/sym/NAND1_2X1.sym, model: nand2}
+  NAND1_3X1: {sym: diglib28/sym/NAND1_3X1.sym, model: lut, inputs: [A, B, C], table: {OUT: 127}}
+instances:
+  - {name: NA1, cell: NAND1_2X1, pins: {A: S1, B: D1, OUT: N1}}
+  - {name: NA2, cell: NAND1_2X1, pins: {A: S2, B: D2, OUT: N2}}
+  - {name: NA3, cell: NAND1_2X1, pins: {A: S3, B: D3, OUT: N3}}
+  - {name: NAO, cell: NAND1_3X1, pins: {A: N1, B: N2, C: N3, OUT: OUT}}

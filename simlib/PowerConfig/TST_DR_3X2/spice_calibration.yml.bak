@@ -1,0 +1,36 @@
+top: TST_DR_3X2
+vdd_v: 0.8
+per_ps: 100.0
+
+windows:
+    - name: active
+      start_after: {value: 1.9, unit: PER}
+      n_periods: 2.0
+      measured_power_w: 152.51e-6
+      transitions:
+          CLK: 4
+          CLKB: 4
+          STATE: 2
+          QP1: 2
+          QN1: 2
+          D: 2
+    - name: quiet
+      start_after: {value: 7.0, unit: PER}
+      n_periods: 2.0
+      measured_power_w: 51.24e-6
+      transitions:
+          CLK: 4
+          CLKB: 4
+
+known_capacitances_f:
+    CLK: 0.48125e-15
+    QP1: 7.0e-15
+    QN1: 7.0e-15
+    D: 7.0e-15
+
+solve_for: [CLKB, STATE]
+
+overrides:
+    zero_nodes: [QN2, QP2]
+    regs_total_capac:
+        STATE: 31.646875e-15

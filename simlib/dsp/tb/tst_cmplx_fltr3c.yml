@@ -1,0 +1,50 @@
+# TST_CMPLX_FLTR3C: bench of the signed complex third-order filter CMPLX_FLTR3 (core CMPLX_FLTR_CORE3, two KM_COEFF_GEN6
+# tables refilled every 16 periods), from TST_CMPLX_FLTR3A (unchanged), which held a flat copy of a different filter
+# (16-bit input XRIN_[19:4], zero-filled). Designer 2026-11-27: test the cell itself; record X3 (TST_CMPLX_FLTR3A's
+# QDBS3 recorded X2 a second time). Recorders: OUT_BUS20F per output (QD_BUS20 cannot connect, see TST_CMPLX_RSNTR1),
+# and RL; the 18-bit phase accumulator (CLA18 + KM_REGS18) and KM_SCRMBLR (fed by its carry C0R) as in TST_CMPLX_FLTR3A.
+block: {name: TST_CMPLX_FLTR3C, desc: "bench: signed complex third-order filter CMPLX_FLTR3", circuit: sync, top: true}
+inputs:
+  - {name: CLK, width: 1}
+  - {name: INIT, width: 1}
+  - {name: INITK, width: 1}
+  - {name: RCOEF, width: 20}
+  - {name: QCOEF, width: 20}
+  - {name: XR, width: 20}
+  - {name: XQ, width: 20}
+  - {name: RG0, width: 18}
+outputs:
+  - {name: X3R, width: 20}
+  - {name: X3Q, width: 20}
+  - {name: CSCR, width: 1}
+cells:
+  BUF20_1X1:    {sym: diglib28/sym/BUF20_1X1.sym, model: buf}
+  CMPLX_FLTR3: {file: ../cmplx/cmplx_fltr3.yml, sym: km_lib/sym/CMPLX_FLTR3.sym, state: true}
+  KM_SCRMBLR:   {file: ../cmplx/km_scrmblr.yml, sym: km_lib/sym/KM_SCRMBLR.sym, state: true}
+  KM_REGS18:    {sym: km_lib/sym/KM_REGS18.sym, model: regs, state: true}
+  CLA18:        {sym: km_lib/sym/CLA18.sym, model: cla}
+  OUT_BUS20F:   {sym: km_lib/sym/OUT_BUS20F.sym, model: rec}
+instances:
+  - {name: BUF_0, cell: BUF20_1X1, level: 0, pins: {IN: "CLK", OUT: "CLKB"}}
+  - {name: FLTR, cell: CMPLX_FLTR3, level: 1,
+     pins: {XR: "XR[19:0]", XQ: "XQ[19:0]", RCOEF: "RCOEF[19:0]", QCOEF: "QCOEF[19:0]", INITK: "INITK", INIT: "INIT", CLK: "CLKB",
+            X0R: "X0R[19:0]", X0Q: "X0Q[19:0]", X1R: "X1R[19:0]", X1Q: "X1Q[19:0]",
+            X2R: "X2R[19:0]", X2Q: "X2Q[19:0]", X3R: "X3R[19:0]", X3Q: "X3Q[19:0]"}}
+  - {name: ADDR0R, cell: CLA18, level: 2, pins: {A: "RG0[17:0]", B: "RL_[17:0]", CI: "1'b0", S: "ADDR0R_[17:0]", CO: "C0R", G: "G0R", P: "P0R"}}
+  - {name: REG0R, cell: KM_REGS18, level: 2, pins: {CLK: "CLKB", INIT: "INIT", IN_: "ADDR0R_[17:0]", QP: "RL_[17:0]", QN: "RLN_[17:0]"}}
+  - {name: SCRMBL, cell: KM_SCRMBLR, level: 3, pins: {DIN: "C0R", INIT: "INIT", CLK: "CLKB", "OP,ON": "{CSCR, CSCRN}"}}
+  - {name: DAT_X0R, cell: OUT_BUS20F, level: 4, pins: {BS: "X0R[19:0]", DAT_BS: "D_X0R[19:0]", CLK: "CLKB"}, props: {FILENAME: TST_CMPLX_FLTR3C_X0R.dat}}
+  - {name: DAT_X0Q, cell: OUT_BUS20F, level: 4, pins: {BS: "X0Q[19:0]", DAT_BS: "D_X0Q[19:0]", CLK: "CLKB"}, props: {FILENAME: TST_CMPLX_FLTR3C_X0Q.dat}}
+  - {name: DAT_X1R, cell: OUT_BUS20F, level: 4, pins: {BS: "X1R[19:0]", DAT_BS: "D_X1R[19:0]", CLK: "CLKB"}, props: {FILENAME: TST_CMPLX_FLTR3C_X1R.dat}}
+  - {name: DAT_X1Q, cell: OUT_BUS20F, level: 4, pins: {BS: "X1Q[19:0]", DAT_BS: "D_X1Q[19:0]", CLK: "CLKB"}, props: {FILENAME: TST_CMPLX_FLTR3C_X1Q.dat}}
+  - {name: DAT_X2R, cell: OUT_BUS20F, level: 4, pins: {BS: "X2R[19:0]", DAT_BS: "D_X2R[19:0]", CLK: "CLKB"}, props: {FILENAME: TST_CMPLX_FLTR3C_X2R.dat}}
+  - {name: DAT_X2Q, cell: OUT_BUS20F, level: 4, pins: {BS: "X2Q[19:0]", DAT_BS: "D_X2Q[19:0]", CLK: "CLKB"}, props: {FILENAME: TST_CMPLX_FLTR3C_X2Q.dat}}
+  - {name: DAT_X3R, cell: OUT_BUS20F, level: 4, pins: {BS: "X3R[19:0]", DAT_BS: "D_X3R[19:0]", CLK: "CLKB"}, props: {FILENAME: TST_CMPLX_FLTR3C_X3R.dat}}
+  - {name: DAT_X3Q, cell: OUT_BUS20F, level: 4, pins: {BS: "X3Q[19:0]", DAT_BS: "D_X3Q[19:0]", CLK: "CLKB"}, props: {FILENAME: TST_CMPLX_FLTR3C_X3Q.dat}}
+  - {name: DAT_RL, cell: OUT_BUS20F, level: 4, pins: {BS: "{2'b0, RL_[17:0]}", DAT_BS: "D_RL[19:0]", CLK: "CLKB"}, props: {FILENAME: TST_CMPLX_FLTR3C_RL.dat}}
+# Bench (CarrySave tools/arch_vectors.py), designer 2026-11-27: INIT is a short reset only. INIT and INITK high in
+# period 0 (released at 1.1*PER); XR = XQ = 0 for 18 periods while the tables fill (complete from period 16), so the
+# filter registers stay 0 whatever the tables hold; c = 0.6, d = -0.5 (Q1.19), RG0 = 4096 held; then one (XR, XQ)
+# vector per period: the 25 corner pairs and 1,000 random pairs. All periods are compared.
+bench: {protocol: clocked, init: [INITK, INIT], fixed: {RCOEF: 314572, QCOEF: -262144, RG0: 4096},
+        preamble: [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}], data: [XR, XQ]}

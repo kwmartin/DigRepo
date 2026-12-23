@@ -1,0 +1,95 @@
+# Settings for gate_line.py: the simulations of one line of the gate table
+# (docs/StaticAnalysis_101.md section 2.3). The same for every technology; the
+# technology's values come from TechCal/<tech>/tech.yml and tech_constants.yml.
+
+# Load on each output in simulations 1, 2, 3, as an input width (C = c_w x width):
+# none, INV2_1X1's input, INV16_1X1's input (designer, 2026-10-23; INV8_1X1's,
+# 216, until then). The table is interpolated between them. Loads above
+# INV16_1X1's occur mainly in clock trees and are to be handled separately.
+load_widths: [0, 54, 432]
+load_names: [none, INV2_1X1 input, INV16_1X1 input]
+
+# Inverters and buffers instead get loads that scale with their own output
+# inverter (designer, 2026-12-08): 0 and 2, 4, 8 x that inverter's input
+# width. The output inverter's input width = the total gate width (W x NF x m)
+# of the transistors whose drain or source is on the output; BUF80_1X1's is
+# 4 x INV20_1X1 = 2160 (36.8 fF), so its added loads are 73.7, 147.4, 294.8 fF.
+# They are merged with load_widths above (kept so that sta_margin.py's DLY1,
+# at width 54, stays measured). A cell gets these if it is in one of these
+# table_cells groups.
+scaled_loads:
+  groups: [inverters, buffers]
+  multiples: [0, 2, 4, 8]
+
+# One period; the input drivers switch edge_at into it. The circuit starts at
+# its DC operating point at the initial input levels (the transient's own
+# initial .op), so no settling period is simulated.
+period: 100p
+edge_at: 10p
+driver_edge: 1p          # the IDL_INV1 drivers' own input step (their output edge
+                         # is set by IR, IF only, whatever their input slope)
+tran_step: 0.1p
+
+threshold: 0.5           # delay points, as a fraction of VDD
+
+# The drivers are IDL_INV1 with IR, IF from tech_constants.yml and k matched to
+# the width of the input they drive: k = idl_k_ref x width / idl_ref_width
+# (the calibration drove INV4_1X1, width 108, with k = 2).
+idl_cell: IDL_INV1
+idl_k_ref: 2
+idl_ref_width: 108
+
+# Where the lines go: TechCal/<tech>/<table>; decks and netlists in <deck_dir>.
+table: gate_table.yml
+deck_dir: gates
+supplies: [VDD, VSS]     # a cell's supply pins; every other *.ipin is an input
+
+# --all: transitions with up to this many inputs changing (docs/StaticAnalysis_101.md 2.1)
+max_changing: 3
+
+# One-hot inputs (designer, 2026-12-08): states where these pins are not exactly one
+# high are never simulated (no leakage, no transition from or to them). The pass-gate
+# multiplexers short two data inputs with two selects on, and float with none.
+one_hot:
+  KM_MX_4X1: ['S[3]', 'S[2]', 'S[1]', 'S[0]']
+  KM_MX_2X1: ['S[1]', 'S[0]']
+
+# Complementary inputs: driven as the inverse of their true pin, switching at the
+# same instant (as from a matched S2DIFF), not as independent inputs.
+complements:
+  EXNOR1_4X1: {AN: A, BN: B}
+  EXOR_DIFF_GF2: {AN: AP, BN: BP}
+  EXOR_DIFF_GF3: {AN: AP, BN: BP}
+  KM_ENBL_BFR2A: {DN: DP, ENN: ENP}     # designer, 2026-10-26
+
+# Added to tech.yml's options in the gate decks. noopiter: go straight to gmin
+# stepping for the operating point; plain Newton from 0 V converged to a false
+# solution (|Vds| ~ 2e7 V) for NOR1_2X1 with A = B = 1 (2026-10-22).
+deck_options: noopiter
+# A deck fails if any transistor's |Vds| exceeds this x VDD at any time. A floating
+# stack node is coupled up to 0.2 V past a rail (|Vds| 0.97-1.00 V in the 3- and
+# 4-input NANDs, NORs, ANDs, ORs; 2026-10-22), so 1.2 was too tight; a false
+# solution is far beyond this (2e7 V).
+vds_limit: 1.5
+
+# The cells of the table (gate_line.py <tech> --table; docs/StaticAnalysis_101.md 2.5).
+# Left out: NOR1_2_10 (its PMOS are 1K placeholders), BUF8_HV, BUF_HYST_HV
+# (high-voltage devices), EXOR_DIFF_GF (NFET/PFET subcircuits, other models).
+table_cells:
+  inverters: [INV1_1X1, INV2_1X1, INV3, INV4_1X1, INV6_1X1, INV8_1X1, INV12_1X1,
+              INV16_1X1, INV20_1X1, INV2_10]
+  buffers: [BUF1_1X1, BUF2_1X1, BUF4_1X1, BUF6_1X1, BUF8_1X1, BUF16_1X1, BUF20_1X1,
+            BUF40_1X1, BUF80_1X1, BUF4_10, BUF_HYST]
+  nand: [NAND1_2X1, NAND1_3X1, NAND1_4X1, NAND2_2X1, NAND2_3X1, NAND4_4X1]
+  nor: [NOR1_2X1, NOR1_3X1, NOR1_4X1, NOR2_2X1, NOR2_3X1, NOR4_4X1]
+  or: [OR2_2X1, OR2_3X1, OR4_2X1, OR4_3X1, OR4_4X1]
+  and: [AND2_2X1, AND2_3X1, AND2_4X1, AND4_2X1, AND4_3X1, AND4_4X1]
+  exor: [EXOR1_2X1, EXNOR1_2X1, EXNOR1_4X1, EXOR_DIFF_GF2, EXOR_DIFF_GF3]
+  converters: [SNGL2DIFF_1X2, S2DIFF_1X2, SE2DIFF_1X2, SE2DIFFb_1X2,   # single-ended to differential
+               S2DIFFB_1X2]   # S2DIFF with more drive (designer, 2026-10-27)
+  adders: [FADDR_3X2, FADDRB_3X2, FADDR, HADDRA, HADDRA_2X2, HADDRB, HADDRB_2X2, HADDRC,
+           HADDRC_3X2, KM_HADDRC]
+  muxes: [KM_MXB4_3X1]       # OUT = SN ? B : A (designer's new circuit, 2026-10-26)
+  differential: [KM_ENBL_BFR2A]   # QP = ENP ? DP : 0, QN = ~QP; DN, ENN the complements
+  complex: [KM_NA_BCD, KM_NAB_C2_3X1]      # for sta_margin.py (CLA16), 2026-11-21
+  diff_buffers: [DIFF_BFR3A, DIFF_BFRE]   # for sta_margin.py (KM_CNTR8D, CNTR8G), 2026-11-21

@@ -1,0 +1,117 @@
+globals:
+  attribs:
+  - !!python/tuple
+    - SPICE.MODEL
+    - DC
+  - !!python/tuple
+    - SPICE.VALUE
+    - '#[DC]'
+  - !!python/tuple
+    - ORDER
+    - DC$  "  AC="AC$
+  - !!python/tuple
+    - PINORDER
+    - P N
+  - !!python/tuple
+    - PREFIX
+    - V
+  - !!python/tuple
+    - REFDES
+    - V?
+  - !!python/tuple
+    - DC
+    - 0V
+  - !!python/tuple
+    - AC
+    - '0.0'
+  - !!python/tuple
+    - InstanceParameters
+    - AC=
+  bounds: !!python/tuple
+  - 0
+  - 0
+  - 80
+  - 100
+  sheet: CUSTOM
+  type: module
+graphics:
+- center: !!python/tuple
+  - 40.0
+  - 50.0
+  radius: 25.0
+  type: circle
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '40'
+    - '50'
+  - !!python/tuple
+    - '40'
+    - '60'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '45'
+    - '55'
+  - !!python/tuple
+    - '35'
+    - '55'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '45'
+    - '35'
+  - !!python/tuple
+    - '35'
+    - '35'
+  type: polyline
+name: VDC
+pins:
+- endpoints:
+  - !!python/tuple
+    - 40
+    - 100
+  - !!python/tuple
+    - 40
+    - 75
+  id: P1
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: P
+    position: !!python/tuple
+    - 45
+    - 80
+    rotate: 0
+    size: 10
+    visible: 0
+  name: P
+  pin_num: 1
+  rotate: 0
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 40
+    - 0
+  - !!python/tuple
+    - 40
+    - 25
+  id: P2
+  label:
+    anchor: 1
+    global: 0
+    invert: 0
+    name: N
+    position: !!python/tuple
+    - 45
+    - 20
+    rotate: 0
+    size: 10
+    visible: 0
+  name: N
+  pin_num: 2
+  rotate: 1
+  type: OUT

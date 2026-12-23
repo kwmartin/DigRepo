@@ -1,0 +1,13 @@
+# Texts of lib/anal_functs.py (string.Template; $name filled from the fit's figures).
+fit_title: 'Remainder + fitted tone: $file'
+tone_label: fitted tone
+image_label: fitted image
+zoom_title: 'Around the tone (F ± $zoom)'
+x_label: Frequency (cycles per sample)
+y_label: Magnitude (dB)
+fit_report: |
+  Tone fit of $file: N = $N samples, F = $F cycles/sample ($cycles cycles; given $F_given, search moved it $F_search_minus_given_bins bins)
+    tone: amplitude $tone_amplitude LSB = $tone_dB dB, phase $tone_phase_deg deg
+    image (-F): $image_dB dB = $image_dBc dBc, from $image_from (bin offset from exact -F: $image_bin_offset)
+    remainder: DC $dc_dB dB; largest bin $largest_bin_dB dB at F = $largest_bin_F; largest other than DC and image $largest_spur_dB dB at F = $largest_spur_F
+    SFDR $sfdr_dB dB; SNR $snr_dB dB (tone power / remainder power)

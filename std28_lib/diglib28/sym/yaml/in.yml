@@ -1,0 +1,53 @@
+globals:
+  attribs:
+  - !!python/tuple
+    - PINORDER
+    - IN
+  - !!python/tuple
+    - IN
+    - IN?
+  bounds: !!python/tuple
+  - 0
+  - -10
+  - 30
+  - 10
+  sheet: CUSTOM
+  type: ''
+graphics:
+- numb_pts: 3
+  points:
+  - !!python/tuple
+    - '5'
+    - '-5'
+  - !!python/tuple
+    - '10'
+    - '0'
+  - !!python/tuple
+    - '5'
+    - '5'
+  type: polyline
+name: in
+pins:
+- endpoints:
+  - !!python/tuple
+    - 30
+    - 0
+  - !!python/tuple
+    - 10
+    - 0
+  id: P1
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: IN
+    position: !!python/tuple
+    - 19
+    - 3
+    rotate: 0
+    size: 10
+    visible: 0
+  name: IN
+  pin_num: 1
+  rotate: 3
+  type: IN

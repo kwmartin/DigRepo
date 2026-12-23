@@ -1,0 +1,125 @@
+# Stage 2 of the Cordic rotation of CORDIC4 (CORDIC_R16B: instances ROT2X, ROT2Y of CORDIC_ROT2B, dsp/cordic/cordic_rot2b.yml,
+# and the recoder REC, CORDIC_RECODEB, dsp/cordic/cordic_recodeb.yml, which also gives the gain select g; the 20-bit
+# CORDIC_R16 has neither g nor the inversion), drawn as blocks by tools/sfg_draw.py
+# (docs/procedures/sfg_figures.md), like stage 1 (dsp/cordic/cordic_stage1_sfg.yml). The mathematical form, not the gates:
+#   X2 = (-1)^INVX (X1 - (-1)^REV r Y1 / 2^21 - g X1 / 2^23)
+#   Y2 = (-1)^INVY (Y1 + (-1)^REV r X1 / 2^21 - g Y1 / 2^23)
+# g = 0, 4, 8, 16 by a = |r| >> 8 (dsp/cordic/cordic_stage2_gain.yml); (-1)^INV is ~v = -v - 1 in the circuit
+# r: the residual angle from CORDIC_ANGLE (14 bits, LSB 2^-21 rad); REV = 1: rotation reversed; INVX, INVY = 1: X, Y
+# negated exactly (the registers RB give INVX2, INVY2). The recoder gives the radix-4 Booth digits e0..e6 of r (each
+# 0, +-1, +-2; e0 + 4 e1 + ... + 4^6 e6 = r, negated when REV = 1); the X half gets -e_i (NEGX), the Y half e_i (NEGY,
+# the complement). Each "half" is S = (-1)^inv (M + (e0 + 4 e1 + ... + 4^6 e6) OT / 2^21); inside it:
+# dsp/cordic/cordic_half2_sfg.yml. Rounding is left out. Combinational: the registers RX2, RY2 follow.
+#   vy tools/sfg_draw.py dsp/cordic/cordic_stage2_sfg.yml --check
+
+block: {name: CORDIC_STAGE2_SFG}
+
+coeffs:
+  ks: {expr: "(1 - 2*rev)*r/2097152"}
+  kx: {expr: "1 - 2*ix"}
+  ky: {expr: "1 - 2*iy"}
+  kg: {expr: "g/8388608"}
+
+inputs:
+  - {name: X1, width: 20}
+  - {name: Y1, width: 20}
+outputs:
+  - {name: X2, from: x2_d}
+  - {name: Y2, from: y2_d}
+registers: {}
+
+operations:
+  - {name: y_s, op: coef, coeff: ks, in: Y1, out: y_s}
+  - {name: x_s, op: coef, coeff: ks, in: X1, out: x_s}
+  - {name: x_g, op: coef, coeff: kg, in: X1, out: x_g}
+  - {name: y_g, op: coef, coeff: kg, in: Y1, out: y_g}
+  - {name: csax, op: csa, plus: [X1], minus: [y_s, x_g], out: [sx, cx]}
+  - {name: cpax, op: cpa, in: [sx, cx], out: x_r}
+  - {name: negx, op: coef, coeff: kx, in: x_r, out: x2_d}
+  - {name: csay, op: csa, plus: [Y1, x_s], minus: [y_g], out: [sy, cy]}
+  - {name: cpay, op: cpa, in: [sy, cy], out: y_r}
+  - {name: negy, op: coef, coeff: ky, in: y_r, out: y2_d}
+
+# --check generates every row: r = -8192..8191 (14 bits, two's complement) and REV = 0, 1, with the recoder's digits
+# (CORDIC_RECODE: ONE, TWO = size, NEGX = XNOR(r[2i+1], REV) = subtract in X2): e_i = r[2i-1] + r[2i] - 2 r[2i+1], r[-1] = 0,
+# negated when REV = 1. 32768 rows, each checked in exact integers.
+decode:
+  symbols: [r, rev, g, e0, e1, e2, e3, e4, e5, e6]
+  over: {r: [-8192, 8191], rev: [0, 1]}
+  define:
+    a: "(~r if r < 0 else r) >> 8"
+    g: "16 if a >= 16 else 8 if a >= 12 else 4 if a >= 8 else 0"   # CORDIC_RECODEB: GS[2], GS[1], GS[0]
+    e0: "(1 - 2*rev)*(bit(r, -1) + bit(r, 0) - 2*bit(r, 1))"
+    e1: "(1 - 2*rev)*(bit(r, 1) + bit(r, 2) - 2*bit(r, 3))"
+    e2: "(1 - 2*rev)*(bit(r, 3) + bit(r, 4) - 2*bit(r, 5))"
+    e3: "(1 - 2*rev)*(bit(r, 5) + bit(r, 6) - 2*bit(r, 7))"
+    e4: "(1 - 2*rev)*(bit(r, 7) + bit(r, 8) - 2*bit(r, 9))"
+    e5: "(1 - 2*rev)*(bit(r, 9) + bit(r, 10) - 2*bit(r, 11))"
+    e6: "(1 - 2*rev)*(bit(r, 11) + bit(r, 12) - 2*bit(r, 13))"
+
+figure:
+  grid: 0.25
+  out: out/figures/cordic_stage2_sfg
+  doc_png: docs/figures/cordic_stage2_sfg.png
+  nodes:
+    X1:   {type: input, at: [2, 3], label: X1, net: X1}
+    PX:   {type: dot, at: [6, 3]}
+    Y1:   {type: input, at: [2, 49], label: Y1, net: Y1}
+    PY:   {type: dot, at: [10, 49]}
+    r:    {type: input, at: [2, 24], label: r, symbol: r}
+    REV:  {type: input, at: [2, 28], label: REV, symbol: rev}
+    INVX: {type: input, at: [44, -5], label: INVX, symbol: ix}
+    INVY: {type: input, at: [44, 57], label: INVY, symbol: iy}
+    HX:
+      type: block
+      at: [33, 6]
+      size: [26, 12]
+      label: half
+      ports: {M: [left, 3, M], OT: [left, 7, OT], S: [right, 6, S], inv: [top, 44, inv], e0: [bottom, 23], e1: [bottom, 26], e2: [bottom, 29], e3: [bottom, 32], e4: [bottom, 35], e5: [bottom, 38], e6: [bottom, 41], g: [bottom, 44]}
+      expr: {S: "(1 - 2*inv)*(M + (e0 + 4*e1 + 16*e2 + 64*e3 + 256*e4 + 1024*e5 + 4096*e6)*OT/2097152 - g*M/8388608)"}
+    HY:
+      type: block
+      at: [33, 46]
+      size: [26, 12]
+      label: half
+      ports: {OT: [left, 43, OT], M: [left, 49, M], S: [right, 46, S], inv: [bottom, 44, inv], e0: [top, 23], e1: [top, 26], e2: [top, 29], e3: [top, 32], e4: [top, 35], e5: [top, 38], e6: [top, 41], g: [top, 44]}
+      expr: {S: "(1 - 2*inv)*(M + (e0 + 4*e1 + 16*e2 + 64*e3 + 256*e4 + 1024*e5 + 4096*e6)*OT/2097152 - g*M/8388608)"}
+    DEC:
+      type: block
+      at: [33, 26]
+      size: [26, 10]
+      label: recoder
+      label_at: [33, 26]
+      ports: {r: [left, 24], rev: [left, 28], t0: [top, 23, "−e_{0}"], t1: [top, 26, "−e_{1}"], t2: [top, 29, "−e_{2}"], t3: [top, 32, "−e_{3}"], t4: [top, 35, "−e_{4}"], t5: [top, 38, "−e_{5}"], t6: [top, 41, "−e_{6}"], b0: [bottom, 23, "e_{0}"], b1: [bottom, 26, "e_{1}"], b2: [bottom, 29, "e_{2}"], b3: [bottom, 32, "e_{3}"], b4: [bottom, 35, "e_{4}"], b5: [bottom, 38, "e_{5}"], b6: [bottom, 41, "e_{6}"], g_t: [top, 44, g], g_b: [bottom, 44, g]}
+      expr: {t0: "-e0", t1: "-e1", t2: "-e2", t3: "-e3", t4: "-e4", t5: "-e5", t6: "-e6", b0: e0, b1: e1, b2: e2, b3: e3, b4: e4, b5: e5, b6: e6, g_t: g, g_b: g}
+    X2:   {type: output, at: [52, 6], label: X2, net: X2}
+    Y2:   {type: output, at: [52, 46], label: Y2, net: Y2}
+  branches:
+    - {from: X1, to: PX}
+    - {from: PX, to: HX.M}
+    - {from: PX, to: HY.OT, via: [[6, 43]]}
+    - {from: Y1, to: PY}
+    - {from: PY, to: HY.M}
+    - {from: PY, to: HX.OT, via: [[10, 7]]}
+    - {from: r, to: DEC.r}
+    - {from: REV, to: DEC.rev}
+    - {from: INVX, to: HX.inv}
+    - {from: INVY, to: HY.inv}
+    - {from: DEC.t0, to: HX.e0}
+    - {from: DEC.b0, to: HY.e0}
+    - {from: DEC.t1, to: HX.e1}
+    - {from: DEC.b1, to: HY.e1}
+    - {from: DEC.t2, to: HX.e2}
+    - {from: DEC.b2, to: HY.e2}
+    - {from: DEC.t3, to: HX.e3}
+    - {from: DEC.b3, to: HY.e3}
+    - {from: DEC.t4, to: HX.e4}
+    - {from: DEC.b4, to: HY.e4}
+    - {from: DEC.t5, to: HX.e5}
+    - {from: DEC.b5, to: HY.e5}
+    - {from: DEC.t6, to: HX.e6}
+    - {from: DEC.b6, to: HY.e6}
+    - {from: DEC.g_t, to: HX.g}
+    - {from: DEC.g_b, to: HY.g}
+    - {from: HX.S, to: X2}
+    - {from: HY.S, to: Y2}

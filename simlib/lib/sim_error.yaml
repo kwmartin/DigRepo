@@ -1,0 +1,143 @@
+# Text of SimError.md and of the abort dialogs (lib/verilog_flow.write_sim_error).
+# Every aborted digital (iVerilog / Swift) simulation writes SimError.md (designer, 2026-11-19).
+sim_error_md: /home/martin/IC_Design/Viewdraw/cnvrtViewDrw/review/SimError.md
+# The list of digital cells that need a Verilog module (cnvrtViewDrw, shared with lib/setcircuit.py)
+needs_verilog_py: /home/martin/IC_Design/Viewdraw/cnvrtViewDrw/lib/needsverilog.py
+
+document: |
+  # Simulation aborted: $title
+
+  - Test bench: $module
+  - Simulator: $simulator
+  - When: $when
+  - Netlist: $netlist
+  - Log: $log
+
+  ## Why
+
+  $why
+
+  $items
+  ## What to do
+
+  $fix
+
+  $details
+# Where a compile error is in the circuit (lib/verilog_flow.locate_verilog_errors): the module and
+# instance on the error's line of the test bench file, its path from the top, and its schematic.
+schematic_dirs: /home/martin/.xschem/verilogParse/lib/std28_lib
+location: |-
+  Instance $inst (model $model) in module $module: $message
+  Path: $path. Schematic: $sch
+location_no_inst: |-
+  In module $module: $message
+  Path: $path. Schematic: $sch
+
+# Plain explanations of known compiler messages, added under the location (designer 2026-12-13, after
+# "'INC' has already been declared in this scope" on TST_INC16: the instance INC and the input port INC).
+# `match` is a regex on iverilog's message; its named groups and the location's fields ($module,
+# $sch, $inst, $model, $path) fill `text`; $uses lists every declaration of $name in the module.
+uses:
+  port: the $kind port $name
+  wire: the $kind $name
+  instance: the instance $name (a $model)
+explain:
+  - match: "'(?P<name>[^']+)' has already been declared in this scope"
+    text: >-
+      What this means: the name $name is used twice in module $module, as $uses. In Verilog the
+      instance names, ports and wires of one module share one set of names, so each must differ.
+      To fix: open $sch in xschem and rename one of them. To rename an instance, select it, press q
+      (Edit attributes), change name=$name to a new name (a test bench's circuit under test is
+      usually DUT), and save; to rename a port, change the lab= of its ipin/opin and of the labels
+      on its net. Then press Redo Netlist and run again.
+
+# An instance's own MODEL= value that names a model whose pins differ from the placed symbol's
+# (lib/verilog_flow.fix_instance_models, designer 2026-11-22): the netlist gets the symbol's model,
+# the simulation goes on, and this tells how to fix the schematic.
+ver_lib: /home/martin/.xschem/verilogParse/ver_lib
+model_fix_title: Instance model corrected in the netlist
+model_fix_head: |-
+  The netlist of $module had instances whose own MODEL value is wrong. They were netlisted
+  with their symbol's model instead, and the simulation goes on. The schematics still need fixing:
+model_fix: |-
+  - Schematic $sch, instance $inst:
+    the instantiation (the instance's own attributes) says MODEL=$bad, but the symbol it places,
+    $sym, says MODEL=$good. $bad has pins $bad_pins; the symbol has pins $good_pins.
+    Netlisted this run as $good.
+    To fix: open $cell in xschem, select $inst, press q (Edit attributes) and delete
+    "MODEL=$bad" from the instantiation's attributes, then save. Without it the symbol's
+    MODEL=$good is used. (The symbol is right; do not change it.)
+
+dialog_head: |
+  The $simulator simulation of $module was aborted. Why, in detail: $sim_error_md
+
+reasons:
+  blocked:
+    title: cells that must not be simulated until fixed
+    why: >-
+      The test bench places the cells below, which are on the list of cells not to be simulated
+      until they are fixed: /home/martin/IC_Design/Testbenches/NgSpice/SimLib/lib/blocked_cells.yaml
+    fix: >-
+      Fix each cell listed above, then remove its entry from
+      /home/martin/IC_Design/Testbenches/NgSpice/SimLib/lib/blocked_cells.yaml -- or replace the
+      cell in the schematic named on its line.
+  model_mismatch:
+    title: instances that call another cell's Verilog module
+    why: >-
+      In the Verilog netlist an instance calls the module named by its MODEL attribute, and an
+      instance's own MODEL (in its instantiation) overrides its symbol's. The instances below,
+      mostly copied from older schematics, name a cell other than the one they place, so the
+      simulation would call that other (old or missing) module instead of this schematic
+      (lib/model_check.py).
+    fix: >-
+      Make each change listed above in xschem and save. To delete every instance MODEL that only
+      repeats its symbol's default, run: vy /home/martin/IC_Design/Testbenches/NgSpice/SimLib/strip_instance_models.py
+      (a dry run; add --apply to write).
+  netlist:
+    title: the Verilog netlist could not be generated
+    why: xschem did not write a Verilog netlist of the test bench's schematic.
+    fix: Open the schematic in xschem and netlist it to Verilog by hand; the xschem output below says where it stops.
+  missing_modules:
+    title: cells with no Verilog module
+    why: >-
+      A cell placed in a digital simulation is a digital cell, and every cell at every depth must be
+      described by a Verilog module. The cells below have none, so the simulation cannot be built.
+      They have been added to the list of digital cells that need a Verilog module:
+      /home/martin/IC_Design/Viewdraw/cnvrtViewDrw/review/digital_needs_verilog.md
+    fix: >-
+      Give each cell listed above a Verilog module, then run the simulation again. A leaf cell's
+      model goes in /home/martin/.xschem/verilogParse/lib/std28_lib/cstm_diglib28_vl.v (or
+      diglib28_vl.v). A cell with a std28_lib schematic of digital cells can instead be netlisted
+      to Verilog by xschem into /home/martin/.xschem/verilogParse/ver_lib/.
+  analog:
+    title: analog cells in a digital simulation
+    why: >-
+      iVerilog and Swift simulate digital cells only; the instances below are netlisted with
+      circuit="analog", so the Verilog flow leaves them out of the circuit (designer, 2026-11-18:
+      a fatal error).
+    fix: >-
+      Each is a digital cell: correct circuit= in its std28_lib symbol to sync, async or subcirc
+      (cnvrtViewDrw: vy lib/setcircuit.py, then --apply), netlist again, and run the simulation again.
+  pipeline:
+    title: the circuit model could not be built
+    why: >-
+      The verilogParse pipeline (parse_verilog, parse_ast, parse_mod, CircuitLib) failed on the
+      test bench's netlist.
+    fix: Read the pipeline's error output below; it names the module and line it stopped at.
+  run_failed:
+    title: the simulation run failed
+    why: The simulator stopped with an error before finishing.
+    fix: >-
+      Read the simulator's output below (an iverilog compile error names the file and line);
+      correct the module or the test bench and run again.
+  no_vcd:
+    title: no waveform file after the run
+    why: The simulator finished without writing its waveform (VCD) file.
+    fix: >-
+      The errors listed above come from iverilog's log (makeTB.py exits normally even when iverilog
+      fails); correct the module or test bench they name. Without errors, the test bench stopped
+      before $dumpfile or wrote the file elsewhere.
+  conversion:
+    title: the waveforms could not be read
+    why: The waveform file could not be converted for display.
+    fix: Read the error below.

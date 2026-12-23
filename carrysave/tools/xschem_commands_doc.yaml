@@ -1,0 +1,469 @@
+# tools/xschem_commands_doc.py: writes docs/xschem_commands.md from xschem's manual and the verdicts below (docs/xschem_commands_doc.md).
+# Texts are string.Template: $name is filled in, $$ is a literal $.
+manual: /usr/local/share/doc/xschem/xschem_man/developer_info.html   # installed with xschem
+manual_url: http://repo.hu/projects/xschem/xschem_man/developer_info.html
+start: 'id="cmdref"'                 # the command reference starts at this anchor of the manual
+doc: docs/xschem_commands.md
+classified_for: XSCHEM V3.4.8RC       # the xschem version (xschem --version, first line) the verdicts were made for
+max_what: 150                         # the manual's first sentence is cut to this many characters in the tables
+unclassified: "Not yet classified (new in this xschem version)"
+verdicts: {U: use, C: check, L: live, M: maybe, N: "no", "?": "?"}
+
+# Each group: its heading and its commands, each [verdict, why or what for]. Verdicts: U use now; C check (oracle) on our own code;
+# L for the designer's live window; M maybe later; N not for us. A command of the manual missing here is listed as unclassified.
+groups:
+  - name: "Files, windows and tabs"
+    commands:
+      load: [U, "open a file in a session (`-nosymbols`, `-nodraw` for speed)"]
+      save: [M, ""]
+      saveas: [U, "rewrites the file in xschem's own form; used for the re-save of stale `lab=` (`docs/xsch_items.md` 4.7)"]
+      merge: [M, "insert another file: a way to paste a generated block into a schematic"]
+      exit: [U, "end of every batch script"]
+      clear: [M, ""]
+      clear_drawing: [M, ""]
+      reload: [M, ""]
+      compare_schematics: [C, "xschem's own drawing diff, to compare an original with our result"]
+      list_hierarchy: [M, ""]
+      hash_file: [M, ""]
+      hash_string: [N, ""]
+      check_loaded: [N, ""]
+      load_new_window: [N, ""]
+      new_schematic: [N, ""]
+      new_process: [N, ""]
+      switch: [N, ""]
+      tab_list: [N, ""]
+      destroy_all: [N, ""]
+      schematic_in_new_window: [N, ""]
+      symbol_in_new_window: [N, ""]
+      fork_sch: [N, ""]
+      swap_tabs: [N, ""]
+      swap_windows: [N, ""]
+      windowid: [N, ""]
+      preview_window: [N, ""]
+      edit_file: [N, ""]
+      delete_files: [N, ""]
+  - name: "Hierarchy"
+    commands:
+      descend: [M, ""]
+      descend_symbol: [M, ""]
+      go_back: [M, ""]
+      change_sch_path: [N, ""]
+      copy_hierarchy: [N, ""]
+      hier_attr: [M, ""]
+      get_sch_from_sym: [M, ""]
+      get_sym_name: [M, ""]
+      get_cell: [N, ""]
+      get_cell_w_ext: [N, ""]
+      resolved_net: [M, ""]
+      preserve_undo: [N, ""]
+  - name: "Selecting"
+    commands:
+      select: [L, "select one object by name or index (section 4)"]
+      select_all: [M, ""]
+      select_inside: [L, "select everything wholly inside a rectangle (section 4)"]
+      select_dangling_nets: [C, "oracle for our loose-end and floating-label checks"]
+      select_hilight_net: [L, ""]
+      selected_set: [L, "reads back selected instance names (wires only as net names: section 4)"]
+      selected_rect: [M, ""]
+      selected_text: [M, ""]
+      selected_wire: [L, "net names of the selected wires, not their indices"]
+      unselect_all: [L, ""]
+      unselect_attached_floaters: [N, ""]
+      rebuild_selection: [N, ""]
+      connected_nets: [C, "selects the wires and labels attached to the selected instance: oracle for our \"block = instance + stubs + labels\""]
+      search: [L, "select or highlight by attribute (regex): e.g. every instance of one symbol"]
+      closest_object: [N, "needs the mouse"]
+      abort_operation: [N, ""]
+  - name: "Moving, copying, transforming"
+    commands:
+      move_objects: [M, "with dx dy: moves the selection; `stretch` drags the attached wires along (section 4)"]
+      copy_objects: [M, ""]
+      move_instance: [M, "sets one instance's place, rotation and flip"]
+      rotate: [M, ""]
+      rotate_in_place: [M, ""]
+      flip: [M, ""]
+      flipv: [M, ""]
+      flip_in_place: [M, ""]
+      flipv_in_place: [M, ""]
+      align: [M, "snaps the selection to the grid"]
+      delete: [M, ""]
+      cut: [N, ""]
+      copy: [N, ""]
+      paste: [M, ""]
+      change_elem_order: [N, ""]
+      instance_number: [N, ""]
+      break_wires: [M, ""]
+      trim_wires: [C, "joins and trims overlapping wires: compare with our own wire cleanup before trusting either"]
+      wire_cut: [M, ""]
+      snap_wire: [N, "GUI"]
+      attach_labels: [M, "puts a label on each pin of the selected instances"]
+      floaters_from_selected_inst: [N, ""]
+      make_sch_from_sel: [N, "GUI dialog"]
+  - name: "Creating objects"
+    commands:
+      instance: [M, "places an instance at x y with rotation, flip and attributes"]
+      place_symbol: [N, "GUI"]
+      wire: [M, ""]
+      line: [M, ""]
+      rect: [M, ""]
+      polygon: [N, "GUI"]
+      arc: [M, ""]
+      circle: [N, "GUI"]
+      text: [M, ""]
+      place_text: [N, "GUI"]
+      net_label: [N, "GUI"]
+      add_symbol_pin: [M, ""]
+      add_graph: [N, ""]
+      add_image: [N, ""]
+      image: [N, ""]
+      make_symbol: [N, "replaced by `tools/fix_xsym.py`, which lays the box out by our rules (`docs/procedures/xschem_drawing.md` item 0viii)"]
+      make_sch: [M, ""]
+      show_unconnected_pins: [C, "marks open pins: oracle for our open-pin list"]
+  - name: "Attributes and strings"
+    commands:
+      getprop: [M, ""]
+      setprop: [M, "sets one attribute of an instance, symbol, text, rect or wire"]
+      edit_prop: [N, "GUI"]
+      edit_vi_prop: [N, "GUI"]
+      view_prop: [N, "GUI"]
+      reset_inst_prop: [M, ""]
+      replace_symbol: [M, "swaps an instance's symbol (the \"new cells swap in\" rule, `docs/procedures/xschem_drawing.md` item 12i)"]
+      reset_symbol: [N, "low level"]
+      toggle_ignore: [M, ""]
+      embed_rawfile: [N, ""]
+      subst_tok: [N, "we parse attributes ourselves (`lib/xsch_parser.py`)"]
+      get_tok: [N, ""]
+      get_tok_size: [N, ""]
+      list_tokens: [N, ""]
+      set_different_tok: [N, ""]
+      translate: [M, "expands @attr in a text as xschem shows it"]
+      translate3: [N, ""]
+      str_replace: [N, ""]
+      escape_chars: [N, ""]
+      trim_chars: [N, ""]
+      find_nth: [N, ""]
+      count_items: [N, "debug"]
+      my_strtok_r: [N, "debug"]
+      parse_cmd: [N, "debug"]
+      parselabel: [C, "xschem's bus-name parser"]
+      expandlabel: [C, "expands a bus name as xschem does (2*A[3:0] gives 8 bits): oracle for our `bits()` in `lib/xsch_items.py`"]
+      round_to_n_digits: [N, ""]
+      eval_expr: [N, "debug"]
+      touch: [C, "does a line touch a point: oracle for our wire geometry"]
+  - name: "Queries: geometry and connectivity"
+    commands:
+      instance_list: [C, ""]
+      instance_coord: [C, ""]
+      instance_bbox: [U, "an instance's bounding box and its symbol's, texts included (section 4)"]
+      instance_pins: [C, ""]
+      instance_pin_coord: [C, "a pin's place: oracle for our pin positions"]
+      instance_pos: [N, ""]
+      instance_net: [C, ""]
+      instance_nodemap: [C, "every pin of an instance with its net: oracle for our connectivity"]
+      instances_to_net: [C, "every instance pin on a net"]
+      pinlist: [C, ""]
+      sch_pinlist: [C, ""]
+      list_nets: [C, ""]
+      wire_coord: [C, ""]
+      text_string: [N, ""]
+      symbols: [M, ""]
+      symbol_base_name: [N, ""]
+      get_sym_type: [M, ""]
+      load_symbol: [M, ""]
+      is_generator: [N, ""]
+      get_additional_symbols: [N, ""]
+      bbox: [N, "internal: begin/end of a redraw area, not a query"]
+      get: [U, "`get bbox_selected` gives the selection's bounding box; `get bbox` the drawing's; also `instances`, `lastsel`, `schname` (section 4)"]
+      set: [M, "`set no_undo 1`, `set no_draw 1` speed up batch edits"]
+      globals: [N, ""]
+      check_symbols: [C, ""]
+  - name: "Connectivity, netlists and checks"
+    commands:
+      rebuild_connectivity: [U, "before `saveas`, so wire `lab=` is rewritten"]
+      netlist: [U, "the check that an edit kept the circuit (we compare SPICE netlists)"]
+      check_unique_names: [C, "oracle for our unique-names fault"]
+      drc_check: [M, "runs the `drc` attributes of symbols (none in std28_lib)"]
+      net_pin_mismatch: [C, ""]
+      warning_overlapped_symbols: [C, "instances drawn exactly on top of each other: a fault we do not check yet"]
+      print_spice_element: [C, ""]
+      record_global_node: [N, "internal"]
+  - name: "Highlighting"
+    commands:
+      hilight: [L, ""]
+      hilight_instname: [L, "show an instance to the designer"]
+      hilight_netname: [L, "show a net to the designer"]
+      unhilight: [L, ""]
+      unhilight_all: [L, ""]
+      display_hilights: [N, ""]
+      list_hilights: [N, ""]
+      draw_hilight_net: [N, ""]
+      copy_hilights: [N, ""]
+      propagate_hilights: [N, "debug"]
+      print_hilight_net: [N, ""]
+      only_probes: [L, ""]
+      zoom_hilighted: [L, ""]
+  - name: "View and images"
+    commands:
+      zoom_full: [U, "before `print`"]
+      zoom_box: [L, ""]
+      zoom_selected: [L, "show the designer what an operation will move"]
+      zoom_in: [N, ""]
+      zoom_out: [N, ""]
+      origin: [N, ""]
+      redraw: [N, ""]
+      print: [U, "png/svg/pdf of the drawing or of an area: the renders of `docs/procedures/xschem_drawing.md` item 13i"]
+      hier_psprint: [N, ""]
+      fullscreen: [N, ""]
+      toggle_colorscheme: [N, ""]
+      color_dim: [N, ""]
+      build_colors: [N, ""]
+      fill_type: [N, ""]
+      fill_reset: [N, ""]
+      enable_layers: [N, ""]
+      line_width: [N, ""]
+      cursor: [N, ""]
+      swap_cursors: [N, ""]
+      grabscreen: [N, ""]
+      resetwin: [N, "internal"]
+      callback: [N, "internal"]
+      update_all_sym_bboxes: [M, ""]
+      reset_caches: [N, ""]
+      remove_symbols: [N, "internal"]
+      reload_symbols: [M, ""]
+      case_insensitive: [N, ""]
+  - name: "Simulation, waveforms and logic simulation"
+    commands:
+      simulate: [N, ""]
+      annotate_op: [N, ""]
+      raw: [N, ""]
+      raw_clear: [N, ""]
+      raw_read: [N, ""]
+      raw_read_from_attr: [N, ""]
+      table_read: [N, ""]
+      update_op: [N, ""]
+      send_to_viewer: [N, ""]
+      create_plot_cmd: [N, ""]
+      draw_graph: [N, ""]
+      get_fqdevice: [N, ""]
+      logic_get_net: [N, ""]
+      logic_set_net: [N, ""]
+      logic_set: [N, ""]
+  - name: "Undo, logging, debugging"
+    commands:
+      undo: [M, "in a session: undo a trial edit"]
+      redo: [N, ""]
+      push_undo: [N, ""]
+      delete_undo: [N, "debug"]
+      undo_type: [N, ""]
+      save_undo_table: [N, "debug"]
+      set_modify: [N, ""]
+      debug: [N, ""]
+      test: [N, ""]
+      help: [N, ""]
+      log: [M, "send xschem's messages to a file in a batch run"]
+      log_write: [N, ""]
+      xcb_info: [N, "debug"]
+
+example:
+  command: select_inside        # the command followed by --example and --debug
+  stops: [extract, classify]
+  steps:
+    - in: extract
+      what: "the commands of the manual"
+      values: {n_found: "commands found", first: "the first command's syntax"}
+    - in: classify
+      what: "each command with its group and verdict"
+      values: {n_classified: "commands with a verdict", new: "commands of the manual not in the YAML", gone: "commands of the YAML no longer in the manual"}
+
+texts:
+  table_head: "### 5.$k $group ($n)\n\n| Command | What it does (from the manual) | Verdict | Why, or what for |\n|---|---|---|---|\n"
+  row: "| `$syntax` | $what | $verdict | $note |"
+  head: |
+    # xschem's own commands: what there is, how to call them from Python, and whether to use them
+
+    xschem can be driven by commands: Tcl commands that all start with the word `xschem` (`xschem select instance x3`). They are what its
+    menus and keys call, so almost everything the editor does can also be done by a program. Before we write an operation on schematics
+    ourselves (grouping objects, moving them, placing labels), we should know whether xschem already does it. This document lists every
+    command ($n in $version), says how our Python programs can call them, and gives a verdict for each.
+
+    The commands are described in xschem's manual, "Developer info", section "XSCHEM command reference documentation":
+    http://repo.hu/projects/xschem/xschem_man/developer_info.html. The same page is installed with xschem at
+    `$manual`; this document is generated from that local copy by `vy tools/xschem_commands_doc.py` ($date, $version), so it
+    matches the installed version. Do not edit it by hand: change `tools/xschem_commands_doc.yaml` and run the tool again (also after every
+    xschem update; `--check` says whether that is needed). The tables in section 5 quote the manual's first sentence of each command.
+
+    Contents: [1. In short](#1-in-short) · [2. Calling xschem from Python](#2-calling-xschem-from-python) ·
+    [3. Helper functions we would need](#3-helper-functions-we-would-need) · [4. Selecting, bounding boxes and moving](#4-selecting-bounding-boxes-and-moving) ·
+    [5. Every command](#5-every-command) · [6. Decisions for the designer](#6-decisions-for-the-designer) · [7. Words](#7-words)
+
+    ## 1. In short
+
+    | Question | Answer |
+    |---|---|
+    | How many commands | $n; verdicts: $counts |
+    | Verdicts | **use**: we use it now or should; **check**: use it as an independent check (an oracle) of our own Python code, on samples; **live**: for the designer's open xschem window, to show what an operation will touch (select, highlight, zoom); **maybe**: useful when an operation needs it; **no**: GUI-only (needs the mouse or a dialog), simulation and waveforms, debugging, internals |
+    | How to call them | a batch run per job (`xschem -q -x -r --script FILE.tcl FILE.sch`, about 0.04 s), or a session that stays open (xschem on a virtual display, commands over TCP, about 1 ms each); section 2 |
+    | Selecting a group of objects | **our own Python selection**, with xschem's `select`, `select_inside` and `connected_nets` as a check on samples and to show a selection in the designer's window; section 4 |
+    | Bounding box of a selection | **our own**, from the parsed symbols, checked against xschem's `instance_bbox` and `get bbox_selected`; section 4 |
+    | Moving | **our own** for rigid moves (everything connected moves together, as the title move did on 440 schematics); xschem's `move_objects dx dy stretch` when wires must stretch to follow, with the netlist check after it; section 4 |
+
+    What the commands are best at for us: the checks we already rely on (`netlist`, `saveas` after `rebuild_connectivity`, `print`), and
+    independent answers to compare our parser with (`instance_nodemap`, `instances_to_net`, `expandlabel`, `instance_pin_coord`,
+    `select_dangling_nets`, `check_unique_names`). What they are weak at for us: returning exactly which objects they touched (a selection
+    of wires comes back only as net names), and anything that needs the mouse.
+
+    ## 2. Calling xschem from Python
+
+    All ways were tried on 2026-12-20 on a scratch copy of `km_lib/sch/CMPLX_REG2.sch`, from std28_lib
+    (`/home/martin/.xschem/verilogParse/lib/std28_lib`, whose `xschemrc` sets xschem's library search path).
+
+    | Way | How | Time | Use for |
+    |---|---|---|---|
+    | **Batch run** | write the commands to a `.tcl` file ending in `exit`; run `xschem -q -x -r --script FILE.tcl FILE.sch` from std28_lib; results are what the script `puts` to standard output | 0.03-0.04 s per run for CMPLX_REG2 (52 instances), measured 3 times | most jobs: one file, a few commands; what `lib/xsch_rate.py` already does for netlists (`xschem -q -x -n -s -o DIR FILE`) |
+    | **Session** | start `xvfb-run -a xschem -r --command 'setup_tcp_xschem PORT' FILE.sch` (Xvfb: a display server with no screen, so nothing appears on the designer's desktop); send each command to `127.0.0.1:PORT` over TCP; the reply is the result | start about 1 s; then 0.1-8 ms per command (`select_inside` 0.4 ms, `move_objects` 7.6 ms) | many commands on one file, or trying things step by step |
+    | **Designer's window** | the designer's running xschem listens on TCP port 2021 (`set xschem_listen_port 2021` in std28_lib's `xschemrc`); same protocol | as the session | only to show something (select, highlight, zoom), and only when the designer asks; never to edit the file the designer has open |
+    | Standard input | `xschem -x ... --pipe` with commands on standard input | | **does not work**: without a window xschem ignores standard input (tried with and without `--pipe` and `-i`) |
+
+    What `-q -x -r` mean: `-q` quit after the script's work is done, `-x` no window (command mode only), `-r` no tclreadline (needed when
+    standard input and output are not a terminal).
+
+    Things learned while trying them:
+
+    - **The Custom menu error.** std28_lib's `xschemrc` adds a "Custom" menu; without a window (`-x`) Tcl has no `menu` command and prints
+      `invalid command name "menu"`. Harmless; the rest of the start-up runs. Likewise `tk scaling failed` and `can't read "simulate_bg"`
+      after `move_objects` and `saveas` without a window.
+    - **An error stops a batch script.** The first failing command ends the script (`Tcl_AppInit() error: can not execute ...`). Wrap each
+      command: `if {[catch {CMD} r]} {puts "ERR $$r"} else {puts "OK $$r"}`.
+    - **TCP replies carry no error flag.** xschem's server (`xschem_getdata` in `/usr/local/share/xschem/xschem.tcl`) runs the text it
+      receives with `uplevel #0`, replies with the result or with the error message, and closes the connection. `xschem nosuch` replies
+      `xschem nosuch: invalid command.`, which looks like any other text; the same `catch` wrapper tells them apart. Text printed with
+      `puts` comes first in the reply (`puts hello; expr 7` replies `hello` and `7`).
+    - **The port option.** `--tcp-port N` did not open a port here (std28_lib's `xschemrc` sets port 2021 afterwards, which the designer's
+      xschem already holds: `problems finding a free TCP port`); calling `setup_tcp_xschem PORT` in `--command`, after start-up, works.
+    - **Names inside braces.** Bus names contain `[` and `]`, which Tcl treats as commands: pass every name in braces, `{XR[19:0]}`. Results
+      are Tcl lists; Python's own Tcl interpreter splits them: `tkinter.Tcl().splitlist(reply)`.
+    - **Broken property strings.** `km_lib/sch/CNTR8G.sch` writes its instances' properties as `{\{name=g2 ...}`; xschem then reads every
+      instance name as empty (`instance_list` gave `{}`), so commands that take an instance name cannot find them. Our parser reads them; this
+      is a finding about the file, to look at separately.
+    - **The open port.** The designer's xschem listens on port 2021 on every network interface (`0.0.0.0:2021`), and runs whatever Tcl it
+      receives; Tcl can run any program (`exec`). Anyone who can reach this machine on that port can run commands as the designer. xschem's
+      `setup_tcp_xschem` cannot limit it to this machine; a firewall rule or turning the port off when it is not needed would. The designer's
+      decision (section 6).
+
+    ## 3. Helper functions we would need
+
+    Not written yet: what a small module `lib/xschem_tcl.py` would hold, so that every program calls xschem the same way. Each function
+    would be documented by the python-docs procedure when it is written.
+
+    | Function | What it does |
+    |---|---|
+    | `tcl_quote(text)` | puts a name or value in Tcl braces, escaping what must be escaped, so `XR[19:0]` reaches xschem as one word |
+    | `split_list(reply)` | turns a Tcl list reply into a Python list (`tkinter.Tcl().splitlist`) |
+    | `batch(sch, commands)` | writes the commands, each wrapped in `catch`, to a scratch `.tcl` file with `exit`; runs xschem from std28_lib on `sch`; returns one `(ok, text)` per command; for `saveas` and `print` the caller names an output file outside std28_lib unless the change is meant |
+    | `Session(sch)` | starts xschem on a virtual display with a free port (`setup_tcp_xschem 0` lets Tcl choose one); `ask(command)` returns `(ok, text)`; `close()` stops xschem and Xvfb |
+    | `show(names, port=2021)` | in the designer's window: unselect all, select the given instances, zoom to them; nothing is changed or saved |
+
+    A batch run is fast enough (0.04 s) that most programs need only `batch`; a session is for long interactive work.
+
+    ## 4. Selecting, bounding boxes and moving
+
+    The first operations to develop are grouping objects and moving a group, as the title move did (2026-12-19/20: the title, then the whole
+    drawing, moved by `move_title` in `lib/xsch_rate.py`, each record shifted by `shifted` in `lib/xsch_items.py`, then the netlists
+    compared). Once a group is selected, many operations need its bounding box: the smallest rectangle around it, to place it, align it, or
+    keep it clear of others.
+
+    ### 4.1 What xschem's selection commands do
+
+    Tried on CMPLX_REG2 (results as xschem gave them):
+
+    | Command | Result |
+    |---|---|
+    | `xschem select instance l1` | selects the title (instance `l1`); returns 1 |
+    | `xschem selected_set` | `{l1}`: the names of the selected instances |
+    | `xschem get bbox_selected` | `30 40 1615 102`: x1 y1 x2 y2 of the selection, texts included |
+    | `xschem instance_bbox l1` | `Instance: 30 40 1615 102`, `Symbol: -160 -30 1020 30` (the title symbol spans x-160 .. x+1020, as item 10i of `docs/procedures/xschem_drawing.md` says) |
+    | `xschem select_inside 0 0 400 400` | selects every object wholly inside the rectangle: the 8 ports and their 8 labels, and their wires; not the title, which only starts inside it |
+    | `xschem selected_wire` | `{XR[19:0]} {XQ[19:0]} ... {XRO[19:0]}`: the net names of the selected wires, not which wires |
+    | `xschem get bbox_selected` | `85.25 161.25 323.5 390.875`: the box of those ports, labels and wires, texts included |
+    | `xschem move_objects 100 50` | moves the selection by (100, 50); the box became `185.25 211.25 423.5 440.875` without a window, `185.251 211.25 423.499 440.258` with one: text sizes are estimated slightly differently with and without a display |
+    | `xschem connected_nets` | selects the wires and labels attached to the selected instance (manual; options stop at junctions or take only directly attached wires) |
+    | `xschem search regex 1 cell::name INV` | selects every instance whose symbol name matches (manual) |
+
+    ### 4.2 Our own selection or xschem's?
+
+    | | xschem's `select` and friends | Our own, in Python |
+    |---|---|---|
+    | What can be selected | one object by name or index; a rectangle (wholly inside); attribute search; wires attached to an instance | anything we can describe: a block (an instance with its stub wires and labels, as `tools/fix_in_place.py` and the title move use it), the port column, everything on one net, everything right of x, a rectangle wholly or partly inside |
+    | Telling the caller what was selected | instance names; wires only as net names; other objects only by layer and index through separate commands | the exact records (index in the file), so an operation knows precisely what it changes |
+    | Doing the operation | inside xschem (`move_objects`, `rotate`, `delete`, then `saveas`) | on the file text, record by record (`shifted`), then the netlist check |
+    | Speed | a batch run (0.04 s) or a session (about 1 ms per command) | in the program, no process; the file is already parsed |
+    | Checking and explaining | xschem's behaviour, documented by its manual only | our rules, written in our documents and steppable in the debugger |
+    | Risk | xschem's rules change with its version; GUI side effects in batch runs (the warnings of section 2) | we must match xschem's meaning where we claim to (what is "inside" uses the symbol's box with texts in xschem) |
+
+    **Recommendation: our own selection**, because our operations need to know exactly which records they change, and xschem cannot report
+    that for wires. Use xschem's commands in two places: (1) as a check, on a sample of schematics, that our selection agrees with xschem's
+    where both claim the same thing (`select_inside` against our rectangle selection; `connected_nets` against our block); (2) to show a
+    selection to the designer in the open window (`select` each instance, `zoom_selected`) before an operation is applied.
+
+    ### 4.3 Bounding boxes
+
+    Three different boxes are useful, and should not be mixed up:
+
+    | Box | What it covers | Where it comes from |
+    |---|---|---|
+    | connection box | wire ends and pin points | what the rating already uses (`points` in `lib/xsch_rate.py`): enough for "every coordinate positive" and the aspect ratio |
+    | graphic box | the symbols' drawn shapes (boxes, lines, polygons, arcs), rotated and flipped with each instance | the `.sym` files, parsed once per symbol by `lib/xsch_parser.py`; what spacing and collision rules need |
+    | box with texts | the above plus label and attribute texts | needs the width of each text in its font; xschem estimates it (and gets slightly different numbers without a window, 4.1); SimLib `tools/dsp_schematic.py` `text_w()` measures with the real font (Sans via fc-match) |
+
+    **Recommendation: our own** `bbox(records)` giving the graphic box, with texts added through `text_w()` where an operation needs them,
+    checked once on a sample against xschem's `instance_bbox` (the symbol part) and `get bbox_selected`.
+
+    ### 4.4 Moving
+
+    - A **rigid move** (everything connected to a group moves with it) changes only places: our `shifted`, as for the 440 title moves, with
+      the netlist compared before and after. No wire needs to change shape.
+    - A **move that stretches wires** (the group moves, the wires to the rest of the drawing follow): xschem's `move_objects dx dy stretch`
+      does it, and doing it ourselves means re-routing wires. Use xschem for it (a batch run: select, `move_objects dx dy stretch`,
+      `saveas`), with the same netlist check.
+
+    ## 5. Every command
+
+    The command, the manual's first sentence, the verdict (section 1) and, where useful, why or what for. Groups in the order of a typical
+    job: files, hierarchy, selecting, transforming, creating, attributes, queries, checks, highlighting, view, then what we do not need.
+  tail: |
+
+    ## 6. Decisions for the designer
+
+    1. **Selection: our own, with xschem as a check and for showing** (section 4.2). Alternative: do operations inside xschem (select, then
+       `move_objects` and `saveas`), which needs no selection code but cannot tell us exactly what changed.
+    2. **Bounding box: our own graphic box, texts by `text_w()` when needed** (section 4.3). Alternative: ask xschem (`instance_bbox`) for
+       each symbol once and cache it, which matches xschem exactly but carries its text estimates.
+    3. **Stretching moves: xschem's `move_objects ... stretch`** (section 4.4), until we have a reason to route wires ourselves.
+    4. **The helper module `lib/xschem_tcl.py`** (section 3): to be written with the first operation that needs it.
+    5. **Port 2021 open to the network** (section 2): leave it, limit it with a firewall rule, or turn it off when not needed.
+
+    ## 7. Words
+
+    | Word | Meaning here |
+    |---|---|
+    | Tcl | the scripting language xschem is built on; its commands are words separated by spaces, `[...]` runs a command, `{...}` quotes |
+    | xschem command | a Tcl command starting with `xschem` (`xschem select ...`); section 5 lists all |
+    | batch run | one xschem process for one job: start, run a script, exit |
+    | session | one xschem process kept running, receiving commands over TCP |
+    | TCP port | a numbered network endpoint; xschem's server answers on it |
+    | Xvfb | a display server with no screen; xschem draws into it, so a session needs no window on the desktop |
+    | selection | the objects an operation will act on |
+    | oracle | an independent program whose answers we compare ours with, on samples, to find our mistakes |
+    | bounding box | the smallest rectangle (x1 y1 x2 y2) containing a set of objects; three kinds in section 4.3 |
+    | rigid move | every object of the group and everything attached to it moves by the same amount; no wire changes shape |
+    | stretch | a move in which wires attached to the moved group keep their other end and change shape |
+  written: "Written: $doc ($n commands; $counts)"
+  new: "New in the manual, not yet classified (listed in the document as ?): $names"
+  gone: "In the YAML but no longer in the manual: $names"
+  version_ok: "xschem $version: the verdicts were made for it"
+  version_changed: "xschem is $version, the verdicts were made for $classified: run vy tools/xschem_commands_doc.py, classify any new command in tools/xschem_commands_doc.yaml, then set classified_for"
+  example_head: "The command list of $manual, step by step:"
+  example_step: "\n$name (line $line): $what"
+  example_value: "  $var = $val   $meaning"
+  example_end: "\n$command: group $group, verdict $verdict"
+  debug_head: "Python's debugger: c = to the next stop, n = next line, s = into a call, p NAME = print, q = quit."

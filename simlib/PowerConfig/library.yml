@@ -1,0 +1,50 @@
+# Per-library parameters for characterization (docs/Library_Characterization.md,
+# stage S0). One file per standard-cell library; a new technology gets its
+# own copy. Read by characterize_ff.py; the older tools still hold some of
+# these values in code (listed in docs/Library_Characterization.md, "Migration").
+
+library: std28 (diglib28)
+cell_models:                       # Verilog behavioural models, circuit=async|sync
+  - ~/.xschem/std28_lib/diglib28_vl.v
+  - ~/.xschem/std28_lib/cstm_diglib28_vl.v
+symbol_root: ~/.xschem/verilogParse/lib/std28_lib     # <lib>/sym/*.sym, <lib>/sch/*.sch
+testbench_lib: km_tb_lib            # where generated TST_* schematics go
+
+conditions:                         # every SPICE characterization run
+  vdd_v: 0.8
+  temp_c: 53
+  per_ps: 100.0
+  tran_step: 0.5p
+
+dummy_load:                         # on every characterized output (zeroed in the fit)
+  symbol: diglib28/sym/IDL_INV1.sym
+  cap_f: 5.0e-15
+
+flip_flops:
+  # Pin roles by name: the clock (CP's complement CN is driven inverted),
+  # asynchronous set/reset/init pins (pulsed at the start: active-high
+  # names go 1 -> 0, active-low names 0 -> 1), everything else is data.
+  # Static pins hold a constant level (D0 of DX/DEX: the init value sampled
+  # while INIT is high) instead of the data stimulus.
+  clock_pins: [CLK, CP]
+  clock_complement: {CP: CN}
+  async_high: [R, S, INIT, RST, SET]
+  async_low: [RN, SN, INITN, RSTN, SETN]
+  static_low: [D0, Q0]       # X-cell init value: D0 (DX), Q0 (DUX, DLUX symbols)
+  static_high: []
+  # Standard stimulus, in clock periods. The clock starts low, rises at
+  # 1/2 PER and falls (samples) on every period boundary; data changes at
+  # data_phase PER, between a falling and the next rising edge. Pin names
+  # are the flip-flop's own, traced through any driver cells.
+  async_pulse_per: 0.1
+  data_phase: 0.25
+  quiet_periods: 8                  # data held at 0
+  active_periods: 8                 # data pins count in binary (pin i = bit i; a D pin alternates)
+  toggle_periods: 6                 # toggle_pins at 1, other data at 0 (T and JK cells toggle)
+  toggle_pins: [T, J, K]
+  enable_pins: [U]                  # update enable: held at 1 through the binary count (DUR/DEUR)
+  # Window search over the digital change list.
+  window_min: 2
+  window_max: 4
+  # Internal nodes the Verilog models use; solved from the windows.
+  internal_nodes: [CLKB, STATE]

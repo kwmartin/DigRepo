@@ -1,0 +1,19 @@
+cell: DG_DIFF_BFR
+top: TST_DIFF_BFR
+temp_c: 53.0
+vdd_v: 0.8
+inputs:
+  - DP
+  - DN
+n_states: 4
+states_from: transient
+mean: 2.782336e-07
+by_state:
+    '00': 7.895736000000001e-05
+    '01': 2.782336e-07
+    '10': 2.782336e-07
+    '11': 0.0001282512
+contention_states:
+  - '00'
+  - '11'
+mean_all_states: 5.19412568e-05

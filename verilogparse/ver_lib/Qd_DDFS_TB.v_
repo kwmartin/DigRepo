@@ -1,0 +1,302 @@
+// expanding   symbol:  sym/Qd_DDFS.sym # of pins=13
+// sym_path: /home/martin/.xschem/dig_lib/sym/Qd_DDFS.sym
+// sch_path: /home/martin/.xschem/dig_lib/sym/Qd_DDFS.sch
+`timescale 1ps / 10fs
+module Qd_DDFS
+(
+  input wire [19:0] FRQ,
+  input wire [15:0] R0R_SET,
+  input wire [11:0] R1R_SET,
+  input wire [11:0] R4R_SET,
+  input wire [15:0] R0Q_SET,
+  input wire [11:0] R1Q_SET,
+  input wire [11:0] R4Q_SET,
+  input wire INIT,
+  input wire CLK,
+  input wire VDD,
+  input wire VSS,
+  output wire [11:0] SINE,
+  output wire [11:0] COS
+);
+wire [15:0] QD_ ;
+wire [15:0] RL_ ;
+wire [15:0] net1 ;
+wire [15:0] net2 ;
+
+
+Qd_Accum
+#(
+.circuit ( "subcirc" )
+)
+Qd_Accum ( 
+ .FRQ( FRQ[19:0] ),
+ .R0R_SET( R0R_SET[15:0] ),
+ .INIT( INIT ),
+ .CLK( CLK ),
+ .VDD( VDD ),
+ .VSS( VSS ),
+ .RL_( RL_[15:0] ),
+ .R0Q_SET( R0Q_SET[15:0] ),
+ .QD_( QD_[15:0] )
+);
+
+
+Sine
+#(
+.circuit ( "subcirc" )
+)
+SINE1 ( 
+ .R0_( net1[15:0] ),
+ .R1_SET( RL_[15:4] ),
+ .R2_SET( R1R_SET[11] ),
+ .R4_SET( R4R_SET[11:0] ),
+ .INIT( INIT ),
+ .CLK( CLK ),
+ .VDD( VDD ),
+ .VSS( VSS ),
+ .O_( SINE[11:0] )
+);
+
+
+Sine
+#(
+.circuit ( "subcirc" )
+)
+COS1 ( 
+ .R0_( net2[15:0] ),
+ .R1_SET( QD_[15:4] ),
+ .R2_SET( R1Q_SET[11] ),
+ .R4_SET( R4Q_SET[11:0] ),
+ .INIT( INIT ),
+ .CLK( CLK ),
+ .VDD( VDD ),
+ .VSS( VSS ),
+ .O_( COS[11:0] )
+);
+
+// subcirc //
+endmodule
+
+`timescale 1ps / 10fs
+module Qd_DDFS
+#(
+  parameter circuit = "subcirc"
+)
+(
+  input wire [19:0] FRQ,
+  input wire [15:0] R0R_SET,
+  input wire [11:0] R1R_SET,
+  input wire [11:0] R4R_SET,
+  input wire [15:0] R0Q_SET,
+  input wire [11:0] R1Q_SET,
+  input wire [11:0] R4Q_SET,
+  input wire INIT,
+  input wire CLK,
+  input wire VDD,
+  input wire VSS,
+  output wire [11:0] SINE,
+  output wire [11:0] COS
+);
+wire [15:0] QD_ ;
+wire [15:0] RL_ ;
+wire [15:0] net1 ;
+wire [15:0] net2 ;
+
+
+Qd_Accum
+#(
+.circuit ( "subcirc" )
+)
+Qd_Accum ( 
+ .FRQ( FRQ[19:0] ),
+ .R0R_SET( R0R_SET[15:0] ),
+ .INIT( INIT ),
+ .CLK( CLK ),
+ .VDD( VDD ),
+ .VSS( VSS ),
+ .RL_( RL_[15:0] ),
+ .R0Q_SET( R0Q_SET[15:0] ),
+ .QD_( QD_[15:0] )
+);
+
+
+Sine
+#(
+.circuit ( "subcirc" )
+)
+SINE1 ( 
+ .R0_( net1[15:0] ),
+ .R1_SET( RL_[15:4] ),
+ .R2_SET( R1R_SET[11] ),
+ .R4_SET( R4R_SET[11:0] ),
+ .INIT( INIT ),
+ .CLK( CLK ),
+ .VDD( VDD ),
+ .VSS( VSS ),
+ .O_( SINE[11:0] )
+);
+
+
+Sine
+#(
+.circuit ( "subcirc" )
+)
+COS1 ( 
+ .R0_( net2[15:0] ),
+ .R1_SET( QD_[15:4] ),
+ .R2_SET( R1Q_SET[11] ),
+ .R4_SET( R4Q_SET[11:0] ),
+ .INIT( INIT ),
+ .CLK( CLK ),
+ .VDD( VDD ),
+ .VSS( VSS ),
+ .O_( COS[11:0] )
+);
+
+// subcirc //
+endmodule
+
+// expanding   symbol:  sym/Qd_Accum.sym # of pins=9
+// sym_path: /home/martin/.xschem/dig_lib/sym/Qd_Accum.sym
+// sch_path: /home/martin/.xschem/dig_lib/sym/Qd_Accum.sch
+`timescale 1s / 10fs
+module Qd_Accum
+(
+  input wire [19:0] FRQ,
+  input wire [15:0] R0R_SET,
+  input wire INIT,
+  input wire CLK,
+  input wire VDD,
+  input wire VSS,
+  output reg [15:0] RL_,
+  input wire [15:0] R0Q_SET,
+  output reg [15:0] QD_
+);
+wire CLKB ;
+wire CO0Q ;
+wire CO0R ;
+wire CO1Q ;
+wire CO1R ;
+wire [3:0] ADDR1Q_ ;
+wire [15:0] ADDR0R_ ;
+wire [15:0] ADDR0Q_ ;
+wire [4:0] R1R_ ;
+wire [3:0] ADDR1R_ ;
+wire [4:0] R1Q_ ;
+
+
+regstr
+#(
+.nbits ( 5 ) ,
+.nregs ( 1 ) ,
+.circuit ( "sync" )
+)
+R2R ( 
+ .IN( {CO1R,ADDR1R_[3:0]} ),
+ .CLK( CLKB ),
+ .QP( R1R_[4:0] ),
+ .INIT( INIT )
+);
+
+
+rgstr
+#(
+.nbits ( 16 ) ,
+.nregs ( 1 ) ,
+.circuit ( "sync" )
+)
+R0R ( 
+ .IN( ADDR0R_[15:0] ),
+ .INIT( INIT ),
+ .QP( RL_[15:0] ),
+ .SET( R0R_SET[15:0] ),
+ .CLK( CLKB )
+);
+
+
+addr
+#(
+.nbits ( 16 ) ,
+.circuit ( "async" )
+)
+ADDR0R ( 
+ .A( FRQ[19:4] ),
+ .CI( R1R_[4] ),
+ .QP( ADDR0R_[15:0] ),
+ .B( RL_[15:0] ),
+ .CO( CO0R )
+);
+
+
+addr
+#(
+.nbits ( 4 ) ,
+.circuit ( "async" )
+)
+ADDR1R ( 
+ .A( FRQ[3:0] ),
+ .CI( VSS ),
+ .QP( ADDR1R_[3:0] ),
+ .B( R1R_[3:0] ),
+ .CO( CO1R )
+);
+
+
+regstr
+#(
+.nbits ( 5 ) ,
+.nregs ( 1 ) ,
+.circuit ( "sync" )
+)
+R1Q ( 
+ .IN( {CO1Q,ADDR1Q_[3:0]} ),
+ .CLK( CLKB ),
+ .QP( R1Q_[4:0] ),
+ .INIT( INIT )
+);
+
+
+rgstr
+#(
+.nbits ( 16 ) ,
+.nregs ( 1 ) ,
+.circuit ( "sync" )
+)
+R0Q ( 
+ .IN( ADDR0Q_[15:0] ),
+ .INIT( INIT ),
+ .QP( QD_[15:0] ),
+ .SET( R0Q_SET[15:0] ),
+ .CLK( CLKB )
+);
+
+
+addr
+#(
+.nbits ( 16 ) ,
+.circuit ( "async" )
+)
+ADDR0Q ( 
+ .A( FRQ[19:4] ),
+ .CI( R1Q_[4] ),
+ .QP( ADDR0Q_[15:0] ),
+ .B( QD_[15:0] ),
+ .CO( CO0Q )
+);
+
+
+addr
+#(
+.nbits ( 4 ) ,
+.circuit ( "async" )
+)
+ADDR1Q ( 
+ .A( FRQ[3:0] ),
+ .CI( VSS ),
+ .QP( ADDR1Q_[3:0] ),
+ .B( R1Q_[3:0] ),
+ .CO( CO1Q )
+);
+
+// subcirc //
+endmodule

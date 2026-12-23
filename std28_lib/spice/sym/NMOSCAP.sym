@@ -1,0 +1,25 @@
+v {xschem version=3.4.8RC file_version=1.2
+* xschem is copyright 2022 Stefan Frederik Shippers
+* converted from Viewdraw V51
+}
+G {}
+K {type=primitive
+format="@spiceprefix@name @pinlist NMOSCAP WR=@WR LR=@LR M=@M"
+template="name=X1 spiceprefix=X MODEL=NMOSCAP WR='F1*20' LR='F1*10' M=1"
+generic_type="MODEL=string WR=string LR=string M=integer"
+spiceprefix=X
+MODEL=NMOSCAP
+}
+V {}
+S {}
+F {}
+E {}
+L 4 60 0 60 40 {}
+L 4 60 20 100 20 {}
+L 4 0 20 40 20 {}
+B 5 97.5 17.5 102.5 22.5 {name=P dir=inout sim_pinnumber=1}
+B 5 -2.5 17.5 2.5 22.5 {name=N dir=inout sim_pinnumber=2}
+A 4 15 20 25 -53.130102 106.260205 {}
+T {CU=18fF} 70 40 0 0 0.2 0.2 {font=Monospace}
+T {@name} 0 -30 0 0 0.2 0.2 {}
+T {@symname} 5 60 0 0 0.2 0.2 {}

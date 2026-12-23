@@ -1,0 +1,107 @@
+program: tools/cordic_timing.py
+analyzed: '2026-12-17'
+machine: g23
+model: sonnet
+source: cc68c973ddc2
+complete: true
+overview: |-
+  The program takes circuit names, r16 or bf14, on the command line. With none given, it handles all configured circuits. Cordic is a method that rotates a value using simple steps. A phase is the rotation angle given as input.
+  It writes bench files, which are input sequences for a simulation, from the settings in its YAML (a text data format) file.
+  It runs static timing analysis (finding the slowest signal delays without simulating input values). This gives the shortest clock period for each register bank (a group of flip-flops, which are one-bit memory cells, sharing a name).
+  It then runs tools/tp_run.py to get the power of each circuit and sequence. That tool also checks the computed values, according to the file's description.
+  It prints the results, writes report.yaml in the output folder, and exits with code 1 if any tp_run call fails.
+overview_check: 00455e21373e
+lines:
+  1: setup
+  28: phases
+  35: write_spec
+  47: stages
+  66: power
+  76: main
+  101: setup#2
+tasks:
+  setup:
+    lines: 1-25
+    hash: 1d22354cef92
+    summary: Imports libraries and project modules, then loads the settings.
+    check: d8a103d51da2
+    text: |-
+      The script imports standard modules, plus NumPy (np, a library for number arrays) and yaml (reads and writes YAML).
+      ROOT is the folder two levels above this script, which is the project root. Its lib and tools folders are put at the front of the import search path.
+      From the project, it imports csc (cordic_struct_check, which supplies circuit settings and inputs), Flat (a flattened netlist, meaning the circuit as one list of parts), and sta and path (timing analysis).
+      setTmplt is a small function that fills the $placeholders of a text template from a dictionary.
+      CFG holds the settings from the YAML file with the same name as the script.
+      TXT holds its text templates, PER the clock period in ps (picoseconds, trillionths of a second), and OUT the output folder.
+  phases:
+    lines: 28-32
+    hash: 77c977a1b215
+    summary: Builds the list of phase values for one input sequence.
+    check: a492f2a7ffb4
+    text: |-
+      The input seq describes one sequence. n is the number of clock periods, taken from the settings.
+      If seq has a 'step' value, phase number i is i times step. It wraps around at 2 to the power 20 (written 1 << 20).
+      Otherwise, a random generator is started with seq['seed']. It draws n random whole numbers from 0 up to, but not including, 2 to the power 20. The fixed seed makes the same numbers every run.
+      The result is a NumPy array of n phases.
+  write_spec:
+    lines: 35-44
+    hash: d1d391b239ef
+    summary: Writes one bench file holding a circuit's input values over time.
+    check: 58f7767ae6fd
+    text: |-
+      Inputs are the circuit name, its settings c, a sequence label and the sequence seq.
+      csc.inputs turns the phases into a set of values d for each input signal. n is the number of periods.
+      The helper at(k, t) gives the value of input k at period t. For X0 and Y0 only, it looks 'advance' periods earlier, but never before period 0.
+      The first time entry, at time 0, sets CLK to 0, VDD (supply) to 1, VSS (ground) to 0, and every input to its first value.
+      Each later period t sets all inputs at (t + input_change) times PER. input_change is a fraction or offset in periods from the settings.
+      The file is named name_label.yml in the output folder. It holds a header from a template, then YAML with the module name, the PER constant, the finish time of n periods and the time entries.
+      It returns the file path and the list of input names.
+  stages:
+    lines: 47-63
+    hash: 20501560931d
+    summary: Finds each register bank's required clock period and the slowest path.
+    check: 72b1acf4c3ca
+    text: |-
+      Inputs are the circuit name, the flattened netlist f and the input names.
+      sta computes arrival times, meaning when each net (a wire) changes. Inputs not listed as constant start at input_change times PER.
+      It looks at every flip-flop (a 'flop' leaf, a one-bit memory cell). Its clock time is the first of the two arrival values on its first control pin.
+      For each data pin with a known arrival, late is the second arrival value, the latest one.
+      setup is how long data must be stable before the clock. It is the negated smallest of the rise and fall setup limits.
+      The needed period is late minus clock plus setup.
+      The bank name is the part of the flip-flop name before "[". For each bank, only the row with the largest need is kept.
+      The bank with the largest need overall is the worst one. path traces the signal route to its data net.
+      It returns the bank table and that path. The name argument is not used.
+  power:
+    lines: 66-73
+    hash: a89687e4d5b3
+    summary: Runs the power tool on one bench file and reads its results.
+    check: 8beb1d9e79c4
+    text: |-
+      Inputs are the circuit name, the netlist f and the bench file path spec.
+      It runs tools/tp_run.py with the same Python interpreter, from the project root. The options are --periods 0, --swift and --no-reg-activity. The environment variable CARRYSAVE_SWIFT is set to 1.
+      The tool's normal and error output are saved to a .log file in the output folder, named after the bench file.
+      If the run fails (nonzero exit code), the last 3000 characters of each output are printed.
+      It then reads power_tree.yaml and power.yaml from out/tp/ in a folder named after the netlist in lower case.
+      It returns the exit code, the power data and the power tree. The files are read even after a failed run.
+  main:
+    lines: 76-98
+    hash: 83fc6d561a25
+    summary: Runs timing and power for each circuit and writes the report.
+    check: 10fb27110501
+    text: |-
+      It creates the output folder. The circuits come from the command line, or else all circuits in csc's settings.
+      For each circuit, it loads the netlist and writes one bench file per configured sequence.
+      It calls stages with the input names from the first bench file. It prints a line per register bank, with times rounded to one decimal.
+      It then prints the slowest path, one step per line.
+      It records the number of flip-flops, the number of other gates and each bank's shortest period in ps.
+      For each sequence, it calls power. Any nonzero exit code marks the whole run as bad.
+      It records mean power in uW (microwatts) and mean energy in fJ (femtojoules, tiny energy units), split into parts. It prints the power, the total energy and the leakage part (energy lost even without switching).
+      At the end it writes report.yaml and exits with 1 if anything failed, else 0.
+      The power tree returned by power is not used.
+  setup#2:
+    lines: 101-102
+    hash: ca1d766e1f08
+    summary: Calls main when the file is run as a script.
+    check: 26401e86de87
+    text: |-
+      The check on __name__ is true only when the file is run directly.
+      In that case main is called, which does all the work. Importing the file does not call main, though the setup at the top still runs.

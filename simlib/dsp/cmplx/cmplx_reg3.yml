@@ -1,0 +1,35 @@
+# CMPLX_REG3: CMPLX_REG2 with its start value brought out (designer 2026-11-27, for the complex resonator
+# CMPLX_RSNTR1): INIT loads (XRO + jXQO) = XR0 + jXQ0 through the registers' SET_ inputs, instead of clearing
+# them (CMPLX_REG2 ties SET_ to 0, so a resonator built on it would start, and stay, at 0). Otherwise as
+# CMPLX_REG2: (XRO + jXQO) <= ((XR + jXQ)(c + jd)) / 2^19 on each falling CLK edge, KM_CMPLX_MULT4 + two KM_REGS20.
+block: {name: CMPLX_REG3, desc: "registered signed complex product with start value XR0 + jXQ0, KM_CMPLX_MULT4 + two KM_REGS20", circuit: sync}
+inputs:
+  - {name: XR, width: 20}
+  - {name: XQ, width: 20}
+  - {name: RC, width: [16, 24]}
+  - {name: QC, width: [16, 24]}
+  - {name: XR0, width: 20}
+  - {name: XQ0, width: 20}
+  - {name: INIT, width: 1}
+  - {name: CLK, width: 1}
+outputs:
+  - {name: XRO, width: 20}
+  - {name: XQO, width: 20}
+cells:
+  KM_CMPLX_MULT4: {file: ../km_signed/km_cmplx_mult4.yml, sym: km_lib/sym/KM_CMPLX_MULT4.sym}
+  KM_REGS20:      {file: km_regs20.yml, sym: km_lib/sym/KM_REGS20.sym, model: regs, state: true}
+  BUF20_1X1:      {sym: diglib28/sym/BUF20_1X1.sym, model: buf}
+instances:
+  - {name: BUFC, cell: BUF20_1X1, level: 0, pins: {IN: "CLK", OUT: "CLKB"}, note: "register clock"}
+  - {name: MLT, cell: KM_CMPLX_MULT4, level: 1,
+     pins: {XR: "XR[19:0]", XQ: "XQ[19:0]", RC: "RC[15:0][23:0]", QC: "QC[15:0][23:0]",
+            OR: "OR[23:0]", OQ: "OQ[23:0]", OVFR: "OVFR", OVFQ: "OVFQ"},
+     note: "OR, OQ = product / 2^16; OVFR, OVFQ unconnected (labelled stubs)"}
+  - {name: REGR, cell: KM_REGS20, level: 2,
+     pins: {CLK: "CLKB", INIT: "INIT", IN_: "OR[22:3]", SET_: "XR0[19:0]", QP: "XRO[19:0]", QN: "XRN_[19:0]"},
+     note: "XRO <= OR[22:3]; INIT loads XR0"}
+  - {name: REGQ, cell: KM_REGS20, level: 2,
+     pins: {CLK: "CLKB", INIT: "INIT", IN_: "OQ[22:3]", SET_: "XQ0[19:0]", QP: "XQO[19:0]", QN: "XQN_[19:0]"},
+     note: "XQO <= OQ[22:3]; INIT loads XQ0"}
+# Bench protocol (CarrySave tools/arch_vectors.py): INIT high over the first edge, then one vector per period.
+bench: {protocol: clocked, init: INIT}

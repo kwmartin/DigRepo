@@ -1,0 +1,142 @@
+# Text of docs/Clock_Gating_STA.md (generated: vy docs/gen_doc.py docs/Clock_Gating_STA.yaml).
+# Edit this file, not the .md. A literal dollar sign is written $$.
+title: "Choosing flip-flops to clock-gate: static timing analysis and power"
+intro: |
+  This procedure answers one question for a digital design: which flip-flops should be replaced by
+  their self-clock-gated twin to reduce power, without breaking timing? It is one of the changes of
+  step 7 of the power-reduction procedure ([Power_Reduction.md](Power_Reduction.md)).
+
+  A **self-clock-gated twin** is a flip-flop with the same pins and function as an ungated one, whose
+  internal clock stops in every cycle in which its output would not change (the pairs are listed in
+  `PowerConfig/flip_flops.yml` and [Flip_Flops.md](Flip_Flops.md)). It saves the clock energy of
+  the idle cycles, but each change of its output costs more, and its data inputs need more time
+  before the clock edge (setup). So gating pays only for flip-flops that change rarely, and only
+  where the timing has room for the longer setup.
+
+  The tool is `SimLib/sta_margin.py`. Its settings are in `PowerConfig/sta_settings.yml`. The
+  development plan is `~/.claude/plans/sta-margin-for-clock-gating.md`.
+howto: |
+  1. **Simulate the test bench in iVerilog** (Main UI, Simulator iVerilog, Run Simulation). Run long
+     enough that every flip-flop changes as often as in real use: for a counter, at least one full
+     count. The run writes `~/.xschem/simulations/<tb>_tb.vcd` (`<tb>` in lower case).
+  2. **Check that every cell has timing data:**
+     `vy sta_margin.py --check DUT` (DUT = the block the test bench instantiates, e.g. KM_CNTR8D).
+     A cell listed under "No delay data" must be characterized first; the report gives the command
+     (`vy gate_line.py std28 CELL --all`, about a minute per gate).
+  3. **Check the timing as drawn:** `vy sta_margin.py --margins DUT`. Every margin must be ≥ 0. If
+     not, the design is too slow for the period (`period_ps` in `sta_settings.yml`): fix that first.
+  4. **Find the flip-flops to gate:**
+     `vy sta_margin.py --write DUT --tb TB --vcd ~/.xschem/simulations/<tb>_tb.vcd`
+     (TB = the test bench, e.g. TST_CNTR8D). Read `PowerConfig/<TB>/gating_candidates.md`: one row per
+     flip-flop, sorted by the power gating it would save; **recommended = yes** means the design still
+     meets timing with it gated and the power saved is positive.
+  5. **Make the change:** in the schematic, replace each recommended flip-flop by its twin (the
+     "twin" column). Then repeat steps 1, 3 and 4: the margins must still be ≥ 0, and the estimate
+     of the whole block (`block_power.py`, Power_Reduction.md step 7) should fall by about the
+     "saved" total.
+  6. **Optional, slow: check against SPICE.** Run the bench in SPICE (Main UI) and
+     `vy sta_margin.py --margins DUT --sim <run folder>/<TB>.raw`. No net may settle later than the
+     static analysis predicts. This takes far longer than iVerilog, so it is for validating the
+     procedure on a new kind of design, not for every change.
+reference:
+  - heading: "1. Terms"
+    body: |
+      - **End point I**: a data input of a flip-flop (not its clock, reset or set), or the enable
+        input of a clock gate.
+      - **Start point J**: a flip-flop output, or an input of the test bench.
+      - **Path**: the chain of gates from J to I. Its delay **D** is the sum of each gate's **DLY1**:
+        the 50 % input to 50 % output delay of that gate driving a load of width 54
+        (`TechCal/std28/gate_table.yml`, `dly_ps[1]`; [StaticAnalysis_101.md](StaticAnalysis_101.md)
+        §2.2). For each gate input, the worst of its rising and falling delays is used, taken from
+        changes of that input alone.
+      - **Clock arrival**: the time from the active (falling) edge at the clock port of the design to
+        the edge at a flip-flop's clock pin, the sum of DLY1 through the clock buffers and gates.
+      - **Clock-to-Q**: the time from the edge at a flip-flop's clock pin to its output changing
+        (`PowerConfig/ff_sta.yml`, worst edge).
+      - **Setup of I**: how long before the next edge at the flip-flop's clock pin its input must
+        have settled (`ff_sta.yml`, the worst edge: the delay inside the cell to its master latch plus
+        the latch's own setup). For a clock gate's enable: `PowerConfig/block_timing.yml`, `e_setup`.
+      - **KMARGIN**: the derating of the gate delays, 0.25 (designer, 2026-11-21).
+  - heading: "2. The margin"
+    body: |
+      For every end point I, with J the start of its worst path:
+
+          MARGIN-I-J = period + clock arrival(I) - (1 + KMARGIN) * D - (clock arrival(J) + clock-to-Q(J)) - setup(I)
+
+      A test-bench input starts at time 0 instead of clock arrival + clock-to-Q. The worst path is
+      found for every end point in one pass over the design (the longest path through the gates,
+      in topological order), not by trying every path: the number of paths grows exponentially,
+      the one-pass method is linear in the number of gates. `--brute` also tries every path (small
+      designs only) and must give the same result.
+
+      A combinational loop stops the run with its instances listed; it must be cut at a named pin
+      (`loop_breaks` in `sta_settings.yml`).
+  - heading: "3. Gating one flip-flop"
+    body: |
+      For each flip-flop with a twin, the whole design is analysed again with that one flip-flop
+      replaced: its own inputs get the twin's (longer) setup, and every path it launches gets the
+      twin's clock-to-Q. It may be gated when the worst margin of the design stays ≥ 0. The report
+      also gives the worst margin with all recommended flip-flops gated together.
+  - heading: "4. The power saved"
+    body: |
+      Each flip-flop's energy per clock cycle comes from its SPICE calibration
+      (`PowerConfig/_cell_capacitances.yml`; [Power_Estimation.md](Power_Estimation.md) §5),
+      with E = ½·C·VDD² per change:
+
+      - clock part: the CP and CN pins change twice per cycle (zero in a gated twin);
+      - state part: once per change of the output;
+      - leakage.
+
+      The activity **a** of a flip-flop is the number of changes of its output per clock cycle in the
+      iVerilog run. The **clock duty** is how often its clock pin really toggles (less than 1 behind a
+      block clock gate). Then, at the period T:
+
+          P = (clock duty · E_clock + a · E_state) / T + leakage
+          saved = P(ungated) - P(twin)
+
+      Gating saves power only below the **break-even activity**, where saved = 0. Each drawn cell's
+      own calibration is used; if one of the two has none, the calibrated pair it is modelled on is
+      used for both (marked "borrowed").
+  - heading: "5. Files"
+    body: |
+      | File | What it holds |
+      |---|---|
+      | `PowerConfig/sta_settings.yml` | period, KMARGIN, delay column, pin roles, borrowed timing, twins not in flip_flops.yml, clock-gate enable setups, loop breaks |
+      | `PowerConfig/<TB>/timing_margins.yml` | every end point: its worst path gate by gate, D, setup, clock arrival, margin (KMARGIN and 0) |
+      | `PowerConfig/<TB>/gating_candidates.yml` | per flip-flop: twin, margins when gated, activity, clock duty, power gated and ungated, saved, break-even activity, recommended |
+      | `PowerConfig/<TB>/gating_candidates.md` | the same as a table (generated from the .yml) |
+  - heading: "6. Commands"
+    body: |
+      | Command | What it does |
+      |---|---|
+      | `vy sta_margin.py --check DUT` | which cells have delay data; pin roles of the flip-flops |
+      | `vy sta_margin.py --nets DUT` | the flat nets, with undriven or doubly driven nets |
+      | `vy sta_margin.py --margins DUT [--brute]` | the margin of every end point |
+      | `vy sta_margin.py --margins DUT --sim RAW` | the static analysis against a SPICE run (slow) |
+      | `vy sta_margin.py --gating DUT` | which flip-flops may be gated (timing only) |
+      | `vy sta_margin.py --power DUT --vcd VCD` | the power saved by gating each one |
+      | `vy sta_margin.py --write DUT --tb TB --vcd VCD` | writes the three files of §5 |
+  - heading: "7. Worked example: KM_CNTR8D (TST_CNTR8D), period 150 ps"
+    body: |
+      An 8-bit loadable down counter, eight TLDR_6X2 flip-flops in two 4-bit halves.
+
+      - Timing: worst margin 45.09 ps at the load inputs L, path CNTR1/TLD3 → NAND3 → NOR5 → NAND4 →
+        INV_0 → NAND1 → INV1 → LD (D = 32.0 ps). Gating any one flip-flop leaves 17.8 ps.
+      - Checked against SPICE (260 cycles): no net settled later than predicted; the static analysis
+        was 12-29 ps pessimistic.
+      - Power (260-cycle iVerilog run): break-even activity 0.187. Bit 0 changes every cycle
+        (a = 1.0), bit 7 once in 80 cycles. Five flip-flops are recommended (CNTR1/TLD0-3 and
+        CNTR0/TLD3, a ≤ 0.13), saving 44.2 µW of 256 µW; gating bits 0-2 would cost power.
+
+      CNTR8G, the same counter with its upper half behind a block clock gate (DIFF_BFRE), shows the
+      clock arrival at work: the gated half's clock arrives 12 ps later, which leaves 6.79 ps of
+      margin on the paths it launches into the lower half.
+  - heading: "8. Limits"
+    body: |
+      - The delays are at one load (DLY1), whatever the real fan-out; KMARGIN covers the difference.
+      - Only setup is checked, not hold.
+      - The load of the clock pins on the clock net is taken as the same for a flip-flop and its twin.
+      - Gating groups of flip-flops with one shared clock gate (4 or 8 bits) is not covered yet.
+      - Some cells still borrow another cell's timing (`borrowed_sync_timing` in `sta_settings.yml`):
+        TLDR_6X2 and TLDER_6X2 use TDR_6X2's and TDER_6X2's setup and clock-to-Q; DIFF_BFRE uses
+        DIFF_BFRE1's enable setup.

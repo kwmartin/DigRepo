@@ -1,0 +1,21 @@
+# KM_COEFF_MULT5: one signed product O = floor(C*SIG / 2^16) - (0..3), 24-bit two's complement, from the
+# table D[k] = k*C (KM_COEFF_GEN5) and the signal SIG. C is Q1.19 (2^19 = 1.0) within +-(2^19 - 1);
+# the 20-bit result is Y = O[22:3] (wired in the parent). No overflow flag: within that range
+# |C*SIG| <= (2^19 - 1)*2^19, so Y = C*SIG/2^19 always fits (designer dropped the flag, 2026-11-27).
+# Replaces KM_COEFF_MULT4 (unsigned C). CarrySave docs/records/change_list_2026-11-27.md.
+block: {name: KM_COEFF_MULT5, desc: "signed product O = C*SIG/2^16"}
+inputs:
+  - {name: SIG, width: 20}
+  - {name: D, width: [16, 24]}
+outputs:
+  - {name: O, width: 24}
+cells:
+  KM_CS_MULT3: {file: km_cs_mult3.yml, sym: km_lib/sym/KM_CS_MULT3.sym}
+  CLA24:       {sym: km_lib/sym/CLA24.sym, model: cla}
+  TI_LO:       {sym: diglib28/sym/TI_LO.sym, model: tilo}
+instances:
+  - {name: MULT, cell: KM_CS_MULT3, level: 1, pins: {SIG: "SIG[19:0]", D: "D[15:0][23:0]", S: "S[23:0]", C: "C[23:0]"},
+     note: "carry-save product"}
+  - {name: TILO_0, cell: TI_LO, level: 0, pins: {OUT: "Z"}, note: "CI = 0"}
+  - {name: CPA, cell: CLA24, level: 2, pins: {A: "S[23:0]", B: "C[23:0]", CI: "Z", S: "O[23:0]", CO: "CO", G: "G", P: "P"},
+     note: "O = S + C (mod 2^24); CO, G, P not used"}

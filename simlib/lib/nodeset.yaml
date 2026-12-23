@@ -1,0 +1,13 @@
+# Text written into a generated testbench for <bench>/nodeset.yml
+# (lib/spice_tb.py:gen_nodeset_lines; plan ~/.claude/plans/nodeset-initial-node-voltages.md).
+# nodeset: a starting guess for the operating point, released afterwards.
+# ic:      the voltages at t = 0; 'uic' is added to the tran line, so the operating point is skipped.
+directive:
+  nodeset: .nodeset
+  ic: .ic
+comment: '* initial node voltages from nodeset.yml (mode: $mode)'
+first: '$directive $items'
+cont: '+ $items'
+item: 'v($node)=$value'
+per_line: 4
+uic: ' uic'

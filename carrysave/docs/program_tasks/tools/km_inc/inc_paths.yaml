@@ -1,0 +1,28 @@
+program: tools/km_inc/inc_paths.py
+analyzed: '2026-12-22'
+machine: g22
+model: sonnet
+source: 22b15a234b2d
+complete: true
+overview: |-
+  The program reads a circuit netlist (the list of gates and the wires, or "nets", joining them) for TST_INCA.
+  It also reads a recorded list of timed net changes. An optional command-line number picks the period P (default 1).
+  For each output bus (a group of numbered signals) S, SB, SC and SD, it finds the bit that changed last.
+  It then walks backwards gate by gate, each time following the input that changed latest. This chain is the critical path, meaning the slowest chain of gates.
+  It prints each path with times in ps (picoseconds), gate names, fanout (number of things a net feeds) and load capacitance.
+overview_check: c8a64a8d5762
+lines:
+  1: setup
+tasks:
+  setup:
+    lines: 1-32
+    hash: 354dec0faec0
+    summary: Imports modules, loads the netlist and net changes, and picks the period.
+    check: 9924b50bd94a
+    text: |-
+      The code imports `json` (reads JSON, a text data format), `sys` (command-line arguments), `re` (regular expressions, which are text patterns) and `Path`. The lines shown never use `Path`.
+      It adds the folder `lib` to the module search path. It then imports the class `Flat` from `tp_netlist`.
+      `f` is a `Flat` object built from the file `tst_inca.yml`, given by a fixed full path. Later code uses it to find which gate drives each net, what each net feeds, and each net's load.
+      `ev` is the `events` list from `out/arch/tst_inca/net_changes.json`. Each event has four values: period, an unused value, net name and time.
+      The `lib` folder and the JSON file are relative paths, so they depend on the folder the program is run from.
+      `P` is the first command-line argument as a whole number, or 1 if none is given. Later code keeps only events from this period.

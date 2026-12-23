@@ -1,0 +1,27 @@
+# ff_sta.py settings (designer, 2026-10-22: option 3 -- the STA screens, with a
+# margin; delay-vs-load/slope tables come in a later timing phase).
+# Margins: the largest optimistic STA error found by ff_sta_validate.py
+# (PowerConfig/ff_sta_validation.yml): +2.75 ps ungated (JKDUS_7X2), +6.0 ps
+# gated (JKDEUS_7X2).
+# The STA can also be pessimistic: by up to 2.0 ps ungated (DLUR_6X2 U rise),
+# 4.5 ps gated (JKDEUR_7X2 L rise).
+# Verdict per timing case: PASS if slack >= margin_ps; FAIL if slack <
+# -fail_margin_ps; otherwise SPICE: directed SPICE (ff_spice_bench.py on
+# tb_directed) decides.
+margin_ps:
+  ungated: 3.0
+  gated: 5.0          # was 6.0; with the E-path correction the largest optimistic error is 4.63
+fail_margin_ps:
+  ungated: 2.0
+  gated: 5.0
+
+# Gated twins: a constant correction of the E path (master D -> EXOR -> E ->
+# feeder), per direction of the master's D, subtracted from the E limit.
+# Designer, 2026-10-22: the EXOR's input and load are the same in every gated
+# twin. Minimax fit to the 21 gated validation points (DLEUR, JKDEUR, JKDEUS):
+# residuals D rise -4.62..+4.63, D fall -2.37..+2.38 ps. A constant cannot do
+# better: the spread comes from the JK logic in front of D (slow internal edges),
+# also seen without the EXOR in JKDUS_7X2.
+e_path_correction_ps:
+  rise: 0.12
+  fall: 3.62

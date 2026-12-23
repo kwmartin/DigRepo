@@ -1,0 +1,72 @@
+v {xschem version=3.4.8RC file_version=1.3
+* xschem is copyright 2022 Stefan Frederik Shippers
+* converted from Viewdraw V51
+}
+G {}
+K {
+type=subcircuit
+format="@spiceprefix@name @pinlist  @symname "
+verilog_format="@MODEL #( .circuit( \\"@circuit\\\\\\" ) ) @name ( @pinlist );"
+template="name=X1 spiceprefix=X circuit=async MODEL=WRDS20_10"
+generic_type="VDD=string VSS=string MODEL=string circuit=string"
+extra="MODEL circuit"
+verilog_netlist=true
+schematic=../std28_lib/rom8x20_lib/sch/WRDS20_10.sch
+}
+V {}
+S {}
+F {}
+E {}
+B 5 97.5 327.5 102.5 332.5 {name=OUT0_[19:0] dir=out sim_pinnumber=0}
+L 4 100 330 90 330 {}
+T {OUT0_[19:0]} 88 330 0 1 0.2 0.2 {vcenter=true}
+B 5 97.5 307.5 102.5 312.5 {name=OUT1_[19:0] dir=out sim_pinnumber=1}
+L 4 100 310 90 310 {}
+T {OUT1_[19:0]} 88 310 0 1 0.2 0.2 {vcenter=true}
+B 5 97.5 287.5 102.5 292.5 {name=OUT2_[19:0] dir=out sim_pinnumber=2}
+L 4 100 290 90 290 {}
+T {OUT2_[19:0]} 88 290 0 1 0.2 0.2 {vcenter=true}
+B 5 97.5 267.5 102.5 272.5 {name=OUT3_[19:0] dir=out sim_pinnumber=3}
+L 4 100 270 90 270 {}
+T {OUT3_[19:0]} 88 270 0 1 0.2 0.2 {vcenter=true}
+B 5 97.5 227.5 102.5 232.5 {name=OUT5_[19:0] dir=out sim_pinnumber=5}
+L 4 100 230 90 230 {}
+T {OUT5_[19:0]} 88 230 0 1 0.2 0.2 {vcenter=true}
+B 5 97.5 207.5 102.5 212.5 {name=OUT6_[19:0] dir=out sim_pinnumber=6}
+L 4 100 210 90 210 {}
+T {OUT6_[19:0]} 88 210 0 1 0.2 0.2 {vcenter=true}
+B 5 97.5 187.5 102.5 192.5 {name=OUT7_[19:0] dir=out sim_pinnumber=7}
+L 4 100 190 90 190 {}
+T {OUT7_[19:0]} 88 190 0 1 0.2 0.2 {vcenter=true}
+B 5 97.5 167.5 102.5 172.5 {name=OUT8_[19:0] dir=out sim_pinnumber=8}
+L 4 100 170 90 170 {}
+T {OUT8_[19:0]} 88 170 0 1 0.2 0.2 {vcenter=true}
+B 5 97.5 147.5 102.5 152.5 {name=OUT9_[19:0] dir=out sim_pinnumber=9}
+L 4 100 150 90 150 {}
+T {OUT9_[19:0]} 88 150 0 1 0.2 0.2 {vcenter=true}
+B 5 97.5 127.5 102.5 132.5 {name=OUT10_[19:0] dir=out sim_pinnumber=10}
+L 4 100 130 90 130 {}
+T {OUT10_[19:0]} 88 130 0 1 0.2 0.2 {vcenter=true}
+B 5 97.5 107.5 102.5 112.5 {name=OUT11_[19:0] dir=out sim_pinnumber=11}
+L 4 100 110 90 110 {}
+T {OUT11_[19:0]} 88 110 0 1 0.2 0.2 {vcenter=true}
+B 5 97.5 87.5 102.5 92.5 {name=OUT12_[19:0] dir=out sim_pinnumber=12}
+L 4 100 90 90 90 {}
+T {OUT12_[19:0]} 88 90 0 1 0.2 0.2 {vcenter=true}
+B 5 97.5 67.5 102.5 72.5 {name=OUT13_[19:0] dir=out sim_pinnumber=13}
+L 4 100 70 90 70 {}
+T {OUT13_[19:0]} 88 70 0 1 0.2 0.2 {vcenter=true}
+B 5 97.5 47.5 102.5 52.5 {name=OUT14_[19:0] dir=out sim_pinnumber=14}
+L 4 100 50 90 50 {}
+T {OUT14_[19:0]} 88 50 0 1 0.2 0.2 {vcenter=true}
+B 5 97.5 27.5 102.5 32.5 {name=OUT15_[19:0] dir=out sim_pinnumber=15}
+L 4 100 30 90 30 {}
+T {OUT15_[19:0]} 88 30 0 1 0.2 0.2 {vcenter=true}
+B 5 -2.5 347.5 2.5 352.5 {name=VDD,VSS dir=in sim_pinnumber=16}
+L 4 0 350 10 350 {}
+B 5 97.5 247.5 102.5 252.5 {name=OUT4_[19:0] dir=out sim_pinnumber=4}
+L 4 100 250 90 250 {}
+T {OUT4_[19:0]} 88 250 0 1 0.2 0.2 {vcenter=true}
+B 4 10 10 90 350 {fill=false}
+T {@name} 25 12.5 0 0 0.2 0.2 {}
+T {@symname} 25 337.5 0 0 0.2 0.2 {}

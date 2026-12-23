@@ -1,0 +1,66 @@
+period_s: 1e-10
+finish_s: 2.4e-09
+digital:
+  - label: TB_TST_DES_3X2.CLK
+    file: tb_tst_des_3x2_clk
+    init: 0
+  - label: TB_TST_DES_3X2.D
+    file: tb_tst_des_3x2_d
+    init: 0
+  - label: TB_TST_DES_3X2.INIT
+    file: tb_tst_des_3x2_init
+    init: 1
+  - label: TB_TST_DES_3X2.QN1
+    file: tb_tst_des_3x2_qn1
+    init: 0
+  - label: TB_TST_DES_3X2.QP1
+    file: tb_tst_des_3x2_qp1
+    init: 1
+  - label: TB_TST_DES_3X2.VDD
+    file: tb_tst_des_3x2_tst_des_3x2_des_vdd
+    init: 1
+  - label: TB_TST_DES_3X2.VSS
+    file: tb_tst_des_3x2_tst_des_3x2_cld1_n
+    init: 0
+  - label: TB_TST_DES_3X2.dsplyFile
+    file: tb_tst_des_3x2_dsplyfile
+    nbits: 32
+    range:
+      - 31
+      - 0
+  - label: TB_TST_DES_3X2.n
+    file: tb_tst_des_3x2_n
+    nbits: 32
+    range:
+      - 31
+      - 0
+analog: []
+sampling:
+    clock: CLK
+    edge: rise
+    before: 0.05
+    times_s:
+      - 4.5e-11
+      - 1.45e-10
+      - 2.4500000000000003e-10
+      - 3.4500000000000005e-10
+      - 4.4500000000000007e-10
+      - 5.450000000000001e-10
+      - 6.45e-10
+      - 7.45e-10
+      - 8.45e-10
+      - 9.45e-10
+      - 1.045e-09
+      - 1.145e-09
+      - 1.2450000000000001e-09
+      - 1.3450000000000002e-09
+      - 1.4450000000000003e-09
+      - 1.5450000000000004e-09
+      - 1.6450000000000004e-09
+      - 1.7450000000000005e-09
+      - 1.8450000000000006e-09
+      - 1.9450000000000006e-09
+      - 2.0450000000000007e-09
+      - 2.1450000000000008e-09
+      - 2.245000000000001e-09
+      - 2.345000000000001e-09

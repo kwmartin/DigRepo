@@ -1,0 +1,41 @@
+EndTime: 100000
+DisplayIncr: 500
+VcdFile: ndsSave.vcd
+DisplayFile: dsplyNds.out
+DumpModule: tstDFF
+Clock:
+- clkNm: clk
+  per: 10000
+  initVal: 0
+  delay: 2500
+  nmbPers: 16
+DisplayNds:
+- clk
+- init
+- d
+- nr0
+- nr1
+- qp
+- qn
+TimeSpcs:
+- tm: 0
+  vls:
+  - [VDD, 1]
+  - [VSS, 0]
+  - [init, 1]
+  - [d, 0]
+- tm: 5000
+  vls:
+  - [init, 0]
+- tm: 10000
+  vls:
+  - [d, 1]
+- tm: 30000
+  vls:
+  - [d, 0]
+- tm: 40000
+  vls:
+  - [d, 1]
+- tm: 60000
+  vls:
+  - [d, 0]

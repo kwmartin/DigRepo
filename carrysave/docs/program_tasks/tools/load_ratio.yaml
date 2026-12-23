@@ -1,0 +1,136 @@
+program: tools/load_ratio.py
+analyzed: '2026-12-16'
+machine: g22
+model: sonnet
+source: 2ff11f1f1366
+complete: true
+overview: |-
+  The program reads a settings file (YAML, a text format for settings) and a netlist. A netlist is a text list of circuit parts and their connections. This one is in SPICE format, a circuit simulator format.
+  A net is one named wire. A MOS is a transistor with a gate (control pin), a drain and a source.
+  For each chosen net, it adds up the gate area (width × length × multiplier) of all transistors whose gates the net reaches inside the connected cells. A cell, or subcircuit, is a reusable circuit block.
+  It also adds up the gate area of the driving transistors. The ratio of load to driver is the result.
+  Gate areas are turned into capacitance in fF (femtofarads) using a cell whose capacitance is already known.
+  It prints a table with ratios without and with a set wiring capacitance, then lists nets above the limit. If none exceeds it without wiring, it prints "none over" text that names those above it with wiring.
+overview_check: cb9ddbe15cdb
+lines:
+  1: setup
+  27: parse
+  57: expand
+  66: main
+  67: main/1
+  93: main/2
+  109: main/3
+  126: main/4
+  154: setup#2
+tasks:
+  setup:
+    lines: 1-24
+    hash: 387496319df0
+    summary: Imports libraries and defines a small text-filling helper.
+    check: 7425c0b59d75
+    text: |-
+      The opening docstring (the description text at the top) explains the load ratio rule and how to run the program.
+      `argparse` reads command line options. `re` handles regular expressions (text patterns). `sys` is used to stop with an error message. `Path` reads files.
+      `lru_cache` stores a function's results so repeated calls are not recomputed. `Template` fills `$name` placeholders in text.
+      `yaml` reads YAML files.
+      `setTmplt` takes a template string and a dictionary, and returns the filled text. `main` uses it for printing.
+  parse:
+    lines: 27-54
+    hash: 226a0dfb870a
+    summary: Turns a netlist file into a dictionary of subcircuits and their parts.
+    check: 8445833b06d4
+    text: |-
+      Input is a file path. A subcircuit (`.subckt`) is a named circuit block with ports (its connection pins).
+      First, continuation lines are joined. A line starting with `+` is added to the previous line. A line starting with `*+` is added only if the previous line starts with `*.`.
+      The result starts with an entry named '' for the top level, meaning everything outside any subcircuit.
+      `.subckt` starts a new entry with its name and ports. `.ends` returns to the top level. Empty lines are skipped.
+      `*.opin` lines record output pin names, which may be separated by spaces or commas.
+      Other lines starting with `*` or `.` are ignored.
+      Every remaining line is an element (a part). Words containing `=` become its parameters. Of the other words after the name, the last is the cell or model (transistor type) and the rest are nodes (connected nets).
+      It returns the dictionary: each entry has `ports`, `out` (output pins) and `elems` (elements).
+  expand:
+    lines: 57-63
+    hash: 807f088f09dd
+    summary: Expands a bus range like name[19:0] into single net names.
+    check: 20191ed3305d
+    text: |-
+      Input is one text item. A bus is a group of numbered nets.
+      A regular expression checks for the form `name[a:b]` with whole numbers.
+      If it does not match, the result is a list holding only the input.
+      If it matches, the result lists `name[i]` for every number from `a` to `b`, both included. It counts down if `a` is at least `b`, otherwise up.
+  main:
+    lines: 66-151
+    hash: b92aedbda722
+    summary: Computes and prints the load ratio for each requested net.
+    check: 872e70c49075
+    text: |-
+      Inputs are command line options, the settings file, the netlist and a file of known cell capacitances.
+      The goal is to show which nets have a load-to-driver ratio above the set limit.
+      Part 1 reads the options and files, and defines how to measure load.
+      Part 2 defines how to find the driving transistors.
+      Part 3 calibrates (finds the capacitance per unit gate area) and prints the headings.
+      Part 4 measures each net, prints its row and prints the closing notes.
+  main/1:
+    lines: 66-91
+    hash: 7dce7f3b1ee4
+    summary: Reads settings and netlist, and defines area and load calculations.
+    check: bfe75e890856
+    text: |-
+      The options are `-c`/`--config` (settings file, default `tools/load_ratio.yaml`), `--netlist` and `--nets`. The help text is the first paragraph of the docstring.
+      The settings are loaded into `C`, and its output texts into `T`. A netlist or net list given on the command line replaces the one in the settings.
+      The netlist is parsed into `S`. `MOS` is the set of transistor model names, and `SUP` the set of supply (power) net names.
+      `ev` calculates a parameter expression as a number, after stripping surrounding single quotes. It uses `eval` (runs text as Python), with the settings' `params` as variables.
+      `area` multiplies W (width), L (length) and m (multiplier). Each defaults to 1.
+      `load(sub, net)` goes through the parts of one cell. For a transistor, it adds its area if its gate is on the net. It also counts each drain or source on the net (diffusion contacts).
+      For a sub-cell, it repeats this inside it, on the port matching each pin connected to the net.
+      It returns both totals, and its results are cached (stored for reuse).
+  main/2:
+    lines: 93-107
+    hash: f8ef882c7c13
+    summary: Defines the search for the transistors that drive a net.
+    check: 2fb7e0237887
+    text: |-
+      `driver(sub, net)` looks through one cell. Its results are cached.
+      For each transistor whose drain or source is on the net, it adds the gate area and counts those contacts. It records the cell name as the stage path (where the driver was found), if none is recorded yet.
+      For each sub-cell pin on the net, it looks inside only if that port is marked as an output, or the sub-cell has no marked outputs at all. The code comment says transistor arrays mark no directions.
+      A sub-cell's result is added only if its gate area is not zero.
+      The first path found is kept. It is written as `cell/inner path`, or just the inner path when that equals the cell name.
+      It returns gate area, contact count and path.
+  main/3:
+    lines: 109-125
+    hash: f21477dc403f
+    summary: Calibrates capacitance per gate area and prints the report headings.
+    check: ae739e978430
+    text: |-
+      It reads the known cell capacitances from the file named by `cell_caps`.
+      For each entry in `calibrate`, `f` is the known input capacitance of that model's pin. `u` is the gate area found by `load` for that cell and pin, or 0 if the cell is not in the netlist.
+      Only entries with both values non-zero are kept.
+      If none remain, the program stops with an error message.
+      The first kept entry sets `per`, the capacitance per unit of gate area.
+      It prints the header with the limit, netlist, scale and calibration data. Capacitances are shown in fF.
+      For each other kept entry, it prints a check: known value, predicted value and percentage error.
+      It then prints the table heading.
+  main/4:
+    lines: 126-151
+    hash: 4d642753e63b
+    summary: Measures each net, prints its row and summarizes nets over the limit.
+    check: e6669c544148
+    text: |-
+      `w` is the wiring capacitance from the settings. Each requested item is expanded into single nets.
+      For each net, it looks only at top-level parts that are subcircuits. It checks each pin connected to the net, skipping nets that are supplies.
+      It gets the load inside that cell pin. If the pin is an output, it also gets the driver. A driver with non-zero area is added to the driver totals, and `stage` is set to instance name and path. An instance is one placed copy of a cell. The last such driver sets `stage`.
+      The load is added to the totals, and each pin's share is noted in fF.
+      If no driver area was found, it prints a message and skips the net.
+      Otherwise, load `L` and driver `D` are converted to capacitance. `r` is L/D, and `rw` is (L+w)/D.
+      Nets with `r` above the limit go in `over`. Those with `rw` above it go in `over_w`.
+      The row shows loads, driver, stage, both ratios and the pin shares. It also shows `d - dd`: all diffusion contacts minus the driver's.
+      Finally it prints a note on diffusion. Then it prints the `over` list if not empty. Otherwise it prints the "none over" text, with the wiring value and the `over_w` list or "none".
+  setup#2:
+    lines: 154-155
+    hash: ca1d766e1f08
+    summary: Runs `main` when the file is executed directly.
+    check: fa08a8d9bbc2
+    text: |-
+      The check `__name__ == '__main__'` is true only when the file is run as a program.
+      In that case `main()` is called, which does all the work.
+      When the file is imported by other code, nothing is run by these lines.

@@ -1,0 +1,80 @@
+bench: TstSchems/tb_directed/DG_DES_3X2/TC_late
+timing_case: TC_late
+criteria_sha1: 89a44ed383d169355ee120dbe0a6c3c7233fc25d
+band_vdd_fraction: 0.1
+cells:
+  DG_DS_3X2:
+    edges: 8
+    edges_checked: 8
+    logic_mismatches: 0
+    first_mismatches: []
+    min_slack_ps: 14.25
+    min_slack_per: 0.1425
+    node: v(n.xff.xltch0.xtary0.nmp2#di)
+    edge_ps: 400.5
+    worst_edges:
+    - edge_ps: 400.5
+      slack_ps: 14.25
+      node: v(n.xff.xltch0.xtary0.nmp2#di)
+    - edge_ps: 600.5
+      slack_ps: 14.25
+      node: v(n.xff.xltch0.xtary0.nmp2#di)
+    - edge_ps: 500.5
+      slack_ps: 15.75
+      node: v(n.xff.xltch0.xtary0.nmn2#di)
+    - edge_ps: 800.5
+      slack_ps: 15.75
+      node: v(n.xff.xltch0.xtary0.nmn2#di)
+    - edge_ps: 300.5
+      slack_ps: 17.25
+      node: v(n.xff.xltch0.xtary1.nmp1#di)
+    - edge_ps: 900.5
+      slack_ps: 17.25
+      node: v(n.xff.xltch0.xtary1.nmp1#di)
+    - edge_ps: 200.5
+      slack_ps: 30.75
+      node: v(qn_l)
+    - edge_ps: 700.5
+      slack_ps: 36.25
+      node: v(qn_l)
+    pass: true
+  DG_DES_3X2:
+    edges: 8
+    edges_checked: 8
+    logic_mismatches: 0
+    first_mismatches: []
+    min_slack_ps: 3.75
+    min_slack_per: 0.0375
+    node: v(n.xdes.xltch0.xtary[3].nmn1#si)
+    edge_ps: 400.5
+    worst_edges:
+    - edge_ps: 400.5
+      slack_ps: 3.75
+      node: v(n.xdes.xltch0.xtary[3].nmn1#si)
+    - edge_ps: 600.5
+      slack_ps: 3.75
+      node: v(n.xdes.xltch0.xtary[3].nmn1#si)
+    - edge_ps: 500.5
+      slack_ps: 6.25
+      node: v(n.xdes.xltch0.xtary0.nmn2#di)
+    - edge_ps: 800.5
+      slack_ps: 6.25
+      node: v(n.xdes.xltch0.xtary0.nmn2#di)
+    - edge_ps: 300.5
+      slack_ps: 18.75
+      node: v(n.xdes.xltch0.xtary1.nmp1#di)
+    - edge_ps: 900.5
+      slack_ps: 18.75
+      node: v(n.xdes.xltch0.xtary1.nmp1#di)
+    - edge_ps: 200.5
+      slack_ps: 27.25
+      node: v(qn2)
+    - edge_ps: 700.5
+      slack_ps: 36.25
+      node: v(qp2)
+    pass: true
+netlist_sha1:
+  TST_DS_3X2: 73fabf4652ddcd0452bfec9e1c309e2b625a1746
+  TST_DES_3X2: 20fd86ca84ea2a6c1ccaedbeb740b3b7e3d35c22
+gating_cost_ps: 10.5
+pass: true

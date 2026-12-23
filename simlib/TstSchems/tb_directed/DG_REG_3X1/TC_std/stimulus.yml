@@ -1,0 +1,62 @@
+ungated: DG_RG_3X1
+gated: DG_REG_3X1
+timing_case: TC_std
+phase_per: 0.25
+seed: 1
+periods: 8
+alias: {}
+pins:
+  clock:
+  - CLK
+  comp: []
+  async_high:
+  - R
+  async_low: []
+  static_low: []
+  static_high: []
+  data:
+  - D
+  out:
+  - QP
+per_ps: 100.0
+init_time_ps: 100.0
+criteria_sha1: 89a44ed383d169355ee120dbe0a6c3c7233fc25d
+iverilog_flags:
+- -g2005
+models:
+  DG_RG_3X1:
+    file: /home/martin/.xschem/std28_lib/diglib28_vl.v
+    sha1: 58a972801ca2a6dbbef0f515581dc4d83d56a8a3
+  DG_REG_3X1:
+    file: /home/martin/.xschem/std28_lib/diglib28_vl.v
+    sha1: 60bbb5b5242b7e6721633cede3267705ee7a4592
+events_ps:
+  210.0:
+    R: 1
+  234.0:
+    __async_check: 0
+  235.0:
+    R: 0
+  325.0:
+    D: 1
+  425.0:
+    D: 0
+  525.0:
+    D: 1
+  725.0:
+    D: 0
+  825.0:
+    D: 1
+  910.0:
+    R: 1
+  934.0:
+    __async_check: 0
+  935.0:
+    R: 0
+run_end_ps: 1050.0
+directed:
+  periods: 8
+  path_cases: 4
+  max_simultaneous: 2
+  path_targets: 4
+  setup_periods: 4

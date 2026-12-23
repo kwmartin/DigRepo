@@ -1,0 +1,82 @@
+ungated: DG_DUR_4X2
+gated: DG_DEUR_4X2
+timing_case: TC_late
+phase_per: 0.56
+seed: 1
+periods: 16
+alias: {}
+pins:
+  clock:
+  - CLK
+  comp: []
+  async_high:
+  - R
+  async_low: []
+  static_low: []
+  static_high: []
+  data:
+  - U
+  - D
+  out:
+  - QP
+  - QN
+per_ps: 100.0
+init_time_ps: 100.0
+criteria_sha1: 89a44ed383d169355ee120dbe0a6c3c7233fc25d
+iverilog_flags:
+- -g2005
+models:
+  DG_DUR_4X2:
+    file: /home/martin/.xschem/std28_lib/diglib28_vl.v
+    sha1: 6a363cf96f68a60f192c057714b711dfa434ea99
+  DG_DEUR_4X2:
+    file: /home/martin/.xschem/std28_lib/diglib28_vl.v
+    sha1: edfc8dd452badedaee755e88d95eb67a294b7193
+events_ps:
+  210.0:
+    R: 1
+  234.0:
+    __async_check: 0
+  235.0:
+    R: 0
+  356.0:
+    U: 1
+    D: 1
+  456.0:
+    D: 0
+  556.0:
+    D: 1
+  656.0:
+    U: 0
+    D: 0
+  756.0:
+    U: 1
+  956.0:
+    D: 1
+  1056.0:
+    U: 0
+  1156.0:
+    U: 1
+    D: 0
+  1256.0:
+    U: 0
+    D: 1
+  1356.0:
+    U: 1
+  1556.0:
+    D: 0
+  1656.0:
+    D: 1
+  1710.0:
+    R: 1
+  1734.0:
+    __async_check: 0
+  1735.0:
+    R: 0
+run_end_ps: 1850.0
+directed:
+  periods: 16
+  path_cases: 8
+  max_simultaneous: 2
+  path_targets: 8
+  setup_periods: 8

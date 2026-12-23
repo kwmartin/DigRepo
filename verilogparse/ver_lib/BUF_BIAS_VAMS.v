@@ -1,0 +1,5 @@
+`include "TECH_DIG.inc"
+
+module BUF_BIAS_VAMS(PD, RT0, RT1, RT2, RT3, RT4, RT5, RT6, IBS0, IBS1, VBN, VBP, VDDA, VSSA);
+  input PD, RT0, RT1, RT2, RT3, RT4, RT5, RT6, IBS0, IBS1, VBN, VBP, VDDA, VSSA;
+endmodule

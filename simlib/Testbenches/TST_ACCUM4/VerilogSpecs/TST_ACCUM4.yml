@@ -1,0 +1,35 @@
+module: TST_ACCUM4
+generated: true
+Constants:
+    PER: 1000
+Clock:
+  - clkNm: CLK
+    per: PER
+    initVal: 0
+FinishTime: 524*PER
+ResetRelease: 0.1*PER
+TimeSpcs:
+  - tm: 0
+    vls:
+      - [CLK, 0]
+      - [VDD, 1]
+      - [VSS, 0]
+      - [INIT, 1]
+      - [FRQ, '0x75075075']
+  - tm: 0.1*PER
+    vls:
+      - [INIT, 0]
+Signals:
+    CLK: 1
+    INIT: 1
+    FRQ: 36
+SaveNds:
+  - name: ACM
+    format: h
+Classifications:
+    CLK: clocks
+    VDD: power
+    VSS: power
+    INIT: resets
+    FRQ: data_inputs
+    ACM: outputs

@@ -1,0 +1,169 @@
+cell: DG_MX_8X1
+model: toggle
+inputs:
+  - S[7]
+  - S[6]
+  - S[5]
+  - S[4]
+  - S[3]
+  - S[2]
+  - S[1]
+  - S[0]
+  - D[7]
+  - D[6]
+  - D[5]
+  - D[4]
+  - D[3]
+  - D[2]
+  - D[1]
+  - D[0]
+vdd_v: 0.8
+per_ps: 100.0
+n_used: 369
+n_skipped: 143
+outputs:
+    OUT:
+        n: 179
+        mean_uw: -1.5903664354501639
+        min_uw: -85.60226779266279
+        max_uw: 119.1814964420824
+        spread_pct: -7593.964521978061
+        mean_energy_j: -1.5903664354501635e-16
+        internal_cap_f: 0.0
+        by_edge:
+            rise:
+                n: 98
+                mean_uw: -0.3443443052144969
+                min_uw: -85.60226779266279
+                max_uw: 119.1814964420824
+                spread_pct: -34711.141998658175
+                mean_energy_j: -3.44344305214497e-17
+            fall:
+                n: 81
+                mean_uw: -3.097899383142697
+                min_uw: -82.92613704135641
+                max_uw: 112.25577379030656
+                spread_pct: -3723.609417437809
+                mean_energy_j: -3.0978993831426973e-16
+input_internal:
+    S[7]:
+        n: 173
+        internal_cap_f: 7.73415817212099e-16
+    S[6]:
+        n: 188
+        internal_cap_f: 1.0404847657233318e-15
+    S[5]:
+        n: 202
+        internal_cap_f: 2.6114673226728176e-15
+    S[4]:
+        n: 170
+        internal_cap_f: 0.0
+    S[3]:
+        n: 197
+        internal_cap_f: 0.0
+    S[2]:
+        n: 185
+        internal_cap_f: 0.0
+    S[1]:
+        n: 177
+        internal_cap_f: 0.0
+    S[0]:
+        n: 193
+        internal_cap_f: 0.0
+    D[7]:
+        n: 181
+        internal_cap_f: 0.0
+    D[6]:
+        n: 192
+        internal_cap_f: 0.0
+    D[5]:
+        n: 180
+        internal_cap_f: 0.0
+    D[4]:
+        n: 200
+        internal_cap_f: 0.0
+    D[3]:
+        n: 181
+        internal_cap_f: 4.732043933560968e-16
+    D[2]:
+        n: 199
+        internal_cap_f: 0.0
+    D[1]:
+        n: 198
+        internal_cap_f: 0.0
+    D[0]:
+        n: 173
+        internal_cap_f: 5.950331516501065e-16
+no_toggle_periods:
+    n: 190
+    mean_uw: 8.508582641714552
+    min_uw: -103.64391099188505
+    max_uw: 125.64766783257157
+    spread_pct: 1376.7167826115453
+    mean_energy_j: 8.508582641714551e-16
+fit_rms_pct: 52.619314117610315
+input_capacitances:
+    S[7]:
+        n: 240
+        cap_f: 5.637379308870366e-16
+        spread_pct: 7.7551841132920645
+    S[6]:
+        n: 253
+        cap_f: 5.672822533859582e-16
+        spread_pct: 7.651803844944917
+    S[5]:
+        n: 275
+        cap_f: 5.642463720458428e-16
+        spread_pct: 8.459179727670701
+    S[4]:
+        n: 228
+        cap_f: 5.601717634799383e-16
+        spread_pct: 8.2972727922083
+    S[3]:
+        n: 257
+        cap_f: 5.650521846999693e-16
+        spread_pct: 8.059930918389483
+    S[2]:
+        n: 261
+        cap_f: 5.625136842653837e-16
+        spread_pct: 8.418246844715986
+    S[1]:
+        n: 252
+        cap_f: 5.66732953973496e-16
+        spread_pct: 8.035179803641066
+    S[0]:
+        n: 267
+        cap_f: 5.577534218285536e-16
+        spread_pct: 7.769107790814771
+    D[7]:
+        n: 257
+        cap_f: 3.692092978527141e-16
+        spread_pct: 6.897560809235191
+    D[6]:
+        n: 259
+        cap_f: 3.707573845782431e-16
+        spread_pct: 7.292682390232947
+    D[5]:
+        n: 248
+        cap_f: 3.7447067714899617e-16
+        spread_pct: 7.121805080377327
+    D[4]:
+        n: 263
+        cap_f: 3.711663358046874e-16
+        spread_pct: 7.035367485461289
+    D[3]:
+        n: 258
+        cap_f: 3.76434122336645e-16
+        spread_pct: 7.255991349298115
+    D[2]:
+        n: 268
+        cap_f: 3.773159162459221e-16
+        spread_pct: 7.354089884501973
+    D[1]:
+        n: 274
+        cap_f: 3.780098730547913e-16
+        spread_pct: 6.952381721938584
+    D[0]:
+        n: 242
+        cap_f: 3.749274301496556e-16
+        spread_pct: 7.171280521029858

@@ -1,0 +1,68 @@
+# Settings and text templates for tools/fix_xsym.py: fixing a symbol that xschem made with the `a` key
+# (make symbol from schematic) to the standard of CarrySave docs/procedures/xschem_drawing.md items 0, 6viii, 7, 9.
+# The box layout itself is done by tools/sym_pinnumber.py fix_symbol() (numbers in tools/sym_pinnumber.yaml `sym:`).
+
+std28_lib: /home/martin/.xschem/verilogParse/lib/std28_lib
+ver_lib: /home/martin/.xschem/verilogParse/ver_lib     # <CELL>.v: a Verilog module makes the cell digital
+review: docs/sch_review                                 # run folders <CELL>/xsym_<stamp>/, relative to the CarrySave root
+
+supply: VDD,VSS
+port_syms: {ipin.sym: in, iopin.sym: inout, opin.sym: out}
+clock_pin: CLK                     # a cell with this port is circuit=sync, else async (--circuit overrides)
+# instance symbol types that are drawing aids, not circuit (ignored when deciding digital or analog)
+aid_types: [label, ipin, opin, iopin, title, logo, probe, show_label, netlist_commands, launcher, architecture,
+            noconn, use, package, port_attributes, verilog_preprocessor, spice_probe, ngspice_probe]
+
+skeleton:                          # where the pins are put before fix_symbol() lays them out
+  x1: 10                           # box top-left corner (the generators' symbols start here)
+  y1: 10
+  stub: 10
+
+templates:
+  head: |
+    v {xschem version=3.4.8RC file_version=1.3
+    * xschem is copyright 2022 Stefan Frederik Shippers
+    * made by xschem (a key) from ${lib_dir}/sch/${name}.sch; fixed by CarrySave tools/fix_xsym.py ${date}
+    }
+    G {}
+    K {
+    type=subcircuit
+    format="@spiceprefix@name @pinlist  @symname "
+    verilog_format="@MODEL #( .circuit( \\"@circuit\\\\\\" ) ) @name ( @pinlist );"
+    template="name=X1 spiceprefix=X circuit=${circuit} MODEL=${name}"
+    generic_type="VDD=string VSS=string MODEL=string circuit=string"
+    extra="MODEL circuit"
+    verilog_netlist=${digital}
+    schematic=../std28_lib/${lib_dir}/sch/${name}.sch
+    }
+    V {}
+    S {}
+    F {}
+    E {}
+  box: 'B 4 ${x1} ${y1} ${x2} ${y2} {fill=false}'
+  pin: 'B 5 ${bx1} ${by1} ${bx2} ${by2} {name=${pin} dir=${dir} sim_pinnumber=${num}}'
+  name: 'T {@name} ${x} ${y} 0 0 0.2 0.2 {}'
+  render: 'xschem zoom_full; xschem print png ${png} 800 500; exit'
+
+messages:
+  usage_lib: '${f}: not in a <lib>/sch or <lib>/sym folder'
+  no_sym: 'no symbol made by xschem: neither ${a} nor ${b} exists'
+  no_sch: 'no schematic ${sch}'
+  not_xschem: '${src} is not a symbol made by the a key (it has sim_pinnumber or a B 4 box, no P 4 box); use tools/sym_pinnumber.py for it, or --force'
+  ports_differ: 'the symbol''s pins and the schematic''s ports differ: only in the symbol ${a}; only in the schematic ${b}'
+  parents: '${dst} exists and is used by ${n} schematic(s): ${list}. Its pins may move (item 12ii): stopped; --force to replace it anyway'
+  dir_fixed: 'pin ${pin}: dir ${old} in the symbol, ${new} from the schematic port: ${new} used'
+  analog: 'verilog_netlist=false: ${why} (CLAUDE.md "Digital cells": no Verilog module and not built only from digital cells)'
+  digital: 'verilog_netlist=true: ${why}'
+  circuit: 'circuit=${c}: ${why}'
+  layout: 'layout (tools/sym_pinnumber.py fix_symbol): ${line}'
+  written: 'written ${dst}'
+  moved: 'moved ${src} -> ${dst} (the original xschem symbol, kept for comparison)'
+  kept: 'kept ${src}: it is the symbol now fixed in place; its original is in ${dst}'
+  dry: 'dry run: nothing in std28_lib changed; the fixed symbol is ${dst}'
+  check_ok: 'check (tools/sym_pinnumber.py --check): no further change to the symbol'
+  check_sym: 'check (tools/sym_pinnumber.py --check) still changes the symbol: ${line}'
+  check_sch: 'the pin phase would also move ${n} port(s) of the schematic into its port column (${ports}); not done here: vy tools/sym_pinnumber.py ${sch}'
+  render: 'render (item 13): ${png}'
+  render_fail: 'render failed: ${err}'
+  report: 'report: ${path}'

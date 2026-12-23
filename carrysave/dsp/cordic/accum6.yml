@@ -1,0 +1,23 @@
+# ACCUM6: ACCUM5 (36-bit phase accumulator) with 24 phase bits out. The low 16 bits run one clock ahead of the high 20 (their carry is
+# registered), so bits 15..12 pass through X5 (KM_RGE24) to line up; in a KM_RGE4 of their own they raced CORDIC6's input register. With a constant FRQ, ACM[23:0] = bits 35..12 of the exact accumulator.
+block: {name: ACCUM6}
+inputs:
+  - {name: "CLK", width: 1}
+  - {name: "FRQ", width: 36}
+  - {name: "INIT", width: 1}
+outputs:
+  - {name: "ACM", width: 24}
+cells:
+  CLA20: {sym: km_lib/sym/CLA20.sym, model: cla}
+  BUF16_1X1: {sym: diglib28/sym/BUF16_1X1.sym, model: buf}
+  CLA16: {sym: km_lib/sym/CLA16.sym, model: cla}
+  KM_RGE24: {sym: km_lib/sym/KM_RGE24.sym, model: reg, state: True}
+  KM_RGE17: {sym: km_lib/sym/KM_RGE17.sym, model: reg, state: True}
+  TI_LO: {sym: diglib28/sym/TI_LO.sym, model: tilo}
+instances:
+  - {name: ADDR0R, cell: CLA20, level: 1, pins: {"A": "FRQ[35:16]", "B": "ACM[23:4]", "CI": "R1R_[16]", "CO": "C0R", "G": "G0R", "P": "P0R", "S": "ADDR0R_[19:0]"}}
+  - {name: BUF1, cell: BUF16_1X1, level: 1, pins: {"IN": "CLK", "OUT": "CLKB"}}
+  - {name: X5, cell: KM_RGE24, level: 0, pins: {"D": "{ADDR0R_[19:0], R1R_[15:12]}", "INIT": "INIT", "CLK": "CLKB", "QP": "ACM[23:0]"}}
+  - {name: X1, cell: TI_LO, level: 1, pins: {"OUT": "ZRO"}}
+  - {name: ADDR1R, cell: CLA16, level: 2, pins: {"A": "FRQ[15:0]", "B": "R1R_[15:0]", "CI": "ZRO", "CO": "C1R", "G": "G1R", "P": "P1R", "S": "ADDR1R_[15:0]"}}
+  - {name: REG1R, cell: KM_RGE17, level: 0, pins: {"D": "{C1R, ADDR1R_[15:0]}", "INIT": "INIT", "CLK": "CLKB", "QP": "R1R_[16:0]"}}

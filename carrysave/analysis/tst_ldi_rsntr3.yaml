@@ -1,0 +1,15 @@
+# Spectrum of the LDI resonator LDI_RSNTR3 (docs/procedures/analysis.md; plan ~/.claude/plans/output-analysis-fft-fit.md).
+# KCOEF = 51652: 16384 samples hold 256.999978 cycles (F = 2*asin(K/2^20)/(2*pi); the best of KCOEF 51000-51900 at
+# N = 4096, 8192, 16384); CCOEF = round(sqrt(1 - (K/2^20)^2) * 2^19) follows it (XQ = c*v1, equal amplitude to XR).
+bench: TST_LDI_RSNTR3
+yaml: dsp/cmplx/ldi_rsntr3.yml
+set:
+  fixed: {KCOEF: 51652, CCOEF: 'round(sqrt(1 - (KCOEF/2**20)**2) * 2**19)'}
+  run: 16390
+dump: CLK                     # VCD of CLK only (the full dump would be ~4.4 GB)
+freq: '2*asin(KCOEF/2**20)/(2*pi)'
+signals:                      # start: data vectors skipped (XR, XQ are one period behind O0_); length: N samples;
+                              # sign -1: the pair turns clockwise (its tone is at -F)
+  - {name: X, title: 'XR + jXQ', files: [TST_LDI_RSNTR3_2.dat, TST_LDI_RSNTR3_3.dat], bits: 24, start: 2, length: 16384}
+  - {name: O, title: 'O0_ + jO1_', files: [TST_LDI_RSNTR3_0.dat, TST_LDI_RSNTR3_1.dat], bits: 24, start: 2, length: 16384, sign: -1}
+anal_functs: [--freq-search, -l, -60, 130]

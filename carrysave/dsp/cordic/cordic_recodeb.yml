@@ -1,0 +1,28 @@
+# CORDIC_RECODEB: CORDIC_RECODE (Booth digits of r) and the gain selects: a = |r| >> 8 (ones complement for r < 0), 0..17:
+#   GS[2] (g = 16) a >= 16; GS[1] (g = 8) a = 12..15; GS[0] (g = 4) a = 8..11.
+block: {name: CORDIC_RECODEB}
+inputs: [{name: R, width: 14}, {name: REV, width: 1}]
+outputs: [{name: GS, width: 3}, {name: ONE, width: 7}, {name: TWO, width: 7}, {name: NEGX, width: 7}]
+cells:
+  OR2_2X1: {sym: diglib28/sym/OR2_2X1.sym, model: lut, inputs: [A, B], table: {OUT: 14}}
+  NOR2_2X1: {sym: diglib28/sym/NOR2_2X1.sym, model: nor2}
+  NAND2_2X1: {sym: diglib28/sym/NAND2_2X1.sym, model: nand2}
+  INV1_1X1: {sym: diglib28/sym/INV1_1X1.sym, model: inv}
+  BUF4_1X1: {sym: diglib28/sym/BUF4_1X1.sym, model: buf}
+  AND2_2X1: {sym: diglib28/sym/AND2_2X1.sym, model: lut, inputs: [A, B], table: {OUT: 8}}
+  EXOR1_2X1: {sym: diglib28/sym/EXOR1_2X1.sym, model: xor2}
+  EXNOR1_2X1: {sym: diglib28/sym/EXNOR1_2X1.sym, model: xnor2}
+  BUF2_1X1: {sym: diglib28/sym/BUF2_1X1.sym, model: buf}
+instances:
+  - {name: BRV, cell: BUF4_1X1, pins: {IN: REV, OUT: REVB}}
+  - {name: B0, cell: BUF2_1X1, pins: {IN: "R[0]", OUT: "ONE[0]"}}
+  - {name: "XO[6:1]", cell: EXOR1_2X1, pins: {A: "{R[12], R[10], R[8], R[6], R[4], R[2]}", B: "{R[11], R[9], R[7], R[5], R[3], R[1]}", OUT: "ONE[6:1]"}}
+  - {name: "IO[6:0]", cell: INV1_1X1, pins: {IN: "ONE[6:0]", OUT: "ONEN[6:0]"}}
+  - {name: "XT[6:0]", cell: EXOR1_2X1, pins: {A: "{R[13], R[11], R[9], R[7], R[5], R[3], R[1]}", B: "{R[12], R[10], R[8], R[6], R[4], R[2], R[0]}", OUT: "DIF[6:0]"}}
+  - {name: "AT[6:0]", cell: AND2_2X1, pins: {A: "DIF[6:0]", B: "ONEN[6:0]", OUT: "TWO[6:0]"}}
+  - {name: "XN[6:0]", cell: EXNOR1_2X1, pins: {A: "{R[13], R[11], R[9], R[7], R[5], R[3], R[1]}", B: REVB, OUT: "NEGX[6:0]"}}
+  - {name: "XG[2:0]", cell: EXOR1_2X1, pins: {A: "R[12:10]", B: "R[13]", OUT: "AG[2:0]"}}
+  - {name: IG, cell: INV1_1X1, pins: {IN: "AG[0]", OUT: AGN}}
+  - {name: GG2, cell: BUF2_1X1, pins: {IN: "AG[2]", OUT: "GS[2]"}}
+  - {name: GG1, cell: AND2_2X1, pins: {A: "AG[1]", B: "AG[0]", OUT: "GS[1]"}}
+  - {name: GG0, cell: AND2_2X1, pins: {A: "AG[1]", B: AGN, OUT: "GS[0]"}}

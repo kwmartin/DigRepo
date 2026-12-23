@@ -1,0 +1,272 @@
+globals:
+  attribs:
+  - !!python/tuple
+    - LEVEL
+    - STD
+  - !!python/tuple
+    - STI
+    - 'OFF'
+  - !!python/tuple
+    - REFDES
+    - MN?
+  - !!python/tuple
+    - MODEL1
+    - NCH_18
+  - !!python/tuple
+    - ORDER
+    - MODEL1$ "W='F2*"WN2$"' L='F2*"LN2$"'" M= STI=
+  - !!python/tuple
+    - PINORDER
+    - D G S B
+  - !!python/tuple
+    - PREFIX
+    - M
+  - !!python/tuple
+    - M
+    - '1'
+  - !!python/tuple
+    - WN2
+    - '8'
+  - !!python/tuple
+    - LN2
+    - '1.0'
+  - !!python/tuple
+    - InstanceParameters
+    - W='F2*' L='F2*' M=#[M] STI=#[STI]
+  bounds: !!python/tuple
+  - 0
+  - 0
+  - 50
+  - 60
+  sheet: CUSTOM
+  type: module
+graphics:
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '15'
+    - '15'
+  - !!python/tuple
+    - '10'
+    - '15'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '10'
+    - '15'
+  - !!python/tuple
+    - '10'
+    - '45'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '10'
+    - '45'
+  - !!python/tuple
+    - '15'
+    - '45'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '36'
+    - '20'
+  - !!python/tuple
+    - '40'
+    - '22'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '40'
+    - '18'
+  - !!python/tuple
+    - '40'
+    - '22'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '40'
+    - '45'
+  - !!python/tuple
+    - '20'
+    - '45'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '15'
+    - '15'
+  - !!python/tuple
+    - '15'
+    - '45'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '20'
+    - '10'
+  - !!python/tuple
+    - '20'
+    - '50'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '20'
+    - '20'
+  - !!python/tuple
+    - '20'
+    - '40'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '40'
+    - '15'
+  - !!python/tuple
+    - '20'
+    - '15'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '33'
+    - '15'
+  - !!python/tuple
+    - '25'
+    - '19'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '40'
+    - '20'
+  - !!python/tuple
+    - '20'
+    - '20'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '25'
+    - '19'
+  - !!python/tuple
+    - '25'
+    - '11'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '25'
+    - '11'
+  - !!python/tuple
+    - '33'
+    - '15'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '36'
+    - '20'
+  - !!python/tuple
+    - '40'
+    - '18'
+  type: polyline
+name: nmos_io
+pins:
+- endpoints:
+  - !!python/tuple
+    - 40
+    - 60
+  - !!python/tuple
+    - 40
+    - 45
+  id: P12
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: D
+    position: !!python/tuple
+    - 40
+    - 55
+    rotate: 0
+    size: 10
+    visible: 0
+  name: D
+  pin_num: 1
+  rotate: 0
+  type: BIDIR
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 30
+  - !!python/tuple
+    - 10
+    - 30
+  id: P10
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: G
+    position: !!python/tuple
+    - 5
+    - 30
+    rotate: 0
+    size: 10
+    visible: 0
+  name: G
+  pin_num: 2
+  rotate: 2
+  type: BIDIR
+- endpoints:
+  - !!python/tuple
+    - 40
+    - 0
+  - !!python/tuple
+    - 40
+    - 15
+  id: P13
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: S
+    position: !!python/tuple
+    - 40
+    - 10
+    rotate: 0
+    size: 10
+    visible: 0
+  name: S
+  pin_num: 3
+  rotate: 1
+  type: BIDIR
+- endpoints:
+  - !!python/tuple
+    - 50
+    - 20
+  - !!python/tuple
+    - 40
+    - 20
+  id: P14
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: B
+    position: !!python/tuple
+    - 45
+    - 20
+    rotate: 0
+    size: 10
+    visible: 0
+  name: B
+  pin_num: 4
+  rotate: 3
+  type: BIDIR

@@ -1,0 +1,69 @@
+# Constants are included at beginning of netlist file as for example `define DLY_MTLPY 1.0
+# Note: one of the constants must be PER
+Constants:
+  DLY_MLTPLY: 1.0
+  HLF_PER: 500
+  PER: 1000
+
+# the module name of the module being tested
+Module: QD_ACCUM
+
+# the instatiation name of the module being tested
+Name: ACCUM0
+
+# The file name that the xschem produced as a netlist containg a single symbol being tested
+Infile: QD_ACCUM_TB.v
+
+# The file name of the final test verilog file
+Outfile: qd_accum_tb.v
+
+# The file for writing nodes to be displayed
+Displayfile: qd_accum.out
+
+# The file for storing value change dumps (VCD's) int
+Vcdfile: qd_accum.vcd
+
+# specification of clocks. When per is specifyed as PER, the period is taken
+# as the value of Constants['PER'] specifyed at the beginning of this file
+Clock:
+- clkNm: CLK
+  per: PER
+  initVal: 0
+  delay: 0
+  nmbPers: 256
+
+# the time increment for displaying top level nodes. When 0, displaying top level
+# nodes is disabled
+DisplayIncr: 500
+
+# Top level nodes to be displayed and the desired format
+DisplayNds:
+- name: CLK
+  format: b
+- name: INIT
+  format: b
+- name: RL_
+  format: d
+- name: QD_
+  format: d
+
+# Finish Time
+FinishTime: 256*PER
+
+# Specs for top level node values. If time 0 is specified, it supersedes values
+# specified in bus specs
+TimeSpcs:
+- tm: 0
+  vls:
+  - [VDD, 1]
+  - [VSS, 0]
+  - [CLK, 0]
+  - [INIT, 1]
+  - [FRQ, 32h0CCCCCCD]
+  - [R0R_SET, 16h4000]
+  - [R1R_SET, 17h0]
+  - [R0Q_SET, 16h0]
+  - [R1Q_SET, 17h0]
+- tm: PER
+  vls:
+  - [INIT, 0]

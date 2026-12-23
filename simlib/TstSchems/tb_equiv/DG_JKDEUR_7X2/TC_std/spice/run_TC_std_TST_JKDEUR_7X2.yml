@@ -1,0 +1,78 @@
+record: 1
+flow: ff_spice_bench
+bench: TstSchems/tb_equiv/DG_JKDEUR_7X2/TC_std
+case: TC_std
+cell: DG_JKDEUR_7X2
+testbench: TST_JKDEUR_7X2
+generator:
+  fn: ff_equivalence.tc_events
+  args:
+    phase: 0.25
+    periods: 600
+    seed: 1
+pins:
+  clock:
+  - CP
+  comp: []
+  async_high:
+  - R
+  async_low: []
+  static_low: []
+  static_high: []
+  data:
+  - U
+  - L
+  - D
+  - J
+  - K
+  out:
+  - QP
+  - QN
+nets:
+  CP: CLK
+  U: U
+  L: L
+  D: LI
+  J: J
+  K: K
+  R: R
+  QP: QP
+  QN: QN
+per_ps: 100.0
+init_time_ps: 100.0
+run_end_ps: 60250.0
+tran_step: 0.5p
+params:
+  GNOISER: '1'
+  GAMMA: 5e-9
+  F1: '''4*GAMMA'''
+  J1: '''13*GAMMA'''
+  JL: '''J1'''
+  F2: '''40*GAMMA'''
+  J2: '''40*GAMMA'''
+  FCLK: 1e+10
+  PER: '''1.0/FCLK'''
+  TS: '''PER/80'''
+  NA: 1e-3
+  Vth: '0.8'
+  Vslope: 1m
+  VDD: '0.8'
+  VSS: '0.0'
+  VDD_18: '1.8'
+  TR: 1p
+  TF: 1p
+  RESET_TM: 20p
+options:
+  rseries: 0.1m
+  rshunt: 1.0e10
+  temp: 53
+netlist_sha1: 954ff18bb5bd21d9b09ce0819a09c2925962c980
+models:
+  DG_JKDUR_7X2: edd9811a06fe4d960235c5da34a27f952c1f2240
+  DG_JKDEUR_7X2: af6b0fbd2897ea0c31617f1cdb1bc284912d2cc4
+events_sha1: 7654798e75f3f3d48ca58f04ade9a2452030cd08
+result:
+  logic_mismatches: 0
+  min_slack_ps: 2.25
+  node: v(n.xff.xltch0.xtary[3].nmn1#si)
+  edge_ps: 55300.5

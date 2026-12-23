@@ -1,0 +1,45 @@
+# The recoder of Cordic stage 2 (the block "recoder" of dsp/cordic/cordic_stage2_sfg.yml; in the circuit CORDIC_RECODE,
+# dsp/cordic/cordic_recode.yml): radix-4 Booth recoding of r, one row per bit pattern of a digit, as a table for a
+# paper, drawn by tools/sfg_draw.py (docs/procedures/sfg_figures.md).
+#   b2, b1, b0 = r[2i+1], r[2i], r[2i-1] (r[-1] = 0). e: the digit as in the decode of cordic_stage2_sfg.yml (whose
+#   --check proves it against stage 2's operations). one, two, negx: the gate outputs ONE[i], TWO[i], NEGX[i] of
+#   cordic_recode.yml written as formulas (XO/B0: one = r[2i] xor r[2i-1]; XT, IO, AT: two = (r[2i+1] xor r[2i]) and
+#   not one; XN: negx = xnor(r[2i+1], REV)). --check proves in all 16 rows (8 patterns x REV) that the gates give the
+#   digit: the X half adds (one + 2 two) copies, subtracted when negx = 1, i.e. -e; the Y half the opposite, e.
+#   vy tools/sfg_draw.py dsp/cordic/cordic_stage2_recoder.yml --check
+
+block: {name: CORDIC_STAGE2_RECODER}
+coeffs: {}
+decode:
+  symbols: [b2, b1, b0, rev, e, one, two, negx]
+  over: {b2: [0, 1], b1: [0, 1], b0: [0, 1], rev: [0, 1]}
+  define:
+    e: "(1 - 2*rev)*(b0 + b1 - 2*b2)"
+    one: "b1 ^ b0"
+    two: "(b2 ^ b1) & (1 - one)"
+    negx: "1 - (b2 ^ rev)"
+
+figure:
+  grid: 0.25
+  out: out/figures/cordic_stage2_recoder
+  doc_png: docs/figures/cordic_stage2_recoder.png
+  nodes: {}
+  branches: []
+  table:
+    at: [0, 0]
+    where: "rev == 0"
+    assert: ["-e == (one + 2*two)*(1 - 2*negx)", "one + two <= 1"]
+    columns:
+      - {head: "r_{2i+1}", expr: b2}
+      - {head: "r_{2i}", expr: b1}
+      - {head: "r_{2i−1}", expr: b0}
+      - {head: "e_{i}", expr: e, shift: true}
+      - {head: ONE, expr: one}
+      - {head: TWO, expr: two}
+      - {head: NEGX, expr: negx}
+  notes:
+    - at: [0, 23]
+      lines:
+        - "e_{i} = r_{2i−1} + r_{2i} − 2r_{2i+1}  (r_{−1} = 0), for REV = 0; REV = 1 negates e_{i} (NEGX inverted)"
+        - "ONE = r_{2i} xor r_{2i−1};  TWO = (r_{2i+1} xor r_{2i}) and not ONE;  NEGX = r_{2i+1} xnor REV"
+        - "the half for X_{2} takes OT (ONE) or OT<<1 (TWO), subtracted when NEGX = 1: −e_{i};  the half for Y_{2}: e_{i}"

@@ -1,0 +1,115 @@
+program: tools/cordic24_check.py
+analyzed: '2026-12-18'
+machine: g23
+model: sonnet
+source: 60ee6869faf4
+complete: true
+overview: |-
+  The program reads a YAML settings file and netlists (circuit descriptions) for the new generator TST_CORDIC4, its rotation block CORDIC_R16B, and the built 21-bit TST_CORDIC3. An optional --all flag adds a check of every phase.
+  It first simulates TST_CORDIC4 with random frequency words and compares each clock with the Python model. With --all, it also checks all 2^24 phases of the rotation block.
+  It then computes spectrum figures (spur and SNR, signal-to-noise ratio) at the model's report frequencies.
+  Next it runs static timing on both generators and runs power simulations with random and constant-tone stimulus.
+  It prints text reports. It exits with code 1 if any comparison differs or any power run fails, otherwise 0.
+overview_check: 5ad7b5df5343
+lines:
+  1: setup
+  34: simulate
+  41: clocked
+  54: all_phases
+  71: timing
+  81: power
+  100: main
+  122: setup#2
+tasks:
+  setup:
+    lines: 1-31
+    hash: c4bf864983cd
+    summary: Imports libraries, sets paths, loads the YAML settings, defines output helpers.
+    check: 281c9c4f3d4e
+    text: |-
+      Standard modules, numpy and yaml are imported. ROOT is the folder above tools. The folders lib, tools and models/cordic are put at the front of the import path, so the project's own modules can be imported.
+      The environment variable CARRYSAVE_SWIFT is set to '1' only if not already set. Its meaning is not shown in this file.
+      Then come the project modules: cordic_struct_check (as csc), cordic_timing (as ct), radix16b_model (as model), tp_run, plus Struct (from arch_netlist) and Flat (from tp_netlist). Later code uses them to simulate, model, time and power-run netlists.
+      setTmplt fills a string template from a dictionary. CFG is the YAML file with the same name as the script. OUT is the output folder from CFG. M24 is a mask of 24 one-bits.
+      say prints a text from CFG['texts'] filled with the given values, and flushes at once.
+  simulate:
+    lines: 34-38
+    hash: 84e4a0b8161a
+    summary: Runs the netlist with given frequency words and returns signed X and Y sequences.
+    check: ade89081ee8f
+    text: |-
+      Inputs: s, a netlist simulator object (Struct), and words, a list of frequency words.
+      It builds one input per clock: FRQ is the word, and INIT is 1 only for the first clock.
+      It calls s.run_cycles on these inputs, saving the signals X0_ and Y0_.
+      It puts each clock's X0_ and Y0_ into a numpy array of 64-bit integers, one row per clock.
+      The values are 24-bit. Bit 23 is the sign bit, so where it is set, 2^24 is subtracted to make a negative number.
+      The array is transposed and returned as two rows: X values and Y values.
+  clocked:
+    lines: 41-51
+    hash: a40be1181a94
+    summary: Compares netlist output with the model over random words and counts mismatching clocks.
+    check: 0b390f4ba17f
+    text: |-
+      Inputs: s, the simulator, and words, the frequency words.
+      It makes w, the words with the first one replaced by 0. The accumulator (running sum of phase) is modelled in two parts: the high part, a cumulative sum of w >> 16, and the low part, a cumulative sum of the low 16 bits.
+      The phase for each clock adds the high sum shifted left 16 to the low sum one step earlier, and keeps 36 bits. The low part is one clock late, as the docstring explains.
+      model.run turns these phases into model X and Y. simulate gives the netlist's x and y.
+      The first clocks, CFG['latency'] + 2, are skipped because the phase register fills later. n is the number of compared clocks.
+      It returns the count of clocks where x or y differs, and n.
+  all_phases:
+    lines: 54-68
+    hash: 9db40b7c7939
+    summary: Checks the rotation block at every 24-bit phase, in chunks, against the model.
+    check: c97eeaeb990c
+    text: |-
+      Inputs: s, a simulator of the rotation block, and chunk, the phases per step (2^17 by default).
+      It loads the model's tables TX and TY and starts the mismatch count bad at 0 and info with lo and hi bounds.
+      For each chunk of phases P, it takes bits 21, 22 and 23 as s0, s1, s2. It makes sl, a table index from bits 17 to 20, flipped when s0 is set. swap is true when s0 and s1 differ.
+      csc.evaluate runs the block with inputs from P: ZP is the low 17 bits, REV, INVX and INVY come from the sign bits, INIT is 0, and X0 and Y0 come from the tables, swapped when swap is true.
+      The model runs on P << 12, filling part. Mismatches are counted in the low 24 bits of X and Y. lo and hi in info are updated from part.
+      After every 2^21 phases it prints progress. It returns bad and info.
+  timing:
+    lines: 71-78
+    hash: ccc265c3a641
+    summary: Prints the flop count and the slowest register banks from static timing.
+    check: 99380a11f5b9
+    text: |-
+      Inputs: name, a label for the design, and f, its flattened netlist.
+      It prints the number of flops (leaves whose model is 'flop') and the total leaf count.
+      ct.stages gives timing results per register; the code uses the first item it returns, with FRQ and INIT as inputs. Each key has a trailing _digits suffix removed, so the registers of one bank share a name.
+      For each bank it keeps the result with the largest 'need' (the value that sets the shortest clock period).
+      It sorts banks by need, largest first, and prints the top CFG['banks'], showing late, clock, setup and need to one decimal.
+      It returns nothing.
+  power:
+    lines: 81-97
+    hash: c569ef071bde
+    summary: Runs a power simulation of a netlist with given words and prints results.
+    check: e6695f5486ba
+    text: |-
+      Inputs: name, netlist path, label, and words, the frequency word list. It returns True if the run failed.
+      It builds a time spec: at time 0, CLK, VDD, VSS low or high as set, INIT is 1 and FRQ is the first word. For each later clock t, at (t + 0.1) periods, INIT is 0 and FRQ is words[t].
+      It writes this spec as YAML, with period PER from CFG and finish time n periods, to a file named from name and label in OUT.
+      It temporarily swaps sys.argv to call tp_run.main with the netlist and spec, options for zero periods, swift mode and no register activity. It sets tp_run's output folder.
+      Output is captured in a string; a SystemExit gives the exit code. sys.argv is restored and the log is saved beside the spec.
+      It reads power.yaml, prints mean power in microwatts and leakage, scaled by the period, and returns whether the code was non-zero.
+  main:
+    lines: 100-119
+    hash: ae0b26543dde
+    summary: Runs all checks in order, prints results, and sets the exit code.
+    check: 1e85862d8f43
+    text: |-
+      It makes the output folder and opens the new and built netlists named in CFG. It uses a random generator with seed 1, so runs repeat.
+      It runs the clocked check with random 36-bit words and prints the result. With --all, it also checks all phases of the rotation block, prints it and adds its mismatches to bad.
+      For each report word of the model, it simulates the netlist with n + 10 clocks, drops the first 10, computes spur and SNR with model.spectrum, and prints them.
+      It runs timing on TST_CORDIC3 and TST_CORDIC4.
+      It then runs power for both designs with random words and with a constant tone word, adding each failure to bad.
+      It exits with 1 if bad is nonzero, else 0.
+  setup#2:
+    lines: 122-123
+    hash: ca1d766e1f08
+    summary: Runs main when the file is executed as a script.
+    check: 2d51abcd20cb
+    text: |-
+      This is the standard guard. When the file is run directly, not imported, it calls main.
+      Nothing else is imported or set up here.
+      Main's exit call ends the program with the result code.

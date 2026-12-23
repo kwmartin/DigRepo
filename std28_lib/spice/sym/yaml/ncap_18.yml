@@ -1,0 +1,140 @@
+globals:
+  attribs:
+  - !!python/tuple
+    - LEVEL
+    - STD
+  - !!python/tuple
+    - PREFIX
+    - X
+  - !!python/tuple
+    - ORDER
+    - 'MODEL1$ "PARAMS: " "W=''F1*"WN1$"'' L=''F1*"LN1$"''" NF='
+  - !!python/tuple
+    - REFDES
+    - C?
+  - !!python/tuple
+    - PINORDER
+    - P N SUB
+  - !!python/tuple
+    - MODEL1
+    - EGNCAP
+  - !!python/tuple
+    - NF
+    - '1'
+  - !!python/tuple
+    - WN1
+    - '8'
+  - !!python/tuple
+    - LN1
+    - '1.0'
+  - !!python/tuple
+    - '@NAME'
+    - NCAP_18
+  - !!python/tuple
+    - InstanceParameters
+    - W='F1*' L='F1*' NF=#[NF]
+  bounds: !!python/tuple
+  - 0
+  - 0
+  - 100
+  - 40
+  name: NCAP_18
+  sheet: CUSTOM
+  type: module
+graphics:
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '60'
+    - '40'
+  - !!python/tuple
+    - '60'
+    - '0'
+  type: polyline
+- angles: !!python/tuple
+  - 306.86989764584405
+  - 53.13010235415598
+  center: !!python/tuple
+  - 15.0
+  - 20.0
+  radius: 25.0
+  type: arc
+- anchor: 2
+  location: !!python/tuple
+  - 80
+  - -10
+  rotation: 0
+  size: 12
+  type: text
+  value: CU=18fF
+name: ncap_18
+pins:
+- endpoints:
+  - !!python/tuple
+    - 100
+    - 20
+  - !!python/tuple
+    - 60
+    - 20
+  id: P2
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: P
+    position: !!python/tuple
+    - 80
+    - 30
+    rotate: 1
+    size: 10
+    visible: 0
+  name: P
+  pin_num: 1
+  rotate: 3
+  type: BIDIR
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 20
+  - !!python/tuple
+    - 40
+    - 20
+  id: P1
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: N
+    position: !!python/tuple
+    - 30
+    - 30
+    rotate: 1
+    size: 10
+    visible: 0
+  name: N
+  pin_num: 2
+  rotate: 2
+  type: BIDIR
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 0
+  - !!python/tuple
+    - 10
+    - 0
+  id: P5
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: SUB
+    position: !!python/tuple
+    - 10
+    - 0
+    rotate: 0
+    size: 12
+    visible: 0
+  name: SUB
+  pin_num: 3
+  rotate: 2
+  type: BIDIR

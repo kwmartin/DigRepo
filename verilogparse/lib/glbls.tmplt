@@ -1,0 +1,18 @@
+import os
+baseDirEnv = '/home/martin/.xschem/'
+os.environ['XSCHEM_BASE'] = baseDirEnv
+currentDir = os.getcwd() + '/'
+ymlDir = currentDir + '../modules/'
+ymlSpcsFile = '${ymlSpcsFile}.yml'
+baseName = '${baseName}'
+projDir = currentDir
+libDir = projDir + 'lib/'
+ntLstDir = currentDir + '../simulations/'
+modulesDir = currentDir + '../modules/'
+verLib = '/home/martin/IC_Design/Verilog'
+inputSpcs = {}
+# The next few lines is specific to QD_DDFS; this needs to be generalized
+selMax = 4294967296
+iT = ${inPeriod}
+freq = 1/iT
+selIn = round(freq*selMax)

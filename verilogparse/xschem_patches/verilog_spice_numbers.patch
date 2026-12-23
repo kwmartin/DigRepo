@@ -1,0 +1,57 @@
+SPDX-License-Identifier: GPL-2.0-or-later
+
+verilog_spice_numbers.patch, version 1 (2026-11-18), against xschem 49e9d01e. Independent of
+verilog_nd_names.patch and verilog_port_slice.patch (no shared lines).
+
+verilog.awk's get_number() converts SPICE numbers in instance parameters (e.g. a resistor's VALUE) for the
+Verilog netlist. It tested for a suffix letter anywhere in the string, in a fixed order, and its milli rule
+needed two more characters after the M. So 1M (1 milliohm, TST_COEFF_GEN's RVDD) became 1, 1mA and 5MA were
+read as atto (1e-18, 5e-18) and 1MIL as 1e-3. The fix reads the number, then the scale suffix right after
+it (MEG, MIL, T, G, K, M, U, N, P, F, A), and ignores any further letters (units), as SPICE does.
+Checked: 193 std28_lib schematics netlist byte-identically except TST_COEFF_GEN (.VALUE ( 1 ) -> 0.001).
+--- a/src/verilog.awk
++++ b/src/verilog.awk
+@@ -353,21 +353,29 @@
+ }
+ 
+ 
+-function get_number(n)   # follows SPICE conventions
++# SPICE numbers: a number, then an optional scale suffix, then letters that are ignored (units):
++# 1M = 1e-3 (milli), 1MEG = 1e6, 1MIL = 25.4e-6, 5mA = 5e-3, 2.2K = 2200. The suffix is read only right
++# after the number: the old tests looked for a letter anywhere, so 1M (no letter after M) stayed 1 and
++# 5MA was read as atto (5e-18).
++function get_number(n,      num, suf)
+ {
+- if(n !~ /^[-.0-9]/) return n   # not a number
+- n=toupper(n)
+- if(n ~ /A/) return n*1e-18
+- if(n ~ /F/) return n*1e-15
+- if(n ~ /P/) return n*1e-12
+- if(n ~ /N/) return n*1e-9
+- if(n ~ /U/) return n*1e-6
+- if(n ~ /M[^E][^G]/) return n*1e-3
+- if(n ~ /K/) return n*1e3
+- if(n ~ /MEG/) return n*1e6
+- if(n ~ /G/) return n*1e9
+- if(n ~ /T/) return n*1e12
+- return n+0.0 # force a numeric ret. value
++ if(n !~ /^[-+.0-9]/) return n   # not a number
++ n = toupper(n)
++ if(!match(n, /^[-+]?([0-9]+\.?[0-9]*|\.[0-9]+)(E[-+]?[0-9]+)?/)) return n
++ num = substr(n, 1, RLENGTH) + 0.0
++ suf = substr(n, RLENGTH + 1)
++ if(suf ~ /^MEG/) return num * 1e6
++ if(suf ~ /^MIL/) return num * 25.4e-6
++ if(suf ~ /^T/) return num * 1e12
++ if(suf ~ /^G/) return num * 1e9
++ if(suf ~ /^K/) return num * 1e3
++ if(suf ~ /^M/) return num * 1e-3
++ if(suf ~ /^U/) return num * 1e-6
++ if(suf ~ /^N/) return num * 1e-9
++ if(suf ~ /^P/) return num * 1e-12
++ if(suf ~ /^F/) return num * 1e-15
++ if(suf ~ /^A/) return num * 1e-18
++ return num
+ }
+ 
+ 

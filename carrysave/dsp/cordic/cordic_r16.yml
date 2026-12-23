@@ -1,0 +1,41 @@
+# CORDIC_R16: the Cordic rotation in two stages (models/cordic/radix16_model.py, the designer's widths of 2026-12-15:
+# 21-bit buses, rows kept to 23 fraction bits), from the X0/Y0 tables after the swap to the final X, Y,
+# signed, 21 bits (2026-12-16): INVX, INVY = 1 negate X, Y exactly, inside CORDIC_ROT2. Before that X and Y are never
+# negative (checked at all 2^20 phases), so the sign bit of X0, Y0, X1, Y1 is 0 and not drawn.
+# Timing: ZP = ACM[12:0] REV = SECTOR[1], INVX = SECTOR[1]^SECTOR[2] and INVY = SECTOR[2] arrive ONE CLOCK BEFORE their X0, Y0 (the tables take 3 clocks, so they are
+# there in time). Registers after the angle path, after stage 1 and after stage 2: X, Y follow X0, Y0 by 2 clocks.
+# INIT = 1 clears all 132 flip-flops at once, without a clock (D0 = 0): every circuit with memory starts in a known state
+# (designer, 2026-12-16). X and Y are valid 3 clocks after the first ZP that follows it; until then they are 0 or a mixture.
+block: {name: CORDIC_R16}
+inputs: [{name: CLK, width: 1}, {name: INIT, width: 1}, {name: ZP, width: 13}, {name: REV, width: 1}, {name: INVX, width: 1}, {name: INVY, width: 1}, {name: X0, width: 20}, {name: Y0, width: 20}]
+outputs: [{name: X, width: 21}, {name: Y, width: 21}]
+cells:
+  TI_LO: {sym: diglib28/sym/TI_LO.sym, model: tilo}
+  BUF20_1X1: {sym: diglib28/sym/BUF20_1X1.sym, model: buf}
+  DX_4X2: {sym: diglib28/sym/DX_4X2.sym, model: dx, state: true}
+  CORDIC_ANGLE: {file: cordic_angle.yml}
+  CORDIC_ROT1: {file: cordic_rot1.yml}
+  CORDIC_RECODE: {file: cordic_recode.yml}
+  CORDIC_ROT2: {file: cordic_rot2.yml}
+instances:
+  - {name: TILO, cell: TI_LO, pins: {OUT: Z}}
+  - {name: CKR, cell: BUF20_1X1, pins: {IN: CLK, OUT: CK}}
+  - {name: "CKB[11:0]", cell: BUF20_1X1, pins: {IN: CK, OUT: "CKF[11:0]"}}    # at most 13 flip-flops each
+  - {name: INR, cell: BUF20_1X1, pins: {IN: INIT, OUT: INB}}
+  - {name: "INBF[13:0]", cell: BUF20_1X1, pins: {IN: INB, OUT: "INF[13:0]"}}    # at most 10 INIT pins each, 3.66 fF a pin: load ratio 4
+  - {name: ANG, cell: CORDIC_ANGLE, pins: {ZP: "ZP[12:0]", REV: REV, SA1: A_SA1, SA2: A_SA2, SA4: A_SA4, SB1: A_SB1, SB2: A_SB2, S1: A_S1, S4: A_S4, S16: A_S16, NAX: A_NAX, NBX: A_NBX, R: "A_R[13:0]"}}
+  - {name: "RC[12:0]", cell: DX_4X2, pins: {D: "{INVX, INVY, REV, A_NBX, A_NAX, A_S16, A_S4, A_S1, A_SB2, A_SB1, A_SA4, A_SA2, A_SA1}", INIT: "{3{INF[1]}, 10{INF[0]}}", D0: Z, CLK: "{2{CKF[6]}, 11{CKF[0]}}", QP: "{INVX1, INVY1, REV1, NBX, NAX, S16, S4, S1, SB2, SB1, SA4, SA2, SA1}", QN: "{INVX1N, INVY1N, REV1N, NBY, NAY, CN[7:0]}"}}
+  - {name: "RR[13:0]", cell: DX_4X2, pins: {D: "A_R[13:0]", INIT: "{7{INF[2]}, 7{INF[1]}}", D0: Z, CLK: "{12{CKF[1]}, 2{CKF[0]}}", QP: "R[13:0]", QN: "RN[13:0]"}}
+  - {name: ROT1X, cell: CORDIC_ROT1, pins: {M: "X0[19:0]", OT: "Y0[19:0]", SA1: SA1, SA2: SA2, SA4: SA4, SB1: SB1, SB2: SB2, S1: S1, S4: S4, S16: S16, NA: NAX, NB: NBX, S: "X1D[19:0]"}}
+  - {name: ROT1Y, cell: CORDIC_ROT1, pins: {M: "Y0[19:0]", OT: "X0[19:0]", SA1: SA1, SA2: SA2, SA4: SA4, SB1: SB1, SB2: SB2, S1: S1, S4: S4, S16: S16, NA: NAY, NB: NBY, S: "Y1D[19:0]"}}
+  - {name: REC, cell: CORDIC_RECODE, pins: {R: "R[13:0]", REV: REV1, ONE: "ONED[6:0]", TWO: "TWOD[6:0]", NEGX: "NEGD[6:0]"}}
+  - {name: "RX1[19:0]", cell: DX_4X2, pins: {D: "X1D[19:0]", INIT: "{10{INF[4]}, 10{INF[3]}}", D0: Z, CLK: "{10{CKF[3]}, 10{CKF[2]}}", QP: "X1[19:0]", QN: "X1N[19:0]"}}
+  - {name: "RY1[19:0]", cell: DX_4X2, pins: {D: "Y1D[19:0]", INIT: "{10{INF[6]}, 10{INF[5]}}", D0: Z, CLK: "{10{CKF[5]}, 10{CKF[4]}}", QP: "Y1[19:0]", QN: "Y1N[19:0]"}}
+  - {name: "RB[22:0]", cell: DX_4X2, pins: {D: "{INVX1, INVY1, NEGD[6:0], TWOD[6:0], ONED[6:0]}", INIT: "{3{INF[2]}, 10{INF[8]}, 10{INF[7]}}", D0: Z, CLK: "{12{CKF[7]}, 11{CKF[6]}}", QP: "{INVX2, INVY2, NEGX[6:0], TWO[6:0], ONE[6:0]}", QN: "{INVX2N, INVY2N, NEGY[6:0], BN[13:0]}"}}
+  - {name: ROT2X, cell: CORDIC_ROT2, pins: {M: "X1[19:0]", OT: "Y1[19:0]", ONE: "ONE[6:0]", TWO: "TWO[6:0]", NEG: "NEGX[6:0]", INVRT: INVX2, S: "X2D[20:0]"}}
+  - {name: ROT2Y, cell: CORDIC_ROT2, pins: {M: "Y1[19:0]", OT: "X1[19:0]", ONE: "ONE[6:0]", TWO: "TWO[6:0]", NEG: "NEGY[6:0]", INVRT: INVY2, S: "Y2D[20:0]"}}
+  - {name: "RX2[20:0]", cell: DX_4X2, pins: {D: "X2D[20:0]", INIT: "{INF[11], 10{INF[10]}, 10{INF[9]}}", D0: Z, CLK: "{11{CKF[9]}, 10{CKF[8]}}", QP: "X[20:0]", QN: "XN[20:0]"}}
+  - {name: "RY2[20:0]", cell: DX_4X2, pins: {D: "Y2D[20:0]", INIT: "{INF[11], 10{INF[13]}, 10{INF[12]}}", D0: Z, CLK: "{11{CKF[11]}, 10{CKF[10]}}", QP: "Y[20:0]", QN: "YN[20:0]"}}
+# Bench TST_CORDIC_R16 (tools/arch_bench.py): INIT high in period 0, then one vector a period. It does not prove INIT: DG_DX_4X2.v
+# starts at D0 without it; the connection of every INIT pin is checked by tools/arch_vcheck.py.
+bench: {name: TST_CORDIC_R16, protocol: clocked, init: INIT, data: [ZP, REV, INVX, INVY, X0, Y0], analog: [X, Y]}

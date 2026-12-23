@@ -1,0 +1,93 @@
+# Architecture of the third-order filter in doc/Filter_3E.pdf, with k1..k4 = 1/8 (shift 3).
+# Same as dsp/filter_3e.yml except block.name and coeffs.
+# One file drives both the Python simulation and (later, in SimLib) the schematic generation.
+# Equations and update rule: doc/dsp_generate.md, section "Filter_3E".
+
+block:
+  name: FILTER_3E_K8
+  figure: doc/Filter_3E.pdf
+  width: 24                 # every datapath word, two's complement
+  python_lib: lib/TwosCmpltLib.py
+
+# Coefficients. Now: arithmetic shift right by `shift` bits (k = 2**-shift).
+# Later: replaced by a multiplier cell, with `value` used instead of `shift`.
+coeffs:
+  k1: {shift: 3, value: 0.125}
+  k2: {shift: 3, value: 0.125}
+  k3: {shift: 3, value: 0.125}
+  k4: {shift: 3, value: 0.125}
+
+# Library cells the generator may place (std28_lib km_lib/sym/<cell>.sym). `py` is the
+# TwosCmpltLib function the simulation calls; `function` is what SUM + CRY (or OUT) equals.
+# `pins`: in sim_pinnumber order (1, 2, ...), as in the .sym (checked 2026-11-26).
+# CSA CRY is already shifted (CRY[0] is a tie: high in A2S1, low in A3), so SUM + CRY needs no
+# extra wiring. KM_REGS24: Q <= IN_ on the falling edge of CLK; INIT high loads SET_.
+cells:
+  CSA24_A3:
+    {kind: csa, py: csA3,   function: "A + B + C",
+     pins: ["A[23:0]", "B[23:0]", "CRY[24:0] out", "C[23:0]", "SUM[24:0] out", "VDD,VSS"]}
+  CSA24_A2S1:
+    {kind: csa, py: csA2S1, function: "A + B - C",
+     pins: ["A[23:0]", "B[23:0]", "CRY[24:0] out", "C[23:0]", "SUM[24:0] out", "VDD,VSS"]}
+  CLA24:
+    {kind: cpa, function: "S = A + B + CI",
+     pins: ["A[23:0]", "B[23:0]", "CI", "CO out", "G out", "P out", "S[23:0] out", "VDD,VSS"]}
+  KM_REGS24:
+    {kind: reg, function: "Q <= D on clock edge",
+     pins: ["CLK", "INIT", "IN_[23:0]", "QN[23:0] out", "QP[23:0] out", "SET_[23:0]", "VDD,VSS"]}
+
+inputs:
+  - {name: X, width: 24}
+control:                    # not part of the arithmetic; wired to every register
+  clock: CLK
+  init: INIT                # loads every register with its `init_value` below
+supply: [VDD, VSS]
+outputs:
+  - {name: OUT, from: R4}
+
+# Registers, left to right in the figure. `d` names the net driving the register input.
+registers:
+  R1: {cell: KM_REGS24, d: r1_d, init_value: 0}
+  R2: {cell: KM_REGS24, d: r2_d, init_value: 0}   # z^-1 in the second integrator's feedback
+  R3: {cell: KM_REGS24, d: r3_d, init_value: 0}
+  R4: {cell: KM_REGS24, d: r4_d, init_value: 0}
+
+# Combinational operations, in evaluation order. A net is used only after the operation that
+# drives it. Each coefficient use is its own operation, so each can later become its own multiplier.
+#   coef: out = in * coeff     (now: in >> shift, sign extended; in a schematic, bus wiring only)
+#   csa:  (sum, carry) with sum + carry = plus[0] + plus[1] ... - minus[0] ...
+#   cpa:  out = in[0] + in[1]
+operations:
+  # coefficient terms
+  - {name: x_k1,  op: coef, coeff: k1, in: X,  out: x_k1}
+  - {name: r3_k1, op: coef, coeff: k1, in: R3, out: r3_k1}
+  - {name: r1_k2, op: coef, coeff: k2, in: R1, out: r1_k2}
+  - {name: r3_k2, op: coef, coeff: k2, in: R3, out: r3_k2}
+  - {name: x_k3,  op: coef, coeff: k3, in: X,  out: x_k3}
+  - {name: r3_k4, op: coef, coeff: k4, in: R3, out: r3_k4}
+  - {name: r4_k4, op: coef, coeff: k4, in: R4, out: r4_k4}
+
+  # R1_in = R1 + k1*X - k1*R3
+  - {name: csa1, op: csa, cell: CSA24_A2S1, plus: [R1, x_k1], minus: [r3_k1], out: [s1, c1]}
+  - {name: cpa1, op: cpa, cell: CLA24, in: [s1, c1], out: r1_d}
+
+  # C = R2_in = R2 + k2*R1 - k2*R3
+  - {name: csa2, op: csa, cell: CSA24_A2S1, plus: [R2, r1_k2], minus: [r3_k2], out: [s2, c2]}
+  - {name: cpa2, op: cpa, cell: CLA24, in: [s2, c2], out: r2_d}
+
+  # R3_in = C + k3*X, taken from C's carry-save form so it doesn't wait for cpa2
+  - {name: csa3, op: csa, cell: CSA24_A3, plus: [s2, c2, x_k3], minus: [], out: [s3, c3]}
+  - {name: cpa3, op: cpa, cell: CLA24, in: [s3, c3], out: r3_d}
+
+  # R4_in = R4 + k4*R3 - k4*R4
+  - {name: csa4, op: csa, cell: CSA24_A2S1, plus: [R4, r3_k4], minus: [r4_k4], out: [s4, c4]}
+  - {name: cpa4, op: cpa, cell: CLA24, in: [s4, c4], out: r4_d}
+
+# Each cycle: evaluate `operations` in order from the current register outputs and X, then load
+# every register from its `d` net at once.
+
+# Python simulation (dsp_sim.py): impulse response, analyzed with lib/anal_functs.py (FFT).
+sim:
+  cycles: 512
+  impulse: 1048576          # X = 2**20 at cycle 0, then 0; leaves 3 bits of headroom in 24
+  out_dir: out

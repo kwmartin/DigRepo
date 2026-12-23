@@ -1,0 +1,125 @@
+# Text of docs/Bench_FFT.md (generated: vy docs/gen_doc.py docs/Bench_FFT.yaml).
+# Edit this file, not the .md. A literal dollar sign is written $$.
+title: "Plotting the FFT of a test bench's impulse response (tools/bench_fft.py)"
+intro: |
+  A DSP test bench such as TST_CMPLX_FLTR3E applies an impulse to its input and records each output
+  once per clock period. The recorder cells (OUT_BUS24) write one hexadecimal word per line to
+  ~/.xschem/simulations/<file>.dat. The waveform viewer shows these outputs in time but has no FFT.
+  tools/bench_fft.py turns the recorded impulse response into a frequency-response plot in one call:
+  |FFT(h)| in dB, where h is the response divided by the impulse amplitude, so 0 dB is unity gain.
+  The frequency axis is in cycles per sample (cycles per clock period), from 0 to 1. A complex
+  output (real and imaginary recorder files) is one signal, so its positive and negative
+  frequencies are told apart: F = 0.889 is the same as F = -0.111.
+
+  The plot itself is made by CarrySave's lib/anal_functs.py
+  (/home/Dropbox/programming/Python/CarrySave/lib/anal_functs.py); its options are described in
+  /home/Dropbox/programming/Python/CarrySave/docs/procedures/analysis.md, section 2.
+
+howto: |
+  1. Run the bench in the Main UI with iVerilog or Swift (Run), so its recorder files are new.
+  2. From the SimLib folder (/home/martin/IC_Design/Testbenches/NgSpice/SimLib):
+
+         vy tools/bench_fft.py TST_CMPLX_FLTR3E
+
+     A window shows the frequency response of every output of the bench, overlaid in the order
+     blue, green, magenta, cyan. Press q to close it. The terminal says which period the response
+     starts in and where the files went.
+  3. Options:
+
+     - `--signals X3` plots only the named outputs (names from tools/bench_fft.yaml).
+     - `--offset 5` sets the period of the impulse yourself (see "The offset" below).
+     - `--amplitude 262144` sets the impulse value used for 0 dB yourself.
+     - `--lims -60 10` sets the dB range of the plot (default -80 to 10).
+     - `--no-show` saves the plot without opening a window.
+
+  4. Results, in ~/.xschem/simulations/fft/<bench>/:
+
+     - `<signal>.txt`: the samples, one line per period from the impulse on, divided by the
+       amplitude (one column, or real and imaginary). They can be given to lib/anal_functs.py by hand.
+     - `impulse.png`: the plot.
+     - `impulse.yml`: for each signal the peak gain (peak_dB) and its frequency (peak_F), the gain
+       at F = 0 (dc_dB), the -3 dB band (band_lo, band_hi) and the last sample (tail_dB).
+
+  A bench is added by giving it an entry under `benches:` in tools/bench_fft.yaml: its impulse
+  pin, the recorded word width and its signals (recorder files, [real] or [real, imaginary]).
+
+  **In the waveform viewer** (no settings needed): choose **Waves → FFT…**, or right-click a bus,
+  e.g. DATA_6, on its name or its waveform, and choose **FFT…**. The dialog lets you choose the
+  real part and proposes the imaginary part, guessed from the name (DATA_6 → DATA_7, X3R → X3Q;
+  change it if wrong, or "(none)" for a real signal), the offset (5) and the amplitude
+  (262144) found in the stimulus, the plot's title (default: FFT of the chosen signals), and the plot's Y max and Y min in dB (default 10 and -80; the
+  last values plotted are proposed next time); **Plot** opens the frequency response with its figures and a
+  toolbar to zoom or save it (PNG, JPEG, PDF or SVG, by the file name's extension). The viewer finds the impulse itself: the earliest data input
+  (wider than 1 bit) that becomes non-zero and returns to 0. Details: the viewer's help (F1),
+  /home/martin/.xschem/verilogParse/wave_view.md, "FFT of a bus"; code: wave_fft.py there.
+
+reference:
+  - heading: The offset
+    body: |
+      The bench does not apply the impulse at once: it first resets the filter and generates its
+      coefficient registers. TST_CMPLX_FLTR3E's verified stimulus (written by CarrySave
+      tools/arch_bench.py from the bench section of SimLib dsp/cmplx/cmplx_fltr3e.yml, since
+      2026-12-11 an impulse test) holds INIT and INITK high until 1.1*PER, pulses UPD (load the
+      coefficient tables) from 1.1*PER to 2.1*PER, keeps XR = XQ = 0 for 3 more periods, applies
+      the impulse XR = 2^18 = 262144 at 5.1*PER for one period, then runs 1,024 periods with
+      XR = XQ = 0. The samples before the impulse are not part of the impulse response and are
+      skipped.
+
+      The offset is the period p in which the impulse is applied: the stimulus time tm of the
+      impulse pin's first non-zero value satisfies p*PER <= tm < (p+1)*PER. By default
+      bench_fft.py reads it from the bench's stimulus,
+      /home/martin/IC_Design/Testbenches/NgSpice/<bench>/VerilogSpecs/<bench>.yml (TimeSpcs);
+      for TST_CMPLX_FLTR3E, tm = 5.1*PER, so p = 5. The impulse's value there (262144) is the
+      amplitude. `--offset` and `--amplitude` replace them.
+
+  - heading: Which recorder line is sample 0
+    body: |
+      A value applied in period p is first written by the recorder on line p + 1 (lines counted
+      from 0; line 0 is written before INIT and holds x or z). So with offset 5, sample 0 of the
+      response is line 6. This rule (`line_after_period: 1` in tools/bench_fft.yaml) was checked
+      on two benches: TST_FILTER_3E applies X at 1.5*PER (p = 1) and its line 2 equals sample 0 of
+      CarrySave's bit-accurate Python model (tools/plot_filter.sh); CarrySave's tools/analyze.py
+      uses the same rule (data vector n applied in period P + n + 1, recorded on line P + n + 2).
+
+      TST_CMPLX_FLTR3E's output X3 is zero on lines 6 and 7 and first non-zero on line 8 (X0 on
+      line 7): X3's latency is 2 periods. Leading zeros only change the phase, not |FFT|.
+      arch_bench compares lines 7 to 1030 (P + n + 2 for the 1,024 run periods n, P = 5 preamble
+      periods) with CarrySave's Python model (Struct); line 6 (zero) is not compared.
+
+  - heading: Word width and sign
+    body: |
+      Each recorded word is read as a two's-complement number of `bits` bits (tools/bench_fft.yaml).
+      TST_CMPLX_FLTR3E's recorders hold {Z,Z,Z,Z, X?R[19:0]}: the top four bits are not connected,
+      so bits = 20 (0ff4c3 is 0xff4c3 = -2877).
+
+  - heading: Checked results (2026-12-11)
+    body: |
+      TST_CMPLX_FLTR3E with the coefficient c + jd = e^(+j*39.806 deg) (RCOEF = 402769, QCOEF =
+      +335641 in Q1.19, |c + jd| = 0.9999997), so the filter is FILTER_3E shifted up in frequency
+      by 39.806/360 = 0.1106 cycles per sample. iVerilog run by CarrySave tools/arch_bench.py on
+      2026-12-11 (0 mismatches against Struct over 1,024 periods and 8 recorder words), offset 5,
+      amplitude 262144, 1027 samples per signal (recorder lines 6 to 1032). Null = the lowest
+      |FFT|, from the same samples zero-padded to 8192 points:
+
+      | Signal | Recorder files | peak_dB at peak_F | dc_dB | null |
+      |---|---|---|---|---|
+      | X0 | _0.dat + j _1.dat | +3.680 at 0.1470 | -10.05 | -16.0 dB at 0.6067 |
+      | X1 | _2.dat + j _3.dat | +0.346 at 0.1461 | -17.87 | -37.6 dB at 0.6077 |
+      | X2 | _4.dat + j _5.dat | +1.246 at 0.0808 | -16.84 | -72.5 dB at 0.0302 |
+      | X3 | _6.dat + j _7.dat (DATA_6, DATA_7) | +0.015 at 0.0925 | -25.90 | -77.8 dB at 0.0302 |
+
+      X3 (the filter's output): -3 dB band 0.0701 to 0.1509; nulls at 0.0302 (-77.8 dB) and
+      0.1910 (-72.6 dB), FILTER_3E's nulls at -0.0804 and +0.0804 moved up by 0.1106. A
+      floating-point model of CMPLX_FLTR3D reaches -95.2 dB at the null; the circuit is shallower
+      because each product is truncated.
+
+      Which way the shift goes: the filter is H(z/(c + jd)), so with c + jd = e^(j*theta) its
+      response is FILTER_3E's moved by theta/360 cycles per sample. The conjugate c - jd (sign of
+      d changed) moves it the other way; the negative -(c + jd) adds 180 degrees and moves it by
+      a further 0.5.
+
+      Earlier coefficients of this bench: e^(-j*39.806 deg) (QCOEF = -335641, earlier on
+      2026-12-11): the same response moved down, passband 0.849 to 0.930, X3 peak +0.014 dB at
+      0.9075, null -80.2 dB at 0.9698. Before that c + jd = 0.6 - 0.5j (|c + jd| = 0.781, not a
+      pure frequency shift) with 25 corner and 1,000 random (XR, XQ) vectors; a hand-edited
+      impulse stimulus gave X3 peak -15.202 dB at 0.8895 and no deep null (deepest -32.0 dB).

@@ -1,0 +1,96 @@
+program: carry_save.py
+analyzed: '2026-12-16'
+machine: g22
+model: sonnet
+source: abfbc41a2820
+complete: true
+overview: |-
+  The program takes optional input and output file names on the command line, but never uses them.
+  It adds project helper code from a "lib" folder and sets up logging (recording messages) to a file and the screen.
+  Its main work creates TwoCmplt objects. This class comes from the TwosCmpltLib library and represents numbers in two's complement, a binary way to store signed (positive or negative) integers.
+  It adds, subtracts, multiplies, shifts and joins them, and checks two sums with assert (a statement that stops the program if a test is false).
+  It prints sm1, the first value of sm2 and sb1. It also defines two helpers for saving and loading data, which it never calls.
+overview_check: c6a7084f9895
+lines:
+  1: setup
+  43: dill_str_mdl
+  50: dill_ld_mdl
+  57: setup#2
+  84: main
+  122: setup#3
+tasks:
+  setup:
+    lines: 1-41
+    hash: 541f35d0e9fb
+    summary: Imports libraries, extends the module search path and loads helper files.
+    check: 5813c0063845
+    text: |-
+      Imports many standard and third-party modules. A module is a file or package of reusable code. They include argparse (command-line reading), used at the end, and dill (saving Python objects to files), used by the two helper routines.
+      path_add is a lambda (a small unnamed function). It inserts a folder into sys.path, the list of places Python searches for modules, only if it is not already there.
+      The current folder's name becomes proj_name, later used to name the logger. proj_dir is the current folder path, later used for the log file.
+      The "lib" folder inside it is put first on the search path.
+      import_filename loads glbls.py and lambda_fncts.py from that folder. Names for reading and writing files and YAML (a text data format) are then imported from glbls.
+      All names from lambda_fncts are imported, plus now2DT explicitly.
+      All names from TwosCmpltLib are imported; main relies on this for TwoCmplt.
+  dill_str_mdl:
+    lines: 43-47
+    hash: 384188f2ba0e
+    summary: Saves an object to a file using dill; never called here.
+    check: b66d601b4c37
+    text: |-
+      Input: mdl, any object to save.
+      It opens the file named by GLBLS_PCKL for binary writing. This name is not defined in the shown code, so it must come from one of the wildcard imports (imports of all names), or the call fails.
+      dill.dump writes the object to the file in pickled form (Python objects turned into bytes).
+      The comment mentions the highest protocol (format version), but the code does not request one.
+      It then sets a local variable aa to 0, which has no effect. Nothing is returned.
+  dill_ld_mdl:
+    lines: 50-54
+    hash: f97d89cf6b8d
+    summary: Loads a saved object from a file using dill; never called.
+    check: 1b40f58390a8
+    text: |-
+      Input: none.
+      It opens the file named by GLBLS_PCKL for binary reading. That name is not defined in the shown code.
+      dill.load rebuilds the object from the file's bytes.
+      The result is stored in a local name glbls, which does not change the module-level glbls.
+      Output: the loaded object.
+  setup#2:
+    lines: 57-82
+    hash: fb1d56f02916
+    summary: Sets up the project logger and shares its debug function.
+    check: 7be4d87059ee
+    text: |-
+      Imports logging, Python's message-recording module.
+      It collects all loggers (named message channels) that already exist and sets an attribute "disable" to True on each. The standard attribute for turning a logger off is "disabled", so this likely does not silence them.
+      It creates a logger named proj_name at DEBUG level, the most detailed level.
+      The message format shows time, level, line number, file name and message.
+      One handler (output destination) writes to debug.log in proj_dir. A second writes to the screen. Both use DEBUG level and this format.
+      It sets "propogate" to False. This is a misspelling of "propagate", so messages can still pass up to parent loggers.
+      lggr is set to the logger's debug method and also stored as glbls.lggr, so code using glbls can log.
+  main:
+    lines: 84-120
+    hash: d2c033f4c17f
+    summary: Exercises TwoCmplt operations, checks two sums and prints some results.
+    check: 17e0e56498ce
+    text: |-
+      Input: args, the command-line values, which are not used. TwoCmplt arguments appear to be a value, a bit width (number of binary digits) and whether it is signed.
+      It creates b (127, 20 bits), which is not used again, and a (-11, 8 bits).
+      sm1 is a plus 3, and sm2 is a plus a 4-bit 3. Each is asserted to equal -8 in 8 bits. Both are printed.
+      c is an unsigned 255. sm2 is then replaced by c plus a signed 3.
+      sb1 is 3 minus a, and is printed.
+      d comes from a.slctBts(4,1), which by its name selects bits. e is 16 in 6 bits.
+      f is a times e. g uses a.multN with e and a right shift (moving bits toward the low end) of 6. h uses a.joinBts with e, by its name joining their bits. i is a shifted right by 4.
+      x (250) and k (100) are 8-bit signed; 250 is above the usual signed 8-bit maximum of 127. Their product is shifted right by 8.
+      Output: returns 0. Most results are not checked or shown.
+  setup#3:
+    lines: 122-140
+    hash: f68330924f42
+    summary: Reads command-line options and calls main when run directly.
+    check: bfe1796afa73
+    text: |-
+      This block runs only when the file is executed as a script, not when imported.
+      It builds an argparse parser, an object that reads command-line arguments.
+      It adds an optional "-i" or "--input" for an input file, defaulting to None (no value).
+      It adds an optional "-o" or "--output" for an output name, also defaulting to None.
+      It parses the arguments into args and passes them to main.
+      The value main returns is ignored.

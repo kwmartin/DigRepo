@@ -1,0 +1,261 @@
+program: models/cordic/radix16_model.py
+analyzed: '2026-12-18'
+machine: g22
+model: sonnet
+source: e0b75fddb261
+complete: true
+overview: |-
+  The program takes a phase: a 20-bit whole number, where 2^20 stands for one full turn.
+  It models Cordic (Coordinate Rotation Digital Computer, a way to rotate a point using shifts and additions) in a bit-exact way. Bit-exact means every bit matches what the hardware would produce.
+  It reads starting X and Y values from 16-entry tables. It then rotates them in two stages to get X (cosine) and Y (sine).
+  With no phase given, it runs checks over all 2^20 phases and prints an accuracy table.
+  With a phase given, it prints the steps of that one calculation with their numbers.
+  With --debug, it then runs the calculation again in Python's debugger (a tool that pauses a program so you can inspect it).
+overview_check: 4b29550d94a8
+lines:
+  1: setup
+  31: signed
+  36: csa
+  42: add_rows
+  55: tables
+  62: angle
+  78: copy
+  84: finish
+  95: stage1
+  111: stage2
+  127: run
+  148: direct
+  165: check_csa
+  174: measure
+  188: show_example
+  196: debug
+  201: report
+  229: main
+  246: setup#2
+tasks:
+  setup:
+    lines: 1-28
+    hash: cc70818d1061
+    summary: Imports libraries, loads the YAML settings, and builds constants used by the model.
+    check: a912c79c34a4
+    text: |-
+      The file imports argparse (reads command-line options), math, and sys (used to edit the module search path). It also imports Path (file paths), Template (text with $name slots), numpy (fast number arrays), and yaml (reads settings files).
+      HERE is the folder holding this file. Line 21 puts that folder and the CarrySave lib folder at the front of the search path, so that step_by_step can be imported as sbs.
+      setTmplt is a small helper: it fills the $name slots of a template text from a dictionary.
+      CFG is the content of radix16_model.yaml, read once. ANG is its angle section. DIG holds its digit section, with each list turned into a 64-bit integer numpy array.
+      EXTRA is the arcsin_extra list from ANG, also as a 64-bit integer array. U is ANG's units entry.
+      ONE is 2^20, one full turn in phase units. It is also the unit of the reported errors.
+  signed:
+    lines: 31-34
+    hash: 67a63c32baba
+    summary: Reads the low w bits of a value as a signed number.
+    check: 6276e0c6f549
+    text: |-
+      The inputs are a value v (number or array) and a width w in bits.
+      Only the low w bits of v are kept.
+      If the top kept bit is 1, 2^w is subtracted. This gives the two's complement (the usual binary form for negative numbers) reading.
+      The result is returned.
+  csa:
+    lines: 36-40
+    hash: e947fce07221
+    summary: Reduces three numbers to two numbers with the same total.
+    check: 7071768f59dd
+    text: |-
+      This is a carry-save adder: it adds three values without passing carries along from bit to bit.
+      Inputs are the values a, b and c, the width w in bits, and inj, an extra bit that is 0 or 1.
+      The sum word is the XOR (exclusive or: 1 when an odd number of the input bits are 1) of a, b and c.
+      The carry word has a 1 wherever at least two of the three inputs have a 1.
+      The carry word is shifted left by one place and cut to w bits. This leaves bit 0 free, and inj is put there.
+      It returns the sum word and the carry word. Together they equal a + b + c + inj, modulo 2^w (keeping only the lowest w bits).
+  add_rows:
+    lines: 42-52
+    hash: 10d46bdb9b2e
+    summary: Adds many rows and extra single bits the way the hardware would.
+    check: 6825b5049d4e
+    text: |-
+      The inputs are a list of rows, a list ones of single bits to add, and the width w.
+      Every row is first cut to w bits.
+      While more than two rows remain, each group of three goes through csa, which gives two rows. Each such adder also absorbs one bit from ones, if any are left. Rows that do not fill a group pass on unchanged.
+      The last two rows are added normally, with one more bit from ones as carry-in (an extra 1 at the lowest place).
+      If bits are still left over, the program stops with an error, because another row would be needed.
+      The result is returned as a signed w-bit number.
+  tables:
+    lines: 55-60
+    hash: 4b36ebc3fcc6
+    summary: Builds the 16-entry starting tables of cosine and sine values.
+    check: da55dadc4ef1
+    text: |-
+      The inputs are frac, the number of fraction bits (bits after the binary point), and drop, which lowers the amplitude.
+      The 16 angles are (k + 0.5) × 2π/128, for k from 0 to 15.
+      The scale is 2^frac, reduced by the factor (1 − 2^gain_log2 / 4), where gain_log2 comes from the settings. It is also reduced by the factor (1 − drop/2^20).
+      Each cosine and sine is multiplied by the scale and rounded to the nearest integer.
+      It returns the cosine table and the sine table.
+  angle:
+    lines: 62-75
+    hash: e1f91bcb34f9
+    summary: Splits the phase into a coarse digit, its sign and a remaining angle.
+    check: 0c90770eda15
+    text: |-
+      The input is P. Its low 13 bits, with bit 12 inverted and read as a signed number, give the fine angle z. This equals those bits minus 4096.
+      zt is z shifted right by 6, which keeps its top 7 bits. neg is 1 when zt is negative.
+      m is zt, or its bit inverse when negative, so it is not negative.
+      mag, the size |d| of the digit d, is the number of thresholds from the settings that m reaches.
+      a is the angle whose sine is mag/256: 8192 times mag plus a correction from EXTRA.
+      The rows to add are copies of z shifted by the amounts in z_shifts, which scales z without a multiplier. One constant row holds minus a for positive d, or plus a for negative d, plus a rounding bit.
+      add_rows sums the rows as the hardware would. Dropping the f extra fraction bits gives r, the angle still left to rotate.
+      It returns mag, neg and r.
+  copy:
+    lines: 78-82
+    hash: fd0fc495a132
+    summary: Makes one shifted copy of a value, scaled by a small gain.
+    check: 4cc0e2038138
+    text: |-
+      The inputs are a value v with fi fraction bits, a gain, a right shift amount and the target fraction bits F.
+      The result represents gain × v × 2^-shift with F fraction bits.
+      The net shift is F − fi − shift. If it is zero or more, gain × v is shifted left.
+      Otherwise it is shifted right, and the bits that fall off are simply lost (truncation).
+  finish:
+    lines: 84-93
+    hash: c9278505982d
+    summary: Adds the correction rows to a value and rounds the result.
+    check: 1fdfd9177de3
+    text: |-
+      Inputs are the value main and a list of terms, each a row with a flag where 1 means subtract. fi, F and fo are the numbers of fraction bits (bits after the binary point) coming in, during the sum and going out.
+      main is shifted up to F fraction bits. A rounding bit is needed for the cut to fo bits.
+      If fo is at least fi, that bit fits below main's LSB (least significant bit, the lowest bit) and joins main's row. Otherwise it gets its own row.
+      Rows to be subtracted are bit-inverted. Their missing +1 is passed to add_rows as a separate single bit.
+      add_rows sums everything at a width of F + 1 bits.
+      The same sum is also worked out with plain arithmetic, to check that nothing overflowed the width.
+      It returns the sum cut to fo fraction bits, the number of rows, and whether the two sums agree.
+  stage1:
+    lines: 95-109
+    hash: 705e4078f71e
+    summary: 'First rotation: turns X and Y by the coarse digit''s angle.'
+    check: 84e0f15f80f9
+    text: |-
+      Inputs are X, Y, the digit size mag, its sign neg, and the fraction widths fi, fo and F. If F is 'full', it becomes fi + 17.
+      The inner function half builds one output from a main value and the other value.
+      Two shifted copies of the other value, divided by 2^8, together make |d| times it. The digit tables say how |d| splits into a sum or difference of two parts.
+      Three shifted copies of the main value, divided by 2^17, together make d*d times it. These are always subtracted.
+      finish adds these five rows to the main value and rounds.
+      The new X is X - d*Y/2^8 - d*d*X/2^17. The new Y is Y + d*X/2^8 - d*d*Y/2^17.
+      It returns finish's result for X and for Y: value, row count and fit check.
+  stage2:
+    lines: 111-125
+    hash: 6f8c17d1d672
+    summary: 'Second rotation: turns X and Y by the remaining angle r.'
+    check: c2b84d47b7c6
+    text: |-
+      Inputs are X, Y, r, the reverse flag rev, and the fraction widths fi, fo and F. If F is 'full', it becomes fi + U.
+      r is rewritten by radix-4 Booth recoding: base-4 digits from -2 to 2, which needs about half as many rows as single bits.
+      Digit i is formed from bits 2i-1, 2i and 2i+1 of r. The bit below bit 0 counts as 0.
+      The inner function half makes one row per digit: a copy of the other value, scaled by the digit's size and shifted for its place.
+      A negative digit means subtract, and the flip flag reverses that choice.
+      finish adds the rows to the main value and rounds.
+      With rev at 0, this gives X - r*Y/2^U and Y + r*X/2^U. With rev at 1, the signs swap.
+      It returns value, row count and fit check for both X and Y.
+  run:
+    lines: 127-145
+    hash: 13f7136eb971
+    summary: Computes X and Y for an array of phases through the whole model.
+    check: b550edb0fd44
+    text: |-
+      Inputs are the phases P, an optional dictionary info, and optional width settings. Widths not given come from "chosen" in the settings.
+      Bits 17, 18 and 19 of P are read as s0, s1 and s2. Bits 13 to 16 pick a table entry, and are inverted when s0 is 1.
+      tables builds the starting cosine and sine values. X and Y are swapped when s0 and s1 differ.
+      angle splits the fine angle into mag, neg and r.
+      stage1 and then stage2 rotate the values. s1 reverses the direction of both rotations.
+      If info is given, it receives the row counts, the number of sums that did not fit, and the value range after stage 2.
+      At the end, X is negated when s2 and s1 differ, and Y is negated when s2 is 1.
+      It returns X and Y with "out" fraction bits.
+  direct:
+    lines: 148-163
+    hash: 6755ddd9e53f
+    summary: Computes the same results with plain formulas, as a reference for run.
+    check: d37826671501
+    text: |-
+      The input is the phases P. It splits the flag bits, picks table entries and swaps them as run does, with 20 fraction bits.
+      It finds the signed digit d by locating the fine angle among the thresholds.
+      It computes the remainder r from the fine angle using fixed constants, subtracting the angle that belongs to d.
+      q is +1 or −1 and gives the rotation direction from s1.
+      The first rotation applies d/256 and d²/2^17 terms, then rounds.
+      The second rotation applies r/2^21 terms, then rounds.
+      The final signs are applied as in run.
+      It returns X, Y, d and r, without using any adder rows.
+  check_csa:
+    lines: 165-172
+    hash: 64c555fdd7e5
+    summary: Compares csa with a library carry-save adder on random inputs.
+    check: 1cf258ecbab2
+    text: |-
+      The inputs are the number of tests n (default 2000) and the width w (default 24).
+      It imports TwoCmplt (a signed number type) and csA3 (a three-input carry-save adder) from TwosCmpltLib.
+      It makes n random triples using a fixed seed, so every run uses the same values.
+      For each triple it compares the library's sum and carry with those of csa.
+      It returns the number of mismatches and n.
+  measure:
+    lines: 174-185
+    hash: 4e0bdec9d654
+    summary: Measures errors and unwanted frequencies of the X and Y outputs.
+    check: be595bfc668e
+    text: |-
+      The inputs are the phases P, outputs X and Y, their fraction bits frac, and the amplitude reduction drop.
+      The outputs are rescaled to units of 2^-20 and compared with the true cosine and sine at amplitude 2^20 − drop.
+      From all X and Y errors it takes the largest size, the RMS (root mean square, a typical size) and the mean.
+      The inner function spur uses an FFT (fast Fourier transform, which splits a signal into frequencies). It removes the given wanted frequencies. It then reports the largest remaining one relative to frequency 1, in dB (decibels).
+      This is done for X + jY (both as one complex signal) and for X alone.
+      It returns these five figures as formatted text.
+  show_example:
+    lines: 188-194
+    hash: 0234a00c62e7
+    summary: Prints every step of one phase's calculation, with the numbers of that run.
+    check: ac9694357619
+    text: |-
+      Input: P, a 20-bit phase.
+      First it turns P into an angle a in radians: P times 2 times pi, divided by ONE (2^20).
+      It builds head, a dictionary with P and deg, the phase in degrees (P times 360 over ONE) written with 4 decimals.
+      It builds end, a dictionary with x and y. They are the true cosine and sine of a, each multiplied by ONE and written with 2 decimals. These are the reference values to compare with the model.
+      It then calls sbs.show_example from step_by_step. It passes this file's name, the run function, P, the settings CFG, head and end. That helper prints the steps, using the program's own variable names and the numbers of this run.
+      It returns nothing itself; the output is the printed text.
+  debug:
+    lines: 196-198
+    hash: 626452c7b3a9
+    summary: Runs one phase in Python's debugger, pausing at run and at chosen functions.
+    check: f1b8af417496
+    text: |-
+      Inputs: P, the phase, and stops, a list of function names to pause in.
+      It makes a single call to sbs.debug from step_by_step. It passes this file's name, the run function, P, stops, and the debug_head text from the texts section of CFG.
+      The helper starts the debugger, which pauses a program so you can inspect it. The pause happens at the start of run and at the start of each function named in stops.
+      The function has no output of its own; the debugger session is the result.
+  report:
+    lines: 201-227
+    hash: 853e57256af9
+    summary: Checks the model and prints an accuracy table for all variants.
+    check: c8529e5b3751
+    text: |-
+      It takes no input. First, assert statements (checks that stop the program if false) test the EXTRA values and the digit tables.
+      It runs all 2^20 phases through direct, the plain-formula reference, and through run with full-width sums and drop set to 0.
+      It also tests csa with check_csa.
+      It prints the mismatch counts for csa, r, and X and Y, plus the ranges of d and r.
+      The inner function show prints one table row, using the error figures from measure.
+      The rows are: exact values rounded to 20 fraction bits, the older 14-butterfly model (a butterfly is one Cordic rotation step), and each variant in the settings.
+      The variant rows also show row counts, the number of sums that did not fit, and the value range.
+  main:
+    lines: 229-243
+    hash: 4f77df477b92
+    summary: Reads command-line options, then runs the report or shows one phase, optionally in the debugger.
+    check: 44a0785b9cb7
+    text: |-
+      main sets up an argument parser with three options. phase is an optional whole number. --debug is a flag, true when given. --stops is a comma-separated list of function names, and its default is the example stops from CFG joined by commas.
+      After parsing, if no phase and no --debug were given, it returns report(), which does the checks and prints the accuracy table.
+      Otherwise P is the example phase from CFG when no phase was given, or else the given phase. If P is not from 0 up to below ONE, it ends with an error message.
+      It splits the stops text on commas and drops empty pieces. It collects any names not found among the function names that sbs.def_lines reports for this file. If there are any, it ends with an error that names them and lists the valid functions.
+      It then calls show_example(P) to print the steps. If --debug was given, it also calls debug(P, stops).
+  setup#2:
+    lines: 246-247
+    hash: abf59c67b9f1
+    summary: Starts main when the file is run directly.
+    check: 4f48014f4839
+    text: |-
+      If the file is run as a program, main is called.
+      If the file is imported by other code, nothing is run by these lines.

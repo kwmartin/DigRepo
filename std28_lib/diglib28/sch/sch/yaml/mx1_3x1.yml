@@ -1,0 +1,803 @@
+components:
+  I1:
+    array_numb: 0
+    attributes: []
+    connections: []
+    id: I1
+    instance_nm: LANDSCAPE_SHEET
+    lib: spice
+    refdes: ''
+    transform: R0
+    x: 0
+    y: 0
+  I1416:
+    array_numb: 0
+    attributes:
+    - !!python/tuple
+      - REFDES
+      - INV0
+    connections:
+    - junct: 2
+      net: 1504
+      pinId: 23
+    - junct: 2
+      net: 1422
+      pinId: 15
+    - junct: 1
+      net: 1421
+      pinId: 14
+    id: I1416
+    instance_nm: INV1_1X1
+    lib: diglib28
+    refdes: ''
+    transform: R0
+    x: 1020
+    y: 670
+  I1423:
+    array_numb: 0
+    attributes:
+    - !!python/tuple
+      - REFDES
+      - INV_2
+    connections:
+    - junct: 2
+      net: 1430
+      pinId: 14
+    - junct: 2
+      net: 1424
+      pinId: 15
+    - junct: 1
+      net: 1513
+      pinId: 23
+    id: I1423
+    instance_nm: INV1_1X1
+    lib: diglib28
+    refdes: ''
+    transform: R0
+    x: 1190
+    y: 940
+  I1546:
+    array_numb: 0
+    attributes: []
+    connections:
+    - junct: 1
+      net: 1543
+      pinId: 1
+    id: I1546
+    instance_nm: IN
+    lib: spice
+    refdes: VDD,VSS
+    transform: R0
+    x: 210
+    y: 1580
+  I1547:
+    array_numb: 0
+    attributes: []
+    connections:
+    - junct: 2
+      net: 1545
+      pinId: 1
+    id: I1547
+    instance_nm: IN
+    lib: spice
+    refdes: A
+    transform: R0
+    x: 210
+    y: 1520
+  I1548:
+    array_numb: 0
+    attributes: []
+    connections:
+    - junct: 1
+      net: 1544
+      pinId: 1
+    id: I1548
+    instance_nm: IN
+    lib: spice
+    refdes: B
+    transform: R0
+    x: 210
+    y: 1490
+  I1549:
+    array_numb: 0
+    attributes: []
+    connections:
+    - junct: 2
+      net: 1550
+      pinId: 1
+    id: I1549
+    instance_nm: OUT
+    lib: spice
+    refdes: OUT
+    transform: R0
+    x: 2015
+    y: 1555
+  I1551:
+    array_numb: 0
+    attributes: []
+    connections:
+    - junct: 1
+      net: 1552
+      pinId: 1
+    id: I1551
+    instance_nm: IN
+    lib: spice
+    refdes: S
+    transform: R0
+    x: 210
+    y: 1550
+  I1572:
+    array_numb: 0
+    attributes:
+    - !!python/tuple
+      - M
+      - '1'
+    - !!python/tuple
+      - $ARRAY
+      - '2'
+    connections:
+    - junct: 2
+      net: 1570
+      pinId: 1
+    - junct: 1
+      net: 1569
+      pinId: 54
+    - junct: 1
+      net: 1553
+      pinId: 58
+    - junct: 2
+      net: 1554
+      pinId: 50
+    - junct: 2
+      net: 1565
+      pinId: 56
+    - junct: 1
+      net: 1568
+      pinId: 67
+    - junct: 1
+      net: 1567
+      pinId: 55
+    - junct: 2
+      net: 1555
+      pinId: 65
+    - junct: 1
+      net: 1430
+      pinId: 59
+    - junct: 2
+      net: 1566
+      pinId: 63
+    id: I1572
+    instance_nm: KM_TRN_ARRY2B_12
+    lib: km_lib
+    refdes: TARY[0:1]
+    transform: R0
+    x: 980
+    y: 870
+globals:
+  attribs: []
+  sheet: CUSTOM
+  type: ''
+graphics: []
+name: mx1_3x1
+pinorder: {}
+wires:
+  N1421:
+    Id: N1421
+    attribs:
+      anchor: 2
+      global: 0
+      invert: 0
+      label: S
+      position: !!python/tuple
+      - 960
+      - 700
+      rotate: 0
+      size: 16
+      visible: 1
+    juncts:
+    - !!python/tuple
+      - 1020
+      - 700
+      - 2
+    - !!python/tuple
+      - 990
+      - 700
+      - 1
+    label: S
+    segments:
+    - !!python/tuple
+      - !!python/tuple
+        - 990
+        - 700
+      - !!python/tuple
+        - 1020
+        - 700
+  N1422:
+    Id: N1422
+    attribs:
+      anchor: 2
+      global: 0
+      invert: 0
+      label: SN
+      position: !!python/tuple
+      - 1120
+      - 700
+      rotate: 0
+      size: 16
+      visible: 1
+    juncts:
+    - !!python/tuple
+      - 1110
+      - 700
+      - 1
+    - !!python/tuple
+      - 1080
+      - 700
+      - 2
+    label: SN
+    segments:
+    - !!python/tuple
+      - !!python/tuple
+        - 1080
+        - 700
+      - !!python/tuple
+        - 1110
+        - 700
+  N1424:
+    Id: N1424
+    attribs:
+      anchor: 2
+      global: 0
+      invert: 0
+      label: OUT
+      position: !!python/tuple
+      - 1280
+      - 970
+      rotate: 0
+      size: 16
+      visible: 1
+    juncts:
+    - !!python/tuple
+      - 1270
+      - 970
+      - 1
+    - !!python/tuple
+      - 1250
+      - 970
+      - 2
+    label: OUT
+    segments:
+    - !!python/tuple
+      - !!python/tuple
+        - 1250
+        - 970
+      - !!python/tuple
+        - 1270
+        - 970
+  N1430:
+    Id: N1430
+    attribs:
+      anchor: 2
+      global: 0
+      invert: 0
+      label: N0
+      position: !!python/tuple
+      - 1140
+      - 980
+      rotate: 0
+      size: 16
+      visible: 1
+    juncts:
+    - !!python/tuple
+      - 1120
+      - 970
+      - 2
+    - !!python/tuple
+      - 1190
+      - 970
+      - 2
+    label: N0
+    segments:
+    - !!python/tuple
+      - !!python/tuple
+        - 1120
+        - 970
+      - !!python/tuple
+        - 1190
+        - 970
+  N1504:
+    Id: N1504
+    attribs:
+      anchor: 8
+      global: 0
+      invert: 0
+      label: VDD,VSS
+      position: !!python/tuple
+      - 1010
+      - 680
+      rotate: 0
+      size: 8
+      visible: 1
+    juncts:
+    - !!python/tuple
+      - 1010
+      - 680
+      - 7
+    - !!python/tuple
+      - 1020
+      - 680
+      - 8
+    label: VDD,VSS
+    segments:
+    - !!python/tuple
+      - !!python/tuple
+        - 1010
+        - 680
+      - !!python/tuple
+        - 1020
+        - 680
+  N1513:
+    Id: N1513
+    attribs:
+      anchor: 8
+      global: 0
+      invert: 0
+      label: VDD,VSS
+      position: !!python/tuple
+      - 1220
+      - 940
+      rotate: 0
+      size: 8
+      visible: 1
+    juncts:
+    - !!python/tuple
+      - 1190
+      - 950
+      - 8
+    - !!python/tuple
+      - 1180
+      - 950
+      - 7
+    label: VDD,VSS
+    segments:
+    - !!python/tuple
+      - !!python/tuple
+        - 1180
+        - 950
+      - !!python/tuple
+        - 1190
+        - 950
+  N1543:
+    Id: N1543
+    attribs:
+      anchor: 2
+      global: 0
+      invert: 0
+      label: VDD,VSS
+      position: !!python/tuple
+      - 280
+      - 1580
+      rotate: 0
+      size: 16
+      visible: 1
+    juncts:
+    - !!python/tuple
+      - 240
+      - 1580
+      - 8
+    - !!python/tuple
+      - 270
+      - 1580
+      - 7
+    label: VDD,VSS
+    segments:
+    - !!python/tuple
+      - !!python/tuple
+        - 240
+        - 1580
+      - !!python/tuple
+        - 270
+        - 1580
+  N1544:
+    Id: N1544
+    attribs:
+      anchor: 2
+      global: 0
+      invert: 0
+      label: B
+      position: !!python/tuple
+      - 290
+      - 1490
+      rotate: 0
+      size: 16
+      visible: 1
+    juncts:
+    - !!python/tuple
+      - 240
+      - 1490
+      - 2
+    - !!python/tuple
+      - 270
+      - 1490
+      - 1
+    label: B
+    segments:
+    - !!python/tuple
+      - !!python/tuple
+        - 240
+        - 1490
+      - !!python/tuple
+        - 270
+        - 1490
+  N1545:
+    Id: N1545
+    attribs:
+      anchor: 2
+      global: 0
+      invert: 0
+      label: A
+      position: !!python/tuple
+      - 290
+      - 1520
+      rotate: 0
+      size: 16
+      visible: 1
+    juncts:
+    - !!python/tuple
+      - 270
+      - 1520
+      - 1
+    - !!python/tuple
+      - 240
+      - 1520
+      - 2
+    label: A
+    segments:
+    - !!python/tuple
+      - !!python/tuple
+        - 240
+        - 1520
+      - !!python/tuple
+        - 270
+        - 1520
+  N1550:
+    Id: N1550
+    attribs:
+      anchor: 8
+      global: 0
+      invert: 0
+      label: OUT
+      position: !!python/tuple
+      - 1985
+      - 1555
+      rotate: 0
+      size: 16
+      visible: 1
+    juncts:
+    - !!python/tuple
+      - 1995
+      - 1555
+      - 1
+    - !!python/tuple
+      - 2015
+      - 1555
+      - 2
+    label: OUT
+    segments:
+    - !!python/tuple
+      - !!python/tuple
+        - 1995
+        - 1555
+      - !!python/tuple
+        - 2015
+        - 1555
+  N1552:
+    Id: N1552
+    attribs:
+      anchor: 2
+      global: 0
+      invert: 0
+      label: S
+      position: !!python/tuple
+      - 290
+      - 1550
+      rotate: 0
+      size: 16
+      visible: 1
+    juncts:
+    - !!python/tuple
+      - 240
+      - 1550
+      - 2
+    - !!python/tuple
+      - 270
+      - 1550
+      - 1
+    label: S
+    segments:
+    - !!python/tuple
+      - !!python/tuple
+        - 240
+        - 1550
+      - !!python/tuple
+        - 270
+        - 1550
+  N1553:
+    Id: N1553
+    attribs:
+      anchor: 8
+      global: 0
+      invert: 0
+      label: A,B
+      position: !!python/tuple
+      - 950
+      - 1040
+      rotate: 0
+      size: 16
+      visible: 1
+    juncts:
+    - !!python/tuple
+      - 980
+      - 1040
+      - 8
+    - !!python/tuple
+      - 960
+      - 1040
+      - 7
+    label: A,B
+    segments:
+    - !!python/tuple
+      - !!python/tuple
+        - 960
+        - 1040
+      - !!python/tuple
+        - 980
+        - 1040
+  N1554:
+    Id: N1554
+    attribs:
+      anchor: 8
+      global: 0
+      invert: 0
+      label: SN,S
+      position: !!python/tuple
+      - 950
+      - 1000
+      rotate: 0
+      size: 16
+      visible: 1
+    juncts:
+    - !!python/tuple
+      - 960
+      - 1000
+      - 7
+    - !!python/tuple
+      - 980
+      - 1000
+      - 8
+    label: SN,S
+    segments:
+    - !!python/tuple
+      - !!python/tuple
+        - 960
+        - 1000
+      - !!python/tuple
+        - 980
+        - 1000
+  N1555:
+    Id: N1555
+    attribs:
+      anchor: 2
+      global: 0
+      invert: 0
+      label: NP[0:1]
+      position: !!python/tuple
+      - 1150
+      - 1020
+      rotate: 0
+      size: 16
+      visible: 1
+    juncts:
+    - !!python/tuple
+      - 1140
+      - 1020
+      - 7
+    - !!python/tuple
+      - 1120
+      - 1020
+      - 8
+    label: NP[0:1]
+    segments:
+    - !!python/tuple
+      - !!python/tuple
+        - 1120
+        - 1020
+      - !!python/tuple
+        - 1140
+        - 1020
+  N1565:
+    Id: N1565
+    attribs:
+      anchor: 2
+      global: 0
+      invert: 0
+      label: VSS
+      position: !!python/tuple
+      - 1090
+      - 830
+      rotate: 4
+      size: 16
+      visible: 1
+    juncts:
+    - !!python/tuple
+      - 1060
+      - 850
+      - 1
+    - !!python/tuple
+      - 1060
+      - 870
+      - 2
+    label: VSS
+    segments:
+    - !!python/tuple
+      - !!python/tuple
+        - 1060
+        - 850
+      - !!python/tuple
+        - 1060
+        - 870
+  N1566:
+    Id: N1566
+    attribs:
+      anchor: 8
+      global: 0
+      invert: 0
+      label: VDD,VSS
+      position: !!python/tuple
+      - 1010
+      - 870
+      rotate: 0
+      size: 10
+      visible: 1
+    juncts:
+    - !!python/tuple
+      - 970
+      - 880
+      - 7
+    - !!python/tuple
+      - 980
+      - 880
+      - 8
+    label: VDD,VSS
+    segments:
+    - !!python/tuple
+      - !!python/tuple
+        - 970
+        - 880
+      - !!python/tuple
+        - 980
+        - 880
+  N1567:
+    Id: N1567
+    attribs:
+      anchor: 6
+      global: 0
+      invert: 0
+      label: VDD
+      position: !!python/tuple
+      - 1060
+      - 1100
+      rotate: 0
+      size: 16
+      visible: 1
+    juncts:
+    - !!python/tuple
+      - 1060
+      - 1070
+      - 2
+    - !!python/tuple
+      - 1060
+      - 1090
+      - 1
+    label: VDD
+    segments:
+    - !!python/tuple
+      - !!python/tuple
+        - 1060
+        - 1070
+      - !!python/tuple
+        - 1060
+        - 1090
+  N1568:
+    Id: N1568
+    attribs:
+      anchor: 2
+      global: 0
+      invert: 0
+      label: NN[0:1]
+      position: !!python/tuple
+      - 1150
+      - 920
+      rotate: 0
+      size: 16
+      visible: 1
+    juncts:
+    - !!python/tuple
+      - 1120
+      - 920
+      - 8
+    - !!python/tuple
+      - 1140
+      - 920
+      - 7
+    label: NN[0:1]
+    segments:
+    - !!python/tuple
+      - !!python/tuple
+        - 1120
+        - 920
+      - !!python/tuple
+        - 1140
+        - 920
+  N1569:
+    Id: N1569
+    attribs:
+      anchor: 8
+      global: 0
+      invert: 0
+      label: S,SN
+      position: !!python/tuple
+      - 950
+      - 940
+      rotate: 0
+      size: 16
+      visible: 1
+    juncts:
+    - !!python/tuple
+      - 980
+      - 940
+      - 8
+    - !!python/tuple
+      - 960
+      - 940
+      - 7
+    label: S,SN
+    segments:
+    - !!python/tuple
+      - !!python/tuple
+        - 960
+        - 940
+      - !!python/tuple
+        - 980
+        - 940
+  N1570:
+    Id: N1570
+    attribs:
+      anchor: 8
+      global: 0
+      invert: 0
+      label: A,B
+      position: !!python/tuple
+      - 950
+      - 900
+      rotate: 0
+      size: 16
+      visible: 1
+    juncts:
+    - !!python/tuple
+      - 960
+      - 900
+      - 7
+    - !!python/tuple
+      - 980
+      - 900
+      - 8
+    label: A,B
+    segments:
+    - !!python/tuple
+      - !!python/tuple
+        - 960
+        - 900
+      - !!python/tuple
+        - 980
+        - 900

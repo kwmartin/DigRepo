@@ -1,0 +1,55 @@
+# Delay and area of the high-level blocks (docs/designs/lut_multiplier.md, section 6).
+# PLACEHOLDER VALUES, normalized to one full adder (FA): FA delay = 1, FA area = 1.
+# Replace them with numbers from the target technology (synthesis or library data);
+# then rerun:  vy cost_eval.py
+#
+# For a block of width w bits (w = 1 for single blocks):
+#   delay = d0 + d_bit*w + d_log*ceil(log2(w))
+#   area  = a0 + a_bit*w + a_nlog*w*ceil(log2(w))
+# Missing coefficients are 0.
+
+blocks:
+  fa:         # one carry-save adder bit (3:2 compressor); w = bits in the row
+    d0: 1.0
+    a_bit: 1.0
+  ha:         # half adder (a CSA column with only two inputs); w = bits
+    d0: 0.6
+    a_bit: 0.5
+  cpa:        # carry-propagate adder, parallel-prefix type; w = bits
+    d0: 1.0
+    d_log: 0.7
+    a_bit: 1.5
+    a_nlog: 0.15
+    # ripple-carry instead:  d_bit: 1.0, a_bit: 1.0 (and d0, d_log, a_nlog: 0)
+  mux16:      # 16:1 multiplexer (table read); w = bits read
+    d0: 1.5
+    a_bit: 3.75
+  tbl:        # coefficient table storage; w = bits stored (registers here; a ROM or
+    a_bit: 0.8    # hard-wired constants when C is fixed would be much smaller)
+  reg:        # register (flip-flop); w = bits; delay = clock-to-q + setup
+    d0: 0.8
+    a_bit: 0.8
+  xor:        # conditional inverter; w = bits
+    d0: 0.3
+    a_bit: 0.25
+  and:        # AND gate (bit partial product, gated row); w = bits
+    d0: 0.2
+    a_bit: 0.15
+  booth_enc:  # radix-4 Booth digit encoder; one per digit
+    d0: 0.5
+    a0: 0.8
+  booth_sel:  # Booth selector, 0 / C / 2C with conditional inversion; w = bits
+    d0: 0.6
+    a_bit: 0.6
+  carry4:     # carry out of a 4-bit addition (lost-carry recovery, section 5.2)
+    d0: 0.8
+    a0: 1.2
+  neg4:       # 4-bit conditional negation of the table index (signed top nibble)
+    d0: 1.0
+    a0: 1.0
+  ctrl:       # small sequencer for the clocked designs (counter, mux selects)
+    a0: 4.0
+
+options:
+  include_setup_area: false   # add the table-build adders to the design area
+  baseline: booth_cut16_comp  # design the relative columns are divided by

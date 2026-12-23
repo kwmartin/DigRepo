@@ -1,0 +1,90 @@
+bench: TstSchems/tb_equiv/DG_DLEUX_7X2/TC_late
+timing_case: TC_late
+criteria_sha1: 89a44ed383d169355ee120dbe0a6c3c7233fc25d
+band_vdd_fraction: 0.1
+cells:
+  DG_DLUX_7X2:
+    edges: 301
+    logic_mismatches: 0
+    first_mismatches: []
+    min_slack_ps: 2.75
+    min_slack_per: 0.0275
+    node: v(n.xff.xlo.xtary1.nmp1#di)
+    edge_ps: 400.5
+    worst_edges:
+    - edge_ps: 400.5
+      slack_ps: 2.75
+      node: v(n.xff.xlo.xtary1.nmp1#di)
+    - edge_ps: 2600.5
+      slack_ps: 2.75
+      node: v(n.xff.xlo.xtary0.nmn2#di)
+    - edge_ps: 26000.5
+      slack_ps: 2.75
+      node: v(n.xff.xlo.xtary0.nmn2#di)
+    - edge_ps: 21400.5
+      slack_ps: 4.75
+      node: v(n.xff.xl1.xtary0.nmn2#di)
+    - edge_ps: 22800.5
+      slack_ps: 5.25
+      node: v(n.xff.xl1.xtary0.nmn2#di)
+    - edge_ps: 13300.5
+      slack_ps: 6.25
+      node: v(n.xff.xlo.xtary1.nmn1#di)
+    - edge_ps: 21800.5
+      slack_ps: 6.25
+      node: v(n.xff.xlo.xtary0.nmp2#di)
+    - edge_ps: 27300.5
+      slack_ps: 6.25
+      node: v(n.xff.xlo.xtary1.nmn1#di)
+    - edge_ps: 2500.5
+      slack_ps: 6.75
+      node: v(n.xff.xlo.xtary1.nmn1#di)
+    - edge_ps: 6300.5
+      slack_ps: 6.75
+      node: v(n.xff.xlo.xtary1.nmn1#di)
+    pass: true
+  DG_DLEUX_7X2:
+    edges: 301
+    logic_mismatches: 0
+    first_mismatches: []
+    min_slack_ps: 1.75
+    min_slack_per: 0.0175
+    node: v(n.xff.xs1.xtary1[2].nmn1#di)
+    edge_ps: 4200.5
+    worst_edges:
+    - edge_ps: 4200.5
+      slack_ps: 1.75
+      node: v(n.xff.xs1.xtary1[2].nmn1#di)
+    - edge_ps: 11100.5
+      slack_ps: 1.75
+      node: v(n.xff.xs1.xtary1[2].nmn1#di)
+    - edge_ps: 12800.5
+      slack_ps: 1.75
+      node: v(n.xff.xs1.xtary1[2].nmn1#di)
+    - edge_ps: 12900.5
+      slack_ps: 1.75
+      node: v(n.xff.xs1.xtary1[2].nmn1#di)
+    - edge_ps: 13300.5
+      slack_ps: 1.75
+      node: v(n.xff.xs1.xtary1[2].nmn1#di)
+    - edge_ps: 15000.5
+      slack_ps: 1.75
+      node: v(n.xff.xs1.xtary1[2].nmn1#di)
+    - edge_ps: 15200.5
+      slack_ps: 1.75
+      node: v(n.xff.xs1.xtary1[2].nmn1#di)
+    - edge_ps: 19600.5
+      slack_ps: 1.75
+      node: v(n.xff.xs1.xtary1[2].nmn1#di)
+    - edge_ps: 21800.5
+      slack_ps: 1.75
+      node: v(n.xff.xs1.xtary1[2].nmn1#di)
+    - edge_ps: 24200.5
+      slack_ps: 1.75
+      node: v(n.xff.xs1.xtary1[2].nmn1#di)
+    pass: false
+netlist_sha1:
+  TST_DLUX_7X2_CAL: a3438aa15884a5049c3805e8f7ebb1ce7d8c659e
+  TST_DLEUX_7X2: 408aa517697b2c6ca5523b3e865e429d35d81ffb
+gating_cost_ps: 1.0
+pass: false

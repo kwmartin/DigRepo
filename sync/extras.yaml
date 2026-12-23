@@ -1,0 +1,4 @@
+# Exceptions: files or folders copied from a source in addition to the rules of manifest.yaml.
+# Per source, a list of {path, added, note}; path = a tracked file, or a folder (every tracked
+# file under it, minus the source's exclude patterns). Their .sch/.sym files are also closure
+# roots. Edit by hand, or with sync.py --add-extra / --remove-extra (they check the path).

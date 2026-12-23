@@ -1,0 +1,83 @@
+# CarrySave documentation: start here
+
+CarrySave (`/home/Dropbox/programming/Python/CarrySave`) holds bit-accurate Python models of fixed-point DSP circuits
+(multipliers, carry-save adders, filters, resonators), their exact architecture netlists and the checks that take each
+one to a verified cell of the xschem library std28_lib. The schematics, benches and iVerilog runs are in SimLib
+(`/home/martin/IC_Design/Testbenches/NgSpice/SimLib`, written `SIMLIB`); the cells are in std28_lib
+(`/home/martin/.xschem/verilogParse/lib/std28_lib`, written `STD`).
+
+Every command runs from the CarrySave root with `vy` = `/home/Dropbox/programming/Python/lib/venv312/bin/python3`.
+
+## The flow, step by step
+
+Each step names the document to follow. The stage numbers (1–11) are those of `docs/procedures/flow.md` section 2,
+which gives each stage's inputs, outputs and pass criterion.
+
+| Step | What | Stages | Follow |
+|---|---|---|---|
+| 1 | Model the circuit in Python and choose every width and truncation (the designer decides) | 1 | `docs/procedures/python_sim.md` (route A: filters, `dsp_sim.py`; route B: resonators and multipliers, a model checked against `Struct`; `Struct` runs fast in Swift with `CARRYSAVE_SWIFT=1`: `docs/procedures/swift_sim.md`) |
+| 2 | Estimate the cost of the candidates | 2 | `docs/procedures/flow.md` 3.2 |
+| 3 | Write the exact architecture or structural YAML and check it bit by bit | 3–5 | `docs/procedures/flow.md` 3.3–3.4 |
+| 4 | Generate (or draw) the schematic and symbol | 6 | `docs/procedures/xschem_drawing.md`; a cell drawn by hand is checked with `docs/procedures/cell_check.md` |
+| 5 | Verilog module, bench, iVerilog against the Python model | 7–8 | `docs/procedures/flow.md` 3.7 (`tools/arch_bench.py`); viewing a bench: 3.8 |
+| 6 | Swap the cell into its parent | 10 | `docs/procedures/flow.md` 2 |
+| 7 | Characterize the outputs: spectrum or frequency response | 11 | `docs/procedures/analysis.md` |
+| 8 | Record every result file and plot | — | `developments.yml` and `results/circuits.yaml`, then `vy tools/results_doc.py` writes `docs/results.md` |
+
+Naming carry-save adder cells: `docs/procedures/csa_naming.md`. Drawing a block's signal-flow graph for a paper:
+`docs/procedures/sfg_figures.md`. Making a fixed look-up table (16 words of 20 bits) from a YAML file: `docs/procedures/lut_gen.md`.
+
+## Where things are
+
+| Looking for | Document |
+|---|---|
+| The map of every documentation file, what it holds, and where new knowledge goes | `docs/documents.md` |
+| Every circuit simulated, its result, and the full path of every plot | `docs/results.md` |
+| The Python simulation programs (models) of the circuits | `models/<circuit family>/` (e.g. `models/ldi_resonator/ldi_rsntr4_model.py`); `results/` holds only their results |
+| Every design choice, its options and what was chosen | `docs/decisions.md` |
+| The benches, their results and shortest clock periods | `docs/procedures/flow.md` 3.7 |
+| A step-by-step tutorial of the timing and power simulation (Swift), for newcomers, with its PDF | `docs/tutorials/timing_power_tutorial.md`, `docs/tutorials/timing_power_tutorial.pdf` (from `docs/tutorials/timing_power_tutorial.yaml` by `vy tools/tutorial_doc.py`; `docs/procedures/timing_power.md` 3.2) |
+| How the timing-and-power tutorial is built and verified, what was changed while writing it, what is not yet checked | `docs/about_tutorial.md` |
+| Work known to be needed but not yet done | `docs/future_work.md` |
+| A formal YAML language of rules and transforms for xschem schematics (being developed), and the inventory of the drawing rules | `docs/schem_transforms.md`, `docs/schem_rules_inventory.yaml` |
+| The reasoning and full results of a design | `docs/designs/` (below) |
+| Finished work logs | `docs/records/` (below) |
+
+**Procedures** (`docs/procedures/`; each is listed in `~/.claude/PROCEDURES.yaml` with when to read it):
+
+| File | Procedure | Covers |
+|---|---|---|
+| `flow.md` | carrysave-flow | conventions, the eleven stages, every flow script, the benches |
+| `python_sim.md` | dsp-sim | simulating a circuit in Python, routes A and B |
+| `timing_power.md` | timing-power | timing and power of a netlist period by period (`tools/tp_run.py`, Swift ArchTime with `--swift`, Julia TpJulia in 3.3); tutorial: `docs/tutorials/timing_power_tutorial.md` |
+| `swift_sim.md` | swift-sim | `Struct` simulations 60-680 times faster through the Swift port (`CARRYSAVE_SWIFT=1`); checking it; extending it when `lib/arch_netlist.py` changes |
+| `analysis.md` | (part of dsp-sim) | spectra, impulse responses, documentation figures |
+| `xschem_drawing.md` | xschem-drawing | generating and drawing schematics and symbols |
+| `cell_check.md` | cell-check | checking a cell the designer drew, in rounds |
+| `csa_naming.md` | csa-naming | names of the carry-save adder cells |
+| `sfg_figures.md` | sfg-figures | signal-flow-graph (SFG) figures of a block for papers, drawn from the `figure:` section of its YAML by `tools/sfg_draw.py` |
+| `lut_gen.md` | lut-gen | fixed look-up tables of 16 words x 20 bits (word, table and look-up cells) from a YAML file, `tools/lut_gen.py` |
+| `add_circuit.md` | add-circuit | adding a circuit to the flow (a new bench or a bench variant of an existing cell): the iVerilog/Python/Swift/Julia verification chain, the spectral analysis, the power/timing/simulation-time tables, finalising into git; first example TST_CMPLX_RSNTR3 (`docs/records/add_circuit_cmplx_rsntr3_2026-12-10.md`) |
+| `python_docs.md` | python-docs | explaining a Python program in a document, after the model of `docs/radix16_model.md`: the parts, the rules, the checks (`tools/line_doc.py`) |
+
+**Designs** (`docs/designs/`; reasoning and measured results, not needed to run the flow):
+
+| File | Contents |
+|---|---|
+| `lut_multiplier.md` | the lookup-table multiplier: algorithm, variants, measured errors, cost model, KM_COEFF_MULT4 |
+| `signed_coefficient.md` | signed coefficient C (procedure signed-coefficient): findings, architecture, dither, open items |
+| `ldi_resonator.md` | the LDI resonator studies: rounding, dither, DC, word widths, LDI_RSNTR4's datapath |
+| `filter_3e.md` | Filter_3E results (figure: `Filter_3E.pdf`) |
+| `adders.md` | the generate-propagate adders CLA1–CLA24: characterization |
+| `km_coeff_mult4_signed.html`, `km_complex_mult_signed.html` | block tables of the two signed architecture netlists |
+
+**Records** (`docs/records/`; completed work, kept whole): `change_list_2026-11-27.md` (signed complex multiplier),
+`csa_rename_2026-11-26.md` (the carry-save adder rename), `km_inc4_carry_2026-12-14.md` (why TST_INCA's four
+incrementers differ in delay, and KM_INC4's faster carry-out).
+
+Other folders: `docs/figures/` (documentation figures, made from `docs/figures.yaml` by `tools/doc_figures.py`),
+`docs/sch_review/` (schematic review copies and layout alternatives). SimLib's own reference for the schematic
+generator is `SIMLIB/docs/DSP_Schematic.md`.
+
+Checking this documentation: `vy tools/docs_check.py` (every path named exists, every procedure document exists,
+every script is described somewhere).

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>$title</title>
+<style>
+ body { font: 14px/1.35 system-ui, sans-serif; margin: 24px; color: #1d2430; background: #fff; }
+ h1 { font-size: 18px; margin: 0 0 4px; } h2 { font-size: 15px; margin: 22px 0 6px; }
+ p.note { color: #5a6372; margin: 0 0 10px; max-width: 70em; }
+ table { border-collapse: collapse; width: 100%; max-width: 1100px; }
+ td { padding: 2px 8px; border-bottom: 1px solid #eef0f3; white-space: nowrap; }
+ td.name { font-family: ui-monospace, monospace; width: 1%; }
+ td.extra { color: #5a6372; width: 1%; text-align: right; }
+ td.bar { width: 100%; }
+ div.bar { position: relative; height: 16px; background: #f3f5f8; border-radius: 2px; }
+ div.fill { height: 100%; background: #a9c8f5; border-radius: 2px; }
+ span.val { position: absolute; left: 6px; top: 0; font-size: 12px; line-height: 16px; color: #1d2430;
+            font-variant-numeric: tabular-nums; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+</style></head><body>
+<h1>$title</h1>
+<p class="note">$note</p>
+<h2>$reg_head</h2>
+<table>
+$reg_rows
+</table>
+<h2>$ff_head</h2>
+<table>
+$ff_rows
+</table>
+</body></html>

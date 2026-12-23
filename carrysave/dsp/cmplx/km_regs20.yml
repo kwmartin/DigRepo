@@ -1,0 +1,40 @@
+# KM_REGS20: structural file converted by CarrySave tools/v2struct.py from
+# /home/martin/.xschem/verilogParse/ver_lib/KM_REGS20.v
+# (the cell's real connections; a model of the cell, checked by tools/arch_vcheck.py and its bench).
+block: {name: KM_REGS20}
+inputs:
+  - {name: "CLK", width: 1}
+  - {name: "INIT", width: 1}
+  - {name: "IN_", width: 20}
+  - {name: "SET_", width: 20}
+outputs:
+  - {name: "QN", width: 20}
+  - {name: "QP", width: 20}
+cells:
+  BUF8_1X1: {sym: diglib28/sym/BUF8_1X1.sym, model: buf}
+  DX_4X2: {sym: diglib28/sym/DX_4X2.sym, model: dx, state: True}
+instances:
+  - {name: CKBFR, cell: BUF8_1X1, level: 1, pins: {"IN": "CLK", "OUT": "CLKBF"}}
+  - {name: DX__19, cell: DX_4X2, level: 0, pins: {"D": "IN_[19]", "INIT": "INIT", "D0": "SET_[19]", "CLK": "CLKBF", "QP": "QP[19]", "QN": "QN[19]"}}
+  - {name: DX__18, cell: DX_4X2, level: 0, pins: {"D": "IN_[18]", "INIT": "INIT", "D0": "SET_[18]", "CLK": "CLKBF", "QP": "QP[18]", "QN": "QN[18]"}}
+  - {name: DX__17, cell: DX_4X2, level: 0, pins: {"D": "IN_[17]", "INIT": "INIT", "D0": "SET_[17]", "CLK": "CLKBF", "QP": "QP[17]", "QN": "QN[17]"}}
+  - {name: DX__16, cell: DX_4X2, level: 0, pins: {"D": "IN_[16]", "INIT": "INIT", "D0": "SET_[16]", "CLK": "CLKBF", "QP": "QP[16]", "QN": "QN[16]"}}
+  - {name: DX__15, cell: DX_4X2, level: 0, pins: {"D": "IN_[15]", "INIT": "INIT", "D0": "SET_[15]", "CLK": "CLKBF", "QP": "QP[15]", "QN": "QN[15]"}}
+  - {name: DX__14, cell: DX_4X2, level: 0, pins: {"D": "IN_[14]", "INIT": "INIT", "D0": "SET_[14]", "CLK": "CLKBF", "QP": "QP[14]", "QN": "QN[14]"}}
+  - {name: DX__13, cell: DX_4X2, level: 0, pins: {"D": "IN_[13]", "INIT": "INIT", "D0": "SET_[13]", "CLK": "CLKBF", "QP": "QP[13]", "QN": "QN[13]"}}
+  - {name: DX__12, cell: DX_4X2, level: 0, pins: {"D": "IN_[12]", "INIT": "INIT", "D0": "SET_[12]", "CLK": "CLKBF", "QP": "QP[12]", "QN": "QN[12]"}}
+  - {name: DX__11, cell: DX_4X2, level: 0, pins: {"D": "IN_[11]", "INIT": "INIT", "D0": "SET_[11]", "CLK": "CLKBF", "QP": "QP[11]", "QN": "QN[11]"}}
+  - {name: DX__10, cell: DX_4X2, level: 0, pins: {"D": "IN_[10]", "INIT": "INIT", "D0": "SET_[10]", "CLK": "CLKBF", "QP": "QP[10]", "QN": "QN[10]"}}
+  - {name: DX__9, cell: DX_4X2, level: 0, pins: {"D": "IN_[9]", "INIT": "INIT", "D0": "SET_[9]", "CLK": "CLKBF", "QP": "QP[9]", "QN": "QN[9]"}}
+  - {name: DX__8, cell: DX_4X2, level: 0, pins: {"D": "IN_[8]", "INIT": "INIT", "D0": "SET_[8]", "CLK": "CLKBF", "QP": "QP[8]", "QN": "QN[8]"}}
+  - {name: DX__7, cell: DX_4X2, level: 0, pins: {"D": "IN_[7]", "INIT": "INIT", "D0": "SET_[7]", "CLK": "CLKBF", "QP": "QP[7]", "QN": "QN[7]"}}
+  - {name: DX__6, cell: DX_4X2, level: 0, pins: {"D": "IN_[6]", "INIT": "INIT", "D0": "SET_[6]", "CLK": "CLKBF", "QP": "QP[6]", "QN": "QN[6]"}}
+  - {name: DX__5, cell: DX_4X2, level: 0, pins: {"D": "IN_[5]", "INIT": "INIT", "D0": "SET_[5]", "CLK": "CLKBF", "QP": "QP[5]", "QN": "QN[5]"}}
+  - {name: DX__4, cell: DX_4X2, level: 0, pins: {"D": "IN_[4]", "INIT": "INIT", "D0": "SET_[4]", "CLK": "CLKBF", "QP": "QP[4]", "QN": "QN[4]"}}
+  - {name: DX__3, cell: DX_4X2, level: 0, pins: {"D": "IN_[3]", "INIT": "INIT", "D0": "SET_[3]", "CLK": "CLKBF", "QP": "QP[3]", "QN": "QN[3]"}}
+  - {name: DX__2, cell: DX_4X2, level: 0, pins: {"D": "IN_[2]", "INIT": "INIT", "D0": "SET_[2]", "CLK": "CLKBF", "QP": "QP[2]", "QN": "QN[2]"}}
+  - {name: DX__1, cell: DX_4X2, level: 0, pins: {"D": "IN_[1]", "INIT": "INIT", "D0": "SET_[1]", "CLK": "CLKBF", "QP": "QP[1]", "QN": "QN[1]"}}
+  - {name: DX__0, cell: DX_4X2, level: 0, pins: {"D": "IN_[0]", "INIT": "INIT", "D0": "SET_[0]", "CLK": "CLKBF", "QP": "QP[0]", "QN": "QN[0]"}}
+# Bench protocol (CarrySave tools/arch_vectors.py): INIT high over the first clock edge, then one vector per
+# period, compared with Struct.run_cycles (registers load on the falling edge of CLK).
+bench: {protocol: clocked, init: INIT}

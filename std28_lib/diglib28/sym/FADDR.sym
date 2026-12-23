@@ -1,0 +1,39 @@
+v {xschem version=3.4.8RC file_version=1.3
+* xschem is copyright 2022 Stefan Frederik Shippers
+* converted from Viewdraw V51
+}
+G {}
+K {type=subcircuit
+format="@spiceprefix@name @pinlist  @symname "
+verilog_format="@MODEL @name ( @pinlist );"
+template="name=X1 spiceprefix=X MODEL=DG_FADDR_3X2"
+generic_type="VDD=string VSS=string MODEL=string"
+extra="MODEL"
+verilog_netlist=true
+schematic=../std28_lib/diglib28/sch/FADDR.sch
+verilog_primitive = true
+}
+V {}
+S {}
+F {}
+E {}
+L 4 0 30 10 30 {}
+L 4 0 50 10 50 {}
+L 4 0 70 10 70 {}
+L 4 130 30 140 30 {}
+L 4 130 50 140 50 {}
+L 4 0 90 10 90 {}
+B 4 10 10 130 90 {fill=false}
+B 5 -2.5 27.5 2.5 32.5 {name=CIN dir=in sim_pinnumber=0}
+B 5 -2.5 47.5 2.5 52.5 {name=A dir=in sim_pinnumber=1}
+B 5 -2.5 67.5 2.5 72.5 {name=B dir=in sim_pinnumber=2}
+B 5 137.5 27.5 142.5 32.5 {name=SUM dir=out sim_pinnumber=3}
+B 5 137.5 47.5 142.5 52.5 {name=COUT dir=out sim_pinnumber=4}
+B 5 -2.5 87.5 2.5 92.5 {name=VDD,VSS dir=in sim_pinnumber=5}
+T {CIN} 12 30 0 0 0.2 0.2 {vcenter=true}
+T {A} 12 50 0 0 0.2 0.2 {vcenter=true}
+T {B} 12 70 0 0 0.2 0.2 {vcenter=true}
+T {SUM} 128 30 0 1 0.2 0.2 {vcenter=true}
+T {COUT} 128 50 0 1 0.2 0.2 {vcenter=true}
+T {@name} 50 -5 0 0 0.25 0.25 {}
+T {@symname} 55 75 0 0 0.2 0.2 {}

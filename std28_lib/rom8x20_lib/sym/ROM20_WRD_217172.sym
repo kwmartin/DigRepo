@@ -1,0 +1,27 @@
+v {xschem version=3.4.8RC file_version=1.3
+* xschem is copyright 2022 Stefan Frederik Shippers
+* converted from Viewdraw V51
+}
+G {}
+K {
+type=subcircuit
+format="@spiceprefix@name @pinlist  @symname "
+verilog_format="@MODEL #( .circuit( \\"@circuit\\\\\\" ) ) @name ( @pinlist );"
+template="name=X1 spiceprefix=X circuit=async MODEL=ROM20_WRD_217172"
+generic_type="VDD=string VSS=string MODEL=string circuit=string"
+extra="MODEL circuit"
+verilog_netlist=true
+schematic=../std28_lib/rom8x20_lib/sch/ROM20_WRD_217172.sch
+}
+V {}
+S {}
+F {}
+E {}
+B 5 -2.5 47.5 2.5 52.5 {name=VDD,VSS dir=in sim_pinnumber=1}
+L 4 0 50 10 50 {}
+B 5 137.5 27.5 142.5 32.5 {name=OUT[19:0] dir=out sim_pinnumber=0}
+L 4 140 30 130 30 {}
+T {OUT[19:0]} 128 30 0 1 0.2 0.2 {vcenter=true}
+B 4 10 10 130 50 {fill=false}
+T {@name} 45 12.5 0 0 0.2 0.2 {}
+T {@symname} 27.5 37.5 0 0 0.2 0.2 {}

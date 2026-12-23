@@ -1,0 +1,134 @@
+program: tools/cordic_struct_check.py
+analyzed: '2026-12-17'
+machine: g23
+model: sonnet
+source: 98b279b60a6e
+complete: true
+overview: |-
+  The input is one or both circuit names, r16 and bf14, plus an optional --loads flag. With no name, every circuit in the settings file is checked.
+  Each circuit is a netlist (a list of parts and their connections) for a Cordic rotation (a hardware method that rotates a point by an angle).
+  First, all 2^20 phases (20-bit angle values) are computed through the netlist, with registers (clocked storage) treated as plain wires.
+  Second, random phases are run clock by clock, which also checks the latency (the delay in clock cycles).
+  Both results are compared with a Python model, a program that gives the expected answers.
+  With --loads, it also reports circuit size and nets (connecting wires) that drive too much load.
+  The output is printed text and an exit code, which is 1 on any result difference and 0 otherwise.
+overview_check: a151da5d07d9
+lines:
+  1: setup
+  31: inputs
+  41: reference
+  46: evaluate
+  73: all_phases
+  84: clocked
+  99: loads
+  125: main
+  136: setup#2
+tasks:
+  setup:
+    lines: 1-28
+    hash: e9349a968dad
+    summary: Imports tools and the reference models, and loads the settings file.
+    check: 8a41e35fbcaa
+    text: |-
+      The script imports standard modules for random numbers, text patterns, command-line access, file paths and text templates.
+      It imports numpy (a library for fast work on arrays of numbers) and yaml (a reader for YAML, a text format for settings).
+      ROOT is the project's top folder. Its lib and models/cordic folders are added to the module search path.
+      Struct (used to load and run a netlist) and model_out (computes a cell's outputs from its model) come from arch_netlist. A cell is a building block of a circuit.
+      butterfly_model (as bm) and radix16_model (as r16) are the Python models for bf14 and r16.
+      setTmplt fills named placeholders in a text template.
+      CFG holds the settings from the .yaml file with the same name as the script. TXT is its collection of message texts.
+  inputs:
+    lines: 31-38
+    hash: 6cec546665b0
+    summary: Builds the netlist's input values from an array of phases.
+    check: f83ab7fee130
+    text: |-
+      It takes a circuit name and an array of phases P.
+      It extracts bits 17, 18 and 19 of each phase as s0, s1 and s2. These are the sector bits, which say which part of the circle the angle is in.
+      It takes bits 13 to 16 as a table index, sl, and inverts those four bits when s0 is 1.
+      It gets two lookup tables of starting values, TX and TY: from the r16 model for r16, otherwise from the butterfly model.
+      Where s0 and s1 differ, the two table outputs are swapped to form X0 and Y0.
+      It returns a dictionary with ZP (the low 13 bits, the fine phase), REV (s1), X0 and Y0.
+      For r16 it adds INVX (1 when s1 and s2 differ), INVY (s2) and INIT (all zeros).
+      For bf14 it adds S0 (s0) instead.
+  reference:
+    lines: 41-43
+    hash: f997a8e4d1de
+    summary: Gets the expected X and Y results from the Python model.
+    check: 291012944e3d
+    text: |-
+      It takes a circuit name and an array of phases P, and returns the expected pair of outputs.
+      For r16, it runs the radix16 model and keeps the low 21 bits of each result. This gives signed values as 21-bit patterns.
+      For any other name, it runs the butterfly model and takes the absolute value of each result. The file's notes say bf14 is compared before its output inversion.
+  evaluate:
+    lines: 46-70
+    hash: a75f93b1cd96
+    summary: Computes a netlist's outputs for many input values at once, without clocking.
+    check: e82db3c77d02
+    text: |-
+      It takes a Struct s (a loaded netlist), a dictionary of input values inp, and the number of values n.
+      The dictionary v stores every signal bit as an array of n values. Input bits are filled first, and an input missing from inp is all zeros.
+      The helper get builds a number from a list of bit references, lowest bit first. A reference is either a constant or an earlier stored bit.
+      It then visits the instances (placed parts) in listed order. An instance may have several copies, and each copy's input pins are read with get.
+      A cell without a model is a sub-circuit, so evaluate calls itself on it.
+      A cla cell (carry-lookahead adder, a fast adder) adds A, B and CI (carry in). It gives the sum S and carry out CO. Its G and P outputs are set to zero, as they are not used.
+      Any other cell is computed by model_out. The file's notes say a register simply passes its input through.
+      Each output bit is stored in v for later parts to use.
+      It returns a dictionary with one array of values for each netlist output.
+  all_phases:
+    lines: 73-81
+    hash: e124fef17fdc
+    summary: Checks the netlist against the model for every possible phase.
+    check: 201845ff6547
+    text: |-
+      It takes a circuit name and its loaded netlist s.
+      It goes through all 2^20 phases in blocks of 2^17, which is eight blocks by default.
+      For each block it builds the inputs, evaluates the netlist and gets the model's X and Y.
+      It counts the phases where X or Y differs.
+      It prints the total number of phases and of differences, and returns the difference count.
+  clocked:
+    lines: 84-96
+    hash: 188a1898b375
+    summary: Runs random phases clock by clock and checks results and latency.
+    check: 46431fb43805
+    text: |-
+      It takes a circuit name, its netlist s and its settings c.
+      It picks random phases using the fixed seed 1, so every run is the same. The settings give how many.
+      From c it reads lat (the latency) and adv (the advance: how many cycles later X0 and Y0 are fed than the other inputs).
+      It builds one set of inputs per clock cycle, for n + adv + lat cycles, where n is the number of phases.
+      In cycle t, X0 and Y0 belong to phase number t − adv, and the other inputs to phase number t. Outside the list of phases, the value is 0. CLK (the clock input) is given as 0 in every entry.
+      Struct's run_cycles method simulates these cycles and saves X and Y.
+      The result for phase i is read at cycle i + adv + lat and compared with the model, so a wrong latency shows up as differences.
+      It prints and returns the number of phases that differ.
+  loads:
+    lines: 99-122
+    hash: a8c0cb3ae781
+    summary: Reports circuit size and nets whose load ratio is over the limit.
+    check: 3cf301e63180
+    text: |-
+      It takes a circuit name and settings c, and loads the netlist file with Flat, which gives a flattened list of basic parts.
+      It counts the parts by symbol (part type). DX_4X2 is counted separately as the flip-flops (one-bit storage elements), and the rest as gates. It prints these counts.
+      For each driven net, it picks a drive strength k for the driving part. A flop gets 4. Otherwise k is the number read from the symbol name, or 2 if none is found.
+      Symbols starting with FADDR, EXOR_3, AB_ or KM_ always get 2.
+      The load is the sum of the pin capacitances (electrical load of each input) connected to the net.
+      The load ratio is the load divided by k/2 times inv2_fF, a settings value in fF (femtofarads, a capacitance unit).
+      A net over max_ratio is only counted if its driver is inside a CLA (carry-lookahead adder) or CSA (carry-save adder) library cell. Otherwise it is listed.
+      It prints a summary, then the listed nets from worst ratio down. Nets with the same driver symbol and the same name apart from numbers are shown once.
+  main:
+    lines: 125-133
+    hash: e80e11ef8d3e
+    summary: Runs the checks for each chosen circuit and sets the exit code.
+    check: cfd9a6519ac2
+    text: |-
+      It takes circuit names from the command line, ignoring arguments that start with --. With no names, it uses all circuits in the settings.
+      For each one it loads the netlist as a Struct, then runs all_phases and clocked, and adds up their difference counts.
+      If --loads was given, it also runs loads.
+      It exits with code 1 if there was any difference, otherwise 0. The load report does not change this count.
+  setup#2:
+    lines: 136-137
+    hash: ca1d766e1f08
+    summary: Starts main when the file is run as a script.
+    check: 795b9647cc9d
+    text: |-
+      When the file is run directly, it calls main.
+      When the file is imported by other code, main does not run, so its functions can be reused.

@@ -1,0 +1,144 @@
+cell: OUT_SLCT
+model: toggle
+inputs:
+  - D1P
+  - D1N
+  - D2P
+  - D2N
+  - S0P
+  - S0N
+  - S1P
+  - S1N
+  - S2P
+  - S2N
+vdd_v: 0.8
+per_ps: 100.0
+n_used: 208
+n_skipped: 304
+outputs:
+    OP:
+        n: 51
+        mean_uw: 13.606440816224342
+        min_uw: -89.89743095183634
+        max_uw: 98.564692056107
+        spread_pct: 760.697622295483
+        mean_energy_j: 1.3606440816224347e-15
+        internal_cap_f: 2.9249987071145194e-15
+        by_edge:
+            rise:
+                n: 25
+                mean_uw: 24.154578512487653
+                min_uw: -25.001105835094677
+                max_uw: 80.70956257102704
+                spread_pct: 234.13773926670288
+                mean_energy_j: 2.415457851248765e-15
+            fall:
+                n: 26
+                mean_uw: 3.4640007236634722
+                min_uw: -89.89743095183634
+                max_uw: 98.564692056107
+                spread_pct: 2745.40044644871
+                mean_energy_j: 3.464000723663473e-16
+    ON:
+        n: 52
+        mean_uw: 16.730688261119834
+        min_uw: -118.97946574375962
+        max_uw: 128.45871269803584
+        spread_pct: 811.1450759635154
+        mean_energy_j: 1.6730688261119839e-15
+        internal_cap_f: 6.932386016922776e-15
+        by_edge:
+            rise:
+                n: 26
+                mean_uw: 3.7762093001703922
+                min_uw: -118.97946574375962
+                max_uw: 128.45871269803584
+                spread_pct: 3301.7900621196886
+                mean_energy_j: 3.7762093001703934e-16
+            fall:
+                n: 26
+                mean_uw: 29.685167222069282
+                min_uw: -83.15252410547036
+                max_uw: 94.39971971776858
+                spread_pct: 380.11472357026526
+                mean_energy_j: 2.968516722206928e-15
+input_internal:
+    D1P:
+        n: 112
+        internal_cap_f: 3.685345680436314e-16
+    D1N:
+        n: 100
+        internal_cap_f: 0.0
+    D2P:
+        n: 109
+        internal_cap_f: 0.0
+    D2N:
+        n: 101
+        internal_cap_f: 0.0
+    S0P:
+        n: 113
+        internal_cap_f: 0.0
+    S0N:
+        n: 99
+        internal_cap_f: 3.5069047108228506e-16
+    S1P:
+        n: 108
+        internal_cap_f: 0.0
+    S1N:
+        n: 105
+        internal_cap_f: 0.0
+    S2P:
+        n: 114
+        internal_cap_f: 0.0
+    S2N:
+        n: 92
+        internal_cap_f: 0.0
+no_toggle_periods:
+    n: 144
+    mean_uw: -3.9785947270622124
+    min_uw: -172.70133978034664
+    max_uw: 161.10992842268612
+    spread_pct: -4240.762294928918
+    mean_energy_j: -3.978594727062211e-16
+fit_rms_pct: 166.23221309825016
+input_capacitances:
+    D1P:
+        n: 252
+        cap_f: 7.48784967483085e-16
+        spread_pct: 7.678251932664266
+    D1N:
+        n: 267
+        cap_f: 7.46897134507694e-16
+        spread_pct: 8.948907612473155
+    D2P:
+        n: 257
+        cap_f: 7.397593210028911e-16
+        spread_pct: 7.581205672354143
+    D2N:
+        n: 259
+        cap_f: 7.599201978444179e-16
+        spread_pct: 8.3151137444562
+    S0P:
+        n: 248
+        cap_f: 4.6288787825845515e-16
+        spread_pct: 14.660212842969065
+    S0N:
+        n: 263
+        cap_f: 6.441900209299866e-16
+        spread_pct: 14.155745625745567
+    S1P:
+        n: 258
+        cap_f: 4.514127974960735e-16
+        spread_pct: 21.10869550985443
+    S1N:
+        n: 268
+        cap_f: 6.296565537105187e-16
+        spread_pct: 22.31141446427039
+    S2P:
+        n: 274
+        cap_f: 4.6103563601524e-16
+        spread_pct: 21.832734088261073
+    S2N:
+        n: 242
+        cap_f: 6.260851605458508e-16
+        spread_pct: 21.715119770933683

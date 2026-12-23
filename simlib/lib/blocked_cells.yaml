@@ -1,0 +1,11 @@
+# Cells that must not be simulated -- Spice, iVerilog or Swift -- until they are fixed
+# (designer, 2026-11-19). Run Simulation walks the test bench's schematics; if any cell named
+# here is placed at any depth, the run is aborted and SimError.md names the cell, where it is
+# placed and the reason below (lib/blocked_cells.py). Remove a cell's entry once it is fixed.
+blocked:
+  BUF_HYST_HV: >-
+    two different cells have this name: diglib28/sym/BUF_HYST_HV.sym (power pin VDDH,VDD,VSS,
+    model DG_HV2LV) and cstmdig28/sym/BUF_HYST_HV.sym (power pin VDD,VSS, model DG_BUF2_1X1)
+
+# One line of SimError.md per placed instance
+item: "$cell at $path ($where): $why"

@@ -1,0 +1,21 @@
+# Spectrum of the complex resonator CMPLX_RSNTR1 in iVerilog, bench TST_CMPLX_RSNTR3 (the N = 16
+# case: RCOEF = round(cos(2*pi/16)*2^19) = 484379 = 0x7641b, QCOEF = round(sin(2*pi/16)*2^19) =
+# 200636 = 0x30fbc, XR0 = 262144 = 0.5 in Q1.19, XQ0 = 0; PER = 1000 ps) -
+# docs/procedures/analysis.md; plan ~/.claude/plans/circuit-addition-tst-cmplx-rsntr3.md, 2026-12-10.
+# The record analysed is the bench's own verified run (plan phases 1-4: iVerilog == Python ==
+# Swift == Julia, 0 differences, 1048 periods): copy its recorder files (the bench's FILENAME
+# property writes TST_CMPLX_RSNTR1_*.dat) into out/analysis/tst_cmplx_rsntr3/run/ and run WITHOUT
+# --rerun - analyze.py's --rerun regenerates the stimulus at arch_vectors.py's fixed PER = 2500,
+# not this bench's 1000 (difficulty logged in the plan). first = P + 2 = 19 = the recorder line
+# of period 18, the first oscillation period (INIT loaded at 17.1*PER): 1024 samples = 64 whole
+# cycles of N = 16, so the tone needs no correction. bits: 20 sign-extends the zero-padded 24-bit
+# words (the bench wires 4*Z,XR[19:0], not the analog sign extension of TST_CMPLX_RSNTR4/5).
+bench: TST_CMPLX_RSNTR3
+yaml: dsp/cmplx/cmplx_rsntr1.yml
+set:
+  fixed: {RCOEF: 484379, QCOEF: 200636, XR0: 262144, XQ0: 0}
+  run: 1048
+freq: 'atan2(QCOEF, RCOEF)/(2*pi)'   # the true rotation per period, in cycles per sample
+signals:
+  - {name: X, title: 'XR + jXQ', files: [TST_CMPLX_RSNTR1_0.dat, TST_CMPLX_RSNTR1_1.dat], bits: 20, start: 0, length: 1024}
+anal_functs: [--freq-search, -l, -60, 130]

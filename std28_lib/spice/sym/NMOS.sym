@@ -1,0 +1,39 @@
+v {xschem version=3.4.8RC file_version=1.3
+* xschem is copyright 2022 Stefan Frederik Shippers
+* converted from Viewdraw V51
+}
+G {}
+K {
+type=primitive
+format="@spiceprefix@name @pinlist @symname L=@LN1 W=@WN1 NF=1 m=@NF AD=@AD AS=@AS PD=@PD PS=@PS"
+template="name=M1 NF=1
+spiceprefix = N
+LN1='F1*1' WN1='F1*12' AD='F1*J1*12' AS='F1*J1*12' PD='J1*2+F1*12' PS='J1*2+F1*12'"
+generic_type="NF=integer"
+verilog_netlist=false
+}
+V {}
+S {}
+F {}
+E {}
+L 4 20 10 20 50 {}
+L 4 36 40 40 38 {}
+L 4 40 38 40 42 {}
+L 4 20 15 40 15 {}
+L 4 15 15 15 45 {}
+L 4 20 45 40 45 {}
+L 4 25 41 33 45 {}
+L 4 20 40 40 40 {}
+L 4 25 49 33 45 {}
+L 4 36 40 40 42 {}
+L 4 40 0 40 15 {}
+L 4 0 30 15 30 {}
+L 4 40 45 40 60 {}
+L 4 40 40 50 40 {}
+B 5 37.5 -2.5 42.5 2.5 {name=D dir=inout sim_pinnumber=1}
+B 5 -2.5 27.5 2.5 32.5 {name=G dir=inout sim_pinnumber=2}
+B 5 37.5 57.5 42.5 62.5 {name=S dir=inout sim_pinnumber=3}
+B 5 47.5 37.5 52.5 42.5 {name=B dir=inout sim_pinnumber=4}
+T {@name} 45 5 0 0 0.2 0.2 {}
+T {@symname} -10 55 0 0 0.2 0.2 {}
+T {NF=@NF} 45 15 0 0 0.2 0.2 {}

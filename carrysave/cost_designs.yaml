@@ -1,0 +1,252 @@
+# The multiplier designs as high-level blocks (docs/designs/lut_multiplier.md, section 6).
+#
+# A design is a list of phases. A phase runs `cycles` times on the same hardware.
+#   stages: the critical path, in order. A stage is a list of blocks working in
+#           parallel; its delay is the largest of its blocks' d*delay(w).
+#   extra:  blocks off the critical path (area only).
+# A block entry: {blk: <name in cost_metrics.yaml>, w: <bits>, n: <instances, default 1>,
+#                 d: <times on the critical path, default 1>}.
+#   area of an entry = n * area(w); delay = d * delay(w).
+# clocked: false  -> combinational; latency = sum of the phases' delays (cycles = 1).
+# clocked: true   -> one register stage per cycle; period = max over phases of the phase
+#                    delay (divided by cycles when multicycle: true) + reg delay;
+#                    latency = total cycles * period.
+# setup: the table build, once per coefficient C (reported separately).
+# err: fraction of results with Y != floor(C*S/2**20), from the error studies
+#      (errStudy() in the source file, 4000 random pairs, seed 2).
+#
+# Widths: LUT entries and accumulators 24 bits; the truncated parallel designs use the
+# kept columns (40 - cut) and the kept partial-product bits (PPbits of sections 5.1, 5.3).
+# CSA trees: each FA turns 3 bits into 2, so FAs = PPbits - 2*(output columns); the entry
+# is then {blk: fa, w: <FAs>, d: <levels>} (fa delay does not depend on w).
+
+lut_setup: &lut_setup        # 7 odd multiples, 2 adder levels (3C=2C+C, 11C=8C+3C, ...)
+  stages:
+    - [{blk: cpa, w: 24, n: 7, d: 2}]
+  extra: []
+
+designs:
+
+  - name: csa_wallace
+    source: csa_mult.py, wallace()
+    err: 0
+    clocked: false
+    phases:
+      - cycles: 1
+        stages:
+          - [{blk: and, w: 20, n: 20}]               # 20 rows of C AND s[i]
+          - [{blk: fa, w: 320, d: 7}]                # 400 - 2*40 FAs, 7 levels
+          - [{blk: cpa, w: 40}]
+
+  - name: csa_linear
+    source: csa_mult.py, linear()
+    err: 0
+    clocked: false
+    phases:
+      - cycles: 1
+        stages:
+          - [{blk: and, w: 20, n: 20}]
+          - [{blk: fa, w: 320, d: 18}]               # 18 CSAs in series
+          - [{blk: cpa, w: 40}]
+
+  - name: lut_cpa_split
+    source: lut_mult.py, mode split
+    err: 0
+    clocked: false
+    setup: *lut_setup
+    phases:
+      - cycles: 1
+        stages:
+          - [{blk: mux16, w: 24, n: 5}]              # 5 table reads in parallel
+          - [{blk: cpa, w: 24, n: 4, d: 4}]          # steps 2-5 in series
+          - [{blk: fa, w: 24}]                       # step 5: third operand
+        extra:
+          - {blk: and, w: 24}                        # 8C row gated by s[19]
+          - {blk: tbl, w: 24, n: 15}
+
+  - name: lut_cpa_signed
+    source: lut_mult.py, mode signed
+    err: 0
+    clocked: false
+    setup: *lut_setup
+    phases:
+      - cycles: 1
+        stages:
+          - [{blk: mux16, w: 24, n: 5}]
+          - [{blk: cpa, w: 24, n: 4, d: 4}]
+        extra:
+          - {blk: neg4}
+          - {blk: xor, w: 24}
+          - {blk: tbl, w: 24, n: 15}
+
+  - name: lut_cpa_signed_seq
+    source: lut_mult.py, mode signed, one step per clock
+    err: 0
+    clocked: true
+    setup: *lut_setup
+    phases:
+      - cycles: 5
+        stages:
+          - [{blk: mux16, w: 24}]
+          - [{blk: xor, w: 24}]
+          - [{blk: cpa, w: 24}]
+        extra:
+          - {blk: reg, w: 24}
+          - {blk: neg4}
+          - {blk: ctrl}
+          - {blk: tbl, w: 24, n: 15}
+
+  - name: csacc_plain_signed
+    source: csacc_mult.py, mode signed, guard 0, exact False
+    err: 0.019
+    clocked: false
+    setup: *lut_setup
+    phases:
+      - cycles: 1
+        stages:
+          - [{blk: mux16, w: 24, n: 5}]
+          - [{blk: fa, w: 24, n: 4, d: 4}]           # steps 2-5: one CSA row each
+          - [{blk: cpa, w: 24}]
+        extra:
+          - {blk: neg4}
+          - {blk: xor, w: 24}
+          - {blk: tbl, w: 24, n: 15}
+
+  - name: csacc_exact_signed
+    source: csacc_mult.py, mode signed, exact True
+    err: 0
+    clocked: false
+    setup: *lut_setup
+    phases:
+      - cycles: 1
+        stages:
+          - [{blk: mux16, w: 24, n: 5}]
+          - [{blk: fa, w: 24, n: 4, d: 4}]
+          - [{blk: cpa, w: 24}]
+        extra:
+          - {blk: carry4, n: 4}                      # in parallel with each CSA row
+          - {blk: neg4}
+          - {blk: xor, w: 24}
+          - {blk: tbl, w: 24, n: 15}
+
+  - name: csacc_exact_split
+    source: csacc_mult.py, mode split, exact True
+    err: 0
+    clocked: false
+    setup: *lut_setup
+    phases:
+      - cycles: 1
+        stages:
+          - [{blk: mux16, w: 24, n: 5}]
+          - [{blk: fa, w: 24, n: 5, d: 5}]           # step 5 has two CSA rows
+          - [{blk: cpa, w: 24}]
+        extra:
+          - {blk: carry4, n: 4}
+          - {blk: and, w: 24}
+          - {blk: tbl, w: 24, n: 15}
+
+  - name: csacc_exact_signed_seq
+    source: csacc_mult.py, mode signed, exact True, one step per clock
+    err: 0
+    clocked: true
+    setup: *lut_setup
+    phases:
+      - cycles: 5
+        stages:
+          - [{blk: mux16, w: 24}]
+          - [{blk: xor, w: 24}]
+          - [{blk: fa, w: 24}]
+        extra:
+          - {blk: reg, w: 48}                        # sum and carry
+          - {blk: carry4}
+          - {blk: neg4}
+          - {blk: ctrl}
+          - {blk: tbl, w: 24, n: 15}
+      - cycles: 2                                    # final CPA, given two clocks
+        multicycle: true
+        stages:
+          - [{blk: cpa, w: 24}]
+        extra:
+          - {blk: reg, w: 20}
+
+  - name: radix16_signed_cut16_comp
+    source: radix16_mult.py, mode signed, cut 16, comp True
+    err: 0.045
+    clocked: false
+    setup: *lut_setup
+    phases:
+      - cycles: 1
+        stages:
+          - [{blk: mux16, w: 80}]                    # PPbits kept
+          - [{blk: xor, w: 24}]                      # top row conditional invert
+          - [{blk: fa, w: 34, d: 3}]                 # 80 + 2 (K) - 2*24 FAs; 6 rows -> 2: 3 levels
+          - [{blk: cpa, w: 24}]
+        extra:
+          - {blk: neg4}
+          - {blk: tbl, w: 24, n: 15}
+
+  - name: radix16_signed_cut0
+    source: radix16_mult.py, mode signed, cut 0
+    err: 0
+    clocked: false
+    setup: *lut_setup
+    phases:
+      - cycles: 1
+        stages:
+          - [{blk: mux16, w: 120}]
+          - [{blk: xor, w: 24}]
+          - [{blk: fa, w: 40, d: 3}]                 # 120 - 2*40 FAs; 5 rows -> 2: 3 levels
+          - [{blk: cpa, w: 40}]
+        extra:
+          - {blk: neg4}
+          - {blk: tbl, w: 24, n: 15}
+
+  - name: radix16_split_cut16_comp
+    source: radix16_mult.py, mode split, cut 16, comp True
+    err: 0.045
+    clocked: false
+    setup: *lut_setup
+    phases:
+      - cycles: 1
+        stages:
+          - [{blk: mux16, w: 80}, {blk: and, w: 24}]
+          - [{blk: fa, w: 58, d: 4}]                 # 104 + 2 (K) - 2*24 FAs; 7 rows -> 2: 4 levels
+          - [{blk: cpa, w: 24}]
+        extra:
+          - {blk: tbl, w: 24, n: 15}
+
+  - name: booth_cut16_comp
+    source: booth_mult.py, cut 16, comp True
+    err: 0.051
+    clocked: false
+    phases:
+      - cycles: 1
+        stages:
+          - [{blk: booth_enc, n: 10}]
+          - [{blk: booth_sel, w: 150}]               # PPbits kept
+          - [{blk: fa, w: 104, d: 5}]                # 150 + 2 (K) - 2*24 FAs; 12 rows -> 2: 5 levels
+          - [{blk: cpa, w: 24}]
+
+  - name: booth_cut16
+    source: booth_mult.py, cut 16, comp False
+    err: 0.147
+    clocked: false
+    phases:
+      - cycles: 1
+        stages:
+          - [{blk: booth_enc, n: 10}]
+          - [{blk: booth_sel, w: 150}]
+          - [{blk: fa, w: 102, d: 5}]                # 150 - 2*24 FAs; 11 rows -> 2: 5 levels
+          - [{blk: cpa, w: 24}]
+
+  - name: booth_cut0
+    source: booth_mult.py, cut 0
+    err: 0
+    clocked: false
+    phases:
+      - cycles: 1
+        stages:
+          - [{blk: booth_enc, n: 10}]
+          - [{blk: booth_sel, w: 230}]
+          - [{blk: fa, w: 150, d: 5}]                # 230 - 2*40 FAs
+          - [{blk: cpa, w: 40}]

@@ -1,0 +1,31 @@
+# Python 3.12 dependencies for the DigRepo selection.
+# Pinned from /home/Dropbox/programming/Python/lib/venv312 `pip freeze`, 2026-12-08 — the
+# versions the tools are developed and tested against. The selection (carrysave, simlib,
+# verilogparse, third_party/ply, third_party/pyverilog) imports these.
+#
+# Core numeric / config / plotting / simulation:
+numpy==2.4.4
+scipy==1.17.1
+PyYAML==6.0.3
+ruyaml==0.91.0
+pillow==12.2.0
+matplotlib==3.10.9
+pyqtgraph==0.14.0
+pyvcd==0.4.1
+dill==0.4.1
+Jinja2==3.1.6
+# Security / auth / dates:
+cryptography==48.0.0
+PyJWT==2.14.0
+pbkdf2==1.3
+python-dateutil==2.9.0.post0
+# Verilog parser — verilogparse imports pyparsing directly:
+pyparsing==3.3.2
+# GUI tools — simlib run_sim_ui / wave_view, verilogparse wave dialogs:
+PySide6==6.11.1
+# Build step — simlib:
+Cython==3.2.5
+#
+# Imported by selection code but NOT installed in venv312, so treated as dead/optional and
+# left out: sympy, pycairo (imported as cairo), keyring, pygraphviz. The dev-only debugger
+# debugpy is also left out. Add any of these back if a job you run needs them.

@@ -1,0 +1,13 @@
+# lib/undriven_nets.py: nets inside a cell that nothing drives (designer, 2026-11-19).
+# xschem's own check misses them (SIG19 in KM_COEFF_MUX1 was never reported) and a digital
+# simulation then runs with the input floating (z) and its results unknown (x).
+
+# Where the Verilog modules of library cells are read from (hand-written models)
+libraries:
+  - /home/martin/.xschem/verilogParse/lib/std28_lib/diglib28_vl.v
+  - /home/martin/.xschem/verilogParse/lib/std28_lib/cstm_diglib28_vl.v
+ver_lib: /home/martin/.xschem/verilogParse/ver_lib
+
+# One line per undriven net (SimError.md and the abort dialog)
+item: "$cell ($sch): net $net is undriven -- only input pins are on it: $pins$hint"
+hint: "; this cell has bus $bus: did you mean $suggest?"

@@ -1,0 +1,27 @@
+module: TST_INV20
+generated: true
+Constants:
+    PER: 1000
+Clock:
+  - clkNm: INN
+    per: PER
+    delay: 0
+    initVal: 0
+FinishTime: 64*PER
+ResetRelease: 0.1*PER
+TimeSpcs:
+  - tm: 0
+    vls:
+      - [VDD, 1]
+      - [VSS, 0]
+      - [INN, 0]
+Signals:
+    INN: 1
+SaveNds:
+  - name: OUT
+    format: b
+Classifications:
+    INN: clocks
+    VDD: power
+    VSS: power
+    OUT: outputs

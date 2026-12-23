@@ -1,0 +1,27 @@
+# Settings and texts of models/ldi_resonator/ldi_rsntr4_model.py: the LDI resonator with 24-bit loop registers and the
+# existing 20-bit multiplier (variant V1, designer 2026-12-03; plan when-just-working-on-merry-cerf, docs/designs/ldi_resonator.md).
+cases: [p64, p160, half_gain_r65, f160_r65, f20_r65]   # as models/ldi_resonator/ldi_reference_bbit.py
+n: 262080                    # samples measured (as ldi_reference_bbit.py)
+skip: 2                      # data periods skipped first (XR, XQ are one period behind)
+check_periods: 3000          # 20-bit model against Struct of SimLib dsp/cmplx/ldi_rsntr3.yml (case p64: the bench's KCOEF)
+start: {v1: 262144, w: 0}    # output units (20-bit LSB); V1's registers hold 8 times this
+b24_spur:                    # largest spur (dB re 1 output unit^2), B = 24, docs/designs/ldi_resonator.md table "24-bit arithmetic everywhere"
+  p64: 10.8
+  p160: 4.3
+  half_gain_r65: 3.3
+  f160_r65: 7.2
+  f20_r65: 10.6
+limit_db: 6.0                # success: V1's largest spur at most this much above B = 24 (designer, 2026-12-03)
+text:
+  check: 'Struct check, 20-bit model vs SimLib dsp/cmplx/ldi_rsntr3.yml, KCOEF $K, $n periods: $bad differences'
+  row: '$case  K20=$K  C20=$C  1/F=$P  $model  tone $tone dB  largest spur $spur dB  SFDR $sfdr dB  remainder $tot dB'
+  verdict: '$case  V1 (outputs truncated to 20 bits) $v1 dB vs B=24 $b24 dB: $diff dB above -> $ok'
+  diag: '$case  $model  largest spur $spur dB (B=24: $b24)  SFDR $sfdr dB  remainder $tot dB'
+  f4row: '$case  K4=$K  C=$C  1/F=$P  $model  wraps=$wr  tone $tone dB  largest spur $spur dB  SFDR $sfdr dB  remainder $tot dB'
+  f4verdict: '$case  $tag (outputs truncated to 20 bits) $v1 dB vs B=24 $b24 dB: $diff dB above -> $ok'
+  grow: '$case  g=$g  W=$W  wraps=$wr  largest spur $spur dB (B=24: $b24)  SFDR $sfdr dB  remainder $tot dB'
+guard_bits: [1, 2, 3, 4, 5, 6]   # --mult: bits kept below the product LSB (1/16 output unit); CSA width 24 + g
+sweep: {g: 4, p_min: 16, p_max: 400, count: 20}   # --sweep: P log-spaced, periods per cycle (designer, 2026-12-03)
+text2:
+  srow: 'P=$P  g=$g K4=$K4  K24=$K24  wraps=$wr  largest spur g: $sg dB, B=24: $sb dB, diff $d dB -> $ok  remainder g: $rg dB, B=24: $rb dB'
+  ssum: 'g=$g: largest spur minus B=24: mean $mean dB, worst $worst dB; $npass of $n within the limit'

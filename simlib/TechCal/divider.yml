@@ -1,0 +1,51 @@
+# Settings for characterize_divider.py: speed and power of the clock cells,
+# dividers and clock selectors (~/.claude/plans/quiet-ticking-latches.md,
+# group D; designer, 2026-10-23/24).
+
+deck_dir: sync                 # decks and netlists: TechCal/<tech>/sync/
+table: sync_table.yml          # results: TechCal/<tech>/sync_table.yml
+period: 100p                   # the nominal clock period
+n_periods: 12                  # simulated periods; the first two are not measured
+skip_periods: 2
+tran_step: 0.1p
+threshold: 0.5                 # delay and toggle points, as a fraction of VDD
+# Loads on every output, as input widths (C = c_w x width): the gate table's.
+load_widths: [0, 54, 432]
+load_names: [none, INV2_1X1 input, INV16_1X1 input]
+# Power check, out of sample: energy per cycle at these multiples of the
+# nominal period, against the nominal one (within check_tol).
+check_periods: [0.5, 2.0]
+check_tol: 0.25
+# Leakage: the clock runs leak_settle periods, stops (at each level), and the
+# supply current is averaged over the last leak_tail of a leak_hold hold.
+leak_settle: 4
+leak_hold: 300p
+leak_tail: 100p
+# Maximum frequency: the shortest period at which every output toggles
+# correctly on every triggering clock edge; bisection between these bounds
+# (in ps) to fmax_resolution.
+fmax_bounds: [5, 100]
+fmax_resolution: 0.5
+
+cells:
+  DVD2_2X1:
+    clock: [CP, CN]            # true, complement (driven as a matched pair)
+    outputs: {QP: fall}        # the clock edge each output toggles on (Verilog model)
+    initial: {QP: 0}           # the model's initial block
+  DVD2_QD:
+    clock: [CP, CN]
+    outputs: {RP: fall, RN: fall, QP: rise, QN: rise}
+    initial: {RP: 0, RN: 1, QP: 0, QN: 1}
+  # Clock selectors: the selects held so that one clock passes (designer,
+  # 2026-10-24); the output follows that clock, toggling after both edges.
+  # Pins held at DC: `static` (1 = VDD). Function from the Verilog models.
+  KM_CLK_SLCT3:                # CLK_SLCT3: OP = D1P when S1P & ~S2P
+    clock: [D1P, D1N]
+    outputs: {OP: both, "ON": both}     # ON quoted: YAML reads a bare ON as true
+    static: {S1P: 1, S1N: 0, S2P: 0, S2N: 1, D2P: 0, D2N: 1}
+    initial: {}
+  KM_CLK_OUTMX:                # CLOCK_SLCT: OP = AP when SAP & ~SBP (E0 off)
+    clock: [AP, AN]
+    outputs: {OP: both, "ON": both}     # ON quoted: YAML reads a bare ON as true
+    static: {SAP: 1, SAN: 0, SBP: 0, SBN: 1, E0P: 0, E0N: 1, FSTP: 0, FSTN: 1, BP: 0, BN: 1}
+    initial: {}

@@ -1,0 +1,375 @@
+# Block timing characterization (characterize_timing.py): what each block
+# is measured for and in what surroundings. Plan:
+# ~/.claude/plans/no-put-together-a-cached-tide.md.
+#
+# Times are referred to the flip-flop's CLK pin (50 % VDD), because static
+# timing analysis of a flip-flop starts at its CLK pin; the clock reaches the
+# latch through the same S2DIFF_1X2 splitter as in the flip-flops.
+
+netlist_source: ~/.xschem/simulations/DLUR_6X2.spice   # xschem netlist holding the block subckts
+tran_max_step: 0.5p                                    # designer, 2026-10-21 (was 0.1p)
+band_vdd_fraction: 0.1                                 # settling band, as verification.yml
+
+LTCHSN_4X1:
+  # The latch in master position, as in every R/S flip-flop:
+  #   CLK -> S2DIFF_1X2 (S1) -> CP/CN; D driven by MXN1_3X1 (the usual
+  #   driver); QP (L0) loaded by the slave LTCHSN_4X1, whose QP (L1) drives
+  #   an S2DIFF_1X2 output buffer.
+  per_ps: 100.0
+  # One test = a prep period (D set to the opposite value 75 ps before its
+  # edge) and a test period (D changes delta before the falling edge),
+  # for D rising and D falling. delta > 0: before the edge; < 0: after.
+  delta_ps: {start: 45.0, stop: -15.0, step: 0.5}
+  extra_delta_ps: [75.0]          # D changes in the clock-low phase: clock-open -> QP
+  capture_at_ps: 45.0             # QP sampled this long after the edge (CLK still low)
+  # setup/hold failure (approved with the plan): wrong value captured/held,
+  # or QP not settled (band) 2 ps before the next edge.
+  settle_limit_before_next_edge_ps: 2.0
+  # Setup is limited by push-out (designer, 2026-10-21): a fixed amount per
+  # technology, no larger than necessary -- one latch type, so not a relative
+  # number. Measured at the slave output L1 (the flip-flop's QP before the
+  # output buffer): its delay after the CLK edge may exceed its value with D
+  # early (delta 25-45 ps) by at most this much.
+  pushout_limit_ps: 1.0
+
+S2DIFF_1X2:
+  # Model DG_SNGL2DIFF_1X2: OUTP = IN, OUTN = ~IN, equal delays (hard-coded 20).
+  # Two contexts, each with its real input slope and load:
+  #   S1 (clock splitter): IN = the flip-flop CLK pin (ideal 1 ps edges, as the
+  #      flip-flop benches); OUTP/OUTN -> master CP/CN and slave CN/CP.
+  #   S2D (output buffer): IN = the slave latch output L1 (real latch slope);
+  #      OUTP/OUTN -> the testbench dummy loads (IDL_INV1 + 5 fF), as TST_*.
+  netlist_source: ~/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_equiv/DG_DLEUR_6X2/TC_std/spice/TST_DLUR_6X2.spice
+  per_ps: 100.0
+  periods: 20
+
+SE2DIFFb_1X2:
+  # Model DG_SE2DIFF_1X2: OUTP = ENBL ? IN : 0, OUTN = ENBL ? ~IN : 1 (hard-coded
+  # 20). The circuit agrees: OUTP = E & IN, OUTN = ~(E & IN), no latch on E,
+  # so E acts at once, also while CLK is high.
+  # Context (the gated twins): IN = flip-flop CLK pin (ideal edges); E from
+  # EXOR1_2X1; OUTP/OUTN -> master CP/CN and slave CN/CP; master D by MXN1_3X1.
+  # E setup: E rises delta before IN (CLK) falls, the master having to pass a
+  # new D; failure = wrong capture or L1 push-out > pushout_limit_ps over the
+  # value with E early (delta 55-60 ps, E before CLK rises).
+  netlist_source: ~/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_equiv/DG_DLEUR_6X2/TC_std/spice/TST_DLEUR_6X2.spice
+  per_ps: 100.0
+  delta_ps: {start: 60.0, stop: -5.0, step: 0.5}
+  capture_at_ps: 45.0
+  pushout_limit_ps: 1.0
+
+# Combinational blocks (designer, 2026-10-21): few tests for blocks with 3 or
+# fewer inputs -- for each input, one setting of the others that lets it
+# change the output, then that input toggled up and down (one rising and one
+# falling output edge). Function from the Verilog model; inputs driven through
+# INV2_1X1 (gate slope); load as in the flip-flops.
+combinational_netlist_source: ~/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_equiv/DG_DLEUR_6X2/TC_std/spice/TST_DLEUR_6X2.spice
+combinational:
+  MXN1_3X1:
+    model: DG_MXN2_3X1                 # the instances' MODEL in the flip-flops
+    function: 'S & ~A | ~S & ~B'
+    inputs: [S, A, B]
+    instance: 'XDUT S A B OUT VDD VSS MXN1_3X1'
+    load: 'XL OUT VDD VDD VSS LQ VDD VSS LTCHSN_4X1'     # master latch D (transparent)
+    macro: MXN2
+    all_sides: true           # the select S: both settings of A/B (two transistor paths)
+  MX1_3X1:
+    model: DG_MX2_3X1
+    function: 'S & A | ~S & B'
+    inputs: [S, A, B]
+    instance: 'XDUT S A B OUT VDD VSS MX1_3X1'
+    load: 'XL OUT VDD VDD VSS LQ VDD VSS LTCHSN_4X1'
+    macro: MX2
+    all_sides: true           # the select S: both settings of A/B (two transistor paths)
+  EXOR1_2X1:
+    model: DG_EXOR1_2X1
+    function: 'A & ~B | ~A & B'
+    inputs: [A, B]
+    instance: 'XDUT A B OUT VDD VSS EXOR1_2X1'
+    load: 'XL CLKL OUT LP LN VDD VSS SE2DIFFb_1X2'       # SE2DIFFb E input
+    macro: EXOR1
+    all_sides: true            # the other input at 0 and at 1: two transistor paths
+  INV2_1X1:
+    model: DG_INV2_1X1
+    function: '~IN'
+    inputs: [IN]
+    instance: 'XDUT IN OUT VDD VSS INV2_1X1'
+    load: "XL1 VSS OUT VDD VSS LQ1 VDD VSS LTCHSN_4X1\nXL2 VSS OUT VSS VDD LQ2 VDD VSS LTCHSN_4X1"   # SN of master and slave
+    macro: INV2
+
+  # KM_DX_4X2's clock inverters (2026-12-08), each with its load in that cell, for
+  # ff_sta.py (which prefers <block>@<cell symbol> to <block>): CLK -> INV2_1X1 -> CN
+  # (master CN, slave CP, INV4_1X1 input) -> INV4_1X1 -> CP (master CP, slave CN).
+  # LTCHSN_6X1 pins: D SN IP IN CP CN QP; INIT = 0 (IN = 1, IP = 0).
+  INV2_1X1@KM_DX_4X2:
+    model: DG_INV2_1X1
+    function: '~IN'
+    inputs: [IN]
+    instance: 'XDUT IN OUT VDD VSS INV2_1X1'
+    load: "XI4 OUT CPX VDD VSS INV4_1X1\nXL1 VSS VSS VSS VDD VSS OUT LQ1 VDD VSS LTCHSN_6X1\nXL2 VSS VSS VSS VDD OUT VSS LQ2 VDD VSS LTCHSN_6X1"
+    netlist_source: ~/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_timing/sta_netlists/KM_DX_4X2.spice
+    macro: INV2
+  INV4_1X1@KM_DX_4X2:
+    model: DG_INV4_1X1
+    function: '~IN'
+    inputs: [IN]
+    instance: 'XDUT IN OUT VDD VSS INV4_1X1'
+    load: "XL1 VSS VSS VSS VDD OUT VSS LQ1 VDD VSS LTCHSN_6X1\nXL2 VSS VSS VSS VDD VSS OUT LQ2 VDD VSS LTCHSN_6X1"
+    netlist_source: ~/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_timing/sta_netlists/KM_DX_4X2.spice
+    macro: INV4
+
+  # JK and T muxes: no Verilog model of their own (similar module DG_MX_4X1);
+  # the function from docs/FlipFlop_101.md, polarity checked by the R/S rule against
+  # every flip-flop that uses them (2026-10-21). QP and QN carry true QP/QN;
+  # QN is made from QP by an INV2_1X1. More than 3 inputs: every sensitizing
+  # setting of the others (all_sides).
+  JKMX_4X1:
+    model: none (similar DG_MX_4X1)
+    function: 'QP ? ~K : J'
+    inputs: [J, K, QP]
+    instance: 'XDUT J K QP QN OUT VDD VSS JKMX_4X1'
+    extra: 'XQN QP QN VDD VSS INV2_1X1'
+    load: 'XL OUT VDD VDD VSS LQ VDD VSS LTCHSN_4X1'      # master latch D (JKR, JKS)
+    netlist_source: [~/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_timing/mux_sources/source_JKR_4X2.spice,
+                     ~/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_timing/mux_sources/source_JKLUR_7X2.spice]
+    macro: none
+    all_sides: true
+  JK_MX_6X1:
+    model: none (similar DG_MX_4X1)
+    function: 'L ? D : (QP ? ~K : J)'
+    inputs: [L, D, J, K, QP]
+    instance: 'XDUT L D J K QP QN OUT VDD VSS JK_MX_6X1'
+    extra: 'XQN QP QN VDD VSS INV2_1X1'
+    load: 'XL VDD OUT VSS LQ VDD VSS MXN1_3X1'           # MXN1_3X1 input A (JKLUR_7X2)
+    netlist_source: ~/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_timing/mux_sources/source_JKLUR_7X2.spice
+    macro: none
+    all_sides: true
+  JK_MXN_6X1:
+    model: none (similar DG_MX_4X1)
+    function: '~(L ? D : (QP ? ~K : J))'
+    inputs: [L, D, J, K, QP]
+    instance: 'XDUT L D J K QP QN OUT VDD VSS JK_MXN_6X1'
+    extra: 'XQN QP QN VDD VSS INV2_1X1'
+    load: 'XL OUT VDD VDD VSS LQ VDD VSS LTCHSN_4X1'      # master latch D (JKLR_6X2)
+    netlist_source: [~/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_timing/mux_sources/source_JKLR_6X2.spice,
+                     ~/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_timing/mux_sources/source_JKLUR_7X2.spice]
+    macro: none
+    all_sides: true
+  TLDMXN_5X1:
+    model: none (similar DG_MX_4X1)
+    function: '~(L ? D : (T ? ~QP : QP))'
+    inputs: [L, D, T, QP]
+    instance: 'XDUT L D T QP QN OUT VDD VSS TLDMXN_5X1'
+    extra: 'XQN QP QN VDD VSS INV2_1X1'
+    load: 'XL OUT VDD VDD VSS LQ VDD VSS LTCHSN_4X1'      # master latch D (TLDR_5X2)
+    netlist_source: [~/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_timing/mux_sources/source_TLDR_5X2.spice,
+                     ~/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_timing/mux_sources/source_JKLUR_7X2.spice]
+    macro: none
+    all_sides: true
+  TDMXN_5X1:
+    model: none (similar DG_MX_4X1)
+    function: '~(L ? D : (T ? ~QP : QP))'
+    inputs: [L, D, T, QP]
+    instance: 'XDUT L D T QP QN OUT VDD VSS TDMXN_5X1'
+    extra: 'XQN QP QN VDD VSS INV2_1X1'
+    load: 'XL OUT VDD VDD VSS LQ VDD VSS LTCHSN_4X1'      # master latch D (TDR_6X2)
+    netlist_source: [~/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_timing/mux_sources/source_TDR_6X2.spice,
+                     ~/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_timing/mux_sources/source_JKLUR_7X2.spice]
+    macro: none
+    all_sides: true
+
+  # Gated-twin variants (2026-10-21): the same block, its output also driving an
+  # EXOR1_2X1 input, as at every gated twin's master D. ff_sta.py uses these
+  # wherever the net feeds the EXOR (the light-load arcs were up to 5 ps fast).
+  INV2_1X1_EXOR:
+    model: DG_INV2_1X1
+    function: ~IN
+    inputs: [IN]
+    instance: XDUT IN OUT VDD VSS INV2_1X1
+    load: 'XL VSS OUT VDD VSS LQ VDD VSS LTCHSN_4X1
+
+  XLE OUT VSS LE VDD VSS EXOR1_2X1'
+    macro: none (gated-twin context)
+    netlist_source: [~/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_equiv/DG_DLEUR_6X2/TC_std/spice/TST_DLEUR_6X2.spice, /home/martin/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_equiv/DG_DLEUR_6X2/TC_std/spice/TST_DLEUR_6X2.spice]
+  MXN1_3X1_EXOR:
+    all_sides: true
+    model: DG_MXN2_3X1
+    function: S & ~A | ~S & ~B
+    inputs: [S, A, B]
+    instance: XDUT S A B OUT VDD VSS MXN1_3X1
+    load: 'XL OUT VDD VDD VSS LQ VDD VSS LTCHSN_4X1
+
+  XLE OUT VSS LE VDD VSS EXOR1_2X1'
+    macro: none (gated-twin context)
+    netlist_source: [~/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_equiv/DG_DLEUR_6X2/TC_std/spice/TST_DLEUR_6X2.spice, /home/martin/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_equiv/DG_DLEUR_6X2/TC_std/spice/TST_DLEUR_6X2.spice]
+  MX1_3X1_EXOR:
+    all_sides: true
+    model: DG_MX2_3X1
+    function: S & A | ~S & B
+    inputs: [S, A, B]
+    instance: XDUT S A B OUT VDD VSS MX1_3X1
+    load: 'XL OUT VDD VDD VSS LQ VDD VSS LTCHSN_4X1
+
+  XLE OUT VSS LE VDD VSS EXOR1_2X1'
+    macro: none (gated-twin context)
+    netlist_source: [~/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_equiv/DG_DLEUR_6X2/TC_std/spice/TST_DLEUR_6X2.spice, /home/martin/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_equiv/DG_DLEUR_6X2/TC_std/spice/TST_DLEUR_6X2.spice]
+  JKMX_4X1_EXOR:
+    model: none (similar DG_MX_4X1)
+    function: 'QP ? ~K : J'
+    inputs: [J, K, QP]
+    instance: XDUT J K QP QN OUT VDD VSS JKMX_4X1
+    extra: XQN QP QN VDD VSS INV2_1X1
+    load: 'XL OUT VDD VDD VSS LQ VDD VSS LTCHSN_4X1
+
+  XLE OUT VSS LE VDD VSS EXOR1_2X1'
+    netlist_source: [~/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_timing/mux_sources/source_JKR_4X2.spice, ~/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_timing/mux_sources/source_JKLUR_7X2.spice, /home/martin/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_equiv/DG_DLEUR_6X2/TC_std/spice/TST_DLEUR_6X2.spice]
+    macro: none (gated-twin context)
+    all_sides: true
+  JK_MXN_6X1_EXOR:
+    model: none (similar DG_MX_4X1)
+    function: '~(L ? D : (QP ? ~K : J))'
+    inputs: [L, D, J, K, QP]
+    instance: XDUT L D J K QP QN OUT VDD VSS JK_MXN_6X1
+    extra: XQN QP QN VDD VSS INV2_1X1
+    load: 'XL OUT VDD VDD VSS LQ VDD VSS LTCHSN_4X1
+
+  XLE OUT VSS LE VDD VSS EXOR1_2X1'
+    netlist_source: [~/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_timing/mux_sources/source_JKLR_6X2.spice, ~/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_timing/mux_sources/source_JKLUR_7X2.spice, /home/martin/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_equiv/DG_DLEUR_6X2/TC_std/spice/TST_DLEUR_6X2.spice]
+    macro: none (gated-twin context)
+    all_sides: true
+  TLDMXN_5X1_EXOR:
+    model: none (similar DG_MX_4X1)
+    function: '~(L ? D : (T ? ~QP : QP))'
+    inputs: [L, D, T, QP]
+    instance: XDUT L D T QP QN OUT VDD VSS TLDMXN_5X1
+    extra: XQN QP QN VDD VSS INV2_1X1
+    load: 'XL OUT VDD VDD VSS LQ VDD VSS LTCHSN_4X1
+
+  XLE OUT VSS LE VDD VSS EXOR1_2X1'
+    netlist_source: [~/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_timing/mux_sources/source_TLDR_5X2.spice, ~/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_timing/mux_sources/source_JKLUR_7X2.spice, /home/martin/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_equiv/DG_DLEUR_6X2/TC_std/spice/TST_DLEUR_6X2.spice]
+    macro: none (gated-twin context)
+    all_sides: true
+  TDMXN_5X1_EXOR:
+    model: none (similar DG_MX_4X1)
+    function: '~(L ? D : (T ? ~QP : QP))'
+    inputs: [L, D, T, QP]
+    instance: XDUT L D T QP QN OUT VDD VSS TDMXN_5X1
+    extra: XQN QP QN VDD VSS INV2_1X1
+    load: 'XL OUT VDD VDD VSS LQ VDD VSS LTCHSN_4X1
+
+  XLE OUT VSS LE VDD VSS EXOR1_2X1'
+    netlist_source: [~/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_timing/mux_sources/source_TDR_6X2.spice, ~/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_timing/mux_sources/source_JKLUR_7X2.spice, /home/martin/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_equiv/DG_DLEUR_6X2/TC_std/spice/TST_DLEUR_6X2.spice]
+    macro: none (gated-twin context)
+    all_sides: true
+
+# Other latches (Verilog models DG_LTCHSN_6X1, DG_LTCHR_4X1: transparent while
+# CP & ~CN; INIT loads ~SN / R forces 0, at once). Same bench as LTCHSN_4X1, in
+# each latch's own surroundings, times from its CP pin; coarse sweep, then a
+# fine one around the boundaries it finds (designer, 2026-10-21).
+LTCHSN_6X1:                    # as in DUX_5X2: S1 clock, INIT via S2, SN = Q0 = 0
+  netlist_source: ~/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_equiv/DG_DEUX_5X2/TC_std/spice/TST_DUX_5X2.spice
+  top: |-
+    XS1 CLK CP CN VDD VSS S2DIFF_1X2
+    XS2 INIT IP IN VDD VSS S2DIFF_1X2
+    XDRV VDD DIN DIN D VDD VSS MXN1_3X1
+    XM D Q0 IP IN CP CN L0 VDD VSS LTCHSN_6X1
+    XSL L0 Q0 IP IN CN CP L1 VDD VSS LTCHSN_6X1
+    XO L1 QP QN VDD VSS S2DIFF_1X2
+  start_pulse: {net: INIT, active: 1}     # loads ~Q0 at the start, then held low
+  dc: {Q0: 0}
+  per_ps: 100.0
+  coarse_ps: {start: 45.0, stop: -20.0, step: 1.0}
+  fine_step_ps: 0.25
+  fine_window_ps: 1.5
+  extra_delta_ps: [75.0]
+  capture_at_ps: 45.0
+  settle_limit_before_next_edge_ps: 2.0
+  pushout_limit_ps: 1.0
+LTCHR_4X1:                     # as in RG_3X1: CLK -> INV2 -> CN -> INV2 -> CP; R held low
+  netlist_source: ~/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_timing/LTCHR_4X1/source_TST_RG_3X1.spice
+  top: |-
+    XINV1 CLK CN VDD VSS INV2_1X1
+    XINV2 CN CP VDD VSS INV2_1X1
+    XDRV DIN D VDD VSS INV2_1X1
+    XM D R CP CN L0 VDD VSS LTCHR_4X1
+    XSL L0 R CN CP L1 VDD VSS LTCHR_4X1
+    XLD L1 L1_L VDD VSS IDL_INV1 IR=75u IF=75u
+    CLD L1_L VSS 5F m=1
+  start_pulse: {net: R, active: 1}
+  dc: {}
+  per_ps: 100.0
+  coarse_ps: {start: 45.0, stop: -20.0, step: 1.0}
+  fine_step_ps: 0.25
+  fine_window_ps: 1.5
+  extra_delta_ps: [75.0]
+  capture_at_ps: 45.0
+  settle_limit_before_next_edge_ps: 2.0
+  pushout_limit_ps: 1.0
+
+DIFF_BFRE1:
+  # No module of its own (symbol MODEL=DG_DIFF_BFRE2 is missing); similar:
+  # DG_DIFF_BFRE: OP = ENBL ? DP : 0, ON = ENBL ? DN : 1. In DER_4X2 it gates
+  # CP/CN -> CBP/CBN to the latches, E from EXOR1_2X1. Arcs and E setup from
+  # its own inputs DP/DN. (DIFF_BFR3A is wired as a keeper on CP/CN in DR_4X2
+  # -- outputs tied to its inputs -- so it has no input-to-output arc.)
+  netlist_source: [~/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_timing/DIFF_BFRE1/source_DER_4X2.spice,
+                   ~/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_timing/mux_sources/source_JKLUR_7X2.spice]
+  top: |-
+    XS0 CLK DP DN VDD VSS S2DIFF_1X2
+    XEX EIN VSS E VDD VSS EXOR1_2X1
+    XB E DP DN CP CN VDD VSS DIFF_BFRE1
+    XDRV VDD DIN DIN D VDD VSS MXN1_3X1
+    XM D SN CP CN L0 VDD VSS LTCHSN_4X1
+    XSL L0 SN CN CP L1 VDD VSS LTCHSN_4X1
+    XO L1 QN QP VDD VSS S2DIFF_1X2
+  ref_net: dp
+  in_p: dp
+  in_n: dn
+  in_n_inverted: false
+  ref_offset_ps: 5.7          # DP follows CLK through the S2DIFF_1X2
+  context: 'DER_4X2 gated feeder, CP/CN (DP/DN) in, E from EXOR1_2X1, master+slave clock pins; arcs: in_* = DP for OUTP, DN for OUTN (non-inverting: "in_rise_to_outn_fall" = DN fall -> ON fall); E setup to DP falling, 1 ps resolution' 
+  per_ps: 100.0
+  delta_ps: {start: 60.0, stop: -5.0, step: 1.0}
+  capture_at_ps: 45.0
+  pushout_limit_ps: 1.0
+
+# Feeders found by the STA (2026-10-21). S2DIFFB_1X2 is identical to S2DIFF_1X2.
+S2DIFF2_1X2:                   # DR_3X2's S1: S2DIFF_1X2 without the cross-coupled output pair
+  netlist_source: [/home/martin/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_timing/sta_netlists/DR_3X2.spice, /home/martin/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_equiv/DG_DLEUR_6X2/TC_std/spice/TST_DLUR_6X2.spice]
+  top: |-
+    XS1 CLK CP CN VDD VSS S2DIFF2_1X2
+    XM D SN CP CN L0 VDD VSS LTCHSN_4X1
+    XSL L0 SN CN CP L1 VDD VSS LTCHSN_4X1
+    XS2D L1 OUTP OUTN VDD VSS S2DIFF_1X2
+    XIDLP OUTP OUTP_L VDD VSS IDL_INV1 IR=75u IF=75u
+    CLDP OUTP_L VSS 5F m=1
+    XIDLN OUTN OUTN_L VDD VSS IDL_INV1 IR=75u IF=75u
+    CLDN OUTN_L VSS 5F m=1
+  contexts: [{name: S1_clock_splitter, in_p: clk, in_n: clk, out_p: cp, out_n: cn, n_inverted: true}]
+  per_ps: 100.0
+  periods: 20
+DIFF_BFR3A:                    # TDR_6X2: CP/CN -> CPB/CNB to the latches (in DR_4X2 a keeper only)
+  netlist_source: [/home/martin/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_timing/sta_netlists/TDR_6X2.spice, /home/martin/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_equiv/DG_DLEUR_6X2/TC_std/spice/TST_DLUR_6X2.spice]
+  top: |-
+    XS0 CLK DP DN VDD VSS S2DIFF_1X2
+    XB DP DN CP CN VDD VSS DIFF_BFR3A
+    XM D SN CP CN L0 VDD VSS LTCHSN_4X1
+    XSL L0 SN CN CP L1 VDD VSS LTCHSN_4X1
+    XS2D L1 OUTP OUTN VDD VSS S2DIFF_1X2
+  contexts: [{name: buffer, in_p: dp, in_n: dn, out_p: cp, out_n: cn, n_inverted: false}]
+  save_extra: [dp, dn]
+  per_ps: 100.0
+  periods: 20
+SE2DIFF_1X2:                   # earlier twins (JKER, TER, JKES): SE2DIFFb_1X2 plus the cross-coupled pair
+  netlist_source: [/home/martin/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_timing/sta_netlists/JKER_4X2.spice, /home/martin/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_equiv/DG_DLEUR_6X2/TC_std/spice/TST_DLEUR_6X2.spice]
+  top: |-
+    XEX EIN VSS E VDD VSS EXOR1_2X1
+    XS1 CLK E CP CN VDD VSS SE2DIFF_1X2
+    XDRV VDD DIN DIN D VDD VSS MXN1_3X1
+    XM D SN CP CN L0 VDD VSS LTCHSN_4X1
+    XSL L0 SN CN CP L1 VDD VSS LTCHSN_4X1
+    XO L1 QN QP VDD VSS S2DIFF_1X2
+  per_ps: 100.0
+  delta_ps: {start: 60.0, stop: -5.0, step: 1.0}
+  capture_at_ps: 45.0
+  pushout_limit_ps: 1.0

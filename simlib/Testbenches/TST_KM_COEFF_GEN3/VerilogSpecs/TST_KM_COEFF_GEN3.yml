@@ -1,0 +1,4046 @@
+module: TST_KM_COEFF_GEN3
+Constants:
+  PER: 2500
+Clock:
+- clkNm: CLK
+  per: PER
+FinishTime: 1008*PER
+ResetRelease: 1.1*PER
+TimeSpcs:
+- tm: 0
+  vls:
+  - - CLK
+    - 0
+  - - VDD
+    - 1
+  - - VSS
+    - 0
+  - - COEFF
+    - '0x0'
+  - - INIT
+    - 1
+- tm: 1.1*PER
+  vls:
+  - - INIT
+    - 0
+- tm: 1.5*PER
+  vls:
+  - - COEFF
+    - '0x0'
+- tm: 2.5*PER
+  vls:
+  - - COEFF
+    - '0x1'
+- tm: 3.5*PER
+  vls:
+  - - COEFF
+    - '0x7ffff'
+- tm: 4.5*PER
+  vls:
+  - - COEFF
+    - '0x80000'
+- tm: 5.5*PER
+  vls:
+  - - COEFF
+    - '0xfffff'
+- tm: 6.5*PER
+  vls:
+  - - COEFF
+    - '0x424e6'
+- tm: 7.5*PER
+  vls:
+  - - COEFF
+    - '0x4a6f1'
+- tm: 8.5*PER
+  vls:
+  - - COEFF
+    - '0xaf6d1'
+- tm: 9.5*PER
+  vls:
+  - - COEFF
+    - '0xe8d79'
+- tm: 10.5*PER
+  vls:
+  - - COEFF
+    - '0xaf1ff'
+- tm: 11.5*PER
+  vls:
+  - - COEFF
+    - '0xcd502'
+- tm: 12.5*PER
+  vls:
+  - - COEFF
+    - '0xd96e1'
+- tm: 13.5*PER
+  vls:
+  - - COEFF
+    - '0xe3d6e'
+- tm: 14.5*PER
+  vls:
+  - - COEFF
+    - '0x2f8b9'
+- tm: 15.5*PER
+  vls:
+  - - COEFF
+    - '0xa6ea1'
+- tm: 16.5*PER
+  vls:
+  - - COEFF
+    - '0x3b05e'
+- tm: 17.5*PER
+  vls:
+  - - COEFF
+    - '0xaa8b2'
+- tm: 18.5*PER
+  vls:
+  - - COEFF
+    - '0x25ac4'
+- tm: 19.5*PER
+  vls:
+  - - COEFF
+    - '0xde85e'
+- tm: 20.5*PER
+  vls:
+  - - COEFF
+    - '0x39a44'
+- tm: 21.5*PER
+  vls:
+  - - COEFF
+    - '0xa415c'
+- tm: 22.5*PER
+  vls:
+  - - COEFF
+    - '0xbbe8f'
+- tm: 23.5*PER
+  vls:
+  - - COEFF
+    - '0x2ff7c'
+- tm: 24.5*PER
+  vls:
+  - - COEFF
+    - '0x2155a'
+- tm: 25.5*PER
+  vls:
+  - - COEFF
+    - '0x1221b'
+- tm: 26.5*PER
+  vls:
+  - - COEFF
+    - '0x88043'
+- tm: 27.5*PER
+  vls:
+  - - COEFF
+    - '0xd885b'
+- tm: 28.5*PER
+  vls:
+  - - COEFF
+    - '0x36c2a'
+- tm: 29.5*PER
+  vls:
+  - - COEFF
+    - '0xbea42'
+- tm: 30.5*PER
+  vls:
+  - - COEFF
+    - '0x4b6ea'
+- tm: 31.5*PER
+  vls:
+  - - COEFF
+    - '0x7ac5'
+- tm: 32.5*PER
+  vls:
+  - - COEFF
+    - '0x6e7c0'
+- tm: 33.5*PER
+  vls:
+  - - COEFF
+    - '0x2054f'
+- tm: 34.5*PER
+  vls:
+  - - COEFF
+    - '0xd670a'
+- tm: 35.5*PER
+  vls:
+  - - COEFF
+    - '0xaf252'
+- tm: 36.5*PER
+  vls:
+  - - COEFF
+    - '0x9bc03'
+- tm: 37.5*PER
+  vls:
+  - - COEFF
+    - '0xff7d5'
+- tm: 38.5*PER
+  vls:
+  - - COEFF
+    - '0x3b1d'
+- tm: 39.5*PER
+  vls:
+  - - COEFF
+    - '0xfe339'
+- tm: 40.5*PER
+  vls:
+  - - COEFF
+    - '0x469d3'
+- tm: 41.5*PER
+  vls:
+  - - COEFF
+    - '0xd59a0'
+- tm: 42.5*PER
+  vls:
+  - - COEFF
+    - '0x258ec'
+- tm: 43.5*PER
+  vls:
+  - - COEFF
+    - '0x15bf5'
+- tm: 44.5*PER
+  vls:
+  - - COEFF
+    - '0xdf0c8'
+- tm: 45.5*PER
+  vls:
+  - - COEFF
+    - '0xcb4ac'
+- tm: 46.5*PER
+  vls:
+  - - COEFF
+    - '0xcf4b1'
+- tm: 47.5*PER
+  vls:
+  - - COEFF
+    - '0xe36b0'
+- tm: 48.5*PER
+  vls:
+  - - COEFF
+    - '0xce591'
+- tm: 49.5*PER
+  vls:
+  - - COEFF
+    - '0x432ff'
+- tm: 50.5*PER
+  vls:
+  - - COEFF
+    - '0xd38ca'
+- tm: 51.5*PER
+  vls:
+  - - COEFF
+    - '0x73790'
+- tm: 52.5*PER
+  vls:
+  - - COEFF
+    - '0xbea7f'
+- tm: 53.5*PER
+  vls:
+  - - COEFF
+    - '0x6fcfd'
+- tm: 54.5*PER
+  vls:
+  - - COEFF
+    - '0xf306d'
+- tm: 55.5*PER
+  vls:
+  - - COEFF
+    - '0x23b6b'
+- tm: 56.5*PER
+  vls:
+  - - COEFF
+    - '0xcb348'
+- tm: 57.5*PER
+  vls:
+  - - COEFF
+    - '0xe0840'
+- tm: 58.5*PER
+  vls:
+  - - COEFF
+    - '0x41b79'
+- tm: 59.5*PER
+  vls:
+  - - COEFF
+    - '0x5b119'
+- tm: 60.5*PER
+  vls:
+  - - COEFF
+    - '0xd9959'
+- tm: 61.5*PER
+  vls:
+  - - COEFF
+    - '0x3be93'
+- tm: 62.5*PER
+  vls:
+  - - COEFF
+    - '0x7c9df'
+- tm: 63.5*PER
+  vls:
+  - - COEFF
+    - '0xe5f31'
+- tm: 64.5*PER
+  vls:
+  - - COEFF
+    - '0xc147e'
+- tm: 65.5*PER
+  vls:
+  - - COEFF
+    - '0x8cb95'
+- tm: 66.5*PER
+  vls:
+  - - COEFF
+    - '0x906b6'
+- tm: 67.5*PER
+  vls:
+  - - COEFF
+    - '0xfb3e7'
+- tm: 68.5*PER
+  vls:
+  - - COEFF
+    - '0x6df8c'
+- tm: 69.5*PER
+  vls:
+  - - COEFF
+    - '0xabb4d'
+- tm: 70.5*PER
+  vls:
+  - - COEFF
+    - '0x5d3c6'
+- tm: 71.5*PER
+  vls:
+  - - COEFF
+    - '0xe37d3'
+- tm: 72.5*PER
+  vls:
+  - - COEFF
+    - '0x6e08d'
+- tm: 73.5*PER
+  vls:
+  - - COEFF
+    - '0xa37e3'
+- tm: 74.5*PER
+  vls:
+  - - COEFF
+    - '0x5052a'
+- tm: 75.5*PER
+  vls:
+  - - COEFF
+    - '0xa7be9'
+- tm: 76.5*PER
+  vls:
+  - - COEFF
+    - '0x1e0b4'
+- tm: 77.5*PER
+  vls:
+  - - COEFF
+    - '0x58921'
+- tm: 78.5*PER
+  vls:
+  - - COEFF
+    - '0xd1d42'
+- tm: 79.5*PER
+  vls:
+  - - COEFF
+    - '0x983ca'
+- tm: 80.5*PER
+  vls:
+  - - COEFF
+    - '0xcc5aa'
+- tm: 81.5*PER
+  vls:
+  - - COEFF
+    - '0xa23fb'
+- tm: 82.5*PER
+  vls:
+  - - COEFF
+    - '0xfc559'
+- tm: 83.5*PER
+  vls:
+  - - COEFF
+    - '0x434cb'
+- tm: 84.5*PER
+  vls:
+  - - COEFF
+    - '0xb0e04'
+- tm: 85.5*PER
+  vls:
+  - - COEFF
+    - '0x72c8d'
+- tm: 86.5*PER
+  vls:
+  - - COEFF
+    - '0x8de1c'
+- tm: 87.5*PER
+  vls:
+  - - COEFF
+    - '0x9c76d'
+- tm: 88.5*PER
+  vls:
+  - - COEFF
+    - '0xbf97e'
+- tm: 89.5*PER
+  vls:
+  - - COEFF
+    - '0xfcb62'
+- tm: 90.5*PER
+  vls:
+  - - COEFF
+    - '0x2285c'
+- tm: 91.5*PER
+  vls:
+  - - COEFF
+    - '0x70bcb'
+- tm: 92.5*PER
+  vls:
+  - - COEFF
+    - '0xad442'
+- tm: 93.5*PER
+  vls:
+  - - COEFF
+    - '0xba9c6'
+- tm: 94.5*PER
+  vls:
+  - - COEFF
+    - '0x7182a'
+- tm: 95.5*PER
+  vls:
+  - - COEFF
+    - '0x8935b'
+- tm: 96.5*PER
+  vls:
+  - - COEFF
+    - '0x2d37d'
+- tm: 97.5*PER
+  vls:
+  - - COEFF
+    - '0x4b163'
+- tm: 98.5*PER
+  vls:
+  - - COEFF
+    - '0x33df5'
+- tm: 99.5*PER
+  vls:
+  - - COEFF
+    - '0x2dedf'
+- tm: 100.5*PER
+  vls:
+  - - COEFF
+    - '0x85cf3'
+- tm: 101.5*PER
+  vls:
+  - - COEFF
+    - '0x5b331'
+- tm: 102.5*PER
+  vls:
+  - - COEFF
+    - '0x40d90'
+- tm: 103.5*PER
+  vls:
+  - - COEFF
+    - '0x5f013'
+- tm: 104.5*PER
+  vls:
+  - - COEFF
+    - '0x759f1'
+- tm: 105.5*PER
+  vls:
+  - - COEFF
+    - '0x4302d'
+- tm: 106.5*PER
+  vls:
+  - - COEFF
+    - '0x9b01f'
+- tm: 107.5*PER
+  vls:
+  - - COEFF
+    - '0x47b70'
+- tm: 108.5*PER
+  vls:
+  - - COEFF
+    - '0x65505'
+- tm: 109.5*PER
+  vls:
+  - - COEFF
+    - '0xe3a70'
+- tm: 110.5*PER
+  vls:
+  - - COEFF
+    - '0x217ad'
+- tm: 111.5*PER
+  vls:
+  - - COEFF
+    - '0x93c38'
+- tm: 112.5*PER
+  vls:
+  - - COEFF
+    - '0x7da8d'
+- tm: 113.5*PER
+  vls:
+  - - COEFF
+    - '0x8cce8'
+- tm: 114.5*PER
+  vls:
+  - - COEFF
+    - '0x3c464'
+- tm: 115.5*PER
+  vls:
+  - - COEFF
+    - '0x90bb3'
+- tm: 116.5*PER
+  vls:
+  - - COEFF
+    - '0x3c556'
+- tm: 117.5*PER
+  vls:
+  - - COEFF
+    - '0xe2f99'
+- tm: 118.5*PER
+  vls:
+  - - COEFF
+    - '0x31c8b'
+- tm: 119.5*PER
+  vls:
+  - - COEFF
+    - '0xb3988'
+- tm: 120.5*PER
+  vls:
+  - - COEFF
+    - '0x5dcf0'
+- tm: 121.5*PER
+  vls:
+  - - COEFF
+    - '0x218fd'
+- tm: 122.5*PER
+  vls:
+  - - COEFF
+    - '0x12c23'
+- tm: 123.5*PER
+  vls:
+  - - COEFF
+    - '0x6e2d7'
+- tm: 124.5*PER
+  vls:
+  - - COEFF
+    - '0xa6b72'
+- tm: 125.5*PER
+  vls:
+  - - COEFF
+    - '0xa10bc'
+- tm: 126.5*PER
+  vls:
+  - - COEFF
+    - '0xf4237'
+- tm: 127.5*PER
+  vls:
+  - - COEFF
+    - '0x76b1f'
+- tm: 128.5*PER
+  vls:
+  - - COEFF
+    - '0x63c2a'
+- tm: 129.5*PER
+  vls:
+  - - COEFF
+    - '0x8ee'
+- tm: 130.5*PER
+  vls:
+  - - COEFF
+    - '0xb808a'
+- tm: 131.5*PER
+  vls:
+  - - COEFF
+    - '0x6c9fe'
+- tm: 132.5*PER
+  vls:
+  - - COEFF
+    - '0xeed7a'
+- tm: 133.5*PER
+  vls:
+  - - COEFF
+    - '0xde14b'
+- tm: 134.5*PER
+  vls:
+  - - COEFF
+    - '0xb0fb'
+- tm: 135.5*PER
+  vls:
+  - - COEFF
+    - '0x39935'
+- tm: 136.5*PER
+  vls:
+  - - COEFF
+    - '0x24496'
+- tm: 137.5*PER
+  vls:
+  - - COEFF
+    - '0x7f7eb'
+- tm: 138.5*PER
+  vls:
+  - - COEFF
+    - '0xce5c4'
+- tm: 139.5*PER
+  vls:
+  - - COEFF
+    - '0xb2b8a'
+- tm: 140.5*PER
+  vls:
+  - - COEFF
+    - '0xd690b'
+- tm: 141.5*PER
+  vls:
+  - - COEFF
+    - '0x71f33'
+- tm: 142.5*PER
+  vls:
+  - - COEFF
+    - '0xa3992'
+- tm: 143.5*PER
+  vls:
+  - - COEFF
+    - '0x40f27'
+- tm: 144.5*PER
+  vls:
+  - - COEFF
+    - '0x28e5d'
+- tm: 145.5*PER
+  vls:
+  - - COEFF
+    - '0xbbafd'
+- tm: 146.5*PER
+  vls:
+  - - COEFF
+    - '0x69da8'
+- tm: 147.5*PER
+  vls:
+  - - COEFF
+    - '0xbc7b3'
+- tm: 148.5*PER
+  vls:
+  - - COEFF
+    - '0xde451'
+- tm: 149.5*PER
+  vls:
+  - - COEFF
+    - '0x4053b'
+- tm: 150.5*PER
+  vls:
+  - - COEFF
+    - '0xe2dd8'
+- tm: 151.5*PER
+  vls:
+  - - COEFF
+    - '0xc28cb'
+- tm: 152.5*PER
+  vls:
+  - - COEFF
+    - '0xcd9cb'
+- tm: 153.5*PER
+  vls:
+  - - COEFF
+    - '0x59c05'
+- tm: 154.5*PER
+  vls:
+  - - COEFF
+    - '0x33fba'
+- tm: 155.5*PER
+  vls:
+  - - COEFF
+    - '0xb494a'
+- tm: 156.5*PER
+  vls:
+  - - COEFF
+    - '0xda891'
+- tm: 157.5*PER
+  vls:
+  - - COEFF
+    - '0xa1685'
+- tm: 158.5*PER
+  vls:
+  - - COEFF
+    - '0x5ff00'
+- tm: 159.5*PER
+  vls:
+  - - COEFF
+    - '0x8535d'
+- tm: 160.5*PER
+  vls:
+  - - COEFF
+    - '0xb76d4'
+- tm: 161.5*PER
+  vls:
+  - - COEFF
+    - '0xa827f'
+- tm: 162.5*PER
+  vls:
+  - - COEFF
+    - '0x2312e'
+- tm: 163.5*PER
+  vls:
+  - - COEFF
+    - '0xe6c4b'
+- tm: 164.5*PER
+  vls:
+  - - COEFF
+    - '0xf8a75'
+- tm: 165.5*PER
+  vls:
+  - - COEFF
+    - '0xb432d'
+- tm: 166.5*PER
+  vls:
+  - - COEFF
+    - '0x9a7ef'
+- tm: 167.5*PER
+  vls:
+  - - COEFF
+    - '0x3cd73'
+- tm: 168.5*PER
+  vls:
+  - - COEFF
+    - '0xb903c'
+- tm: 169.5*PER
+  vls:
+  - - COEFF
+    - '0x7f107'
+- tm: 170.5*PER
+  vls:
+  - - COEFF
+    - '0x3632f'
+- tm: 171.5*PER
+  vls:
+  - - COEFF
+    - '0xdc8fe'
+- tm: 172.5*PER
+  vls:
+  - - COEFF
+    - '0x9e037'
+- tm: 173.5*PER
+  vls:
+  - - COEFF
+    - '0xae56'
+- tm: 174.5*PER
+  vls:
+  - - COEFF
+    - '0x94b43'
+- tm: 175.5*PER
+  vls:
+  - - COEFF
+    - '0xb3a8d'
+- tm: 176.5*PER
+  vls:
+  - - COEFF
+    - '0x975a8'
+- tm: 177.5*PER
+  vls:
+  - - COEFF
+    - '0x9e4d'
+- tm: 178.5*PER
+  vls:
+  - - COEFF
+    - '0x5bfe6'
+- tm: 179.5*PER
+  vls:
+  - - COEFF
+    - '0x95412'
+- tm: 180.5*PER
+  vls:
+  - - COEFF
+    - '0xba4a2'
+- tm: 181.5*PER
+  vls:
+  - - COEFF
+    - '0x91e42'
+- tm: 182.5*PER
+  vls:
+  - - COEFF
+    - '0x5761a'
+- tm: 183.5*PER
+  vls:
+  - - COEFF
+    - '0x2ea17'
+- tm: 184.5*PER
+  vls:
+  - - COEFF
+    - '0x4b9a6'
+- tm: 185.5*PER
+  vls:
+  - - COEFF
+    - '0x31603'
+- tm: 186.5*PER
+  vls:
+  - - COEFF
+    - '0x2a1b9'
+- tm: 187.5*PER
+  vls:
+  - - COEFF
+    - '0xc9932'
+- tm: 188.5*PER
+  vls:
+  - - COEFF
+    - '0xaf1ca'
+- tm: 189.5*PER
+  vls:
+  - - COEFF
+    - '0x8e27a'
+- tm: 190.5*PER
+  vls:
+  - - COEFF
+    - '0x1cbd1'
+- tm: 191.5*PER
+  vls:
+  - - COEFF
+    - '0xe68ee'
+- tm: 192.5*PER
+  vls:
+  - - COEFF
+    - '0x39be2'
+- tm: 193.5*PER
+  vls:
+  - - COEFF
+    - '0x2ad60'
+- tm: 194.5*PER
+  vls:
+  - - COEFF
+    - '0x11b36'
+- tm: 195.5*PER
+  vls:
+  - - COEFF
+    - '0x6ddc7'
+- tm: 196.5*PER
+  vls:
+  - - COEFF
+    - '0xa4be2'
+- tm: 197.5*PER
+  vls:
+  - - COEFF
+    - '0x98594'
+- tm: 198.5*PER
+  vls:
+  - - COEFF
+    - '0x8e600'
+- tm: 199.5*PER
+  vls:
+  - - COEFF
+    - '0xce982'
+- tm: 200.5*PER
+  vls:
+  - - COEFF
+    - '0x8b16b'
+- tm: 201.5*PER
+  vls:
+  - - COEFF
+    - '0xb1f5d'
+- tm: 202.5*PER
+  vls:
+  - - COEFF
+    - '0x9f09'
+- tm: 203.5*PER
+  vls:
+  - - COEFF
+    - '0xf89a7'
+- tm: 204.5*PER
+  vls:
+  - - COEFF
+    - '0x70890'
+- tm: 205.5*PER
+  vls:
+  - - COEFF
+    - '0xd34a8'
+- tm: 206.5*PER
+  vls:
+  - - COEFF
+    - '0x57d2b'
+- tm: 207.5*PER
+  vls:
+  - - COEFF
+    - '0xa524b'
+- tm: 208.5*PER
+  vls:
+  - - COEFF
+    - '0x17b8b'
+- tm: 209.5*PER
+  vls:
+  - - COEFF
+    - '0x86ce5'
+- tm: 210.5*PER
+  vls:
+  - - COEFF
+    - '0xc2f'
+- tm: 211.5*PER
+  vls:
+  - - COEFF
+    - '0x20614'
+- tm: 212.5*PER
+  vls:
+  - - COEFF
+    - '0xff774'
+- tm: 213.5*PER
+  vls:
+  - - COEFF
+    - '0x4f829'
+- tm: 214.5*PER
+  vls:
+  - - COEFF
+    - '0x1f1ba'
+- tm: 215.5*PER
+  vls:
+  - - COEFF
+    - '0x68759'
+- tm: 216.5*PER
+  vls:
+  - - COEFF
+    - '0x4d2f4'
+- tm: 217.5*PER
+  vls:
+  - - COEFF
+    - '0xe81fd'
+- tm: 218.5*PER
+  vls:
+  - - COEFF
+    - '0x44d98'
+- tm: 219.5*PER
+  vls:
+  - - COEFF
+    - '0x90a69'
+- tm: 220.5*PER
+  vls:
+  - - COEFF
+    - '0x98e5f'
+- tm: 221.5*PER
+  vls:
+  - - COEFF
+    - '0xb2f22'
+- tm: 222.5*PER
+  vls:
+  - - COEFF
+    - '0x13d24'
+- tm: 223.5*PER
+  vls:
+  - - COEFF
+    - '0xf03b3'
+- tm: 224.5*PER
+  vls:
+  - - COEFF
+    - '0x784ab'
+- tm: 225.5*PER
+  vls:
+  - - COEFF
+    - '0x85a30'
+- tm: 226.5*PER
+  vls:
+  - - COEFF
+    - '0x5ddfe'
+- tm: 227.5*PER
+  vls:
+  - - COEFF
+    - '0xda048'
+- tm: 228.5*PER
+  vls:
+  - - COEFF
+    - '0xd5a20'
+- tm: 229.5*PER
+  vls:
+  - - COEFF
+    - '0x9293'
+- tm: 230.5*PER
+  vls:
+  - - COEFF
+    - '0x1769'
+- tm: 231.5*PER
+  vls:
+  - - COEFF
+    - '0x51d6d'
+- tm: 232.5*PER
+  vls:
+  - - COEFF
+    - '0x55b25'
+- tm: 233.5*PER
+  vls:
+  - - COEFF
+    - '0x27b23'
+- tm: 234.5*PER
+  vls:
+  - - COEFF
+    - '0x7f1e7'
+- tm: 235.5*PER
+  vls:
+  - - COEFF
+    - '0x8f4c7'
+- tm: 236.5*PER
+  vls:
+  - - COEFF
+    - '0xf843f'
+- tm: 237.5*PER
+  vls:
+  - - COEFF
+    - '0x88636'
+- tm: 238.5*PER
+  vls:
+  - - COEFF
+    - '0x84459'
+- tm: 239.5*PER
+  vls:
+  - - COEFF
+    - '0xd3083'
+- tm: 240.5*PER
+  vls:
+  - - COEFF
+    - '0x7966a'
+- tm: 241.5*PER
+  vls:
+  - - COEFF
+    - '0x3919f'
+- tm: 242.5*PER
+  vls:
+  - - COEFF
+    - '0xab647'
+- tm: 243.5*PER
+  vls:
+  - - COEFF
+    - '0x350cc'
+- tm: 244.5*PER
+  vls:
+  - - COEFF
+    - '0x4beb1'
+- tm: 245.5*PER
+  vls:
+  - - COEFF
+    - '0xcc7eb'
+- tm: 246.5*PER
+  vls:
+  - - COEFF
+    - '0x8201'
+- tm: 247.5*PER
+  vls:
+  - - COEFF
+    - '0x604c8'
+- tm: 248.5*PER
+  vls:
+  - - COEFF
+    - '0x805a3'
+- tm: 249.5*PER
+  vls:
+  - - COEFF
+    - '0xb6d75'
+- tm: 250.5*PER
+  vls:
+  - - COEFF
+    - '0xe9101'
+- tm: 251.5*PER
+  vls:
+  - - COEFF
+    - '0x28364'
+- tm: 252.5*PER
+  vls:
+  - - COEFF
+    - '0xbd060'
+- tm: 253.5*PER
+  vls:
+  - - COEFF
+    - '0x25784'
+- tm: 254.5*PER
+  vls:
+  - - COEFF
+    - '0x4220e'
+- tm: 255.5*PER
+  vls:
+  - - COEFF
+    - '0x6ce47'
+- tm: 256.5*PER
+  vls:
+  - - COEFF
+    - '0xaf1db'
+- tm: 257.5*PER
+  vls:
+  - - COEFF
+    - '0xd2fe2'
+- tm: 258.5*PER
+  vls:
+  - - COEFF
+    - '0xd95fd'
+- tm: 259.5*PER
+  vls:
+  - - COEFF
+    - '0x37157'
+- tm: 260.5*PER
+  vls:
+  - - COEFF
+    - '0x42302'
+- tm: 261.5*PER
+  vls:
+  - - COEFF
+    - '0x6cc30'
+- tm: 262.5*PER
+  vls:
+  - - COEFF
+    - '0x9687f'
+- tm: 263.5*PER
+  vls:
+  - - COEFF
+    - '0x3c5b3'
+- tm: 264.5*PER
+  vls:
+  - - COEFF
+    - '0x5b064'
+- tm: 265.5*PER
+  vls:
+  - - COEFF
+    - '0xc5dd8'
+- tm: 266.5*PER
+  vls:
+  - - COEFF
+    - '0x3e87b'
+- tm: 267.5*PER
+  vls:
+  - - COEFF
+    - '0x97933'
+- tm: 268.5*PER
+  vls:
+  - - COEFF
+    - '0x49900'
+- tm: 269.5*PER
+  vls:
+  - - COEFF
+    - '0x6d8a1'
+- tm: 270.5*PER
+  vls:
+  - - COEFF
+    - '0x342f5'
+- tm: 271.5*PER
+  vls:
+  - - COEFF
+    - '0xa4053'
+- tm: 272.5*PER
+  vls:
+  - - COEFF
+    - '0x59cf4'
+- tm: 273.5*PER
+  vls:
+  - - COEFF
+    - '0x6ce85'
+- tm: 274.5*PER
+  vls:
+  - - COEFF
+    - '0x9c16'
+- tm: 275.5*PER
+  vls:
+  - - COEFF
+    - '0x51229'
+- tm: 276.5*PER
+  vls:
+  - - COEFF
+    - '0x65cb6'
+- tm: 277.5*PER
+  vls:
+  - - COEFF
+    - '0x75ee9'
+- tm: 278.5*PER
+  vls:
+  - - COEFF
+    - '0x1635b'
+- tm: 279.5*PER
+  vls:
+  - - COEFF
+    - '0x118e5'
+- tm: 280.5*PER
+  vls:
+  - - COEFF
+    - '0xc215e'
+- tm: 281.5*PER
+  vls:
+  - - COEFF
+    - '0xbacf'
+- tm: 282.5*PER
+  vls:
+  - - COEFF
+    - '0x998d1'
+- tm: 283.5*PER
+  vls:
+  - - COEFF
+    - '0xebda5'
+- tm: 284.5*PER
+  vls:
+  - - COEFF
+    - '0x10c6'
+- tm: 285.5*PER
+  vls:
+  - - COEFF
+    - '0xa7414'
+- tm: 286.5*PER
+  vls:
+  - - COEFF
+    - '0xc61b1'
+- tm: 287.5*PER
+  vls:
+  - - COEFF
+    - '0x4e6ee'
+- tm: 288.5*PER
+  vls:
+  - - COEFF
+    - '0x30bff'
+- tm: 289.5*PER
+  vls:
+  - - COEFF
+    - '0x7312b'
+- tm: 290.5*PER
+  vls:
+  - - COEFF
+    - '0x7b116'
+- tm: 291.5*PER
+  vls:
+  - - COEFF
+    - '0xfdd2c'
+- tm: 292.5*PER
+  vls:
+  - - COEFF
+    - '0x8dfc2'
+- tm: 293.5*PER
+  vls:
+  - - COEFF
+    - '0x63c25'
+- tm: 294.5*PER
+  vls:
+  - - COEFF
+    - '0x5536b'
+- tm: 295.5*PER
+  vls:
+  - - COEFF
+    - '0xfb13'
+- tm: 296.5*PER
+  vls:
+  - - COEFF
+    - '0x4a187'
+- tm: 297.5*PER
+  vls:
+  - - COEFF
+    - '0x872ec'
+- tm: 298.5*PER
+  vls:
+  - - COEFF
+    - '0x6f599'
+- tm: 299.5*PER
+  vls:
+  - - COEFF
+    - '0xf3994'
+- tm: 300.5*PER
+  vls:
+  - - COEFF
+    - '0x2311a'
+- tm: 301.5*PER
+  vls:
+  - - COEFF
+    - '0x25fb6'
+- tm: 302.5*PER
+  vls:
+  - - COEFF
+    - '0xdd129'
+- tm: 303.5*PER
+  vls:
+  - - COEFF
+    - '0xd770'
+- tm: 304.5*PER
+  vls:
+  - - COEFF
+    - '0x1ca7b'
+- tm: 305.5*PER
+  vls:
+  - - COEFF
+    - '0x5e59d'
+- tm: 306.5*PER
+  vls:
+  - - COEFF
+    - '0xd2d12'
+- tm: 307.5*PER
+  vls:
+  - - COEFF
+    - '0x28008'
+- tm: 308.5*PER
+  vls:
+  - - COEFF
+    - '0x37e0d'
+- tm: 309.5*PER
+  vls:
+  - - COEFF
+    - '0x4ed62'
+- tm: 310.5*PER
+  vls:
+  - - COEFF
+    - '0x4da88'
+- tm: 311.5*PER
+  vls:
+  - - COEFF
+    - '0x9a6da'
+- tm: 312.5*PER
+  vls:
+  - - COEFF
+    - '0x636a7'
+- tm: 313.5*PER
+  vls:
+  - - COEFF
+    - '0x4a7a5'
+- tm: 314.5*PER
+  vls:
+  - - COEFF
+    - '0x88b3'
+- tm: 315.5*PER
+  vls:
+  - - COEFF
+    - '0x58fc0'
+- tm: 316.5*PER
+  vls:
+  - - COEFF
+    - '0x20d68'
+- tm: 317.5*PER
+  vls:
+  - - COEFF
+    - '0x19835'
+- tm: 318.5*PER
+  vls:
+  - - COEFF
+    - '0x5c6c3'
+- tm: 319.5*PER
+  vls:
+  - - COEFF
+    - '0x7dabb'
+- tm: 320.5*PER
+  vls:
+  - - COEFF
+    - '0x711e6'
+- tm: 321.5*PER
+  vls:
+  - - COEFF
+    - '0x95d21'
+- tm: 322.5*PER
+  vls:
+  - - COEFF
+    - '0xe05e8'
+- tm: 323.5*PER
+  vls:
+  - - COEFF
+    - '0x95523'
+- tm: 324.5*PER
+  vls:
+  - - COEFF
+    - '0xfd670'
+- tm: 325.5*PER
+  vls:
+  - - COEFF
+    - '0x6f2bf'
+- tm: 326.5*PER
+  vls:
+  - - COEFF
+    - '0xb27c'
+- tm: 327.5*PER
+  vls:
+  - - COEFF
+    - '0x59dde'
+- tm: 328.5*PER
+  vls:
+  - - COEFF
+    - '0x88f93'
+- tm: 329.5*PER
+  vls:
+  - - COEFF
+    - '0x4ba49'
+- tm: 330.5*PER
+  vls:
+  - - COEFF
+    - '0x211d7'
+- tm: 331.5*PER
+  vls:
+  - - COEFF
+    - '0xf7b47'
+- tm: 332.5*PER
+  vls:
+  - - COEFF
+    - '0xcdbd5'
+- tm: 333.5*PER
+  vls:
+  - - COEFF
+    - '0xc96a'
+- tm: 334.5*PER
+  vls:
+  - - COEFF
+    - '0x529d6'
+- tm: 335.5*PER
+  vls:
+  - - COEFF
+    - '0x2aa8e'
+- tm: 336.5*PER
+  vls:
+  - - COEFF
+    - '0xe494f'
+- tm: 337.5*PER
+  vls:
+  - - COEFF
+    - '0xe31f9'
+- tm: 338.5*PER
+  vls:
+  - - COEFF
+    - '0x8b9f8'
+- tm: 339.5*PER
+  vls:
+  - - COEFF
+    - '0xbd5a3'
+- tm: 340.5*PER
+  vls:
+  - - COEFF
+    - '0x2029a'
+- tm: 341.5*PER
+  vls:
+  - - COEFF
+    - '0xe6ff9'
+- tm: 342.5*PER
+  vls:
+  - - COEFF
+    - '0x143a'
+- tm: 343.5*PER
+  vls:
+  - - COEFF
+    - '0xe5004'
+- tm: 344.5*PER
+  vls:
+  - - COEFF
+    - '0x3f84e'
+- tm: 345.5*PER
+  vls:
+  - - COEFF
+    - '0xe98fd'
+- tm: 346.5*PER
+  vls:
+  - - COEFF
+    - '0xde38d'
+- tm: 347.5*PER
+  vls:
+  - - COEFF
+    - '0xae7c7'
+- tm: 348.5*PER
+  vls:
+  - - COEFF
+    - '0x2655f'
+- tm: 349.5*PER
+  vls:
+  - - COEFF
+    - '0x16f58'
+- tm: 350.5*PER
+  vls:
+  - - COEFF
+    - '0x7a9ac'
+- tm: 351.5*PER
+  vls:
+  - - COEFF
+    - '0xee8f9'
+- tm: 352.5*PER
+  vls:
+  - - COEFF
+    - '0x5f249'
+- tm: 353.5*PER
+  vls:
+  - - COEFF
+    - '0x12039'
+- tm: 354.5*PER
+  vls:
+  - - COEFF
+    - '0x58502'
+- tm: 355.5*PER
+  vls:
+  - - COEFF
+    - '0x4399e'
+- tm: 356.5*PER
+  vls:
+  - - COEFF
+    - '0xcd41c'
+- tm: 357.5*PER
+  vls:
+  - - COEFF
+    - '0xd24f0'
+- tm: 358.5*PER
+  vls:
+  - - COEFF
+    - '0x36b8a'
+- tm: 359.5*PER
+  vls:
+  - - COEFF
+    - '0xc04f'
+- tm: 360.5*PER
+  vls:
+  - - COEFF
+    - '0xb7e76'
+- tm: 361.5*PER
+  vls:
+  - - COEFF
+    - '0x3ce08'
+- tm: 362.5*PER
+  vls:
+  - - COEFF
+    - '0xaaa57'
+- tm: 363.5*PER
+  vls:
+  - - COEFF
+    - '0xd3f0b'
+- tm: 364.5*PER
+  vls:
+  - - COEFF
+    - '0xef72d'
+- tm: 365.5*PER
+  vls:
+  - - COEFF
+    - '0x3d1cc'
+- tm: 366.5*PER
+  vls:
+  - - COEFF
+    - '0x8517e'
+- tm: 367.5*PER
+  vls:
+  - - COEFF
+    - '0xc943b'
+- tm: 368.5*PER
+  vls:
+  - - COEFF
+    - '0xeba25'
+- tm: 369.5*PER
+  vls:
+  - - COEFF
+    - '0xc373b'
+- tm: 370.5*PER
+  vls:
+  - - COEFF
+    - '0x70c6c'
+- tm: 371.5*PER
+  vls:
+  - - COEFF
+    - '0x31eeb'
+- tm: 372.5*PER
+  vls:
+  - - COEFF
+    - '0x92c22'
+- tm: 373.5*PER
+  vls:
+  - - COEFF
+    - '0x64a14'
+- tm: 374.5*PER
+  vls:
+  - - COEFF
+    - '0x9edfc'
+- tm: 375.5*PER
+  vls:
+  - - COEFF
+    - '0xde1a'
+- tm: 376.5*PER
+  vls:
+  - - COEFF
+    - '0xd6f3a'
+- tm: 377.5*PER
+  vls:
+  - - COEFF
+    - '0x8c0f5'
+- tm: 378.5*PER
+  vls:
+  - - COEFF
+    - '0xe5c79'
+- tm: 379.5*PER
+  vls:
+  - - COEFF
+    - '0xd4c5'
+- tm: 380.5*PER
+  vls:
+  - - COEFF
+    - '0x1d88d'
+- tm: 381.5*PER
+  vls:
+  - - COEFF
+    - '0x9d029'
+- tm: 382.5*PER
+  vls:
+  - - COEFF
+    - '0x231d0'
+- tm: 383.5*PER
+  vls:
+  - - COEFF
+    - '0xf14cc'
+- tm: 384.5*PER
+  vls:
+  - - COEFF
+    - '0x88aa6'
+- tm: 385.5*PER
+  vls:
+  - - COEFF
+    - '0xc28ef'
+- tm: 386.5*PER
+  vls:
+  - - COEFF
+    - '0xcffae'
+- tm: 387.5*PER
+  vls:
+  - - COEFF
+    - '0x5ee95'
+- tm: 388.5*PER
+  vls:
+  - - COEFF
+    - '0x8899b'
+- tm: 389.5*PER
+  vls:
+  - - COEFF
+    - '0x65844'
+- tm: 390.5*PER
+  vls:
+  - - COEFF
+    - '0x4cace'
+- tm: 391.5*PER
+  vls:
+  - - COEFF
+    - '0x26252'
+- tm: 392.5*PER
+  vls:
+  - - COEFF
+    - '0xf63c6'
+- tm: 393.5*PER
+  vls:
+  - - COEFF
+    - '0x8ba43'
+- tm: 394.5*PER
+  vls:
+  - - COEFF
+    - '0x4c400'
+- tm: 395.5*PER
+  vls:
+  - - COEFF
+    - '0x42c1b'
+- tm: 396.5*PER
+  vls:
+  - - COEFF
+    - '0x163e1'
+- tm: 397.5*PER
+  vls:
+  - - COEFF
+    - '0x5f67b'
+- tm: 398.5*PER
+  vls:
+  - - COEFF
+    - '0xd557'
+- tm: 399.5*PER
+  vls:
+  - - COEFF
+    - '0xee84a'
+- tm: 400.5*PER
+  vls:
+  - - COEFF
+    - '0x7c8a'
+- tm: 401.5*PER
+  vls:
+  - - COEFF
+    - '0x2ac29'
+- tm: 402.5*PER
+  vls:
+  - - COEFF
+    - '0xba186'
+- tm: 403.5*PER
+  vls:
+  - - COEFF
+    - '0x3fd3'
+- tm: 404.5*PER
+  vls:
+  - - COEFF
+    - '0x1b6e7'
+- tm: 405.5*PER
+  vls:
+  - - COEFF
+    - '0x862c7'
+- tm: 406.5*PER
+  vls:
+  - - COEFF
+    - '0xb754c'
+- tm: 407.5*PER
+  vls:
+  - - COEFF
+    - '0x45728'
+- tm: 408.5*PER
+  vls:
+  - - COEFF
+    - '0xddc89'
+- tm: 409.5*PER
+  vls:
+  - - COEFF
+    - '0x17475'
+- tm: 410.5*PER
+  vls:
+  - - COEFF
+    - '0xffe79'
+- tm: 411.5*PER
+  vls:
+  - - COEFF
+    - '0x5569d'
+- tm: 412.5*PER
+  vls:
+  - - COEFF
+    - '0xcf1ec'
+- tm: 413.5*PER
+  vls:
+  - - COEFF
+    - '0xa09c7'
+- tm: 414.5*PER
+  vls:
+  - - COEFF
+    - '0x6ca22'
+- tm: 415.5*PER
+  vls:
+  - - COEFF
+    - '0x29191'
+- tm: 416.5*PER
+  vls:
+  - - COEFF
+    - '0x9f440'
+- tm: 417.5*PER
+  vls:
+  - - COEFF
+    - '0xfaac2'
+- tm: 418.5*PER
+  vls:
+  - - COEFF
+    - '0xd54a1'
+- tm: 419.5*PER
+  vls:
+  - - COEFF
+    - '0xac9c8'
+- tm: 420.5*PER
+  vls:
+  - - COEFF
+    - '0xb74d1'
+- tm: 421.5*PER
+  vls:
+  - - COEFF
+    - '0xb3696'
+- tm: 422.5*PER
+  vls:
+  - - COEFF
+    - '0x4a59a'
+- tm: 423.5*PER
+  vls:
+  - - COEFF
+    - '0xeb187'
+- tm: 424.5*PER
+  vls:
+  - - COEFF
+    - '0xc312e'
+- tm: 425.5*PER
+  vls:
+  - - COEFF
+    - '0xa710'
+- tm: 426.5*PER
+  vls:
+  - - COEFF
+    - '0x1c029'
+- tm: 427.5*PER
+  vls:
+  - - COEFF
+    - '0x183c5'
+- tm: 428.5*PER
+  vls:
+  - - COEFF
+    - '0x4ef73'
+- tm: 429.5*PER
+  vls:
+  - - COEFF
+    - '0x67dfc'
+- tm: 430.5*PER
+  vls:
+  - - COEFF
+    - '0xff031'
+- tm: 431.5*PER
+  vls:
+  - - COEFF
+    - '0x633f9'
+- tm: 432.5*PER
+  vls:
+  - - COEFF
+    - '0x78a26'
+- tm: 433.5*PER
+  vls:
+  - - COEFF
+    - '0x63dd2'
+- tm: 434.5*PER
+  vls:
+  - - COEFF
+    - '0x448bf'
+- tm: 435.5*PER
+  vls:
+  - - COEFF
+    - '0x269e1'
+- tm: 436.5*PER
+  vls:
+  - - COEFF
+    - '0xc8ea6'
+- tm: 437.5*PER
+  vls:
+  - - COEFF
+    - '0x26456'
+- tm: 438.5*PER
+  vls:
+  - - COEFF
+    - '0x733f5'
+- tm: 439.5*PER
+  vls:
+  - - COEFF
+    - '0x4d095'
+- tm: 440.5*PER
+  vls:
+  - - COEFF
+    - '0xf0a'
+- tm: 441.5*PER
+  vls:
+  - - COEFF
+    - '0x86bdd'
+- tm: 442.5*PER
+  vls:
+  - - COEFF
+    - '0x77de'
+- tm: 443.5*PER
+  vls:
+  - - COEFF
+    - '0x883ea'
+- tm: 444.5*PER
+  vls:
+  - - COEFF
+    - '0x424f6'
+- tm: 445.5*PER
+  vls:
+  - - COEFF
+    - '0x46b88'
+- tm: 446.5*PER
+  vls:
+  - - COEFF
+    - '0x54fad'
+- tm: 447.5*PER
+  vls:
+  - - COEFF
+    - '0x39f30'
+- tm: 448.5*PER
+  vls:
+  - - COEFF
+    - '0xefeff'
+- tm: 449.5*PER
+  vls:
+  - - COEFF
+    - '0xfe002'
+- tm: 450.5*PER
+  vls:
+  - - COEFF
+    - '0x3f4f2'
+- tm: 451.5*PER
+  vls:
+  - - COEFF
+    - '0xf4385'
+- tm: 452.5*PER
+  vls:
+  - - COEFF
+    - '0xd99f7'
+- tm: 453.5*PER
+  vls:
+  - - COEFF
+    - '0xf3d10'
+- tm: 454.5*PER
+  vls:
+  - - COEFF
+    - '0xda80d'
+- tm: 455.5*PER
+  vls:
+  - - COEFF
+    - '0x5ffee'
+- tm: 456.5*PER
+  vls:
+  - - COEFF
+    - '0x6a887'
+- tm: 457.5*PER
+  vls:
+  - - COEFF
+    - '0x2815a'
+- tm: 458.5*PER
+  vls:
+  - - COEFF
+    - '0xfe454'
+- tm: 459.5*PER
+  vls:
+  - - COEFF
+    - '0xd6037'
+- tm: 460.5*PER
+  vls:
+  - - COEFF
+    - '0xc3080'
+- tm: 461.5*PER
+  vls:
+  - - COEFF
+    - '0xcd09e'
+- tm: 462.5*PER
+  vls:
+  - - COEFF
+    - '0x7bea8'
+- tm: 463.5*PER
+  vls:
+  - - COEFF
+    - '0x68c03'
+- tm: 464.5*PER
+  vls:
+  - - COEFF
+    - '0x42ee9'
+- tm: 465.5*PER
+  vls:
+  - - COEFF
+    - '0x27b2b'
+- tm: 466.5*PER
+  vls:
+  - - COEFF
+    - '0x7608e'
+- tm: 467.5*PER
+  vls:
+  - - COEFF
+    - '0x94054'
+- tm: 468.5*PER
+  vls:
+  - - COEFF
+    - '0xe6eca'
+- tm: 469.5*PER
+  vls:
+  - - COEFF
+    - '0xf541a'
+- tm: 470.5*PER
+  vls:
+  - - COEFF
+    - '0x89646'
+- tm: 471.5*PER
+  vls:
+  - - COEFF
+    - '0x7691c'
+- tm: 472.5*PER
+  vls:
+  - - COEFF
+    - '0x31a3c'
+- tm: 473.5*PER
+  vls:
+  - - COEFF
+    - '0xc42a1'
+- tm: 474.5*PER
+  vls:
+  - - COEFF
+    - '0x60256'
+- tm: 475.5*PER
+  vls:
+  - - COEFF
+    - '0xb6cf3'
+- tm: 476.5*PER
+  vls:
+  - - COEFF
+    - '0x79e1f'
+- tm: 477.5*PER
+  vls:
+  - - COEFF
+    - '0xd4d68'
+- tm: 478.5*PER
+  vls:
+  - - COEFF
+    - '0x30d2e'
+- tm: 479.5*PER
+  vls:
+  - - COEFF
+    - '0x7704'
+- tm: 480.5*PER
+  vls:
+  - - COEFF
+    - '0x92abf'
+- tm: 481.5*PER
+  vls:
+  - - COEFF
+    - '0xe7dd0'
+- tm: 482.5*PER
+  vls:
+  - - COEFF
+    - '0x8c0d'
+- tm: 483.5*PER
+  vls:
+  - - COEFF
+    - '0x7b600'
+- tm: 484.5*PER
+  vls:
+  - - COEFF
+    - '0xd23c5'
+- tm: 485.5*PER
+  vls:
+  - - COEFF
+    - '0x8033a'
+- tm: 486.5*PER
+  vls:
+  - - COEFF
+    - '0x2dc04'
+- tm: 487.5*PER
+  vls:
+  - - COEFF
+    - '0x20122'
+- tm: 488.5*PER
+  vls:
+  - - COEFF
+    - '0x1a563'
+- tm: 489.5*PER
+  vls:
+  - - COEFF
+    - '0x168e'
+- tm: 490.5*PER
+  vls:
+  - - COEFF
+    - '0x96c03'
+- tm: 491.5*PER
+  vls:
+  - - COEFF
+    - '0x22074'
+- tm: 492.5*PER
+  vls:
+  - - COEFF
+    - '0x4ea98'
+- tm: 493.5*PER
+  vls:
+  - - COEFF
+    - '0x14a69'
+- tm: 494.5*PER
+  vls:
+  - - COEFF
+    - '0xe29b0'
+- tm: 495.5*PER
+  vls:
+  - - COEFF
+    - '0xe753e'
+- tm: 496.5*PER
+  vls:
+  - - COEFF
+    - '0x7f370'
+- tm: 497.5*PER
+  vls:
+  - - COEFF
+    - '0x9238c'
+- tm: 498.5*PER
+  vls:
+  - - COEFF
+    - '0x8579a'
+- tm: 499.5*PER
+  vls:
+  - - COEFF
+    - '0xb9848'
+- tm: 500.5*PER
+  vls:
+  - - COEFF
+    - '0xd5a34'
+- tm: 501.5*PER
+  vls:
+  - - COEFF
+    - '0xe2ec'
+- tm: 502.5*PER
+  vls:
+  - - COEFF
+    - '0x36dc6'
+- tm: 503.5*PER
+  vls:
+  - - COEFF
+    - '0xb4955'
+- tm: 504.5*PER
+  vls:
+  - - COEFF
+    - '0xbecf0'
+- tm: 505.5*PER
+  vls:
+  - - COEFF
+    - '0xe93f8'
+- tm: 506.5*PER
+  vls:
+  - - COEFF
+    - '0xa6276'
+- tm: 507.5*PER
+  vls:
+  - - COEFF
+    - '0xb0f94'
+- tm: 508.5*PER
+  vls:
+  - - COEFF
+    - '0x6dae4'
+- tm: 509.5*PER
+  vls:
+  - - COEFF
+    - '0x6ea9'
+- tm: 510.5*PER
+  vls:
+  - - COEFF
+    - '0xf596d'
+- tm: 511.5*PER
+  vls:
+  - - COEFF
+    - '0x88193'
+- tm: 512.5*PER
+  vls:
+  - - COEFF
+    - '0x5a3a'
+- tm: 513.5*PER
+  vls:
+  - - COEFF
+    - '0xc6e24'
+- tm: 514.5*PER
+  vls:
+  - - COEFF
+    - '0xdcbdf'
+- tm: 515.5*PER
+  vls:
+  - - COEFF
+    - '0xae5fd'
+- tm: 516.5*PER
+  vls:
+  - - COEFF
+    - '0x24b6b'
+- tm: 517.5*PER
+  vls:
+  - - COEFF
+    - '0x4c53f'
+- tm: 518.5*PER
+  vls:
+  - - COEFF
+    - '0xd6f8e'
+- tm: 519.5*PER
+  vls:
+  - - COEFF
+    - '0x9e931'
+- tm: 520.5*PER
+  vls:
+  - - COEFF
+    - '0x275bb'
+- tm: 521.5*PER
+  vls:
+  - - COEFF
+    - '0xa67ce'
+- tm: 522.5*PER
+  vls:
+  - - COEFF
+    - '0xdb79'
+- tm: 523.5*PER
+  vls:
+  - - COEFF
+    - '0xbb62b'
+- tm: 524.5*PER
+  vls:
+  - - COEFF
+    - '0x802cc'
+- tm: 525.5*PER
+  vls:
+  - - COEFF
+    - '0x6d8ed'
+- tm: 526.5*PER
+  vls:
+  - - COEFF
+    - '0xed04c'
+- tm: 527.5*PER
+  vls:
+  - - COEFF
+    - '0xc0375'
+- tm: 528.5*PER
+  vls:
+  - - COEFF
+    - '0x41e5a'
+- tm: 529.5*PER
+  vls:
+  - - COEFF
+    - '0x39c88'
+- tm: 530.5*PER
+  vls:
+  - - COEFF
+    - '0x7c8a0'
+- tm: 531.5*PER
+  vls:
+  - - COEFF
+    - '0x581e'
+- tm: 532.5*PER
+  vls:
+  - - COEFF
+    - '0x9ba8d'
+- tm: 533.5*PER
+  vls:
+  - - COEFF
+    - '0x180c5'
+- tm: 534.5*PER
+  vls:
+  - - COEFF
+    - '0x3e610'
+- tm: 535.5*PER
+  vls:
+  - - COEFF
+    - '0x50faa'
+- tm: 536.5*PER
+  vls:
+  - - COEFF
+    - '0x87c56'
+- tm: 537.5*PER
+  vls:
+  - - COEFF
+    - '0x81060'
+- tm: 538.5*PER
+  vls:
+  - - COEFF
+    - '0x2748'
+- tm: 539.5*PER
+  vls:
+  - - COEFF
+    - '0x9241b'
+- tm: 540.5*PER
+  vls:
+  - - COEFF
+    - '0x730b0'
+- tm: 541.5*PER
+  vls:
+  - - COEFF
+    - '0xe45a7'
+- tm: 542.5*PER
+  vls:
+  - - COEFF
+    - '0xc2804'
+- tm: 543.5*PER
+  vls:
+  - - COEFF
+    - '0xe8334'
+- tm: 544.5*PER
+  vls:
+  - - COEFF
+    - '0x57056'
+- tm: 545.5*PER
+  vls:
+  - - COEFF
+    - '0xa727a'
+- tm: 546.5*PER
+  vls:
+  - - COEFF
+    - '0x386ef'
+- tm: 547.5*PER
+  vls:
+  - - COEFF
+    - '0x9bae4'
+- tm: 548.5*PER
+  vls:
+  - - COEFF
+    - '0xd02f'
+- tm: 549.5*PER
+  vls:
+  - - COEFF
+    - '0x864d6'
+- tm: 550.5*PER
+  vls:
+  - - COEFF
+    - '0xb35a8'
+- tm: 551.5*PER
+  vls:
+  - - COEFF
+    - '0xfe183'
+- tm: 552.5*PER
+  vls:
+  - - COEFF
+    - '0x6d5c2'
+- tm: 553.5*PER
+  vls:
+  - - COEFF
+    - '0x3c449'
+- tm: 554.5*PER
+  vls:
+  - - COEFF
+    - '0xea002'
+- tm: 555.5*PER
+  vls:
+  - - COEFF
+    - '0x8290f'
+- tm: 556.5*PER
+  vls:
+  - - COEFF
+    - '0xbd945'
+- tm: 557.5*PER
+  vls:
+  - - COEFF
+    - '0x341e'
+- tm: 558.5*PER
+  vls:
+  - - COEFF
+    - '0x19b34'
+- tm: 559.5*PER
+  vls:
+  - - COEFF
+    - '0x5e75b'
+- tm: 560.5*PER
+  vls:
+  - - COEFF
+    - '0xea068'
+- tm: 561.5*PER
+  vls:
+  - - COEFF
+    - '0x25fb1'
+- tm: 562.5*PER
+  vls:
+  - - COEFF
+    - '0xee8eb'
+- tm: 563.5*PER
+  vls:
+  - - COEFF
+    - '0x777ef'
+- tm: 564.5*PER
+  vls:
+  - - COEFF
+    - '0xd1262'
+- tm: 565.5*PER
+  vls:
+  - - COEFF
+    - '0x5a3b0'
+- tm: 566.5*PER
+  vls:
+  - - COEFF
+    - '0xd4cfc'
+- tm: 567.5*PER
+  vls:
+  - - COEFF
+    - '0x22210'
+- tm: 568.5*PER
+  vls:
+  - - COEFF
+    - '0xae6d4'
+- tm: 569.5*PER
+  vls:
+  - - COEFF
+    - '0x58439'
+- tm: 570.5*PER
+  vls:
+  - - COEFF
+    - '0xb888d'
+- tm: 571.5*PER
+  vls:
+  - - COEFF
+    - '0x3a028'
+- tm: 572.5*PER
+  vls:
+  - - COEFF
+    - '0xaaccb'
+- tm: 573.5*PER
+  vls:
+  - - COEFF
+    - '0x4893e'
+- tm: 574.5*PER
+  vls:
+  - - COEFF
+    - '0x9738b'
+- tm: 575.5*PER
+  vls:
+  - - COEFF
+    - '0x17c5d'
+- tm: 576.5*PER
+  vls:
+  - - COEFF
+    - '0x41d7b'
+- tm: 577.5*PER
+  vls:
+  - - COEFF
+    - '0xb67d7'
+- tm: 578.5*PER
+  vls:
+  - - COEFF
+    - '0x222ee'
+- tm: 579.5*PER
+  vls:
+  - - COEFF
+    - '0x20176'
+- tm: 580.5*PER
+  vls:
+  - - COEFF
+    - '0xb9e86'
+- tm: 581.5*PER
+  vls:
+  - - COEFF
+    - '0x2dad0'
+- tm: 582.5*PER
+  vls:
+  - - COEFF
+    - '0x98b5e'
+- tm: 583.5*PER
+  vls:
+  - - COEFF
+    - '0x1abfe'
+- tm: 584.5*PER
+  vls:
+  - - COEFF
+    - '0xe740'
+- tm: 585.5*PER
+  vls:
+  - - COEFF
+    - '0x8bf8c'
+- tm: 586.5*PER
+  vls:
+  - - COEFF
+    - '0xa4465'
+- tm: 587.5*PER
+  vls:
+  - - COEFF
+    - '0x2446b'
+- tm: 588.5*PER
+  vls:
+  - - COEFF
+    - '0x9c2ca'
+- tm: 589.5*PER
+  vls:
+  - - COEFF
+    - '0xbc3f6'
+- tm: 590.5*PER
+  vls:
+  - - COEFF
+    - '0x82f55'
+- tm: 591.5*PER
+  vls:
+  - - COEFF
+    - '0x6ab1'
+- tm: 592.5*PER
+  vls:
+  - - COEFF
+    - '0xc6685'
+- tm: 593.5*PER
+  vls:
+  - - COEFF
+    - '0x76427'
+- tm: 594.5*PER
+  vls:
+  - - COEFF
+    - '0xe0577'
+- tm: 595.5*PER
+  vls:
+  - - COEFF
+    - '0x5b36d'
+- tm: 596.5*PER
+  vls:
+  - - COEFF
+    - '0x61901'
+- tm: 597.5*PER
+  vls:
+  - - COEFF
+    - '0x93fbe'
+- tm: 598.5*PER
+  vls:
+  - - COEFF
+    - '0xd0917'
+- tm: 599.5*PER
+  vls:
+  - - COEFF
+    - '0x9230a'
+- tm: 600.5*PER
+  vls:
+  - - COEFF
+    - '0x7fcfc'
+- tm: 601.5*PER
+  vls:
+  - - COEFF
+    - '0xce0c1'
+- tm: 602.5*PER
+  vls:
+  - - COEFF
+    - '0x92680'
+- tm: 603.5*PER
+  vls:
+  - - COEFF
+    - '0x8364a'
+- tm: 604.5*PER
+  vls:
+  - - COEFF
+    - '0x69f35'
+- tm: 605.5*PER
+  vls:
+  - - COEFF
+    - '0x11410'
+- tm: 606.5*PER
+  vls:
+  - - COEFF
+    - '0xeed97'
+- tm: 607.5*PER
+  vls:
+  - - COEFF
+    - '0xdbef2'
+- tm: 608.5*PER
+  vls:
+  - - COEFF
+    - '0x71c7b'
+- tm: 609.5*PER
+  vls:
+  - - COEFF
+    - '0x86fab'
+- tm: 610.5*PER
+  vls:
+  - - COEFF
+    - '0xf3d05'
+- tm: 611.5*PER
+  vls:
+  - - COEFF
+    - '0x47cd7'
+- tm: 612.5*PER
+  vls:
+  - - COEFF
+    - '0x5697e'
+- tm: 613.5*PER
+  vls:
+  - - COEFF
+    - '0x612af'
+- tm: 614.5*PER
+  vls:
+  - - COEFF
+    - '0xac1cc'
+- tm: 615.5*PER
+  vls:
+  - - COEFF
+    - '0x1fe4e'
+- tm: 616.5*PER
+  vls:
+  - - COEFF
+    - '0xe9a39'
+- tm: 617.5*PER
+  vls:
+  - - COEFF
+    - '0x34a71'
+- tm: 618.5*PER
+  vls:
+  - - COEFF
+    - '0xaf02e'
+- tm: 619.5*PER
+  vls:
+  - - COEFF
+    - '0x53cdf'
+- tm: 620.5*PER
+  vls:
+  - - COEFF
+    - '0x6013e'
+- tm: 621.5*PER
+  vls:
+  - - COEFF
+    - '0x9477f'
+- tm: 622.5*PER
+  vls:
+  - - COEFF
+    - '0x13e5c'
+- tm: 623.5*PER
+  vls:
+  - - COEFF
+    - '0xc407e'
+- tm: 624.5*PER
+  vls:
+  - - COEFF
+    - '0x7a76c'
+- tm: 625.5*PER
+  vls:
+  - - COEFF
+    - '0xee823'
+- tm: 626.5*PER
+  vls:
+  - - COEFF
+    - '0x6a0f7'
+- tm: 627.5*PER
+  vls:
+  - - COEFF
+    - '0x4cd61'
+- tm: 628.5*PER
+  vls:
+  - - COEFF
+    - '0xd065a'
+- tm: 629.5*PER
+  vls:
+  - - COEFF
+    - '0xed973'
+- tm: 630.5*PER
+  vls:
+  - - COEFF
+    - '0xc8cb7'
+- tm: 631.5*PER
+  vls:
+  - - COEFF
+    - '0x6b7e'
+- tm: 632.5*PER
+  vls:
+  - - COEFF
+    - '0xfc753'
+- tm: 633.5*PER
+  vls:
+  - - COEFF
+    - '0xb68c8'
+- tm: 634.5*PER
+  vls:
+  - - COEFF
+    - '0x729d8'
+- tm: 635.5*PER
+  vls:
+  - - COEFF
+    - '0x63b8b'
+- tm: 636.5*PER
+  vls:
+  - - COEFF
+    - '0x69173'
+- tm: 637.5*PER
+  vls:
+  - - COEFF
+    - '0x7b40d'
+- tm: 638.5*PER
+  vls:
+  - - COEFF
+    - '0x906e6'
+- tm: 639.5*PER
+  vls:
+  - - COEFF
+    - '0xe4fa4'
+- tm: 640.5*PER
+  vls:
+  - - COEFF
+    - '0xbfed6'
+- tm: 641.5*PER
+  vls:
+  - - COEFF
+    - '0xf99d'
+- tm: 642.5*PER
+  vls:
+  - - COEFF
+    - '0x1475d'
+- tm: 643.5*PER
+  vls:
+  - - COEFF
+    - '0x401b9'
+- tm: 644.5*PER
+  vls:
+  - - COEFF
+    - '0x372a6'
+- tm: 645.5*PER
+  vls:
+  - - COEFF
+    - '0xd37'
+- tm: 646.5*PER
+  vls:
+  - - COEFF
+    - '0x2552f'
+- tm: 647.5*PER
+  vls:
+  - - COEFF
+    - '0x884a2'
+- tm: 648.5*PER
+  vls:
+  - - COEFF
+    - '0x5319c'
+- tm: 649.5*PER
+  vls:
+  - - COEFF
+    - '0xfd834'
+- tm: 650.5*PER
+  vls:
+  - - COEFF
+    - '0x4cc60'
+- tm: 651.5*PER
+  vls:
+  - - COEFF
+    - '0xd7131'
+- tm: 652.5*PER
+  vls:
+  - - COEFF
+    - '0xf7dff'
+- tm: 653.5*PER
+  vls:
+  - - COEFF
+    - '0x87ea2'
+- tm: 654.5*PER
+  vls:
+  - - COEFF
+    - '0x352ea'
+- tm: 655.5*PER
+  vls:
+  - - COEFF
+    - '0x6e73b'
+- tm: 656.5*PER
+  vls:
+  - - COEFF
+    - '0xeef8b'
+- tm: 657.5*PER
+  vls:
+  - - COEFF
+    - '0x8fbff'
+- tm: 658.5*PER
+  vls:
+  - - COEFF
+    - '0x4b6ae'
+- tm: 659.5*PER
+  vls:
+  - - COEFF
+    - '0x2e39'
+- tm: 660.5*PER
+  vls:
+  - - COEFF
+    - '0x342ee'
+- tm: 661.5*PER
+  vls:
+  - - COEFF
+    - '0xa1026'
+- tm: 662.5*PER
+  vls:
+  - - COEFF
+    - '0xf96ea'
+- tm: 663.5*PER
+  vls:
+  - - COEFF
+    - '0xe0547'
+- tm: 664.5*PER
+  vls:
+  - - COEFF
+    - '0x16cfd'
+- tm: 665.5*PER
+  vls:
+  - - COEFF
+    - '0xbfe7b'
+- tm: 666.5*PER
+  vls:
+  - - COEFF
+    - '0x1ce55'
+- tm: 667.5*PER
+  vls:
+  - - COEFF
+    - '0xa7f47'
+- tm: 668.5*PER
+  vls:
+  - - COEFF
+    - '0x20eb9'
+- tm: 669.5*PER
+  vls:
+  - - COEFF
+    - '0xf4b5f'
+- tm: 670.5*PER
+  vls:
+  - - COEFF
+    - '0x11215'
+- tm: 671.5*PER
+  vls:
+  - - COEFF
+    - '0x8df80'
+- tm: 672.5*PER
+  vls:
+  - - COEFF
+    - '0x62fb6'
+- tm: 673.5*PER
+  vls:
+  - - COEFF
+    - '0xa0c03'
+- tm: 674.5*PER
+  vls:
+  - - COEFF
+    - '0x365ee'
+- tm: 675.5*PER
+  vls:
+  - - COEFF
+    - '0x503a5'
+- tm: 676.5*PER
+  vls:
+  - - COEFF
+    - '0x28bb1'
+- tm: 677.5*PER
+  vls:
+  - - COEFF
+    - '0xfddb8'
+- tm: 678.5*PER
+  vls:
+  - - COEFF
+    - '0x4036'
+- tm: 679.5*PER
+  vls:
+  - - COEFF
+    - '0x28f58'
+- tm: 680.5*PER
+  vls:
+  - - COEFF
+    - '0xb2bf5'
+- tm: 681.5*PER
+  vls:
+  - - COEFF
+    - '0x2f6aa'
+- tm: 682.5*PER
+  vls:
+  - - COEFF
+    - '0xc9dc'
+- tm: 683.5*PER
+  vls:
+  - - COEFF
+    - '0xe399'
+- tm: 684.5*PER
+  vls:
+  - - COEFF
+    - '0x3b3eb'
+- tm: 685.5*PER
+  vls:
+  - - COEFF
+    - '0x6ffd7'
+- tm: 686.5*PER
+  vls:
+  - - COEFF
+    - '0x90c12'
+- tm: 687.5*PER
+  vls:
+  - - COEFF
+    - '0xfc3df'
+- tm: 688.5*PER
+  vls:
+  - - COEFF
+    - '0xe22d1'
+- tm: 689.5*PER
+  vls:
+  - - COEFF
+    - '0x2d9da'
+- tm: 690.5*PER
+  vls:
+  - - COEFF
+    - '0xa8d15'
+- tm: 691.5*PER
+  vls:
+  - - COEFF
+    - '0xc512b'
+- tm: 692.5*PER
+  vls:
+  - - COEFF
+    - '0xb574f'
+- tm: 693.5*PER
+  vls:
+  - - COEFF
+    - '0x68cf8'
+- tm: 694.5*PER
+  vls:
+  - - COEFF
+    - '0xb3576'
+- tm: 695.5*PER
+  vls:
+  - - COEFF
+    - '0x14a7d'
+- tm: 696.5*PER
+  vls:
+  - - COEFF
+    - '0xcc11f'
+- tm: 697.5*PER
+  vls:
+  - - COEFF
+    - '0x7ca60'
+- tm: 698.5*PER
+  vls:
+  - - COEFF
+    - '0xda615'
+- tm: 699.5*PER
+  vls:
+  - - COEFF
+    - '0x83653'
+- tm: 700.5*PER
+  vls:
+  - - COEFF
+    - '0x27b01'
+- tm: 701.5*PER
+  vls:
+  - - COEFF
+    - '0x1c807'
+- tm: 702.5*PER
+  vls:
+  - - COEFF
+    - '0xdd51'
+- tm: 703.5*PER
+  vls:
+  - - COEFF
+    - '0x5942b'
+- tm: 704.5*PER
+  vls:
+  - - COEFF
+    - '0x9ef4c'
+- tm: 705.5*PER
+  vls:
+  - - COEFF
+    - '0xd43a'
+- tm: 706.5*PER
+  vls:
+  - - COEFF
+    - '0x84d16'
+- tm: 707.5*PER
+  vls:
+  - - COEFF
+    - '0xd1fbf'
+- tm: 708.5*PER
+  vls:
+  - - COEFF
+    - '0x855ee'
+- tm: 709.5*PER
+  vls:
+  - - COEFF
+    - '0xc7543'
+- tm: 710.5*PER
+  vls:
+  - - COEFF
+    - '0xc827b'
+- tm: 711.5*PER
+  vls:
+  - - COEFF
+    - '0xbffb6'
+- tm: 712.5*PER
+  vls:
+  - - COEFF
+    - '0x2c9aa'
+- tm: 713.5*PER
+  vls:
+  - - COEFF
+    - '0x176e7'
+- tm: 714.5*PER
+  vls:
+  - - COEFF
+    - '0xb4c2b'
+- tm: 715.5*PER
+  vls:
+  - - COEFF
+    - '0xc6803'
+- tm: 716.5*PER
+  vls:
+  - - COEFF
+    - '0x6d2db'
+- tm: 717.5*PER
+  vls:
+  - - COEFF
+    - '0x4e0aa'
+- tm: 718.5*PER
+  vls:
+  - - COEFF
+    - '0x6befa'
+- tm: 719.5*PER
+  vls:
+  - - COEFF
+    - '0x4c24c'
+- tm: 720.5*PER
+  vls:
+  - - COEFF
+    - '0x3ea48'
+- tm: 721.5*PER
+  vls:
+  - - COEFF
+    - '0x43217'
+- tm: 722.5*PER
+  vls:
+  - - COEFF
+    - '0x4814d'
+- tm: 723.5*PER
+  vls:
+  - - COEFF
+    - '0xce56e'
+- tm: 724.5*PER
+  vls:
+  - - COEFF
+    - '0x94363'
+- tm: 725.5*PER
+  vls:
+  - - COEFF
+    - '0xb71f2'
+- tm: 726.5*PER
+  vls:
+  - - COEFF
+    - '0x8dd19'
+- tm: 727.5*PER
+  vls:
+  - - COEFF
+    - '0x6aede'
+- tm: 728.5*PER
+  vls:
+  - - COEFF
+    - '0xe820b'
+- tm: 729.5*PER
+  vls:
+  - - COEFF
+    - '0x486dd'
+- tm: 730.5*PER
+  vls:
+  - - COEFF
+    - '0x47b9c'
+- tm: 731.5*PER
+  vls:
+  - - COEFF
+    - '0xbe434'
+- tm: 732.5*PER
+  vls:
+  - - COEFF
+    - '0xb7336'
+- tm: 733.5*PER
+  vls:
+  - - COEFF
+    - '0x36370'
+- tm: 734.5*PER
+  vls:
+  - - COEFF
+    - '0x18d2e'
+- tm: 735.5*PER
+  vls:
+  - - COEFF
+    - '0xd6de8'
+- tm: 736.5*PER
+  vls:
+  - - COEFF
+    - '0xa6e91'
+- tm: 737.5*PER
+  vls:
+  - - COEFF
+    - '0x15a03'
+- tm: 738.5*PER
+  vls:
+  - - COEFF
+    - '0x29226'
+- tm: 739.5*PER
+  vls:
+  - - COEFF
+    - '0xc0a8'
+- tm: 740.5*PER
+  vls:
+  - - COEFF
+    - '0xdb8bf'
+- tm: 741.5*PER
+  vls:
+  - - COEFF
+    - '0x1e903'
+- tm: 742.5*PER
+  vls:
+  - - COEFF
+    - '0xf7192'
+- tm: 743.5*PER
+  vls:
+  - - COEFF
+    - '0xc0a83'
+- tm: 744.5*PER
+  vls:
+  - - COEFF
+    - '0x41200'
+- tm: 745.5*PER
+  vls:
+  - - COEFF
+    - '0x2649a'
+- tm: 746.5*PER
+  vls:
+  - - COEFF
+    - '0xcee6c'
+- tm: 747.5*PER
+  vls:
+  - - COEFF
+    - '0xff319'
+- tm: 748.5*PER
+  vls:
+  - - COEFF
+    - '0x383a1'
+- tm: 749.5*PER
+  vls:
+  - - COEFF
+    - '0x9fe2c'
+- tm: 750.5*PER
+  vls:
+  - - COEFF
+    - '0x4e2e7'
+- tm: 751.5*PER
+  vls:
+  - - COEFF
+    - '0x19a55'
+- tm: 752.5*PER
+  vls:
+  - - COEFF
+    - '0x1a6bc'
+- tm: 753.5*PER
+  vls:
+  - - COEFF
+    - '0x7e379'
+- tm: 754.5*PER
+  vls:
+  - - COEFF
+    - '0x71073'
+- tm: 755.5*PER
+  vls:
+  - - COEFF
+    - '0x99490'
+- tm: 756.5*PER
+  vls:
+  - - COEFF
+    - '0x1ab5f'
+- tm: 757.5*PER
+  vls:
+  - - COEFF
+    - '0xbc09'
+- tm: 758.5*PER
+  vls:
+  - - COEFF
+    - '0xb4529'
+- tm: 759.5*PER
+  vls:
+  - - COEFF
+    - '0xe52fb'
+- tm: 760.5*PER
+  vls:
+  - - COEFF
+    - '0x93547'
+- tm: 761.5*PER
+  vls:
+  - - COEFF
+    - '0x8b898'
+- tm: 762.5*PER
+  vls:
+  - - COEFF
+    - '0x6b8ba'
+- tm: 763.5*PER
+  vls:
+  - - COEFF
+    - '0x2306b'
+- tm: 764.5*PER
+  vls:
+  - - COEFF
+    - '0xb5bb3'
+- tm: 765.5*PER
+  vls:
+  - - COEFF
+    - '0x7a44c'
+- tm: 766.5*PER
+  vls:
+  - - COEFF
+    - '0x3bbc8'
+- tm: 767.5*PER
+  vls:
+  - - COEFF
+    - '0x7a67f'
+- tm: 768.5*PER
+  vls:
+  - - COEFF
+    - '0x54e96'
+- tm: 769.5*PER
+  vls:
+  - - COEFF
+    - '0xd756c'
+- tm: 770.5*PER
+  vls:
+  - - COEFF
+    - '0x5d113'
+- tm: 771.5*PER
+  vls:
+  - - COEFF
+    - '0x1ff93'
+- tm: 772.5*PER
+  vls:
+  - - COEFF
+    - '0x854'
+- tm: 773.5*PER
+  vls:
+  - - COEFF
+    - '0xb6664'
+- tm: 774.5*PER
+  vls:
+  - - COEFF
+    - '0xe30aa'
+- tm: 775.5*PER
+  vls:
+  - - COEFF
+    - '0x7d6e0'
+- tm: 776.5*PER
+  vls:
+  - - COEFF
+    - '0x16973'
+- tm: 777.5*PER
+  vls:
+  - - COEFF
+    - '0xb2445'
+- tm: 778.5*PER
+  vls:
+  - - COEFF
+    - '0x19e39'
+- tm: 779.5*PER
+  vls:
+  - - COEFF
+    - '0xc4f62'
+- tm: 780.5*PER
+  vls:
+  - - COEFF
+    - '0xcc406'
+- tm: 781.5*PER
+  vls:
+  - - COEFF
+    - '0xdb0bb'
+- tm: 782.5*PER
+  vls:
+  - - COEFF
+    - '0xd1838'
+- tm: 783.5*PER
+  vls:
+  - - COEFF
+    - '0x44d22'
+- tm: 784.5*PER
+  vls:
+  - - COEFF
+    - '0x72907'
+- tm: 785.5*PER
+  vls:
+  - - COEFF
+    - '0x3eb3'
+- tm: 786.5*PER
+  vls:
+  - - COEFF
+    - '0x6be07'
+- tm: 787.5*PER
+  vls:
+  - - COEFF
+    - '0xeb9a5'
+- tm: 788.5*PER
+  vls:
+  - - COEFF
+    - '0x23a3e'
+- tm: 789.5*PER
+  vls:
+  - - COEFF
+    - '0xb4c86'
+- tm: 790.5*PER
+  vls:
+  - - COEFF
+    - '0x4fb'
+- tm: 791.5*PER
+  vls:
+  - - COEFF
+    - '0xa1d02'
+- tm: 792.5*PER
+  vls:
+  - - COEFF
+    - '0x853ed'
+- tm: 793.5*PER
+  vls:
+  - - COEFF
+    - '0x23e96'
+- tm: 794.5*PER
+  vls:
+  - - COEFF
+    - '0x3e6a2'
+- tm: 795.5*PER
+  vls:
+  - - COEFF
+    - '0x590c0'
+- tm: 796.5*PER
+  vls:
+  - - COEFF
+    - '0x26a9d'
+- tm: 797.5*PER
+  vls:
+  - - COEFF
+    - '0x6db6f'
+- tm: 798.5*PER
+  vls:
+  - - COEFF
+    - '0xe7d8f'
+- tm: 799.5*PER
+  vls:
+  - - COEFF
+    - '0x6fb0f'
+- tm: 800.5*PER
+  vls:
+  - - COEFF
+    - '0x4ef0'
+- tm: 801.5*PER
+  vls:
+  - - COEFF
+    - '0x5b5ce'
+- tm: 802.5*PER
+  vls:
+  - - COEFF
+    - '0x5cbfc'
+- tm: 803.5*PER
+  vls:
+  - - COEFF
+    - '0x5415a'
+- tm: 804.5*PER
+  vls:
+  - - COEFF
+    - '0xc0669'
+- tm: 805.5*PER
+  vls:
+  - - COEFF
+    - '0x59569'
+- tm: 806.5*PER
+  vls:
+  - - COEFF
+    - '0xbf29d'
+- tm: 807.5*PER
+  vls:
+  - - COEFF
+    - '0x3161b'
+- tm: 808.5*PER
+  vls:
+  - - COEFF
+    - '0x1b607'
+- tm: 809.5*PER
+  vls:
+  - - COEFF
+    - '0x25e0d'
+- tm: 810.5*PER
+  vls:
+  - - COEFF
+    - '0xbdfb4'
+- tm: 811.5*PER
+  vls:
+  - - COEFF
+    - '0x28f20'
+- tm: 812.5*PER
+  vls:
+  - - COEFF
+    - '0x903d3'
+- tm: 813.5*PER
+  vls:
+  - - COEFF
+    - '0x2b59f'
+- tm: 814.5*PER
+  vls:
+  - - COEFF
+    - '0xa1453'
+- tm: 815.5*PER
+  vls:
+  - - COEFF
+    - '0x6d64e'
+- tm: 816.5*PER
+  vls:
+  - - COEFF
+    - '0xf17dc'
+- tm: 817.5*PER
+  vls:
+  - - COEFF
+    - '0xe83f'
+- tm: 818.5*PER
+  vls:
+  - - COEFF
+    - '0xcc735'
+- tm: 819.5*PER
+  vls:
+  - - COEFF
+    - '0xf4f31'
+- tm: 820.5*PER
+  vls:
+  - - COEFF
+    - '0x996b8'
+- tm: 821.5*PER
+  vls:
+  - - COEFF
+    - '0x6ea7e'
+- tm: 822.5*PER
+  vls:
+  - - COEFF
+    - '0xc516a'
+- tm: 823.5*PER
+  vls:
+  - - COEFF
+    - '0x1f893'
+- tm: 824.5*PER
+  vls:
+  - - COEFF
+    - '0x7de7f'
+- tm: 825.5*PER
+  vls:
+  - - COEFF
+    - '0x69064'
+- tm: 826.5*PER
+  vls:
+  - - COEFF
+    - '0x8d394'
+- tm: 827.5*PER
+  vls:
+  - - COEFF
+    - '0x35569'
+- tm: 828.5*PER
+  vls:
+  - - COEFF
+    - '0xd1431'
+- tm: 829.5*PER
+  vls:
+  - - COEFF
+    - '0x27785'
+- tm: 830.5*PER
+  vls:
+  - - COEFF
+    - '0x9e93f'
+- tm: 831.5*PER
+  vls:
+  - - COEFF
+    - '0xf3263'
+- tm: 832.5*PER
+  vls:
+  - - COEFF
+    - '0x6060f'
+- tm: 833.5*PER
+  vls:
+  - - COEFF
+    - '0xccb7d'
+- tm: 834.5*PER
+  vls:
+  - - COEFF
+    - '0x5382'
+- tm: 835.5*PER
+  vls:
+  - - COEFF
+    - '0x65ea4'
+- tm: 836.5*PER
+  vls:
+  - - COEFF
+    - '0xca273'
+- tm: 837.5*PER
+  vls:
+  - - COEFF
+    - '0x64ce8'
+- tm: 838.5*PER
+  vls:
+  - - COEFF
+    - '0x57165'
+- tm: 839.5*PER
+  vls:
+  - - COEFF
+    - '0xe969f'
+- tm: 840.5*PER
+  vls:
+  - - COEFF
+    - '0x6dd54'
+- tm: 841.5*PER
+  vls:
+  - - COEFF
+    - '0x66736'
+- tm: 842.5*PER
+  vls:
+  - - COEFF
+    - '0x499c0'
+- tm: 843.5*PER
+  vls:
+  - - COEFF
+    - '0x14942'
+- tm: 844.5*PER
+  vls:
+  - - COEFF
+    - '0x8e2b5'
+- tm: 845.5*PER
+  vls:
+  - - COEFF
+    - '0x3e0ad'
+- tm: 846.5*PER
+  vls:
+  - - COEFF
+    - '0x66a4e'
+- tm: 847.5*PER
+  vls:
+  - - COEFF
+    - '0x2b217'
+- tm: 848.5*PER
+  vls:
+  - - COEFF
+    - '0xd581c'
+- tm: 849.5*PER
+  vls:
+  - - COEFF
+    - '0xf4ee2'
+- tm: 850.5*PER
+  vls:
+  - - COEFF
+    - '0x9817d'
+- tm: 851.5*PER
+  vls:
+  - - COEFF
+    - '0xc046e'
+- tm: 852.5*PER
+  vls:
+  - - COEFF
+    - '0x8ef14'
+- tm: 853.5*PER
+  vls:
+  - - COEFF
+    - '0xc99c'
+- tm: 854.5*PER
+  vls:
+  - - COEFF
+    - '0xc8738'
+- tm: 855.5*PER
+  vls:
+  - - COEFF
+    - '0x761b9'
+- tm: 856.5*PER
+  vls:
+  - - COEFF
+    - '0x70c20'
+- tm: 857.5*PER
+  vls:
+  - - COEFF
+    - '0x1a5b9'
+- tm: 858.5*PER
+  vls:
+  - - COEFF
+    - '0x8951d'
+- tm: 859.5*PER
+  vls:
+  - - COEFF
+    - '0xda364'
+- tm: 860.5*PER
+  vls:
+  - - COEFF
+    - '0xc0155'
+- tm: 861.5*PER
+  vls:
+  - - COEFF
+    - '0x832cb'
+- tm: 862.5*PER
+  vls:
+  - - COEFF
+    - '0xb8f66'
+- tm: 863.5*PER
+  vls:
+  - - COEFF
+    - '0x73cc9'
+- tm: 864.5*PER
+  vls:
+  - - COEFF
+    - '0xbe5fb'
+- tm: 865.5*PER
+  vls:
+  - - COEFF
+    - '0x24980'
+- tm: 866.5*PER
+  vls:
+  - - COEFF
+    - '0xe4121'
+- tm: 867.5*PER
+  vls:
+  - - COEFF
+    - '0xc77c4'
+- tm: 868.5*PER
+  vls:
+  - - COEFF
+    - '0x8ed97'
+- tm: 869.5*PER
+  vls:
+  - - COEFF
+    - '0xb1be'
+- tm: 870.5*PER
+  vls:
+  - - COEFF
+    - '0x8e1fb'
+- tm: 871.5*PER
+  vls:
+  - - COEFF
+    - '0xb903f'
+- tm: 872.5*PER
+  vls:
+  - - COEFF
+    - '0x303ca'
+- tm: 873.5*PER
+  vls:
+  - - COEFF
+    - '0x6e1d'
+- tm: 874.5*PER
+  vls:
+  - - COEFF
+    - '0x3dbf4'
+- tm: 875.5*PER
+  vls:
+  - - COEFF
+    - '0xf8dd0'
+- tm: 876.5*PER
+  vls:
+  - - COEFF
+    - '0x6f3b6'
+- tm: 877.5*PER
+  vls:
+  - - COEFF
+    - '0xb72b'
+- tm: 878.5*PER
+  vls:
+  - - COEFF
+    - '0x7fb1a'
+- tm: 879.5*PER
+  vls:
+  - - COEFF
+    - '0x45def'
+- tm: 880.5*PER
+  vls:
+  - - COEFF
+    - '0xe6372'
+- tm: 881.5*PER
+  vls:
+  - - COEFF
+    - '0x6cb1b'
+- tm: 882.5*PER
+  vls:
+  - - COEFF
+    - '0xae95'
+- tm: 883.5*PER
+  vls:
+  - - COEFF
+    - '0xc6592'
+- tm: 884.5*PER
+  vls:
+  - - COEFF
+    - '0x59818'
+- tm: 885.5*PER
+  vls:
+  - - COEFF
+    - '0x30d05'
+- tm: 886.5*PER
+  vls:
+  - - COEFF
+    - '0xbd7a5'
+- tm: 887.5*PER
+  vls:
+  - - COEFF
+    - '0xe8813'
+- tm: 888.5*PER
+  vls:
+  - - COEFF
+    - '0x757e5'
+- tm: 889.5*PER
+  vls:
+  - - COEFF
+    - '0x6678c'
+- tm: 890.5*PER
+  vls:
+  - - COEFF
+    - '0xd92f9'
+- tm: 891.5*PER
+  vls:
+  - - COEFF
+    - '0x9da90'
+- tm: 892.5*PER
+  vls:
+  - - COEFF
+    - '0x28ead'
+- tm: 893.5*PER
+  vls:
+  - - COEFF
+    - '0x70972'
+- tm: 894.5*PER
+  vls:
+  - - COEFF
+    - '0xc5662'
+- tm: 895.5*PER
+  vls:
+  - - COEFF
+    - '0x34be6'
+- tm: 896.5*PER
+  vls:
+  - - COEFF
+    - '0x6e662'
+- tm: 897.5*PER
+  vls:
+  - - COEFF
+    - '0xc10a4'
+- tm: 898.5*PER
+  vls:
+  - - COEFF
+    - '0x914aa'
+- tm: 899.5*PER
+  vls:
+  - - COEFF
+    - '0x64ad8'
+- tm: 900.5*PER
+  vls:
+  - - COEFF
+    - '0xe945'
+- tm: 901.5*PER
+  vls:
+  - - COEFF
+    - '0x64092'
+- tm: 902.5*PER
+  vls:
+  - - COEFF
+    - '0x67212'
+- tm: 903.5*PER
+  vls:
+  - - COEFF
+    - '0x38c4b'
+- tm: 904.5*PER
+  vls:
+  - - COEFF
+    - '0xcd852'
+- tm: 905.5*PER
+  vls:
+  - - COEFF
+    - '0xa98c8'
+- tm: 906.5*PER
+  vls:
+  - - COEFF
+    - '0xbc334'
+- tm: 907.5*PER
+  vls:
+  - - COEFF
+    - '0x30f8d'
+- tm: 908.5*PER
+  vls:
+  - - COEFF
+    - '0x9061f'
+- tm: 909.5*PER
+  vls:
+  - - COEFF
+    - '0xe10e4'
+- tm: 910.5*PER
+  vls:
+  - - COEFF
+    - '0x6c456'
+- tm: 911.5*PER
+  vls:
+  - - COEFF
+    - '0x3461d'
+- tm: 912.5*PER
+  vls:
+  - - COEFF
+    - '0x9fc3'
+- tm: 913.5*PER
+  vls:
+  - - COEFF
+    - '0x97ce'
+- tm: 914.5*PER
+  vls:
+  - - COEFF
+    - '0xb2fe4'
+- tm: 915.5*PER
+  vls:
+  - - COEFF
+    - '0x440e'
+- tm: 916.5*PER
+  vls:
+  - - COEFF
+    - '0x72446'
+- tm: 917.5*PER
+  vls:
+  - - COEFF
+    - '0x86529'
+- tm: 918.5*PER
+  vls:
+  - - COEFF
+    - '0xb95bf'
+- tm: 919.5*PER
+  vls:
+  - - COEFF
+    - '0xaf698'
+- tm: 920.5*PER
+  vls:
+  - - COEFF
+    - '0x9ca99'
+- tm: 921.5*PER
+  vls:
+  - - COEFF
+    - '0x64a2f'
+- tm: 922.5*PER
+  vls:
+  - - COEFF
+    - '0x66eef'
+- tm: 923.5*PER
+  vls:
+  - - COEFF
+    - '0xea7bd'
+- tm: 924.5*PER
+  vls:
+  - - COEFF
+    - '0xdfe4c'
+- tm: 925.5*PER
+  vls:
+  - - COEFF
+    - '0x81294'
+- tm: 926.5*PER
+  vls:
+  - - COEFF
+    - '0x21d37'
+- tm: 927.5*PER
+  vls:
+  - - COEFF
+    - '0xdd932'
+- tm: 928.5*PER
+  vls:
+  - - COEFF
+    - '0xf5858'
+- tm: 929.5*PER
+  vls:
+  - - COEFF
+    - '0x740e0'
+- tm: 930.5*PER
+  vls:
+  - - COEFF
+    - '0x1606f'
+- tm: 931.5*PER
+  vls:
+  - - COEFF
+    - '0x7e08e'
+- tm: 932.5*PER
+  vls:
+  - - COEFF
+    - '0xf81a1'
+- tm: 933.5*PER
+  vls:
+  - - COEFF
+    - '0x7d572'
+- tm: 934.5*PER
+  vls:
+  - - COEFF
+    - '0x963ab'
+- tm: 935.5*PER
+  vls:
+  - - COEFF
+    - '0xa0fa6'
+- tm: 936.5*PER
+  vls:
+  - - COEFF
+    - '0x729f3'
+- tm: 937.5*PER
+  vls:
+  - - COEFF
+    - '0x14d53'
+- tm: 938.5*PER
+  vls:
+  - - COEFF
+    - '0xef900'
+- tm: 939.5*PER
+  vls:
+  - - COEFF
+    - '0x88e20'
+- tm: 940.5*PER
+  vls:
+  - - COEFF
+    - '0x8324c'
+- tm: 941.5*PER
+  vls:
+  - - COEFF
+    - '0xb081c'
+- tm: 942.5*PER
+  vls:
+  - - COEFF
+    - '0x82283'
+- tm: 943.5*PER
+  vls:
+  - - COEFF
+    - '0x368a'
+- tm: 944.5*PER
+  vls:
+  - - COEFF
+    - '0xf568'
+- tm: 945.5*PER
+  vls:
+  - - COEFF
+    - '0xb5ff0'
+- tm: 946.5*PER
+  vls:
+  - - COEFF
+    - '0xcc31d'
+- tm: 947.5*PER
+  vls:
+  - - COEFF
+    - '0x7d3ae'
+- tm: 948.5*PER
+  vls:
+  - - COEFF
+    - '0xa3a30'
+- tm: 949.5*PER
+  vls:
+  - - COEFF
+    - '0x2d5b6'
+- tm: 950.5*PER
+  vls:
+  - - COEFF
+    - '0x3d56a'
+- tm: 951.5*PER
+  vls:
+  - - COEFF
+    - '0xb93ac'
+- tm: 952.5*PER
+  vls:
+  - - COEFF
+    - '0x1d19d'
+- tm: 953.5*PER
+  vls:
+  - - COEFF
+    - '0x7020'
+- tm: 954.5*PER
+  vls:
+  - - COEFF
+    - '0x6b893'
+- tm: 955.5*PER
+  vls:
+  - - COEFF
+    - '0xb3aa5'
+- tm: 956.5*PER
+  vls:
+  - - COEFF
+    - '0xef685'
+- tm: 957.5*PER
+  vls:
+  - - COEFF
+    - '0x8f64b'
+- tm: 958.5*PER
+  vls:
+  - - COEFF
+    - '0xdedbf'
+- tm: 959.5*PER
+  vls:
+  - - COEFF
+    - '0x341a4'
+- tm: 960.5*PER
+  vls:
+  - - COEFF
+    - '0x7727b'
+- tm: 961.5*PER
+  vls:
+  - - COEFF
+    - '0x7af07'
+- tm: 962.5*PER
+  vls:
+  - - COEFF
+    - '0x9293'
+- tm: 963.5*PER
+  vls:
+  - - COEFF
+    - '0x6a1e5'
+- tm: 964.5*PER
+  vls:
+  - - COEFF
+    - '0xd4358'
+- tm: 965.5*PER
+  vls:
+  - - COEFF
+    - '0xaab4'
+- tm: 966.5*PER
+  vls:
+  - - COEFF
+    - '0x33bfb'
+- tm: 967.5*PER
+  vls:
+  - - COEFF
+    - '0x46ed3'
+- tm: 968.5*PER
+  vls:
+  - - COEFF
+    - '0xbb1e7'
+- tm: 969.5*PER
+  vls:
+  - - COEFF
+    - '0xcd3c4'
+- tm: 970.5*PER
+  vls:
+  - - COEFF
+    - '0x7fda4'
+- tm: 971.5*PER
+  vls:
+  - - COEFF
+    - '0x86a45'
+- tm: 972.5*PER
+  vls:
+  - - COEFF
+    - '0xf6b2e'
+- tm: 973.5*PER
+  vls:
+  - - COEFF
+    - '0x2601b'
+- tm: 974.5*PER
+  vls:
+  - - COEFF
+    - '0x25cc1'
+- tm: 975.5*PER
+  vls:
+  - - COEFF
+    - '0x27bb3'
+- tm: 976.5*PER
+  vls:
+  - - COEFF
+    - '0xcb2f0'
+- tm: 977.5*PER
+  vls:
+  - - COEFF
+    - '0xd2fc9'
+- tm: 978.5*PER
+  vls:
+  - - COEFF
+    - '0xb862b'
+- tm: 979.5*PER
+  vls:
+  - - COEFF
+    - '0xf916b'
+- tm: 980.5*PER
+  vls:
+  - - COEFF
+    - '0x46a8'
+- tm: 981.5*PER
+  vls:
+  - - COEFF
+    - '0x2d776'
+- tm: 982.5*PER
+  vls:
+  - - COEFF
+    - '0x90bcd'
+- tm: 983.5*PER
+  vls:
+  - - COEFF
+    - '0x1112f'
+- tm: 984.5*PER
+  vls:
+  - - COEFF
+    - '0x4b797'
+- tm: 985.5*PER
+  vls:
+  - - COEFF
+    - '0x2b3c0'
+- tm: 986.5*PER
+  vls:
+  - - COEFF
+    - '0xb2013'
+- tm: 987.5*PER
+  vls:
+  - - COEFF
+    - '0x79d99'
+- tm: 988.5*PER
+  vls:
+  - - COEFF
+    - '0xf61ab'
+- tm: 989.5*PER
+  vls:
+  - - COEFF
+    - '0x31b04'
+- tm: 990.5*PER
+  vls:
+  - - COEFF
+    - '0xaa86a'
+- tm: 991.5*PER
+  vls:
+  - - COEFF
+    - '0xfe4bd'
+- tm: 992.5*PER
+  vls:
+  - - COEFF
+    - '0x7e774'
+- tm: 993.5*PER
+  vls:
+  - - COEFF
+    - '0x7fc'
+- tm: 994.5*PER
+  vls:
+  - - COEFF
+    - '0x9a8f5'
+- tm: 995.5*PER
+  vls:
+  - - COEFF
+    - '0xb7978'
+- tm: 996.5*PER
+  vls:
+  - - COEFF
+    - '0x3fa3c'
+- tm: 997.5*PER
+  vls:
+  - - COEFF
+    - '0x11626'
+- tm: 998.5*PER
+  vls:
+  - - COEFF
+    - '0x77b73'
+- tm: 999.5*PER
+  vls:
+  - - COEFF
+    - '0xc7d84'
+- tm: 1000.5*PER
+  vls:
+  - - COEFF
+    - '0x1dceb'
+- tm: 1001.5*PER
+  vls:
+  - - COEFF
+    - '0x1088f'
+- tm: 1002.5*PER
+  vls:
+  - - COEFF
+    - '0xb879b'
+- tm: 1003.5*PER
+  vls:
+  - - COEFF
+    - '0x985c5'
+- tm: 1004.5*PER
+  vls:
+  - - COEFF
+    - '0x10d4e'
+- tm: 1005.5*PER
+  vls:
+  - - COEFF
+    - '0x633f7'
+generated: true

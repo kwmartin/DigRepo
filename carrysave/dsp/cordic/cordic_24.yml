@@ -1,0 +1,15 @@
+# CORDIC_24: the 24-bit sine and cosine generator in one cell, ACCUM6 + CORDIC6. Output frequency = FRQ/2^36 of the clock.
+block: {name: CORDIC_24}
+inputs:
+  - {name: "FRQ", width: 36}
+  - {name: "CLK", width: 1}
+  - {name: "INIT", width: 1}
+outputs:
+  - {name: "X", width: 24}
+  - {name: "Y", width: 24}
+cells:
+  ACCUM6: {file: accum6.yml, state: True}
+  CORDIC6: {file: cordic6.yml, state: True}
+instances:
+  - {name: ACCM0, cell: ACCUM6, level: 0, pins: {"CLK": "CLK", "FRQ": "FRQ[35:0]", "INIT": "INIT", "ACM": "ACM[23:0]"}}
+  - {name: X1, cell: CORDIC6, level: 0, pins: {"ACM": "ACM[23:0]", "INIT": "INIT", "CLK": "CLK", "X": "X[23:0]", "Y": "Y[23:0]"}}

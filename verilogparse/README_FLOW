@@ -1,0 +1,29 @@
+Design Flow:
+1) vy parse_verilog.py file_name
+where file_name is the abolute fully-qualified path to a verilog file having a base name and suffix.v
+The verilog file might come from a number of different directories often specified in lib/glbls.py
+The output is a yaml file in ../ast_modules having the same name as the verilog module but the suffix .ast
+This yaml output file very dependent on the ply parser python.py currently in ./pyverilog/vparser/. This verilog parser unfortunately is not very good, but we have this flow working for most of our verilog of interest and the output format of this parser is hard coded into the next phase so it can't easily be changed.
+2) vy parse_ast.py ../base_name.ast
+This takes the file ../ast_modules/base_name.ast which is a yaml file representing a single verilog module and the yaml
+structure highly reflects the AST output produced by pyverilog. The output of parse_ast.py is a yaml file that reflects the architecture. It is placed in ../mod_modules with the same base name and a *.mod suffix. This file is also used by the Swift TwosCmplt project, so a copy of it is placed into the directory:
+Swift_Projet/Resources/CircuitLib. For example, note:
+
+> diff /home/Dropbox/programming/Swift/TwosCmplt/Resources/CircuitLib/Sine5.yml ../mod_modules/Sine5.mod
+1028c1028
+<             name: VSS
+\ No newline at end of file
+---
+>             name: VSS
+
+We'll fix this so they are identical. The file in Swift_Projet/Resources/CircuitLib is used for our simulation
+and for now it's format can not be changed without requiring a huge refactoring of our Swift simulation project that we are not ready to do at this time.
+3) vy parse_mod.py ../mod_modules/base_name.mod
+takes the file base_name.mod and transforms it into a base_name.unl file which is intended to be a
+generalized yaml format for defining digital modules having the following characteristics:
+i) all modules have signal flow from inputs to outputs. There are no ioports. The module definitions and the instantiations of all subcircuits have their ports separated into inputs, and outputs. Each input and output port is muli-bit, but this often is the special case of a port having nbits=1.
+ii) The subcircuits of a module can be either: an aCirc, an sCirc, or a cCirc. An aCirc will be an acyclic block similar to a gate or a verilog assign statement; an sCirc will be a register with possibly an acyclic clear or set, and can be sensitive to either the positive edge or the negative edge of a clock. A cCirc can be either another circuit that is hierarchical, or represent a verilog module, often, but not necessarily, a behavior module.
+
+4) You can run:
+vy update_unl.py fully-qualified-path-to-verilog-file to update the full path from verilog to unl
+Also, the unl file can be converted back to mod file using >parse_unl.py path-to-unl-file.

@@ -1,0 +1,120 @@
+# Settings, templates and texts of tools/third_party.py (explained in docs/third_party.md).
+# The facts themselves (holders, licences, paths) are in the register, licenses/requirements.yaml.
+
+register: licenses/requirements.yaml   # relative to the DigRepo root
+output: licenses/THIRD_PARTY.md
+# Third-party code entries listed: those whose actions in the register mention this marker.
+credit_marker: THIRD_PARTY.md
+# A placement of a symbol from xschem's own library in a schematic: C {devices/NAME.sym}
+symbol_pattern: '^C \{devices/([^}]+)\.sym\}'
+
+templates:
+  code_entry: |-
+    ### $what
+
+    - Files: `$where`
+    - Copyright: $holder
+    - Licence: $licence (full text in `LICENSES/`)
+  patch_row: '| `$where` | $what | $licence |'
+  name_row: '| $name | $licence |'
+  symbol_row: '| `devices/$name.sym` | $count |'
+  page: |
+    # Third-party software and credits
+
+    This file is written by `tools/third_party.py` from the licence register `licenses/requirements.yaml`: do not edit it by
+    hand. DigRepo's own work is under Apache-2.0, and `std28_lib/` under LPPL-1.3c with required renaming (`LICENSE`,
+    `REUSE.toml`). The full licence texts are in `LICENSES/`.
+
+    ## Third-party code included in DigRepo
+
+    These files are not ours. They keep their authors' copyright and licence.
+
+    $code
+
+    ## Our changes to Xschem
+
+    Patches to Xschem's own source code. Because they change GPL code, they are under the GPL.
+
+    | Files | What | Licence |
+    |---|---|---|
+    $patches
+
+    ## Programs DigRepo uses but does not include
+
+    Each user installs these separately; DigRepo runs them as separate programs and does not copy their code.
+
+    | Program | Licence |
+    |---|---|
+    $tools
+
+    ## Python packages installed with pip
+
+    Listed in `requirements.txt` and installed from PyPI by each user; none is copied into DigRepo.
+
+    | Package | Licence |
+    |---|---|
+    $packages
+
+    ## Symbols of Xschem's own library named in our schematics
+
+    $files of our schematics place symbols from Xschem's own library (`devices/`). These symbols are not copied into
+    DigRepo: Xschem finds them in each user's own Xschem installation (`xschem/xschemrc.tmpl` adds
+    `$${XSCHEM_SHAREDIR}/xschem_library/devices` to the library path).
+
+    | Symbol | Placements |
+    |---|---|
+    $symbols
+
+texts:
+  up_to_date: '$output is up to date.'
+  out_of_date: '$output is out of date: run tools/third_party.py to write it from $register.'
+  written: '$output written from $register.'
+  example_head: |-
+
+    The steps of the example (above: the page it gives). The names are the program's variables;
+    compare them in the debugger (--example --debug).
+  example_step: |
+
+    $name (line $line): $what
+  example_value: "  $var = $val   $meaning"
+  example_end: ''
+  debug_head: |
+
+    Debugger, on the example of tools/third_party.yaml.
+    Stops: the start of build, then $stops (line numbers in brackets).
+    n = next line   s = step into a call   c = go on to the next stop   r = run to the end of this function
+    p NAME = print a variable   l = list the code   q = quit
+
+example:
+  value:
+    register:
+      third_party:
+        - {what: 'PLY (Python Lex-Yacc)', where: verilogparse/ply/, holder: 'David M. Beazley, 2001-2022', licence: BSD-3-Clause,
+           actions: [record in licenses/THIRD_PARTY.md]}
+        - {what: a banner line, where: '*.sch', licence: none, actions: [nothing]}
+      xschem_patches:
+        - {what: our patches to xschem, where: verilogparse/xschem_patches/*.patch, licence: GPL-2.0-or-later}
+      tools:
+        - {name: Xschem, licence: GPL-2.0-or-later}
+      python_packages:
+        - {name: numpy, licence: BSD-3-Clause}
+        - {name: PyYAML, licence: MIT}
+    symbols: [{name: ipin, count: 12}, {name: opin, count: 5}]
+    files: 3
+  stops: [rows]
+  steps:
+    - in: rows
+      what: one table row per register entry
+      values:
+        values: the entry's fields, '' where the entry lacks one
+        filled: the filled template of each entry
+    - in: build
+      what: the whole page
+      values:
+        credited: the third-party entries whose actions name THIRD_PARTY.md
+        code: one block per credited entry, blank lines between
+        patches: the rows of the patches table
+        tools: the rows of the programs table
+        packages: the rows of the Python packages table
+        symbols: the rows of the symbols table
+        parts: what the page template is filled with

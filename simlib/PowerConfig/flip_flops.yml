@@ -1,0 +1,322 @@
+# Allowed flip-flops: every flip-flop in a design analyzed or optimized for
+# power must be one of these pairs (docs/Flip_Flops.md). Each pair is an ungated
+# flip-flop and its pin-compatible, self-clock-gated twin, so the optimizer
+# can swap one for the other.
+#
+# Read by lib/flip_flops.py (enforcement in the digital power estimate,
+# pair leakage for solve_spice_calibration.py) and by
+# `vy flip_flops.py --doc` (the tables in docs/Flip_Flops.md).
+#
+# Per cell: cell = diglib28_vl.v module, symbol = xschem symbol,
+# testbench = SPICE calibration testbench (PowerConfig/<tb>/spice_calibration.yml).
+# The gated cell's quiet window (clock edges only) is the pair's leakage.
+
+pairs:
+  - name: D flip-flop, reset
+    ungated: {cell: DG_DR_3X2, symbol: DR_3X2, testbench: TST_DR_3X2}
+    gated: {cell: DG_DER_3X2, symbol: DER_3X2, testbench: TST_DER_3X2}
+    pins: D, R, CLK, QP, QN
+    function: Q <= D on the falling edge of CLK; R (high) forces Q = 0.
+    clock: CLK, single-ended
+    pin_compatible: same pins in the same order
+    status: calibrated 2026-10-17 by characterize_ff.py (automated; replaced the hand calibration)
+  - name: Loadable toggle flip-flop, reset, differential clock
+    ungated: {cell: DG_TDR_6X2, symbol: TDR_6X2, testbench: TST_TDR_IN_6X2}
+    gated: {cell: DG_TDER_6X2, symbol: TDER_6X2, testbench: TST_TDER_IN_6X2}
+    pins: L, D (LI on the gated cell), T, R, CP, CN, QP, QN
+    function: >-
+      On the falling edge of CP: Q <= D if L, else Q <= ~Q if T, else Q holds;
+      R (high) forces Q = 0.
+    clock: CP/CN, differential
+    pin_compatible: same positions; the gated cell calls D "LI"
+    status: calibrated 2026-10-17 by characterize_ff.py (automated; replaced the hand calibration)
+  - name: D flip-flop, set
+    ungated: {cell: DG_DS_3X2, symbol: DS_3X2, testbench: TST_DS_3X2}
+    gated: {cell: DG_DES_3X2, symbol: DES_3X2, testbench: TST_DES_3X2}
+    pins: D, S, CLK, QP, QN
+    function: Q <= D on the falling edge of CLK; S (high) forces Q = 1.
+    clock: CLK, single-ended
+    pin_compatible: same pins in the same order
+    status: >-
+      calibrated 2026-10-17 by characterize_ff.py (the automated flow's
+      pilot); Verilog models written from the DR/DER templates, to review
+  - name: JK flip-flop, reset
+    ungated: {cell: DG_JKR_4X2, symbol: JKR_4X2, testbench: TST_JKR_4X2_CAL}   # TST_JKR_4X2 is a divide-by-2 (J/K on the outputs)
+    gated: {cell: DG_JKER_4X2, symbol: JKER_4X2, testbench: TST_JKER_4X2}
+    pins: J, K, R, CLK (CP in the Verilog models), QP, QN
+    function: >-
+      On the falling edge of CLK: Q <= Q ? ~K : J (J sets, K resets, both
+      toggle); R (high) forces Q = 0.
+    clock: CLK, single-ended
+    pin_compatible: same pins in the same order
+    status: >-
+      calibrated 2026-10-17 by characterize_ff.py; Verilog models in template
+      form (DG_JKER_4X2 new), to review; recalibrated 2026-10-20 after the
+      CLKB fix (DG_JKR_4X2 CLKB follows CP through INIT/reset: 10.97 fF)
+  - name: DX flip-flop, set by D0
+    ungated: {cell: DG_DX_4X2, symbol: DX_4X2, testbench: TST_DX_4X2}
+    gated: {cell: DG_DEX_4X2, symbol: DEX_4X2, testbench: TST_DEX_4X2}
+    pins: D, INIT, D0, CLK, QP, QN
+    function: Q <= D on the falling edge of CLK; INIT (high) forces Q = D0.
+    clock: CLK, single-ended
+    pin_compatible: same pins in the same order
+    status: >-
+      calibrated 2026-10-18 by characterize_ff.py; Verilog models written
+      from the DR/DER templates, to review
+  - name: Toggle flip-flop, reset
+    ungated: {cell: DG_TR_FF, symbol: TR_3X2, testbench: TST_TR_FF}
+    gated: {cell: DG_TER_3X2, symbol: TER_3X2, testbench: TST_TER_3X2_CAL}   # TST_TER_3X2's symbol mislabels R as INIT
+    pins: T, R, CLK (CP in the Verilog models), QP, QN
+    function: >-
+      On the falling edge of CLK: Q <= ~Q while T is high, else Q holds;
+      R (high) forces Q = 0.
+    clock: CLK, single-ended
+    pin_compatible: same pins in the same order
+    status: >-
+      calibrated 2026-10-18 by characterize_ff.py; the old DG_TR_3X2 model
+      was a duplicate of DG_TR_FF (both converted to the DR/DER templates);
+      DG_TER_3X2 written from DG_TDER_6X2; verified by ff_equivalence.py
+  - name: D flip-flop, reset, single output
+    ungated: {cell: DG_RG_3X1, symbol: RG_3X1, testbench: TST_RG_3X1}
+    gated: {cell: DG_REG_3X1, symbol: REG_3X1, testbench: TST_REG_3X1}
+    pins: D, R, CLK, QP
+    function: Q <= D on the falling edge of CLK; R (high) forces Q = 0.
+    clock: CLK, single-ended
+    pin_compatible: same pins in the same order
+    status: >-
+      calibrated 2026-10-19 by characterize_ff.py; REG_3X1 gated schematic
+      and symbol new, DG_RG_3X1 converted to the ungated template,
+      DG_REG_3X1 written from DG_DER_3X2 (single output, no QN); both
+      models drive QP procedurally so iVerilog keeps STATE and QP as
+      separate dumped signals (see docs/FlipFlopDev.md); verified by
+      ff_equivalence.py
+  - name: JK flip-flop, set
+    ungated: {cell: DG_JKS_4X2, symbol: JKS_4X2, testbench: TST_JKS_4X2}
+    gated: {cell: DG_JKES_4X2, symbol: JKES_4X2, testbench: TST_JKES_4X2}
+    pins: J, K, S, CLK (CP in the Verilog models), QP, QN
+    function: >-
+      On the falling edge of CLK: Q <= Q ? ~K : J (J sets, K resets, both
+      toggle); S (high) forces Q = 1.
+    clock: CLK, single-ended
+    pin_compatible: same pins in the same order
+    status: >-
+      calibrated 2026-10-20 by characterize_ff.py; JKES_4X2 gated schematic
+      and symbol new (2026-10-19); DG_JKS_4X2 and DG_JKES_4X2 written from
+      the gen_ff_verilog.py templates (JKS_C2Q), migration-checked against
+      the archived model and verified by ff_equivalence.py; the gated quiet
+      window is clock-only; recalibrated 2026-10-20 after the CLKB fix
+      (DG_JKS_4X2 CLKB follows CP through INIT/reset: 10.97 fF)
+  - name: Loadable toggle flip-flop, reset
+    ungated: {cell: DG_TLDR_5X2, symbol: TLDR_5X2, testbench: TST_TLDR_5X2}
+    gated: {cell: DG_TLDER_5X2, symbol: TLDER_5X2, testbench: TST_TLDER_5X2}
+    pins: L, D, T, R, CLK (CP in the Verilog models), QP, QN
+    function: >-
+      On the falling edge of CLK: Q <= D if L, else Q <= ~Q if T, else Q holds;
+      R (high) forces Q = 0.
+    clock: CLK, single-ended
+    pin_compatible: same pins in the same order
+    status: >-
+      calibrated 2026-10-20 by characterize_ff.py, without SPICE wiring,
+      after the CLKB fix (DG_TLDR_5X2 CLKB follows CP through INIT/reset):
+      leakage 3.18 uW from the TLDER quiet window (clock-only); TLDR STATE
+      33.2 fF, CLKB 11.0 fF; TLDER STATE 58.4 fF. Verified 2026-10-20 under
+      PowerConfig/verification.yml (PER 100 ps, min slack 2 ps):
+      TstSchems/tb_equiv/DG_TLDER_5X2/{TC_std,TC_late} -- iVerilog PASS both;
+      SPICE TC_std PASS (TLDR 14.8 ps, TLDER 4.8 ps), TC_late TLDR PASS
+      2.8 ps, TLDER FAIL 1.8 ps (the gated enable resolves after the clock
+      rise; speed to be revisited). DG_TLDR_5X2 migration-checked against the
+      archived model
+  - name: D flip-flop, 2-input mux, reset
+    ungated: {cell: DG_DLR_5X2, symbol: DLR_5X2, testbench: TST_DLR_5X2}
+    gated: {cell: DG_DLER_5X2, symbol: DLER_5X2, testbench: TST_DLER_5X2}
+    pins: L, D, LI, R, CLK (CP in the Verilog models), QP, QN
+    function: On the falling edge of CLK, Q <= LI if L, else Q <= D; R (high) forces Q = 0.
+    clock: CLK, single-ended
+    pin_compatible: same pins in the same order
+    status: >-
+      DLER_5X2 schematic/symbol new 2026-10-20 (EXOR on the mux output D0 and
+      L1, SE2DIFFb feeder); models in template form, migration-checked.
+      Verified 2026-10-20 (PER 100 ps, 2 ps): TstSchems/tb_equiv/DG_DLER_5X2 --
+      iVerilog PASS; SPICE logic 0 mismatches; TC_std PASS (DLR 15.2 ps, DLER
+      9.2 ps), TC_late DLR 5.2 ps PASS, DLER FAIL 1.8 ps (speed to be
+      revisited). Calibrated 2026-10-20: leakage 3.09 uW, DLR STATE 28.2 fF,
+      CLKB 11.0 fF, DLER STATE 45.8 fF; digital vs SPICE with wiring -1.6 %
+  - name: D flip-flop, update enable, reset
+    ungated: {cell: DG_DUR_4X2, symbol: DUR_4X2, testbench: TST_DUR_4X2}
+    gated: {cell: DG_DEUR_4X2, symbol: DEUR_4X2, testbench: TST_DEUR_4X2}
+    pins: U, D, R, CLK, QP, QN
+    function: On the falling edge of CLK, Q <= D if U, else Q holds; R (high) forces Q = 0.
+    clock: CLK, single-ended
+    pin_compatible: same pins in the same order
+    status: >-
+      DEUR_4X2 schematic/symbol new 2026-10-20 (EXOR on the mux output D0 and
+      L1, SE2DIFFb feeder; U low keeps the internal clock quiet); models in
+      template form, migration-checked. Verified 2026-10-20 (PER 100 ps, 2 ps):
+      TstSchems/tb_equiv/DG_DEUR_4X2 -- iVerilog PASS; SPICE logic 0
+      mismatches; TC_std PASS (DUR 15.2 ps, DEUR 9.2 ps), TC_late DUR 3.8 ps
+      PASS, DEUR FAIL 1.8 ps. Calibrated 2026-10-20 (enable_pins: U held high
+      in the active window): leakage 3.09 uW, DUR STATE 31.9 fF, CLKB 11.0 fF,
+      DEUR STATE 52.9 fF; digital vs SPICE with wiring -1.5 %
+  - name: D flip-flop, load, update enable, reset
+    ungated: {cell: DG_DLUR_6X2, symbol: DLUR_6X2, testbench: TST_DLUR_6X2}
+    gated: {cell: DG_DLEUR_6X2, symbol: DLEUR_6X2, testbench: TST_DLEUR_6X2}
+    pins: U, L, LI, D, R, CLK, QP, QN
+    function: 'On the falling edge of CLK, Q <= (L ? LI : D) if U, else Q holds; R (high) forces Q = 0.'
+    clock: CLK, single-ended
+    pin_compatible: same pins in the same order
+    status: >-
+      DLEUR_6X2 schematic/symbol new 2026-10-21 (EXOR on the master input,
+      labelled L0_IN, and L1; SE2DIFFb feeder); models in template form,
+      migration-checked (600 changes, 0 mismatches). Verified 2026-10-21
+      (PER 100 ps, 2 ps): TstSchems/tb_equiv/DG_DLEUR_6X2 -- iVerilog PASS;
+      SPICE logic 0 mismatches; TC_std PASS (DLUR 15.2 ps, DLEUR 6.8 ps),
+      TC_late DLUR 4.2 ps PASS, DLEUR FAIL 1.8 ps (registered regardless, as
+      in Phase 3). Calibrated 2026-10-21 (U held high in the active window):
+      leakage 3.32 uW, DLUR STATE 29.7 fF, CLKB 11.0 fF, DLEUR STATE 49.9 fF;
+      quiet window (clock only) DLUR 73.8 uW, DLEUR 3.3 uW
+  - name: D flip-flop, update enable, init value
+    ungated: {cell: DG_DUX_5X2, symbol: DUX_5X2, testbench: TST_DUX_5X2}
+    gated: {cell: DG_DEUX_5X2, symbol: DEUX_5X2, testbench: TST_DEUX_5X2}
+    pins: U, D, INIT, Q0, CLK, QP, QN
+    function: 'On the falling edge of CLK, Q <= D if U, else Q holds; INIT (high) forces Q = Q0.'
+    clock: CLK, single-ended
+    pin_compatible: same pins in the same order
+    status: >-
+      DEUX_5X2 schematic/symbol new 2026-10-21 (EXOR on the master input,
+      labelled L0_IN, and L_1; SE2DIFFb feeder; the INIT splitter S2 stays
+      ungated); models in template form, migration-checked (600 changes, 0
+      mismatches). Verified 2026-10-21 (PER 100 ps, 2 ps):
+      TstSchems/tb_equiv/DG_DEUX_5X2 -- iVerilog PASS; SPICE logic 0
+      mismatches; TC_std PASS (DUX 8.8 ps, DEUX 5.8 ps), TC_late DUX 2.8 ps
+      PASS, DEUX FAIL 1.2 ps (registered regardless). Calibrated 2026-10-21
+      (Q0 static low, U held high in the active window): leakage 4.20 uW,
+      DUX STATE 30.9 fF, CLKB 11.0 fF, DEUX STATE 52.1 fF; quiet window
+      (clock only) DUX 74.7 uW, DEUX 4.2 uW
+  - name: D flip-flop, load, update enable, init value
+    ungated: {cell: DG_DLUX_7X2, symbol: DLUX_7X2, testbench: TST_DLUX_7X2_CAL}   # TST_DLUX_7X2 is hand-built (one output loaded)
+    gated: {cell: DG_DLEUX_7X2, symbol: DLEUX_7X2, testbench: TST_DLEUX_7X2}
+    pins: U, L, LI, D, INIT, Q0, CLK, QP, QN
+    function: 'On the falling edge of CLK, Q <= (L ? LI : D) if U, else Q holds; INIT (high) forces Q = Q0.'
+    clock: CLK, single-ended
+    pin_compatible: same pins in the same order
+    status: >-
+      DLEUX_7X2 schematic/symbol new 2026-10-21 (EXOR on the master input,
+      labelled L0_IN, and L_1; SE2DIFFb feeder; the INIT splitter S2 stays
+      ungated); models in template form, migration-checked (600 changes, 0
+      mismatches). Verified 2026-10-21 (PER 100 ps, 2 ps):
+      TstSchems/tb_equiv/DG_DLEUX_7X2 -- iVerilog PASS; SPICE logic 0
+      mismatches; TC_std PASS (DLUX 6.8 ps, DLEUX 5.2 ps), TC_late DLUX 2.8
+      ps PASS, DLEUX FAIL 1.8 ps (registered regardless). Calibrated
+      2026-10-21 on TST_DLUX_7X2_CAL (generated; Q0 static low, U held high
+      in the active window): leakage 4.23 uW, DLUX STATE 28.6 fF, CLKB 11.1
+      fF, DLEUX STATE 49.4 fF; quiet window (clock only) DLUX 75.1 uW, DLEUX
+      4.2 uW
+  - name: JK flip-flop, load, reset
+    ungated: {cell: DG_JKDR_6X2, symbol: JKLR_6X2, testbench: TST_JKDR_6X2}
+    gated: {cell: DG_JKDER_6X2, symbol: JKLER_6X2, testbench: TST_JKDER_6X2}
+    pins: L, LI, J, K, R, CLK, QP, QN
+    function: 'On the falling edge of CLK, Q <= (L ? LI : (Q ? ~K : J)); R (high) forces Q = 0.'
+    clock: CLK, single-ended
+    pin_compatible: same pins in the same order
+    status: >-
+      JKLER_6X2 schematic/symbol new 2026-10-21 (EXOR on the master input MXN
+      and L1; SE2DIFFb feeder); models in template form, migration-checked
+      (600 changes, 0 mismatches). Verified 2026-10-21 (PER 100 ps, 2 ps):
+      TstSchems/tb_equiv/DG_JKDER_6X2 -- iVerilog PASS; SPICE logic 0
+      mismatches; TC_std PASS (JKDR 14.8 ps, JKDER 4.8 ps), TC_late JKDR 5.2
+      ps PASS, JKDER FAIL 1.8 ps (registered regardless). Calibrated
+      2026-10-21: leakage 3.18 uW, JKDR STATE 33.1 fF, CLKB 11.0 fF, JKDER
+      STATE 58.8 fF; quiet window (clock only) JKDR 73.7 uW, JKDER 3.2 uW;
+      active window (state changes on every edge) JKDR 191.5 uW, JKDER 203.1
+      uW
+  - name: JK flip-flop, load, update enable, reset
+    ungated: {cell: DG_JKDUR_7X2, symbol: JKLUR_7X2, testbench: TST_JKDUR_7X2}
+    gated: {cell: DG_JKDEUR_7X2, symbol: JKLEUR_7X2, testbench: TST_JKDEUR_7X2}
+    pins: U, L, LI, J, K, R, CLK, QP, QN
+    function: 'On the falling edge of CLK, Q <= (L ? LI : (Q ? ~K : J)) if U, else Q holds; R (high) forces Q = 0.'
+    clock: CLK, single-ended
+    pin_compatible: same pins in the same order
+    status: >-
+      JKLEUR_7X2 schematic/symbol new 2026-10-21 (EXOR on the master input MX2
+      and L1; SE2DIFFb feeder); models in template form, migration-checked
+      (600 changes, 0 mismatches). iVerilog TC_std and TC_late PASS (600
+      periods, 64/64 classes). Verified 2026-10-21 (PER 100 ps, 2 ps):
+      TstSchems/tb_equiv/DG_JKDEUR_7X2 -- SPICE logic 0 mismatches; TC_std
+      PASS (JKDUR 14.8 ps, JKDEUR 2.2 ps), TC_late JKDUR FAIL 1.8 ps, JKDEUR
+      FAIL 1.2 ps (registered regardless). Calibrated 2026-10-21: leakage
+      3.50 uW, JKDUR STATE 32.6 fF, CLKB 11.0 fF, JKDEUR STATE 53.1 fF; quiet
+      window (clock only) JKDUR 74.0 uW, JKDEUR 3.5 uW; active window JKDUR
+      190.1 uW, JKDEUR 185.1 uW
+  - name: JK flip-flop, load, update enable, set
+    ungated: {cell: DG_JKDUS_7X2, symbol: JKLUS_7X2, testbench: TST_JKDUS_7X2}
+    gated: {cell: DG_JKDEUS_7X2, symbol: JKLEUS_7X2, testbench: TST_JKDEUS_7X2}
+    pins: U, L, LI, J, K, S, CLK, QP, QN
+    function: 'On the falling edge of CLK, Q <= (L ? LI : (Q ? ~K : J)) if U, else Q holds; S (high) forces Q = 1.'
+    clock: CLK, single-ended
+    pin_compatible: same pins in the same order
+    status: >-
+      JKLEUS_7X2 schematic/symbol new 2026-10-21 (EXOR on the master input MX2
+      and L1; SE2DIFFb feeder); models in template form; the value before
+      INIT_TIME is now 1 (was 0, an error), so the migration check differs
+      only before the first S pulse. iVerilog TC_std and TC_late PASS (600
+      periods, seed 2, 64/64 classes). Verified 2026-10-21 (PER 100 ps, 2
+      ps): TstSchems/tb_equiv/DG_JKDEUS_7X2 -- SPICE logic 0 mismatches;
+      TC_std JKDUS PASS 14.2 ps, JKDEUS FAIL 1.2 ps; TC_late JKDUS PASS 2.2
+      ps, JKDEUS FAIL 1.2 ps (registered regardless). Calibrated 2026-10-21:
+      leakage 3.62 uW, JKDUS STATE 30.4 fF, CLKB 11.0 fF, JKDEUS STATE 51.2
+      fF; quiet window (clock only) JKDUS 74.1 uW, JKDEUS 3.6 uW; active
+      window JKDUS 183.1 uW, JKDEUS 179.1 uW
+  - name: D flip-flop, reset, differential clock
+    ungated: {cell: DG_DR_4X2, symbol: DR_4X2, testbench: TST_DR_4X2}
+    gated: {cell: DG_DER_4X2, symbol: DER_4X2, testbench: TST_DER_4X2}
+    pins: D, R, CP, CN, QP, QN
+    function: On the falling edge of CP (CN its complement), Q <= D; R (high) forces Q = 0.
+    clock: CP/CN, differential
+    pin_compatible: same pins in the same order
+    status: >-
+      DER_4X2 schematic/symbol new 2026-10-20 (DIFF_BFRE1 feeder to CBP/CBN,
+      EXOR on DN and L1, TDER_6X2 recipe); models in template form,
+      migration-checked. Testbenches drive CP/CN from CLK through S2DIFF_1X2.
+      Verified 2026-10-20 (PER 100 ps, 2 ps): TstSchems/tb_equiv/DG_DER_4X2 --
+      iVerilog PASS; SPICE logic 0 mismatches; TC_std PASS (DR 5.2 ps, DER
+      3.8 ps), TC_late DR 5.2 ps PASS, DER FAIL 1.2 ps. Calibrated 2026-10-20:
+      leakage 2.84 uW, DR STATE 24.8 fF, CLKB 11.5 fF, DER STATE 39.6 fF;
+      digital vs SPICE with wiring: DER -0.1 %, DR -20 % quiet / -8 % active
+      (DR_4X2's DIFF_BFR3A keeper drives its own CP/CN input nets, so it
+      supplies part of their wiring charge, which the calibration -- run
+      without wiring -- does not see)
+  - name: D flip-flop, load enable, reset to D
+    ungated: {cell: DG_LR_4X2, symbol: LR_4X2, testbench: TST_LR_4X2}
+    gated: {cell: DG_LER_4X2, symbol: LER_4X2, testbench: TST_LER_4X2}
+    pins: L, D, R, CLK, QP, QN
+    function: On the falling edge of CLK, Q <= D if L, else Q holds; R (high) loads Q = D.
+    clock: CLK, single-ended
+    pin_compatible: same pins in the same order
+    enable_pins: [L]   # characterize_ff.py: L held at 1 through the binary count (as U of DUR/DEUR), for this pair only
+    status: >-
+      LR_4X2 schematic/symbol and DG_LR_4X2 new 2026-11-30 (designer), the
+      ungated twin of LER_4X2 (used by km_lib KM_LRG20). ff_equivalence.py
+      DG_LR_4X2 DG_LER_4X2 2026-11-30: 0 output and 0 STATE mismatches,
+      CLKB toggles 607 ungated vs 119 gated. Testbenches by
+      gen_tst_schematic.py --ff-cells (TST_LER_4X2 with --allow-broken:
+      merge/broken.md check 20 on LTCHSN_6X1 is a pin-name difference only,
+      IP/IN = INIT/INITN in the same positions, as on DEX_4X2)
+
+# Exempt designs: a module listed here may contain flip-flops (and other
+# clocked cells) outside the pairs anywhere in its subtree. Its power can
+# still be estimated, but it is not part of power minimization: a design
+# that contains an exempt module is reported as not eligible. Exempt a
+# whole top design, or just the block that needs the cell (e.g. a CML
+# clock divider), so the rest of the design stays eligible.
+#   - {module: KM_CLK_DVD3, reason: 'CML divider; gating saves nothing', date: 2026-10-17}
+exempt: []
+
+# The clock pins of a quiet window: a window whose transitions are only
+# these is clock-only (no internal clock, no state change).
+clock_pins: [CLK, CP, CN]
+
+# Kinds of sync cell for the "still to design" list, by name.
+kinds:
+  - {kind: latch, pattern: '^(DG_)?(LTCH|L_|LR|KM_SLTCH)'}
+  - {kind: differential (CML) cell, pattern: '_DIFF$|_QD$'}
+  - {kind: clock divider / selector, pattern: 'DVD2|CLK_SLCT|CLOCK_SLCT'}

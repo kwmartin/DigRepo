@@ -1,0 +1,68 @@
+# Licence of every file by path (REUSE specification 3.3, https://reuse.software). When several
+# annotations match a file, the last one wins. Licence texts are in LICENSES/.
+version = 1
+
+# Everything of ours: Apache-2.0 (designer, 2026-12-19).
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2009-2026 Granite SemiCom Inc."
+SPDX-License-Identifier = "Apache-2.0"
+
+# The cell library: LPPL-1.3c with required renaming of modified files (std28_lib/LICENSE).
+[[annotations]]
+path = "std28_lib/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2009-2026 Granite SemiCom Inc."
+SPDX-License-Identifier = "LPPL-1.3c AND LicenseRef-LPPL-rename"
+
+# Third-party code kept under its own licence.
+[[annotations]]
+path = "verilogparse/ply/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2001-2022 David M. Beazley (Dabeaz LLC)"
+SPDX-License-Identifier = "BSD-3-Clause"
+
+[[annotations]]
+path = "verilogparse/pyverilog/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2013-2015 Shinya Takamaeda-Yamazaki and contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["verilogparse/verilog_parse.py", "verilogparse/pyverilog_parse.py"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2004-2011 Paul T. McGuire", "2009-2026 Granite SemiCom Inc."]
+SPDX-License-Identifier = "MIT"
+
+# Our changes to Xschem's GPL source code.
+[[annotations]]
+path = "verilogparse/xschem_patches/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2009-2026 Granite SemiCom Inc."
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# Symbols copied from Xschem's library, so that std28_lib needs nothing outside itself (designer, 2026-12-23;
+# licenses/requirements.yaml, xschem_symbols). They stay under the GPL. A file that is drawn anew leaves this list.
+[[annotations]]
+path = [
+  "std28_lib/custom_devs/bsource.sym",
+  "std28_lib/custom_devs/cccs_smsh.sym",
+  "std28_lib/custom_devs/lab1_pin.sym",
+  "std28_lib/custom_devs/lab1_wire.sym",
+  "std28_lib/custom_devs/cccs.sym",
+  "std28_lib/custom_devs/code.sym",
+  "std28_lib/custom_devs/iopin.sym",
+  "std28_lib/custom_devs/ipin.sym",
+  "std28_lib/custom_devs/lab_pin.sym",
+  "std28_lib/custom_devs/lab_wire.sym",
+  "std28_lib/custom_devs/opin.sym",
+  "std28_lib/custom_devs/title.sym",
+  "std28_lib/custom_devs/vcvs.sym",
+  "std28_lib/custom_devs/verilog_preprocessor.sym",
+  "std28_lib/custom_devs/verilog_timescale.sym",
+  "std28_lib/custom_devs/vsource.sym",
+]
+precedence = "override"
+SPDX-FileCopyrightText = ["1998-2026 Stefan Frederik Schippers", "2009-2026 Granite SemiCom Inc."]
+SPDX-License-Identifier = "GPL-2.0-or-later"

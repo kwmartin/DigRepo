@@ -1,0 +1,15 @@
+# Help summary of the waveform viewer (wave_view.py): Help -> Summary or F2 shows / hides it.
+# One entry per line of the summary: [heading, text]. Reviewed against the code 2026-11-24.
+summary:
+  - [Zoom, "Ctrl+wheel: horizontal zoom  |  Left-drag: pan  |  Ctrl+F: full view  |  Ctrl+0: pan to start  |  Ctrl+B: zoom back  |  Ctrl+G: go to time"]
+  - [Analog, "Z+drag: rubber-band zoom  |  Ctrl+Alt+wheel: vertical zoom  |  Shift+Ctrl+wheel: both axes  |  Ctrl+N: normalize (2 periods)  |  double-click a pane (digital or analog): fill the window / back  |  Shift+double-click a subplot's labels: hide that subplot"]
+  - [Bus signals, "right-click a bus row's values: Hex / Decimal / Signed Decimal / Binary  |  right-click its values or its name: Show as analog curve (the value just before each active clock edge, signed / unsigned, or every change) adds a subplot  |  FFT… (right-click its name or values, or Waves > FFT…): frequency response of a bus's impulse response (real and imaginary parts, the imaginary guessed from the name; offset in periods; amplitude)"]
+  - [Analog graphs, "Waves → Show Analog Graphs: the graphs listed under AnalogBuses in the specs (not opened at start)  |  right-click: Delete signal / Delete this graph  |  drag the title bar of a graph from the specs to reorder it  |  Ctrl+drag a name in a graph's labels: copy it to another graph"]
+  - [Markers, "M then click: drop marker  |  Ctrl+M: delete last marker  |  Shift+M: toggle measure mode  |  Alt+M: focus sim  |  Esc: cancel/exit"]
+  - [Rows, "click / Shift+click / Ctrl+click: select  |  drag a name: reorder  |  Ctrl+Up / Ctrl+Down: move selected rows  |  Delete or right-click Delete: remove  |  Ctrl+Z: undo  |  Ctrl+Y: redo  |  drag the edge of the name column: resize it"]
+  - [Names, "names start below the top level (CGEN2.CLK, not TB_X.X.CGEN2.CLK)  |  B or right-click Base Names: last part only (CLK); B again: CGEN2.CLK  |  scroll bar above the names: scroll long names sideways"]
+  - [Bits, "right-click a bus row: Bits-Ascending (LSB on top) / Bits-Descending (MSB on top) shows one row per bit under it, O[0] …  |  Esc or a click on another row closes them; zoom and scroll keep them"]
+  - [Bus values, "a value too long for its segment shows as white dots: zoom in (Ctrl+wheel) to read it"]
+  - [2-D buses, "click ▸ to open (one hex row each)  |  select rows, H or right-click Hide  |  right-click: Show all of … / Show all hidden / Collapse"]
+  - [Time axis, "U or click the axis: clock periods ↔ real time (ns, µs, …); the unit is shown under the names, left of the axis"]
+  - [Help, "F2 or Help → Summary: show / hide this summary  |  F1: full help"]

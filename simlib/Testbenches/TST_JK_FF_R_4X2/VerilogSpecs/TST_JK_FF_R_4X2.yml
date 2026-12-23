@@ -1,0 +1,90 @@
+module: TST_JK_FF_R_4X2
+generated: true
+Constants:
+    PER: 100
+Clock:
+  - clkNm: CLK
+    per: PER
+FinishTime: 24*PER
+ResetRelease: 0.1*PER
+TimeSpcs:
+  - tm: 0
+    vls:
+      - [VDD, 1]
+      - [VSS, 0]
+      - [CLK, 0]
+      -   - RST
+          - 1
+      -   - J
+          - 0
+      -   - K
+          - 0
+  - tm: 0.1*PER
+    vls:
+      -   - RST
+          - 0
+  - tm: 9.2*PER
+    vls:
+      -   - J
+          - 1
+  - tm: 10.2*PER
+    vls:
+      -   - J
+          - 0
+      -   - K
+          - 1
+  - tm: 11.2*PER
+    vls:
+      -   - J
+          - 1
+  - tm: 12.2*PER
+    vls:
+      -   - J
+          - 0
+      -   - K
+          - 0
+  - tm: 13.2*PER
+    vls:
+      -   - J
+          - 1
+  - tm: 14.2*PER
+    vls:
+      -   - J
+          - 0
+      -   - K
+          - 1
+  - tm: 15.2*PER
+    vls:
+      -   - J
+          - 1
+  - tm: 16.2*PER
+    vls:
+      -   - J
+          - 0
+      -   - K
+          - 0
+  - tm: 17.2*PER
+    vls:
+      -   - J
+          - 1
+      -   - K
+          - 1
+Signals:
+    CLK: 1
+    RST: 1
+    J: 1
+    K: 1
+SaveNds:
+  - name: Q
+    format: b
+  - name: NQ
+    format: b
+Classifications:
+    CLK: clocks
+    VDD: power
+    VSS: power
+    RST: resets
+    J: data_inputs
+    K: data_inputs
+    Q: outputs
+    NQ: outputs

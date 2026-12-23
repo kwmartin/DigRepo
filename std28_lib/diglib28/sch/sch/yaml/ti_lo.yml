@@ -1,0 +1,367 @@
+components:
+  I1:
+    array_numb: 0
+    attributes: []
+    connections: []
+    id: I1
+    instance_nm: LANDSCAPE_SHEET
+    lib: spice
+    refdes: ''
+    transform: R0
+    x: 0
+    y: 0
+  I1421:
+    array_numb: 0
+    attributes: []
+    connections:
+    - junct: 1
+      net: 1418
+      pinId: 1
+    id: I1421
+    instance_nm: IN
+    lib: spice
+    refdes: VDD,VSS
+    transform: R0
+    x: 190
+    y: 1590
+  I1423:
+    array_numb: 0
+    attributes: []
+    connections:
+    - junct: 1
+      net: 1422
+      pinId: 1
+    id: I1423
+    instance_nm: OUT
+    lib: spice
+    refdes: OUT
+    transform: R0
+    x: 2000
+    y: 1580
+  I1467:
+    array_numb: 0
+    attributes:
+    - !!python/tuple
+      - REFDES
+      - TARYN
+    connections:
+    - junct: 1
+      net: 1469
+      pinId: 68
+    - junct: 1
+      net: 1466
+      pinId: 67
+    - junct: 2
+      net: 1464
+      pinId: 54
+    - junct: 3
+      net: 1464
+      pinId: 1
+    id: I1467
+    instance_nm: KM_TRN_2N
+    lib: km_lib
+    refdes: ''
+    transform: R0
+    x: 1120
+    y: 720
+  I1470:
+    array_numb: 0
+    attributes:
+    - !!python/tuple
+      - REFDES
+      - TARY2
+    connections:
+    - junct: 2
+      net: 1465
+      pinId: 68
+    - junct: 5
+      net: 1464
+      pinId: 64
+    - junct: 1
+      net: 1464
+      pinId: 61
+    - junct: 9
+      net: 1464
+      pinId: 58
+    id: I1470
+    instance_nm: KM_TRN_2P
+    lib: km_lib
+    refdes: ''
+    transform: R0
+    x: 950
+    y: 890
+globals:
+  attribs: []
+  sheet: CUSTOM
+  type: ''
+graphics: []
+name: ti_lo
+pinorder: {}
+wires:
+  N1418:
+    Id: N1418
+    attribs:
+      anchor: 2
+      global: 0
+      invert: 0
+      label: VDD,VSS
+      position: !!python/tuple
+      - 260
+      - 1590
+      rotate: 0
+      size: 16
+      visible: 1
+    juncts:
+    - !!python/tuple
+      - 220
+      - 1590
+      - 8
+    - !!python/tuple
+      - 250
+      - 1590
+      - 7
+    label: VDD,VSS
+    segments:
+    - !!python/tuple
+      - !!python/tuple
+        - 220
+        - 1590
+      - !!python/tuple
+        - 250
+        - 1590
+  N1422:
+    Id: N1422
+    attribs:
+      anchor: 8
+      global: 0
+      invert: 0
+      label: OUT
+      position: !!python/tuple
+      - 1960
+      - 1580
+      rotate: 0
+      size: 16
+      visible: 1
+    juncts:
+    - !!python/tuple
+      - 2000
+      - 1580
+      - 2
+    - !!python/tuple
+      - 1970
+      - 1580
+      - 1
+    label: OUT
+    segments:
+    - !!python/tuple
+      - !!python/tuple
+        - 1970
+        - 1580
+      - !!python/tuple
+        - 2000
+        - 1580
+  N1464:
+    Id: N1464
+    attribs:
+      anchor: 3
+      global: 0
+      invert: 0
+      label: GN
+      position: !!python/tuple
+      - 980
+      - 790
+      rotate: 0
+      size: 16
+      visible: 1
+    juncts:
+    - !!python/tuple
+      - 950
+      - 920
+      - 2
+    - !!python/tuple
+      - 1120
+      - 790
+      - 2
+    - !!python/tuple
+      - 1120
+      - 750
+      - 2
+    - !!python/tuple
+      - 1100
+      - 750
+      - 3
+    - !!python/tuple
+      - 1090
+      - 940
+      - 2
+    - !!python/tuple
+      - 1100
+      - 940
+      - 3
+    - !!python/tuple
+      - 1100
+      - 790
+      - 5
+    - !!python/tuple
+      - 930
+      - 790
+      - 3
+    - !!python/tuple
+      - 950
+      - 960
+      - 2
+    - !!python/tuple
+      - 930
+      - 960
+      - 3
+    - !!python/tuple
+      - 930
+      - 920
+      - 5
+    label: GN
+    segments:
+    - !!python/tuple
+      - &id004 !!python/tuple
+        - 930
+        - 920
+      - !!python/tuple
+        - 950
+        - 920
+    - !!python/tuple
+      - &id002 !!python/tuple
+        - 1100
+        - 790
+      - !!python/tuple
+        - 1120
+        - 790
+    - !!python/tuple
+      - &id001 !!python/tuple
+        - 1100
+        - 750
+      - !!python/tuple
+        - 1120
+        - 750
+    - !!python/tuple
+      - *id001
+      - *id002
+    - !!python/tuple
+      - !!python/tuple
+        - 1090
+        - 940
+      - &id003 !!python/tuple
+        - 1100
+        - 940
+    - !!python/tuple
+      - *id002
+      - *id003
+    - !!python/tuple
+      - &id006 !!python/tuple
+        - 930
+        - 790
+      - *id004
+    - !!python/tuple
+      - &id005 !!python/tuple
+        - 930
+        - 960
+      - !!python/tuple
+        - 950
+        - 960
+    - !!python/tuple
+      - *id004
+      - *id005
+    - !!python/tuple
+      - *id006
+      - *id002
+  N1465:
+    Id: N1465
+    attribs:
+      anchor: 8
+      global: 0
+      invert: 0
+      label: VDD
+      position: !!python/tuple
+      - 900
+      - 980
+      rotate: 0
+      size: 16
+      visible: 1
+    juncts:
+    - !!python/tuple
+      - 920
+      - 980
+      - 1
+    - !!python/tuple
+      - 950
+      - 980
+      - 2
+    label: VDD
+    segments:
+    - !!python/tuple
+      - !!python/tuple
+        - 920
+        - 980
+      - !!python/tuple
+        - 950
+        - 980
+  N1466:
+    Id: N1466
+    attribs:
+      anchor: 2
+      global: 0
+      invert: 0
+      label: OUT
+      position: !!python/tuple
+      - 1300
+      - 770
+      rotate: 0
+      size: 16
+      visible: 1
+    juncts:
+    - !!python/tuple
+      - 1260
+      - 770
+      - 2
+    - !!python/tuple
+      - 1290
+      - 770
+      - 1
+    label: OUT
+    segments:
+    - !!python/tuple
+      - !!python/tuple
+        - 1260
+        - 770
+      - !!python/tuple
+        - 1290
+        - 770
+  N1469:
+    Id: N1469
+    attribs:
+      anchor: 8
+      global: 0
+      invert: 0
+      label: VSS
+      position: !!python/tuple
+      - 1070
+      - 730
+      rotate: 0
+      size: 16
+      visible: 1
+    juncts:
+    - !!python/tuple
+      - 1120
+      - 730
+      - 2
+    - !!python/tuple
+      - 1090
+      - 730
+      - 1
+    label: VSS
+    segments:
+    - !!python/tuple
+      - !!python/tuple
+        - 1090
+        - 730
+      - !!python/tuple
+        - 1120
+        - 730

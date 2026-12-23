@@ -1,0 +1,589 @@
+program: tools/sfg_draw.py
+analyzed: '2026-12-19'
+machine: g23
+model: sonnet
+source: 285509857a05
+complete: true
+overview: |-
+  The input is a YAML file (a structured text format) describing a DSP (digital signal processing) block.
+  Its `figure` section places nodes (the elements of the diagram) on a grid and lists the branches (connections) between them.
+  A style file, `tools/sfg_style.yaml`, sets sizes, line widths and fonts.
+  The program draws the signal-flow graph (a diagram of how signals move and combine) with pycairo, a Python drawing library.
+  It writes the figure as PDF (Portable Document Format), SVG (Scalable Vector Graphics) and PNG (Portable Network Graphics) files.
+  With `--check`, it also checks that the figure computes the same filter as the YAML's `operations`.
+  With `--compare`, it checks element positions against a hand drawing in an .odg (OpenDocument drawing) file.
+overview_check: 199a77e82016
+lines:
+  1: setup
+  38: Fig
+  42: Fig.__init__
+  68: Fig.edge
+  76: Fig.path
+  85: unit
+  91: Pen
+  95: Pen.__init__
+  101: Pen.colour
+  104: Pen.adder
+  115: Pen.mult
+  127: Pen.delay
+  137: Pen.block
+  145: Pen.wire
+  166: Pen.dot
+  172: Pen.terminal
+  180: Pen.minus
+  188: Pen.rich
+  216: subscripted
+  223: markup
+  238: gain_runs
+  243: draw
+  244: draw/1
+  264: draw/2
+  290: draw/3
+  313: values_block
+  328: shift_text
+  335: table
+  369: render
+  404: check
+  405: check/1
+  418: check/2
+  447: check/3
+  463: check/4
+  480: check/5
+  502: check/6
+  517: decode_rows
+  535: setup#2
+  542: q
+  546: read_odg
+  591: seg_dist
+  598: wire_points
+  606: compare
+  650: overlay
+  668: main
+  708: setup#3
+tasks:
+  setup:
+    lines: 1-35
+    hash: 2aa0f154c8a5
+    summary: Imports libraries, loads the style and defines shared constants.
+    check: 52a9c17b1814
+    text: |-
+      The docstring (the opening text) explains how to run the program and gives a short pycairo guide.
+      The imports cover command-line options, maths, running other programs, XML (a tagged text format), zip files, fractions, paths, pycairo (`cairo`) and YAML.
+      `ROOT` is the folder one level above the script's own folder.
+      `STYLE` is the content of `tools/sfg_style.yaml`, used by the drawing code.
+      `PT` is the number of points (a print length unit) in one centimetre.
+      `ENV` lists the only names offered to Python expressions written in the YAML, such as decode definitions, table cells and assertions. Python's built-in functions are switched off there.
+      These names are `abs`, `str`, `round`, `bit`, `cosd` and `sind`.
+      `bit(v, k)` gives bit k of v, or 0 if k is negative. `cosd` and `sind` are cosine and sine of an angle in degrees.
+  Fig:
+    lines: 38-82
+    hash: b52e67e0571a
+    summary: Holds the figure's geometry in centimetres.
+    check: 5906e2ab5c3b
+    text: |-
+      A `Fig` represents the `figure` section of a block's YAML, with positions converted from grid units to centimetres.
+      `arch` is the whole YAML data, `f` is its figure section and `g` is the grid spacing.
+      `nodes` holds every node with its position `xy`. `pins` holds the connection points on the outlines of blocks.
+      `points` holds everything a branch can connect to: the non-block nodes and the pins. `branches` lists the connections.
+      The constructor builds and checks this data.
+      `edge` finds where a wire leaves a node's outline, and `path` uses it to give a branch's wire points.
+  Fig.__init__:
+    lines: 42-66
+    hash: c4b859da10ff
+    summary: Converts grid positions, creates block pins and checks the branches.
+    check: e9969a509f1c
+    text: |-
+      The input `arch` is the loaded YAML. Its figure section and grid spacing `g` are stored.
+      Each node gets `xy`, its `at` position multiplied by `g`.
+      For each block, the size is scaled by `g`, and `box` records its top-left corner, width and height, centred on `xy`.
+      Each port (named connection of a block) becomes a pin called `BLOCK.port`, placed on the given side.
+      The port's second value, times `g`, is the pin's x coordinate (top or bottom side) or y coordinate (left or right side).
+      A pin also stores its side, block, port name and label (empty if none). `out` is true if the block's `expr` has an entry for that port.
+      `points` combines all non-block nodes with all pins.
+      The program stops with a message if a branch end is not in `points`.
+      It also stops if a branch has a gain (multiplying coefficient) that is not listed in `coeffs`.
+  Fig.edge:
+    lines: 68-74
+    hash: 268922fbb33a
+    summary: Finds where a wire meets a node's outline.
+    check: 9aaecb868431
+    text: |-
+      The inputs are a point's name and a direction `d`, a unit vector (an arrow of length 1).
+      The function starts at the node's centre and moves a distance `r` along `d`.
+      For an adder or a multiplier, `r` is the adder's radius. For an input, it is the input circle's radius.
+      For a delay (a one-step storage element), `r` is half the box size. This lands on the outline for horizontal or vertical wires.
+      For every other type, including pins, `r` is 0, so the point itself is returned.
+      The result is an (x, y) point, so wires need not run into the symbols.
+  Fig.path:
+    lines: 76-82
+    hash: 0d590506439e
+    summary: Lists the points of one branch's wire.
+    check: dd6fc7cf6935
+    text: |-
+      The input `b` is a branch.
+      The list starts at the source point and ends at the target point.
+      Between them are the `via` bend points, converted from grid units to centimetres.
+      The first point is moved to the source's outline, towards the second point.
+      The last point is moved to the target's outline, towards the point before it.
+      The adjusted list is returned, ready to be drawn.
+  unit:
+    lines: 85-88
+    hash: 0aac86620f59
+    summary: Gives the direction from one point to another.
+    check: bbd0d86c09d6
+    text: |-
+      The inputs are points `a` and `b`.
+      The difference `b - a` is divided by its length, giving a vector of length 1.
+      If the points are the same, the result is (0, 0), which avoids division by zero.
+  Pen:
+    lines: 91-213
+    hash: 182c56a2038a
+    summary: Draws the figure's elements and records what was drawn.
+    check: 2d45993a092b
+    text: |-
+      A `Pen` wraps a pycairo context (`ctx`, the object that does the drawing).
+      Its list `drawn` records elements with their type and position, and text with its content, for use by `--compare`.
+      There are methods for adders, multipliers, delays, blocks, wires, dots, input circles and minus signs.
+      `rich` draws text with subscripts and superscripts (lowered and raised characters).
+      `colour` sets the colour used by the drawing methods.
+  Pen.__init__:
+    lines: 95-99
+    hash: 5922887db4a5
+    summary: Stores the context and sets the font and line style.
+    check: 4210df235862
+    text: |-
+      The input is the drawing context `ctx`.
+      It is stored, and the record list `drawn` starts empty.
+      The font named in the style is selected, upright and not bold.
+      Line ends are set to stop flat at the endpoint, and corners to be sharp.
+  Pen.colour:
+    lines: 101-102
+    hash: 849bf076a371
+    summary: Sets the current drawing colour.
+    check: b35c93933569
+    text: |-
+      The input `rgb` gives the red, green and blue values.
+      They are passed to the context, and apply to what is drawn next.
+  Pen.adder:
+    lines: 104-113
+    hash: fce266c8f228
+    summary: Draws an adder, a circle with a plus sign.
+    check: 4ccb22e59625
+    text: |-
+      The inputs are the centre `x`, `y`.
+      The line colour is set, and a circle with the styled diameter and line width is outlined.
+      Then a horizontal and a vertical line through the centre form the "+", with their own line width.
+      An `adder` entry with the position is recorded.
+  Pen.mult:
+    lines: 115-125
+    hash: f93ae2699143
+    summary: Draws a multiplier, a circle with a cross.
+    check: 31dedea73b8d
+    text: |-
+      The inputs are the centre `x`, `y`.
+      It outlines a circle of the same size and line width as the adder.
+      The cross's half-width `h` is half the plus size, divided by √2 and enlarged by 1.25.
+      Two diagonal lines through the centre form the "×".
+      A `mult` entry is recorded. The symbol stands for a variable gain: a product of its incoming signals.
+  Pen.delay:
+    lines: 127-135
+    hash: 5a8fdf2fc4f3
+    summary: Draws a delay box with its label.
+    check: af0b8fdc5ece
+    text: |-
+      The inputs are the centre `x`, `y`.
+      A square of the styled size is outlined around that point.
+      `rich` then centres the styled text inside, with its superscript raised and scaled. The docstring describes it as z^-1, the usual symbol for a one-step delay.
+      A `delay` entry is recorded after the text entry that `rich` adds.
+  Pen.block:
+    lines: 137-143
+    hash: c083ca8ee481
+    summary: Draws the rectangle of a block.
+    check: 0881196442e7
+    text: |-
+      The inputs are the top-left corner `x0`, `y0`, the width `w` and the height `h`.
+      The rectangle is outlined with the block line width.
+      A `block` entry is recorded at its centre. Labels are not drawn here.
+  Pen.wire:
+    lines: 145-164
+    hash: c6452f9afb3f
+    summary: Draws a wire, optionally ending in an arrowhead.
+    check: f8f02989fb15
+    text: |-
+      The inputs are a list of points `pts` and a flag `arrow`. The line colour and wire width are set.
+      The original last point is kept as `end`.
+      With an arrow, the last point is pulled back by the arrow length, so the line stops at the arrowhead's base.
+      The line is then drawn through all the points.
+      With an arrow, a filled triangle is drawn with its tip at `end` and the styled width at its base, and an `arrow` entry is recorded.
+      Finally a `wire` entry is recorded, running to the original `end`.
+  Pen.dot:
+    lines: 166-170
+    hash: 34f16bd25f48
+    summary: Draws a filled dot where a signal branches off.
+    check: 62504910c068
+    text: |-
+      The inputs are the centre `x`, `y`.
+      A circle with the styled diameter is filled in the line colour.
+      A `dot` entry is recorded.
+  Pen.terminal:
+    lines: 172-178
+    hash: 03e8975751f0
+    summary: Draws the open circle of an input.
+    check: d1c5fbdebcf9
+    text: |-
+      The inputs are the centre `x`, `y`.
+      A circle with the styled diameter and line width is outlined, not filled.
+      An `input` entry is recorded.
+  Pen.minus:
+    lines: 180-186
+    hash: dbaa005a808a
+    summary: Draws a minus sign as a short line.
+    check: f49b265d1d11
+    text: |-
+      The inputs are the centre `x`, `y`.
+      A horizontal line of the styled length and width is drawn, centred there.
+      It marks an input that is subtracted. A `minus` entry is recorded.
+  Pen.rich:
+    lines: 188-213
+    hash: 06664905d707
+    summary: Draws and places text made of differently sized and raised parts.
+    check: 1241a6f9e420
+    text: |-
+      The inputs are `runs` (each a string, a size factor and a rise), the font size `pt` in points, a position, an alignment and a `record` flag.
+      The size is converted to centimetres.
+      Each run is first measured. Its place follows the previous run, raised or lowered by its rise.
+      These measurements give one box around the ink (the visible marks) of all runs.
+      The text is shifted so that the box is centred on `x`, or has its left or right edge at `x`. It is always centred vertically on `y`.
+      The runs are then drawn in the text colour.
+      If `record` is true, a `text` entry stores the box's centre and the joined string.
+      The box (left, top, right, bottom) is returned.
+  subscripted:
+    lines: 216-220
+    hash: 04bd786c796a
+    summary: Turns a name's trailing digits into a subscript.
+    check: 3cbc3ad1581f
+    text: |-
+      The input `name` is split before its trailing digits, so `k12` becomes `k` and `12`.
+      The result is a list of runs (string, size factor, rise) as used by `rich`.
+      The first part is normal text. The digits, if any, are smaller and lowered.
+  markup:
+    lines: 223-235
+    hash: d1c0377a122e
+    summary: Converts simple superscript and subscript markup into text runs.
+    check: 948089d7cf20
+    text: |-
+      The input `text` may contain `^{...}` for superscript (raised) and `_{...}` for subscript (lowered).
+      The function scans from left to right.
+      At such a marker, the text inside the braces becomes a smaller run, raised for `^` or lowered for `_`.
+      Otherwise, the text up to the next marker, or to the end, becomes a normal run.
+      A missing closing brace causes an error.
+      The list of runs is returned for `rich`.
+  gain_runs:
+    lines: 238-240
+    hash: 129aa760de6b
+    summary: Makes the text runs for a gain's label.
+    check: 240e218c70bb
+    text: |-
+      The inputs are the coefficient's data `coeff` and its `name`.
+      If `coeff` has a non-empty `label`, `markup` converts it.
+      Otherwise `subscripted` formats the name, with trailing digits lowered.
+  draw:
+    lines: 243-310
+    hash: 98a47bd4d90e
+    summary: Draws every element of the figure and returns the record of what was drawn.
+    check: 2abfb46c82e2
+    text: |-
+      Inputs are `ctx`, a pycairo drawing context (the object that receives drawing commands), and `fig`, the figure's geometry and settings. Positions are in cm (centimetres).
+      The function creates a `Pen`, the program's drawing helper, and uses it to put the whole figure on `ctx`.
+      It first draws the branches, with their gain labels (multiplying factors) and minus signs.
+      It then draws the nodes.
+      Last come the block's pin labels (names of its connection points), the optional values list and table, and the notes.
+      It returns the `Pen`, whose `drawn` list records what was drawn.
+  draw/1:
+    lines: 243-263
+    hash: 69eadb055e2c
+    summary: Draws each branch's wire, gain label and minus sign.
+    check: 13eb32ee0672
+    text: |-
+      A new `Pen` is made for `ctx`. For each branch, `fig.path(b)` gives the points of its wire, and `to` is the node or pin where it ends.
+      The wire gets an arrowhead if `to` is an adder, multiplier, delay or output. It also gets one if `to` is a pin not marked as `out`.
+      If the branch has a gain, its label position is taken from `gain_at`, multiplied by `fig.g` (the grid scale).
+      Without `gain_at`, the code picks the longest horizontal segment (straight piece) of the wire. The label goes at its middle, raised by the style's `above` distance.
+      The label is built from the coefficient (the named constant) and its name, then drawn in the label font size.
+      If the branch's `sign` is `-`, a minus sign is placed near the target's position.
+      The style's offset is written for a wire entering from below. The code rotates it to match the direction of the wire's last segment, so the sign keeps the same place relative to the wire.
+  draw/2:
+    lines: 264-289
+    hash: 0f1c4200cb70
+    summary: Draws each node according to its type, with its label.
+    check: d192e4b16465
+    text: |-
+      For every node, `x, y` is its position and `t` its type.
+      An adder, multiplier, delay or dot is drawn with the matching `Pen` method.
+      An input gets a terminal (open circle). Its label is read as markup (codes for raised or lowered text) if it contains `{`. Otherwise trailing digits become a subscript (small lowered text).
+      The distance `r` is the circle's radius plus the label gap.
+      If `label_side` is `above`, the label is centred above the circle, at `r` plus 0.35 of the font height. Otherwise it ends at distance `r` to the left.
+      An output draws only its label, with trailing digits lowered, starting a set gap to the right.
+      A block draws its rectangle from `box`. Its markup label goes at `label_at` (scaled by `fig.g`) if given, else at the node's position.
+  draw/3:
+    lines: 290-310
+    hash: 803ac8ddf099
+    summary: Adds pin labels, optional values and table, and notes, then returns.
+    check: 7597efa7c02a
+    text: |-
+      `s` is the block style. Each pin with an empty label is skipped.
+      The other labels are read as markup and placed beside their pin, inside the block, in the pin font size.
+      On the left side, the text starts `pin_gap` to the right of the pin. On the right side, it ends `pin_gap` to the left of it.
+      Otherwise it is centred: `pin_in` below a top pin, or `pin_in` above a pin on any other side.
+      If the figure settings have `values`, `values_block` draws the coefficient values. If they have `table`, `table` draws the table.
+      Each entry in `notes` is a group of text lines. Its `at` position is scaled by `fig.g`.
+      The lines are read as markup, left-aligned, and stacked downwards using the notes' line spacing.
+      Finally the `Pen` is returned.
+  values_block:
+    lines: 313-325
+    hash: 616d5f68152a
+    summary: Draws the list of coefficient values as fractions.
+    check: e4e932c80e83
+    text: |-
+      Inputs are the `pen` and `fig`. Each coefficient becomes a line such as `k1 = 1/4`.
+      The value is turned into the closest fraction whose denominator (bottom number) is at most 1048576.
+      The code sets the font size and measures the widest line.
+      The centre is the `values` setting multiplied by the grid scale `fig.g`. The first line's height is chosen so the lines are centred vertically on it.
+      All lines are left-aligned at the same position, so the widest one is centred horizontally.
+      The lines are not recorded one by one. Instead, one `values` entry with the centre and all the text, joined by `|`, is added to `pen.drawn`.
+  shift_text:
+    lines: 328-332
+    hash: de8dacd5b35a
+    summary: Formats a table number, optionally writing powers of two as shifts.
+    check: b21f1a867da7
+    text: |-
+      Inputs are a number `v` and a flag `shift`. The code first takes the size of `v` without its sign.
+      If `shift` is true and that size is a power of two above 1, it is written as a shift. For example, 16 becomes `1<<4`, meaning 1 moved left by 4 binary places.
+      Any other size is written as it is.
+      A negative number gets a minus sign in front. The result is returned as text.
+  table:
+    lines: 335-366
+    hash: e8935333dadf
+    summary: Draws a table built from selected rows of the decode table.
+    check: a73fc3581a0c
+    text: |-
+      Inputs are the `pen` and `fig`. The `table` setting describes the columns, and `decode` (the YAML's table of symbol values) supplies the data.
+      `decode_rows` gives the rows, and each becomes a dictionary from symbol name to value.
+      Only rows for which the `where` expression is true are kept. Without `where`, all are kept. Expressions are run with Python's `eval`.
+      The header row comes from each column's `head`. Each other cell is the result of the column's `expr`.
+      A text result is read as markup. A number is formatted by `shift_text`, using the column's `shift` flag.
+      Each column is as wide as its widest cell plus padding (empty space) on both sides.
+      Starting at the top-left position `at` (scaled by `fig.g`), every cell is drawn centred in its column and row.
+      Three horizontal rules (lines) are then drawn: at the top, under the header and at the bottom. The header rule has its own line width.
+  render:
+    lines: 369-401
+    hash: a31a71729aaa
+    summary: Saves the figure as PDF, SVG and PNG, cropped with a margin.
+    check: 63cfed6e2620
+    text: |-
+      Inputs are `fig` and `out`, the output path. PDF is Portable Document Format, SVG is Scalable Vector Graphics and PNG is Portable Network Graphics.
+      The figure is first drawn on a recording surface (a page without limits that stores the drawing). This measures the box around everything drawn.
+      The page size is that box plus the margin on each side. The output folder is created if needed.
+      The inner function `on` fills the background if the style sets one, shifts the drawing inside the margin and calls `draw` again.
+      It is used for the PDF and SVG files. The PDF gets a fixed creation date, so the file changes only when the drawing does.
+      The PNG is made at the style's `png_dpi` resolution (dots per inch), with its pixel size rounded up.
+      If the figure settings have `doc_png`, a second PNG copy is written there, for a Markdown (simple text markup) document.
+      It prints the file names and size in cm, and returns the `Pen` from the first drawing, with its record of elements.
+  check:
+    lines: 404-514
+    hash: 5ced09f131db
+    summary: Checks that the figure and the hardware operations compute the same results.
+    check: af3407d55ff3
+    text: |-
+      The input is `fig`, which holds the figure's points and branches and `arch`, the data read from the YAML.
+      The check uses SymPy, a Python library for algebra with symbols. It first sets up the symbols and then solves the figure's equations.
+      Next it defines an exact zero test and builds the expressions for the `operations`, the hardware description.
+      It then compares the figure with the hardware, and then the hardware with any formulas under `function`.
+      It prints the results and returns True if nothing differs. Some wiring errors stop the program with a message.
+  check/1:
+    lines: 404-417
+    hash: 4989489dab0c
+    summary: Prepares the symbols and lookup tables for the figure's equations.
+    check: 39de6f8c15b6
+    text: |-
+      SymPy is imported. It is a library for algebra with symbols. `arch` is taken from the figure.
+      `zi` is a symbol for z^-1, which means a delay of one time step.
+      `k` maps each coefficient name to a value. If the coefficient has an `expr` (a formula such as d/256), that formula is parsed. Otherwise it is a symbol with the coefficient's name.
+      `pts` is the figure's collection of points: nodes and block pins (connection points on a block).
+      `V` gives each point an unknown symbol `v_name` for its signal value.
+      `inc` groups the branches by the point they lead to.
+      `eqs` starts as an empty list of equations.
+  check/2:
+    lines: 418-446
+    hash: d784ecd10124
+    summary: Writes one equation per non-input point and solves them.
+    check: 904b651cdeea
+    text: |-
+      Input points get no equation. For a block's output pin, the block's formula for that port (named connection) is parsed. Each port without a formula is replaced, all at once, by the value of its pin. This equation finishes that point.
+      For every other point, each incoming branch gives a term: the source value, times the gain coefficient if there is one, and negated if the sign is `-`. The terms are added.
+      A multiplier must have exactly two inputs, and its value is their product instead of their sum.
+      A delay must have exactly one input, and its value is multiplied by `zi`.
+      A dot (branching point), output or pin must also have exactly one input. A wrong count stops the program.
+      The equation says that the point's value equals this result.
+      Inputs that have a `symbol` are control inputs, such as d. Their values are replaced by that symbol in all equations.
+      SymPy solves for all non-input values, and the first solution is kept as `sol_f`.
+      `inp` lists the other inputs, the signal inputs. Each is added to `sol_f` as equal to itself.
+  check/3:
+    lines: 447-462
+    hash: c340605257e2
+    summary: Loads the decode table and defines an exact test for zero.
+    check: 7f512d82faea
+    text: |-
+      `decode` is an optional YAML table of values that certain symbols can take together. `rows` holds those value combinations, and `dsyms` holds the symbols. Both are empty without the table.
+      The inner function `zero(e)` tells whether an expression equals zero.
+      Without rows, it simplifies `e` with SymPy and compares the result with 0.
+      With rows, it combines `e` into one fraction, keeps only the numerator (top part) and expands it.
+      It treats the numerator as a polynomial (sum of products of powers) in all symbols that are not decode symbols.
+      Each coefficient of that polynomial becomes a plain Python function of the decode symbols. If there are no other symbols, the whole numerator is used.
+      The result is True only if every function gives 0 in every row.
+  check/4:
+    lines: 463-478
+    hash: 51f20b719c22
+    summary: Builds symbolic expressions for what the hardware operations compute.
+    check: 0fada7c95481
+    text: |-
+      `N` maps each net (named signal in the hardware) to an expression. It starts with a symbol `net_name` for each input.
+      `R` gives each register (storage that delays by one step) a symbol `reg_name`, and these are added to `N`.
+      The operations are then processed in order. `coef` multiplies its input net by a coefficient.
+      `csa` (carry-save adder, which gives a sum part and a carry part) puts the whole total, plus terms less minus terms, in the first output. The second output is set to 0.
+      `cpa` (carry-propagate adder, an ordinary adder) adds its two inputs.
+      For each register, the equation "register = `zi` times its data net `d`" is formed. Solving these gives `sol_h`, the register values. Without registers it is empty.
+      Finally, each output name is given the expression of the net it comes `from`.
+  check/5:
+    lines: 480-501
+    hash: b2a2e7dd6252
+    summary: Compares each labelled figure point with the matching hardware net.
+    check: e43c44a8c427
+    text: |-
+      The inner function `hw(net)` returns a net's expression with the register solutions filled in.
+      The `net` names of the figure's signal inputs must match the YAML's input names. Otherwise the program stops.
+      `to_hw` replaces the figure's input values with the hardware input symbols. `hins` lists those symbols, and `bad` starts at 0.
+      Every point that has a `net` and is not an input is checked. `hf` is the figure's value and `hh` is the hardware's value.
+      `zero(hf - hh)` decides whether they are the same, and each difference adds 1 to `bad`.
+      With one input, the printed result is the factored transfer function (the net divided by the input). With several, it is the hardware expression grouped by input.
+      The line says `same` or `DIFFERENT`. When there are decode rows, the figure's expression is printed too.
+  check/6:
+    lines: 502-514
+    hash: 25d4b30bbf19
+    summary: Checks stated formulas against the hardware and reports the overall result.
+    check: 220965d5b43d
+    text: |-
+      `names` lets formulas refer to the input names, the decode symbols and any symbols used in the coefficients. Coefficient symbols do not override names already there.
+      Each entry under `function` gives an output net and a formula. The formula is parsed with these names.
+      `zero` tests the hardware expression minus the formula. A mismatch adds 1 to `bad`, and each result is printed.
+      `how` describes the method: exact testing in every decode row, or coefficients kept as symbols.
+      A summary line gives 0 differences or the number of differences. It names the input nets and mentions `function` if present.
+      The return value is True only if `bad` is 0.
+  decode_rows:
+    lines: 517-532
+    hash: 5ef1ed3681a5
+    summary: Returns the decode table as a list of value tuples.
+    check: 5837266af5e6
+    text: |-
+      The input `dec` is the YAML's `decode` entry.
+      If it has `rows`, each row is returned as a tuple (a fixed list of values), as written.
+      Otherwise the rows are generated. `over` gives a first and last value for some symbols, and every combination is tried, including both ends.
+      For each combination, the Python expressions in `define` are evaluated in order to get further symbols. They can use the values found so far and the names in `ENV`, which is defined elsewhere.
+      Each output tuple follows the order listed in `symbols`.
+  setup#2:
+    lines: 535-539
+    hash: 065a3f72bfa1
+    summary: Defines the XML namespaces used to read .odg files.
+    check: 3c6dc7ee9cc4
+    text: |-
+      `NS` is a dictionary from short names (`draw`, `svg`, `style`, `text`) to full namespace addresses.
+      XML (Extensible Markup Language) is a tagged text format. A namespace is a prefix that keeps tag names from different standards apart.
+      An .odg file stores its content as XML. The function `q` uses `NS` to build full names, which `read_odg` searches for.
+  q:
+    lines: 542-543
+    hash: 338d5211934e
+    summary: Builds a full XML name from a short namespace name and tag.
+    check: 4e1872385729
+    text: |-
+      It takes a short namespace name `ns` and a `tag`.
+      It looks up the full address in `NS` and returns `{address}tag`, the form the XML parser uses.
+  read_odg:
+    lines: 546-588
+    hash: 3b16155daf63
+    summary: Reads the hand drawing into a list of simple elements.
+    check: a4d98b7297dc
+    text: |-
+      The input is the path of an .odg file, which is a zip archive. Its `content.xml` is parsed.
+      For each drawing style with graphic settings, it records the start marker, end marker (line-end shapes) and line width.
+      It then visits every element. A short line with the adder's plus-sign width is a stroke inside an adder. It is set aside in `plus` and not returned.
+      A line is a minus sign if it has the minus width, or is short, horizontal and has no end marker. Its midpoint is recorded.
+      Other lines are wires. If the start marker is an input's open circle, the wire start is moved to the circle's outline.
+      A wire also gives a dot (marker `Circle`), an input (other `Circle...` markers) or an arrow (end marker `Triangle`).
+      A custom shape that is an ellipse becomes an adder, and a rectangle becomes a delay, each at its centre.
+      A frame (text box) with several non-empty lines becomes `values`. Otherwise it becomes `text`. Both keep the centre and the text.
+      The result is a list in the same form the drawing code records, so the two can be compared.
+  seg_dist:
+    lines: 591-595
+    hash: 169e1f719575
+    summary: Gives the shortest distance from a point to a line segment.
+    check: 24a5f88b1527
+    text: |-
+      The inputs are a point `p` and the segment ends `a` and `b`.
+      It finds how far along the segment the closest point lies, as a fraction `t`. `t` is limited to 0 through 1, so the point stays on the segment.
+      For a segment of zero length, `t` is 0.
+      It returns the distance from `p` to that closest point.
+  wire_points:
+    lines: 598-603
+    hash: 033117fed053
+    summary: Produces evenly spaced sample points along wires.
+    check: d0f0fcd0e809
+    text: |-
+      The inputs are a list of wires, each a list of corner points, and a spacing `step` (default 0.05 cm).
+      Each segment is cut into equal pieces. Their number is the length divided by `step`, rounded down, and at least 1.
+      It yields (hands out one at a time) each cut point, including both ends, together with its segment.
+  compare:
+    lines: 606-647
+    hash: 94142d952aed
+    summary: Compares element positions in our figure with the hand drawing.
+    check: 6eb642439f86
+    text: |-
+      The inputs are our recorded elements `drawn`, the .odg path and a tolerance `tol` (allowed distance in cm).
+      For each element kind except wires, each hand element is paired with the nearest unused one of ours. Text must also have the same wording.
+      Elements left without a partner, on either side, are listed as unmatched. The largest pair distance is kept.
+      For wires, points sampled along the hand wires are measured to our nearest wire segment, and then the reverse. The worst distance counts.
+      A kind passes if its distance is within `tol` and nothing is unmatched.
+      It prints a table, marking distances above the tolerance with `OVER`, and lists the unmatched elements.
+      It returns True only if everything passes.
+  overlay:
+    lines: 650-665
+    hash: a818e4fc819e
+    summary: Saves an image of our figure in red over the hand drawing.
+    check: a2d38a099bdc
+    text: |-
+      The inputs are the figure, the hand drawing's PDF and the output base path.
+      The external program `pdftoppm` turns the PDF into a PNG at 100 dpi (dots per inch).
+      That image is loaded, and the drawing scale is set so that units are centimetres.
+      The figure is drawn into a separate off-screen layer. Red at 60 % opacity is then painted only where that layer has ink.
+      The result is saved with the ending `_overlay.png`, and its path is printed. This lets a reader see where the two drawings differ.
+  main:
+    lines: 668-705
+    hash: 2876b0ad666e
+    summary: Loads the YAML, draws the figure, runs optional checks, and exits with status.
+    check: be002bfdaa5a
+    text: |-
+      Inputs are command-line arguments: a YAML path, `--check`, `--compare` with an .odg file, and `--tol` (allowed distance in cm, default 0.125).
+      It reads the YAML, taking a relative path from ROOT (a base folder). Without a `figure` section, it stops with an error message.
+      If `decode_from` is set, it copies the `decode` section (which defines the decode table rows) from that other YAML, so a table figure uses the same decode as the figure it explains.
+      It builds a `Fig` (the figure's geometry) and renders it to the output path named in the figure section. Rendering returns a pen, which holds a record of what was drawn.
+      With `--check` and no `operations`, a table may list `assert` relations (expressions that must be true). Each one is evaluated in every decode row. It prints up to 10 failures and a summary. Without such relations, it says there is nothing to check.
+      With `--check` and `operations`, it calls `check` to compare the figure with them.
+      With `--compare`, it compares drawn positions with the hand drawing, within the tolerance. If a .pdf with the same name as the drawing exists, it also saves an overlay image (our figure over that drawing).
+      It exits with status 0 (success) if all checks that ran passed, otherwise 1.
+  setup#3:
+    lines: 708-709
+    hash: ca1d766e1f08
+    summary: Runs `main` when the file is started directly as a script.
+    check: 87d71f5ced92
+    text: |-
+      The `__name__ == '__main__'` test is true only when Python runs this file as a program, not when another file imports it.
+      In that case it calls `main`, which reads the command line, draws the figure, runs any requested checks and exits.

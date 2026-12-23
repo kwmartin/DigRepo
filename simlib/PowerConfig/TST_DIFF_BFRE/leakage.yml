@@ -1,0 +1,24 @@
+cell: DG_DIFF_BFRE
+top: TST_DIFF_BFRE
+temp_c: 53.0
+vdd_v: 0.8
+inputs:
+  - ENBL
+  - DP
+  - DN
+n_states: 8
+states_from: transient
+mean: 6.723204000000001e-07
+by_state:
+    '000': 5.949368000000001e-07
+    '001': 5.15064e-07
+    '010': 6.118456e-07
+    '011': 5.31972e-07
+    '100': 0.000154252
+    '101': 8.16992e-07
+    '110': 9.63112e-07
+    '111': 0.0001645984
+contention_states:
+  - '100'
+  - '111'
+mean_all_states: 4.0360540300000005e-05

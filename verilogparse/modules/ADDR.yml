@@ -1,0 +1,101 @@
+# If parameters need to be filled in to this specs file from the command line, list the parameter names under Argv:
+Argv:
+- nmbPers: 8
+
+# Constants are included at beginning of netlist file as for example `define DLY_MTLPY 1.0
+# Note: one of the constants must be PER
+Constants:
+  DLY_MLTPLY: 1.0
+  HLF_PER: 50
+  PER: 100
+  TWO_PER: 200
+
+# the module name of the module being tested
+Module: ADDR
+
+# the instatiation name of the module being tested
+Name: ADDR0
+
+# The file name that the xschem produced as a netlist containg a single symbol being tested
+Infile: ADDR_TB.v
+
+# The file name of the final test verilog file
+Outfile: addr_tb.v
+
+# The file for writing nodes to be displayed
+Displayfile: addr.out
+
+# The file for storing value change dumps (VCD's) int
+Vcdfile: addr.vcd
+
+# parameter values for the test module
+Params:
+- nbits: 16
+
+# the time increment for displaying top level nodes. When 0, displaying top level
+# nodes is disabled
+DisplayIncr: 1000
+
+# Finish Time
+FinishTime: 8*PER
+
+# Top level nodes to be displayed and the desired format
+DisplayNds:
+- name: CI
+  format: b
+- name: A
+  format: h
+- name: B
+  format: h
+- name: CO
+  format: b
+- name: G
+  format: b
+- name: P
+  format: b
+- name: S
+  format: h
+
+# Specs for top level node values. If time 0 is specified, it supersedes values
+# specified in bus specs
+TimeSpcs:
+- tm: 0
+  vls:
+  - [VDD, 1]
+  - [VSS, 0]
+  - [CI, 0]
+  - [A, 16h0001]
+  - [B, 16h0003]
+- tm: PER
+  vls:
+  - [CI, 1]
+- tm: 2*PER
+  vls:
+  - [A, 16hFFFF]
+  - [B, 16h0000]
+  - [CI, 0]
+- tm: 3*PER
+  vls:
+  - [A, 16hFFFF]
+  - [B, 16h0000]
+  - [CI, 1]
+- tm: 4*PER
+  vls:
+  - [A, 16hFFFE]
+  - [B, 16h0001]
+  - [CI, 0]
+- tm: 5*PER
+  vls:
+  - [A, 16hFFFE]
+  - [B, 16h0001]
+  - [CI, 0]
+- tm: 6*PER
+  vls:
+  - [A, 16hFFFE]
+  - [B, 16h0001]
+  - [CI, 1]
+- tm: 7*PER
+  vls:
+  - [A, 16hFFFE]
+  - [B, 16h0002]
+  - [CI, 0]

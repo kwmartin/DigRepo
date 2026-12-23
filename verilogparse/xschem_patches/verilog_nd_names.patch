@@ -1,0 +1,125 @@
+SPDX-License-Identifier: GPL-2.0-or-later
+
+verilog_nd_names.patch, version 3 (2026-11-18), against xschem 49e9d01e (after upstream 5ed6228b,
+"verilog.awk: recognize 2D ports and signals").
+
+Upstream 5ed6228b handles a 2-D bus declared range first on one pin, D[15:0][23:0], as a packed
+2-D port ([15:0][23:0] D). It does not handle buses declared index first on separate pins,
+D[15][23:0] ... D[0][23:0] (KM_MX_16X16B/C, KM_MX_16X24; the reproducer of issue #517): each becomes
+"input wire [15][23:0] D", 16 ports called D, and iverilog stops ('D' has already been declared).
+
+This version folds the first index into the name only for buses declared index first, per module:
+D[15][23:0] -> D15_[23:0] (as version 2). Range-first buses, and their bits D[15][23], are left
+to upstream's packed form. A first pass over the raw netlist (find_row_buses) records which buses
+of which module are index first; instance pin names are folded with the instantiated module's
+buses, instance nets with the current module's.
+
+Version 2 is in superseded/ (it no longer applies to the new verilog.awk).
+--- a/src/verilog.awk
++++ b/src/verilog.awk
+@@ -53,8 +53,20 @@
+  direction["input"]=1
+  direction["inout"]=1
+  direction["output"]=1
++ find_row_buses(ARGV[1])
+ }
+ 
++# Multi-dimensional names whose first index is a single number (index first), e.g. the pins
++# D[15][15:0] ... D[0][15:0] of one cell: each is a separate port, so in Verilog they would all be
++# called D. Every index except the last is folded into the name: D[15][15:0] -> D15_[15:0],
++# D[15][7] -> D15_[7], A[1][2][3:0] -> A1_2_[3:0]. This is done per module and only for buses
++# declared index first in that module; a bus declared range first (D[15:0][23:0], one port) is
++# kept as it is (a packed 2-D port), and so are its single bits D[15][23]. Instance lines: the pin
++# names are folded with the instantiated module's buses, the nets with the current module's.
++# User architecture code (real Verilog) is not touched.
++$1=="module" { cur_mod=$2; sub(/\(.*/, "", cur_mod) }
++architecture==0 && /\]\[/ && !/^---- instance / { $0 = flat_nd($0, cur_mod) }
++
+ /^---- start primitive/{primitive_line=""; primitive_mult=$4;primitive=1; next}
+ /^---- end primitive/{
+   primitive=0
+@@ -231,6 +243,7 @@
+ 
+ /^---- instance / {
+   on_single_line()
++  if(architecture==0 && /\]\[/) flat_nd_instance()
+ ## ---- instance xsl[0],xsl[1],xsl[2],xsl[3],xsl[4],xsl[5],xsl[6],xsl[7] ( ?32 I[0:31] DEL[0],DEL[1] ...
+   num=split($3,name,",")
+   for(j=7;j<=NF-1;j+=3)
+@@ -571,3 +584,76 @@
+  $0= a
+ }
+ 
++# record, per module, the buses declared index first (D[15][15:0]): row_bus[module, base].
++# A bus declared range first (D[15:0][23:0], or bit by bit with that label in the comment:
++# wire D[15][23] ; // D[15:0][23:0]) is not one.
++function find_row_buses(file,      ln, f, n, mod, arch, name, base, lab, i, nl, labs, range_first)
++{
++ if(file == "") return
++ mod = ""; arch = 0
++ while((getline ln < file) > 0) {
++   n = split(ln, f)
++   if(n == 0) continue
++   if(ln ~ /^---- begin user architecture code/) { arch = 1; continue }
++   if(ln ~ /^---- end user architecture code/) { arch = 0; continue }
++   if(arch) continue
++   if(f[1] == "module") { mod = f[2]; sub(/\(.*/, "", mod); continue }
++   if(!(f[1] in direction) && !(f[1] in net_types)) continue
++   name = f[2]
++   if(name in net_types && n > 2) name = f[3]
++   if(name !~ /^[A-Za-z_][A-Za-z0-9_]*\[[^]]*\]\[/) continue
++   base = name; sub(/\[.*/, "", base)
++   range_first = (name ~ /^[^[]*\[[^]]*:[^]]*\]\[/)
++   lab = ln
++   if(sub(/.*\/\/ */, "", lab)) {          # wire D[15][23] ; // D[15:0][23:0]
++     nl = split(lab, labs, ",")
++     for(i = 1; i <= nl; i++)
++       if(substr(labs[i], 1, length(base) + 1) == base "[" && labs[i] ~ /^[^[]*\[[^]]*:[^]]*\]\[/)
++         range_first = 1
++   }
++   if(range_first) is_range_first[mod, base] = 1
++   else row_bus[mod, base] = 1
++ }
++ close(file)
++}
++
++# fold all but the last index into the name, for the index-first buses of module mod
++function flat_nd(s, mod,      out, pre, tok, rest, base, name)
++{
++ out = ""
++ while(match(s, /[A-Za-z_][A-Za-z0-9_]*\[[0-9]+\]\[/)) {
++   pre = substr(s, 1, RSTART - 1)
++   tok = substr(s, RSTART, RLENGTH)        # D[15][
++   rest = substr(s, RSTART + RLENGTH)
++   base = tok; sub(/\[.*/, "", base)
++   if(((mod, base) in row_bus) && !((mod, base) in is_range_first)) {
++     name = tok; sub(/\]\[$/, "", name); sub(/\[/, "", name)   # D15
++     name = name "_"
++     while(match(rest, /^[0-9]+\]\[/)) {  # deeper: A[1][2][3:0] -> A1_2_[3:0]
++       name = name substr(rest, 1, RLENGTH - 2) "_"
++       rest = substr(rest, RLENGTH + 1)
++     }
++     out = out pre name "["
++   } else {
++     out = out pre substr(tok, 1, length(tok) - 1)    # D[15]
++     rest = "[" rest
++   }
++   s = rest
++ }
++ return out s
++}
++
++# ---- instance X1 ( ?4 D[1][3:0] D[1][3],D[1][2],... : pin names belong to the instantiated
++# module (first word of 'previous'), nets to the current one
++function flat_nd_instance(      j, pw, child)
++{
++ split(previous, pw)
++ child = pw[1]
++ for(j = 5; j <= NF - 2; j++) {
++   if($j ~ /^\?-?[0-9]+$/) {
++     $(j+1) = flat_nd($(j+1), child)
++     $(j+2) = flat_nd($(j+2), cur_mod)
++     j += 2
++   }
++ }
++}

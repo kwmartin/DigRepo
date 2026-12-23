@@ -1,0 +1,46 @@
+top: TST_TR_FF
+vdd_v: 0.8
+per_ps: 100.0
+generated: true
+windows:
+  - name: quiet
+    start_after:
+        value: 1.0
+        unit: PER
+    n_periods: 4.0
+    measured_power_w: 7.051506841006126e-05
+    transitions:
+        CLK: 8
+        CLKB: 8
+  - name: active
+    start_after:
+        value: 18.0
+        unit: PER
+    n_periods: 4.0
+    measured_power_w: 0.0001785852304280767
+    transitions:
+        CLK: 8
+        CLKB: 8
+        QN: 4
+        QP: 4
+        STATE: 4
+known_capacitances_f:
+    T: 0.0
+    R: 0.0
+    QP: 1.8400000000000003e-15
+    QN: 1.8400000000000003e-15
+    CLK: 0.0
+solve_for:
+  - STATE
+  - CLKB
+overrides:
+    zero_nodes:
+      - QP_L
+      - QN_L
+    regs_total_capac:
+        STATE: auto
+source:
+    cell: DG_TR_FF
+    model_sha: 1a296963641610f1
+    date: '2026-12-20'
+    spice_wiring: false

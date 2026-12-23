@@ -1,0 +1,61 @@
+# CORDIC_ROT2B: half of stage 2, combinational: S = M -/+ r*OT/2^21 - g*M/2^23, then inverted when INVRT = 1. S: sign + 23 fraction bits.
+#   M, OT 23 fraction bits, never negative; r Booth recoded as in CORDIC_ROT2. GS[2], GS[1], GS[0]: g = 16, 8, 4 (none: 0), the
+#   correction of the amplitude growth r*r/2 of this stage. Its row is inverted without its +1: the result is half an LSB low on
+#   average, so plain inversion (~v = -v - 1) is the negative and no v - 1 is needed.
+block: {name: CORDIC_ROT2B}
+inputs: [{name: M, width: 23}, {name: OT, width: 23}, {name: ONE, width: 7}, {name: TWO, width: 7}, {name: NEG, width: 7}, {name: INVRT, width: 1}, {name: GS, width: 3}]
+outputs: [{name: S, width: 24}]
+cells:
+  BSEL3: {file: bsel3.yml}
+  TI_LO: {sym: diglib28/sym/TI_LO.sym, model: tilo}
+  TI_HI: {sym: diglib28/sym/TI_HI.sym, model: tihi}
+  INV2_1X1: {sym: diglib28/sym/INV2_1X1.sym, model: inv}
+  BUF2_1X1: {sym: diglib28/sym/BUF2_1X1.sym, model: buf}
+  BUF4_1X1: {sym: diglib28/sym/BUF4_1X1.sym, model: buf}
+  BUF6_1X1: {sym: diglib28/sym/BUF6_1X1.sym, model: buf}
+  BUF8_1X1: {sym: diglib28/sym/BUF8_1X1.sym, model: buf}
+  BUF16_1X1: {sym: diglib28/sym/BUF16_1X1.sym, model: buf}
+  EXOR1_2X1: {sym: diglib28/sym/EXOR1_2X1.sym, model: xor2}
+  NOR2_2X1: {sym: diglib28/sym/NOR2_2X1.sym, model: nor2}
+  OR2_2X1: {sym: diglib28/sym/OR2_2X1.sym, model: lut, inputs: [A, B], table: {OUT: 14}}
+  BSEL2: {file: bsel2.yml}
+  CSA16_A3: {sym: km_lib/sym/CSA16_A3.sym, model: csa_a3}
+  CSA24_A3: {sym: km_lib/sym/CSA24_A3.sym, model: csa_a3}
+  CLA24: {sym: km_lib/sym/CLA24.sym, model: cla}
+instances:
+  - {name: TILO, cell: TI_LO, pins: {OUT: Z}}
+  - {name: TIHI, cell: TI_HI, pins: {OUT: O}}
+  - {name: "BUFO[14:0]", cell: BUF6_1X1, pins: {IN: "OT[22:8]", OUT: "OB[22:8]"}}
+  - {name: "BONE[6:0]", cell: BUF6_1X1, pins: {IN: "ONE[6:0]", OUT: "ON[6:0]"}}
+  - {name: "BTWO[6:0]", cell: BUF6_1X1, pins: {IN: "TWO[6:0]", OUT: "TW[6:0]"}}
+  - {name: "BNEG[3:0]", cell: BUF8_1X1, pins: {IN: "NEG[3:0]", OUT: "NG[3:0]"}}
+  - {name: "BNEH[2:0]", cell: BUF16_1X1, pins: {IN: "NEG[6:4]", OUT: "NG[6:4]"}}
+  - {name: "INEG[6:0]", cell: INV2_1X1, pins: {IN: "NG[6:0]", OUT: "NGN[6:0]"}}
+  - {name: BINV, cell: BUF16_1X1, pins: {IN: INVRT, OUT: INVB}}
+  - {name: "D0[2:0]", cell: BSEL2, pins: {S1: "ON[0]", D1: "{Z, OB[22:21]}", S2: "TW[0]", D2: "OB[22:20]", OUT: "U0[2:0]"}}
+  - {name: "D1[4:0]", cell: BSEL2, pins: {S1: "ON[1]", D1: "{Z, OB[22:19]}", S2: "TW[1]", D2: "OB[22:18]", OUT: "U1[4:0]"}}
+  - {name: "D2[6:0]", cell: BSEL2, pins: {S1: "ON[2]", D1: "{Z, OB[22:17]}", S2: "TW[2]", D2: "OB[22:16]", OUT: "U2[6:0]"}}
+  - {name: "D3[8:0]", cell: BSEL2, pins: {S1: "ON[3]", D1: "{Z, OB[22:15]}", S2: "TW[3]", D2: "OB[22:14]", OUT: "U3[8:0]"}}
+  - {name: "D4[10:0]", cell: BSEL2, pins: {S1: "ON[4]", D1: "{Z, OB[22:13]}", S2: "TW[4]", D2: "OB[22:12]", OUT: "U4[10:0]"}}
+  - {name: "D5[12:0]", cell: BSEL2, pins: {S1: "ON[5]", D1: "{Z, OB[22:11]}", S2: "TW[5]", D2: "OB[22:10]", OUT: "U5[12:0]"}}
+  - {name: "D6[14:0]", cell: BSEL2, pins: {S1: "ON[6]", D1: "{Z, OB[22:9]}", S2: "TW[6]", D2: "OB[22:8]", OUT: "U6[14:0]"}}
+  - {name: "X0[2:0]", cell: EXOR1_2X1, pins: {A: "U0[2:0]", B: "NG[0]", OUT: "W0[2:0]"}}
+  - {name: "X1[4:0]", cell: EXOR1_2X1, pins: {A: "U1[4:0]", B: "NG[1]", OUT: "W1[4:0]"}}
+  - {name: "X2[6:0]", cell: EXOR1_2X1, pins: {A: "U2[6:0]", B: "NG[2]", OUT: "W2[6:0]"}}
+  - {name: "X3[8:0]", cell: EXOR1_2X1, pins: {A: "U3[8:0]", B: "NG[3]", OUT: "W3[8:0]"}}
+  - {name: "X4[10:0]", cell: EXOR1_2X1, pins: {A: "U4[10:0]", B: "NG[4]", OUT: "W4[10:0]"}}
+  - {name: "X5[12:0]", cell: EXOR1_2X1, pins: {A: "U5[12:0]", B: "NG[5]", OUT: "W5[12:0]"}}
+  - {name: "X6[14:0]", cell: EXOR1_2X1, pins: {A: "U6[14:0]", B: "NG[6]", OUT: "W6[14:0]"}}
+  - {name: CSA_A, cell: CSA16_A3, pins: {A: "{Z, O, Z, O, Z, O, Z, O, Z, O, NGN[0], NG[0], NG[0], W0[2:0]}", B: "{10{Z}, NGN[1], W1[4:0]}", C: "{8{Z}, NGN[2], W2[6:0]}", SUM: "SA[16:0]", CRY: "CA[16:0]"}}
+  - {name: CSA_B, cell: CSA16_A3, pins: {A: "{6{Z}, NGN[3], W3[8:0]}", B: "{4{Z}, NGN[4], W4[10:0]}", C: "{2{Z}, NGN[5], W5[12:0]}", SUM: "SB[16:0]", CRY: "CB[16:0]"}}
+  - {name: CSA_C, cell: CSA24_A3, pins: {A: "{8{O}, SA[15:0]}", B: "{7{Z}, CA[16:1], NG[0]}", C: "{8{Z}, SB[15:0]}", SUM: "SC[24:0]", CRY: "CC[24:0]"}}
+  - {name: BSGN, cell: BUF2_1X1, pins: {IN: INVRT, OUT: "S[23]"}}
+  - {name: "GB[2:0]", cell: BUF4_1X1, pins: {IN: "GS[2:0]", OUT: "GSB[2:0]"}}
+  - {name: "GR[3:0]", cell: BSEL3, pins: {S1: "GSB[2]", D1: "M[22:19]", S2: "GSB[1]", D2: "{Z, M[22:20]}", S3: "GSB[0]", D3: "{Z, Z, M[22:21]}", OUT: "GP[3:0]"}}
+  - {name: "GI[3:0]", cell: INV2_1X1, pins: {IN: "GP[3:0]", OUT: "GN[3:0]"}}
+  - {name: CSA_G, cell: CSA24_A3, pins: {A: "{Z, M[22:0]}", B: "{8{Z}, NGN[6], W6[14:0]}", C: "{20{O}, GN[3:0]}", SUM: "SG[24:0]", CRY: "CG[24:0]"}}
+  - {name: CSA_D, cell: CSA24_A3, pins: {A: "SG[23:0]", B: "{CG[23:1], Z}", C: "{7{Z}, CB[16:1], NG[1]}", SUM: "SD[24:0]", CRY: "CD[24:0]"}}
+  - {name: CSA_E, cell: CSA24_A3, pins: {A: "SC[23:0]", B: "{CC[23:1], NG[2]}", C: "SD[23:0]", SUM: "SE[24:0]", CRY: "CE[24:0]"}}
+  - {name: CSA_F, cell: CSA24_A3, pins: {A: "SE[23:0]", B: "{CE[23:1], NG[3]}", C: "{CD[23:1], NG[4]}", SUM: "SF[24:0]", CRY: "CF[24:0]"}}
+  - {name: CPA, cell: CLA24, pins: {A: "SF[23:0]", B: "{CF[23:1], NG[5]}", CI: "NG[6]", CO: CO, G: G, P: P, S: "{SX, SV[22:0]}"}}
+  - {name: "NS[22:0]", cell: EXOR1_2X1, pins: {A: "SV[22:0]", B: INVB, OUT: "S[22:0]"}}

@@ -1,0 +1,130 @@
+# Constants are included at beginning of netlist file as for example `define DLY_MTLPY 1.0
+# Note: one of the constants must be PER
+Constants:
+  DLY_MLTPLY: 1.0
+  INIT_TIME: 420
+  HLF_PER: 200
+  PER: 400
+  TWO_PER: 800
+
+# the module name of the module being tested
+Module: REGS
+
+# the instatiation name of the module being tested
+Name: R0
+
+# The file name that the xschem produced as a netlist containg a single symbol being tested
+Infile: REGS_TB.v
+
+# The file name of the final test verilog file
+Outfile: regs_tb.v
+
+# The file for writing nodes to be displayed
+Displayfile: dsplyNds.out
+
+# The file for storing value change dumps (VCD's) int
+Vcdfile: ndsSave.vcd
+
+# parameter values for the test module
+Params:
+- nbits: 16
+
+# widths of the input buses and initial values
+Inputs:
+- name: IN
+  width:
+  - 15
+  - 0
+  init: 16h0000
+- name: SET
+  width:
+  - 15
+  - 0
+  init: 16h4000
+- name: INIT
+  width:
+  - 0
+  - 0
+  init: 1
+- name: CLK
+  width:
+  - 0
+  - 0
+  init: 0
+- name: VDD
+  width:
+  - 0
+  - 0
+  init: 1
+- name: VSS
+  width:
+  - 0
+  - 0
+  init: 0
+
+# widths of the output buses and specification of type (either reg or wire)
+Outputs:
+- name: QP
+  width:
+  - 15
+  - 0
+  type: reg
+- name: QN
+  width:
+  - 15
+  - 0
+  type: wire
+
+# specification of clocks. When per is specifyed as PER, the period is taken
+# as the value of Constants['PER'] specifyed at the beginning of this file
+Clock:
+- clkNm: CLK
+  per: PER
+  initVal: 0
+  delay: 0
+  nmbPers: 10
+
+# the time increment for displaying top level nodes. When 0, displaying top level
+# nodes is disabled
+DisplayIncr: 100
+
+# Top level nodes to be displayed and the desired format
+DisplayNds:
+- name: CLK
+  format: b
+- name: INIT
+  format: b
+- name: SET
+  format: h
+- name: IN
+  format: h
+- name: QP
+  format: h
+- name: QN
+  format: h
+
+# Specs for top level node values. If time 0 is specified, it supersedes values
+# specified in bus specs
+TimeSpcs:
+- tm: 0
+  vls:
+  - [VDD, 1]
+  - [VSS, 0]
+  - [INIT, 1]
+  - [IN, 16h0000]
+  - [SET, 16h4000]
+- tm: PER
+  vls:
+  - [INIT, 0]
+- tm: 2*PER
+  vls:
+  - [IN, 16h0880]
+- tm: PER*4
+  vls:
+  - [IN, 16h0880]
+- tm: 6*PER
+  vls:
+  - [IN, 16hF00F]
+- tm: 8*PER
+  vls:
+   - [IN, 16h0000]

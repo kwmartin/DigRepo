@@ -1,0 +1,55 @@
+# KM_CS_MULT4: one signed product of a 24-bit SIG in carry-save form (designer, 2026-12-03; CarrySave doc/Flow.md 3.9
+# "LDI_RSNTR4's datapath", g = 4 guard bits): S + C = sum of the rows (mod 2^28) = floor-per-row of
+# D[1]*SIG/2^16, D[j] = j*K from KM_COEFF_GEN6 (24-bit), i.e. K*SIG/2^20 at scale 2^4, each of the 5 lower rows floored.
+# Bit-exact reference: CarrySave results/ldi_correction/ldi_v1.py mult24(e, x, 4).
+# Rows (28-bit, sign-extended): V0..V4 of KM_COEFF_MUX4 at their weights, V5*16, and -16*D[8] (= -8K*16) when SIG[23] = 1.
+# Every carry-save adder is 28 bits (designer). Tree of 4 levels (not a chain of 5; same 5 rows):
+#   CSA0 = V0 + V1 + V2;  CSA1 = V4 + 16*V5 - SIG[23]*16*D[8];  CSA2 = CSA0 + V3;  CSA3 = CSA2 + CSA1.SUM;  CSA4 = CSA3 + CSA1.CRY.
+# Only bits [27:0] of each row's SUM, CRY go on (mod 2^28 is exact: the product fits 28 bits signed).
+# Sign buffers (load ratio <= 4, ~/.claude/CLAUDE.md rule 3; 2026-12-03): each row's sign bit V0[7], V1[11], V2[15],
+# V3[19], V4[23] (a KM_MX_16X1B output, INV2_1X1, 0.92 fF) drove its 5-21 sign copies directly (ratio 15.6-65.3);
+# now it drives only a buffer, whose output VnS fills the sign bit and the copies (V0, V1: two BUF20_1X1 each, half
+# the copies each; BUF40_1X1 has no Verilog model).
+block: {name: KM_CS_MULT4, desc: "signed product K*SIG/2^16 (SIG 24-bit) as a 28-bit carry-save pair (S, C)"}
+inputs:
+  - {name: SIG, width: 24}
+  - {name: D, width: [16, 24]}
+outputs:
+  - {name: S, width: 28}
+  - {name: C, width: 28}
+cells:
+  KM_COEFF_MUX4: {file: km_coeff_mux4.yml, sym: km_lib/sym/KM_COEFF_MUX4.sym}
+  CSA28_A3:      {file: csa28_a3.yml, sym: km_lib/sym/CSA28_A3.sym, model: csa_a3}
+  CSA28_A2S1E:   {file: csa28_a2s1e.yml, sym: km_lib/sym/CSA28_A2S1E.sym, model: csa_a2s1e}
+  TI_LO:         {sym: diglib28/sym/TI_LO.sym, model: tilo}
+  BUF20_1X1:     {sym: diglib28/sym/BUF20_1X1.sym, model: buf}
+  BUF16_1X1:     {sym: diglib28/sym/BUF16_1X1.sym, model: buf}
+instances:
+  - {name: TILO_0, cell: TI_LO, level: 0, pins: {OUT: "Z"}, note: "zeros below V5 and D[8] (x16)"}
+  - {name: COEFFMUX, cell: KM_COEFF_MUX4, level: 1,
+     pins: {SIG: "SIG[23:0]", D: "D[15:0][23:0]", V0: "V0[7:0]", V1: "V1[11:0]", V2: "V2[15:0]", V3: "V3[19:0]",
+            V4: "V4[23:0]", V5: "V5[23:0]"},
+     note: "table selections"}
+  - {name: BUFS0A, cell: BUF20_1X1, level: 2, pins: {IN: "V0[7]", OUT: "V0SA"}, note: "V0's sign, copies 27:17"}
+  - {name: BUFS0B, cell: BUF20_1X1, level: 2, pins: {IN: "V0[7]", OUT: "V0SB"}, note: "V0's sign, copies 16:7"}
+  - {name: BUFS1A, cell: BUF20_1X1, level: 2, pins: {IN: "V1[11]", OUT: "V1SA"}, note: "V1's sign, copies 27:19"}
+  - {name: BUFS1B, cell: BUF20_1X1, level: 2, pins: {IN: "V1[11]", OUT: "V1SB"}, note: "V1's sign, copies 18:11"}
+  - {name: BUFS2, cell: BUF20_1X1, level: 2, pins: {IN: "V2[15]", OUT: "V2S"}, note: "V2's sign, 13 copies"}
+  - {name: BUFS3, cell: BUF16_1X1, level: 2, pins: {IN: "V3[19]", OUT: "V3S"}, note: "V3's sign, 9 copies"}
+  - {name: BUFS4, cell: BUF16_1X1, level: 2, pins: {IN: "V4[23]", OUT: "V4S"}, note: "V4's sign, 5 copies"}
+  - {name: CSA0, cell: CSA28_A3, level: 3,
+     pins: {A: "{11{V0SA}, 10{V0SB}, V0[6:0]}", B: "{9{V1SA}, 8{V1SB}, V1[10:0]}", C: "{13{V2S}, V2[14:0]}", SUM: "S0[28:0]", CRY: "CY0[28:0]"},
+     note: "V0 + V1 + V2, sign-extended to 28 bits"}
+  - {name: CSA1, cell: CSA28_A2S1E, level: 3,
+     pins: {A: "{5{V4S}, V4[22:0]}", B: "{V5[23:0], 4{Z}}", C: "{D[8][23:0], 4{Z}}", ENBL: "SIG[23]",
+            SUM: "S1[28:0]", CRY: "CY1[28:0]"},
+     note: "V4 + 16 V5 - 16 D[8] when SIG[23] = 1"}
+  - {name: CSA2, cell: CSA28_A3, level: 4,
+     pins: {A: "S0[27:0]", B: "CY0[27:0]", C: "{9{V3S}, V3[18:0]}", SUM: "S2[28:0]", CRY: "CY2[28:0]"},
+     note: "+ V3"}
+  - {name: CSA3, cell: CSA28_A3, level: 5,
+     pins: {A: "S2[27:0]", B: "CY2[27:0]", C: "S1[27:0]", SUM: "S3[28:0]", CRY: "CY3[28:0]"},
+     note: "+ CSA1's sum"}
+  - {name: CSA4, cell: CSA28_A3, level: 6,
+     pins: {A: "S3[27:0]", B: "CY3[27:0]", C: "CY1[27:0]", SUM: "{S_28, S[27:0]}", CRY: "{C_28, C[27:0]}"},
+     note: "+ CSA1's carry; S_28, C_28 not used"}

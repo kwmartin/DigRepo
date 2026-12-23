@@ -1,0 +1,82 @@
+# Settings and texts of lib/xsch_items.py (the derived items of an xschem schematic: ports, labels, title, instances, their pins).
+# Explained: docs/xsch_items.md. The vocabulary it builds: docs/schem_transforms.md section 4.
+
+# Where a symbol name such as devices/ipin.sym or custom_devs/lab1_pin.sym is looked for, in this order: the
+# XSCHEM_LIBRARY_PATH of /home/martin/.xschem/xschemrc (XSCHEM_SHAREDIR = /usr/local/share/xschem).
+search_path:
+  - /home/martin/.xschem/xschem_library
+  - /usr/local/share/xschem/xschem_library/devices
+  - /home/martin/.xschem/verilogParse/lib/std28_lib
+  - /home/martin/IC_Design/Testbenches/NgSpice/SimLib/std_dig_lib
+  - /home/martin/.xschem/std_dig_lib
+
+# The kind of an instance, from its symbol's type= (in the symbol's K block); any other type is "instance".
+kinds: {ipin: port, opin: port, iopin: port, label: label, logo: title}
+pin_layer: 5            # a symbol's pins are boxes (B records) on layer 5 with a name= property
+
+library: /home/martin/.xschem/verilogParse/lib/std28_lib/km_lib     # checked when the program runs with no path
+lib_root: /home/martin/.xschem/verilogParse/lib/std28_lib     # --check: a relative path not found from here is looked for under it
+report: out/xsch_items/report.yaml
+report_files: 20
+stub:                          # --check: stubs moved off their pins by accident (stub_moves)
+  max_length: 100              # a group of wires longer than this (along x plus along y) is a net, not a stub, and is never moved
+  max_move: 100                # a stub is looked for at most this far from an open pin (along x plus along y)
+  fix_folder: out/xsch_items/fix   # --fix keeps the old file here, as NAME.YYYYMMDD-HHMMSS.sch
+
+# One schematic step by step (`xsch_items.py FILE` or `--example` or `--debug`; docs/xsch_items.md, lib/step_by_step.py).
+example:
+  file: /home/martin/.xschem/verilogParse/lib/std28_lib/km_lib/sch/KM_S2DB_1X2.sch   # small, with an instance turned and mirrored (INV_3)
+  stops: [derive, dangling, floating]
+  steps:
+    - in: load_symbol
+      call: 7
+      what: "a symbol: its type and its pins (the eighth symbol read, diglib28/sym/INV1_1X1.sym, of INV_3)"
+      values: {kind: "what its instances are", names: "its pins", first: "the first pin: name, x, y in the symbol"}
+    - in: place
+      call: 22
+      what: "pin OUT of INV_3 (at 1170 680, 3 quarter turns, mirrored) moved to the schematic: flip, rotate, then shift"
+      values: {x: "x in the symbol", y: "y in the symbol", rot: "quarter turns", flip: "1 = mirrored", sx: "x after the flip",
+               rx: "x after the rotation", ry: "y after the rotation"}
+    - in: derive
+      what: the derived items of the schematic
+      values: {counts: "how many instances of each kind", missing: "symbols not found on the search path"}
+    - in: dangling
+      what: "wire ends that touch no pin and no other wire (a sign of a wrong placement)"
+      values: {n_ends: "wire ends checked", loose: "wire ends touching nothing"}
+    - in: floating
+      what: "pins that touch no wire and no other pin (a label or port: a fault; an instance pin: perhaps left open on purpose)"
+      values: {alone: "(kind, instance, pin, x, y) of each", faults: "of them labels or ports"}
+
+texts:
+  example_head: "The derived items of $file, step by step. The names are the program's variables; compare them in the debugger.\n"
+  example_step: "$name (line $line): $what"
+  example_value: "  $var = $val   $meaning"
+  example_end: "\n$ports ports, $labels labels, $instances instances; $loose of $ends wire ends touch nothing; $floating label or port pins touch nothing (and $joined more are joined to a label by name), $open_pins instance pins touch nothing."
+  debug_head: "Python's debugger, stopped at the start of run; breakpoints at: $stops. Type c to go on, q to quit."
+  summary: "$files schematics under $root in $secs s: $insts instances ($missing with a symbol not found), $ends wire ends, $loose touching nothing; $floating label or port pins touching nothing with a net named nowhere else ($joined more joined by name), $open_pins instance pins open; $stale wires with an out-of-date lab= in $stale_files schematics; $dead ports reaching no instance pin in $dead_files schematics ($dead_bits more with some bits only), $shorts wire groups with two net names, $dups duplicate instance or port names ($dup_labels duplicate label names), $zero zero-length wires"
+  summary_end: "Report: $report"
+  # --check SCH ...: the design rule check (docs/procedures/xschem_drawing.md item 13v)
+  check_head: "$file: $faults faults, $joined labels or ports joined by name only, $open open instance pins"
+  check_nofile: "$file: no such file: 1 fault"
+  check_unread: "$file: cannot be read ($verdict: $detail): 1 fault"
+  check_missing: "  FAULT  symbol not found or unreadable: $symbol"
+  check_loose: "  FAULT  loose wire end at ($x, $y): file line $line, $wire; nearest instance pin: $near"
+  check_floating: "  FAULT  floating $kind $inst ($lab) at ($x, $y): $nowhere named nowhere else; nearest instance pin: $near"
+  check_width: "  FAULT  label $lab ($lw nets) on pin $pin of $inst at ($x, $y), which takes $w nets (x $n copies)"
+  check_dead: "  FAULT  port $name ($lab) at ($x, $y) reaches no instance pin"
+  check_dead_bits: "  warn   port $name ($lab) at ($x, $y): bits $lost reach no instance pin"
+  check_short: "  warn   one group of wires carries different net names $names: one net with two names (a short if they were meant apart), first label at ($x, $y)"
+  check_dup: "  FAULT  $n ${kind}s named $name"
+  check_dup_label: "  warn   $n labels named $name (xschem warns; the netlist is unaffected)"
+  check_zero: "  warn   wire of zero length: file line $line, $wire (xschem drops it on its next real save)"
+  check_stale: "  warn   wire lab= out of date (xschem rewrites it on its next real save): file line $line, $wire; labels on its wires: $names"
+  check_joined: "  name   $kind $inst ($lab) at ($x, $y) touches nothing, joined by name to labels elsewhere"
+  check_open: "  open   pin $pin of $inst at ($x, $y) touches nothing (a fault unless left open on purpose)"
+  check_fixable: "  FIX?   stub of pin $pin of $inst moved off it by accident: --fix moves it by ($dx, $dy) (file lines $lines)"
+  check_fixable_inst: "  FIX?   instance $inst moved off all its stubs by accident: --fix moves it back by ($dx, $dy) (file line $line)"
+  check_unsure: "  ?      pin $pin of $inst: more than one stub could belong to it, or the instance has a label of the wrong net count (its symbol may have changed); not moved"
+  fixed: "FIXED  $file: stub of pin $pin of $inst moved by ($dx, $dy) (file lines $lines)"
+  fixed_inst: "FIXED  $file: instance $inst moved back onto its stubs by ($dx, $dy) (file line $line)"
+  fix_kept: "       the old file is kept as $keep"
+  fix_failed: "$file: --fix not written: after the moves these pins are still open, or the file does not read: $pins"
+  near: "$pin of $inst at ($x, $y), $dist away"

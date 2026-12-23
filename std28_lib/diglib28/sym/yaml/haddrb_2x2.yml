@@ -1,0 +1,153 @@
+globals:
+  attribs:
+  - !!python/tuple
+    - MODEL
+    - HADDRB_2X2
+  - !!python/tuple
+    - LEVEL
+    - CELL
+  - !!python/tuple
+    - PINORDER
+    - CIN A SUM COUT VDD,VSS
+  - !!python/tuple
+    - '@NAME'
+    - HADDRB_2X2
+  - !!python/tuple
+    - REFDES
+    - HADDRB?
+  - !!python/tuple
+    - Model
+    - HADDRB_2X2
+  bounds: !!python/tuple
+  - 0
+  - 0
+  - 140
+  - 80
+  name: HADDRB_2X2
+  sheet: CUSTOM
+  type: composite
+graphics:
+- corner1: !!python/tuple
+  - 10
+  - 10
+  corner2: !!python/tuple
+  - 130
+  - 70
+  type: box
+name: haddrb_2x2
+pins:
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 10
+  - !!python/tuple
+    - 10
+    - 10
+  id: P16
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: VDD,VSS
+    position: !!python/tuple
+    - 10
+    - 10
+    rotate: 0
+    size: 16
+    visible: 0
+  name: VDD,VSS
+  pin_num: 5
+  rotate: 2
+  type: BIDIR
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 30
+  - !!python/tuple
+    - 10
+    - 30
+  id: P4
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: A
+    position: !!python/tuple
+    - 10
+    - 30
+    rotate: 0
+    size: 15
+    visible: 1
+  name: A
+  pin_num: 2
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 50
+  - !!python/tuple
+    - 10
+    - 50
+  id: P6
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: CIN
+    position: !!python/tuple
+    - 10
+    - 50
+    rotate: 0
+    size: 15
+    visible: 1
+  name: CIN
+  pin_num: 1
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 140
+    - 30
+  - !!python/tuple
+    - 130
+    - 30
+  id: P10
+  label:
+    anchor: 8
+    global: 0
+    invert: 0
+    name: COUT
+    position: !!python/tuple
+    - 130
+    - 30
+    rotate: 0
+    size: 15
+    visible: 1
+  name: COUT
+  pin_num: 4
+  rotate: 3
+  type: OUT
+- endpoints:
+  - !!python/tuple
+    - 140
+    - 50
+  - !!python/tuple
+    - 130
+    - 50
+  id: P7
+  label:
+    anchor: 8
+    global: 0
+    invert: 0
+    name: SUM
+    position: !!python/tuple
+    - 130
+    - 50
+    rotate: 0
+    size: 15
+    visible: 1
+  name: SUM
+  pin_num: 3
+  rotate: 3
+  type: OUT

@@ -1,0 +1,39 @@
+# Settings and texts of tools/ddfs_doc.py: the numbers of docs/Lookup_2Stage_DDFS.md and of the specification page
+# docs/specs/sine_cosine_generator_24bit_spec.md (CORDIC4 = TST_CORDIC4, the 24-bit sine and cosine generator).
+
+documents:                                      # template -> the document it fills
+  - [docs/templates/Lookup_2Stage_DDFS.md.tmpl, docs/Lookup_2Stage_DDFS.md]
+  - [docs/templates/sine_cosine_generator_24bit_spec.md.tmpl, docs/specs/sine_cosine_generator_24bit_spec.md]
+pdf: [docs/specs, sine_cosine_generator_24bit_spec.md, sine_cosine_generator_24bit_spec.pdf]   # folder, source, PDF (pandoc)
+pdf_epoch: '1767225600'                         # 2026-01-01: fixed creation date, so the PDF changes only with its text
+saved: results/tst_cordic4/ddfs_numbers.yaml   # the gate-level numbers of the last full run; --fast reads them
+
+examples: [1693607, 4660338, 2796203]          # phases of section 12: 36.34 degrees (the running example), 100, 60
+random_phases: 4194304                          # accuracy: random accumulator values, numpy default_rng(1)
+spurs: {seed: 3, more: 9}                       # the 3 report words of radix16b_model.yaml + 9 random ones (as variants_report.py)
+
+gate:                                           # the gate-level runs (tools/cordic24_check.py's netlist and power())
+  blocks: {ACCUM6: X1/ACCM0, CORDIC6: X1/QD_DDFS}     # instance paths of the two blocks
+  parts:                                        # section 16.3: cell -> its row
+    rot: CORDIC_R16B
+    tx: LOOK_UP_X0C24
+    ty: LOOK_UP_Y0C24
+    acc: ACCUM6
+    c6: CORDIC6
+  random: {seed: 1, skip: 20000}                # random words: random.Random(1) after the 20000 of cordic24_check's first check
+  clock_ghz: 2.5                                # the second clock of the specification
+  latency: {ACCUM6: 1, CORDIC6: 5}              # clock periods (tools/cordic24_check.yaml latency, + the accumulator's register)
+
+texts:
+  start: 'ddfs_doc: $what'
+  model: '  model numbers: $s s'
+  gate: '  gate-level runs: $s s (spectrum, timing, 4 power runs); saved in $path'
+  fast: '  gate-level numbers read from $path (run $date)'
+  spec_same: '  gate-level spectrum at $f of the clock equals the model''s: $spur dBc'
+  wrote: '  wrote $path ($same)'
+  pdf: '  wrote $path'
+  # table rows (Markdown)
+  table_row: '| $head | $cells |'
+  d_row: '| $d | $z0 to $z1 | $g0° to $g1° | $ang | $a |'
+  s1_row: '| $label | $x | $y |'
+  s2_row: '| $i | $e | $w | $x | $y |'

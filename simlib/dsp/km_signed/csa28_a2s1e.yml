@@ -1,0 +1,31 @@
+# CSA28_A2S1E: 28-bit carry-save row, A + B - ENBL*C = SUM + CRY (designer, 2026-12-03; as CSA28_A3, CarrySave
+# doc/Flow.md 3.9 "LDI_RSNTR4's datapath"). Built as the slice CSA8S_A2S1EM1 is, flat over 28 bits:
+# C goes through NAND1_2X1 with the buffered ENBL (CN = ~(ENBL*C)) and a BUF4_1X1 (CB) into EXOR_3X1 / AB_AC_BC;
+# CRY[0] = 1 (TI_HI): A + B + ~(ENBL*C) + 1 = A + B - ENBL*C (ENBL = 0: ~0 + 1 = 0).
+# SUM[28] = buffered copy of SUM[27]; CRY[28] = carry out of column 27. ENBL buffer size to be set by the load-ratio rule.
+block: {name: CSA28_A2S1E, desc: "28-bit carry-save adder row, A + B - ENBL*C = SUM + CRY"}
+inputs:
+  - {name: A, width: 28}
+  - {name: B, width: 28}
+  - {name: C, width: 28}
+  - {name: ENBL, width: 1}
+outputs:
+  - {name: SUM, width: 29}
+  - {name: CRY, width: 29}
+cells:
+  BUF16_1X1: {sym: diglib28/sym/BUF16_1X1.sym, model: buf}
+  NAND1_2X1: {sym: diglib28/sym/NAND1_2X1.sym, model: nand2}
+  BUF4_1X1:  {sym: diglib28/sym/BUF4_1X1.sym, model: buf}
+  EXOR_3X1:  {sym: cstmdig28/sym/EXOR_3X1.sym, model: xor3}
+  AB_AC_BC:  {sym: cstmdig28/sym/AB_AC_BC.sym, model: maj3}
+  TI_HI:     {sym: diglib28/sym/TI_HI.sym, model: tihi}
+instances:
+  - {name: BUFE, cell: BUF16_1X1, level: 1, pins: {IN: "ENBL", OUT: "ENBB"}, note: "ENBL to the 28 NANDs"}
+  - {name: "ND[27:0]", cell: NAND1_2X1, level: 2, pins: {A: "C[27:0]", B: "ENBB", OUT: "CN[27:0]"}, note: "~(ENBL*C)"}
+  - {name: "BFR[27:0]", cell: BUF4_1X1, level: 3, pins: {IN: "CN[27:0]", OUT: "CB[27:0]"}, note: "drives XOR and MAJ"}
+  - {name: "XOR[27:0]", cell: EXOR_3X1, level: 4, pins: {A: "A[27:0]", B: "B[27:0]", C: "CB[27:0]", OUT: "SUM[27:0]"},
+     note: "sum bits"}
+  - {name: "MAJ[27:0]", cell: AB_AC_BC, level: 4, pins: {A: "A[27:0]", B: "B[27:0]", C: "CB[27:0]", OUT: "CRY[28:1]"},
+     note: "carry bits, shifted one column left"}
+  - {name: TIHI_0, cell: TI_HI, level: 0, pins: {OUT: "CRY[0]"}, note: "CRY[0] = 1: the +1 of the subtraction"}
+  - {name: BUF_1, cell: BUF4_1X1, level: 5, pins: {IN: "SUM[27]", OUT: "SUM[28]"}, note: "sign copy"}

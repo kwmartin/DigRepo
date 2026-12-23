@@ -1,0 +1,47 @@
+top: TST_DS_3X2
+vdd_v: 0.8
+per_ps: 100.0
+generated: true
+windows:
+  - name: quiet
+    start_after:
+        value: 2.0
+        unit: PER
+    n_periods: 4.0
+    measured_power_w: 2.477435330650308e-05
+    transitions:
+        CLK: 8
+        CLKB: 8
+  - name: active
+    start_after:
+        value: 10.0
+        unit: PER
+    n_periods: 4.0
+    measured_power_w: 0.00012515828134899304
+    transitions:
+        CLK: 8
+        CLKB: 8
+        D: 4
+        QN: 4
+        QP: 4
+        STATE: 4
+known_capacitances_f:
+    D: 0.0
+    S: 0.0
+    QP: 1.8400000000000003e-15
+    QN: 1.8400000000000003e-15
+    CLK: 0.0
+solve_for:
+  - STATE
+  - CLKB
+overrides:
+    zero_nodes:
+      - QP_L
+      - QN_L
+    regs_total_capac:
+        STATE: auto
+source:
+    cell: DG_DS_3X2
+    model_sha: 7dfcb76f834bc27d
+    date: '2026-12-20'
+    spice_wiring: false

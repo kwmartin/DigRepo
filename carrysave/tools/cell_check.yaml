@@ -1,0 +1,55 @@
+# Settings and text templates for tools/cell_check.py (procedure cell-check, CarrySave docs/procedures/cell_check.md,
+# checks C1-C4; plan ~/.claude/plans/lucid-verilog-sentry.md).
+
+verilog_parse: /home/martin/.xschem/verilogParse       # the flow whose fix-ups and file list are used
+std28_lib: /home/martin/.xschem/verilogParse/lib/std28_lib
+model_libs: [diglib28_vl.v, cstm_diglib28_vl.v]        # leaf-model files in std28_lib (the -l files)
+tech_include: TECH_DIG.inc                              # included in front of a model for verilator
+iverilog: [iverilog, -g2012, -pfileline=1, -tnull]      # elaborate only (no code); flags as the flow's runTmplt
+verilator: [verilator, --lint-only, -Wall, -Wno-DECLFILENAME]
+# House style of the library models, not errors: suppressed in verilator (matched on the message text).
+# CLKB (the gated internal clock of the self-clock-gated flip-flop models) is kept although nothing reads
+# it in the module: it may be used by the power estimation (designer 2026-11-29); never report it unused.
+verilator_config: |
+  `verilator_config
+  lint_off -rule UNUSEDPARAM -file "*" -match "*'circuit'*"
+  lint_off -rule UNUSEDPARAM -file "*" -match "*'spiceprefix'*"
+  lint_off -rule UNUSEDSIGNAL -file "*" -match "*'VDD'*"
+  lint_off -rule UNUSEDSIGNAL -file "*" -match "*'VSS'*"
+  lint_off -rule BLKSEQ -file "*" -match "*"
+  lint_off -rule SYNCASYNCNET -file "*" -match "*ENBL*"
+  lint_off -rule UNUSEDSIGNAL -file "*" -match "*'CLKB'*"
+timeout: 120                                            # seconds, for each external command
+
+# iverilog message -> check (docs/procedures/cell_check.md); the first pattern that matches wins.
+classify:
+  - [C2, 'Unknown module type']
+  - [C1, 'expects \d+ bit\(s\), given \d+']
+  - [C1, '[Pp]ort .* (is not a port|not found|too many|Wrong number)']
+  - [C1, 'port count|ports? (expected|given)']
+  - [C3, 'syntax error|Syntax in|Invalid simple path|Unable to bind|is not declared|Unknown']
+  - [C1, 'parameter .* not found']
+
+msg:
+  header: |
+    cell_check $cell   ($when)
+    netlist: $netlist
+    report:  $report
+  section: "\n== $title\n"
+  finding: "  [$check] $text\n"
+  where: "        at $where\n"
+  line: "        > $line\n"
+  port_count: "instance $inst of $mod connects $got pins, but $mod has $want ports (positional: every pin after the first difference lands on the wrong port)"
+  orphan: "module $mod is in the netlist but nothing instantiates it (a parent's MODEL= may name another module); elaborated as an extra root"
+  model_override: "instance $inst in $sch: MODEL=$model, but its symbol $sym says MODEL=$tmpl (Verilog will instantiate $model)"
+  no_ver_lib: "module $mod (hierarchical, in the netlist) has no $file; run: vy $vp/lib/module_index.py refresh $mod"
+  lint_none: "  no changed models used by this cell (nothing to lint)\n"
+  sensitivity: "$mod: always @($lst) reads $missing, which is not in its list (changes of it are missed)"
+  lint_ok: "  $mod: no lint findings\n"
+  tool_fail: "  $tool failed to run: $err\n"
+  summary: "\n$nerr error(s), $ncheck check(s), $ninfo info line(s); exit $code\n"
+titles:
+  elaborate: "Elaboration (iverilog, the flow's netlist and file list): C1 port mismatches, C2 missing modules, C3 syntax"
+  models: "MODEL attributes against the symbols' templates (C1)"
+  ver_lib: "Hierarchical modules without a ver_lib file (C2)"
+  lint: "Lint of changed models (verilator): C3, C4"

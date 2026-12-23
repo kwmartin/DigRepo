@@ -1,0 +1,9 @@
+# Next-value equations (L0_IN, docs/FlipFlop_101.md section 6) for the registered
+# flip-flops whose Verilog model states none (no 'assign L0_IN') and that are
+# not in TstSchems/ff_generation_list.yml. In the models' port names.
+# Read by ff_directed.next_function. 2026-10-21.
+DG_DR_3X2: 'D'
+DG_DS_3X2: 'D'
+DG_DX_4X2: 'D'
+DG_TR_FF: 'T ? ~STATE : STATE'
+DG_TDR_6X2: 'L ? D : (T ? ~STATE : STATE)'      # D is the symbol's LI

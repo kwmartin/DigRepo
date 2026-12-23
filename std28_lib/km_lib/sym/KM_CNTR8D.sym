@@ -1,0 +1,40 @@
+v {xschem version=3.4.7 file_version=1.2
+* xschem is copyright 2022 Stefan Frederik Shippers
+* converted from Viewdraw V51
+}
+G {}
+K {type=subcircuit
+format="@spiceprefix@name @pinlist  @symname "
+verilog_format="@MODEL #( .circuit( \\"@circuit\\\\\\" ) ) @name ( @pinlist );"
+template="name=X1 spiceprefix=X circuit=subcirc MODEL=KM_CNTR8D"
+generic_type="VDD=string VSS=string MODEL=string circuit=string"
+extra="MODEL circuit spiceprefix"
+verilog_netlist=true
+schematic=../std28_lib/km_lib/sch/KM_CNTR8D.sch
+}
+V {}
+S {}
+E {}
+L 4 0 70 10 70 {}
+L 4 0 30 10 30 {}
+L 4 0 50 10 50 {}
+L 4 190 70 200 70 {}
+L 4 190 50 200 50 {}
+L 4 0 90 10 90 {}
+L 4 190 30 200 30 {}
+B 4 10 10 190 90 {fill=false}
+B 5 -2.5 27.5 2.5 32.5 {name=D[7:0] dir=in sim_pinnumber=0}
+B 5 -2.5 47.5 2.5 52.5 {name=INIT dir=in sim_pinnumber=1}
+B 5 -2.5 67.5 2.5 72.5 {name=CLK dir=in sim_pinnumber=2}
+B 5 197.5 27.5 202.5 32.5 {name=LD dir=out sim_pinnumber=4}
+B 5 197.5 67.5 202.5 72.5 {name=QN[7:0] dir=out sim_pinnumber=5}
+B 5 197.5 47.5 202.5 52.5 {name=QP[7:0] dir=out sim_pinnumber=6}
+B 5 -2.5 87.5 2.5 92.5 {name=VDD,VSS dir=in sim_pinnumber=7}
+T {CLK} 12 70 0 0 0.2 0.2 {vcenter=true}
+T {D[7:0]} 12 30 0 0 0.2 0.2 {vcenter=true}
+T {INIT} 12 50 0 0 0.2 0.2 {vcenter=true}
+T {QN[7:0]} 188 70 0 1 0.2 0.2 {vcenter=true}
+T {QP[7:0]} 188 50 0 1 0.2 0.2 {vcenter=true}
+T {LD} 188 30 0 1 0.2 0.2 {vcenter=true}
+T {@name} 72.5 12.5 0 0 0.2 0.2 {}
+T {@symname} 72.5 75 0 0 0.2 0.2 {}

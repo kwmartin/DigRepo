@@ -1,0 +1,141 @@
+globals:
+  attribs:
+  - !!python/tuple
+    - NV
+    - '20'
+  - !!python/tuple
+    - NH
+    - '20'
+  - !!python/tuple
+    - LEVEL
+    - STD
+  - !!python/tuple
+    - PINORDER
+    - CA CB CSUB
+  - !!python/tuple
+    - PREFIX
+    - X
+  - !!python/tuple
+    - ORDER
+    - MODEL1$ NH= NV= M=
+  - !!python/tuple
+    - REFDES
+    - C?
+  - !!python/tuple
+    - MODEL1
+    - CRTMOM
+  - !!python/tuple
+    - M
+    - '1'
+  - !!python/tuple
+    - C
+    - 26F
+  - !!python/tuple
+    - InstanceParameters
+    - NH=#[NH] NV=#[NV] M=#[M]
+  bounds: !!python/tuple
+  - 0
+  - 0
+  - 100
+  - 50
+  sheet: CUSTOM
+  type: module
+graphics:
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '42'
+    - '10'
+  - !!python/tuple
+    - '42'
+    - '50'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '40'
+    - '50'
+  - !!python/tuple
+    - '40'
+    - '10'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '60'
+    - '50'
+  - !!python/tuple
+    - '60'
+    - '10'
+  type: polyline
+name: cap_mom
+pins:
+- endpoints:
+  - !!python/tuple
+    - 100
+    - 30
+  - !!python/tuple
+    - 60
+    - 30
+  id: P2
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: CA
+    position: !!python/tuple
+    - 80
+    - 40
+    rotate: 1
+    size: 10
+    visible: 0
+  name: CA
+  pin_num: 1
+  rotate: 3
+  type: BIDIR
+- endpoints:
+  - !!python/tuple
+    - 40
+    - 0
+  - !!python/tuple
+    - 40
+    - 10
+  id: P6
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: CSUB
+    position: !!python/tuple
+    - 40
+    - 0
+    rotate: 0
+    size: 16
+    visible: 0
+  name: CSUB
+  pin_num: 3
+  rotate: 1
+  type: BIDIR
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 30
+  - !!python/tuple
+    - 40
+    - 30
+  id: P1
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: CB
+    position: !!python/tuple
+    - 30
+    - 40
+    rotate: 1
+    size: 10
+    visible: 0
+  name: CB
+  pin_num: 2
+  rotate: 2
+  type: BIDIR

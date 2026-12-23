@@ -1,0 +1,39 @@
+* Divider: ${cell} (${technology}), quiet-ticking-latches.md group D.
+* Written by SimLib/characterize_divider.py on ${date}; runs directly:
+*   cd TechCal/${technology}/${deck_dir} && ngspice -b ${deck}
+*
+* The clock pins are driven by IDL_INV1 (IR = ${ir}, IF = ${i_f}, from
+* tech_constants.yml) on their own supply VDDI, so that the energy drawn from
+* VDD is the cell's alone. ${clock_text}
+* Load ${cl} on every output.
+* Start: the model's initial block (.ic ${ic_text}).
+.option ${options}
+.temp ${temp_c}
+
+${model_includes}
+
+.param
+${param_lines}
++ VDD=${vdd}
++ IRP=${ir}
++ IFP=${i_f}
++ PER=${per}
+
+* the clock drivers, from ${idl_source}
+${idl_subckts}
+* the cell, from xschem's netlist of ${schematic}
+${cell_subckts}
+XDUT ${dut_nodes} ${cell}
+${load_caps}
+${drivers}
+VVDD VDD 0 'VDD'
+VVDDI VDDI 0 'VDD'
+VVSS VSS 0 0
+${ic_block}
+
+.control
+pre_osdi ${osdi}
+${analysis}
+.endc
+
+.end

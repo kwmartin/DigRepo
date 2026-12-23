@@ -1,0 +1,131 @@
+# Settings and texts of models/cordic/radix16_model.py (the 4-bit rotation stage of the Cordic plus one multiplication).
+# Angles are in units of 2^-21 rad unless noted; X, Y are fixed point, 1.0 = 2^(fraction bits).
+
+angle:
+  thresholds: [5, 15, 25, 36, 46, 56]       # |d| = how many of these are <= m (m: the 6-bit size of z >> 6)
+  arcsin_extra: [0, 0, 0, 1, 1, 3, 5]       # arcsin(|d|/256) - 8192*|d|, checked against math.asin at start
+  z_shifts: [3, 2, -1, -4, -8]              # z * 3217/256 = z*(8 + 4 + 1/2 + 1/16 + 1/256), in place of z * 4*pi
+  frac: 8                                   # fraction bits kept in the angle adder (all of them)
+  r_bits: 14                                # width of r, two's complement
+  units: 21                                 # r's LSB is 2^-21 rad
+
+# |d| as two shifted copies, d*d as three (each 0 or a power of two; index |d|). b_neg: second copy is subtracted.
+digit:
+  a: [0, 1, 2, 4, 4, 4, 4]
+  b: [0, 0, 0, 1, 0, 1, 2]
+  b_neg: [0, 0, 0, 1, 0, 0, 0]
+  sq1: [0, 1, 0, 1, 0, 1, 0]
+  sq2: [0, 0, 4, 8, 0, 8, 4]
+  sq3: [0, 0, 0, 0, 16, 16, 32]
+
+# Table entry = cos, sin of the slice centre * (1 - 2^gain_log2 / 4): centres the uncorrected gain error of stage 2,
+# whose largest r is 2^-8.87 rad, r*r = 2^-17.74.
+table: {gain_log2: -17.74}
+
+# Widths (each is a decision for the designer, docs/procedures/python_sim.md section 1 step 4). Every bus is two's
+# complement with 1 sign bit, so its width is 1 + its fraction bits.
+#   tab, mid, out: fraction bits of X0/Y0, X1/Y1, X2/Y2 (rounded to nearest at mid and out)
+#   row1, row2:    fraction bits kept in the rows of the adders of stage 1, stage 2 (copies truncated there);
+#                  full = none dropped
+#   drop: the table amplitude is 1 - drop*2^-20 instead of 1.0. With one sign bit the largest value is 1.0 minus one
+#         unit, so a result that rounds to +1.0 (near 0 and the quarter turns) wraps to -1.0; drop leaves room.
+# Chosen by the designer, 2026-12-15: 21-bit buses, rows kept to 23 fraction bits. These are the defaults of run().
+chosen: {tab: 20, mid: 20, out: 20, row1: 23, row2: 23, drop: 4}
+
+variants:
+  - {name: "full rows, drop 0",  tab: 20, mid: 20, out: 20, row1: full, row2: full, drop: 0}
+  - {name: "rows 22, drop 0",    tab: 20, mid: 20, out: 20, row1: 22, row2: 22, drop: 0}
+  - {name: full rows,            tab: 20, mid: 20, out: 20, row1: full, row2: full, drop: 4}
+  - {name: rows 21,              tab: 20, mid: 20, out: 20, row1: 21, row2: 21, drop: 4}
+  - {name: rows 22,              tab: 20, mid: 20, out: 20, row1: 22, row2: 22, drop: 4}
+  - {name: rows 23,              tab: 20, mid: 20, out: 20, row1: 23, row2: 23, drop: 4}
+  - {name: rows 24,              tab: 20, mid: 20, out: 20, row1: 24, row2: 24, drop: 4}
+  - {name: "mid 22, rows 24",    tab: 20, mid: 22, out: 20, row1: 24, row2: 24, drop: 4}
+  - {name: "tab+mid 22, rows 24", tab: 22, mid: 22, out: 20, row1: 24, row2: 24, drop: 4}
+  - {name: "20-bit buses, rows 22", tab: 19, mid: 19, out: 19, row1: 22, row2: 22, drop: 8}
+
+# One phase step by step (`radix16_model.py PHASE [--debug]`; docs/radix16_model.md).
+# stops: the functions the debugger stops in (outer.inner: a function inside another); run is always the first stop.
+# steps: the printed steps. in: the function; call: which call of it, 0 = the first; values: its variables at its end.
+example:
+  phase: 105850
+  stops: [angle, stage1, stage1.half, stage2, stage2.half]
+  steps:
+    - in: run
+      what: split the phase and read the tables
+      values: {s0: "bit 17: odd eighth of the turn", s1: "bit 18: odd quarter", s2: "bit 19: second half", sl: "table slice", swap: "1 = X and Y exchanged",
+               X0: "cosine of the slice's middle x 2^20", Y0: "sine of the slice's middle x 2^20"}
+    - in: angle
+      what: choose d, and find the angle r left for stage 2
+      values: {z: "fine angle: distance from the slice's middle, phase steps", zt: "its top 7 bits", neg: "1 = z is negative", m: "size of zt", mag: "|d|",
+               a: "stage 1 angle, units of 2^-21 rad", const: "minus that angle, with 8 more fraction bits, + 128 for rounding",
+               rows: "5 shifted copies of z, then const", total: "their sum", r: "angle left for stage 2, units of 2^-21 rad"}
+    - in: stage1.half
+      call: 0
+      what: "stage 1, X1: main = X0, other = Y0"
+      values: {main: "X0", other: "Y0", sgn: "1 = subtract the d part", row_a: "a x Y0 / 2^8, 23 fraction bits", row_b: "b x Y0 / 2^8", sub_b: "1 = subtract row_b",
+               row_sq1: "sq1 x X0 / 2^17", row_sq2: "sq2 x X0 / 2^17", row_sq3: "sq3 x X0 / 2^17"}
+    - in: finish
+      call: 0
+      what: "stage 1, X1: add the rows and round"
+      values: {rows: "X0 x 8 + 4, then the 5 rows (subtracted ones inverted)", s: "the sum, 23 fraction bits", result: "X1, 20 fraction bits"}
+    - in: stage1.half
+      call: 1
+      what: "stage 1, Y1: main = Y0, other = X0"
+      values: {main: "Y0", other: "X0", sgn: "1 = subtract the d part", row_a: "a x X0 / 2^8, 23 fraction bits", row_b: "b x X0 / 2^8", sub_b: "1 = subtract row_b",
+               row_sq1: "sq1 x Y0 / 2^17", row_sq2: "sq2 x Y0 / 2^17", row_sq3: "sq3 x Y0 / 2^17"}
+    - in: finish
+      call: 1
+      what: "stage 1, Y1: add the rows and round"
+      values: {rows: "Y0 x 8 + 4, then the 5 rows (subtracted ones inverted)", s: "the sum, 23 fraction bits", result: "Y1, 20 fraction bits"}
+    - in: stage2
+      what: cut r into 7 digits
+      values: {r: "the angle left", digs: "its digits, lowest first; digit i is worth 4^i"}
+    - in: stage2.half
+      call: 0
+      what: "stage 2, X2: main = X1, other = Y1"
+      values: {main: "X1", other: "Y1", flip: "1 = a positive digit's row is subtracted", t: "one (row, 1 = subtract) per digit"}
+    - in: finish
+      call: 2
+      what: "stage 2, X2: add the rows and round"
+      values: {rows: "X1 x 8 + 4, then the 7 rows (subtracted ones inverted)", s: "the sum, 23 fraction bits", result: "X2, 20 fraction bits"}
+    - in: stage2.half
+      call: 1
+      what: "stage 2, Y2: main = Y1, other = X1"
+      values: {main: "Y1", other: "X1", flip: "1 = a positive digit's row is subtracted", t: "one (row, 1 = subtract) per digit"}
+    - in: finish
+      call: 3
+      what: "stage 2, Y2: add the rows and round"
+      values: {rows: "Y1 x 8 + 4, then the 7 rows (subtracted ones inverted)", s: "the sum, 23 fraction bits", result: "Y2, 20 fraction bits"}
+    - in: run
+      what: put the signs on
+      values: {X3: "the final X", Y3: "the final Y"}
+
+texts:
+  example_head: "Phase P = $P of 1048576 = $deg degrees. The names are the program's variables; compare them in the debugger."
+  example_step: |
+
+    $name (line $line): $what
+  example_value: "  $var = $val   $meaning"
+  example_end: |
+
+    Exact cosine and sine x 2^20: $x, $y (the tables are made 4 units small on purpose: drop)
+  debug_head: |
+
+    Debugger. Stops: the start of run, then $stops (line numbers in brackets).
+    n = next line   s = step into a call   c = go on to the next stop   r = run to the end of this function
+    p NAME = print a variable   l = list the code   q = quit
+  checks: |
+    Checks, all $n phases of one turn:
+      carry-save adder against csA3 of lib/TwosCmpltLib.py: $csa wrong of $ncsa random cases
+      r from the adder rows against the direct formula: $rbad wrong
+      X2, Y2 of variant "full rows, drop 0" against the direct formulas: $xybad wrong
+      range of d: $drng; of r (units of 2^-21 rad): $rrng
+  header: |
+
+    Errors are in units of 2^-20 of full scale, against exact cos and sin (times 1 - drop*2^-20). Spurs: largest line other than the tone,
+    dB relative to it, from an FFT over all $n phases (the same set of lines for every odd phase step).
+    rows: numbers added in stage 1 + stage 2. over: results that did not fit the bus and wrapped.
+    range: smallest and largest X or Y before the output inversion, in units of 2^-20.
+    $name  max|e|    rms    mean  spur X+jY  spur X   rows   over  range
+  row: "$name $mx $rms $mean $spc $spx  $rows $over  $rng"

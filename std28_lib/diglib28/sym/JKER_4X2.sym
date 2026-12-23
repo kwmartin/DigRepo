@@ -1,0 +1,44 @@
+v {xschem version=3.4.8RC file_version=1.3
+* xschem is copyright 2022 Stefan Frederik Shippers
+* converted from Viewdraw V51
+}
+G {}
+K {
+type=subcircuit
+format="@spiceprefix@name @pinlist  @symname "
+verilog_format="@MODEL @name ( @pinlist );"
+template="name=X1 spiceprefix=X MODEL=DG_JKER_4X2 circuit=sync"
+generic_type="VDD=string VSS=string MODEL=string circuit=string"
+extra="MODEL circuit"
+verilog_netlist=true
+schematic=../std28_lib/diglib28/sch/JKER_4X2.sch
+verilog_primitive = true
+}
+V {}
+S {}
+F {}
+E {}
+L 4 0 30 10 30 {}
+L 4 0 50 10 50 {}
+L 4 0 70 10 70 {}
+L 4 0 90 10 90 {}
+L 4 70 30 80 30 {}
+L 4 70 50 80 50 {}
+L 4 0 110 10 110 {}
+B 4 10 10 70 110 {fill=false}
+B 5 -2.5 27.5 2.5 32.5 {name=J dir=in sim_pinnumber=0}
+B 5 -2.5 47.5 2.5 52.5 {name=K dir=in sim_pinnumber=1}
+B 5 -2.5 67.5 2.5 72.5 {name=R dir=in sim_pinnumber=2}
+B 5 -2.5 87.5 2.5 92.5 {name=CLK dir=in sim_pinnumber=3}
+B 5 77.5 27.5 82.5 32.5 {name=QP dir=out sim_pinnumber=4}
+B 5 77.5 47.5 82.5 52.5 {name=QN dir=out sim_pinnumber=5}
+B 5 -2.5 107.5 2.5 112.5 {name=VDD,VSS dir=in sim_pinnumber=6}
+T {J} 12 30 0 0 0.2 0.2 {vcenter=true}
+T {K} 12 50 0 0 0.2 0.2 {vcenter=true}
+T {R} 12 70 0 0 0.2 0.2 {vcenter=true}
+T {CLK} 12 90 0 0 0.2 0.2 {vcenter=true}
+T {QP} 68 30 0 1 0.2 0.2 {vcenter=true}
+T {QN} 68 50 0 1 0.2 0.2 {vcenter=true}
+T {4} 85 35 0 0 0.2 0.2 {font=Monospace}
+T {@name} 25 -5 0 0 0.25 0.25 {}
+T {@symname} 5 120 0 0 0.2 0.2 {}

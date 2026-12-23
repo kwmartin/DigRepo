@@ -1,0 +1,186 @@
+ungated: DG_DLUR_6X2
+gated: DG_DLEUR_6X2
+timing_case: TC_late
+phase_per: 0.56
+seed: 1
+periods: 54
+alias: {}
+pins:
+  clock:
+  - CP
+  comp: []
+  async_high:
+  - R
+  async_low: []
+  static_low: []
+  static_high: []
+  data:
+  - U
+  - L
+  - LI
+  - D
+  out:
+  - QP
+  - QN
+per_ps: 100.0
+init_time_ps: 100.0
+criteria_sha1: 89a44ed383d169355ee120dbe0a6c3c7233fc25d
+iverilog_flags:
+- -g2005
+models:
+  DG_DLUR_6X2:
+    file: /home/martin/.xschem/std28_lib/diglib28_vl.v
+    sha1: 78194671ff6c5caa6df8844d09fbb0e9bfb038b7
+  DG_DLEUR_6X2:
+    file: /home/martin/.xschem/std28_lib/diglib28_vl.v
+    sha1: 42f0d409cff7192f349249ec107ff2cfa3836264
+events_ps:
+  210.0:
+    R: 1
+  234.0:
+    __async_check: 0
+  235.0:
+    R: 0
+  356.0:
+    U: 1
+    D: 1
+  456.0:
+    D: 0
+  556.0:
+    L: 1
+    LI: 1
+  656.0:
+    L: 0
+    LI: 0
+  756.0:
+    D: 1
+  856.0:
+    L: 1
+    D: 0
+  956.0:
+    LI: 1
+  1056.0:
+    LI: 0
+  1156.0:
+    L: 0
+    D: 1
+  1256.0:
+    LI: 1
+    D: 0
+  1356.0:
+    L: 1
+  1456.0:
+    L: 0
+  1556.0:
+    LI: 0
+    D: 1
+  1656.0:
+    U: 0
+    D: 0
+  1756.0:
+    U: 1
+  1956.0:
+    L: 1
+    LI: 1
+  2056.0:
+    U: 0
+    L: 0
+    LI: 0
+  2156.0:
+    U: 1
+    L: 1
+  2256.0:
+    L: 0
+  2356.0:
+    D: 1
+  2456.0:
+    U: 0
+    D: 0
+  2556.0:
+    U: 1
+    LI: 1
+  2656.0:
+    LI: 0
+  2756.0:
+    LI: 1
+    D: 1
+  2856.0:
+    U: 0
+    L: 1
+    LI: 0
+    D: 0
+  2956.0:
+    U: 1
+    D: 1
+  3056.0:
+    U: 0
+    D: 0
+  3156.0:
+    U: 1
+    LI: 1
+  3356.0:
+    L: 0
+    LI: 0
+  3456.0:
+    L: 1
+  3556.0:
+    LI: 1
+  3756.0:
+    LI: 0
+  3956.0:
+    L: 0
+    D: 1
+  4056.0:
+    L: 1
+    LI: 1
+    D: 0
+  4156.0:
+    L: 0
+  4256.0:
+    U: 0
+  4356.0:
+    U: 1
+    L: 1
+  4556.0:
+    LI: 0
+    D: 1
+  4656.0:
+    L: 0
+    LI: 1
+    D: 0
+  4756.0:
+    L: 1
+  4856.0:
+    L: 0
+    LI: 0
+    D: 1
+  4956.0:
+    D: 0
+  5056.0:
+    U: 0
+    L: 1
+    LI: 1
+  5156.0:
+    U: 1
+  5256.0:
+    L: 0
+    LI: 0
+    D: 1
+  5356.0:
+    L: 1
+    D: 0
+  5456.0:
+    LI: 1
+  5510.0:
+    R: 1
+  5534.0:
+    __async_check: 0
+  5535.0:
+    R: 0
+run_end_ps: 5650.0
+directed:
+  periods: 54
+  path_cases: 32
+  max_simultaneous: 2
+  path_targets: 32
+  setup_periods: 22

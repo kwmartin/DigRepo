@@ -1,0 +1,198 @@
+globals:
+  attribs:
+  - !!python/tuple
+    - MODEL
+    - STD_SNGL2DIFF_1X2
+  - !!python/tuple
+    - LEVEL
+    - CELL
+  - !!python/tuple
+    - PINORDER
+    - IN OUTP OUTN  VDD,VSS
+  - !!python/tuple
+    - REFDES
+    - S2D_?
+  - !!python/tuple
+    - '@NAME'
+    - SNGL2DIFF_1X2
+  - !!python/tuple
+    - Model
+    - STD_SNGL2DIFF_1X2
+  bounds: !!python/tuple
+  - 0
+  - 0
+  - 60
+  - 60
+  name: SNGL2DIFF_1X2
+  sheet: CUSTOM
+  type: composite
+graphics:
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '30'
+    - '20'
+  - !!python/tuple
+    - '20'
+    - '20'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '30'
+    - '40'
+  - !!python/tuple
+    - '20'
+    - '40'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '50'
+    - '30'
+  - !!python/tuple
+    - '10'
+    - '5'
+  type: polyline
+- center: !!python/tuple
+  - 45.0
+  - 20.0
+  radius: 5.0
+  type: circle
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '25'
+    - '35'
+  - !!python/tuple
+    - '25'
+    - '45'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '10'
+    - '55'
+  - !!python/tuple
+    - '50'
+    - '30'
+  type: polyline
+- anchor: 8
+  location: !!python/tuple
+  - 60
+  - 45
+  rotation: 0
+  size: 10
+  type: text
+  value: '4'
+- anchor: 8
+  location: !!python/tuple
+  - 60
+  - 15
+  rotation: 0
+  size: 10
+  type: text
+  value: '4'
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '10'
+    - '5'
+  - !!python/tuple
+    - '10'
+    - '55'
+  type: polyline
+name: sngl2diff_1x2
+pins:
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 30
+  - !!python/tuple
+    - 10
+    - 30
+  id: P10
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: IN
+    position: !!python/tuple
+    - 10
+    - 30
+    rotate: 0
+    size: 12
+    visible: 1
+  name: IN
+  pin_num: 1
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 60
+    - 40
+  - !!python/tuple
+    - 35
+    - 40
+  id: P21
+  label:
+    anchor: 8
+    global: 0
+    invert: 0
+    name: OUTP
+    position: !!python/tuple
+    - 45
+    - 45
+    rotate: 0
+    size: 12
+    visible: 0
+  name: OUTP
+  pin_num: 2
+  rotate: 3
+  type: OUT
+- endpoints:
+  - !!python/tuple
+    - 60
+    - 20
+  - !!python/tuple
+    - 50
+    - 20
+  id: P24
+  label:
+    anchor: 8
+    global: 0
+    invert: 0
+    name: OUTN
+    position: !!python/tuple
+    - 45
+    - 15
+    rotate: 0
+    size: 12
+    visible: 0
+  name: OUTN
+  pin_num: 3
+  rotate: 3
+  type: OUT
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 50
+  - !!python/tuple
+    - 10
+    - 50
+  id: P25
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: VDD,VSS
+    position: !!python/tuple
+    - 10
+    - 50
+    rotate: 0
+    size: 16
+    visible: 0
+  name: VDD,VSS
+  pin_num: 4
+  rotate: 2
+  type: BIDIR

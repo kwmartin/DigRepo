@@ -1,0 +1,46 @@
+v {xschem version=3.4.8RC file_version=1.3
+* xschem is copyright 2022 Stefan Frederik Shippers
+* generated from the port pins of km_tb_lib/sch/TST_FINE_MLTPLY.sch (lib/autosym.py): Viewdraw has no symbol
+}
+G {}
+K {
+type=subcircuit
+format="@spiceprefix@name @pinlist  @symname "
+verilog_format="@MODEL #( .circuit( \\"@circuit\\\\\\" ) ) @name ( @pinlist );"
+template="name=X1 spiceprefix=X circuit=async MODEL=TST_FINE_MLTPLY"
+generic_type="VDD=string VSS=string MODEL=string circuit=string"
+extra="MODEL circuit"
+verilog_netlist=true
+schematic=../std28_lib/km_tb_lib/sch/TST_FINE_MLTPLY.sch
+generated=from_schematic_ports
+}
+V {}
+S {}
+F {}
+E {}
+B 5 -2.5 27.5 2.5 32.5 {name=CLK dir=in sim_pinnumber=0}
+L 4 0 30 10 30 {}
+T {CLK} 12 30 0 0 0.2 0.2 {vcenter=true}
+B 5 -2.5 47.5 2.5 52.5 {name=IN[9:0] dir=in sim_pinnumber=1}
+L 4 0 50 10 50 {}
+T {IN[9:0]} 12 50 0 0 0.2 0.2 {vcenter=true}
+B 5 -2.5 67.5 2.5 72.5 {name=INIT dir=in sim_pinnumber=2}
+L 4 0 70 10 70 {}
+T {INIT} 12 70 0 0 0.2 0.2 {vcenter=true}
+B 5 197.5 27.5 202.5 32.5 {name=DATA_OUT[11:0] dir=out sim_pinnumber=3}
+L 4 200 30 190 30 {}
+T {DATA_OUT[11:0]} 188 30 0 1 0.2 0.2 {vcenter=true}
+B 5 197.5 47.5 202.5 52.5 {name=KN_[7:0] dir=out sim_pinnumber=4}
+L 4 200 50 190 50 {}
+T {KN_[7:0]} 188 50 0 1 0.2 0.2 {vcenter=true}
+B 5 197.5 67.5 202.5 72.5 {name=OUTN[9:0] dir=out sim_pinnumber=5}
+L 4 200 70 190 70 {}
+T {OUTN[9:0]} 188 70 0 1 0.2 0.2 {vcenter=true}
+B 5 197.5 87.5 202.5 92.5 {name=QN[7:0] dir=out sim_pinnumber=6}
+L 4 200 90 190 90 {}
+T {QN[7:0]} 188 90 0 1 0.2 0.2 {vcenter=true}
+B 5 -2.5 87.5 2.5 92.5 {name=VDD,VSS dir=in sim_pinnumber=7}
+L 4 0 90 10 90 {}
+B 4 10 10 190 120 {fill=false}
+T {@name} 15 12.5 0 0 0.2 0.2 {}
+T {@symname} 15 107.5 0 0 0.2 0.2 {}

@@ -1,0 +1,26 @@
+# Settings and texts of models/filter_3/filter_3f_model.py (FILTER_3F step 1: the multiplier choice D2).
+# Plan: ~/.claude/plans/look-at-km-lib-sch-filter-3e-s-golden-platypus-of-ec647548-df5d-4fab-a15f-bcfb385fb6ec.md
+paths:
+  simlib: /home/martin/IC_Design/Testbenches/NgSpice/SimLib
+  mult3: dsp/km_signed/km_cs_mult3.yml          # under simlib
+  mult4: dsp/km_signed/km_cs_mult4.yml
+  filter_3e: out/filter_3e_impulse.txt          # FILTER_3E bit-accurate, from vy dsp_sim.py dsp/filter_3e.yml
+  out_dir: out/filter_3f
+coef: 262144          # C = c * 2^19, c = 1/2 (designer D3, 2026-12-06): k = c/2 = 1/4
+k_float: 0.25
+cycles: 512           # as dsp/filter_3e.yml sim:
+impulse: 1048576      # X = 2^20 at cycle 0, then 0 (as dsp/filter_3e.yml)
+guard: 4              # M4: KM_CS_MULT4's 4 guard bits (28-bit carry-save pair at scale 2^4)
+spot_check: 300       # random products per multiplier checked against Struct of the cell
+variants:
+  M3: "KM_CS_MULT3: SIG = R[23:4] (20 bits, 4 LSBs of each register dropped), product 24 bits, sums 24 bits"
+  M4: "KM_CS_MULT4: SIG = R[23:0] (24 bits), product 28 bits at scale 2^4, sums 28 bits, registers load bits [27:4]"
+text:
+  head: "FILTER_3F step 1: impulse $impulse at cycle 0, $cycles cycles, C = $coef (k = $k); 1 LSB = 2^-20 of the normalized output (one LSB of R4)"
+  spot: "spot check $name: $n random products against Struct of $file: $bad mismatches"
+  row: "$name  DC gain $dc dB   largest |bit-accurate - float| $err LSB   tail (last cycle) $tail LSB   differs from FILTER_3E in $ndiff of $cycles cycles"
+  floatrow: "float  DC gain $dc dB (k = $k exactly)"
+  files: "wrote $files"
+  plot_title: "FILTER_3F (c = 1/2, k = 1/4): bit-accurate minus float impulse response"
+  plot_y: "error (LSB = 2^-20)"
+  plot_x: "cycle"

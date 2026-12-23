@@ -1,0 +1,37 @@
+* Gate-table leakage: ${cell} (${technology}), docs/StaticAnalysis_101.md section 2.
+* Written by SimLib/gate_line.py on ${date}; runs directly:
+*   cd TechCal/${technology}/${deck_dir} && ngspice -b ${deck}
+*
+* The leakage power of each input state: an op with the inputs held at that
+* state, summing |ids x vds| over the gate's transistors. The inputs are driven
+* as in the line decks (IDL_INV1 on its own supply VDDI), at constant levels.
+* No load: a capacitor carries no current at DC.
+.option ${options}
+.temp ${temp_c}
+
+${model_includes}
+
+.param
+${param_lines}
++ VDD=${vdd}
++ IRP=${ir}
++ IFP=${i_f}
+${level_params}
+
+* the input drivers, from ${idl_source}
+${idl_subckts}
+* the gate, from xschem's netlist of ${schematic}
+${gate_subckts}
+XDUT ${dut_nodes} ${cell}
+${drivers}
+VVDD VDD 0 'VDD'
+VVDDI VDDI 0 'VDD'
+VVSS VSS 0 0
+
+.control
+pre_osdi ${osdi}
+set numdgt=6
+${states}
+.endc
+
+.end

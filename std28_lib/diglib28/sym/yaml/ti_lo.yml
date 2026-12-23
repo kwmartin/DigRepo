@@ -1,0 +1,112 @@
+globals:
+  attribs:
+  - !!python/tuple
+    - MODEL
+    - DG_TILO
+  - !!python/tuple
+    - '@NAME'
+    - TI_LO
+  - !!python/tuple
+    - LEVEL
+    - CELL
+  - !!python/tuple
+    - PINORDER
+    - OUT VDD,VSS
+  - !!python/tuple
+    - REFDES
+    - TILO?
+  - !!python/tuple
+    - Model
+    - DG_TILO
+  bounds: !!python/tuple
+  - 0
+  - 0
+  - 60
+  - 60
+  name: TI_LO
+  sheet: CUSTOM
+  type: composite
+graphics:
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '10'
+    - '50'
+  - !!python/tuple
+    - '50'
+    - '30'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '50'
+    - '30'
+  - !!python/tuple
+    - '10'
+    - '10'
+  type: polyline
+- anchor: 2
+  location: !!python/tuple
+  - 20
+  - 30
+  rotation: 0
+  size: 10
+  type: text
+  value: LO
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '10'
+    - '10'
+  - !!python/tuple
+    - '10'
+    - '50'
+  type: polyline
+name: ti_lo
+pins:
+- endpoints:
+  - !!python/tuple
+    - 60
+    - 30
+  - !!python/tuple
+    - 50
+    - 30
+  id: P15
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: OUT
+    position: !!python/tuple
+    - 55
+    - 30
+    rotate: 0
+    size: 12
+    visible: 0
+  name: OUT
+  pin_num: 1
+  rotate: 3
+  type: OUT
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 10
+  - !!python/tuple
+    - 10
+    - 10
+  id: P28
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: VDD,VSS
+    position: !!python/tuple
+    - 5
+    - 10
+    rotate: 0
+    size: 12
+    visible: 0
+  name: VDD,VSS
+  pin_num: 2
+  rotate: 2
+  type: IN

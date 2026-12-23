@@ -1,0 +1,70 @@
+# Constants are included at beginning of netlist file as for example `define DLY_MTLPY 1.0
+# Note: one of the constants must be PER
+Constants:
+  DLY_MLTPLY: 1.0
+  HLF_PER: 500
+  PER: 1000
+
+# the module name of the module being tested
+Module: CMPL
+
+# the instatiation name of the module being tested
+Name: CMPL0
+
+# The file name that the xschem produced as a netlist containg a single symbol being tested
+Infile: CMPL_TB.v
+
+# The file name of the final test verilog file
+Outfile: cmpl_tb.v
+
+# The file for writing nodes to be displayed
+Displayfile: cmpl.out
+
+# The file for storing value change dumps (VCD's) int
+Vcdfile: cmpl.vcd
+
+# parameter values for the test module
+Params:
+- nbits: 12
+
+# the time increment for displaying top level nodes. When 0, displaying top level
+# nodes is disabled
+DisplayIncr: 100
+
+# Top level nodes to be displayed and the desired format
+DisplayNds:
+- name: INVRT
+  format: b
+- name: IN
+  format: h
+- name: OUT
+  format: h
+
+# Finish Time
+FinishTime: 6*PER
+
+# Specs for top level node values. If time 0 is specified, it supersedes values
+# specified in bus specs
+TimeSpcs:
+- tm: 0
+  vls:
+  - [VDD, 1]
+  - [VSS, 0]
+  - [INVRT, 0]
+  - [IN, 16h000]
+- tm: PER
+  vls:
+  - [IN, 12hFFF]
+- tm: 2*PER
+  vls:
+  - [INVRT, 1]
+- tm: 3*PER
+  vls:
+  - [INVRT, 0]
+- tm: 4*PER
+  vls:
+  - [IN, 16h333]
+  - [INVRT, 1]
+- tm: 5*PER
+  vls:
+  - [INVRT, 0]

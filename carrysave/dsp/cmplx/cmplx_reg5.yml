@@ -1,0 +1,39 @@
+# CMPLX_REG5 (designer, 2026-12-20): CMPLX_REGF with its KM_CMPLX_MULT4 (and the truncating OR[22:3] load)
+# replaced by the bit-exact KM_CMPLX_MULT5, which outputs the rounded 20-bit product directly:
+#   (XRO + jXQO) <= round((XR + jXQ)(c + jd) / 2^20) on each falling CLK edge, XRO <= OR, XQO <= OQ (no slice).
+# The coefficient quadrant QD = coeffQd (2 bits, from the parent) goes to KM_CMPLX_MULT5 for its output rotation;
+# the tables RC = k*c, QC = k*d are the STORED (pre-rotated, positive) values, 24-bit entries. This is the
+# bit-exact counterpart of the Swift CmplxFilter5B register stage (CmplxMlt.mult + the state load). The
+# truncating/rounding variants are CMPLX_REGF (CMPLX_REG2 function) and CMPLX_REGR.
+block: {name: CMPLX_REG5, desc: "registered bit-exact complex product (CmplxMlt), KM_CMPLX_MULT5 + two KM_REXS20", circuit: sync}
+inputs:
+  - {name: XR, width: 20}
+  - {name: XQ, width: 20}
+  - {name: RC, width: [16, 24]}
+  - {name: QC, width: [16, 24]}
+  - {name: QD, width: 2}
+  - {name: INIT, width: 1}
+  - {name: CLK, width: 1}
+outputs:
+  - {name: XRO, width: 20}
+  - {name: XQO, width: 20}
+cells:
+  KM_CMPLX_MULT5: {file: km_cmplx_mult5.yml, sym: km_lib/sym/KM_CMPLX_MULT5.sym}
+  KM_REXS20:      {sym: km_lib/sym/KM_REXS20.sym, model: regs, state: true}
+  BUF20_1X1:      {sym: diglib28/sym/BUF20_1X1.sym, model: buf}
+  TI_LO:          {sym: diglib28/sym/TI_LO.sym, model: tilo}
+instances:
+  - {name: BUFC, cell: BUF20_1X1, level: 0, pins: {IN: "CLK", OUT: "CLKB"}, note: "register clock"}
+  - {name: "TILO[19:0]", cell: TI_LO, level: 0, pins: {OUT: "ZR[19:0]"}, note: "SET_ = 0: INIT clears the registers"}
+  - {name: MLT, cell: KM_CMPLX_MULT5, level: 1,
+     pins: {SIGR: "XR[19:0]", SIGQ: "XQ[19:0]", RC: "RC[15:0][23:0]", QC: "QC[15:0][23:0]", QD: "QD[1:0]",
+            OR: "OR[19:0]", OQ: "OQ[19:0]"},
+     note: "bit-exact CmplxMlt: OR, OQ = round((XR+jXQ)(c+jd)/2^20), 20 bits"}
+  - {name: REGR, cell: KM_REXS20, level: 2,
+     pins: {CLK: "CLKB", INIT: "INIT", IN_: "OR[19:0]", SET_: "ZR[19:0]", QP: "XRO[19:0]", QN: "XRN_[19:0]"},
+     note: "XRO <= OR (the rounded product, no slice)"}
+  - {name: REGQ, cell: KM_REXS20, level: 2,
+     pins: {CLK: "CLKB", INIT: "INIT", IN_: "OQ[19:0]", SET_: "ZR[19:0]", QP: "XQO[19:0]", QN: "XQN_[19:0]"},
+     note: "XQO <= OQ"}
+# Bench protocol (CarrySave tools/arch_vectors.py): INIT high over the first edge, then one vector per period.
+bench: {protocol: clocked, init: INIT}

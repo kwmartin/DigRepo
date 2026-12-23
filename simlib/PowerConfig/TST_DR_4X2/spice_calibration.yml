@@ -1,0 +1,52 @@
+top: TST_DR_4X2
+vdd_v: 0.8
+per_ps: 100.0
+generated: true
+windows:
+  - name: quiet
+    start_after:
+        value: 1.0
+        unit: PER
+    n_periods: 4.0
+    measured_power_w: 1.7451636231012603e-05
+    transitions:
+        CLK: 8
+        CLKB: 8
+        CN: 8
+        CP: 8
+  - name: active
+    start_after:
+        value: 10.0
+        unit: PER
+    n_periods: 4.0
+    measured_power_w: 0.00012204682467748624
+    transitions:
+        CLK: 8
+        CLKB: 8
+        CN: 8
+        CP: 8
+        D: 4
+        QN: 4
+        QP: 4
+        STATE: 4
+known_capacitances_f:
+    D: 0.0
+    R: 0.0
+    QP: 1.8400000000000003e-15
+    QN: 1.8400000000000003e-15
+    CN: 0.0
+    CP: 0.0
+solve_for:
+  - STATE
+  - CLKB
+overrides:
+    zero_nodes:
+      - QP_L
+      - QN_L
+    regs_total_capac:
+        STATE: auto
+source:
+    cell: DG_DR_4X2
+    model_sha: e30c43609b65356e
+    date: '2026-12-20'
+    spice_wiring: false

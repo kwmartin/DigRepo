@@ -1,0 +1,17 @@
+# Library cells not characterized *at this time* (designer, 2026-10-23), unlike
+# cell_exemptions.yml, which lists cells that are never to be characterized.
+# A deferred cell that has no testbench of its own is listed as "deferred" by
+# `vy cell_inventory.py` and in docs/CELL_COVERAGE.md, not as "to do".
+#
+# Each rule: `match`, a regular expression searched in the cell's name and in
+# its Verilog model's name; `except`, cells or models it doesn't apply to;
+# `reason`.
+
+rules:
+  - match: DIFF
+    except: [DG_SNGL2DIFF_1X2, DG_SE2DIFF_1X2]
+    reason: "differential cell: not characterized at this time (designer, 2026-10-23); the single-ended to differential converters (models DG_SNGL2DIFF_1X2, DG_SE2DIFF_1X2) are not deferred"
+  - match: ^KM_HV2LV$
+    reason: "high-voltage to low-voltage level translator: deferred until the handling of cells in the high-voltage domain is decided (designer, 2026-10-27)"
+  - match: ^KM_MX_1_8X1$
+    reason: "special-case differential cell (designer, 2026-11-20): eight KM_ENBL_DIFF4 buffers share OP,ON, one enabled at a time (buffer i when SP[i] & ~SP[i-1]) or none when PDP is high and PDN low; needs its own stimulus, so not characterized at this time"

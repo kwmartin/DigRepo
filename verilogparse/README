@@ -1,0 +1,97 @@
+
+Note: when recursion error stated, it's almost always an undefined symbol error,
+caused by mispelling a non-terminal item. It's detected at:
+/home/martin/.xschem/verilogParse/ply/yacc.py(2360).
+Break at parse_ast.py:1881, step into yacc and then break at line 2360
+Also, for new rule defined, do a search on all the non-terminals/
+
+the best flow may be found by looking at:
+/home/martin/.xschem/verilogParse/cli_cmds, this needs updating
+
+Currently:
+getPinOrder.py has no arguments
+
+parse_verilog.py has one argument, the full name of the verilog file to be parsed
+
+parse_ast.py has one argument, the full name of the output of parse_verilog.py, which
+is in ~/.xschem/file_store and has the same base_name but the suffix .yml. This file
+for example: ~/.xschem/file_store/addr.yml
+
+contains the ast output as a string having the key: "string:". The file also has the basename
+with no suffix under the key "name:"
+The output of parse_ast.py is placed in ~/.xschem/file_store with the same basename but having
+the suffix .mod. All of the above will be cleaned up later
+
+Note: cv is an alias to cd ~/.xschem/verilogParse
+os.path.basename obtains the basename of a full filename including the suffix
+os.path.splitext(os.path.basename("../file_store/Qd_DDFS_TB.yml"))[0] obtains the basename without the extension
+from pathlib import Path; Path("../file_store/Qd_DDFS_TB.yml").stem also obtains the basename minux the suffix
+These are not clean!
+
+Note: parse_ast.py outputs a .mod file in ~/.xschem/file_store for each module in the ast input.
+These are the intended inputs for cnvrt2Jsim.py
+
+Note: the global pin_order file is /home/martin/.xschem/file_store/pinOrder.yml
+
+Note: the file /home/martin/.xschem/file_store/circMods.yml contains a list of the last module dicts
+produced by parse_ast.py with the pin orders fixed. It also stores module_name.mod file in file_store
+for each module in the original verilog file
+
+Note: parse_verilog.py accepts files with multiple modules. It places the ast string into file
+in /home/martin/.xschem/file_store/module_name.yml.
+
+python getPinOrder.py
+python parse_verilog.py ../simulations/Qd_DDFS_TB.v
+# python parse_ast.py save.ast
+changed to saving output of parse_verilog into ../file_store/<base_name>.yml
+# vdb parse_ast.py ../file_store/diglib28_vlb.yml
+vdb parse_ast.py ../file_store/Qd_DDFS_TB.yml
+python cnvrt2Jsim.py
+
+the main xschem directory for sch and sym files is /home/martin/.xschem/dig_lib
+the pin orders are in /home/martin/.xschem/dig_lib/pin/pinOrder.yml
+when Qd_DDFS_TB.sch is netlisted, the verilog is put into /home/martin/.xschem/simulations/Qd_DDFS_TB.v
+
+a fairly top level procedure is:
+python3 ver2Unified.py /home/martin/.xschem/simulations/qd_DDFS_TB.v
+/home/martin/.xschem/simulations/ has the verilog output from xschem netlisting
+getPinOrder() is used to get the pin orders from xschem symbol files in glbls.libs
+where in lib.glbs libs is:
+libs = [ \
+              '/home/martin/.xschem/dig_lib/', \
+              '/home/martin/.xschem/std_dig_lib/', \
+              '/home/martin/.xschem/proj_lib/', \
+              '/home/martin/.xschem/yalsim_lib/' \
+              ]
+
+The output pinorder files are in
+pinOrdrFls = [ \
+              '/home/martin/.xschem/dig_lib/pin/pinOrder.yml', \
+              '/home/martin/.xschem/std_dig_lib/pin/pinOrder.yml', \
+              '/home/martin/.xschem/proj_lib/pin/pinOrder.yml', \
+              '/home/martin/.xschem/yalsim_lib/pin/pinOrder.yml' \
+              ]
+
+use Bless Hex Editor to see the .hex file clearly
+
+verilog files can be anywhere. They are parsed by parse_verilog.py which calls:
+ast, directives = vrlg_parse(fls2, preprocess_include=[], preprocess_define=[], debuglog=log)
+
+vrlg_parse() is actually pyverilog.vparser.parser()
+def parse(
+    filelist,
+    preprocess_include=None,
+    preprocess_define=None,
+    outputdir=".",
+    debug=True,
+    debuglog=None
+):
+at line 2560
+
+The output of parse_verilog.py is currently two files, file_store/mod_nm.yml and  file_store/mod_nm.ast. The former is a dict having only ['name'] and ['string'], the latter has just the yaml of the string. We will very shortly remove file_store/mod_nm.yml.
+
+For making test benches:
+vdb makeTB.py TB_QD_DDFS5
+Schematic is in ~/.xschem/proj_lib/TB_QD_DDFS5.sch
+
+vy gen_verilog_tb.py ../simulations/QD_DDFS5.v --sandbox

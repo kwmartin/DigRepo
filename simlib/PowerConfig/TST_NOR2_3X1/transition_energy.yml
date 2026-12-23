@@ -1,0 +1,65 @@
+cell: DG_NOR2_3X1
+model: toggle
+inputs:
+  - A
+  - B
+  - C
+vdd_v: 0.8
+per_ps: 100.0
+n_used: 168
+n_skipped: 0
+outputs:
+    OUT:
+        n: 42
+        mean_uw: 3.570626626553485
+        min_uw: -10.83054858660065
+        max_uw: 17.333252327501587
+        spread_pct: 403.3234700614647
+        mean_energy_j: 3.5706266265534855e-16
+        internal_cap_f: 1.1158208207979639e-15
+        by_edge:
+            rise:
+                n: 21
+                mean_uw: 15.23250980848076
+                min_uw: 12.503492112133754
+                max_uw: 17.333252327501587
+                spread_pct: 17.915745538057116
+                mean_energy_j: 1.5232509808480764e-15
+            fall:
+                n: 21
+                mean_uw: -8.09125655537379
+                min_uw: -10.83054858660065
+                max_uw: -6.405834721123924
+                spread_pct: -33.85496446046524
+                mean_energy_j: -8.09125655537379e-16
+input_internal:
+    A:
+        n: 96
+        internal_cap_f: 4.199674137074313e-17
+    B:
+        n: 96
+        internal_cap_f: 1.1938756126647196e-16
+    C:
+        n: 96
+        internal_cap_f: 2.403389728907497e-16
+no_toggle_periods:
+    n: 126
+    mean_uw: 0.7097217228645425
+    min_uw: -4.213989621395195
+    max_uw: 6.580695924930793
+    spread_pct: 827.2219960198097
+    mean_energy_j: 7.097217228645423e-17
+fit_rms_pct: 25.125576430360653
+input_capacitances:
+    A:
+        n: 96
+        cap_f: 6.076420231335971e-16
+        spread_pct: 30.277020570749958
+    B:
+        n: 96
+        cap_f: 6.655549873761188e-16
+        spread_pct: 25.004079169837595
+    C:
+        n: 96
+        cap_f: 7.55820911980429e-16
+        spread_pct: 7.641004327683497

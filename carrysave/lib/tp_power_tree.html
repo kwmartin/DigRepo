@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<!-- Template for lib/tp_power_tree.py (string.Template): $$title, $$data (the power_tree.yaml content as JSON). -->
+<html><head><meta charset="utf-8"><title>$title</title>
+<style>
+ body { font: 13px system-ui, sans-serif; margin: 16px; color: #222; }
+ #path span { cursor: pointer; color: #1a5fb4; } #path span:hover { text-decoration: underline; }
+ #chart { position: relative; width: 100%; margin-top: 8px; }
+ .cell { position: absolute; box-sizing: border-box; border: 1px solid #fff; overflow: hidden; white-space: nowrap;
+         padding: 2px 4px; cursor: pointer; font-size: 12px; line-height: 15px; }
+ .cell:hover { filter: brightness(0.92); }
+ #tip { position: fixed; background: #fff; border: 1px solid #999; padding: 6px 8px; pointer-events: none;
+        display: none; font-size: 12px; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+ .legend span { display: inline-block; width: 12px; height: 12px; margin: 0 4px 0 14px; vertical-align: middle; }
+ table { border-collapse: collapse; margin-top: 10px; } td, th { padding: 2px 10px; text-align: right; }
+ th:first-child, td:first-child { text-align: left; }
+</style></head><body>
+<h3>$title</h3>
+<div id="info"></div>
+<div class="legend">colour = largest part of the block:
+ <span style="background:#e66100"></span>internal <span style="background:#1a5fb4"></span>switching
+ <span style="background:#5e5c64"></span>leakage <span style="background:#26a269"></span>clock</div>
+<div id="path"></div>
+<div id="chart"></div>
+<table id="groups"></table>
+<div id="tip"></div>
+<script>
+const D = $data;
+const PARTS = ['internal', 'switching', 'leakage', 'clock'];
+const COL = {internal: '#e66100', switching: '#1a5fb4', leakage: '#5e5c64', clock: '#26a269'};
+const uW = fj => (fj / D.per_ps * 1e3);
+const fmt = x => x.toFixed(1);
+const TOT = D.tree.total, ROWH = 22, DEPTH = 5;
+document.getElementById('info').textContent =
+  'Total ' + fmt(uW(TOT)) + ' uW = ' + fmt(TOT) + ' fJ per period / ' + D.per_ps + ' ps, mean of ' + D.periods +
+  ' periods' + (D.window ? ' (' + D.window + ')' : '') + '. Width = power. Click a block to zoom in; click the path above to zoom out.';
+function colour(n) { let b = PARTS[0]; for (const p of PARTS) if (n[p] > n[b]) b = p; return COL[b]; }
+function draw(root, trail) {
+  const ch = document.getElementById('chart'); ch.innerHTML = '';
+  const W = ch.clientWidth; let rows = 0;
+  function place(n, x, w, d) {
+    if (d > DEPTH || w < 1) return; rows = Math.max(rows, d + 1);
+    const e = document.createElement('div'); e.className = 'cell';
+    Object.assign(e.style, {left: x + 'px', top: d * ROWH + 'px', width: w + 'px', height: ROWH + 'px',
+                            background: colour(n), color: '#fff'});
+    e.textContent = w > 40 ? n.name + (n.cell ? ' ' + n.cell : '') + '  ' + fmt(uW(n.total)) : '';
+    e.onmousemove = ev => tip(ev, n); e.onmouseleave = () => tip(null);
+    e.onclick = () => { if (n.children) draw(n, trail.concat([n])); };
+    ch.appendChild(e);
+    let cx = x;
+    for (const c of (n.children || [])) { const cw = n.total ? w * c.total / n.total : 0; place(c, cx, cw, d + 1); cx += cw; }
+  }
+  place(root, 0, W, 0); ch.style.height = rows * ROWH + 'px';
+  const p = document.getElementById('path'); p.innerHTML = '';
+  trail.forEach((n, i) => {
+    const s = document.createElement('span'); s.textContent = n.name;
+    s.onclick = () => draw(n, trail.slice(0, i + 1)); p.appendChild(s);
+    if (i < trail.length - 1) p.appendChild(document.createTextNode(' / '));
+  });
+}
+function tip(ev, n) {
+  const t = document.getElementById('tip');
+  if (!ev) { t.style.display = 'none'; return; }
+  t.innerHTML = '<b>' + n.name + '</b> ' + (n.cell || '') + '<br>' + PARTS.map(p => p + ': ' + fmt(uW(n[p])) + ' uW').join('<br>') +
+    '<br><b>total ' + fmt(uW(n.total)) + ' uW</b> (' + (100 * n.total / TOT).toFixed(1) + ' % of the top)';
+  Object.assign(t.style, {display: 'block', left: ev.clientX + 12 + 'px', top: ev.clientY + 12 + 'px'});
+}
+const g = document.getElementById('groups');
+g.innerHTML = '<tr><th>group (uW)</th>' + PARTS.map(p => '<th>' + p + '</th>').join('') + '<th>total</th><th>%</th></tr>' +
+  Object.entries(D.groups).map(([k, v]) => '<tr><td>' + k + '</td>' + PARTS.map(p => '<td>' + fmt(uW(v[p])) + '</td>').join('') +
+  '<td>' + fmt(uW(v.total)) + '</td><td>' + (100 * v.total / TOT).toFixed(1) + '</td></tr>').join('');
+draw(D.tree, [D.tree]);
+window.onresize = () => draw(D.tree, [D.tree]);
+</script></body></html>

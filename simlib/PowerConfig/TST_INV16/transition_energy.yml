@@ -1,0 +1,43 @@
+cell: DG_INV16_1X1
+model: toggle
+inputs:
+  - IN
+vdd_v: 0.8
+per_ps: 100.0
+n_used: 130
+n_skipped: 0
+outputs:
+    OUT:
+        n: 130
+        mean_uw: 16.45234141905801
+        min_uw: -54.93716396703605
+        max_uw: 87.86345745868444
+        spread_pct: 434.04834740972166
+        mean_energy_j: 1.6452341419058011e-15
+        internal_cap_f: 5.1413566934556235e-15
+        by_edge:
+            rise:
+                n: 65
+                mean_uw: 87.82943946229395
+                min_uw: 87.82270145667262
+                max_uw: 87.86345745868444
+                spread_pct: 0.038731883749633364
+                mean_energy_j: 8.782943946229398e-15
+            fall:
+                n: 65
+                mean_uw: -54.92475662417793
+                min_uw: -54.93716396703605
+                max_uw: -54.91765957613849
+                spread_pct: -0.022589709305422912
+                mean_energy_j: -5.492475662417794e-15
+input_internal:
+    IN:
+        n: 130
+        internal_cap_f: 1.4748565689087006e-24
+no_toggle_periods: null
+fit_rms_pct: 0.01616991999412323
+input_capacitances:
+    IN:
+        n: 130
+        cap_f: 7.326034084822472e-15
+        spread_pct: 0.027006789036314906

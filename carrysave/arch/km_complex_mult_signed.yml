@@ -1,0 +1,62 @@
+# Complex multiplier (a + jb)(c + jd) = (ac - bd) + j(ad + bc): the exact architecture.
+# Built from arch/km_coeff_mult4_signed.yml: two coefficient tables (from c and d) and four
+# narrow-to-wide product chains stopped at their carry-save pair (S3, CY3), then combined in
+# carry-save form, one CLA24 per output. Checked bit by bit by tools/km_complex_arch.py.
+#
+# Expression syntax: as in arch/km_coeff_mult4_signed.yml.
+# INST block: copies blocks `from`..`to` of `src`; every net inside is renamed NAME_<net>, except
+# the nets in `ports` (inner name -> outer net). Example: AC_S3 is S3 of the product instance AC.
+
+title: Complex multiplier, signed 20-bit, four KM_COEFF_MULT4 chains combined in carry-save form
+function: "RE = (ac - bd)/2^16 + e, -4 < e < +4 O LSB; IM = (ad + bc)/2^16 + e, -8 < e <= 0 O LSB (each product: -4 < e <= 0); c and d are Q1.19 (2^19 = 1.0, fix (a) of docs/procedures/flow.md D1), limited to +-(2^19 - 1) by the coefficient software; a, b full range; YRE = RE[22:3], YIM = IM[22:3], overflow of YRE (YIM) when RE[23] != RE[22] (IM[23] != IM[22])"
+
+inputs:
+  a: {width: 20, desc: "signal, real part, two's complement"}
+  b: {width: 20, desc: "signal, imaginary part"}
+  c: {width: 20, desc: "coefficient, real part, held in a register"}
+  d: {width: 20, desc: "coefficient, imaginary part, held in a register"}
+outputs: [RE, IM, YRE, YIM]
+
+cells:
+  CSA_A2S1: {pins: "A, B, C -> S, CO",
+             function: "per column i: CB[i] = NOT C[i]; S[i] = A[i] xor B[i] xor CB[i]; CO[i+1] = maj(A[i], B[i], CB[i]); CO[0] = 1 (TI_HI). S + CO = A + B - C (mod 2^w). Existing cell CSA24_A2S1."}
+
+blocks:
+  # ---- two coefficient tables (KM_COEFF_GEN), static: rewritten only when c or d changes ----
+  - {name: TC, cell: INST, src: km_coeff_mult4_signed.yml, from: CX, to: D13, ports: {C: c},
+     note: "table Tc: TC_D<k> = k*c"}
+  - {name: TD, cell: INST, src: km_coeff_mult4_signed.yml, from: CX, to: D13, ports: {C: d},
+     note: "table Td: TD_D<k> = k*d"}
+
+  # ---- four products: mux set M0..M4 and chain CSA0..CSA3, no CLA24 ----
+  - {name: AC, cell: INST, src: km_coeff_mult4_signed.yml, from: M0, to: CSA3,
+     ports: {SIG: a, "D${k}": "TC_D${k}", D8: TC_D8}, note: "a*c as the pair (AC_S3, AC_CY3)"}
+  - {name: BD, cell: INST, src: km_coeff_mult4_signed.yml, from: M0, to: CSA3,
+     ports: {SIG: b, "D${k}": "TD_D${k}", D8: TD_D8}, note: "b*d"}
+  - {name: AD, cell: INST, src: km_coeff_mult4_signed.yml, from: M0, to: CSA3,
+     ports: {SIG: a, "D${k}": "TD_D${k}", D8: TD_D8}, note: "a*d"}
+  - {name: BC, cell: INST, src: km_coeff_mult4_signed.yml, from: M0, to: CSA3,
+     ports: {SIG: b, "D${k}": "TC_D${k}", D8: TC_D8}, note: "b*c"}
+
+  # ---- real part: ac - bd ----
+  - {name: R0, cell: CSA_A2S1, width: 24, level: 8,
+     in: {A: "AC_S3", B: "AC_CY3[23:0]", C: "BD_S3"}, out: {S: RS0, CO: RC0},
+     note: "CSA24_A2S1: subtracts BD_S3; its +1 is RC0[0]"}
+  - {name: R1, cell: CSA_A2S1, width: 24, level: 9,
+     in: {A: "RS0", B: "RC0[23:0]", C: "BD_CY3[23:0]"}, out: {S: RS1, CO: RC1},
+     note: "CSA24_A2S1: subtracts BD_CY3; RC1[24] not used"}
+  - {name: RCPA, cell: CLA, width: 24, level: 10,
+     in: {A: "RS1", B: "RC1[23:0]", CI: "1'b0"}, out: {Y: RE}, note: "CLA24; RE = (ac - bd)/2^16 + e, -4 < e < +4"}
+
+  # ---- imaginary part: ad + bc ----
+  - {name: I0, cell: CSA_A3, width: 24, level: 8,
+     in: {A: "AD_S3", B: "AD_CY3[23:0]", C: "BC_S3"}, out: {S: IS0, CO: IC0},
+     note: "CSA24_A3; IC0[0] = 0 (free slot)"}
+  - {name: I1, cell: CSA_A3, width: 24, level: 9,
+     in: {A: "IS0", B: "IC0[23:0]", C: "BC_CY3[23:0]"}, out: {S: IS1, CO: IC1},
+     note: "CSA24_A3; IC1[0] = 0 (free slot); IC1[24] not used"}
+  - {name: ICPA, cell: CLA, width: 24, level: 10,
+     in: {A: "IS1", B: "IC1[23:0]", CI: "1'b0"}, out: {Y: IM}, note: "CLA24; IM = (ad + bc)/2^16 + e, -8 < e <= 0"}
+
+  - {name: YRE, cell: WIRE, width: 20, level: 10, in: {A: "RE[22:3]"}, out: {Y: YRE}, note: "20-bit real output, (ac - bd)/2^19; overflow when RE[23] != RE[22]"}
+  - {name: YIM, cell: WIRE, width: 20, level: 10, in: {A: "IM[22:3]"}, out: {Y: YIM}, note: "20-bit imaginary output, (ad + bc)/2^19; overflow when IM[23] != IM[22]"}

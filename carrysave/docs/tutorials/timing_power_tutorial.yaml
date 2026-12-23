@@ -1,0 +1,481 @@
+# Content of the timing-and-power tutorial (designer, 2026-12-10). Generator: tools/tutorial_doc.py (its docstring),
+# templates: tools/tutorial_doc.yaml. Rebuild (runs every command again, checks it, writes the .md and .pdf):
+#   vy tools/tutorial_doc.py docs/tutorials/timing_power_tutorial.yaml
+# Fields: setup (shell lines run before every command); sections: heading, text, table (first row = header), widths,
+# steps (id, title, goal, cmd, setup: true to show the setup lines, where, show: all | {head, tail}, exit,
+# expect: strings the output must contain, values: {name: regex whose group 1 becomes $name}, explain), after.
+# Prose (text, title, goal, explain, after) is string.Template text: $name inserts a value; a literal $ is $$.
+title: "Timing and power simulation of a netlist, step by step"
+subtitle: "A tutorial for the Swift-accelerated run of tools/tp_run.py (CarrySave), with the Julia alternative"
+out_md: docs/tutorials/timing_power_tutorial.md
+out_pdf: docs/tutorials/timing_power_tutorial.pdf
+setup:
+  - cd /home/Dropbox/programming/Python/CarrySave
+  - PY=/home/Dropbox/programming/Python/lib/venv312/bin/python3
+  - SIMLIB=/home/martin/IC_Design/Testbenches/NgSpice/SimLib
+
+sections:
+  - heading: "1. What this tutorial does"
+    text: |
+      This tutorial takes you, one command at a time, through a **timing and power simulation** of a digital circuit.
+      You need no earlier knowledge of the tools. Every command is given in full, every word is explained the first
+      time it is used (and again in section 2), and the output you should see is printed under each command.
+
+      **What the simulation does.** A digital circuit is described by a *netlist*: a text file that lists the logic
+      gates and registers it is made of and the wires (*nets*) that connect them. A *bench* gives the values of the
+      circuit's inputs for each clock period, one after the other. The simulation goes through the periods in order.
+      For every gate it works out *when* its output changes (from measured gate delays) and *how much energy* each
+      change costs (from measured gate energies). At the end it reports:
+
+      - **timing**: when the last output of the circuit settles in each period, and, for every register, how much time
+        is left before the clock edge (*setup slack*) and after it (*hold slack*). A positive slack means the circuit
+        works at this clock period; a negative slack means it fails;
+      - **power**: the mean energy used per clock period, the mean power, and where in the circuit that power is used.
+
+      **Why Swift.** The program that does this, `tools/tp_run.py`, is written in Python. The part that steps through
+      the periods also exists as a compiled Swift program, called **ArchTime**, that gives the same results about 120
+      times faster (measured on the 318-period LDI_RSNTR4 bench: 21.26 s in Python, 0.176 s in Swift;
+      `docs/procedures/timing_power.md` section 3.1). You ask for it with the option `--swift`. This tutorial always
+      uses it; section 7 shows the same periods run in Julia instead, without Swift.
+
+      **The two examples.** Example 1 (section 4) is **CSA16_A3**, a small circuit of 33 gates with no registers:
+      quick to run and easy to read. Example 2 (section 5) is **LDI_RSNTR4**, a real resonator of 8,666 leaf cells,
+      968 of them flip-flops, so it shows the register timing as well.
+
+      **Time needed:** about 10 minutes to read and type; the commands themselves take about 20 seconds in all (21.8 s for the whole verification run on g22, 2026-12-10).
+      **Where you work:** a terminal (a text window where you type commands) on g22 or g23.
+
+  - heading: "2. Words used in this tutorial"
+    text: |
+      Every term below is also explained where it first appears. Units: 1 ps (picosecond) = 10^-12^ s;
+      1 fF (femtofarad) = 10^-15^ F; 1 fJ (femtojoule) = 10^-15^ J; 1 µW (microwatt) = 10^-6^ W.
+    widths: [6, 19]
+    table:
+      - [Term, Meaning in this tutorial]
+      - [terminal, "A text window in which you type commands (on Linux: the program Terminal). Press Enter after each command."]
+      - [shell variable, "A short name for a long text, set by `NAME=value` in the terminal and used as `$$NAME`. Step 1 sets two: `PY` and `SIMLIB`. They last until the terminal is closed."]
+      - [YAML, "A plain-text file format of `name: value` lines and indented lists. Netlists, benches and reports here are YAML files (`.yml` or `.yaml`)."]
+      - [netlist, "A file listing a circuit's cells and the nets that connect them. Here: a *structural* YAML file in SimLib's `dsp/` folder."]
+      - [cell, "A circuit block with a name, for example EXOR_3X1 (a 3-input exclusive OR gate). A cell can contain other cells."]
+      - [instance, "One use of a cell inside another cell, with its own name (for example `XOR[13]`)."]
+      - [leaf cell, "A cell that is not divided further: a gate or a flip-flop whose delay and energy were measured."]
+      - [net, "A wire: the connection from one cell's output to the inputs that it drives."]
+      - [gate, "A leaf cell without memory (AND, OR, exclusive OR, buffer, ...). Its output depends only on its inputs."]
+      - [flip-flop, "A leaf cell that stores one bit; it takes the value at its input D when its clock input changes."]
+      - [register, "A group of flip-flops storing one number."]
+      - [combinational circuit, "A circuit made of gates only, without flip-flops (CSA16_A3 is one)."]
+      - [clock, "The input CLK, which switches between 0 and 1 regularly; the flip-flops load on its edges."]
+      - ["clock period, T_PER (PER)", "The time of one full clock cycle: 2500 ps in both examples (a 400 MHz clock)."]
+      - [falling edge, "The moment the clock goes from 1 to 0. All times in the reports are measured from the falling CLK edge at the start of each period."]
+      - [bench, "The test of one circuit: its input values period by period. Its file is `Testbenches/TST_<cell>/VerilogSpecs/TST_<cell>.yml` in SimLib (the bench spec)."]
+      - [vector, "The input values of one period."]
+      - [arrival time, "When a net takes its final value in a period, in ps from the falling CLK edge."]
+      - [STA (static timing analysis), "The latest (and earliest) possible arrival time at every net, found from the slowest (and fastest) gate delays over all paths, whatever the input values."]
+      - [critical path, "The chain of gates that gives the latest STA arrival."]
+      - [setup slack, "How long before a flip-flop's clock edge its D input stopped changing, minus the time the flip-flop needs (its setup time). Must be positive."]
+      - [hold slack, "How long after the clock edge D first changes, minus the time D must stay steady (its hold time). Must be positive."]
+      - [F3, "A check made on every run: in every period, every net's final value must equal the value from `Struct`, the cycle-by-cycle simulation of the same netlist (`lib/arch_netlist.py`). 0 differences means the timed simulation computed the right values."]
+      - [leakage, "Power a gate uses while nothing switches."]
+      - [internal / switching energy, "The energy of one output change: internal = inside the gate; switching = charging the wires and inputs the output drives (½·VDD²·C, with VDD = 0.8 V the supply voltage and C the capacitance)."]
+      - [power tree, "The power of every instance, summed up the hierarchy: the circuit, its sub-cells, theirs, and so on."]
+      - [Swift, "A compiled programming language. ArchTime is the Swift program that steps through the periods quickly."]
+      - [ArchTime, "The Swift program that runs the periods; built from `/home/Dropbox/programming/Swift/TwosCmplt/Examples/ArchTime/main.swift`."]
+      - [Julia, "Another compiled programming language, like Swift. The period loop also runs as a Julia program."]
+      - [TpJulia, "The Julia program that runs the periods from the same input file ArchTime reads; no Swift needed, slower than ArchTime (section 7)."]
+      - [ArchStruct, "Julia's port of `Struct`, the cycle-by-cycle simulation; TpJulia checks F3 against it (section 7)."]
+      - [SimLib, "The folder `/home/martin/IC_Design/Testbenches/NgSpice/SimLib`: netlists, benches and the measured cell data."]
+      - [gate_table.yml, "SimLib `TechCal/std28/gate_table.yml`: the measured delay, energy and leakage of every gate, at several loads."]
+      - [ff_sta.yml, "SimLib `PowerConfig/ff_sta.yml`: the measured timing of every flip-flop."]
+      - [carry-save adder, "An adder that adds three numbers A + B + C into two, SUM + CRY, without carrying along the word, so it is fast."]
+
+  - heading: "3. Before you start: check that everything is in place"
+    text: |
+      Steps 1 to 5 check the computer. Do them once each time you open a new terminal (step 1) or once ever
+      (steps 2 to 5). Each command is typed on one line and ended with Enter. You can copy and paste them.
+    steps:
+      - id: setup
+        setup: true
+        title: Go to the CarrySave folder and set two shortcuts
+        goal: |
+          Every command must be run from the CarrySave folder (the programs find their libraries from the current
+          folder, and fail elsewhere). `PY` names the Python program that has all the libraries the tools need;
+          `SIMLIB` names the SimLib folder. After this step, `$$PY` and `$$SIMLIB` in a command stand for these paths.
+        cmd: pwd
+        where: in a new terminal; these four lines can be pasted together
+        expect: [/home/Dropbox/programming/Python/CarrySave]
+        explain: |
+          `pwd` ("print working directory") prints the current folder: it must be
+          `/home/Dropbox/programming/Python/CarrySave`. If you open a new terminal later, type these lines again: the
+          shortcuts are forgotten when a terminal closes.
+      - id: python
+        title: Check Python and its libraries
+        goal: The tools are Python programs that need the libraries numpy (arrays) and yaml (reading YAML files).
+        cmd: |
+          $PY -c 'import sys, numpy, yaml; print("Python", sys.version.split()[0], "with numpy and yaml: ok")'
+        expect: ["with numpy and yaml: ok"]
+        values: {pyver: 'Python (\S+) with'}
+        explain: |
+          Python $pyver is found and both libraries load. An error such as `No such file or directory` means the
+          path in `PY` is wrong; `ModuleNotFoundError` means a library is missing.
+      - id: swift
+        title: Check the Swift compiler
+        goal: |
+          ArchTime is compiled by the Swift compiler, version 6.2.1, installed through the program `swiftly`. The
+          compiler is used only when ArchTime has to be built (step 5), but it must be present.
+        cmd: /home/martin/.local/share/swiftly/bin/swiftly run swift --version +6.2.1
+        expect: ["Swift version 6.2.1"]
+        explain: |
+          The first line must say `Swift version 6.2.1`. (The `+6.2.1` asks swiftly for that version; the
+          settings that name it are in `lib/swift_struct.yaml`, line `build:`.)
+      - id: data
+        title: Check that the measured cell data and the example files exist
+        goal: |
+          The simulation looks up every gate in gate_table.yml and every flip-flop in ff_sta.yml; the two examples
+          need their netlists and bench specs.
+        cmd: |
+          ls $SIMLIB/TechCal/std28/gate_table.yml $SIMLIB/PowerConfig/ff_sta.yml
+          ls $SIMLIB/dsp/km_signed/csa16_a3.yml $SIMLIB/Testbenches/TST_CSA16_A3/VerilogSpecs/TST_CSA16_A3.yml
+          ls $SIMLIB/dsp/cmplx/ldi_rsntr4.yml $SIMLIB/Testbenches/TST_LDI_RSNTR4/VerilogSpecs/TST_LDI_RSNTR4.yml
+        expect: [gate_table.yml, ff_sta.yml, csa16_a3.yml, TST_LDI_RSNTR4.yml]
+        explain: |
+          `ls` lists files; each of the six paths is printed back, so each exists. A missing file is reported as
+          `ls: cannot access ...: No such file or directory`.
+      - id: archtime
+        title: Check that ArchTime is built
+        goal: |
+          ArchTime is built automatically the first time `--swift` is used, and again whenever its source
+          `main.swift` is newer than the built program (about 15 s to 1 min; the message
+          `tp_swift: building ArchTime` is printed meanwhile). This step only shows whether it is built already.
+        cmd: test -x /home/Dropbox/programming/Swift/TwosCmplt/.build/release/ArchTime && echo "ArchTime is built"
+        expect: ["ArchTime is built"]
+        explain: |
+          `test -x` checks that the file exists and can be run. If nothing is printed, ArchTime is not built yet: that
+          is fine, the first run in step 9 builds it (it then takes up to a minute longer).
+
+  - heading: "4. Example 1: CSA16_A3, a 16-bit carry-save adder"
+    text: |
+      CSA16_A3 adds three 16-bit numbers A, B and C into two 17-bit numbers SUM and CRY (A + B + C = SUM + CRY).
+      It has 16 three-input exclusive OR gates (one sum bit each), 16 majority gates (one carry bit each), one
+      buffer and one constant. It has no flip-flops, so the report has no register timing.
+    steps:
+      - id: csa_netlist
+        title: Look at the netlist
+        goal: To see what a netlist looks like before simulating it. Nothing is changed.
+        cmd: head -24 $SIMLIB/dsp/km_signed/csa16_a3.yml
+        expect: ["block: {name: CSA16_A3"]
+        explain: |
+          `head -24` prints the first 24 lines of the file. Lines starting with `#` are comments. `inputs` and
+          `outputs` give each port and its width in bits. `cells` names the leaf cells used and their *model* (the
+          logic function: `xor3` = 3-input exclusive OR, `maj3` = majority, 1 when at least two of three inputs are 1;
+          `tilo` = constant 0; `buf` = buffer, a copy). `instances` lists every use of a cell and what its pins
+          connect to: `XOR[15:0]` is 16 instances of EXOR_3X1, bit k of A, B and C going to `XOR[k]`.
+      - id: csa_bench
+        title: Look at the bench spec
+        goal: To see where the input values of each period come from.
+        cmd: |
+          head -30 $SIMLIB/Testbenches/TST_CSA16_A3/VerilogSpecs/TST_CSA16_A3.yml
+          grep -c 'tm:' $SIMLIB/Testbenches/TST_CSA16_A3/VerilogSpecs/TST_CSA16_A3.yml
+        expect: ["PER: 2500", "FinishTime: 1128*PER"]
+        values: {csa_tms: '(?m)^(\d+)$'}
+        explain: |
+          `PER: 2500` sets the clock period to 2500 ps. `FinishTime: 1128*PER` makes the bench 1128 periods long.
+          `TimeSpcs` is a list of times (`tm`) and the values (`vls`) the inputs take then: at `tm: 1.5*PER` = 3750
+          ps, which is 1250 ps into period 1 (periods are counted from 0), A, B and C take the values given
+          (`'0x0'` is hexadecimal 0). `grep -c 'tm:'` counts the time points: $csa_tms. In this bench the
+          inputs change half way through a period, at 0.5 × 2500 = 1250 ps after the falling edge (newer benches,
+          written since 2026-12-07 by `tools/arch_vectors.py`, change them at 0.1 × T_PER = 250 ps).
+      - id: csa_inventory
+        title: List the leaf cells and check that each has measured data
+        goal: |
+          A leaf cell without measured delay and energy stops the simulation. `tools/tp_inventory.py` lists the
+          leaf cells of a netlist and where each one's data comes from, before you run anything long.
+        cmd: $PY tools/tp_inventory.py $SIMLIB/dsp/km_signed/csa16_a3.yml
+        expect: [gate_table]
+        values: {csa_leaves: 'CSA16_A3: (\d+) leaf'}
+        explain: |
+          The first line gives the number of leaf cells (here $csa_leaves, counting every bit of an array: 16 + 1 + 16)
+          and the file the list is written to. Then one line per cell type: its name, its model, how many there are,
+          and the source of its data: `gate_table` (gate_table.yml), `ff_sta` (a flip-flop: its entry in ff_sta.yml
+          and its energy entry), or `none needed`. The constant `TI_LO` of the netlist is not listed: it is not
+          simulated as a gate, its net is simply always 0. The command ends with exit status 0; a cell without data
+          would be marked `MISSING` and the command would end with exit status 1 (section 8).
+      - id: csa_run
+        title: Run the timing and power simulation in Swift
+        goal: This is the simulation itself.
+        cmd: CARRYSAVE_SWIFT=1 $PY tools/tp_run.py $SIMLIB/dsp/km_signed/csa16_a3.yml $SIMLIB/Testbenches/TST_CSA16_A3/VerilogSpecs/TST_CSA16_A3.yml --swift
+        expect: ["periods simulated in Swift ArchTime", "F3 (values = Struct): 0 differences", "vector arrivals outside [STA early, late]: 0"]
+        values:
+          csa_n: 'CSA16_A3: (\d+) periods'
+          csa_per: 'periods of ([\d.]+) ps'
+          csa_gates: '; (\d+) gates'
+          csa_sw: 'periods simulated in Swift ArchTime: ([\d.]+) s'
+          csa_t_vec: 'over the vectors: ([\d.]+) ps'
+          csa_net_vec: 'over the vectors: [\d.]+ ps \(([^,]+),'
+          csa_t_sta: 'STA latest ([\d.]+) ps'
+          csa_e_in: 'inputs ([\d.]+) fJ'
+          csa_e_g: 'gates ([\d.]+) fJ'
+          csa_e_leak: 'leakage ([\d.]+) fJ'
+          csa_e_tot: 'total ([\d.]+) fJ'
+          csa_p: '= ([\d.]+) uW'
+          csa_m: 'mean of (\d+) periods'
+        explain: |
+          The command has four parts: `CARRYSAVE_SWIFT=1` tells the cycle-by-cycle check (F3) to run in Swift too;
+          `$$PY tools/tp_run.py` starts the program; then the netlist and the bench spec; and `--swift` makes ArchTime
+          run the periods. The lines printed, in order:
+
+          1. the circuit, $csa_n periods of $csa_per ps, and its $csa_gates gates;
+          2. the Swift run took $csa_sw s in all (the parts in brackets: export = preparing ArchTime's input,
+             ArchTime = the Swift program itself, of which simulation = the periods alone);
+          3. **timing**: the latest output arrival over all the bench's periods was $csa_t_vec ps after the falling
+             edge, on output $csa_net_vec; STA says no input values could make it later than $csa_t_sta ps.
+             The inputs change at 1250 ps (step 7), so the adder's own delay is $csa_t_vec − 1250 ps;
+          4. **energy per period** (mean): $csa_e_in fJ to drive the inputs, $csa_e_g fJ in the gates, 0 in
+             flip-flops (there are none), $csa_e_leak fJ leakage; total $csa_e_tot fJ. Power = energy ÷ period:
+             $csa_e_tot fJ ÷ $csa_per ps × 1000 = $csa_p µW;
+          5. transitions: how many output changes were simulated; *grouped* = input changes close enough in time
+             to count as one; *glitches* = short extra pulses, which are not simulated (their power is left out);
+          6. **checks**: F3 found 0 differences, and no arrival was outside the STA window. **Both must be 0**; if
+             not, the command ends with exit status 1;
+          7. the power tree check, then the **power tree** itself: power in µW by instance, split into internal,
+             switching, leakage and clock, with the share of the total (%) and a bar. `(bench inputs)` is the power
+             of driving the circuit's inputs. Only the 8 largest instances are listed, the rest summed in
+             `(others, N)`. The mean is over $csa_m periods: the first period (power-up) is not counted;
+          8. `by group`: the same total split into clock network, registers, combinational gates and bench inputs.
+
+          The last line names the folder of the reports (step 10).
+      - id: csa_files
+        title: Find the report files
+        goal: To see what the run wrote.
+        cmd: ls out/tp/csa16_a3
+        expect: [timing.yaml, power.yaml, registers.yaml, power_tree.html]
+        explain: |
+          The reports are in `out/tp/csa16_a3/` inside the CarrySave folder (`out/` is never committed to git; any
+          run writes it again):
+
+          - `timing.yaml`: for every output bit, its latest arrival over the bench (`vector_latest_ps`), the period it
+            happened in, its STA arrival (`sta_late_ps`); then the STA critical path;
+          - `power.yaml`: the mean energy per period by kind and by cell type, the mean power, the counts;
+          - `registers.yaml`: the worst setup and hold slack of every flip-flop (empty here);
+          - `power_tree.yaml` and `power_tree.html`: the whole power tree. Open the `.html` file in a web browser
+            (for example `xdg-open out/tp/csa16_a3/power_tree.html`): each box's width is its power; click a box to
+            zoom into it;
+          - `inventory.yaml`: from step 8; `periods.npz`: the latest output arrival of each period (a numpy file);
+            `archtime_in.json`, `archtime_out.json`: what was passed to and from ArchTime.
+      - id: csa_timing
+        title: Read the timing report
+        goal: To see the arrival of each output and the critical path.
+        cmd: |
+          head -14 out/tp/csa16_a3/timing.yaml
+          sed -n '/^sta_critical_path/,$p' out/tp/csa16_a3/timing.yaml
+        expect: [sta_critical_path, "via: bench input"]
+        explain: |
+          `head -14` prints the start of the file: which netlist and bench, the period, then the first output bits.
+          `sed -n '/^sta_critical_path/,$$p'` prints from the line `sta_critical_path` to the end: the critical path,
+          one net per entry, from the input where it starts (`via: bench input`, changing at 1250 ps) through each
+          gate (`via: XOR[15] (EXOR_3X1).C`: instance XOR[15], a cell EXOR_3X1, entered at its pin C) to the output.
+          `late_ps` is the STA arrival at each net.
+      - id: csa_power
+        title: Read the power report
+        goal: To see the energy and power numbers printed in step 9, as a file.
+        cmd: head -20 out/tp/csa16_a3/power.yaml
+        expect: [mean_power_uW]
+        explain: |
+          `periods_charged` is the number of periods averaged ($csa_m); `mean_energy_fJ` is the energy per period by
+          kind (`inputs`, `gates`, `flops`, `flop_nets` = the nets the flip-flops drive, `leakage`); `mean_power_uW`
+          the mean power; `by_cell_fJ_per_period` the energy per period of each cell type; `counts` as in step 9;
+          `not_modelled` says what the simulation leaves out.
+      - id: csa_check
+        title: "Optional: check Swift against Python"
+        goal: |
+          `--swift check` runs the periods in both Python and Swift and compares every number. Do it after anyone
+          changes the simulation code (`lib/tp_sim.py` or ArchTime's `main.swift`); otherwise it is not needed.
+        cmd: CARRYSAVE_SWIFT=1 $PY tools/tp_run.py $SIMLIB/dsp/km_signed/csa16_a3.yml $SIMLIB/Testbenches/TST_CSA16_A3/VerilogSpecs/TST_CSA16_A3.yml --swift check
+        show: {head: 3}
+        expect: ["Swift check: 0 differences from Python"]
+        values: {csa_py: 'Python ([\d.]+) s, Swift', csa_swc: 'Python [\d.]+ s, Swift ([\d.]+) s'}
+        explain: |
+          The third line must say `0 differences`: every energy, count, slack and arrival agrees to a relative
+          difference of 10^-9^. Python took $csa_py s here, Swift $csa_swc s. If there are differences the
+          command lists the first five and ends with exit status 1; then use the Python results (run without
+          `--swift`) until the two programs agree again.
+
+  - heading: "5. Example 2: LDI_RSNTR4, a resonator with registers"
+    text: |
+      LDI_RSNTR4 is a digital resonator (an oscillator made of two integrators in a loop, with multipliers and
+      registers). It has 8,666 leaf cells, 968 of them flip-flops, so this run also reports register timing. The steps are the
+      same as in section 4; only the new parts are explained.
+    steps:
+      - id: ldi_inventory
+        title: Check that every leaf cell has data
+        goal: As in step 8.
+        cmd: $PY tools/tp_inventory.py $SIMLIB/dsp/cmplx/ldi_rsntr4.yml
+        show: all
+        expect: [ff_sta]
+        values: {ldi_leaves: 'LDI_RSNTR4: (\d+) leaf'}
+        explain: |
+          $ldi_leaves leaf cells (the full list is written to `out/tp/ldi_rsntr4/inventory.yaml`). New here:
+
+          - flip-flops have model `flop` and data source `ff_sta`, with the two entries used in brackets
+            (timing in ff_sta.yml; energy in SimLib `PowerConfig/_cell_capacitances.yml`);
+          - the last line lists cells that have **no measured data of their own** (for example CLA24, a 24-bit
+            adder). The simulation replaces each by the gates and flip-flops of its schematic, and those are the
+            lines with model `table` (the gate's logic is taken from its truth table in gate_table.yml). So one cell,
+            such as BUF20_1X1, can appear twice: once used directly in the netlist (model `buf`), once inside an
+            expanded cell (model `table`).
+
+          The command ends with exit status 0: every leaf cell has data.
+      - id: ldi_run
+        title: Run the simulation in Swift, with a shorter power tree
+        goal: |
+          The same command as step 9 with the other files, plus `--depth 1`: the power tree is printed one level deep
+          only (the default, 2, prints each sub-cell's sub-cells too, which is long for a big circuit).
+        cmd: CARRYSAVE_SWIFT=1 $PY tools/tp_run.py $SIMLIB/dsp/cmplx/ldi_rsntr4.yml $SIMLIB/Testbenches/TST_LDI_RSNTR4/VerilogSpecs/TST_LDI_RSNTR4.yml --swift --depth 1
+        expect: ["F3 (values = Struct): 0 differences", "vector arrivals outside [STA early, late]: 0", "registers:"]
+        values:
+          ldi_n: 'LDI_RSNTR4: (\d+) periods'
+          ldi_gates: '; (\d+) gates'
+          ldi_sw: 'periods simulated in Swift ArchTime: ([\d.]+) s'
+          ldi_simms: '= ([\d.]+) ms per period'
+          ldi_ff: 'registers: (\d+) flip-flops'
+          ldi_setup: 'worst setup slack ([\d.]+) ps'
+          ldi_setup_ff: 'worst setup slack [\d.]+ ps \(([^ ]+) pin'
+          ldi_hold: 'worst hold slack ([\d.]+) ps'
+          ldi_hold_ff: 'worst hold slack [\d.]+ ps \(([^ ]+) pin'
+          ldi_e_tot: 'total ([\d.]+) fJ'
+          ldi_p: '= ([\d.]+) uW'
+        explain: |
+          $ldi_n periods of $ldi_gates gates took $ldi_sw s in Swift ($ldi_simms ms per period for the
+          simulation alone). New lines compared with step 9:
+
+          - `registers`: $ldi_ff flip-flops; the worst (smallest) setup slack is $ldi_setup ps, at flip-flop
+            `$ldi_setup_ff` (instance R1, its sub-instance XDX_[18], read as *path*/*instance*), and the worst hold
+            slack $ldi_hold ps, at `$ldi_hold_ff`. Both are positive, so every register works at this period;
+          - `power-up period`: in the very first period a few registers start at a different value in `Struct`;
+            those differences are printed apart and not counted in F3 (`docs/procedures/timing_power.md` rule 6);
+          - `glitches not propagated`: short extra pulses that were not simulated; their power is not included;
+          - the power tree now has a `clock` column (the energy of the flip-flops' clock inputs), and the groups
+            `clock network` (the buffers that carry the clock) and `registers` are no longer 0.
+
+          Total: $ldi_e_tot fJ per period, $ldi_p µW. F3 found 0 differences and no arrival was outside the STA
+          window, so the run is valid.
+      - id: ldi_regs
+        title: Read the register report
+        goal: To find the flip-flops with the least setup and hold margin.
+        cmd: |
+          head -9 out/tp/ldi_rsntr4/registers.yaml
+          grep -A 8 '^hold:' out/tp/ldi_rsntr4/registers.yaml
+        expect: ["setup:", "hold:", slack_ps]
+        explain: |
+          `registers.yaml` has two lists, `setup` and `hold`, each sorted from the worst slack (first) to the best.
+          Each entry is one flip-flop (its instance path), its `slack_ps`, the `period` it happened in, and the
+          input `pin` it was measured at. `grep -A 8 '^hold:'` prints the line `hold:` and the 8 lines after it.
+
+  - heading: "6. Running it on your own circuit"
+    text: |
+      For any other circuit, the command is the one of step 9 with its own two files. Do step 1 first:
+
+      ```
+      $$PY tools/tp_inventory.py NETLIST.yml
+      CARRYSAVE_SWIFT=1 $$PY tools/tp_run.py NETLIST.yml BENCH_SPEC.yml --swift
+      ```
+
+      - `NETLIST.yml`: the circuit's structural netlist, in SimLib's `dsp/` folder (for example
+        `$$SIMLIB/dsp/filters/filter_3e.yml`);
+      - `BENCH_SPEC.yml`: its bench spec, `$$SIMLIB/Testbenches/TST_<CELL>/VerilogSpecs/TST_<CELL>.yml`. If the circuit
+        has no bench yet, one is made with `tools/arch_vectors.py` and `tools/arch_bench.py`
+        (`docs/procedures/flow.md` section 3.7);
+      - the reports go to `out/tp/<cell>/`, with the cell name in lower case.
+
+      Options of `tools/tp_run.py` (put them after the two file names):
+    widths: [7, 18]
+    table:
+      - [Option, What it does]
+      - ["`--swift`", "Run the periods in Swift (ArchTime). Without it, everything runs in Python (about 100 times slower)."]
+      - ["`--swift check`", "Run both Python and Swift and compare every number; exit status 1 if any differ."]
+      - ["`--periods N`", "Simulate only the first N periods of the bench (quicker trials)."]
+      - ["`--depth N`", "Levels of the power tree printed (default 2). The files always hold the whole tree."]
+      - ["`--top K`", "Instances listed per level of the printed tree (default 8); the rest are summed as `(others, N)`."]
+      - ["`CARRYSAVE_SWIFT=1` (before the command)", "Run the F3 check (`Struct`) in Swift too. Without it, F3 runs in Python, slower for large circuits."]
+    after: |
+      To print a run's power tree again at another depth without running again:
+      `$$PY lib/tp_power_tree.py out/tp/<cell>/power_tree.yaml --depth 3`.
+
+  - heading: "7. The same simulation in Julia, without Swift"
+    text: |
+      Julia is a second compiled language, like Swift. **TpJulia** is its port of the period loop - the same
+      arithmetic as ArchTime, written from `lib/tp_sim.py` - and it reads the very same input file: the request
+      `out/tp/csa16_a3/archtime_in.json` that step 9's export wrote. The differences from the Swift run:
+
+      - **No Swift needed**: no Swift compiler, no ArchTime build (steps 3 and 5 are the Swift-only parts).
+      - The request is still produced by Python - Python builds the flat graph, reads the measured cell data and
+        computes the STA windows; Julia only runs the periods. So run step 9 first, once, to write the request;
+        after that Julia needs nothing but the request.
+      - Julia writes `out/tp/csa16_a3/julia_out.json` (the same format as ArchTime's `archtime_out.json`) and, with
+        `--summary`, `julia_summary.yaml` (mean energies by kind, mean power, counts, worst setup/hold slack, latest
+        output arrival). The full reports (`timing.yaml`, `power.yaml`, `registers.yaml`, `power_tree.html`) still
+        come from `tp_run.py`.
+      - F3 runs in Julia against Julia's own ArchStruct (the option `--netlist`); no `CARRYSAVE_SWIFT` needed.
+      - **Speed today**: unoptimized - 0.61 ms per period on CSA16_A3, against Swift's 3.2 us. Julia is the
+        independent, no-Swift path to the same estimates, not the fast one; the numbers, the checks and the rule that
+        a change to `lib/tp_sim.py` must be followed in `TpJulia.jl` are in `docs/procedures/timing_power.md`
+        section 3.3.
+      - When to use it: when Swift is not available or not wanted. After anyone changes `lib/tp_sim.py` or
+        `TpJulia.jl`, run step 18, which must give 0 differences.
+    steps:
+      - id: julia_run
+        title: Run the CSA16_A3 periods in Julia
+        goal: |
+          The same periods as step 9, in Julia, without Swift. It needs step 9's request file.
+        cmd: |
+          cd /home/Dropbox/programming/julia/TwosCmpltLib && env -u JULIA_BINDIR JULIA_DEPOT_PATH=/home/martin/.julia \
+            julia --startup-file=no --project=archsim archsim/tp_run.jl \
+            /home/Dropbox/programming/Python/CarrySave/out/tp/csa16_a3/archtime_in.json \
+            /home/Dropbox/programming/Python/CarrySave/out/tp/csa16_a3/julia_out.json \
+            --summary /home/Dropbox/programming/Python/CarrySave/out/tp/csa16_a3/julia_summary.yaml \
+            --netlist $SIMLIB/dsp/km_signed/csa16_a3.yml
+        expect: ["TpJulia: 1128 periods", "outside 0", "F3 (ArchStruct in-process): 0 differences"]
+        values: {jl_run: 'run ([\d.]+) s'}
+        explain: |
+          The Julia program (from the TwosCmpltLib folder, in its `archsim` project) reads the request step 9 wrote,
+          runs the 1128 periods ($jl_run s of simulation; the request load and the compile print separately) and
+          checks itself: `outside 0` - no arrival outside the STA window - and the F3 line: Julia's own ArchStruct
+          re-simulates the netlist and every period's settled values match the timed simulation's, 0 differences. It
+          wrote `julia_out.json` (ArchTime's format) and `julia_summary.yaml` into `out/tp/csa16_a3/`. A
+          flip-flop circuit prints its power-up period's differing names apart here too (as step 15 does); CSA16_A3
+          has no flip-flops, so nothing prints.
+      - id: julia_check
+        title: Check Julia against Python
+        goal: |
+          The A/B harness `tools/tp_jl_check.py` runs Python's TimedSim and the Julia driver on the same request and
+          compares every energy, count, slack, arrival and F3 value. Do it after anyone changes `lib/tp_sim.py` or
+          `TpJulia.jl`; otherwise it is not needed.
+        cmd: $PY tools/tp_jl_check.py $SIMLIB/dsp/km_signed/csa16_a3.yml $SIMLIB/Testbenches/TST_CSA16_A3/VerilogSpecs/TST_CSA16_A3.yml
+        expect: ["TP_JL CHECK PASS: 0 differences at relative 1e-9"]
+        explain: |
+          The last line must say `0 differences`: every number agrees with Python's to a relative difference of
+          10^-9^ - the same bar as `--swift check` (step 13). If the request file is stale for this netlist+bench,
+          the harness says so and names the command that regenerates it (step 9).
+
+  - heading: "8. When something goes wrong"
+    widths: [8, 8, 9]
+    table:
+      - [What you see, What it means, What to do]
+      - ["`ModuleNotFoundError` or `No module named ...`", "Python was started from the wrong place, or not the `PY` one.", "Do step 1 again, then type the command exactly as shown, starting with `$$PY`."]
+      - ["`No such file or directory` for a `.yml` file", "A path is mistyped, or `SIMLIB` is not set.", "Do step 1 again; check the path with `ls`."]
+      - ["The inventory or the run stops naming a cell without data", "A leaf cell has no measured delay and energy.", "The cell must be characterized first: `docs/procedures/timing_power.md` rule 1."]
+      - ["`tp_swift: building ArchTime`", "ArchTime is being compiled (first use, or after its source changed).", "Wait up to a minute; nothing to do."]
+      - ["`ArchTime build failed`", "The Swift compiler is missing or the source has an error.", "Do step 3; if it passes, report the error printed."]
+      - ["`F3 ... N differences` with N > 0, exit status 1", "The timed simulation gave a different value from `Struct`: a tool error or a timing fault.", "Do not use the results; report it (`docs/procedures/timing_power.md` rule 3)."]
+      - ["`Swift check: N differences` with N > 0", "Python and Swift disagree (one was changed without the other).", "Use the Python results (no `--swift`) until they agree again (section 3.1 of the procedure)."]
+      - ["`tp_jl_check: ... is stale ...`", "The request file `out/tp/<cell>/archtime_in.json` does not match this netlist+bench (written for another one, or the files changed).", "Regenerate it: run step 9's command; the Python export writes the request (section 7)."]
+      - ["A negative setup or hold slack", "That register fails at this clock period.", "A design problem, not a tool problem: look at that flip-flop's path."]
+
+  - heading: "9. Where to read more"
+    text: |
+      - `docs/procedures/timing_power.md`: the one document for this procedure: the rules of the simulation (how
+        delays, energies, clock halves and checks are computed), all commands, the Swift port (section 3.1) and the
+        Julia port (section 3.3);
+      - `docs/README.md`: the CarrySave documentation's entry point;
+      - `/home/martin/IC_Design/Testbenches/NgSpice/SimLib/docs/StaticAnalysis_101.md` and
+        `/home/martin/IC_Design/Testbenches/NgSpice/SimLib/docs/Power_Estimation.md`: how gate delay and energy are
+        measured and used.

@@ -1,0 +1,189 @@
+index: 0
+type: DDFS_TB
+params:
+- type: Str
+  name: circuit
+  value: subcirc
+- type: Int
+  name: delay
+  value: 5
+inPrts:
+- type: Wire
+  name: FRQ
+  direct: Input
+  signed: 'False'
+  width:
+  - 19
+  - 0
+- type: Wire
+  name: R0_SET
+  direct: Input
+  signed: 'False'
+  width:
+  - 15
+  - 0
+- type: Wire
+  name: R1_SET
+  direct: Input
+  signed: 'False'
+  width:
+  - 11
+  - 0
+- type: Wire
+  name: R4_SET
+  direct: Input
+  signed: 'False'
+  width:
+  - 11
+  - 0
+- type: Wire
+  name: INIT
+  direct: Input
+  signed: 'False'
+  width:
+  - 0
+  - 0
+- type: Wire
+  name: CLK
+  direct: Input
+  signed: 'False'
+  width:
+  - 0
+  - 0
+- type: Wire
+  name: VDD
+  direct: Input
+  signed: 'False'
+  width:
+  - 0
+  - 0
+- type: Wire
+  name: VSS
+  direct: Input
+  signed: 'False'
+  width:
+  - 0
+  - 0
+outPrts:
+- type: Wire
+  name: O_
+  direct: Output
+  signed: 'False'
+  width:
+  - 11
+  - 0
+inoutPrts: []
+aCircs: []
+sCircs: []
+cCircs:
+- name: DDFS
+  type: DDFS
+  params:
+  - type: Str
+    name: circuit
+    value: subcirc
+  - type: Int
+    name: delay
+    value: 5
+  inPrts:
+  - type: Input
+    name: FRQ
+    sgmnts:
+    - name: FRQ
+      seg:
+      - 19
+      - 0
+    width:
+    - 19
+    - 0
+    fullPrt: true
+  - type: Input
+    name: R0_SET
+    sgmnts:
+    - name: R0_SET
+      seg:
+      - 15
+      - 0
+    width:
+    - 15
+    - 0
+    fullPrt: true
+  - type: Input
+    name: R1_SET
+    sgmnts:
+    - name: R1_SET
+      seg:
+      - 11
+      - 0
+    width:
+    - 11
+    - 0
+    fullPrt: true
+  - type: Input
+    name: R4_SET
+    sgmnts:
+    - name: R4_SET
+      seg:
+      - 11
+      - 0
+    width:
+    - 11
+    - 0
+    fullPrt: true
+  - type: Input
+    name: INIT
+    sgmnts:
+    - name: INIT
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  - type: Input
+    name: CLK
+    sgmnts:
+    - name: CLK
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  - type: Input
+    name: VDD
+    sgmnts:
+    - name: VDD
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  - type: Input
+    name: VSS
+    sgmnts:
+    - name: VSS
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  outPrts:
+  - type: Output
+    name: O_
+    sgmnts:
+    - name: O_
+      seg:
+      - 11
+      - 0
+    width:
+    - 11
+    - 0
+    fullPrt: true
+  ioPrts: []

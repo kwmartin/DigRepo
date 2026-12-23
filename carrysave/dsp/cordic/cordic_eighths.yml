@@ -1,0 +1,63 @@
+# Cordic (TST_CORDIC4, CORDIC_24 -> CORDIC6 -> CORDIC_R16B): how one eighth of the turn (0-45 degrees, the tables) covers all 360 degrees, as a
+# table for a paper, drawn by tools/sfg_draw.py (docs/procedures/sfg_figures.md); the signal-flow graph is
+# dsp/cordic/cordic_eighths_sfg.yml. The phase P (24 bits = one turn, the top of the 36-bit accumulator): s2, s1, s0 =
+# P[23], P[22], P[21] give the eighth 4 s2 + 2 s1 + s0; k = P[20:17] the slice (16 per eighth, 45/16 = 2.8125 degrees);
+# the fine angle P[16:0]. models/cordic/radix16b_model.py run(), lines 89-108 (the same as radix16_model.py, 20 bits): sl = k xor 15 when s0 = 1 (odd eighths are mirrored);
+# swap = s0 xor s1 (X0, Y0 exchanged, before the rotation); REV = s1 (rotation reversed); INVX = s1 xor s2,
+# INVY = s2 (X, Y negated exactly, at the end, inside CORDIC_ROT2).
+# --check: in each of the 8 eighths, at 16 angles (one in each slice, 0.3 of a slice from its start), the hardware's
+# path in real numbers - table point at the centre of slice sl, swap, rotation by the fine angle dz (reversed when
+# REV = 1), negations - must give cos A, sin A within 1e-9 (128 rows).
+#   vy tools/sfg_draw.py dsp/cordic/cordic_eighths.yml --check
+
+block: {name: CORDIC_EIGHTHS}
+coeffs: {}
+decode:
+  symbols: [s2, s1, s0, k, A, w, rev, invx, invy, X, Y]
+  over: {s2: [0, 1], s1: [0, 1], s0: [0, 1], k: [0, 15]}
+  define:
+    th: "(k + 0.3)*45/16"                          # the angle within the eighth, degrees
+    A: "(4*s2 + 2*s1 + s0)*45 + th"
+    sl: "k ^ (15*s0)"                              # the slice the tables are read at
+    c: "(sl + 0.5)*45/16"                          # its centre: TX = cos c, TY = sin c
+    dz: "th - (k + 0.5)*45/16"                     # the fine angle as the hardware sees it (z = P[12:0] - 4096)
+    w: "s0 ^ s1"
+    rev: "s1"
+    invx: "s1 ^ s2"
+    invy: "s2"
+    X0: "sind(c) if w else cosd(c)"
+    Y0: "cosd(c) if w else sind(c)"
+    q: "1 - 2*rev"
+    X2: "X0*cosd(dz) - q*sind(dz)*Y0"
+    Y2: "Y0*cosd(dz) + q*sind(dz)*X0"
+    X: "(1 - 2*invx)*X2"
+    Y: "(1 - 2*invy)*Y2"
+
+figure:
+  grid: 0.25
+  out: out/figures/cordic_eighths
+  doc_png: docs/figures/cordic_eighths.png
+  nodes: {}
+  branches: []
+  table:
+    at: [0, 0]
+    where: "k == 0"
+    assert: ["abs(X - cosd(A)) < 1e-9", "abs(Y - sind(A)) < 1e-9"]
+    columns:
+      - {head: eighth, expr: "4*s2 + 2*s1 + s0"}
+      - {head: A, expr: "str(45*(4*s2 + 2*s1 + s0)) + '°–' + str(45*(4*s2 + 2*s1 + s0) + 45) + '°'"}
+      - {head: "s_{2} s_{1} s_{0}", expr: "str(s2) + ' ' + str(s1) + ' ' + str(s0)"}
+      - {head: "φ", expr: "'45° − θ' if s0 else 'θ'"}
+      - {head: swap, expr: w}
+      - {head: REV, expr: rev}
+      - {head: INVX, expr: invx}
+      - {head: INVY, expr: invy}
+      - {head: "X = cos A", expr: "('−' if invx else '') + ('sin φ' if w else 'cos φ')"}
+      - {head: "Y = sin A", expr: "('−' if invy else '') + ('cos φ' if w else 'sin φ')"}
+  notes:
+    - at: [0, 25]
+      lines:
+        - "θ = A − 45°·eighth, the angle within the eighth;  φ: the angle the tables and stages 1, 2 work on, 0° to 45°"
+        - "odd eighths are mirrored (φ = 45° − θ): the slice is read backwards, k xor 15"
+        - "swap = s_{0} xor s_{1}: X_{0}, Y_{0} exchanged before the rotation;  REV = s_{1}: rotation reversed"
+        - "INVX = s_{1} xor s_{2},  INVY = s_{2}: X, Y negated at the end, inside stage 2 (bits inverted: ~v = −v − 1)"

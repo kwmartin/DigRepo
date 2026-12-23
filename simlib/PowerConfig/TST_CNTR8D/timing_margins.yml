@@ -1,0 +1,729 @@
+# Written by sta_margin.py (plan ~/.claude/plans/sta-margin-for-clock-gating.md); do not edit.
+dut: KM_CNTR8D
+testbench: TST_CNTR8D
+date: '2026-11-21'
+period_ps: 150.0
+kmargin: 0.25
+delay_index: 1
+borrowed_sync_timing:
+  TLDR_6X2: TDR_6X2
+  TLDER_6X2: TDER_6X2
+end_points:
+- scope:
+  - 0
+  - 0
+  - 0
+  - 11
+  instance: CNTR0/TLD0
+  pin: L
+  net: LD
+  start:
+    kind: sync
+    instance: CNTR1/TLD3
+    pin: QN
+  D_ps: 32.021
+  start_offset_ps: 57.758
+  setup_ps: 23.95
+  margin_ps: 45.094
+  margin_k0_ps: 53.099
+  path:
+  - instance: CNTR1/NAND3
+    from: B
+    to: OUT
+    ps: 6.06
+  - instance: CNTR1/NOR5
+    from: B
+    to: OUT
+    ps: 4.975
+  - instance: CNTR1/NAND4
+    from: B
+    to: OUT
+    ps: 6.06
+  - instance: CNTR1/INV_0
+    from: IN
+    to: OUT
+    ps: 3.138
+  - instance: NAND1
+    from: B
+    to: OUT
+    ps: 8.65
+  - instance: INV1
+    from: IN
+    to: OUT
+    ps: 3.138
+- scope:
+  - 0
+  - 0
+  - 0
+  - 12
+  instance: CNTR0/TLD1
+  pin: L
+  net: LD
+  start:
+    kind: sync
+    instance: CNTR1/TLD3
+    pin: QN
+  D_ps: 32.021
+  start_offset_ps: 57.758
+  setup_ps: 23.95
+  margin_ps: 45.094
+  margin_k0_ps: 53.099
+  path:
+  - instance: CNTR1/NAND3
+    from: B
+    to: OUT
+    ps: 6.06
+  - instance: CNTR1/NOR5
+    from: B
+    to: OUT
+    ps: 4.975
+  - instance: CNTR1/NAND4
+    from: B
+    to: OUT
+    ps: 6.06
+  - instance: CNTR1/INV_0
+    from: IN
+    to: OUT
+    ps: 3.138
+  - instance: NAND1
+    from: B
+    to: OUT
+    ps: 8.65
+  - instance: INV1
+    from: IN
+    to: OUT
+    ps: 3.138
+- scope:
+  - 0
+  - 0
+  - 0
+  - 13
+  instance: CNTR0/TLD2
+  pin: L
+  net: LD
+  start:
+    kind: sync
+    instance: CNTR1/TLD3
+    pin: QN
+  D_ps: 32.021
+  start_offset_ps: 57.758
+  setup_ps: 23.95
+  margin_ps: 45.094
+  margin_k0_ps: 53.099
+  path:
+  - instance: CNTR1/NAND3
+    from: B
+    to: OUT
+    ps: 6.06
+  - instance: CNTR1/NOR5
+    from: B
+    to: OUT
+    ps: 4.975
+  - instance: CNTR1/NAND4
+    from: B
+    to: OUT
+    ps: 6.06
+  - instance: CNTR1/INV_0
+    from: IN
+    to: OUT
+    ps: 3.138
+  - instance: NAND1
+    from: B
+    to: OUT
+    ps: 8.65
+  - instance: INV1
+    from: IN
+    to: OUT
+    ps: 3.138
+- scope:
+  - 0
+  - 0
+  - 0
+  - 14
+  instance: CNTR0/TLD3
+  pin: L
+  net: LD
+  start:
+    kind: sync
+    instance: CNTR1/TLD3
+    pin: QN
+  D_ps: 32.021
+  start_offset_ps: 57.758
+  setup_ps: 23.95
+  margin_ps: 45.094
+  margin_k0_ps: 53.099
+  path:
+  - instance: CNTR1/NAND3
+    from: B
+    to: OUT
+    ps: 6.06
+  - instance: CNTR1/NOR5
+    from: B
+    to: OUT
+    ps: 4.975
+  - instance: CNTR1/NAND4
+    from: B
+    to: OUT
+    ps: 6.06
+  - instance: CNTR1/INV_0
+    from: IN
+    to: OUT
+    ps: 3.138
+  - instance: NAND1
+    from: B
+    to: OUT
+    ps: 8.65
+  - instance: INV1
+    from: IN
+    to: OUT
+    ps: 3.138
+- scope:
+  - 0
+  - 0
+  - 1
+  - 11
+  instance: CNTR1/TLD0
+  pin: L
+  net: LD
+  start:
+    kind: sync
+    instance: CNTR1/TLD3
+    pin: QN
+  D_ps: 32.021
+  start_offset_ps: 57.758
+  setup_ps: 23.95
+  margin_ps: 45.094
+  margin_k0_ps: 53.099
+  path:
+  - instance: CNTR1/NAND3
+    from: B
+    to: OUT
+    ps: 6.06
+  - instance: CNTR1/NOR5
+    from: B
+    to: OUT
+    ps: 4.975
+  - instance: CNTR1/NAND4
+    from: B
+    to: OUT
+    ps: 6.06
+  - instance: CNTR1/INV_0
+    from: IN
+    to: OUT
+    ps: 3.138
+  - instance: NAND1
+    from: B
+    to: OUT
+    ps: 8.65
+  - instance: INV1
+    from: IN
+    to: OUT
+    ps: 3.138
+- scope:
+  - 0
+  - 0
+  - 1
+  - 12
+  instance: CNTR1/TLD1
+  pin: L
+  net: LD
+  start:
+    kind: sync
+    instance: CNTR1/TLD3
+    pin: QN
+  D_ps: 32.021
+  start_offset_ps: 57.758
+  setup_ps: 23.95
+  margin_ps: 45.094
+  margin_k0_ps: 53.099
+  path:
+  - instance: CNTR1/NAND3
+    from: B
+    to: OUT
+    ps: 6.06
+  - instance: CNTR1/NOR5
+    from: B
+    to: OUT
+    ps: 4.975
+  - instance: CNTR1/NAND4
+    from: B
+    to: OUT
+    ps: 6.06
+  - instance: CNTR1/INV_0
+    from: IN
+    to: OUT
+    ps: 3.138
+  - instance: NAND1
+    from: B
+    to: OUT
+    ps: 8.65
+  - instance: INV1
+    from: IN
+    to: OUT
+    ps: 3.138
+- scope:
+  - 0
+  - 0
+  - 1
+  - 13
+  instance: CNTR1/TLD2
+  pin: L
+  net: LD
+  start:
+    kind: sync
+    instance: CNTR1/TLD3
+    pin: QN
+  D_ps: 32.021
+  start_offset_ps: 57.758
+  setup_ps: 23.95
+  margin_ps: 45.094
+  margin_k0_ps: 53.099
+  path:
+  - instance: CNTR1/NAND3
+    from: B
+    to: OUT
+    ps: 6.06
+  - instance: CNTR1/NOR5
+    from: B
+    to: OUT
+    ps: 4.975
+  - instance: CNTR1/NAND4
+    from: B
+    to: OUT
+    ps: 6.06
+  - instance: CNTR1/INV_0
+    from: IN
+    to: OUT
+    ps: 3.138
+  - instance: NAND1
+    from: B
+    to: OUT
+    ps: 8.65
+  - instance: INV1
+    from: IN
+    to: OUT
+    ps: 3.138
+- scope:
+  - 0
+  - 0
+  - 1
+  - 14
+  instance: CNTR1/TLD3
+  pin: L
+  net: LD
+  start:
+    kind: sync
+    instance: CNTR1/TLD3
+    pin: QN
+  D_ps: 32.021
+  start_offset_ps: 57.758
+  setup_ps: 23.95
+  margin_ps: 45.094
+  margin_k0_ps: 53.099
+  path:
+  - instance: CNTR1/NAND3
+    from: B
+    to: OUT
+    ps: 6.06
+  - instance: CNTR1/NOR5
+    from: B
+    to: OUT
+    ps: 4.975
+  - instance: CNTR1/NAND4
+    from: B
+    to: OUT
+    ps: 6.06
+  - instance: CNTR1/INV_0
+    from: IN
+    to: OUT
+    ps: 3.138
+  - instance: NAND1
+    from: B
+    to: OUT
+    ps: 8.65
+  - instance: INV1
+    from: IN
+    to: OUT
+    ps: 3.138
+- scope:
+  - 0
+  - 0
+  - 1
+  - 12
+  instance: CNTR1/TLD1
+  pin: T
+  net: CNTR1/T1
+  start:
+    kind: sync
+    instance: CNTR0/TLD3
+    pin: QN
+  D_ps: 27.844
+  start_offset_ps: 57.758
+  setup_ps: 19.63
+  margin_ps: 54.635
+  margin_k0_ps: 61.596
+  path:
+  - instance: CNTR0/NAND3
+    from: B
+    to: OUT
+    ps: 6.06
+  - instance: CNTR0/NOR5
+    from: B
+    to: OUT
+    ps: 4.975
+  - instance: CNTR0/NAND4
+    from: B
+    to: OUT
+    ps: 6.06
+  - instance: CNTR0/INV_0
+    from: IN
+    to: OUT
+    ps: 3.138
+  - instance: CNTR1/INV1
+    from: IN
+    to: OUT
+    ps: 3.138
+  - instance: CNTR1/NOR1
+    from: A
+    to: OUT
+    ps: 4.474
+- scope:
+  - 0
+  - 0
+  - 1
+  - 13
+  instance: CNTR1/TLD2
+  pin: T
+  net: CNTR1/T2
+  start:
+    kind: sync
+    instance: CNTR0/TLD3
+    pin: QN
+  D_ps: 27.844
+  start_offset_ps: 57.758
+  setup_ps: 19.63
+  margin_ps: 54.635
+  margin_k0_ps: 61.596
+  path:
+  - instance: CNTR0/NAND3
+    from: B
+    to: OUT
+    ps: 6.06
+  - instance: CNTR0/NOR5
+    from: B
+    to: OUT
+    ps: 4.975
+  - instance: CNTR0/NAND4
+    from: B
+    to: OUT
+    ps: 6.06
+  - instance: CNTR0/INV_0
+    from: IN
+    to: OUT
+    ps: 3.138
+  - instance: CNTR1/INV1
+    from: IN
+    to: OUT
+    ps: 3.138
+  - instance: CNTR1/NOR2
+    from: A
+    to: OUT
+    ps: 4.474
+- scope:
+  - 0
+  - 0
+  - 1
+  - 14
+  instance: CNTR1/TLD3
+  pin: T
+  net: CNTR1/T3
+  start:
+    kind: sync
+    instance: CNTR0/TLD3
+    pin: QN
+  D_ps: 27.844
+  start_offset_ps: 57.758
+  setup_ps: 19.63
+  margin_ps: 54.635
+  margin_k0_ps: 61.596
+  path:
+  - instance: CNTR0/NAND3
+    from: B
+    to: OUT
+    ps: 6.06
+  - instance: CNTR0/NOR5
+    from: B
+    to: OUT
+    ps: 4.975
+  - instance: CNTR0/NAND4
+    from: B
+    to: OUT
+    ps: 6.06
+  - instance: CNTR0/INV_0
+    from: IN
+    to: OUT
+    ps: 3.138
+  - instance: CNTR1/INV1
+    from: IN
+    to: OUT
+    ps: 3.138
+  - instance: CNTR1/NOR4
+    from: A
+    to: OUT
+    ps: 4.474
+- scope:
+  - 0
+  - 0
+  - 1
+  - 11
+  instance: CNTR1/TLD0
+  pin: T
+  net: COUT0
+  start:
+    kind: sync
+    instance: CNTR0/TLD3
+    pin: QN
+  D_ps: 20.233
+  start_offset_ps: 57.758
+  setup_ps: 19.63
+  margin_ps: 64.149
+  margin_k0_ps: 69.208
+  path:
+  - instance: CNTR0/NAND3
+    from: B
+    to: OUT
+    ps: 6.06
+  - instance: CNTR0/NOR5
+    from: B
+    to: OUT
+    ps: 4.975
+  - instance: CNTR0/NAND4
+    from: B
+    to: OUT
+    ps: 6.06
+  - instance: CNTR0/INV_0
+    from: IN
+    to: OUT
+    ps: 3.138
+- scope:
+  - 0
+  - 0
+  - 0
+  - 14
+  instance: CNTR0/TLD3
+  pin: T
+  net: CNTR0/T3
+  start:
+    kind: sync
+    instance: CNTR0/TLD2
+    pin: QP
+  D_ps: 16.01
+  start_offset_ps: 57.448
+  setup_ps: 19.63
+  margin_ps: 69.738
+  margin_k0_ps: 73.74
+  path:
+  - instance: CNTR0/NOR3
+    from: B
+    to: OUT
+    ps: 4.975
+  - instance: CNTR0/NAND2
+    from: B
+    to: OUT
+    ps: 6.06
+  - instance: CNTR0/NOR4
+    from: B
+    to: OUT
+    ps: 4.975
+- scope:
+  - 0
+  - 0
+  - 0
+  - 13
+  instance: CNTR0/TLD2
+  pin: T
+  net: CNTR0/T2
+  start:
+    kind: sync
+    instance: CNTR0/TLD1
+    pin: QN
+  D_ps: 11.035
+  start_offset_ps: 57.758
+  setup_ps: 19.63
+  margin_ps: 75.646
+  margin_k0_ps: 78.405
+  path:
+  - instance: CNTR0/NAND1
+    from: B
+    to: OUT
+    ps: 6.06
+  - instance: CNTR0/NOR2
+    from: B
+    to: OUT
+    ps: 4.975
+- scope:
+  - 0
+  - 0
+  - 0
+  - 12
+  instance: CNTR0/TLD1
+  pin: T
+  net: CNTR0/T1
+  start:
+    kind: sync
+    instance: CNTR0/TLD0
+    pin: QP
+  D_ps: 4.975
+  start_offset_ps: 57.448
+  setup_ps: 19.63
+  margin_ps: 83.531
+  margin_k0_ps: 84.775
+  path:
+  - instance: CNTR0/NOR1
+    from: B
+    to: OUT
+    ps: 4.975
+- scope:
+  - 0
+  - 0
+  - 0
+  - 11
+  instance: CNTR0/TLD0
+  pin: D
+  net: D[0]
+  start:
+    kind: input
+    instance: null
+    pin: D[0]
+  D_ps: 0.0
+  start_offset_ps: 0.0
+  setup_ps: 14.18
+  margin_ps: 152.648
+  margin_k0_ps: 152.648
+  path: []
+- scope:
+  - 0
+  - 0
+  - 0
+  - 12
+  instance: CNTR0/TLD1
+  pin: D
+  net: D[1]
+  start:
+    kind: input
+    instance: null
+    pin: D[1]
+  D_ps: 0.0
+  start_offset_ps: 0.0
+  setup_ps: 14.18
+  margin_ps: 152.648
+  margin_k0_ps: 152.648
+  path: []
+- scope:
+  - 0
+  - 0
+  - 0
+  - 13
+  instance: CNTR0/TLD2
+  pin: D
+  net: D[2]
+  start:
+    kind: input
+    instance: null
+    pin: D[2]
+  D_ps: 0.0
+  start_offset_ps: 0.0
+  setup_ps: 14.18
+  margin_ps: 152.648
+  margin_k0_ps: 152.648
+  path: []
+- scope:
+  - 0
+  - 0
+  - 0
+  - 14
+  instance: CNTR0/TLD3
+  pin: D
+  net: D[3]
+  start:
+    kind: input
+    instance: null
+    pin: D[3]
+  D_ps: 0.0
+  start_offset_ps: 0.0
+  setup_ps: 14.18
+  margin_ps: 152.648
+  margin_k0_ps: 152.648
+  path: []
+- scope:
+  - 0
+  - 0
+  - 1
+  - 11
+  instance: CNTR1/TLD0
+  pin: D
+  net: D[4]
+  start:
+    kind: input
+    instance: null
+    pin: D[4]
+  D_ps: 0.0
+  start_offset_ps: 0.0
+  setup_ps: 14.18
+  margin_ps: 152.648
+  margin_k0_ps: 152.648
+  path: []
+- scope:
+  - 0
+  - 0
+  - 1
+  - 12
+  instance: CNTR1/TLD1
+  pin: D
+  net: D[5]
+  start:
+    kind: input
+    instance: null
+    pin: D[5]
+  D_ps: 0.0
+  start_offset_ps: 0.0
+  setup_ps: 14.18
+  margin_ps: 152.648
+  margin_k0_ps: 152.648
+  path: []
+- scope:
+  - 0
+  - 0
+  - 1
+  - 13
+  instance: CNTR1/TLD2
+  pin: D
+  net: D[6]
+  start:
+    kind: input
+    instance: null
+    pin: D[6]
+  D_ps: 0.0
+  start_offset_ps: 0.0
+  setup_ps: 14.18
+  margin_ps: 152.648
+  margin_k0_ps: 152.648
+  path: []
+- scope:
+  - 0
+  - 0
+  - 1
+  - 14
+  instance: CNTR1/TLD3
+  pin: D
+  net: D[7]
+  start:
+    kind: input
+    instance: null
+    pin: D[7]
+  D_ps: 0.0
+  start_offset_ps: 0.0
+  setup_ps: 14.18
+  margin_ps: 152.648
+  margin_k0_ps: 152.648
+  path: []

@@ -1,0 +1,116 @@
+# Cordic (TST_CORDIC4, CORDIC_24): the path that turns one eighth of the turn (the tables, 0-45 degrees) into all
+# 360 degrees, drawn as a signal-flow graph by tools/sfg_draw.py (docs/procedures/sfg_figures.md); its table, with the
+# check against cos A, sin A in every eighth, is dsp/cordic/cordic_eighths.yml.
+#   TX, TY: the tables at slice sl (cos, sin of the slice centre); s2, s1, s0 = P[23], P[22], P[21] (the eighth; CORDIC4's
+#   24-bit phase; P[19..17] in the 20-bit generator). X0, Y0 = TX, TY exchanged when swap = s0 xor s1
+#   (models/cordic/radix16b_model.py lines 97-99, the same in radix16_model.py lines 135-136); stages 1 and 2 rotate by
+#   the fine angle (cos dz, sin dz here; d and r in the hardware, dsp/cordic/cordic_stage1_sfg.yml and
+#   cordic_stage2_sfg.yml), reversed when REV = s1; X, Y = X2, Y2 negated when INVX = s1 xor s2, INVY = s2 (line 147).
+# `operations` here are only for --check (the model's formulas); it proves the figure against them in all 8 eighths.
+#   vy tools/sfg_draw.py dsp/cordic/cordic_eighths_sfg.yml --check
+
+block: {name: CORDIC_EIGHTHS_SFG}
+
+coeffs:
+  k1w: {expr: "1 - w"}
+  kw: {expr: "w"}
+  kc: {expr: "cd"}
+  ks: {expr: "(1 - 2*rev)*sd"}
+  kx: {expr: "1 - 2*invx"}
+  ky: {expr: "1 - 2*invy"}
+
+inputs:
+  - {name: TX, width: 20}
+  - {name: TY, width: 20}
+outputs:
+  - {name: X, from: x_d}
+  - {name: Y, from: y_d}
+registers: {}
+
+operations:
+  - {name: x0a, op: coef, coeff: k1w, in: TX, out: x0a}
+  - {name: x0b, op: coef, coeff: kw, in: TY, out: x0b}
+  - {name: x0, op: csa, plus: [x0a, x0b], out: [x0, x0c]}
+  - {name: y0a, op: coef, coeff: k1w, in: TY, out: y0a}
+  - {name: y0b, op: coef, coeff: kw, in: TX, out: y0b}
+  - {name: y0, op: csa, plus: [y0a, y0b], out: [y0, y0c]}
+  - {name: xc, op: coef, coeff: kc, in: x0, out: xc}
+  - {name: ys, op: coef, coeff: ks, in: y0, out: ys}
+  - {name: yc, op: coef, coeff: kc, in: y0, out: yc}
+  - {name: xs, op: coef, coeff: ks, in: x0, out: xs}
+  - {name: x2, op: csa, plus: [xc], minus: [ys], out: [x2, x2c]}
+  - {name: y2, op: csa, plus: [yc, xs], out: [y2, y2c]}
+  - {name: xn, op: coef, coeff: kx, in: x2, out: x_d}
+  - {name: yn, op: coef, coeff: ky, in: y2, out: y_d}
+
+decode:
+  symbols: [s2, s1, s0, w, rev, invx, invy]
+  over: {s2: [0, 1], s1: [0, 1], s0: [0, 1]}
+  define:
+    w: "s0 ^ s1"
+    rev: "s1"
+    invx: "s1 ^ s2"
+    invy: "s2"
+
+figure:
+  grid: 0.25
+  out: out/figures/cordic_eighths_sfg
+  doc_png: docs/figures/cordic_eighths_sfg.png
+  nodes:
+    TX:  {type: input, at: [2, 6], label: "TX[sl]", net: TX}
+    TY:  {type: input, at: [2, 14], label: "TY[sl]", net: TY}
+    dz:  {type: input, at: [33, -4], label: "dz", symbol: dz, label_side: above}
+    s2:  {type: input, at: [2, 23], label: "s_{2}", symbol: s2}
+    s1:  {type: input, at: [2, 26], label: "s_{1}", symbol: s1}
+    s0:  {type: input, at: [2, 29], label: "s_{0}", symbol: s0}
+    SW:
+      type: block
+      at: [15, 10]
+      size: [8, 12]
+      label: swap
+      ports: {tx: [left, 6], ty: [left, 14], x0: [right, 6, "X_{0}"], y0: [right, 14, "Y_{0}"], w: [bottom, 15]}
+      expr: {x0: "(1 - w)*tx + w*ty", y0: "(1 - w)*ty + w*tx"}
+    RT:
+      type: block
+      at: [33, 10]
+      size: [14, 12]
+      label: "stages 1, 2"
+      ports: {x0: [left, 6], y0: [left, 14], x2: [right, 6, "X_{2}"], y2: [right, 14, "Y_{2}"], dz: [top, 33],
+              rev: [bottom, 33]}
+      expr: {x2: "cd*x0 - (1 - 2*rev)*sd*y0", y2: "cd*y0 + (1 - 2*rev)*sd*x0"}
+    EB:
+      type: block
+      at: [30, 26]
+      size: [36, 6]
+      label: eighth
+      label_at: [24, 27]
+      ports: {s2: [left, 23], s1: [left, 26], s0: [left, 29], w: [top, 15, swap], rev: [top, 33, REV],
+              iy: [top, 41, "(−1)^{INVY}"], ix: [right, 26, "(−1)^{INVX}"]}
+      expr: {w: "s0 + s1 - 2*s0*s1", rev: "s1", iy: "1 - 2*s2", ix: "1 - 2*(s1 + s2 - 2*s1*s2)"}
+    MX:  {type: mult, at: [52, 6]}
+    MY:  {type: mult, at: [47, 14]}
+    X:   {type: output, at: [58, 6], label: X, net: X}
+    Y:   {type: output, at: [58, 14], label: Y, net: Y}
+  branches:
+    - {from: TX, to: SW.tx}
+    - {from: TY, to: SW.ty}
+    - {from: SW.x0, to: RT.x0}
+    - {from: SW.y0, to: RT.y0}
+    - {from: dz, to: RT.dz}
+    - {from: s2, to: EB.s2}
+    - {from: s1, to: EB.s1}
+    - {from: s0, to: EB.s0}
+    - {from: EB.w, to: SW.w}
+    - {from: EB.rev, to: RT.rev}
+    - {from: RT.x2, to: MX}
+    - {from: RT.y2, to: MY}
+    - {from: EB.iy, to: MY, via: [[41, 18], [47, 18]]}
+    - {from: EB.ix, to: MX, via: [[63, 26], [63, 0], [52, 0]]}
+    - {from: MX, to: X}
+    - {from: MY, to: Y}
+  notes:
+    - at: [2, 34]
+      lines:
+        - "TX[sl], TY[sl]: cos, sin of the centre of slice sl, in the first eighth (0° to 45°);  dz: the fine angle from that centre"
+        - "s_{2}, s_{1}, s_{0} = P[23], P[22], P[21]: the eighth;  sl = P[20:17], xor 15 when s_{0} = 1;  dz from P[16:0]"
+        - "swap = s_{0} xor s_{1};  REV = s_{1};  INVX = s_{1} xor s_{2};  INVY = s_{2};  (−1)^{INV} is ~v = −v − 1 in the circuit"

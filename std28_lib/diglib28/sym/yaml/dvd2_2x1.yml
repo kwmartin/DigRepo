@@ -1,0 +1,138 @@
+globals:
+  attribs:
+  - !!python/tuple
+    - MODEL
+    - DG_DVD2_2X1
+  - !!python/tuple
+    - LEVEL
+    - CELL
+  - !!python/tuple
+    - PINORDER
+    - CP CN QP VDD,VSS
+  - !!python/tuple
+    - '@NAME'
+    - DVD2_2X1
+  - !!python/tuple
+    - REFDES
+    - DVD2
+  - !!python/tuple
+    - Model
+    - DG_DVD2_2X1
+  bounds: !!python/tuple
+  - 0
+  - 0
+  - 80
+  - 80
+  name: DVD2_2X1
+  sheet: CUSTOM
+  type: composite
+graphics:
+- anchor: 2
+  location: !!python/tuple
+  - 70
+  - 40
+  rotation: 0
+  size: 10
+  type: text
+  value: '2'
+- corner1: !!python/tuple
+  - 10
+  - 10
+  corner2: !!python/tuple
+  - 70
+  - 70
+  type: box
+name: dvd2_2x1
+pins:
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 50
+  - !!python/tuple
+    - 10
+    - 50
+  id: P26
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: CP
+    position: !!python/tuple
+    - 10
+    - 50
+    rotate: 0
+    size: 12
+    visible: 1
+  name: CP
+  pin_num: 1
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 30
+  - !!python/tuple
+    - 10
+    - 30
+  id: P33
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: CN
+    position: !!python/tuple
+    - 10
+    - 30
+    rotate: 0
+    size: 12
+    visible: 1
+  name: CN
+  pin_num: 2
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 80
+    - 50
+  - !!python/tuple
+    - 70
+    - 50
+  id: P3
+  label:
+    anchor: 8
+    global: 0
+    invert: 0
+    name: QP
+    position: !!python/tuple
+    - 70
+    - 50
+    rotate: 0
+    size: 12
+    visible: 1
+  name: QP
+  pin_num: 3
+  rotate: 3
+  type: OUT
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 10
+  - !!python/tuple
+    - 10
+    - 10
+  id: P30
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: VDD,VSS
+    position: !!python/tuple
+    - 10
+    - 10
+    rotate: 0
+    size: 16
+    visible: 0
+  name: VDD,VSS
+  pin_num: 4
+  rotate: 2
+  type: IN

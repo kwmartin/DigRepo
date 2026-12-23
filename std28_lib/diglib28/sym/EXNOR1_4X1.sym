@@ -1,0 +1,46 @@
+v {xschem version=3.4.8RC file_version=1.3
+* xschem is copyright 2022 Stefan Frederik Shippers
+* converted from Viewdraw V51
+}
+G {}
+K {
+type=subcircuit
+format="@spiceprefix@name @pinlist  @symname "
+verilog_format="@MODEL #( .circuit( \\"@circuit\\\\\\" ) ) @name ( @pinlist );"
+template="name=X1 spiceprefix=X circuit=async MODEL=STD_EXNOR1_4X1"
+generic_type="VDD=string VSS=string MODEL=string circuit=string"
+extra="MODEL circuit"
+verilog_netlist=true
+schematic=../std28_lib/diglib28/sch/EXNOR1_4X1.sch
+verilog_primitive=true
+}
+V {}
+S {}
+F {}
+E {}
+L 4 35 45 20 45 {}
+L 4 35 15 20 15 {}
+B 5 -2.5 7.5 2.5 12.5 {name=A dir=in sim_pinnumber=1}
+L 4 0 10 20 10 {}
+T {A} 10 1.5 0 0 0.2 0.2 {vcenter=true}
+B 5 -2.5 37.5 2.5 42.5 {name=B dir=in sim_pinnumber=2}
+L 4 0 40 20 40 {}
+T {B} 10 31.5 0 0 0.2 0.2 {vcenter=true}
+B 5 -2.5 17.5 2.5 22.5 {name=AN dir=in sim_pinnumber=3}
+L 4 0 20 20 20 {}
+T {AN} 10 19 0 0 0.2 0.2 {vcenter=true}
+B 5 -2.5 47.5 2.5 52.5 {name=BN dir=in sim_pinnumber=4}
+L 4 0 50 20 50 {}
+T {BN} 10 56.5 0 0 0.2 0.2 {vcenter=true}
+B 5 77.5 27.5 82.5 32.5 {name=Z dir=out sim_pinnumber=5}
+L 4 80 30 70 30 {}
+B 5 -2.5 -2.5 2.5 2.5 {name=VDD,VSS dir=in sim_pinnumber=6}
+L 4 0 0 5 0 {}
+T {1W} 80 15 0 0 0.2 0.2 {font=Monospace}
+A 4 65.000000 30.000000 5.000000 0 360 {}
+A 4 35.860000 18.100000 26.913744 268.168863 65.589788 {}
+A 4 4.937500 30.000000 18.062500 303.855026 112.289948 {}
+A 4 9.937500 30.000000 18.062500 303.855026 112.289948 {}
+A 4 35.860000 41.900000 26.913744 26.241350 65.589788 {}
+T {@name} 2.5 -30 0 0 0.2 0.2 {}
+T {@symname} 5 70 0 0 0.2 0.2 {}

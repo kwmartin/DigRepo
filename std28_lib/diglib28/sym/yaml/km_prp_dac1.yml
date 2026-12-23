@@ -1,0 +1,218 @@
+globals:
+  attribs:
+  - !!python/tuple
+    - REFDES
+    - DAC?
+  - !!python/tuple
+    - '@NAME'
+    - KM_PRP_DAC1
+  bounds: !!python/tuple
+  - 0
+  - 0
+  - 200
+  - 160
+  name: KM_PRP_DAC1
+  sheet: CUSTOM
+  type: composite
+graphics:
+- corner1: !!python/tuple
+  - 10
+  - 10
+  corner2: !!python/tuple
+  - 190
+  - 150
+  type: box
+- anchor: 3
+  location: !!python/tuple
+  - 10
+  - 10
+  rotation: 0
+  size: 10
+  type: text
+  value: Pwr
+name: km_prp_dac1
+pins:
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 50
+  - !!python/tuple
+    - 10
+    - 50
+  id: P53
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: DP,DN
+    position: !!python/tuple
+    - 10
+    - 50
+    rotate: 0
+    size: 12
+    visible: 1
+  name: DP,DN
+  pin_num: 1
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 130
+  - !!python/tuple
+    - 10
+    - 130
+  id: P50
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: D[4:0]
+    position: !!python/tuple
+    - 10
+    - 130
+    rotate: 0
+    size: 12
+    visible: 1
+  name: D[4:0]
+  pin_num: 2
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 110
+  - !!python/tuple
+    - 10
+    - 110
+  id: P43
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: NDRV,NCSC
+    position: !!python/tuple
+    - 10
+    - 110
+    rotate: 0
+    size: 12
+    visible: 1
+  name: NDRV,NCSC
+  pin_num: 3
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 200
+    - 90
+  - !!python/tuple
+    - 190
+    - 90
+  id: P54
+  label:
+    anchor: 8
+    global: 0
+    invert: 0
+    name: OUT
+    position: !!python/tuple
+    - 190
+    - 90
+    rotate: 0
+    size: 12
+    visible: 1
+  name: OUT
+  pin_num: 4
+  rotate: 3
+  type: OUT
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 30
+  - !!python/tuple
+    - 10
+    - 30
+  id: P56
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: PD
+    position: !!python/tuple
+    - 10
+    - 30
+    rotate: 0
+    size: 12
+    visible: 1
+  name: PD
+  pin_num: 5
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 90
+  - !!python/tuple
+    - 10
+    - 90
+  id: P55
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: RH3,HNCSC
+    position: !!python/tuple
+    - 10
+    - 90
+    rotate: 0
+    size: 12
+    visible: 1
+  name: RH3,HNCSC
+  pin_num: 6
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 70
+  - !!python/tuple
+    - 10
+    - 70
+  id: P51
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: UP,UN
+    position: !!python/tuple
+    - 10
+    - 70
+    rotate: 0
+    size: 12
+    visible: 1
+  name: UP,UN
+  pin_num: 7
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 10
+  - !!python/tuple
+    - 10
+    - 10
+  id: P32
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: VDDH,VDDA,VSSA
+    position: !!python/tuple
+    - 10
+    - 10
+    rotate: 0
+    size: 16
+    visible: 0
+  name: VDDH,VDDA,VSSA
+  pin_num: 8
+  rotate: 2
+  type: IN

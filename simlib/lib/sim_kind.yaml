@@ -1,0 +1,15 @@
+# lib/sim_kind.py: which leaf cells don't make a test bench analog (designer, 2026-11-07).
+# A bench whose only analog leaf cells are capacitors, every other leaf being a Verilog primitive,
+# is a digital bench: in a digital simulation a capacitor is an inputs-only Verilog stub
+# (e.g. NMOSCAP_18 in std28_lib/cstm_diglib28_vl.v and ver_lib/NMOSCAP_18.v).
+
+# symbol names (the .sym file's name, in any library), SPICE capacitor devices of type=primitive
+capacitors: [CAP, cap, CAP_MOM, NCAP, NCAP_18, NMOSCAP, NMOSCAP_18, NMOSCAP_I_O]
+# xschem symbol types that are capacitors
+capacitor_types: [capacitor, polarized_capacitor, parax_cap]
+
+msg:
+  digital: every leaf cell is a Verilog primitive
+  digital_caps: every leaf cell is a Verilog primitive or a capacitor ($n capacitors)
+  analog: $cell in $path (no Verilog module)
+  no_cell: no cell under test

@@ -1,0 +1,81 @@
+cell: DG_PRPF
+model: toggle
+inputs:
+  - A[3]
+  - A[2]
+  - A[1]
+  - A[0]
+  - B7
+vdd_v: 0.8
+per_ps: 100.0
+n_used: 160
+n_skipped: 0
+outputs:
+    P:
+        n: 22
+        mean_uw: 17.113906092145275
+        min_uw: 9.976412152220917
+        max_uw: 23.126972971296258
+        spread_pct: 41.705814566788085
+        mean_energy_j: 1.7113906092145275e-15
+        internal_cap_f: 5.348095653795397e-15
+        by_edge:
+            rise:
+                n: 11
+                mean_uw: 21.163998946515584
+                min_uw: 19.5322706735685
+                max_uw: 23.126972971296258
+                spread_pct: 9.275062003836736
+                mean_energy_j: 2.116399894651559e-15
+            fall:
+                n: 11
+                mean_uw: 13.063813237774964
+                min_uw: 9.976412152220917
+                max_uw: 15.982542883816624
+                spread_pct: 23.63323043096332
+                mean_energy_j: 1.3063813237774962e-15
+input_internal:
+    A[3]:
+        n: 32
+        internal_cap_f: 4.6224745068730226e-17
+    A[2]:
+        n: 32
+        internal_cap_f: 5.785288957641594e-17
+    A[1]:
+        n: 32
+        internal_cap_f: 4.4019082742459755e-17
+    A[0]:
+        n: 32
+        internal_cap_f: 4.0693274677624e-17
+    B7:
+        n: 32
+        internal_cap_f: 4.371822699614052e-17
+no_toggle_periods:
+    n: 138
+    mean_uw: 0.14852226748220682
+    min_uw: -3.074972273520587
+    max_uw: 3.654605014584618
+    spread_pct: 2360.6445057287087
+    mean_energy_j: 1.4852226748220685e-17
+fit_rms_pct: 11.06364011483961
+input_capacitances:
+    A[3]:
+        n: 32
+        cap_f: 5.4148813667798e-16
+        spread_pct: 14.271128691340346
+    A[2]:
+        n: 32
+        cap_f: 6.568211046110901e-16
+        spread_pct: 10.672184402607384
+    A[1]:
+        n: 32
+        cap_f: 6.148827939784032e-16
+        spread_pct: 16.473541216147787
+    A[0]:
+        n: 32
+        cap_f: 5.87472417484526e-16
+        spread_pct: 18.650557272663814
+    B7:
+        n: 32
+        cap_f: 5.268551414551416e-16
+        spread_pct: 12.03722057575901

@@ -1,0 +1,38 @@
+# TST_COEFF_MLTPLY2: bench of the signed single multiplier, from TST_COEFF_MLTPLY (unchanged): a ramp RG_ <= RG_ + IN
+# (REG1 + CLA24) multiplied by COEF through KM_COEFF_MULT5 with a KM_COEFF_GEN6 table; REG2 registers the product O;
+# OUT_BUS24F records O every falling CLK edge to TST_COEFF_MLTPLY2_O.dat. TST_COEFF_MLTPLY's unused KM_COEFF_GEN2 is
+# dropped. COEF is Q1.19 (2^19 = 1.0); Y = O[22:3] = floor(RG_[23:4] * COEF / 2^19).
+block: {name: TST_COEFF_MLTPLY2, desc: "bench: ramp times a signed coefficient", circuit: sync, top: true}
+inputs:
+  - {name: CLK, width: 1}
+  - {name: INIT, width: 1}
+  - {name: COEF, width: 20}
+  - {name: IN, width: 24}
+  - {name: D0_, width: 24}
+outputs:
+  - {name: RG_, width: 24}
+  - {name: RG2_, width: 24}
+cells:
+  BUF20_1X1:      {sym: diglib28/sym/BUF20_1X1.sym, model: buf}
+  CLA24:          {sym: km_lib/sym/CLA24.sym, model: cla}
+  KM_REGS24:      {sym: km_lib/sym/KM_REGS24.sym, model: regs, state: true}
+  KM_COEFF_GEN6:  {file: ../cmplx/km_coeff_gen6.yml, sym: km_lib/sym/KM_COEFF_GEN6.sym}
+  KM_COEFF_MULT5: {file: ../km_signed/km_coeff_mult5.yml, sym: km_lib/sym/KM_COEFF_MULT5.sym}
+  OUT_BUS24F:     {sym: km_lib/sym/OUT_BUS24F.sym, model: rec}
+instances:
+  - {name: BUF_1, cell: BUF20_1X1, level: 0, pins: {IN: "CLK", OUT: "CLKB"}}
+  - {name: REG1, cell: KM_REGS24, level: 1, pins: {CLK: "CLK", INIT: "INIT", IN_: "S_[23:0]", SET_: "D0_[23:0]", QP: "RG_[23:0]", QN: "RGN_[23:0]"},
+     note: "ramp register"}
+  - {name: CLA24, cell: CLA24, level: 1, pins: {A: "IN[23:0]", B: "RG_[23:0]", CI: "1'b0", S: "S_[23:0]", CO: "C_24", G: "G_24", P: "P_32"},
+     note: "S_ = RG_ + IN"}
+  - {name: GEN, cell: KM_COEFF_GEN6, level: 1, pins: {COEFF: "COEF[19:0]", INIT: "INIT", CLK: "CLKB", UPD: "UPD", C: "C[15:0][23:0]"},
+     note: "table C[k] = k*COEF, refilled every 16 periods"}
+  - {name: MULT, cell: KM_COEFF_MULT5, level: 2, pins: {SIG: "RG_[23:4]", D: "C[15:0][23:0]", O: "O[23:0]"},
+     note: "O = RG_[23:4] * COEF / 2^16"}
+  - {name: REG2, cell: KM_REGS24, level: 3, pins: {CLK: "CLK", INIT: "INIT", IN_: "O[23:0]", SET_: "D0_[23:0]", QP: "RG2_[23:0]", QN: "RG2N_[23:0]"},
+     note: "registered product"}
+  - {name: BS24, cell: OUT_BUS24F, level: 3, pins: {BS: "O[23:0]", DAT_BS: "DATA_OUT[23:0]", CLK: "CLKB"},
+     props: {FILENAME: TST_COEFF_MLTPLY2_O.dat}, note: "records O"}
+# Bench (CarrySave tools/arch_vectors.py): INIT high in period 0; COEF = 0.6 (314572), IN = 2^16, D0_ = 0 held;
+# 300 free-running periods (the table is complete from period 16; all periods are compared).
+bench: {protocol: clocked, init: INIT, fixed: {COEF: 314572, IN: 65536, D0_: 0}, run: 300}

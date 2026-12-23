@@ -1,0 +1,47 @@
+# CMPLX_REGR (designer, 2026-12-20): CMPLX_REGF with the register input ROUNDED instead of truncated:
+#   XRO <= round_half_up(OR/8) = (OR + 4)[22:3], the +4 (half of the /8) through CLA24 TRND/TQND; ties go up,
+#   as in the Swift CmplxMlt's ((S>>3)+1)>>1. Same function class as CMPLX_REGF ((XRO + jXQO) <= (XR + jXQ)(c+jd)
+#   / 2^19 on each falling CLK edge); the only change is the final quantisation. This is the "lighter" step towards
+#   the Swift CmplxFilter5B behaviour: the Swift multiplier rounds to nearest, KM_CMPLX_MULT4 truncates, so with
+#   this the quantiser is unbiased (a clean limit cycle instead of a noisy floor) but the runs are still not
+#   bit-identical to CmplxMlt - KM_CS_MULT3's partial-product truncation and the Q1.19 coefficient (K//2) differ.
+# The evaluation of this variant (tails against the Swift .dat files) is recorded with the commit that adds it.
+block: {name: CMPLX_REGR, desc: "registered signed complex product, rounding: KM_CMPLX_MULT4 + two CLA24 (+4) + two KM_REXS20", circuit: sync}
+inputs:
+  - {name: XR, width: 20}
+  - {name: XQ, width: 20}
+  - {name: RC, width: [16, 24]}
+  - {name: QC, width: [16, 24]}
+  - {name: INIT, width: 1}
+  - {name: CLK, width: 1}
+outputs:
+  - {name: XRO, width: 20}
+  - {name: XQO, width: 20}
+cells:
+  KM_CMPLX_MULT4: {file: ../km_signed/km_cmplx_mult4.yml, sym: km_lib/sym/KM_CMPLX_MULT4.sym}
+  CLA24:          {sym: km_lib/sym/CLA24.sym, model: cla}
+  KM_REXS20:      {sym: km_lib/sym/KM_REXS20.sym, model: regs, state: true}
+  BUF20_1X1:      {sym: diglib28/sym/BUF20_1X1.sym, model: buf}
+  TI_LO:          {sym: diglib28/sym/TI_LO.sym, model: tilo}
+instances:
+  - {name: BUFC, cell: BUF20_1X1, level: 0, pins: {IN: "CLK", OUT: "CLKB"}, note: "register clock"}
+  - {name: "TILO[19:0]", cell: TI_LO, level: 0, pins: {OUT: "ZR[19:0]"}, note: "SET_ = 0: INIT clears the registers"}
+  - {name: TILO_Z, cell: TI_LO, level: 0, pins: {OUT: "Z0"}, note: "CI = 0"}
+  - {name: MLT, cell: KM_CMPLX_MULT4, level: 1,
+     pins: {XR: "XR[19:0]", XQ: "XQ[19:0]", RC: "RC[15:0][23:0]", QC: "QC[15:0][23:0]",
+            OR: "OR[23:0]", OQ: "OQ[23:0]", OVFR: "OVFR", OVFQ: "OVFQ"},
+     note: "OR, OQ = product / 2^16; OVFR, OVFQ unconnected (labelled stubs)"}
+  - {name: TRND, cell: CLA24, level: 2,
+     pins: {A: "OR[23:0]", B: "24'b000000000000000000000100", CI: "Z0", CO: "CORR", G: "GR_R", P: "PR_R", S: "TR[23:0]"},
+     note: "TR = OR + 4 (half of the /8): rounding instead of truncation; CO, G, P unused"}
+  - {name: TQND, cell: CLA24, level: 2,
+     pins: {A: "OQ[23:0]", B: "24'b000000000000000000000100", CI: "Z0", CO: "COQ2", G: "GQ_R", P: "PQ_R", S: "TQ[23:0]"},
+     note: "TQ = OQ + 4; CO, G, P unused"}
+  - {name: REGR, cell: KM_REXS20, level: 3,
+     pins: {CLK: "CLKB", INIT: "INIT", IN_: "TR[22:3]", SET_: "ZR[19:0]", QP: "XRO[19:0]", QN: "XRN_[19:0]"},
+     note: "XRO <= (OR + 4)[22:3] = round_half_up(OR/8)"}
+  - {name: REGQ, cell: KM_REXS20, level: 3,
+     pins: {CLK: "CLKB", INIT: "INIT", IN_: "TQ[22:3]", SET_: "ZR[19:0]", QP: "XQO[19:0]", QN: "XQN_[19:0]"},
+     note: "XQO <= (OQ + 4)[22:3]"}
+# Bench protocol (CarrySave tools/arch_vectors.py): INIT high over the first edge, then one vector per period.
+bench: {protocol: clocked, init: INIT}

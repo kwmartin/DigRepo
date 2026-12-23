@@ -1,0 +1,33 @@
+v {xschem version=3.1.0 file_version=1.2}
+S {}
+V {}
+E {}
+K {type=subcircuit
+format="@spiceprefix@name @pinlist VDD VSS @symname"
+template="name=X1 spiceprefix=X VDD=VDD VSS=VSS"
+extra="VDD VSS"
+schematic=../sch/TST_JKR_4X2.sch
+}
+B 4 20 20 80 120 {fill=false}
+T {TST_JKR_4X2} 50 10 0 0 0.2 0.2 {hcenter=true font=Monospace layer=4}
+B 5 7.5 27.5 12.5 32.5 {name=J dir=in pinnumb=0}
+L 4 10 30 20 30 {}
+T {J} 20 30 0 0 0.2 0.2 {vcenter=true font=Monospace layer=4}
+B 5 7.5 47.5 12.5 52.5 {name=K dir=in pinnumb=1}
+L 4 10 50 20 50 {}
+T {K} 20 50 0 0 0.2 0.2 {vcenter=true font=Monospace layer=4}
+B 5 7.5 67.5 12.5 72.5 {name=R dir=in pinnumb=2}
+L 4 10 70 20 70 {}
+T {R} 20 70 0 0 0.2 0.2 {vcenter=true font=Monospace layer=4}
+B 5 7.5 87.5 12.5 92.5 {name=CLK dir=in pinnumb=3}
+L 4 10 90 20 90 {}
+T {CLK} 20 90 0 0 0.2 0.2 {vcenter=true font=Monospace layer=4}
+B 5 87.5 27.5 92.5 32.5 {name=QP dir=out pinnumb=4}
+L 4 90 30 80 30 {}
+T {QP} 80 30 0 1 0.2 0.2 {vcenter=true font=Monospace layer=4}
+B 5 87.5 47.5 92.5 52.5 {name=QN dir=out pinnumb=5}
+L 4 90 50 80 50 {}
+T {QN} 80 50 0 1 0.2 0.2 {vcenter=true font=Monospace layer=4}
+B 5 7.5 117.5 12.5 122.5 {name=VDD,VSS dir=in pinnumb=6}
+L 4 10 120 20 120 {}
+T {VDD,VSS} 20 117 0 0 0.10 0.10 {vcenter=true font=Monospace layer=4}

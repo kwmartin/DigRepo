@@ -1,0 +1,269 @@
+globals:
+  attribs:
+  - !!python/tuple
+    - MODEL
+    - KM_MXB4_3X1
+  - !!python/tuple
+    - LEVEL
+    - CELL
+  - !!python/tuple
+    - PINORDER
+    - SN A B OUT VDD,VSS
+  - !!python/tuple
+    - '@NAME'
+    - MXB4_3X1
+  - !!python/tuple
+    - REFDES
+    - MX?
+  - !!python/tuple
+    - Model
+    - KM_MXB4_3X1
+  bounds: !!python/tuple
+  - 0
+  - 0
+  - 60
+  - 80
+  name: MXB4_3X1
+  sheet: CUSTOM
+  type: composite
+graphics:
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '50'
+    - '40'
+  - !!python/tuple
+    - '40'
+    - '40'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '40'
+    - '40'
+  - !!python/tuple
+    - '30'
+    - '30'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '30'
+    - '30'
+  - !!python/tuple
+    - '20'
+    - '30'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '40'
+    - '40'
+  - !!python/tuple
+    - '30'
+    - '50'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '30'
+    - '50'
+  - !!python/tuple
+    - '20'
+    - '50'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '50'
+    - '30'
+  - !!python/tuple
+    - '50'
+    - '50'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '50'
+    - '30'
+  - !!python/tuple
+    - '20'
+    - '10'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '20'
+    - '10'
+  - !!python/tuple
+    - '10'
+    - '10'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '50'
+    - '50'
+  - !!python/tuple
+    - '20'
+    - '70'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '20'
+    - '70'
+  - !!python/tuple
+    - '10'
+    - '70'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '10'
+    - '10'
+  - !!python/tuple
+    - '10'
+    - '70'
+  type: polyline
+- anchor: 8
+  location: !!python/tuple
+  - 25
+  - 50
+  rotation: 0
+  size: 16
+  type: text
+  value: '1'
+- anchor: 8
+  location: !!python/tuple
+  - 25
+  - 30
+  rotation: 0
+  size: 16
+  type: text
+  value: '0'
+- anchor: 2
+  location: !!python/tuple
+  - 60
+  - 50
+  rotation: 0
+  size: 10
+  type: text
+  value: '4'
+name: mxb4_3x1
+pins:
+- endpoints:
+  - !!python/tuple
+    - 20
+    - 80
+  - !!python/tuple
+    - 20
+    - 70
+  id: P28
+  label:
+    anchor: 4
+    global: 0
+    invert: 0
+    name: SN
+    position: !!python/tuple
+    - 20
+    - 70
+    rotate: 0
+    size: 12
+    visible: 1
+  name: SN
+  pin_num: 1
+  rotate: 0
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 50
+  - !!python/tuple
+    - 10
+    - 50
+  id: P6
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: A
+    position: !!python/tuple
+    - 10
+    - 50
+    rotate: 0
+    size: 15
+    visible: 0
+  name: A
+  pin_num: 2
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 30
+  - !!python/tuple
+    - 10
+    - 30
+  id: P4
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: B
+    position: !!python/tuple
+    - 10
+    - 30
+    rotate: 0
+    size: 15
+    visible: 0
+  name: B
+  pin_num: 3
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 60
+    - 40
+  - !!python/tuple
+    - 50
+    - 40
+  id: P10
+  label:
+    anchor: 8
+    global: 0
+    invert: 0
+    name: OUT
+    position: !!python/tuple
+    - 50
+    - 40
+    rotate: 0
+    size: 15
+    visible: 0
+  name: OUT
+  pin_num: 4
+  rotate: 3
+  type: OUT
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 10
+  - !!python/tuple
+    - 11
+    - 10
+  id: P25
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: VDD,VSS
+    position: !!python/tuple
+    - 11
+    - 10
+    rotate: 0
+    size: 15
+    visible: 0
+  name: VDD,VSS
+  pin_num: 5
+  rotate: 2
+  type: IN

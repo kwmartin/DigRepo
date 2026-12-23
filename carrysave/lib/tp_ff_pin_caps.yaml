@@ -1,0 +1,211 @@
+# Flip-flop input pin capacitances, fF, measured from existing SPICE runs by tools/tp_ff_pin_caps.py
+# (method in its docstring; docs/procedures/timing_power.md rule 4). Read by lib/tp_cells.py after SimLib's
+# PowerConfig/_cell_capacitances.yml. Generated: do not edit by hand.
+KM_DX_4X2:
+  netlist: TST_COEFF_GEN/TST_COEFF_GEN.spice
+  pins:
+    D:
+      C_fF: 0.9155
+      from:
+      - XINV_3(INV2_1X1).IN
+    INIT:
+      C_fF: 0.9155
+      from:
+      - XINV_2(INV2_1X1).IN
+    CLK:
+      C_fF: 0.9155
+      from:
+      - XINV_0(INV2_1X1).IN
+    D0:
+      C_fF: 1.8368
+      gates: 8
+      from: transistor gates x median C per gate
+DX_4X2:
+  testbench: TST_DX_4X2
+  pins:
+    D:
+      C_fF: 0.9212
+      rise_fF: 0.9201
+      fall_fF: 0.9223
+      n_edges: 8
+    INIT:
+      C_fF: 3.6555
+      rise_fF: null
+      fall_fF: 3.6555
+      n_edges: 1
+    CLK:
+      C_fF: 2.7402
+      rise_fF: 2.759
+      fall_fF: 2.7214
+      n_edges: 47
+    D0:
+      C_fF: 1.8368
+      gates: 8
+      from: transistor gates x median C per gate
+RG_3X1:
+  testbench: TST_RG_3X1
+  pins:
+    D:
+      C_fF: 0.3708
+      rise_fF: 0.3644
+      fall_fF: 0.3771
+      n_edges: 8
+    R:
+      C_fF: 0.9214
+      rise_fF: null
+      fall_fF: 0.9214
+      n_edges: 1
+    CLK:
+      C_fF: 0.9143
+      rise_fF: 0.9195
+      fall_fF: 0.9091
+      n_edges: 47
+DER_4X2:
+  testbench: TST_DER_4X2
+  pins:
+    D:
+      C_fF: 0.9205
+      rise_fF: 0.9196
+      fall_fF: 0.9214
+      n_edges: 8
+    R:
+      C_fF: 0.9214
+      rise_fF: null
+      fall_fF: 0.9214
+      n_edges: 1
+    CP:
+      C_fF: 0.4592
+      gates: 2
+      from: transistor gates x median C per gate
+    CN:
+      C_fF: 0.4592
+      gates: 2
+      from: transistor gates x median C per gate
+DR_3X2:
+  testbench: TST_DR_3X2
+  pins:
+    D:
+      C_fF: 0.9214
+      rise_fF: 0.9201
+      fall_fF: 0.9228
+      n_edges: 8
+    R:
+      C_fF: 0.9214
+      rise_fF: null
+      fall_fF: 0.9214
+      n_edges: 1
+    CLK:
+      C_fF: 3.6361
+      rise_fF: 3.6934
+      fall_fF: 3.5789
+      n_edges: 47
+TER_3X2:
+  testbench: TST_TER_3X2_CAL
+  pins:
+    T:
+      C_fF: 2.1375
+      rise_fF: 2.1273
+      fall_fF: 2.1477
+      n_edges: 9
+    R:
+      C_fF: 0.9214
+      rise_fF: null
+      fall_fF: 0.9214
+      n_edges: 1
+    CLK:
+      C_fF: 1.6803
+      rise_fF: 1.8506
+      fall_fF: 1.51
+      n_edges: 47
+LER_4X2:
+  testbench: TST_LER_4X2
+  pins:
+    L:
+      C_fF: 2.1555
+      rise_fF: 2.2071
+      fall_fF: 2.1039
+      n_edges: 2
+    D:
+      C_fF: 1.306
+      rise_fF: 1.296
+      fall_fF: 1.3159
+      n_edges: 8
+    R:
+      C_fF: 2.7642
+      rise_fF: null
+      fall_fF: 2.7642
+      n_edges: 1
+    CLK:
+      C_fF: 1.3289
+      rise_fF: 1.5691
+      fall_fF: 1.0887
+      n_edges: 47
+DEX_4X2:
+  testbench: TST_DEX_4X2
+  pins:
+    D: &id002
+      C_fF: 0.9108
+      rise_fF: 0.907
+      fall_fF: 0.9146
+      n_edges: 8
+    INIT:
+      C_fF: 3.6558
+      rise_fF: null
+      fall_fF: 3.6558
+      n_edges: 1
+    CLK: &id001
+      C_fF: 1.3632
+      rise_fF: 1.5729
+      fall_fF: 1.1535
+      n_edges: 47
+    D0:
+      C_fF: 1.8368
+      gates: 8
+      from: transistor gates x median C per gate
+JKER_4X2:
+  testbench: TST_JKER_4X2
+  pins:
+    J:
+      C_fF: 0.3216
+      rise_fF: 0.3011
+      fall_fF: 0.342
+      n_edges: 9
+    K:
+      C_fF: 0.4592
+      rise_fF: 0.4551
+      fall_fF: 0.4632
+      n_edges: 5
+    R:
+      C_fF: 0.9214
+      rise_fF: null
+      fall_fF: 0.9214
+      n_edges: 1
+    CLK:
+      C_fF: 1.7513
+      rise_fF: 1.9169
+      fall_fF: 1.5857
+      n_edges: 47
+REG_3X1:
+  testbench: TST_REG_3X1
+  pins:
+    D:
+      C_fF: 1.0629
+      rise_fF: 1.0631
+      fall_fF: 1.0628
+      n_edges: 8
+    R:
+      C_fF: 2.2467
+      rise_fF: null
+      fall_fF: 2.2467
+      n_edges: 1
+    CLK:
+      C_fF: 1.3621
+      rise_fF: 1.5703
+      fall_fF: 1.1539
+      n_edges: 47
+KM_DEX_4X2:
+  borrowed_from: DEX_4X2
+  testbench: TST_DEX_4X2
+  pins:
+    CLK: *id001
+    D: *id002

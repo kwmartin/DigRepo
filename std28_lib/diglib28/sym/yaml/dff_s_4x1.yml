@@ -1,0 +1,184 @@
+globals:
+  attribs:
+  - !!python/tuple
+    - MODEL
+    - STD_DFF_S_4X1
+  - !!python/tuple
+    - LEVEL
+    - CELL
+  - !!python/tuple
+    - PINORDER
+    - D SET CLKP CLKN Q VDD,VSS
+  - !!python/tuple
+    - '@NAME'
+    - DFF_S_4X1
+  - !!python/tuple
+    - REFDES
+    - D_FF_S_?
+  - !!python/tuple
+    - Model
+    - STD_DFF_S_4X1
+  bounds: !!python/tuple
+  - 0
+  - 0
+  - 100
+  - 120
+  name: DFF_S_4X1
+  sheet: CUSTOM
+  type: composite
+graphics:
+- corner1: !!python/tuple
+  - 10
+  - 10
+  corner2: !!python/tuple
+  - 90
+  - 110
+  type: box
+- anchor: 8
+  location: !!python/tuple
+  - 100
+  - 85
+  rotation: 0
+  size: 10
+  type: text
+  value: '2'
+name: dff_s_4x1
+pins:
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 80
+  - !!python/tuple
+    - 10
+    - 80
+  id: P1
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: D
+    position: !!python/tuple
+    - 10
+    - 80
+    rotate: 0
+    size: 12
+    visible: 1
+  name: D
+  pin_num: 1
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 20
+  - !!python/tuple
+    - 10
+    - 20
+  id: P33
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: CLKN
+    position: !!python/tuple
+    - 10
+    - 20
+    rotate: 0
+    size: 10
+    visible: 1
+  name: CLKN
+  pin_num: 4
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 100
+    - 80
+  - !!python/tuple
+    - 90
+    - 80
+  id: P32
+  label:
+    anchor: 8
+    global: 0
+    invert: 0
+    name: Q
+    position: !!python/tuple
+    - 90
+    - 80
+    rotate: 0
+    size: 12
+    visible: 1
+  name: Q
+  pin_num: 5
+  rotate: 3
+  type: OUT
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 110
+  - !!python/tuple
+    - 10
+    - 110
+  id: P30
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: VDD,VSS
+    position: !!python/tuple
+    - 10
+    - 110
+    rotate: 0
+    size: 16
+    visible: 0
+  name: VDD,VSS
+  pin_num: 6
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 40
+  - !!python/tuple
+    - 10
+    - 40
+  id: P26
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: CLKP
+    position: !!python/tuple
+    - 10
+    - 40
+    rotate: 0
+    size: 10
+    visible: 1
+  name: CLKP
+  pin_num: 3
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 60
+  - !!python/tuple
+    - 10
+    - 60
+  id: P31
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: SET
+    position: !!python/tuple
+    - 10
+    - 60
+    rotate: 0
+    size: 12
+    visible: 1
+  name: SET
+  pin_num: 2
+  rotate: 2
+  type: IN

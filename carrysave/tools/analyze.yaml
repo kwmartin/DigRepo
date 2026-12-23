@@ -1,0 +1,39 @@
+# Settings and texts of tools/analyze.py (plan ~/.claude/plans/output-analysis-fft-fit.md; docs/procedures/analysis.md).
+paths:
+  simlib: /home/martin/IC_Design/Testbenches/NgSpice/SimLib
+  verilogparse: /home/martin/.xschem/verilogParse
+  sim_dir: ~/.xschem/simulations
+  python: /home/Dropbox/programming/Python/lib/venv312/bin/python3
+  analysis: analysis          # NAME.yaml, in git
+  out: out/analysis           # results, not in git
+vcd_file: 'analysis_${bench}_tb.vcd'
+struct_bench: 'none (Struct of $cell, lib/arch_netlist.py, $engine: $n periods, $s s)'
+# source: struct runs Struct in its Swift port unless CARRYSAVE_SWIFT is set (0: Python, 1: Swift, check: both compared;
+# docs/procedures/swift_sim.md); keyed by lib/swift_struct.py mode()
+struct_engine: {'': 'in Python', '1': 'in its Swift port', 'check': 'in Python and in Swift, every net compared'}
+struct_flags: 'source: struct has no iVerilog bench: --rerun and --check do not apply'
+ran: 'iVerilog $bench: $s s (makeTB.py exit $rc)'
+bad_line: 'not a hex number: $file line $line: "$text" (x or z in the analysed range)'
+fit_row: '| $signal | $N | $F ($cycles cycles) | $F_search_minus_given_bins | $tone_amplitude ($tone_dB dB) | $image_dBc | $largest_spur_dB dB at $largest_spur_F | $sfdr_dB | $snr_dB | `$png` |'
+impulse_row: '| $signal | $N | $peak_dB at F = $peak_F | $dc_dB | $band_lo … $band_hi | $tail_dB |'
+report_fit: |
+  # Analysis $name: bench $bench
+
+  Bench YAML `SIMLIB/$yaml` with the bench section changed to fixed = $fixed; $vectors data vectors. Tone frequency
+  F = $freq = $F cycles per sample. Method (designer, 2026-12-01): least-squares fit of a perfect complex tone at F,
+  subtracted; FFT of the remainder (amplitude per bin, divided by N); the tone added back as an impulse. The image
+  (quadrature error) is the remainder's bin at −F. Files: `$out`.
+
+  | Signal | N | F (cycles/sample) | search − F (bins) | Tone (LSB) | Image (dBc) | Largest other bin | SFDR (dB) | SNR (dB) | Plot |
+  |---|---|---|---|---|---|---|---|---|---|
+  $rows
+report_impulse: |
+  # Analysis $name: bench $bench, impulse response
+
+  Bench YAML `SIMLIB/$yaml` with fixed = $fixed; an impulse of amplitude $amp in one period, then zeros ($vectors data
+  vectors). h = output / $amp, so 0 dB = unity gain; |FFT(h)| per signal, overlaid in `impulse.png` in the order of
+  the table: blue, green, magenta, cyan, red, crimson, yellow. Files: `$out`.
+
+  | Signal | N | Peak gain (dB) | Gain at F = 0 (dB) | −3 dB band around the peak (F) | Last sample \|h\| (dB) |
+  |---|---|---|---|---|---|
+  $rows

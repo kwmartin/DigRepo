@@ -1,0 +1,606 @@
+# Status line of run_sim_ui.py: rules and the proposed disposition of every message.
+# Designer review 2026-11-24.  Rendered to docs/Status_Line_Inventory.md.
+# Message numbers n are from the 2026-11-24 extraction (run_sim_ui.py, commit 92ba8bc).
+
+title: Status line — message inventory (proposal for review)
+
+rules:
+  - "Idle: the line shows **Ready**. It is never empty."
+  - "Busy: the line shows **<operation>…** for as long as the operation runs. If the operation is expected to take over 4 s, `~N s left` is added (estimate = this bench's last duration of the same operation, minus elapsed time; or done/total counts where the operation reports them)."
+  - "Result: a short result of something the designer started, shown 8 s, then **Ready**. No result message when a window visibly opens (the window is the result)."
+  - "Refusal: a click that cannot be done, with the reason and what to do, shown 15 s."
+  - "Every message fits in **90 characters** (the bar's width at a window about 1150 px wide); a message that may be longer (exception text, lists of cells, paths) goes to a dialog instead."
+  - "No echo of a choice the designer just made and can see (combo boxes, check marks, tree colours)."
+  - "No internal names (CircuitLib, E_* entries, persisted settings, power-model lists, file paths) unless the designer must act on them."
+  - "Dialogs (designer 2026-11-24): never extend outside the visible screen; scroll bars when the text does not fit; a dialog with much text is made wide (up to about 2/3 of the screen width) rather than tall and narrow."
+  - "The right-hand **Last run (…): 0.3 s CPU 0.1 s** label is removed; the times are still recorded and feed the estimate."
+
+codes:
+  K: keep as it is
+  S: keep, shortened to the new text
+  B: busy message (Busy rule), new text
+  D: move to a dialog (full text, may be long)
+  X: drop
+
+# [n, code, new text or reason]
+items:
+  - [1, X, simulator is visible in the Simulator box]
+  - [2, X, simulator is visible in the Simulator box]
+  - [3, K, '']
+  - [4, X, the reason is already the tooltip of every disabled control]
+  - [5, X, echo of the Simulator box]
+  - [6, K, '']
+  - [7, X, echo of the Hierarchy box]
+  - [8, X, restored probes are visible in the tree]
+  - [9, K, '']
+  - [10, X, visible in the tree]
+  - [11, X, visible in the tree]
+  - [12, X, visible in the tree]
+  - [13, X, visible in the tree]
+  - [14, X, visible in the tree]
+  - [15, X, visible in the tree]
+  - [16, S, 'Cannot probe supply for {inst}']
+  - [17, S, 'Cannot probe supply for {inst}']
+  - [18, K, '']
+  - [19, X, visible in the tree]
+  - [20, K, '']
+  - [21, X, visible in the tree]
+  - [22, X, visible in the tree]
+  - [23, X, visible in the tree]
+  - [24, K, '']
+  - [25, X, the designer just set it in the dialog]
+  - [26, X, the designer just set it in the dialog]
+  - [27, X, the designer just set it in the dialog]
+  - [28, K, '']
+  - [29, X, the designer just set it in the dialog]
+  - [30, K, '']
+  - [31, X, a window opens]
+  - [32, D, exception text]
+  - [33, K, '']
+  - [34, X, the designer cancelled]
+  - [35, S, 'Coverage: set FCLK or PER first (clock period unknown)']
+  - [36, S, 'Coverage stimulus written: {n} inputs, {periods} periods']
+  - [37, K, '']
+  - [38, X, the designer cancelled]
+  - [39, K, '']
+  - [40, K, '']
+  - [41, K, '']
+  - [42, K, '']
+  - [43, D, exception text]
+  - [44, B, 'Computing power…']
+  - [45, D, exception text]
+  - [46, K, '']
+  - [47, X, the warning dialog is already shown]
+  - [48, B, 'Regenerating circuit data for {module}…']
+  - [49, X, the regeneration dialog is already shown]
+  - [50, X, the regeneration dialog is already shown]
+  - [51, X, the regeneration dialog is already shown]
+  - [52, X, the menu check mark shows it]
+  - [53, D, list of every subcircuit; unbounded]
+  - [54, K, '']
+  - [55, B, 'Preparing input capacitances…']
+  - [56, D, the designer needs the reason]
+  - [57, B, 'Preparing capacitance table…']
+  - [58, D, the designer needs the reason]
+  - [59, X, list of flip-flop types; internal]
+  - [60, B, 'Preparing power calibration…']
+  - [61, S, 'kept only if 90 characters or fewer; otherwise in the calibration dialog']
+  - [62, B, 'Calibrating power…']
+  - [63, K, '']
+  - [64, D, exception text]
+  - [65, K, '']
+  - [66, X, internal power-model status]
+  - [67, D, exception text]
+  - [68, K, '']
+  - [69, D, exception text]
+  - [70, K, '']
+  - [71, B, 'Computing power…']
+  - [72, D, list of cells and the command to run]
+  - [73, X, internal power-model list]
+  - [74, D, list of flip-flops]
+  - [75, D, list of blocks]
+  - [76, K, '']
+  - [77, K, '']
+  - [78, D, list of cells and the command to run]
+  - [79, K, '']
+  - [80, D, exception text]
+  - [81, D, exception text]
+  - [82, K, '']
+  - [83, K, '']
+  - [84, K, '']
+  - [85, K, '']
+  - [86, D, exception text]
+  - [87, K, '']
+  - [88, K, '']
+  - [89, D, exception text]
+  - [90, X, a window opens]
+  - [91, D, exception text]
+  - [92, X, a window opens]
+  - [93, X, a window opens]
+  - [94, X, a window opens]
+  - [95, B, 'Regenerating netlist…']
+  - [96, D, the designer needs the xschem errors]
+  - [97, S, 'Netlist regenerated']
+  - [98, B, 'Generating Verilog netlist…']
+  - [99, D, the designer needs the xschem errors]
+  - [100, X, the abort dialog is already shown]
+  - [101, D, the designer needs the reason]
+  - [102, X, a window opens]
+  - [103, S, 'Inputs saved — press Run Simulation (Enter)']
+  - [104, X, the abort dialog is already shown]
+  - [105, X, a window opens; the reset note (display selections reset to defaults) goes in that window]
+  - [106, K, 'A Verilog simulation is already running']
+  - [107, B, 'Running iVerilog…  (or Swift; the power-model list is dropped)']
+  - [108, D, setup instructions]
+  - [109, K, '']
+  - [110, D, exception text]
+  - [111, S, 'Done (viewer disabled)']
+  - [112, S, 'Done']
+  - [113, B, 'Updating circuit model: {done} of {total}…  (cell name and step dropped)']
+  - [114, B, 'Updating circuit model…']
+  - [115, S, 'Verilog netlist regenerated']
+  - [116, K, '']
+  - [117, B, 'Reloading netlist…']
+  - [118, X, intermediate step of 117]
+  - [119, K, '']
+  - [120, S, 'Netlist reloaded']
+  - [121, B, 'Running ngspice…']
+  - [122, B, 'Running ngspice…']
+  - [123, X, the designer cancelled]
+  - [124, B, 'Stopping ngspice…']
+  - [125, B, 'Running ngspice…  (timeout and Stop hint go in the Stop button tooltip)']
+  - [126, D, warning that must not be missed]
+  - [127, K, '']
+  - [128, D, exception text]
+  - [129, B, 'Running ngspice…']
+  - [130, K, '']
+  - [131, K, '']
+  - [132, K, '']
+  - [133, K, '']
+  - [134, X, the error dialog is already shown]
+  - [135, S, 'Done']
+  - [136, K, '']
+  - [137, D, exception text]
+  - [138, S, 'Done']
+  - [139, K, waveform viewer's own status bar; not in this review]
+  - [140, K, '']
+  - [141, S, 'Done (viewer disabled)']
+  - [142, D, exception text]
+  - [143, S, 'Done']
+  - [144, X, a window opens]
+  - [145, D, exception text]
+  - [146, S, "Added {signal} to the save list — run again to apply"]
+  - [147, S, 'Added {n} signal(s) to the save list — run again to apply']
+  - [148, S, 'Activity report needs iVerilog — use Simulation → Power Hierarchy Rprt']
+  - [149, K, '']
+  - [150, K, '']
+  - [151, D, exception text]
+  - [152, B, 'Generating activity report…']
+  - [153, S, 'No flip-flop activity counters in the VCD']
+  - [154, D, exception text]
+  - [155, S, 'No flip-flops with a STATE node — use Simulation → Power Hierarchy Rprt']
+  - [156, K, '']
+  - [157, K, '']
+  - [158, K, '']
+  - [159, D, exception text]
+  - [160, K, '']
+  - [161, D, exception text]
+  - [162, D, exception text]
+  - [163, S, 'Wrote {chngs} and {map}']
+  - [164, X, the designer just chose them]
+  - [165, K, '']
+  - [166, K, '']
+  - [167, D, exception text]
+  - [168, K, '']
+  - [169, B, 'Opening results ({size} MB)…']
+  - [170, K, '']
+  - [171, X, the viewer shows it]
+  - [172, K, '']
+
+# Texts used by lib/status_line.py: key -> kind (busy|result|refusal|dialog) and a
+# string.Template text ($name filled by run_sim_ui.py). Edit the wording here.
+messages:
+  activity_report:
+    kind: busy
+    text: Generating activity report…
+  activity_report_iverilog_only:
+    kind: refusal
+    text: Activity report needs iVerilog — use Simulation → Power Hierarchy Rprt
+  add_supply_probe:
+    kind: refusal
+    text: No supply ports (vdd/vdda/vcc) found for ${inst_path}
+  added_to_save_list:
+    kind: result
+    text: Added $signal to the save list — run again to apply
+  calibrating_power:
+    kind: busy
+    text: Calibrating power…
+  cannot_probe_supply:
+    kind: refusal
+    text: Cannot probe supply for $inst
+  check_spice_calibration:
+    kind: result
+    text: ${text}
+  compute_delay_from_raw:
+    kind: dialog
+    text: 'Delay compute error: ${exc}'
+  compute_delay_from_raw_2:
+    kind: dialog
+    text: 'Raw file read error: ${exc}'
+  compute_digital_power_core:
+    kind: dialog
+    text: 'Power models not characterized yet (no E_* entries in _cell_capacitances.yml): ${cells} -- run characterize_cell_power.py --apply'
+  compute_digital_power_core_2:
+    kind: dialog
+    text: 'Power estimate refused: flip-flops outside the allowed pairs (${flip_flops})'
+  compute_digital_power_core_3:
+    kind: dialog
+    text: '${module_name} contains exempt blocks (${blocks}): estimated, but not eligible for power minimization (docs/Flip_Flops.md)'
+  compute_digital_power_core_4:
+    kind: refusal
+    text: No selected circuits could be mapped
+  compute_digital_power_core_5:
+    kind: refusal
+    text: REGS mode aborted — incomplete register model
+  compute_digital_power_core_6:
+    kind: dialog
+    text: 'No leakage characterized for: ${cells} -- run characterize_leakage.py --apply'
+  compute_power_from_digital:
+    kind: refusal
+    text: 'Power: no digital power results'
+  compute_power_from_raw:
+    kind: dialog
+    text: 'Power compute error: ${exc}'
+  compute_power_from_raw_2:
+    kind: dialog
+    text: 'Raw file read error: ${exc}'
+  compute_power_from_raw_3:
+    kind: refusal
+    text: 'Power: simulation too short — need > ${t_end_ps} ps'
+  counted_window:
+    kind: dialog
+    title: Power window
+    text: Power is for periods ${s0} to ${s1}, not ${a0} to ${a1} as asked. This run counted changes in steps of ${frame} period(s) from ${start}. Run the simulation again to measure the periods asked for.
+  computing_digital_power:
+    kind: busy
+    text: Computing power…
+  computing_power:
+    kind: busy
+    text: Computing power…
+  coverage_no_period:
+    kind: refusal
+    text: 'Coverage: set FCLK or PER first (clock period unknown)'
+  coverage_written:
+    kind: result
+    text: 'Coverage stimulus written: $n inputs, $periods periods'
+  diag_fix_add_to_save_many:
+    kind: result
+    text: ${msg}
+  done:
+    kind: result
+    text: Done
+  done_viewer_disabled:
+    kind: result
+    text: Done (viewer disabled)
+  ensure_capacitance_table:
+    kind: dialog
+    text: Could not generate default input capacitances for ${module_name}
+  ensure_capacitance_table_2:
+    kind: dialog
+    text: Could not build capacitance table for ${module_name}
+  ensure_pipeline:
+    kind: dialog
+    text: Circuit model update failed for ${module_name}
+  file_mode:
+    kind: result
+    text: File mode — ${testbench}
+  flag_results_stale:
+    kind: result
+    text: ${reason} — re-run to update the displayed waveforms
+  gen_verilog_netlist_for_dut:
+    kind: dialog
+    text: Verilog netlist generation failed
+  generating_verilog_netlist:
+    kind: busy
+    text: Generating Verilog netlist…
+  inputs_saved:
+    kind: result
+    text: Inputs saved — press Run Simulation (Enter)
+  load_digital_chngs:
+    kind: refusal
+    text: ${vcd_path_name} not found — re-run the iVerilog simulation
+  load_digital_chngs_2:
+    kind: dialog
+    text: 'iVerilog VCD conversion failed: ${exc}'
+  load_digital_chngs_3:
+    kind: refusal
+    text: ${sw_chngs_path_name} not found — re-run the Swift simulation
+  load_digital_chngs_4:
+    kind: dialog
+    text: 'Swift change-list conversion failed: ${exc}'
+  load_digital_chngs_5:
+    kind: refusal
+    text: ${chngs_name} not found — re-run the Swift simulation
+  load_digital_chngs_6:
+    kind: dialog
+    text: 'Could not read ${chngs_name}: ${exc}'
+  load_digital_chngs_7:
+    kind: refusal
+    text: ${chngs_name} has an unexpected format
+  power_not_saved:
+    kind: dialog
+    title: Not saved in this Swift run
+    text: 'The last Swift run saved only the displayed nodes and the instances probed for power, not every node
+      of: ${scopes}. Their power would come out too low. Probe them (or tick Save All Nodes) and run the simulation again.'
+  netlist_regenerated:
+    kind: result
+    text: Netlist regenerated
+  netlist_reloaded:
+    kind: result
+    text: Netlist reloaded
+  no_activity_counters:
+    kind: refusal
+    text: No flip-flop activity counters in the VCD
+  no_state_node:
+    kind: refusal
+    text: No flip-flops with a STATE node — use Simulation → Power Hierarchy Rprt
+  on_activity_report:
+    kind: refusal
+    text: No VCD found at ${vcd_path_name} — run an iVerilog simulation first
+  on_activity_report_2:
+    kind: refusal
+    text: No specs file found for ${module_name} — cannot determine PER/FinishTime
+  on_activity_report_3:
+    kind: dialog
+    text: 'Could not parse PER/FinishTime: ${exc}'
+  on_activity_report_4:
+    kind: dialog
+    text: 'Failed to write activity report: ${exc}'
+  on_activity_report_5:
+    kind: result
+    text: Activity report done — total flip-flop power ${power_uw} µW
+  on_coverage:
+    kind: dialog
+    text: 'Coverage: ${exc}'
+  on_coverage_2:
+    kind: refusal
+    text: 'Coverage: no driven inputs found for this circuit'
+  not_recorded:
+    kind: refusal
+    text: 'Not recorded by $sim, so not shown: $signals'
+  not_recorded_iverilog:
+    kind: refusal
+    text: 'Not recorded by $sim, so not shown: $signals. iVerilog records them.'
+  on_display_btn:
+    kind: refusal
+    text: No prior simulation results — run a simulation first
+  on_display_btn_2:
+    kind: refusal
+    text: No waveform viewer open and no .raw results — run a simulation first
+  on_display_btn_3:
+    kind: dialog
+    text: 'Cannot read ${raw_path_name}: ${exc}'
+  on_display_btn_4:
+    kind: refusal
+    text: ${raw_path_name} is not a transient run — run a simulation first
+  on_display_btn_5:
+    kind: refusal
+    text: No .raw file available
+  on_display_btn_6:
+    kind: refusal
+    text: No Display nodes selected — viewer cleared
+  on_display_delay_btn:
+    kind: refusal
+    text: No Measurements.yml — run a delay measurement first
+  on_display_delay_btn_2:
+    kind: dialog
+    text: 'Could not read Measurements.yml: ${exc}'
+  on_display_delay_btn_3:
+    kind: refusal
+    text: No delay measurements in Measurements.yml
+  on_display_pwr_btn:
+    kind: refusal
+    text: No saved supply current results
+  on_hierarchy_combo_changed:
+    kind: refusal
+    text: No Verilog model for ${sym_name} yet — click Run Simulation to build it
+  on_init_nodes:
+    kind: refusal
+    text: 'File mode: put .nodeset / .ic lines in your testbench by hand'
+  on_measure_delay:
+    kind: refusal
+    text: No displayed signals — enable Display on at least two nodes
+  on_measure_delay_2:
+    kind: refusal
+    text: Select at least one Trigger and one Target node
+  on_measure_power:
+    kind: refusal
+    text: No digital simulation results — run iVerilog or Swift first
+  on_measure_power_2:
+    kind: refusal
+    text: No circuits selected for power measurement
+  on_power_hierarchy_report:
+    kind: refusal
+    text: No digital simulation results — run iVerilog or Swift first
+  on_power_hierarchy_report_2:
+    kind: dialog
+    text: 'Failed to write power report: ${exc}'
+  on_power_hierarchy_report_3:
+    kind: result
+    text: Power hierarchy report done — ${module_name} ${power_uw} µW
+  on_redo_netlist:
+    kind: dialog
+    text: Netlist generation failed
+  on_regen_power_testbench:
+    kind: refusal
+    text: No module loaded
+  on_reload_netlist:
+    kind: refusal
+    text: Netlist path unknown — cannot reload
+  on_reload_netlist_2:
+    kind: refusal
+    text: Parse error — no .subckt found in ${nl_path_name}
+  on_run:
+    kind: refusal
+    text: Testbench file not found
+  on_run_2:
+    kind: dialog
+    text: 'Testbench generation failed: ${exc}'
+  on_run_3:
+    kind: refusal
+    text: Nested probes / wiring capacitance skipped — netlist path unknown
+  memory_cap:
+    kind: dialog
+    title: Stopped at the memory limit
+    text: |
+      ${what} (${bench}) was stopped because it needed more than ${cap} GB of memory. The limit keeps one simulation from using all of this computer's memory (${ram} GB) and taking the whole desktop down. Nothing else was stopped.
+
+      Try first, for an iVerilog run: tick Count Power, untick Save All Nodes, or simulate fewer periods. These make the waveform file much smaller.
+
+      To waive the limit for this test bench:
+        1. Open this file in an editor:
+             ${file}
+        2. Under the line "waived:", add this line, starting with two spaces:
+             - ${bench}
+           so that it reads:
+           waived:
+             - ${bench}
+        3. Save the file and run again. The window need not be restarted.
+
+      A waived test bench has no limit at all: if it uses all ${ram} GB, the desktop can go down, so save other work first. To raise the limit for every test bench instead, change cap_gb in the same file.
+
+      More: docs/mem_cap.md
+  on_run_4:
+    kind: refusal
+    text: Simulation stopped after ${elapsed_s} s
+  on_run_5:
+    kind: refusal
+    text: ngspice timed out after ${timeout} s
+  on_run_6:
+    kind: refusal
+    text: ngspice not found on PATH
+  on_run_7:
+    kind: result
+    text: Done — no display nodes (check Display in node table)
+  on_run_8:
+    kind: dialog
+    text: 'Done (result read error: ${exc})'
+  on_save_as:
+    kind: result
+    text: Saved to ${dest_name}
+  on_save_as_2:
+    kind: dialog
+    text: 'Save failed: ${exc}'
+  on_show_netlist:
+    kind: dialog
+    text: 'Testbench generation failed: ${exc}'
+  period_changed:
+    kind: dialog
+    title: Run the simulation again
+    text: |
+      The clock period of ${module_name} was changed in Sim Params after its last simulation, so those results were made with the old period and would give a wrong power. Run the simulation again, then measure.
+  on_verilog_stop_time:
+    kind: refusal
+    text: No input settings yet for ${module_name} — open Edit Inputs first
+  on_view_specs_file:
+    kind: refusal
+    text: No specs file yet for ${module_name} — use Edit Inputs ▾ → Edit Sigs first
+  on_write_chngs_yaml:
+    kind: dialog
+    text: 'Could not read ${map_path_name}: ${exc}'
+  on_write_chngs_yaml_2:
+    kind: dialog
+    text: 'Failed to write YAML: ${exc}'
+  open_swift_viewer:
+    kind: dialog
+    text: 'Swift waveform conversion failed: ${exc}'
+  open_tran_viewer:
+    kind: dialog
+    text: 'Done — viewer import error: ${exc}'
+  open_tran_viewer_2:
+    kind: dialog
+    text: 'Done (viewer error: ${exc})'
+  open_verilog_viewer:
+    kind: dialog
+    text: 'GtkWave needs simulator iVerilog (Swift doesn''t produce a .fst) — set viewer: Native or Swift in parse_verilog.cfg'
+  open_verilog_viewer_2:
+    kind: refusal
+    text: gtkwave is not installed
+  opening_results:
+    kind: busy
+    text: Opening results ($size MB)…
+  power_hierarchy_nodes:
+    kind: refusal
+    text: ${module_name} not found in CircuitLib
+  preparing_calibration:
+    kind: busy
+    text: Preparing power calibration…
+  preparing_cap_table:
+    kind: busy
+    text: Preparing capacitance table…
+  preparing_input_caps:
+    kind: busy
+    text: Preparing input capacitances…
+  prune_stale_probes:
+    kind: result
+    text: Removed ${total} probe(s) for instance(s) no longer in the netlist
+  raw_file_guard:
+    kind: refusal
+    text: No simulation results — run a simulation first
+  regenerating_circuit_data:
+    kind: busy
+    text: Regenerating circuit data for $module…
+  regenerating_netlist:
+    kind: busy
+    text: Regenerating netlist…
+  reloading_netlist:
+    kind: busy
+    text: Reloading netlist…
+  report_spice_wiring:
+    kind: dialog
+    text: ${msg}
+  run_iverilog:
+    kind: busy
+    text: Running iVerilog…
+  run_iverilog_at:
+    kind: busy
+    text: Running iVerilog… period ${n} of ${periods}
+  converting_vcd:
+    kind: busy
+    text: 'Converting ${size} of waveforms for the viewer…'
+  run_ngspice:
+    kind: busy
+    text: Running ngspice…
+  run_swift:
+    kind: busy
+    text: Running Swift…
+  show_delay_debug_subplot:
+    kind: refusal
+    text: 'Delay: no waveform viewer open — cannot show debug subplot'
+  show_delay_debug_subplot_2:
+    kind: refusal
+    text: 'Delay debug: no signals found in raw file'
+  stopping_ngspice:
+    kind: busy
+    text: Stopping ngspice…
+  updating_circuit_model:
+    kind: busy
+    text: Updating circuit model…
+  updating_models:
+    kind: busy
+    text: '${label}: model ${n_done} of ${n_total}…'
+  updating_models_start:
+    kind: busy
+    text: ${label}…
+  verilog_netlist_regenerated:
+    kind: result
+    text: Verilog netlist regenerated
+  verilog_sim_running:
+    kind: refusal
+    text: A Verilog simulation is already running
+  warn_if_ignored:
+    kind: dialog
+    text: ${msg}
+  wrote_chngs:
+    kind: result
+    text: Wrote $chngs and $map

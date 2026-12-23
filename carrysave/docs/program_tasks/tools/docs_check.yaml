@@ -1,0 +1,32 @@
+program: tools/docs_check.py
+analyzed: '2026-12-16'
+machine: g23
+model: sonnet
+source: 86191c243a81
+complete: true
+overview: |-
+  The program reads its settings from tools/docs_check.yaml. YAML is a plain text format for structured data. It is meant to be run from the CarrySave root, the top folder of this project.
+  It searches the chosen files of the repo (repository, the project's folder tree) for paths starting with "docs/". It reports each checked path that does not exist.
+  It also checks that the document of every procedure listed for this project exists. The list comes from a procedures file named in the settings.
+  Last, it finds scripts (program files chosen by the settings) whose file names appear nowhere in the documentation.
+  It prints the problems and the unnamed scripts, with their counts.
+  The exit status (the number a program returns when it ends) is 1 if a path or procedure document is missing, otherwise 0. Unnamed scripts do not cause failure.
+overview_check: 4eeba9063303
+lines:
+  1: setup
+tasks:
+  setup:
+    lines: 1-39
+    hash: 177b4a215d0e
+    summary: Loads settings, runs both existence checks, lists unnamed scripts, then exits.
+    check: 8eb0b2d8af61
+    text: |-
+      It imports `re` (regular expressions, which are text search patterns), `sys` (for the exit status), `Path` (file paths) and `yaml` (reads YAML). It loads the settings into `S`.
+      `skip` is true if any part of a path is in `skip_dirs`. `files` takes globs (filename patterns such as *.py) and returns the matching files, without skipped ones or duplicates, sorted.
+      In each `scan_glob` file, it finds "docs/..." paths, with or without the full CarrySave folder in front. A match cannot directly follow a letter, digit or underscore.
+      A match is ignored if it is listed in `other_repos` or directly follows a "/". The test for `$`, `*` or `<` never triggers, because the pattern cannot capture those characters.
+      A path written right after "SimLib " (backquotes in between are allowed) is looked up under the `simlib` folder. Other paths are looked up from the current folder. Missing ones are added to the list `bad`.
+      It reads the `procedures` file and keeps the entries whose `project` equals the `project` setting. Each entry whose `doc` file does not exist is added to `bad`.
+      It joins the text of all `docs_glob` files. `undoc` holds each `scripts_glob` file whose name does not occur in that text.
+      It prints the number of this project's procedures and of problems, then each problem. It prints the number of unnamed scripts, then each one.
+      It exits with status 1 if `bad` has any entry, otherwise 0.

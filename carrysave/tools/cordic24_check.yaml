@@ -1,0 +1,19 @@
+# Settings and texts of tools/cordic24_check.py (the 24-bit sine and cosine generator TST_CORDIC4).
+netlist: dsp/ported/tst_cordic4/tst_cordic4.yml     # made from the drawing by tools/port_bench.py (before 2026-12-17: the trial dsp/cordic/tst_cordic4.yml)
+rotation: dsp/ported/tst_cordic4/cordic_r16b.yml
+built: dsp/ported/tst_cordic3/tst_cordic3.yml     # the 21-bit generator, timed and powered beside it
+out: out/cordic24                                 # reports and stimulus files (not in git; those described are in out/cordic_timing/generator24_*)
+clocked: 20000                                    # random frequency words, a new one each clock
+latency: 5                                        # clocks from the phase ACM to X, Y
+per_ps: 1000
+periods: 1001                                     # power: the first is the power-up period, not charged
+tone: 8483885321                                  # constant frequency word of the power run "tone": 0.12346 of the clock
+banks: 6                                          # slowest register banks printed
+texts:
+  clocked: '$name against the model: $bad of $n clocks differ (a new random frequency word each clock)'
+  all: '$name against the model, registers as wires: $bad of $n phases differ; X, Y before negation $lo to $hi of 8388607'
+  progress: '  all phases: $done of $of eighths done, $bad differ'
+  spectrum: '$name netlist, frequency $f of the clock: largest spur $spur dBc, SNR $snr dB'
+  size: '$name: $ff flip-flops, $all cells in all'
+  bank: '    $bank  latest data $late ps - clock $clock ps + setup $setup ps = shortest period $need ps'
+  power: '$name, $label: $uw uW at $per ps (leakage $leak uW)'

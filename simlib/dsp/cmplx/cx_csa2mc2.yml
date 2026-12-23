@@ -1,0 +1,32 @@
+# CX_CSA2MC2: SMR = S0R/4 + S1R - S2R/4 (S0R, S2R shifted right by 2, sign extended), the same for Q, and the
+# carry-save pairs (S4R, C4R), (S4Q, C4Q). Repaired copy of CX_CSA2MC: there the sign copies S0R19, S2R19,
+# S0Q19, S2Q19 are driven by nothing (std28_lib merge/viewdraw_changes_required.md); here each is a
+# BUF4_1X1 of bit 19.
+block: {name: CX_CSA2MC2, desc: "SMR = S0R/4 + S1R - S2R/4 (S0R, S2R shifted right by 2, sign extended)"}
+inputs:
+  - {name: S0R, width: 20}
+  - {name: S1R, width: 20}
+  - {name: S2R, width: 20}
+  - {name: S0Q, width: 20}
+  - {name: S1Q, width: 20}
+  - {name: S2Q, width: 20}
+outputs:
+  - {name: SMR, width: 20}
+  - {name: SMQ, width: 20}
+  - {name: S4R, width: 20}
+  - {name: C4R, width: 20}
+  - {name: S4Q, width: 20}
+  - {name: C4Q, width: 20}
+cells:
+  BUF4_1X1: {sym: diglib28/sym/BUF4_1X1.sym, model: buf}
+  CSA20_A2S1: {sym: km_lib/sym/CSA20_A2S1.sym, model: csa_a2s1}
+  CLA20: {sym: km_lib/sym/CLA20.sym, model: cla}
+instances:
+  - {name: BUF_S0R19, cell: BUF4_1X1, level: 0, pins: {"IN": "S0R[19]", "OUT": "S0R19"}}
+  - {name: BUF_S2R19, cell: BUF4_1X1, level: 0, pins: {"IN": "S2R[19]", "OUT": "S2R19"}}
+  - {name: BUF_S0Q19, cell: BUF4_1X1, level: 0, pins: {"IN": "S0Q[19]", "OUT": "S0Q19"}}
+  - {name: BUF_S2Q19, cell: BUF4_1X1, level: 0, pins: {"IN": "S2Q[19]", "OUT": "S2Q19"}}
+  - {name: CSR, cell: CSA20_A2S1, level: 1, pins: {"A": "{S0R19, S0R19, S0R[19:2]}", "B": "S1R[19:0]", "CRY": "{C4R_20, C4R[19:0]}", "C": "{S2R19, S2R19, S2R[19:2]}", "SUM": "{S4R_20, S4R[19:0]}"}}
+  - {name: ADDR, cell: CLA20, level: 2, pins: {"A": "S4R[19:0]", "B": "C4R[19:0]", "CI": "1'b0", "CO": "COR", "G": "GR", "P": "PR", "S": "SMR[19:0]"}}
+  - {name: CSQ, cell: CSA20_A2S1, level: 1, pins: {"A": "{S0Q19, S0Q19, S0Q[19:2]}", "B": "S1Q[19:0]", "CRY": "{C4Q_20, C4Q[19:0]}", "C": "{S2Q19, S2Q19, S2Q[19:2]}", "SUM": "{S4Q_20, S4Q[19:0]}"}}
+  - {name: ADDQ, cell: CLA20, level: 2, pins: {"A": "S4Q[19:0]", "B": "C4Q[19:0]", "CI": "1'b0", "CO": "COQ", "G": "GQ", "P": "PQ", "S": "SMQ[19:0]"}}

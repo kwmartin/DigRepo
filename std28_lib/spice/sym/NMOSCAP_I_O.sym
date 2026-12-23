@@ -1,0 +1,27 @@
+v {xschem version=3.4.8RC file_version=1.3
+* xschem is copyright 2022 Stefan Frederik Shippers
+* converted from Viewdraw V51
+}
+G {}
+K {
+type=primitive
+format="@spiceprefix@name @@N @@P @@N @@N nmos_io L=@LN2 W=@WN2 NF=@NF"
+template="name=C1 NF=1 spiceprefix=N LN2='F2*1' WN2='F2*8'"
+generic_type="NF=integer"
+verilog_netlist=false
+}
+V {}
+S {}
+F {}
+E {}
+L 4 60 40 50 40 {}
+L 4 60 0 50 0 {}
+L 4 60 0 60 40 {}
+L 4 50 40 50 0 {}
+B 5 97.5 17.5 102.5 22.5 {name=P dir=inout sim_pinnumber=1}
+L 4 100 20 60 20 {}
+B 5 -2.5 17.5 2.5 22.5 {name=N dir=inout sim_pinnumber=2}
+L 4 0 20 40 20 {}
+A 4 15.000000 20.000000 25.000000 306.869898 106.260205 {}
+T {@name} 0 -27.5 0 0 0.2 0.2 {}
+T {@symname} 5 47.5 0 0 0.2 0.2 {}

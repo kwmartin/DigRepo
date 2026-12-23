@@ -1,0 +1,26 @@
+# Carry-save cell rename (docs/procedures/csa_naming.md sections 3 and 5). Old name -> new name, by family;
+# families are applied one per commit, in this order.
+std28: /home/martin/.xschem/verilogParse/lib/std28_lib
+verilogParse: /home/martin/.xschem/verilogParse
+xschemrc: /home/martin/.xschem/xschemrc
+cnvrt: /home/martin/IC_Design/Viewdraw/cnvrtViewDrw
+cell_libs: [km_lib, km_tb_lib, mult_lib, diglib28, cstmdig28]
+families:
+  - name: p6
+    cells: {CSADDR24P6: CSA24_A2S1E, CSSLCD: CSA8S_A2S1EM1}
+  - name: m
+    cells: {CSADDR24M: CSA24_A2S1}
+  - name: p5
+    cells: {CSADDR24P5: CSA24_A2P2E}
+  - name: p3
+    cells: {CSADDR24P3: CSA24_A3P1E}
+  - name: p2
+    cells: {CSADDR24P2: CSA24_A2A1EP1E}
+  - name: a20
+    cells: {CSADDR20: CSA20_A3, CSADDR20M: CSA20_A2S1}
+  - name: p4
+    cells: {CSADDR24P4: CSA24_A2_NEGE, CSSLCA: CSA8S_A3_NEGE, CSSLCB: CSA8S_A2_NEGE}
+  - name: a24
+    cells: {CSADDR24: CSA24_A3, TST_CSADDR24: TST_CSA24}
+# unused: moved to std28_lib archive/, not renamed
+archive: [CSADDR24P, CSSLCC, CX_CSA2MB]

@@ -1,0 +1,69 @@
+# Templates of tools/tutorial_doc.py (writes a tutorial's Markdown and PDF from its YAML, docs/tutorials/*.yaml).
+# Filled with string.Template; a literal $ is written $$.
+capture_dir: out/tutorial          # captured command outputs, out/tutorial/<tutorial name>/capture.yaml (not committed)
+# environment variables removed before each command runs, so only the tutorial's own settings act
+clear_env: [CARRYSAVE_SWIFT, TP_SWIFT]
+# pandoc metadata block and page start. The PDF is made by pdflatex (lualatex lacks its font loader luaotfload on
+# g22, 2026-12-10): pmboxdraw draws the box-drawing characters of the power tree (U+2500-U+259F)
+# (Block/box: a block as wide as one typewriter character, so the bars keep the columns), newunicodechar maps
+# the other characters pdflatex lacks (Latin-1 ones such as µ × ÷ ½ work as they are).
+page: |
+  ---
+  title: "$title"
+  subtitle: "$subtitle"
+  date: "$date"
+  geometry: "margin=1.7cm"
+  fontsize: 10pt
+  colorlinks: true
+  header-includes: |
+    \usepackage{pmboxdraw}
+    \pmboxdrawsetup{Block/box={\texttt{0}}, Shade/box={\texttt{0}}}
+    \usepackage{newunicodechar}
+    \newunicodechar{−}{\ensuremath{-}}
+    \newunicodechar{≤}{\ensuremath{\leq}}
+    \newunicodechar{→}{\ensuremath{\rightarrow}}
+    \usepackage{fvextra}
+    \RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines, breakanywhere, fontsize=\scriptsize, frame=single, framesep=1.5mm}
+  ---
+
+  $generated
+
+  $body
+generated: |
+  > **How this document is made.** Its text is in `$src`. Every command in it was run by `$generator` on $machine,
+  > $date, and the outputs shown are copied from that run, not typed by hand. The run checked that every command
+  > ended without error and printed what the text says it prints. Run `$regen` to run it all again and rebuild this file and
+  > its PDF (`$pdf`).
+section: |
+  ## $heading
+
+  $text
+step: |
+  ### Step $n. $title
+
+  **Why:** $goal
+
+  $cmd_block$out_block**What it means:** $explain
+cmd_block: |
+  **Type** (in the terminal; $where):
+
+  ```
+  $cmd
+  ```
+
+out_block: |
+  **You should see** ($shown; it took $secs s):
+
+  ```
+  $out
+  ```
+
+no_out_block: |
+  **You should see:** nothing printed (the command produced no output).
+
+shown_all: all $n lines of the output
+shown_part: lines 1 to $head and the last $tail of the $n lines of the output
+shown_head: the first $head of the $n lines of the output
+omitted: '   ... ($n lines left out here) ...'
+where_default: from any folder, after step 1
+table_row: '| $cells |'

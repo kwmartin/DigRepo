@@ -1,0 +1,30 @@
+v {xschem version=3.4.7 file_version=1.2
+* xschem is copyright 2022 Stefan Frederik Shippers
+* converted from Viewdraw V51
+}
+G {}
+K {
+type=subcircuit
+format="@spiceprefix@name @pinlist  @symname IR=@IR IF=@IF  k=@k"
+verilog_format="@MODEL #( .circuit( \\"@circuit\\\\\\" ) ) @name ( @pinlist );"
+template="name=inv1 spiceprefix=X circuit=async IR=75u IF=75u k=2 MODEL=DG_INV2_1X1"
+generic_type="VDD=string VSS=string MODEL=string circuit=string IR=real IF=real k=integer"
+extra="MODEL circuit"
+verilog_netlist=true
+schematic=../std28_lib/diglib28/sch/IDL_INV1.sch
+verilog_primitive = true
+}
+V {}
+S {}
+E {}
+L 4 0 30 10 30 {}
+L 4 50 30 60 30 {}
+L 4 0 50 6 50 {}
+B 5 -2.5 27.5 2.5 32.5 {name=IN dir=in sim_pinnumber=1}
+B 5 57.5 27.5 62.5 32.5 {name=OUT dir=out sim_pinnumber=2}
+B 5 -2.5 47.5 2.5 52.5 {name=VDD,VSS dir=in sim_pinnumber=3}
+A 4 45 30 5 0 360 {}
+P 4 4 10 10 40 30 10 50 10 10 {}
+T {@k} 35 15 0 0 0.2 0.2 {font=Monospace}
+T {@name} 20 0 0 0 0.25 0.25 {}
+T {@symname} 5 60 0 0 0.2 0.2 {}

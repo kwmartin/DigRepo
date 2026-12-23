@@ -1,0 +1,112 @@
+# Truth tables of logic gates for the lut model (lib/arch_netlist.py), written by
+# tools/gate_luts.py from each gate's own Verilog module; do not edit.
+DG_AND2_2X1:
+  inputs:
+  - A
+  - B
+  table:
+    OUT: 8
+  source: /home/martin/.xschem/verilogParse/ver_lib/DG_AND2_2X1.v
+  sha256: 92f96a6087a4ac90477213a7a45940c1c1833937262d52ebb17665da3e00ea8d
+DG_AND2_3X1:
+  inputs:
+  - A
+  - B
+  - C
+  table:
+    OUT: 128
+  source: /home/martin/.xschem/verilogParse/ver_lib/DG_AND2_3X1.v
+  sha256: 51289a3b932e404fc21e3ec143eee19d2824e9b461878bb53ad38f6a52c71bdd
+DG_INV2_1X1:
+  inputs:
+  - IN
+  table:
+    OUT: 1
+  source: /home/martin/.xschem/verilogParse/ver_lib/DG_INV2_1X1.v
+  sha256: eb861e1b3b55d85da0395f8b6ea02247811997feb7ae90c7d8e22a0df7f40604
+DG_MXN1_3X1:
+  inputs:
+  - S
+  - A
+  - B
+  table:
+    OUT: 39
+  source: /home/martin/.xschem/verilogParse/ver_lib/DG_MXN1_3X1.v
+  sha256: 0b611fecea7a1f029f6dd52c753a08ba247a5cbbcebf0cb1665b7ef0197da109
+DG_NAND1_2X1:
+  inputs:
+  - A
+  - B
+  table:
+    OUT: 7
+  source: /home/martin/.xschem/verilogParse/ver_lib/DG_NAND1_2X1.v
+  sha256: 3d4a81138c49c278c3ffa3be201d4d3944609cde72eb5add77c35b17f4fa3a22
+DG_NAND1_3X1:
+  inputs:
+  - A
+  - B
+  - C
+  table:
+    OUT: 127
+  source: /home/martin/.xschem/verilogParse/ver_lib/DG_NAND1_3X1.v
+  sha256: d3edf4280ecc2c7863be523e5b36742b26a8010e18eeb4515b0f8bcfc33255d9
+DG_NAND2_2X1:
+  inputs:
+  - A
+  - B
+  table:
+    OUT: 7
+  source: /home/martin/.xschem/verilogParse/ver_lib/DG_NAND2_2X1.v
+  sha256: 0c8a552b0a4c828ba5b26fc3e6c4ec94f94abca9f196e9fd0c8f78251c300cc0
+DG_NAND2_3X1:
+  inputs:
+  - A
+  - B
+  - C
+  table:
+    OUT: 127
+  source: /home/martin/.xschem/verilogParse/ver_lib/DG_NAND2_3X1.v
+  sha256: cb4c4a39c3cfbd9298bf38c8a41002cc5e34a61de9216fa716a8faf1e8ba29d4
+DG_NOR1_2X1:
+  inputs:
+  - A
+  - B
+  table:
+    OUT: 1
+  source: /home/martin/.xschem/verilogParse/ver_lib/DG_NOR1_2X1.v
+  sha256: 6f8d503d233365e7e0f7ac6f6bca0ffcbc0246d45d783529b1f43917dfc7e418
+DG_NOR2_3X1:
+  inputs:
+  - A
+  - B
+  - C
+  table:
+    OUT: 1
+  source: /home/martin/.xschem/verilogParse/ver_lib/DG_NOR2_3X1.v
+  sha256: d58e49b2023fc71c851c1a94bee94c16dad2c3bc2a3f1bc0a46f771e394965af
+DG_OR2_2X1:
+  inputs:
+  - A
+  - B
+  table:
+    OUT: 14
+  source: /home/martin/.xschem/verilogParse/ver_lib/DG_OR2_2X1.v
+  sha256: 68d408b25405acfc9e09bbe24eba484936b2c76387fefaa0d0c4d45d5daa1f6b
+DG_OR2_3X1:
+  inputs:
+  - A
+  - B
+  - C
+  table:
+    OUT: 254
+  source: /home/martin/.xschem/verilogParse/ver_lib/DG_OR2_3X1.v
+  sha256: 012d76b9b27c265343e05f5939b8b37df17e3c75d667bffab9fd08e751ae7359
+KM_MXB4_3X1:
+  inputs:
+  - SN
+  - A
+  - B
+  table:
+    OUT: 228
+  source: /home/martin/.xschem/verilogParse/ver_lib/KM_MXB4_3X1.v
+  sha256: 32d25d7592c346f3a1bd854eada12db69cd644514d0b8d3fab716189bf299b5b

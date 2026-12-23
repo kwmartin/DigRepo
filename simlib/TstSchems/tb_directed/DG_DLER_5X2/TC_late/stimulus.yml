@@ -1,0 +1,145 @@
+ungated: DG_DLR_5X2
+gated: DG_DLER_5X2
+timing_case: TC_late
+phase_per: 0.56
+seed: 1
+periods: 40
+alias: {}
+pins:
+  clock:
+  - CP
+  comp: []
+  async_high:
+  - R
+  async_low: []
+  static_low: []
+  static_high: []
+  data:
+  - L
+  - D
+  - LI
+  out:
+  - QP
+  - QN
+per_ps: 100.0
+init_time_ps: 100.0
+criteria_sha1: 89a44ed383d169355ee120dbe0a6c3c7233fc25d
+iverilog_flags:
+- -g2005
+models:
+  DG_DLR_5X2:
+    file: /home/martin/.xschem/std28_lib/diglib28_vl.v
+    sha1: b85494e45584218268fbc4af5267f9f1a46429b1
+  DG_DLER_5X2:
+    file: /home/martin/.xschem/std28_lib/diglib28_vl.v
+    sha1: ca5121eaf176bb4be3c1ffd5399275a92d0e2f77
+events_ps:
+  210.0:
+    R: 1
+  234.0:
+    __async_check: 0
+  235.0:
+    R: 0
+  356.0:
+    D: 1
+  456.0:
+    D: 0
+  556.0:
+    D: 1
+  656.0:
+    L: 1
+    D: 0
+  756.0:
+    L: 0
+    D: 1
+  856.0:
+    L: 1
+  956.0:
+    L: 0
+  1056.0:
+    D: 0
+    LI: 1
+  1156.0:
+    D: 1
+    LI: 0
+  1256.0:
+    D: 0
+  1356.0:
+    L: 1
+    LI: 1
+  1456.0:
+    L: 0
+    LI: 0
+  1656.0:
+    L: 1
+    LI: 1
+  1756.0:
+    LI: 0
+  1856.0:
+    LI: 1
+  1956.0:
+    L: 0
+    D: 1
+    LI: 0
+  2056.0:
+    D: 0
+  2256.0:
+    D: 1
+    LI: 1
+  2356.0:
+    LI: 0
+  2456.0:
+    L: 1
+    D: 0
+  2656.0:
+    L: 0
+    D: 1
+  2856.0:
+    L: 1
+  2956.0:
+    D: 0
+  3056.0:
+    LI: 1
+  3156.0:
+    L: 0
+    D: 1
+    LI: 0
+  3256.0:
+    D: 0
+    LI: 1
+  3356.0:
+    L: 1
+    D: 1
+    LI: 0
+  3456.0:
+    L: 0
+  3556.0:
+    L: 1
+    D: 0
+    LI: 1
+  3656.0:
+    L: 0
+    LI: 0
+  3756.0:
+    D: 1
+  3856.0:
+    L: 1
+    D: 0
+    LI: 1
+  3956.0:
+    LI: 0
+  4056.0:
+    LI: 1
+  4110.0:
+    R: 1
+  4134.0:
+    __async_check: 0
+  4135.0:
+    R: 0
+run_end_ps: 4250.0
+directed:
+  periods: 40
+  path_cases: 24
+  max_simultaneous: 2
+  path_targets: 24
+  setup_periods: 16

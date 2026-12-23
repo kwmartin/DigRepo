@@ -1,0 +1,37 @@
+v {xschem version=3.4.8RC file_version=1.3
+* xschem is copyright 2022 Stefan Frederik Shippers
+* generated from the port pins of diglib28/sch/DIFF_BFR2_ORIG.sch (lib/autosym.py): Viewdraw has no symbol
+}
+G {}
+K {
+type=subcircuit
+format="@spiceprefix@name @pinlist  @symname "
+verilog_format="@MODEL #( .circuit( \\"@circuit\\\\\\" ) ) @name ( @pinlist );"
+template="name=X1 spiceprefix=X circuit=analog MODEL=DIFF_BFR2_ORIG"
+generic_type="VDD=string VSS=string MODEL=string circuit=string"
+extra="MODEL circuit"
+verilog_netlist=true
+schematic=../std28_lib/diglib28/sch/DIFF_BFR2_ORIG.sch
+generated=from_schematic_ports
+}
+V {}
+S {}
+F {}
+E {}
+B 5 -2.5 27.5 2.5 32.5 {name=DP dir=in sim_pinnumber=0}
+L 4 0 30 10 30 {}
+T {DP} 12 30 0 0 0.2 0.2 {vcenter=true}
+B 5 -2.5 47.5 2.5 52.5 {name=DN dir=in sim_pinnumber=1}
+L 4 0 50 10 50 {}
+T {DN} 12 50 0 0 0.2 0.2 {vcenter=true}
+B 5 137.5 27.5 142.5 32.5 {name=QP dir=out sim_pinnumber=2}
+L 4 140 30 130 30 {}
+T {QP} 128 30 0 1 0.2 0.2 {vcenter=true}
+B 5 137.5 47.5 142.5 52.5 {name=QN dir=out sim_pinnumber=3}
+L 4 140 50 130 50 {}
+T {QN} 128 50 0 1 0.2 0.2 {vcenter=true}
+B 5 -2.5 67.5 2.5 72.5 {name=VDD,VSS dir=in sim_pinnumber=4}
+L 4 0 70 10 70 {}
+B 4 10 10 130 100 {fill=false}
+T {@name} 15 12.5 0 0 0.2 0.2 {}
+T {@symname} 15 87.5 0 0 0.2 0.2 {}

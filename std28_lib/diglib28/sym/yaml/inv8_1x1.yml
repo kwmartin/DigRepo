@@ -1,0 +1,128 @@
+globals:
+  attribs:
+  - !!python/tuple
+    - MODEL
+    - DG_INV8
+  - !!python/tuple
+    - '@NAME'
+    - INV8_1X1
+  - !!python/tuple
+    - PINORDER
+    - IN OUT VDD,VSS
+  - !!python/tuple
+    - LEVEL
+    - CELL
+  - !!python/tuple
+    - REFDES
+    - INV?
+  - !!python/tuple
+    - Model
+    - DG_INV8
+  bounds: !!python/tuple
+  - 0
+  - 0
+  - 60
+  - 60
+  name: INV8_1X1
+  sheet: CUSTOM
+  type: composite
+graphics:
+- center: !!python/tuple
+  - 45.0
+  - 30.0
+  radius: 5.0
+  type: circle
+- numb_pts: 4
+  points:
+  - !!python/tuple
+    - '10'
+    - '50'
+  - !!python/tuple
+    - '40'
+    - '30'
+  - !!python/tuple
+    - '10'
+    - '10'
+  - !!python/tuple
+    - '10'
+    - '50'
+  type: polyline
+- anchor: 2
+  location: !!python/tuple
+  - 50
+  - 40
+  rotation: 0
+  size: 10
+  type: text
+  value: '8'
+name: inv8_1x1
+pins:
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 30
+  - !!python/tuple
+    - 10
+    - 30
+  id: P14
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: IN
+    position: !!python/tuple
+    - 5
+    - 30
+    rotate: 0
+    size: 12
+    visible: 0
+  name: IN
+  pin_num: 1
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 60
+    - 30
+  - !!python/tuple
+    - 50
+    - 30
+  id: P15
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: OUT
+    position: !!python/tuple
+    - 55
+    - 30
+    rotate: 0
+    size: 12
+    visible: 0
+  name: OUT
+  pin_num: 2
+  rotate: 3
+  type: OUT
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 10
+  - !!python/tuple
+    - 6
+    - 10
+  id: P23
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: VDD,VSS
+    position: !!python/tuple
+    - 5
+    - 10
+    rotate: 0
+    size: 1
+    visible: 0
+  name: VDD,VSS
+  pin_num: 3
+  rotate: 2
+  type: IN

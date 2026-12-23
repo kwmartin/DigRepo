@@ -1,0 +1,55 @@
+# CMPLX_RSNTR2: CMPLX_RSNTR1 with coefficient dither (CarrySave, designer 2026-11-29; CarrySave
+# docs/designs/signed_coefficient.md, "Coefficient dither"): the tables are two KM_COEFF_GEN7, and each coefficient has 8 more
+# fraction bits, RFRAC and QFRAC, wired straight to the tables (no input register: the table's accumulator samples
+# FRAC on UPD, the edge on which its X1 loads the coefficient; designer 2026-11-29, the 16 LER_4X2 left out).
+# The software computes c28 = round(c * 2^27) and splits it: RCOEF = c28 >> 8, RFRAC = c28 & 255 (likewise d).
+# CMPLX_RSNTR1's description (unchanged parts):
+# CMPLX_RSNTR1: complex resonator (designer 2026-11-27): X = XR + jXQ is multiplied every period by c + jd,
+# X <= (X * (c + jd)) / 2^19 on each falling CLK edge, so with |c + jd| ~ 1 it rotates by arg(c + jd) per period.
+# Two KM_COEFF_GEN6 make the tables RC = k*RCOEF, QC = k*QCOEF (k = 0..15, signed Q1.19 coefficients, refilled every
+# 16 periods; INITK clears their counter and registers); CMPLX_REG3 multiplies and registers, its outputs fed back
+# to its inputs; INIT loads the start value X = XR0 + jXQ0. The circuit of the former bench TST_CMPLX_MLTPLY2,
+# made a cell so that its bench holds only this circuit (designer 2026-11-27); its phase accumulator is dropped.
+# 2026-11-29 (the designer's schematic): input registers LR, LQ (KM_LRG20) hold the coefficients RCFF, QCFF the
+# tables use; they load RCOEF, QCOEF while INITK is high and again whenever the table's UPD pulses (once in 16
+# periods), so the coefficients can be changed while running. The multiply-register cell is RSNTR_CORE (was REG).
+block: {name: CMPLX_RSNTR2, desc: "complex resonator with coefficient dither: X <= X*(c + jd)/2^19, c, d with 8 fraction bits", circuit: sync}
+inputs:
+  - {name: RCOEF, width: 20}
+  - {name: QCOEF, width: 20}
+  - {name: RFRAC, width: 8}
+  - {name: QFRAC, width: 8}
+  - {name: XR0, width: 20}
+  - {name: XQ0, width: 20}
+  - {name: INITK, width: 1}
+  - {name: INIT, width: 1}
+  - {name: CLK, width: 1}
+outputs:
+  - {name: XR, width: 20}
+  - {name: XQ, width: 20}
+cells:
+  KM_COEFF_GEN7: {file: km_coeff_gen7.yml, sym: km_lib/sym/KM_COEFF_GEN7.sym}
+  CMPLX_REG3:    {file: cmplx_reg3.yml, sym: km_lib/sym/CMPLX_REG3.sym, state: true}
+  BUF20_1X1:     {sym: diglib28/sym/BUF20_1X1.sym, model: buf}
+  KM_LRG20:      {file: km_lrg20.yml, sym: km_lib/sym/KM_LRG20.sym, state: true}
+instances:
+  - {name: BUF_0, cell: BUF20_1X1, level: 0, pins: {IN: "CLK", OUT: "CLKB"}, note: "clock for the tables and the register"}
+  - {name: LR, cell: KM_LRG20, level: 1, pins: {LD: "UPD_CFFR", D: "RCOEF[19:0]", INIT: "INITK", CLK: "CLKB", QP: "RCFF[19:0]", QN: "RCN[19:0]"},
+     note: "coefficient register: loads RCOEF while INITK is high and at each UPD of GENR"}
+  - {name: LQ, cell: KM_LRG20, level: 1, pins: {LD: "UPD_CFFQ", D: "QCOEF[19:0]", INIT: "INITK", CLK: "CLKB", QP: "QCFF[19:0]", QN: "QCN[19:0]"},
+     note: "coefficient register: loads QCOEF while INITK is high and at each UPD of GENQ"}
+  - {name: GENR, cell: KM_COEFF_GEN7, level: 2, pins: {COEFF: "RCFF[19:0]", FRAC: "RFRAC[7:0]", INIT: "INITK", CLK: "CLKB", UPD: "UPD_CFFR", C: "RC[15:0][23:0]"},
+     note: "RC[k] = k*(RCFF + DCI_R), DCI_R dithered by RFRAC"}
+  - {name: GENQ, cell: KM_COEFF_GEN7, level: 2, pins: {COEFF: "QCFF[19:0]", FRAC: "QFRAC[7:0]", INIT: "INITK", CLK: "CLKB", UPD: "UPD_CFFQ", C: "QC[15:0][23:0]"},
+     note: "QC[k] = k*(QCFF + DCI_Q), DCI_Q dithered by QFRAC"}
+  - {name: RSNTR_CORE, cell: CMPLX_REG3, level: 3,
+     pins: {XR: "XR[19:0]", XQ: "XQ[19:0]", RC: "RC[15:0][23:0]", QC: "QC[15:0][23:0]", XR0: "XR0[19:0]", XQ0: "XQ0[19:0]",
+            INIT: "INIT", CLK: "CLKB", XRO: "XR[19:0]", XQO: "XQ[19:0]"},
+     note: "X <= X*(c + jd)/2^19, fed back"}
+# Bench (CarrySave tools/arch_vectors.py): as TST_CMPLX_RSNTR4 (INITK in period 0, INIT in period 17, 300 free-running
+# periods), with c28 = round(cos(2 pi/64) * 2^27) = 133571433 -> RCOEF 521763, RFRAC 105 and
+# d28 = round(sin(2 pi/64) * 2^27) = 13155638 -> QCOEF 51389, QFRAC 54. Bench name TST_CMPLX_RSNTR5 (TST_CMPLX_RSNTR1..4
+# are taken).
+bench: {name: TST_CMPLX_RSNTR5, protocol: clocked, init: INITK, analog: [XR, XQ],
+        fixed: {RCOEF: 521763, QCOEF: 51389, RFRAC: 105, QFRAC: 54, XR0: 262144, XQ0: 0},
+        preamble: [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {INIT: 1}], run: 300}

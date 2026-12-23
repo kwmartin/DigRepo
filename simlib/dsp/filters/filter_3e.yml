@@ -1,0 +1,64 @@
+# FILTER_3E: structural file converted by CarrySave tools/v2struct.py from
+# /home/martin/.xschem/verilogParse/ver_lib/FILTER_3E.v (2026-12-06; the cell's real connections).
+# The third-order filter of CarrySave docs/designs/Filter_3E.pdf, k1 = k2 = k3 = k4 = 1/4 (arithmetic shift right
+# by 2: the B/C inputs take {sign, sign, x[23:2]}). Its DSP block form, which dsp_sim.py and dsp_schematic.py read,
+# is SimLib dsp/filter_3e.yml; this file is the same cell for Struct (lib/arch_netlist.py) and tools/analyze.py.
+# KM_REXS24 (DG_DEX_4X2, the clock-gated twin of DG_DX_4X2: same function) uses the KM_REGS24 model `regs`.
+# Bench: the existing TST_FILTER_3E (dsp_schematic.py --testbench); its VerilogSpecs were not written from this file.
+# Bench section: INIT in period 0, then one X vector per period (analyze.py: an impulse X = 2^20, then zeros).
+block: {name: FILTER_3E}
+inputs:
+  - {name: "X", width: 24}
+  - {name: "INIT", width: 1}
+  - {name: "CLK", width: 1}
+outputs:
+  - {name: "OUT", width: 24}
+cells:
+  CSA24_A2S1: {sym: km_lib/sym/CSA24_A2S1.sym, model: csa_a2s1}
+  CLA24: {sym: km_lib/sym/CLA24.sym, model: cla}
+  KM_REXS24: {sym: km_lib/sym/KM_REXS24.sym, model: regs, state: True}
+  CSA24_A3: {sym: km_lib/sym/CSA24_A3.sym, model: csa_a3}
+  BUF16_1X1: {sym: diglib28/sym/BUF16_1X1.sym, model: buf}
+  TI_LO: {sym: diglib28/sym/TI_LO.sym, model: tilo}
+instances:
+  - {name: BUF_X, cell: BUF16_1X1, level: 1, pins: {"IN": "X[23]", "OUT": "XB"}}
+  - {name: BUF_R3, cell: BUF16_1X1, level: 1, pins: {"IN": "R3[23]", "OUT": "R3B"}}
+  - {name: CSA1, cell: CSA24_A2S1, level: 2, pins: {"A": "R1[23:0]", "B": "{XB, XB, X[23:2]}", "CRY": "CRY1[24:0]", "C": "{R3B, R3B, R3[23:2]}", "SUM": "SUM1[24:0]"}}
+  - {name: BUF_R1, cell: BUF16_1X1, level: 1, pins: {"IN": "R1[23]", "OUT": "R1B"}}
+  - {name: CSA2, cell: CSA24_A2S1, level: 2, pins: {"A": "R2[23:0]", "B": "{R1B, R1B, R1[23:2]}", "CRY": "CRY2[24:0]", "C": "{R3B, R3B, R3[23:2]}", "SUM": "SUM2[24:0]"}}
+  - {name: CSA3, cell: CSA24_A3, level: 3, pins: {"A": "SUM2[23:0]", "B": "CRY2[23:0]", "CRY": "CRY3[24:0]", "C": "{XB, XB, X[23:2]}", "SUM": "SUM3[24:0]"}}
+  - {name: BUF_R4, cell: BUF16_1X1, level: 1, pins: {"IN": "OUT[23]", "OUT": "R4B"}}
+  - {name: CSA4, cell: CSA24_A2S1, level: 2, pins: {"A": "OUT[23:0]", "B": "{R3B, R3B, R3[23:2]}", "CRY": "CRY4[24:0]", "C": "{R4B, R4B, OUT[23:2]}", "SUM": "SUM4[24:0]"}}
+  - {name: TILO_23, cell: TI_LO, level: 1, pins: {"OUT": "Z[23]"}}
+  - {name: TILO_22, cell: TI_LO, level: 1, pins: {"OUT": "Z[22]"}}
+  - {name: TILO_21, cell: TI_LO, level: 1, pins: {"OUT": "Z[21]"}}
+  - {name: TILO_20, cell: TI_LO, level: 1, pins: {"OUT": "Z[20]"}}
+  - {name: TILO_19, cell: TI_LO, level: 1, pins: {"OUT": "Z[19]"}}
+  - {name: TILO_18, cell: TI_LO, level: 1, pins: {"OUT": "Z[18]"}}
+  - {name: TILO_17, cell: TI_LO, level: 1, pins: {"OUT": "Z[17]"}}
+  - {name: TILO_16, cell: TI_LO, level: 1, pins: {"OUT": "Z[16]"}}
+  - {name: TILO_15, cell: TI_LO, level: 1, pins: {"OUT": "Z[15]"}}
+  - {name: TILO_14, cell: TI_LO, level: 1, pins: {"OUT": "Z[14]"}}
+  - {name: TILO_13, cell: TI_LO, level: 1, pins: {"OUT": "Z[13]"}}
+  - {name: TILO_12, cell: TI_LO, level: 1, pins: {"OUT": "Z[12]"}}
+  - {name: TILO_11, cell: TI_LO, level: 1, pins: {"OUT": "Z[11]"}}
+  - {name: TILO_10, cell: TI_LO, level: 1, pins: {"OUT": "Z[10]"}}
+  - {name: TILO_9, cell: TI_LO, level: 1, pins: {"OUT": "Z[9]"}}
+  - {name: TILO_8, cell: TI_LO, level: 1, pins: {"OUT": "Z[8]"}}
+  - {name: TILO_7, cell: TI_LO, level: 1, pins: {"OUT": "Z[7]"}}
+  - {name: TILO_6, cell: TI_LO, level: 1, pins: {"OUT": "Z[6]"}}
+  - {name: TILO_5, cell: TI_LO, level: 1, pins: {"OUT": "Z[5]"}}
+  - {name: TILO_4, cell: TI_LO, level: 1, pins: {"OUT": "Z[4]"}}
+  - {name: TILO_3, cell: TI_LO, level: 1, pins: {"OUT": "Z[3]"}}
+  - {name: TILO_2, cell: TI_LO, level: 1, pins: {"OUT": "Z[2]"}}
+  - {name: TILO_1, cell: TI_LO, level: 1, pins: {"OUT": "Z[1]"}}
+  - {name: TILO_0, cell: TI_LO, level: 1, pins: {"OUT": "Z[0]"}}
+  - {name: CPA1, cell: CLA24, level: 3, pins: {"A": "SUM1[23:0]", "B": "CRY1[23:0]", "CI": "Z[0]", "CO": "CO1", "G": "G1", "P": "P1", "S": "S1[23:0]"}}
+  - {name: REG1, cell: KM_REXS24, level: 0, pins: {"CLK": "CLK", "INIT": "INIT", "IN_": "S1[23:0]", "QN": "QN1[23:0]", "QP": "R1[23:0]", "SET_": "Z[23:0]"}}
+  - {name: CPA2, cell: CLA24, level: 3, pins: {"A": "SUM2[23:0]", "B": "CRY2[23:0]", "CI": "Z[0]", "CO": "CO2", "G": "G2", "P": "P2", "S": "S2[23:0]"}}
+  - {name: REG2, cell: KM_REXS24, level: 0, pins: {"CLK": "CLK", "INIT": "INIT", "IN_": "S2[23:0]", "QN": "QN2[23:0]", "QP": "R2[23:0]", "SET_": "Z[23:0]"}}
+  - {name: CPA3, cell: CLA24, level: 4, pins: {"A": "SUM3[23:0]", "B": "CRY3[23:0]", "CI": "Z[0]", "CO": "CO3", "G": "G3", "P": "P3", "S": "S3[23:0]"}}
+  - {name: REG3, cell: KM_REXS24, level: 0, pins: {"CLK": "CLK", "INIT": "INIT", "IN_": "S3[23:0]", "QN": "QN3[23:0]", "QP": "R3[23:0]", "SET_": "Z[23:0]"}}
+  - {name: CPA4, cell: CLA24, level: 3, pins: {"A": "SUM4[23:0]", "B": "CRY4[23:0]", "CI": "Z[0]", "CO": "CO4", "G": "G4", "P": "P4", "S": "S4[23:0]"}}
+  - {name: REG4, cell: KM_REXS24, level: 0, pins: {"CLK": "CLK", "INIT": "INIT", "IN_": "S4[23:0]", "QN": "QN4[23:0]", "QP": "OUT[23:0]", "SET_": "Z[23:0]"}}
+bench: {protocol: clocked, init: [INIT], analog: [OUT], data: [X]}

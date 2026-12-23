@@ -1,0 +1,32 @@
+# Library cells deliberately not characterized, with the reason
+# (lib/cell_inventory.py, docs/Library_Characterization.md S1). Every other library
+# cell must have a testbench of its own circuit, or it is listed as "to do" by
+# `vy cell_inventory.py`. Ideal drivers (IDL_*) are exempt without an entry.
+#
+# <cell (symbol name)>: <reason>
+# <cell>: {reason: <reason>, ignore: true}   -- an obsolete design every tool
+#   ignores: module_index.py doesn't rebuild or report the cell, DG_<cell> or
+#   TST_<cell>; sim_compare.py --all-characterization leaves TST_<cell> out;
+#   run_sim_ui.py warns when it is run. Only the designer marks entries.
+
+NOR1_2_10: "PMOS are 1K resistor placeholders, not transistors (docs/StaticAnalysis_101.md 2.5)"
+BUF_HYST_HV: "high-voltage devices (docs/StaticAnalysis_101.md 2.5)"
+BUF8_HV: "high-voltage devices (docs/StaticAnalysis_101.md 2.5)"
+TI_LO: "tie cell: its output never changes, so it has no switching energy (designer, 2026-10-23); its leakage is not measured"
+TI_HI: "tie cell: its output never changes, so it has no switching energy (designer, 2026-10-23); its leakage is not measured"
+JK_FF_R_4X2: {reason: "obsolete: an older 32-transistor JK flip-flop whose blocks have no Verilog modules; used in no design (designer, 2026-10-23)", ignore: true}   # ignore: designer, 2026-10-28
+KM_SLTCH: "hierarchical: an LTCHSN_5X1 and an S2DIFF converter (its model is generated from its schematic); its power is its cells' (designer, 2026-10-23)"
+# Deprecated cells (designer, 2026-10-27).
+KM_NOR2_3X1: "deprecated (designer, 2026-10-27): not to be characterized"
+KM_NOR4_2X1: "deprecated (designer, 2026-10-27): not to be characterized"
+KM_INV_LNA: "deprecated (designer, 2026-10-27): not to be characterized"
+KM_INV_GF: "deprecated (designer, 2026-10-27): not to be characterized"
+BUF4_10: "deprecated (designer, 2026-10-27): not to be characterized"
+# Special cells, not digital cells: no characterization needed (designer, 2026-10-27).
+RES: "not a digital cell (resistor; designer, 2026-10-27)"
+KM_DMMYP2: "not a digital cell (dummy; designer, 2026-10-27)"
+KM_DMMYP4: "not a digital cell (dummy; designer, 2026-10-27)"
+KM_DMMYP8: "not a digital cell (dummy; designer, 2026-10-27)"
+NMOSCAP_18: "not a digital cell (NMOS capacitor; designer, 2026-10-27)"
+KM_CAPN: "not a digital cell (capacitor; designer, 2026-10-27)"
+CAP_LD4: "not a digital cell (capacitor; designer, 2026-10-27)"

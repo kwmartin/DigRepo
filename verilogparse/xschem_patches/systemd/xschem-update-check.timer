@@ -1,0 +1,14 @@
+# When: once a day (designer, 2026-11-15). A systemd user timer instead of cron.
+# Installed into ~/.config/systemd/user/ by ../install_timer.sh. List: systemctl --user list-timers
+[Unit]
+Description=Daily check for new xschem commits
+
+[Timer]
+# every day at 09:00, give or take 10 minutes
+OnCalendar=*-*-* 09:00:00
+RandomizedDelaySec=10min
+# if the machine was off or you were logged out at 09:00, run at the next login
+Persistent=true
+
+[Install]
+WantedBy=timers.target

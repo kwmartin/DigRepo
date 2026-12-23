@@ -1,0 +1,30 @@
+# tools/roundtrip.py: schematic -> Verilog -> Struct YAML -> schematic, and the check that the netlists agree.
+# Plan ~/.claude/plans/roundtrip-struct-to-schematic.md. Texts are string.Template ($name filled in).
+std28: /home/martin/.xschem/verilogParse/lib/std28_lib        # xschem runs here (its xschemrc gives the symbol search path)
+simlib: /home/martin/IC_Design/Testbenches/NgSpice/SimLib       # dsp_schematic.py runs here
+python: /home/Dropbox/programming/Python/lib/venv312/bin/python3
+library: km_lib                                                  # where CELL is looked for when only a name is given
+review: docs/sch_review                                          # run folder: <review>/<CELL>/roundtrip_<stamp>/
+render: [1600, 1000]                                             # landscape canvas (docs/procedures/xschem_drawing.md item 15.10v)
+example: LDI_RSNTR4
+texts:
+  head: "Round trip of $cell ($sch)\nrun folder: $run"
+  step: "$n. $what: $result"
+  steps:
+    copy: copied the original schematic and symbol to orig/
+    net_orig: Verilog netlist of the original (xschem -n -w)
+    convert: Verilog -> Struct YAML (tools/v2struct.py --draw)
+    draw: Struct YAML -> schematic and symbol (SimLib tools/dsp_schematic.py)
+    net_new: Verilog netlist of the regenerated schematic
+    compare: instance lines compared, sorted (wire declarations left out)
+    check: design rule check of the regenerated schematic (lib/xsch_items.py --check)
+    pins: symbol pin order, original against regenerated
+    render: renders before.png, after.png
+  ok: ok
+  failed: "FAILED: $why"
+  lines: "$n instance lines, $d differing (verilog.diff)"
+  faults: "$n faults"
+  pins_same: "same $n pins in the same order"
+  pins_diff: "DIFFERENT: original $a, regenerated $b"
+  verdict: "Verdict: $verdict"
+  stopped: "Verdict: STOPPED at step $n"

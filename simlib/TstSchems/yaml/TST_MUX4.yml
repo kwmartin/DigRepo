@@ -1,0 +1,69 @@
+name: TST_MUX4
+cell_under_test: MUX4
+supply_type: analog
+pins:
+  inputs:
+  - name: A
+    nbits: 4
+    pin_number: 0
+  - name: SEL
+    nbits: 2
+    pin_number: 1
+  outputs:
+  - name: Y
+    nbits: 4
+    pin_number: 2
+  supply:
+    name: VDDA,VSSA
+    pin_number: 3
+symbol:
+  body:
+    x1: 20
+    y1: 20
+    x2: 130
+    y2: 60
+  name_text:
+    x: 75
+    y: 10
+  schematic_sym_origin:
+    x: 70
+    y: 20
+  pins:
+    A[3:0]:
+      connection:
+      - 10
+      - 30
+      box_center:
+      - 10
+      - 30
+      direction: in
+    SEL[1:0]:
+      connection:
+      - 10
+      - 40
+      box_center:
+      - 10
+      - 40
+      direction: in
+    Y[3:0]:
+      connection:
+      - 140
+      - 30
+      box_center:
+      - 140
+      - 30
+      direction: out
+    VDDA,VSSA:
+      connection:
+      - 10
+      - 50
+      box_center:
+      - 10
+      - 50
+      direction: in
+xschem_globals:
+  type: subcircuit
+  format: '@spiceprefix@name @pinlist VDDA VSSA @symname'
+  template: name=X1 spiceprefix=X VDDA=VDDA VSSA=VSSA
+  extra: VDDA VSSA
+  schematic: ../sch/TST_MUX4.sch

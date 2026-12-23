@@ -1,0 +1,97 @@
+# CORDIC_ANGLE: the angle path of models/cordic/radix16_model.py (function angle()), combinational.
+#   ZP = ACM[12:0]; z = ZP - 4096, so NEG (z < 0) = ~ZP[12] and z[11:0] = ZP[11:0].  REV = SECTOR[1] (rotation reversed).
+#   Digit d = -6..6: T1..T6 = |d| >= 1..6. Its size goes out as the select lines of stage 1's copies:
+#     SA1, SA2, SA4: |d|'s first copy is 1, 2, 4      SB1, SB2: second copy is 1, 2 (subtracted when |d| = 3: ~T4)
+#     d*d = {S1: 1} + {S4: 4 or SB1: 8} + {S16: 16 or SB2: 32}
+#   NAX, NBX: subtract the first, second copy in X1 (Y1 uses the complements).
+#   R = round(z*3217/256) - 8192*d - sign(d)*c, c = 0,0,0,1,1,3,5 (14 bits, LSB 2^-21 rad).
+# Sign bits: a row with sign s at bit n is written ~s at bit n and -2^n in one constant, so no sign is copied along a row.
+#   Rows end at bits 23, 22, 19, 16, 16: constant -(2^19 + 2^16 + 2^16) mod 2^22 = 0x360000, in z's own row (bits 21,20,18,17).
+block: {name: CORDIC_ANGLE}
+inputs: [{name: ZP, width: 13}, {name: REV, width: 1}]
+outputs:
+  - {name: SA1, width: 1}
+  - {name: SA2, width: 1}
+  - {name: SA4, width: 1}
+  - {name: SB1, width: 1}
+  - {name: SB2, width: 1}
+  - {name: S1, width: 1}
+  - {name: S4, width: 1}
+  - {name: S16, width: 1}
+  - {name: NAX, width: 1}
+  - {name: NBX, width: 1}
+  - {name: R, width: 14}
+cells:
+  TI_LO: {sym: diglib28/sym/TI_LO.sym, model: tilo}
+  TI_HI: {sym: diglib28/sym/TI_HI.sym, model: tihi}
+  INV2_1X1: {sym: diglib28/sym/INV2_1X1.sym, model: inv}
+  INV4_1X1: {sym: diglib28/sym/INV4_1X1.sym, model: inv}
+  BUF2_1X1: {sym: diglib28/sym/BUF2_1X1.sym, model: buf}
+  BUF4_1X1: {sym: diglib28/sym/BUF4_1X1.sym, model: buf}
+  BUF6_1X1: {sym: diglib28/sym/BUF6_1X1.sym, model: buf}
+  BUF8_1X1: {sym: diglib28/sym/BUF8_1X1.sym, model: buf}
+  BUF16_1X1: {sym: diglib28/sym/BUF16_1X1.sym, model: buf}
+  EXOR1_2X1: {sym: diglib28/sym/EXOR1_2X1.sym, model: xor2}
+  AND2_2X1: {sym: diglib28/sym/AND2_2X1.sym, model: lut, inputs: [A, B], table: {OUT: 8}}
+  AND2_3X1: {sym: diglib28/sym/AND2_3X1.sym, model: lut, inputs: [A, B, C], table: {OUT: 128}}
+  OR2_2X1: {sym: diglib28/sym/OR2_2X1.sym, model: lut, inputs: [A, B], table: {OUT: 14}}
+  OR2_3X1: {sym: diglib28/sym/OR2_3X1.sym, model: lut, inputs: [A, B, C], table: {OUT: 254}}
+  CSA24_A3: {sym: km_lib/sym/CSA24_A3.sym, model: csa_a3}
+  CLA24: {sym: km_lib/sym/CLA24.sym, model: cla}
+instances:
+  - {name: TILO, cell: TI_LO, pins: {OUT: Z}}
+  - {name: TIHI, cell: TI_HI, pins: {OUT: O}}
+  - {name: "BUFZ[11:0]", cell: BUF6_1X1, pins: {IN: "ZP[11:0]", OUT: "ZB[11:0]"}}
+  - {name: BUFP, cell: BUF8_1X1, pins: {IN: "ZP[12]", OUT: POS}}
+  - {name: INVN, cell: INV4_1X1, pins: {IN: "ZP[12]", OUT: NEG}}
+  - {name: BUFN, cell: BUF8_1X1, pins: {IN: NEG, OUT: NEGB}}
+  # size of z >> 6, then the thresholds 5, 15, 25, 36, 46, 56
+  - {name: "XM[5:0]", cell: EXOR1_2X1, pins: {A: "ZP[11:6]", B: NEGB, OUT: "MU[5:0]"}}
+  - {name: "BUFM[5:0]", cell: BUF4_1X1, pins: {IN: "MU[5:0]", OUT: "M[5:0]"}}
+  - {name: O01, cell: OR2_2X1, pins: {A: "M[1]", B: "M[0]", OUT: M1O0}}
+  - {name: A201, cell: AND2_2X1, pins: {A: "M[2]", B: M1O0, OUT: G5}}
+  - {name: O345, cell: OR2_3X1, pins: {A: "M[5]", B: "M[4]", C: "M[3]", OUT: GE8}}
+  - {name: OT1, cell: OR2_2X1, pins: {A: GE8, B: G5, OUT: T1}}
+  - {name: A01, cell: AND2_2X1, pins: {A: "M[1]", B: "M[0]", OUT: M1A0}}
+  - {name: A32, cell: AND2_3X1, pins: {A: "M[3]", B: "M[2]", C: M1A0, OUT: G15}}
+  - {name: OT2, cell: OR2_3X1, pins: {A: "M[5]", B: "M[4]", C: G15, OUT: T2}}
+  - {name: O012, cell: OR2_3X1, pins: {A: "M[2]", B: "M[1]", C: "M[0]", OUT: M2O0}}
+  - {name: A43, cell: AND2_3X1, pins: {A: "M[4]", B: "M[3]", C: M2O0, OUT: G25}}
+  - {name: OT3, cell: OR2_2X1, pins: {A: "M[5]", B: G25, OUT: T3U}}
+  - {name: BT3, cell: BUF4_1X1, pins: {IN: T3U, OUT: T3}}
+  - {name: O432, cell: OR2_3X1, pins: {A: "M[4]", B: "M[3]", C: "M[2]", OUT: GE4}}
+  - {name: AT4, cell: AND2_2X1, pins: {A: "M[5]", B: GE4, OUT: T4}}
+  - {name: A321, cell: AND2_3X1, pins: {A: "M[3]", B: "M[2]", C: "M[1]", OUT: G14}}
+  - {name: O414, cell: OR2_2X1, pins: {A: "M[4]", B: G14, OUT: H46}}
+  - {name: AT5, cell: AND2_2X1, pins: {A: "M[5]", B: H46, OUT: T5}}
+  - {name: AT6, cell: AND2_3X1, pins: {A: "M[5]", B: "M[4]", C: "M[3]", OUT: T6}}
+  # select lines of stage 1
+  - {name: INT2, cell: INV2_1X1, pins: {IN: T2, OUT: T2N}}
+  - {name: INT3, cell: INV2_1X1, pins: {IN: T3, OUT: T3N}}
+  - {name: INT4, cell: INV2_1X1, pins: {IN: T4, OUT: T4N}}
+  - {name: INT6, cell: INV2_1X1, pins: {IN: T6, OUT: T6N}}
+  - {name: D1, cell: AND2_2X1, pins: {A: T1, B: T2N, OUT: SA1}}
+  - {name: D2, cell: AND2_2X1, pins: {A: T2, B: T3N, OUT: SA2}}
+  - {name: D3, cell: AND2_2X1, pins: {A: T3, B: T4N, OUT: P3}}
+  - {name: D5, cell: AND2_2X1, pins: {A: T5, B: T6N, OUT: P5}}
+  - {name: BSA4, cell: BUF2_1X1, pins: {IN: T3, OUT: SA4}}
+  - {name: BSB2, cell: BUF2_1X1, pins: {IN: T6, OUT: SB2}}
+  - {name: OSB1, cell: OR2_2X1, pins: {A: P3, B: P5, OUT: SB1}}
+  - {name: OS1, cell: OR2_3X1, pins: {A: SA1, B: P3, C: P5, OUT: S1}}
+  - {name: OS4, cell: OR2_2X1, pins: {A: SA2, B: T6, OUT: S4}}
+  - {name: AS16, cell: AND2_2X1, pins: {A: T4, B: T6N, OUT: S16}}
+  - {name: XNA, cell: EXOR1_2X1, pins: {A: POS, B: REV, OUT: NAX}}
+  - {name: XNB, cell: EXOR1_2X1, pins: {A: NAX, B: T4N, OUT: NBX}}
+  # -8192*d - sign(d)*c and the rounding bit, as one row
+  - {name: AMS, cell: AND2_2X1, pins: {A: T3, B: POS, OUT: MSU}}
+  - {name: BMS, cell: BUF4_1X1, pins: {IN: MSU, OUT: MSB}}
+  - {name: BMSA, cell: BUF16_1X1, pins: {IN: MSU, OUT: MS}}
+  - {name: XK1, cell: EXOR1_2X1, pins: {A: P5, B: MSB, OUT: K1}}
+  - {name: XK2, cell: EXOR1_2X1, pins: {A: T6, B: MSB, OUT: K2}}
+  - {name: XK13, cell: EXOR1_2X1, pins: {A: S1, B: MSB, OUT: K13}}
+  # z*(2^11 + 2^10 + 2^7 + 2^4 + 1) = 256 * z*3217/256
+  - {name: CSA_A, cell: CSA24_A3, pins: {A: "{POS, ZB[11:0], 11{Z}}", B: "{Z, POS, ZB[11:0], 10{Z}}", C: "{4{Z}, POS, ZB[11:0], 7{Z}}", SUM: "SA[24:0]", CRY: "CA[24:0]"}}
+  - {name: CSA_B, cell: CSA24_A3, pins: {A: "SA[23:0]", B: "CA[23:0]", C: "{7{Z}, POS, ZB[11:0], 4{Z}}", SUM: "SB[24:0]", CRY: "CB[24:0]"}}
+  - {name: CSA_C, cell: CSA24_A3, pins: {A: "SB[23:0]", B: "CB[23:0]", C: "{Z, Z, O, O, Z, O, O, POS, 4{NEGB}, ZB[11:0]}", SUM: "SC[24:0]", CRY: "CC[24:0]"}}
+  - {name: CSA_D, cell: CSA24_A3, pins: {A: "SC[23:0]", B: "CC[23:0]", C: "{Z, Z, K13, 10{MS}, K2, K1, T3, O, 7{Z}}", SUM: "SD[24:0]", CRY: "CD[24:0]"}}
+  - {name: CPA, cell: CLA24, pins: {A: "SD[23:0]", B: "CD[23:0]", CI: Z, CO: CO, G: G, P: P, S: "{RX[1:0], R[13:0], RF[7:0]}"}}

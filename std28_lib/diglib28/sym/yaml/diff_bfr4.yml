@@ -1,0 +1,161 @@
+globals:
+  attribs:
+  - !!python/tuple
+    - MODEL
+    - DG_DIFF_BFR
+  - !!python/tuple
+    - PINORDER
+    - DP DN OP ON VDD,VSS
+  - !!python/tuple
+    - LEVEL
+    - CELL
+  - !!python/tuple
+    - REFDES
+    - BFR?
+  - !!python/tuple
+    - '@NAME'
+    - DIFF_BFR4
+  - !!python/tuple
+    - Model
+    - DG_DIFF_BFR
+  bounds: !!python/tuple
+  - 0
+  - 0
+  - 80
+  - 80
+  name: DIFF_BFR4
+  sheet: CUSTOM
+  type: composite
+graphics:
+- corner1: !!python/tuple
+  - 10
+  - 10
+  corner2: !!python/tuple
+  - 70
+  - 70
+  type: box
+- anchor: 2
+  location: !!python/tuple
+  - 32
+  - 40
+  rotation: 0
+  size: 16
+  type: text
+  value: '4'
+name: diff_bfr4
+pins:
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 50
+  - !!python/tuple
+    - 10
+    - 50
+  id: P38
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: DP
+    position: !!python/tuple
+    - 10
+    - 50
+    rotate: 0
+    size: 12
+    visible: 1
+  name: DP
+  pin_num: 1
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 30
+  - !!python/tuple
+    - 10
+    - 30
+  id: P39
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: DN
+    position: !!python/tuple
+    - 10
+    - 30
+    rotate: 0
+    size: 12
+    visible: 1
+  name: DN
+  pin_num: 2
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 80
+    - 50
+  - !!python/tuple
+    - 70
+    - 50
+  id: P28
+  label:
+    anchor: 8
+    global: 0
+    invert: 0
+    name: OP
+    position: !!python/tuple
+    - 70
+    - 50
+    rotate: 0
+    size: 12
+    visible: 1
+  name: OP
+  pin_num: 3
+  rotate: 3
+  type: OUT
+- endpoints:
+  - !!python/tuple
+    - 80
+    - 30
+  - !!python/tuple
+    - 70
+    - 30
+  id: P27
+  label:
+    anchor: 8
+    global: 0
+    invert: 0
+    name: 'ON'
+    position: !!python/tuple
+    - 70
+    - 30
+    rotate: 0
+    size: 12
+    visible: 1
+  name: 'ON'
+  pin_num: 4
+  rotate: 3
+  type: OUT
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 10
+  - !!python/tuple
+    - 10
+    - 10
+  id: P40
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: VDD,VSS
+    position: !!python/tuple
+    - 10
+    - 10
+    rotate: 0
+    size: 12
+    visible: 0
+  name: VDD,VSS
+  pin_num: 5
+  rotate: 2
+  type: IN

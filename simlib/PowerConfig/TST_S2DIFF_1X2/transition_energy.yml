@@ -1,0 +1,45 @@
+cell: DG_SNGL2DIFF_1X2
+inputs:
+  - IN
+vdd_v: 0.8
+per_ps: 100.0
+n_used: 130
+n_skipped: 0
+unclassified_periods: []
+classes:
+    E_01:
+        n: 65
+        mean_uw: 23.433372466329132
+        min_uw: 23.42531489019055
+        max_uw: 23.43766599882954
+        spread_pct: 0.034385047010032574
+        mean_energy_j: 2.343337246632913e-15
+    E_02:
+        n: 65
+        mean_uw: 47.8873771314875
+        min_uw: 47.879541268917365
+        max_uw: 47.89751099857535
+        spread_pct: 0.021161875414534508
+        mean_energy_j: 4.7887377131487496e-15
+pairs:
+    0->1:
+        class: E_01
+        n: 65
+        mean_uw: 23.433372466329132
+        min_uw: 23.42531489019055
+        max_uw: 23.43766599882954
+        spread_pct: 0.034385047010032574
+        mean_energy_j: 2.343337246632913e-15
+    1->0:
+        class: E_02
+        n: 65
+        mean_uw: 47.8873771314875
+        min_uw: 47.879541268917365
+        max_uw: 47.89751099857535
+        spread_pct: 0.021161875414534508
+        mean_energy_j: 4.7887377131487496e-15
+input_capacitances:
+    IN:
+        n: 130
+        cap_f: 3.667995604878503e-15
+        spread_pct: 0.031950653665235446

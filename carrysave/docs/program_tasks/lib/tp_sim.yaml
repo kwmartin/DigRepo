@@ -1,0 +1,308 @@
+program: lib/tp_sim.py
+analyzed: '2026-12-17'
+machine: g22
+model: sonnet
+source: 6009a8dbcab9
+complete: true
+overview: |-
+  The program takes a flat circuit (a single-level list of cells and their connections) and a clock period in picoseconds (ps).
+  Its cells are logic blocks and flip-flops (one-bit memory elements). Each step also gets input values and their change times.
+  A period has two halves: A, where the clock input is 0, and B, where it is 1.
+  In each half it works out every new value, in an order where drivers come before the cells they feed.
+  It records when nets (wires) change, and adds up energy in femtojoules (fJ, 10^-15 joules).
+  It gives out the settled values and change times, and fills a running total record called `acc` with energies and counts.
+overview_check: 150c75ff2daf
+lines:
+  1: setup
+  33: ModelTableMismatch
+  37: TimedSim
+  38: TimedSim.__init__
+  51: TimedSim._inputs
+  57: TimedSim._gate_out
+  66: TimedSim._flop_q
+  88: TimedSim._flop_out
+  91: TimedSim.power_up
+  113: TimedSim.half
+  114: TimedSim.half/1
+  147: TimedSim.half/2
+  168: TimedSim.half/3
+  200: TimedSim.half/4
+  226: TimedSim._flop_half
+  227: TimedSim._flop_half/1
+  257: TimedSim._flop_half/2
+  277: TimedSim.step
+  291: TimedSim._held
+  298: setup#2
+  302: _leaf
+  309: new_acc
+tasks:
+  setup:
+    lines: 1-30
+    hash: 6d946748aac5
+    summary: Describes the method, imports helpers, and defines a unit factor and flip-flop rules.
+    check: 064be41a019d
+    text: |-
+      The docstring (the description text at the top) sets out the timing and energy rules.
+      `MODELS` and `model_out` are imported to compute the outputs of blocks that do not use a gate table.
+      `CFG` holds settings, such as the supply voltage (VDD), the clock input name and flip-flop data. `MissingData` is an error raised when needed data is absent.
+      `NW_PS_TO_FJ` converts nanowatts (nW) times picoseconds into femtojoules, for leakage (energy lost even without switching).
+      `NEXT` gives each flip-flop type a rule for its next state from its pin values `v` and old state `q`.
+      `d` takes D. `toggle` flips the state when T is 1. `load_enable` takes D when L is 1, else keeps the state.
+      `jk` gives the inverse of K when the state is 1, and J when it is 0.
+  ModelTableMismatch:
+    lines: 33-34
+    hash: 5d1aa298bc46
+    summary: Error for a disagreement between a logic model and its gate table.
+    check: cce2b44b9ce1
+    text: |-
+      It is an exception (a Python error type) with no extra behaviour.
+      `half` raises it when an output value changes but the gate table recorded no switching for that output.
+      This points to a bug in the model or the table.
+  TimedSim:
+    lines: 37-295
+    hash: d24105dc38df
+    summary: Holds the state of a timed simulation of one flat circuit.
+    check: fe46043523f5
+    text: |-
+      It keeps the circuit, the period, the supply voltage, the clock name, the gate and flip-flop data, and output loads.
+      Its changing state is the last settled values, flip-flop states, last change times, period start and number, and held gate inputs.
+      `_inputs`, `_gate_out`, `_flop_q` and `_flop_out` compute values.
+      `power_up` creates the starting state.
+      `half` simulates one timed half period, using `_flop_half` for flip-flops.
+      `step` runs one full period, and on the first call only powers up. `_held` prepares half A's inputs.
+  TimedSim.__init__:
+    lines: 38-49
+    hash: 8dc120bbe271
+    summary: Stores the circuit and sets up empty simulation state.
+    check: 6b4ac586574c
+    text: |-
+      The inputs are `flat` (the flat circuit) and `per_ps` (the period in ps).
+      It saves the circuit, period, supply voltage, cell library and clock input name.
+      A leaf is one cell instance in the circuit. `gates` maps each non-flip-flop leaf name to its gate data.
+      `flops` does the same for flip-flops.
+      `cl` holds, for each leaf and output pin, the load on the driven net (the capacitance, or charge storage, it must drive).
+      `old` starts as None, and `q` (flip-flop states) and `last` (net change times) start empty.
+      `t0`, the current period's start time, is 0, and `period` is -1.
+      `pend` will hold the last valid inputs of gates whose outputs are being held.
+  TimedSim._inputs:
+    lines: 51-55
+    hash: 2f11d61a82e5
+    summary: Writes the input bit values for one half into `v`.
+    check: a5883aecc20c
+    text: |-
+      The inputs are the value record `v`, the input integers `inp` and the half number.
+      Each input net is named like `name[k]`, which means bit k of input `name`.
+      The clock input gets 0 in half 0 and 1 in half 1.
+      Any other net gets bit k of `inp[name]`, or 0 if the name is missing.
+      It changes `v` directly and returns nothing.
+  TimedSim._gate_out:
+    lines: 57-64
+    hash: ccf7d087c708
+    summary: Computes a logic cell's output bits from its current inputs.
+    check: 9585234f9790
+    text: |-
+      The inputs are a leaf `lf` and the net values `v`. The result maps output nets to bits.
+      For a `table` model, it looks up the input bits in the gate's truth table (a list of outputs for each input combination).
+      Otherwise it packs each input bus (a group of related bits) into an integer, lowest bit first.
+      It also collects every bus width.
+      A `lut` (lookup table) model is evaluated by `model_out`, and any other model by its function in `MODELS`.
+      The output integers are then split back into one bit per net.
+  TimedSim._flop_q:
+    lines: 66-86
+    hash: 5cc03f8e4b2e
+    summary: Computes a flip-flop's new state, including clock loading and overrides.
+    check: 557cc9bea308
+    text: |-
+      The inputs are the leaf, current values `v`, previous values `prev`, a set `loaded`, and optional change times `t`.
+      It starts from the stored state. A falling edge means the clock pin was 1 in `prev` and is 0 in `v`.
+      On a falling edge, the `NEXT` rule computes the state from the previous pin values.
+      Then an active clear forces 0, and an active asynchronous load (a load that ignores the clock) takes its data value.
+      For these two checks, a pin that changed after the clock arrived counts with its previous value. Without `t`, current values are used.
+      The leaf is then added to `loaded`.
+      Finally, edge or not, an active clear or asynchronous load in `v` is applied again. The load wins over the clear.
+      It returns the state without storing it.
+  TimedSim._flop_out:
+    lines: 88-89
+    hash: 63fbee476b57
+    summary: Turns a flip-flop state into values for its output nets.
+    check: 9a47b2ef43fc
+    text: |-
+      The inputs are the leaf and state `q`.
+      The output pin `QP` gets `q`. Any other output pin gets the inverse, `1 - q`.
+      The result is keyed by net.
+  TimedSim.power_up:
+    lines: 91-111
+    hash: 947d54237958
+    summary: Creates the starting flip-flop states and settled values.
+    check: 5a39515c4f4d
+    text: |-
+      The input is `inp`, the input values. It evaluates half 0 and then half 1, each starting from the circuit's constants and inputs.
+      It visits the leaves in order. A flip-flop with no state gets its configured initial value.
+      If that setting is a pin name, the value on that pin is used.
+      `_flop_q` then applies any falling clock edge, clear or asynchronous load, and the outputs are written.
+      Some gates have one-hot inputs, meaning exactly one of them must be 1. If this fails, `MissingData` is raised, as there is no start output.
+      Other logic outputs come from `_gate_out`.
+      Each half's values are saved in `old`. It sets `period` to 0 and returns the values after half 1.
+  TimedSim.half:
+    lines: 113-224
+    hash: 386626e639a5
+    summary: Simulates one half period with change times and energy.
+    check: 905ceaf71a39
+    text: |-
+      The inputs are input values `inp`, input change times `t_in`, half `h` (0 is A, 1 is B) and the totals record `acc`.
+      It finds each net's new value and change time, adds energy and counts to `acc`, and returns the values and times.
+      First it handles inputs and held gates, and computes gate outputs.
+      Next it adds leakage and groups input changes that are close in time.
+      Then it merges or splits those groups where needed.
+      Last it charges switching energy, sets output times and saves the new state.
+  TimedSim.half/1:
+    lines: 113-146
+    hash: fdfb9ab16126
+    summary: Applies input changes, then handles flip-flops, held gates and gate outputs.
+    check: 381457d82212
+    text: |-
+      `old` is the previous half's values, and `hv2` is half of VDD squared. The half starts at time 0 for A, or half the period for B.
+      The new values `v` start with the constants and this half's inputs. The times `t` start empty.
+      Each changed input gets a time: the half's start for the clock, otherwise its entry in `t_in`.
+      It costs `hv2` times its net's load (0 if none), added to the input total and the per-leaf record.
+      Then leaves are taken in order. Flip-flops are passed to `_flop_half`.
+      If a gate's one-hot inputs (exactly one should be 1) are invalid, its outputs keep their old values.
+      The first time, the gate's old input values are saved in `pend`.
+      Leakage for that saved state over half a period is added, the `onehot_held` count rises, and the gate is finished.
+      Otherwise the outputs are computed and written into `v`.
+  TimedSim.half/2:
+    lines: 147-167
+    hash: 70e08cbe9542
+    summary: Adds leakage, lists input changes and forms a group of close changes.
+    check: 6f77976f521d
+    text: |-
+      The gate's leakage in its new input state, over half a period, is added to the totals.
+      If the gate was held (it has a `pend` entry), that entry is removed. Changes are measured from the saved state `cur`.
+      A changed pin with no time in this half is given the half's start time.
+      Otherwise `cur` is the old input values, and only pins whose nets have a change time are listed.
+      The changes are sorted by time. With none, the gate is finished.
+      `out_t` (output times), `e` (energy) and index `i` are initialised.
+      Each group starts at change `i`. It takes later changes within `tau` (the gate's grouping time window) of that first one.
+      `tgt` is the input state after the group, and `t_ref` is the first change's time.
+  TimedSim.half/3:
+    lines: 168-199
+    hash: 11903a493e28
+    summary: Fixes invalid one-hot states and splits groups the table lacks.
+    check: 318be48f7f2a
+    text: |-
+      If `tgt` breaks the one-hot rule, further changes are added, even beyond `tau`, until it is valid or none remain.
+      Each addition moves `t_ref` to that change's time and raises the `onehot_merged` count.
+      The index then skips past the group. By default the group is one step from `cur` to `tgt` at `t_ref`.
+      For a group of several changes, the gate table is checked for that exact transition (change of input state).
+      If present, the `grouped` count rises. If not, the `fallback` count rises and the group is split into steps.
+      In a one-hot gate, data (non-select) changes earlier than the first select change go first.
+      All select changes follow as one step, at the latest select time. The remaining data changes come last.
+      Each data step keeps its own time, even if that is earlier than the select step's time.
+      In other gates, each change is its own step, in time order.
+  TimedSim.half/4:
+    lines: 200-224
+    hash: 8de269caee28
+    summary: Charges each transition, sets output change times and saves the half.
+    check: 139ca8f77c0d
+    text: |-
+      For each step, the gate table is asked for the transition from `cur` to the next state, and `cur` then advances.
+      If there is none, the step is skipped. Otherwise the `transitions` count rises.
+      The internal energy and the switching energy (for driving the loads) are added to `e` and to the per-leaf record.
+      Each switching output gets the step time plus its delay. A later step overwrites an earlier time.
+      The gate's energy is added to the gate total and to its cell type's total.
+      If an output value differs from the old one, its net gets that time in `t`. With no time, `ModelTableMismatch` is raised.
+      If the value is unchanged but the output switched, the `glitches` count (brief pulses) rises.
+      After all leaves, each change time is stored in `last`, offset by the period start `t0`.
+      The new values become `old`, and the values and times are returned.
+  TimedSim._flop_half:
+    lines: 226-275
+    hash: 3232fd46a80e
+    summary: Updates one flip-flop for one half period, with timing checks and energy.
+    check: 8e39cb6dd5cb
+    text: |-
+      Inputs are a flip-flop cell `lf` (a flip-flop is a one-bit memory element), the net values `v`, the change times `t`, the half number `h` (0 is A, 1 is B), and the totals record `acc`. A net is a wire.
+      The purpose is to find the flip-flop's new state and outputs for this half, check its timing, and count its energy.
+      It changes `self.q` (the stored states), `v`, `t` and `acc` in place.
+      The first section computes the new state, adds leakage energy (drawn just by being powered) and some clock energy, and checks data timing when the clock loads the cell.
+      The second section finds when the output changes, writes the output values, and, if the state changed, adds output times and energy.
+  TimedSim._flop_half/1:
+    lines: 226-256
+    hash: 416155ab2391
+    summary: Computes the new state, adds standing energy, and checks setup and hold timing.
+    check: 44d5256048cf
+    text: |-
+      It gets the cell's model `fl`, the rules `sp` for its cell type, and `hv2`, half the supply voltage `vdd` squared (capacitance times this gives energy).
+      It saves the old state `q0`, gets the new state `q` from `_flop_q` using the earlier values `self.old`, and stores `q`. `_flop_q` is also given the set `loaded`, initially empty.
+      `ck` is the net on the clock pin (a pin is a cell's connection point).
+      Leakage power `leak_nW` (in nanowatts, nW) times half a period becomes femtojoules (fJ). It goes to the leakage total and to this cell's entry (a "leaf" is one cell of the flat circuit).
+      If the clock net changed and the cell's clock is not marked `gated`, the energy for the clock capacitance `c_clkb` is added to the flip-flop total and the cell's clock part.
+      `tq`, the time that will start an output change, begins empty. If the cell is in `loaded`, `tq` is the clock change time `tc`, and `cap` is that time on the whole run's time axis.
+      For each data pin whose net last changed less than one period before this half began, it computes the setup slack (timing margin): `cap` plus the setup limit, minus that last change time. The limit is chosen for a rise if the net's earlier value is 1, else for a fall.
+      For each data pin whose net changes in this half, it computes the hold margin: the change time minus (`tc` plus the hold time).
+      For both, `acc` keeps the smallest value per cell, with the period number and pin. Setup is about data arriving before the clock edge, hold about data staying after it.
+  TimedSim._flop_half/2:
+    lines: 257-275
+    hash: d4dbf09021e0
+    summary: Writes the flip-flop outputs and, on a state change, their times and energy.
+    check: c897d64691b4
+    text: |-
+      It looks at the `clear` and `aload` (asynchronous load, meaning without the clock) controls in the rules. If a rule lists several pins, only the first is used.
+      If such a pin exists, its value is 1 and its net changed in this half, `tq` becomes that time, or the later of that time and the existing `tq`.
+      It gets the output values from `_flop_out` and writes them into `v`.
+      The rest happens only if the state differs from `q0`. With no `tq`, it raises a `MissingData` error, because nothing explains the change.
+      It adds the energy for the state capacitance `c_state` to the flip-flop total, the cell's internal part, and the `by_cell` total for this cell type.
+      For a `gated` cell it also adds twice the `c_clkb` energy to the flip-flop total and the cell's clock part.
+      For each output net, the change time is `tq` plus the clock-to-output delay, which depends on the output, rise or fall, and the net's load.
+      Each output net's load energy is added to the `flop_nets` total and to the cell's switching part.
+  TimedSim.step:
+    lines: 277-289
+    hash: 3c9fd7b73dac
+    summary: 'Runs one full clock period: half A, then half B.'
+    check: 8a556a20b781
+    text: |-
+      Inputs are this period's input values `inp`, their change times `t_in` in picoseconds (ps), and the totals record `acc`.
+      On the first call (`self.old` is still empty), it only calls `power_up` to create the starting state. It saves `inp` as the previous inputs and returns nothing (`None`).
+      On later calls it adds 1 to the period number and sets `t0`, the period's start time.
+      It picks out `ta`, the inputs whose change time falls before the middle of the period.
+      It simulates half A with the inputs from `_held`, so later changes do not show up too early.
+      It then simulates half B with the full new inputs.
+      It returns the values after half B and the pair of change-time tables, one per half. The values after half A are not returned.
+  TimedSim._held:
+    lines: 291-295
+    hash: b8110d404f5a
+    summary: Builds half A's inputs, holding back values that have not changed yet.
+    check: 0fd32cf2db17
+    text: |-
+      Inputs are this period's values `inp` and `ta`, the inputs that change in the first half.
+      It reads the previous period's inputs, using `inp` if none are saved, and then saves `inp` for next time.
+      An input takes its new value if it is in `ta` or is the clock.
+      Every other input keeps its previous value, including one with no change time at all. If it has no previous value, the new one is used.
+  setup#2:
+    lines: 298-299
+    hash: b76d175c49e2
+    summary: Defines labels for energy parts and a name for the inputs.
+    check: 39c77e3b9c61
+    text: |-
+      `IN`, `SW`, `LK` and `CK` are set to 0, 1, 2 and 3. They are positions in each cell's four-number energy list.
+      `IN` is internal energy, `SW` is switching energy of the nets the cell drives, `LK` is leakage, and `CK` is flip-flop clock energy.
+      `_flop_half` passes them to `_leaf`.
+      `INPUTS_NODE` is set to the text '(bench inputs)'. The lines shown do not use it.
+  _leaf:
+    lines: 302-306
+    hash: 3a324a622239
+    summary: Adds energy to one part of one cell's record.
+    check: 4507ff4a0f35
+    text: |-
+      Inputs are the totals record `acc`, a cell name, a part number `k` and an energy `x`.
+      If the cell has no entry in `acc['leaf']` yet, it creates a list of four zeros.
+      It adds `x` to position `k`, which keeps each cell's energy split by kind. It returns nothing.
+  new_acc:
+    lines: 309-311
+    hash: 9ceb3192aa4e
+    summary: Creates an empty running-total record.
+    check: 0584f724a19c
+    text: |-
+      It takes no inputs and returns a new dictionary (a table of named entries).
+      `leaf` holds energy per cell, and `e` holds energy totals for inputs, gates (logic blocks), flip-flops, flip-flop output nets and leakage, all starting at zero.
+      `by_cell` holds energy per cell type. `n` holds counters named transitions, grouped, fallback and glitches.
+      `setup` and `hold` start empty and collect the smallest timing margins.

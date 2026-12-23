@@ -1,0 +1,616 @@
+program: lib/arch_netlist.py
+analyzed: '2026-12-21'
+machine: g22
+model: sonnet
+source: 907c6022c27d
+complete: true
+overview: 'The program takes YAML files (a text data format) that list blocks or cell instances joined by bit expressions.
+  The first part, class Arch, reads an architecture file and runs it on integer inputs. The second part reads .sym
+  symbol files (xschem, a schematic tool) and works out pin names and widths. It also has small built-in models
+  of cells: carry-save adders, carry look-ahead adders, multiplexers, incrementers and truth-table gates. It gives
+  out signed values for every net (a net is a named wire), or the number of loads each bit drives, or the output
+  values of a model.'
+overview_check: 710ba3f9ad42
+lines:
+  1: setup
+  22: expand
+  37: tokens
+  47: Arch
+  48: Arch.__init__
+  62: Arch.bits
+  68: Arch.item
+  88: Arch.concat
+  95: Arch.addBlock
+  118: Arch.run
+  143: Arch.fanout
+  154: setup#2
+  179: parse_sym
+  192: pinkey
+  211: _csa
+  224: _cla
+  231: _mux
+  240: _inc
+  249: _lut
+  258: model_out
+  265: setup#3
+  299: _m
+  305: setup#4
+  328: _split
+  338: _join
+  347: Struct
+  351: Struct.__init__
+  389: Struct.cellPins
+  403: Struct.sub
+  409: Struct.declare
+  439: Struct.bits
+  444: Struct.item
+  468: Struct.concat
+  475: Struct.connect
+  519: Struct.run
+  543: Struct.step
+  544: Struct.step/1
+  567: Struct.step/2
+  596: Struct.step/3
+  607: Struct.step/4
+  638: Struct.step/5
+  666: Struct.run_cycles
+  676: Struct._run_cycles_py
+  683: Struct.step_many
+  692: Struct.signed
+  697: _swift
+  707: setup#5
+  710: parallel_arrays
+  736: bench_name
+  742: recorder_words
+  763: word_value
+tasks:
+  setup:
+    lines: 1-19
+    hash: bb61252fef4f
+    summary: Imports, a template helper, and two regular expressions for reading expressions.
+    check: 3e021ad52ddf
+    text: 'It imports os, re (regular expressions), Path (file paths), Template (text with $name holes) and yaml
+      (reads YAML files). setTmplt fills a template string from a dictionary. TOK is a pattern that cuts an expression
+      into tokens: sized binary numbers like 4''b0101, plain numbers, names, and the symbols { } [ ] , and colon.
+      IDENT finds a net name, or a name ending in ${k}, inside an expression. It skips names that follow a word
+      character, an apostrophe or a dollar sign. expand uses IDENT, tokens uses TOK, and addBlock uses setTmplt.'
+  expand:
+    lines: 22-34
+    hash: e7d8359d0fb7
+    summary: Copies a range of blocks from another YAML file, renaming their nets.
+    check: b43bccc270f1
+    text: |-
+      Inputs: b, an INST block (it has src, from, to, name, ports), and ymldir, the folder of the main file.
+      1. It loads the YAML file named by b['src'] from that folder.
+      2. It lists the block names and picks the blocks from b['from'] to b['to'], both included.
+      3. The prefix is the INST name plus an underscore.
+      4. ren rewrites an expression: each net name found by IDENT is replaced by its entry in ports if there is one (inner name to outer expression), otherwise it gets the prefix.
+      5. For each picked block it builds a copy with a prefixed name, renamed input and output expressions, and a note that starts with the INST name.
+      It returns the new blocks and the source file's cells table. This lets one file reuse blocks of another without name clashes.
+  tokens:
+    lines: 37-44
+    hash: 56c4aae4486e
+    summary: Splits an expression string into a list of token strings.
+    check: c9eac1108a2a
+    text: 'Input: a string s. It strips outer spaces and starts at position 0. At each position it matches TOK,
+      which skips leading spaces. If nothing matches, it raises ValueError with the position. Otherwise it adds
+      the matched token and moves to the match end. It returns the list of tokens. Arch.bits uses it so the parser
+      can work on tokens instead of raw text.'
+  Arch:
+    lines: 47-151
+    hash: de7ddd9b1796
+    summary: 'An architecture netlist: blocks of cells, simulated bit by bit.'
+    check: e64e5a336015
+    text: 'An Arch holds one parsed netlist. Attributes: y (the YAML data), width (net name to bit count, starting
+      with the inputs), alias (a WIRE output net to its list of source bits, LSB first, meaning least significant
+      bit first) and blocks (a list of pairs: block, resolved pins). __init__ loads the file and adds every block
+      through addBlock, expanding INST blocks first. bits, item and concat parse an expression into bit references.
+      addBlock checks pin sizes and records the block. run simulates it. fanout counts the loads on each source
+      bit.'
+  Arch.__init__:
+    lines: 48-60
+    hash: e4e0a2e9becf
+    summary: Loads the YAML file and registers all blocks, expanding INST blocks.
+    check: 5aff06d7d7c1
+    text: 'Input: the YAML file name. It reads the file into self.y. It sets width from the inputs section, and
+      makes empty alias and blocks, plus a local cells dictionary. It goes through the blocks in order. A block
+      whose cell is INST is passed to expand, together with the file''s folder. The returned cells are saved, and
+      each returned block is added with addBlock. Any other block is added directly. At the end self.y[''cells'']
+      merges the collected cells with the file''s own cells. The file''s own entries win on a name clash, since
+      they come last.'
+  Arch.bits:
+    lines: 62-66
+    hash: 94778a9ade51
+    summary: Turns an expression string into a list of bit references.
+    check: 77cddd5943e4
+    text: 'Input: an expression string. It splits it into tokens and parses one item from position 0. If tokens
+      are left over after the item, it raises ValueError for trailing tokens. Otherwise it returns the list of bit
+      references, LSB first. A reference is (net, bit index), or (''1'', value) for a constant bit.'
+  Arch.item:
+    lines: 68-86
+    hash: 1cb058dc010c
+    summary: 'Parses one expression item: repeat, concatenation, constant, or net slice.'
+    check: 1f181e8cf08d
+    text: |-
+      Inputs: the token list t and a position p. It returns a list of bit references and the new position.
+      1. A number followed by { is a repeat: it parses the braces and repeats the result that many times.
+      2. A { alone is a concatenation.
+      3. A token with 'b is a sized binary constant. It is left-padded with zeros to its size and turned into ('1', bit) entries, LSB first.
+      4. Otherwise it is a net name. It must already be in width, or ValueError says it is used before it is driven.
+      5. It reads an optional [i] or [hi:lo] slice and checks the range.
+      6. For each bit it uses the alias source if the net is a WIRE output, or else (name, i).
+  Arch.concat:
+    lines: 88-93
+    hash: 382e2507bdbc
+    summary: Parses a brace list of items into one bit list, MSB first.
+    check: 539b64401b94
+    text: |-
+      Inputs: t, tokens, and p, a position at '{'.
+      It checks the '{' and moves on. It then loops: parse an item with item, store its bits, and if the next token is ',' continue. Otherwise it expects '}'.
+      The items are written MSB first, so it reverses the list of parts before flattening. Each part keeps its own LSB-first order.
+      It returns the flat bit list, and the position after '}'.
+  Arch.addBlock:
+    lines: 95-116
+    hash: e825f8ea088f
+    summary: Resolves a block's pins, checks their widths, and records its outputs.
+    check: 2186e05e064b
+    text: |-
+      Input: a block b. w is its width, and pins collects the resolved bit lists.
+      1. need(pin, n) raises ValueError if a pin does not have n bits.
+      2. For a MUX, SEL is parsed. There are 2 to the power of its bit count data inputs. Each IN{k} comes from the template b['in']['IN'] with k filled in and must be w bits wide.
+      3. For other cells, every input expression is parsed into pins.
+      4. Width checks: WIRE and INV need A of w bits. CLA needs A and B of w bits and CI of 1 bit. The CSA cells need A, B and C of w bits, and CSA_A2S1E also needs ENBL of 1 bit.
+      5. Each output net gets a width: S is w, CO is w+1, Y is w. For a WIRE, the net is also registered as an alias of pin A.
+      6. The block and its pins are appended to self.blocks.
+  Arch.run:
+    lines: 118-141
+    hash: 61d0049efb72
+    summary: Simulates the netlist on given inputs and returns signed net values.
+    check: 9020525a01f4
+    text: |-
+      Inputs: values by position (YAML input order) or by name.
+      1. It builds the input dictionary from the positional and named values, and masks each value to its input width, stored in v.
+      2. get turns a list of bit references into an integer.
+      3. Each block is run in order. WIRE is skipped. INV gives the bitwise NOT, masked. CLA gives A + B + CI, masked. MUX picks the data input chosen by SEL.
+      4. CSA cells (carry-save adders) take A, B and C. CSA_A2S1 inverts C and sets the carry-in to 1. CSA_A2S1E first ANDs C with ENBL (all ones if enabled, else 0), then inverts it, and sets the carry-in to 1. The sum S is A xor B xor C. The carry CO is the majority of the three bits, shifted left by 1, plus the carry-in bit.
+      5. WIRE alias nets are then filled from their sources.
+      6. sg converts each value to signed form (two's complement, using the net's top bit as the sign), and the result maps every net to it.
+  Arch.fanout:
+    lines: 143-151
+    hash: d5cb7bc0c251
+    summary: Counts how many cell inputs each source bit drives.
+    check: 3a18132e8bdd
+    text: 'No inputs. It makes an empty dictionary f. For each block other than WIRE, it looks at every pin''s bit
+      references. For every reference that is not a constant (''1''), it adds 1 to that bit''s count. WIRE blocks
+      are skipped because their pins were already resolved to the source bits. It returns f: (net, bit) to the number
+      of loads.'
+  setup#2:
+    lines: 154-176
+    hash: 36d48f860226
+    summary: Constants and patterns for the structural format, described in comments.
+    check: 28285a1e42fc
+    text: 'The comments describe the structural format: a cell is a list of library-cell instances joined by bit
+      expressions, one file per cell. The same file drives simulation, the schematic generator and the connectivity
+      check. The comments also list the expression syntax. STD28 is a library folder path. SUPPLY is the string
+      ''VDD,VSS''. ARITH matches digit+digit sums, such as 3+16, left after ${i} is filled in. PINRE splits a pin
+      name into a base name and optional bracket indexes. pinkey uses SUPPLY and PINRE.'
+  parse_sym:
+    lines: 179-189
+    hash: 8d7887560167
+    summary: Reads the pins of an xschem .sym file, sorted by pin number.
+    check: 1a14042e6901
+    text: 'Input: a path to a .sym file. It reads the file line by line. A line matching "B 5 x1 y1 x2 y2 {attributes}"
+      is a pin box. Other lines are skipped. From the braces it takes name=value pairs. For each pin it stores name,
+      dir (direction), num (sim_pinnumber, default 0), and x and y, the center of the box (the average of its two
+      corners). It returns the pins sorted by num.'
+  pinkey:
+    lines: 192-208
+    hash: f19da560d1f0
+    summary: Turns a pin name into a pair of key and bit width.
+    check: 2c883fdeb6a9
+    text: |-
+      Input: a pin name. The pair it returns is the key and the width.
+      1. The name 'VDD,VSS' returns itself with width 0.
+      2. A name with commas, like 'OP,ON', returns itself with width equal to the comma count plus 1.
+      3. Otherwise PINRE splits it into a base and bracket indexes.
+      4. No index: width 1.
+      5. One index [hi:lo] or [hi]: width is hi - lo + 1.
+      6. Two indexes: if the first has no range (D[15][23:0]), the key is base[a] and the width comes from the second. Otherwise the width is the first range's count times the second's.
+  _csa:
+    lines: 211-221
+    hash: 0b4de5c116bd
+    summary: Built-in model of a carry-save adder.
+    check: 0c261f70f2d6
+    text: 'Inputs: p (pin values as ints), w (pin widths), inv, cin, and enbl. n is the width of A, and m is an
+      all-ones mask of n bits. If enbl is set, C is ANDed with m when ENBL is nonzero (with 0 otherwise), then inverted
+      and masked. Otherwise, if inv is set, C is inverted and masked. The sum is A xor B xor C. Bit n of SUM is
+      set to a copy of bit n-1 (the sign). The carry CRY is the majority of A, B and C, shifted left by 1, with
+      cin added in as the lowest bit. It returns SUM and CRY.'
+  _cla:
+    lines: 224-228
+    hash: 25d6f87b62f0
+    summary: Built-in model of a carry look-ahead adder.
+    check: fb312d1f0e5d
+    text: 'Inputs: p and w. n is the width of A, and m is an all-ones mask. t is A + B. G is the carry bit of t
+      (t shifted right by n). P is 1 if A or B has every bit set, as the comment says it matches the cell''s OR2_2X1
+      gate. It returns S, the low n bits of t + CI, CO, the carry out of t + CI, plus G and P.'
+  _mux:
+    lines: 231-237
+    hash: 13db4e4c4d84
+    summary: Built-in model of a multiplexer.
+    check: 4f7858b1fd75
+    text: 'Inputs: p and w. The select value is the pin S, or SL if S is missing. The output pin is OUT if present
+      in w, else O. If a single data bus D exists, the output is a slice of D: shift right by sel times the output
+      width, then mask to the output width. Otherwise the data is in separate pins named D[k], and it returns the
+      one picked by sel.'
+  _inc:
+    lines: 240-246
+    hash: 0982cae845d3
+    summary: Built-in model of an incrementer.
+    check: 6388f05f6100
+    text: 'Inputs: p and w. n is the width of A and m is an all-ones mask. It adds the carry-in, which is pin CI
+      or else INC, defaulting to 0, to A. It returns S (the low n bits), CO (the carry out) and PN (1 unless every
+      bit of A is 1, the propagate used by the parent''s carry look-ahead). The docstring says it was checked against
+      the cells'' gate expansion by tools/port_bench.py.'
+  _lut:
+    lines: 249-255
+    hash: 40ae1a85c5d0
+    summary: Computes a logic gate's outputs from its truth table.
+    check: 91bdad6cbd07
+    text: 'Inputs: p (pin values), inputs (the list of input pin names in symbol order), and table (output pin to
+      an integer). It builds an index by adding each input''s value shifted left by its position j. For each output,
+      it returns bit number index of the table integer, shifted right by index and masked to 1 bit. At most 5 inputs
+      fit, since the table has 32 bits.'
+  model_out:
+    lines: 258-262
+    hash: 69db5942e143
+    summary: Picks and runs the model for a cell, returning its outputs.
+    check: b2aa9c8a0124
+    text: 'Inputs: cell (its entry), p (pin values) and w (pin widths). If the cell''s model is ''lut'', it calls
+      _lut with the cell''s inputs list and table. Any other model name is looked up in MODELS and called with p
+      and w. It returns a dictionary of output pin to integer value.'
+  setup#3:
+    lines: 265-296
+    hash: b269b380d1c7
+    summary: 'The MODELS table: cell names mapped to small functions that compute their output pin values.'
+    check: 0abfec450a9c
+    text: |-
+      MODELS is a dict (a name-to-value lookup table) built before the models are used.
+      Each value is a lambda, a small named-less function, taking p and w.
+      p is a dict of pin keys to integer values, w is a dict of pin keys to bit widths.
+      Each function returns a dict of output pin keys to integer values.
+      Simple gates are written inline: xor2, xnor2, nand2, nor2, buf, and inv.
+      inv and the others use ~x & 1 to flip bits and keep only the low one.
+      tilo and tihi tie an output to 0 or 1; dtct_zero sets ZERO to 1 when D is 0.
+      Registers (reg, rg, der, dx, ler, dr, der-like 'ter') show a steady state: QP follows D, QN is its complement.
+      'regs' masks QN with w['IN_']; 'rec' is a recorder that drives nothing, so its data pins are 0.
+      'se2diff' reads ENBL, falling back to E, then to 1, and copies or inverts IN accordingly.
+      csa_a3, csa_a2s1 and csa_a2s1e, plus cla, mux and inc, point at the helper functions _csa, _cla, _mux and _inc.
+      'lut' cannot work here because it needs the cell's truth table, so it raises ValueError.
+      model_out (line 258) looks up a cell name in MODELS and calls it, so this table is the model lookup for every cell.
+  _m:
+    lines: 299-304
+    hash: dfa05f912190
+    summary: Returns a bit mask as wide as pin k, from width table w.
+    check: dab53e882ecd
+    text: |-
+      Inputs: w, a dict of pin widths, and k, a pin key.
+      It shifts 1 left by w[k] places and subtracts 1. This gives a number with w[k] low bits set to 1.
+      The output is that mask. It is used in the SEQ table to invert a whole bus (~st & mask) and keep only the bus width.
+  setup#4:
+    lines: 305-325
+    hash: 413b00e86e8e
+    summary: 'Tables describing clocked register behaviour: next value, clear, async load and clock pin.'
+    check: f33639a5bf70
+    text: |-
+      SEQ maps a register model name to a pair of functions. The first, out(state, w), gives the outputs from the stored value. The second, next(p, state, w), gives the value loaded at the clock edge.
+      Examples: dx loads D0 if INIT is high, else D. dr loads 0 if R is high, else D. ter loads state xor T unless R clears it. jk loads 0 on R, else ~K if the state is 1, else J. ler loads D if R or L is set, else keeps the state. regs loads SET_ (default 0) if INIT is high, else IN_.
+      CLEAR maps a model to its active-high clear pin (R or INIT). ALOAD maps a model to an active-high asynchronous load: the pin and the value pin. Asynchronous means it acts at once, not at the clock edge.
+      CLOCK maps each model to its clock pin: CLK, or CP for der and ter. Struct's clocked simulation uses these tables.
+  _split:
+    lines: 328-335
+    hash: 583fbd4ec34c
+    summary: Breaks comma-joined pin values into separate single-bit or sub-pin inputs.
+    check: c35e1c32fc41
+    text: |-
+      Input: p, a dict of pin name to integer value, and sub (not used in the body).
+      It starts with an empty dict q. For each pin name k, it splits k on commas into names. A name without a comma gives a list of one.
+      For each name at position i, if there are several names, it takes one bit of the value v: shifted right by (count - 1 - i) and masked with 1. So the first name gets the top bit (MSB first). With one name, the value is kept whole.
+      It returns q. The reason: a symbol may show pins like 'A,B' as one bus, while the sub-file has separate inputs A and B.
+  _join:
+    lines: 338-344
+    hash: 03c160d04fc0
+    summary: Packs separate sub-cell outputs into comma pins of the symbol.
+    check: e6a96ee10046
+    text: |-
+      Inputs: out, a dict of output values, and pins, the symbol's pin keys.
+      For each pin key k that has a comma and is not already in out, it splits k into names.
+      It then builds one integer: each output out[n] is shifted left by (count - 1 - i), and the results are summed. The first name ends up as the top bit (MSB first).
+      The result is stored in out[k]. The function changes out in place and also returns it. This is the reverse of _split.
+  Struct:
+    lines: 347-694
+    hash: 9763ef1260f0
+    summary: 'Structural cell file: checks it, simulates it, lists connections.'
+    check: d58707c9ae23
+    text: |-
+      Struct represents one YAML file describing a cell made of instances of other cells. It has a class-level cache dictionary, shared by all objects, which holds already loaded sub-cells.
+      Main attributes: path, y (the loaded YAML), name, width and dims (widths and 2-D shapes of nets), inputs, outputs, cells (pin tables), insts (connected instances), driver (which source drives each bit), state, and the clock sets mainclk and midclk.
+      __init__ builds all of these. cellPins finds a cell's pins, and sub loads a sub-cell file through the cache. declare finds net widths and drivers. bits, item and concat read bit expressions; bits starts, item parses one piece, and concat parses a brace list. Other methods (connect, run, step) are described elsewhere.
+  Struct.__init__:
+    lines: 351-387
+    hash: 5bb085e220aa
+    summary: Loads a cell YAML file, builds pin tables, instances, clock sets, and checks drivers.
+    check: 821a3af71fe3
+    text: |-
+      Inputs: ymlfile, use_models (default True) and swift (an option for the Swift simulator port).
+      Steps in order:
+      It stores swift, reads the file with yaml.safe_load, and takes the block name.
+      It fills width for each input and output. If a width is a list, it is a 2-D shape: kept in dims, and the width becomes the product of the two numbers.
+      It lists input and output names, then builds cells with cellPins for each cell, and calls declare.
+      It makes late and bufin, and connects each instance with connect, giving insts.
+      mainclk starts as {'CLK'} if CLK is an input. Then four passes look at each instance. A buf or se2diff whose IN comes from a mainclk net adds its output nets to mainclk. An inverter-type output (se2diff OUTN or inv OUT) adds its nets to midclk, since the inverted clock falls mid-period.
+      Last it checks that each late-listed pin has all its bits driven, and that every output bit is driven. Otherwise it raises ValueError.
+  Struct.cellPins:
+    lines: 389-401
+    hash: 4a5499592e9d
+    summary: Gets a cell's pins and their widths and directions, from its symbol or YAML file.
+    check: 72610f7d9f57
+    text: |-
+      Inputs: c, the cell name, and d, its entry in the cells section.
+      If d has a 'sym' and that file exists under STD28, it reads the pins with parse_sym. For each, pinkey gives a key and width. Pins matching SUPPLY are skipped. The rest go in a dict: key to (width, direction), in symbol order. It returns this.
+      Otherwise, if d has a 'file', it loads the sub-cell by sub(c) and returns its inputs as (width, 'in') followed by its outputs as (width, 'out').
+      If neither works, it raises ValueError. This is for a new cell with no symbol yet.
+  Struct.sub:
+    lines: 403-407
+    hash: ec56d65e2857
+    summary: Loads a sub-cell's Struct from its file, using the shared cache.
+    check: 75b0c66226a5
+    text: |-
+      Input: c, a cell name in this file's cells section.
+      It builds the file path from the folder of this file and the cell's 'file' entry, and resolves it to an absolute path.
+      The cache key is the pair (path, use_models). If the key is not in Struct.cache, it creates a new Struct for that file with the same use_models and stores it.
+      It returns the cached Struct. The cache means a file used by many cells is read and checked once.
+  Struct.declare:
+    lines: 409-437
+    hash: 3fdbbb89e0c6
+    summary: Finds widths of nets from output connections, then marks drivers.
+    check: 8e6e262960ea
+    text: |-
+      It has two parts.
+      Part one: for every instance and each pin that is an output, it looks at the connected expression e. It skips it if its first name is a declared 2-D output in dims. If e matches NAME[a:b][c:d], an internal 2-D net, it raises an error if NAME is an input; otherwise it records dims as (a+1, c+1) and the width as the product.
+      Otherwise it splits e on commas (after trimming braces). Each part must be a name or a slice, else ValueError. The width is index+1 if an index is given; for a plain name it is the pin's width when it is alone, else 1. Driving an input raises an error. The net's width is the largest seen.
+      Then it sets driver for every input bit to None.
+      Part two: state is an empty set. For instances whose cell has 'state' set, each output pin's bits (from bits(e)) get driver ('state', instance name) and are added to state. So their outputs exist before evaluation, allowing feedback.
+  Struct.bits:
+    lines: 439-442
+    hash: d4f29094cb5b
+    summary: Turns an expression string into a list of bit references.
+    check: 320a86f09471
+    text: |-
+      Input: s, an expression string.
+      It splits s into tokens with tokens, then calls item from position 0. This gives the bit list r and the end position p.
+      If p is not the end of the tokens, it raises ValueError for trailing tokens.
+      It returns r, a list of (net, index) pairs, or ('1', value) for constants, LSB first (lowest bit first). It is used to find which bits a pin touches.
+  Struct.item:
+    lines: 444-466
+    hash: eee927c56ece
+    summary: 'Parses one expression item into bits: repeat, concat, constant, or net slice.'
+    check: 0b9a101ee239
+    text: |-
+      Inputs: t, the token list, and p, the position.
+      Returns the bit list and the new position.
+      Cases in order:
+      A number followed by '{' is a repeat: it parses the brace list with concat and repeats the list n times.
+      A '{' starts a plain concat.
+      A token with "'b" is a binary constant, like 4'b0101. It splits at 'b, pads the digits with zeros to the stated width, and gives ('1', digit) pairs, reversed so LSB is first.
+      Otherwise it is a net name; if not in width, ValueError. It reads any number of [a] or [a:b] index pairs.
+      For a 2-D net (in dims), n rows and width w: it takes the row range and optional [hi:lo] bit range (default all), and returns (name, k*w + j) for each row k and bit j.
+      For a 1-D net, it uses the first index pair or the full width, checks the range, and returns (name, k) for k from lo to hi.
+  Struct.concat:
+    lines: 468-473
+    hash: 382e2507bdbc
+    summary: Parses a brace list of items into one bit list, MSB first.
+    check: 539b64401b94
+    text: |-
+      Inputs: t, tokens, and p, a position at '{'.
+      It checks the '{' and moves on. It then loops: parse an item with item, store its bits, and if the next token is ',' continue. Otherwise it expects '}'.
+      The items are written MSB first, so it reverses the list of parts before flattening. Each part keeps its own LSB-first order.
+      It returns the flat bit list, and the position after '}'.
+  Struct.connect:
+    lines: 475-517
+    hash: 79fb13035615
+    summary: Wires one cell instance's pins to bits, checks widths and drivers, records drivers.
+    check: 7e6b4e08e4a9
+    text: |-
+      Input: b, a block from the YAML file with a name, a cell, and a pins mapping from pin name to expression. The name may be an array like NAME[hi:lo]. Then lo is the low index and n is the count of copies. Otherwise lo is 0 and n is 1.
+      First it checks that the block's pin names equal the cell's pin names, and raises ValueError if not.
+      For each pin it turns the expression into bit references. If the expression has ${i}, it fills in the instance index (lo plus i) for each copy, adds numbers written as sums (ARITH), and gets one chunk of bits per copy. Each chunk must match the pin width. Otherwise the expression is parsed once, and its length must be the pin width or n times it. Then it is cut into n chunks, or the one chunk is repeated n times.
+      An input pin of a cell without state must read bits that already have a driver (a driver is the thing that sets a bit). Constants are skipped. Otherwise it raises an error. A state cell (a register) may be driven later, so its inputs go to the list self.late.
+      For each output pin bit it raises an error if the bit is already driven or is a module input. Two exceptions: a state bit already owned by this block, and a buf cell in parallel with an earlier buf on the same input. It then stores the driver as (name, index, pin, bit position). Buf cells also record their input in self.bufin.
+      It returns a dict with the block, n, lo, the pin chunks, and the cell pins.
+  Struct.run:
+    lines: 519-541
+    hash: 829035bcbf4a
+    summary: Runs the netlist once on integer inputs and returns every net's value.
+    check: 849d72124a0c
+    text: |-
+      Inputs are values by position or by keyword, matched to self.inputs. Each is masked to its net's width.
+      get turns a list of bit references into an integer. A constant bit gives its value. A net bit is read from the value table v. Missing nets read as 0.
+      It then goes through the instances in order. For each copy of an instance, it gathers the input pin values into p.
+      If the cell has a model and either use_models is on or the cell has no file, model_out computes the outputs. Otherwise it loads the sub-cell Struct and calls its run with the inputs split by _split, then packs the result with _join.
+      For each output pin, it writes each bit into v, clearing the old bit first and then setting the new one.
+      It returns a dict with a value for every net in self.width, 0 if never written. One pass is enough because instances are already in driver order.
+  Struct.step:
+    lines: 543-664
+    hash: 230486d31d77
+    summary: Simulates one clock period of a clocked netlist, returning all nets and next state.
+    check: 43ae523725a9
+    text: 'Inputs are inp, the input values, and state, the saved register values from before. It returns the net
+      values and the next state. A register is clocked storage that loads on a clock edge. It works in five sections:
+      first it sets up helpers and sorts the instances; next it defines evaluate for the logic; third it sets up
+      power-up values and previous clock values; fourth it defines settle, which repeats evaluation until clears
+      and derived-clock loads stop changing; last it runs settle, handles the rising edge, and builds the next state.'
+  Struct.step/1:
+    lines: 543-566
+    hash: e2ad0c965898
+    summary: Sets up helpers and sorts instances into model registers and sub-cell state machines.
+    check: 1702c4e9a1ed
+    text: |-
+      It copies state into st, leaving out keys that are tuples starting with 'cprev' or 'dprev'. These are saved previous clock and input values and are handled separately later. It makes an empty table v for net values.
+      get reads a list of bit references into an integer, like the one in run. put takes an instance, a copy index i and the output values, and writes each output bit into v, clearing the old bit first.
+      Then it goes through all instances. A cell with state that has a file, unless a built-in register model in SEQ is used instead, goes into the list moore (sub-cells simulated by their own step). A cell with state and a model in SEQ goes into seqs, with its pin widths w.
+  Struct.step/2:
+    lines: 567-595
+    hash: adbd549478a7
+    summary: Defines evaluate, which computes all nets from inputs, register state, and logic.
+    check: 4c9aca84ba2c
+    text: |-
+      evaluate takes forced, a table of register values held by an active asynchronous clear or load.
+      It first empties v and refills it with the inputs, each masked to its width.
+      For each register in seqs and each copy, it looks up the held value in forced, or else in st, or else 0. It passes that to the first function in SEQ for the model, and puts the output into v.
+      For each moore sub-cell, it calls the sub-cell's step with no inputs and its saved state, and puts its joined outputs into v. The new state is dropped.
+      Then for the other instances it skips every cell that has state and a file or a SEQ model, since those were done. For each copy it gathers the input values p. If the cell has a file and models are not used for it, it steps the sub-cell on the split inputs and stores its new state in subst. Otherwise model_out computes the outputs. It puts the outputs into v.
+  Struct.step/3:
+    lines: 596-606
+    hash: 1bf3857ea29e
+    summary: Defines pin helpers, sets power-up register values, and reads previous clock and input values.
+    check: 1c89bbe19007
+    text: |-
+      pin_of reads the value of a named pin, or 0 if the pin is not connected. clk_net finds the net name of the instance's clock pin, with CLK as default.
+      It starts empty tables forced, cprev and dprev.
+      If state is empty (power-up), it sets starting values for the registers. The model decides which pin gives it: dx uses D0, regs uses SET_, ler uses D, and others get none. If that pin exists on the instance, st for each copy is set to the pin's value from the raw inputs. Other flip-flops start at 0 by default.
+      Then for each register copy, it reads cprev and dprev from the saved state keys ('cprev', key) and ('dprev', key). These are the clock and input values at the end of the previous period.
+  Struct.step/4:
+    lines: 607-637
+    hash: 8b1c5b01a6cb
+    summary: Defines settle, which re-evaluates until clears and falling-clock loads stop changing.
+    check: 8fe5d61d5963
+    text: |-
+      settle takes half, which the body does not use. It keeps a set loaded of registers already loaded in this call. It repeats at most 8 times.
+      Each round calls evaluate with forced. Then for each register copy, it checks the clear pin: if it is high and forced is not 0, forced becomes 0. It checks the async load pin the same way, forcing the load value. Each change sets changed.
+      Then it takes the clock pin. If the clock net is not a main or mid clock and the register is not yet loaded, it checks for a fall: the previous clock was 1 and now it is 0. If so, st gets the next-value function of SEQ applied to the previous inputs, the current state and widths. The key goes into loaded and changed is set.
+      The loop stops when nothing changed.
+      After the loop, for each register with a clock, it saves the current clock value into cprev and the current inputs into dprev for the next edge.
+  Struct.step/5:
+    lines: 638-664
+    hash: 33d28b1cab88
+    summary: Runs both clock halves, then builds the next state and returns nets.
+    check: bacfb61fd23e
+    text: |-
+      It calls settle(0), the first half with CLK low. mids lists registers whose clock net is in self.midclk, the complement of CLK.
+      If any exist, at the rising edge each mid register loads: st gets the SEQ next-value function of its saved inputs and its held or current value. Then settle(1) runs for the second half.
+      nxt starts as a copy of subst. For each moore sub-cell, it steps the sub-cell on its current inputs and keeps the new state.
+      For each register copy, it gathers the inputs and takes the current value from forced or st. If it has no clock or a main clock, nxt is the SEQ next function of inputs, current value and widths, so it loads at the coming falling edge. Otherwise nxt keeps the current value. If the clock is not a mid clock, it also stores cprev and dprev under tuple keys.
+      It returns every net value (0 if unwritten) and nxt.
+  Struct.run_cycles:
+    lines: 666-674
+    hash: 6eb440077526
+    summary: Runs a list of input dicts as clock periods, optionally through the Swift port.
+    check: a901b3e5faea
+    text: |-
+      Inputs are seq (one input dict per period), an optional start state, and save, a list of net names to keep.
+      If there is no start state and swift is on (by argument or by the CARRYSAVE_SWIFT environment variable), it calls the Swift port through _swift().run, with a Python fallback. If the result is not None it returns it.
+      Otherwise it runs _run_cycles_py. If save is given, each result is cut down to only those nets. It returns one dict of nets per period, taken before that period's clock edge. The Swift port is much faster, so it is preferred when asked for.
+  Struct._run_cycles_py:
+    lines: 676-681
+    hash: d55f6ced1c35
+    summary: Plain Python loop that steps through input dicts and collects the nets of each period.
+    check: d09e54d3a78d
+    text: |-
+      Inputs are seq and an optional start state. State starts as the given state or an empty dict, and res is an empty list.
+      For each input dict, it calls self.step with the input and the state. step gives the nets and the next state. The state is replaced by the next one, and the nets are added to res.
+      It returns res, one dict per period.
+  Struct.step_many:
+    lines: 683-690
+    hash: d91f98b5aac0
+    summary: Steps the netlist once from empty state for each input, optionally in Swift.
+    check: 0e4108b5c222
+    text: |-
+      Inputs are inputs, a list of input dicts, and save, an optional list of net names. Use: checking a multiplier over many inputs, each independent.
+      If swift is on, by argument or environment variable, it asks the Swift port to run all in one go, with a Python fallback. If the result is not None it returns it.
+      Otherwise it calls self.step on each input with an empty state and keeps only the nets, not the state. If save is given, each result is cut down to those nets. It returns the list.
+  Struct.signed:
+    lines: 692-694
+    hash: defc7787e1ad
+    summary: Converts a net's unsigned value in a result to a signed value.
+    check: 6d73e89fe7c5
+    text: |-
+      Inputs are r, a result dict from a run, and net, a net name. It reads the width of the net.
+      If the top bit (bit wd-1) is set, the value is negative in two's complement, so it subtracts 2 to the power wd. Otherwise it returns the value as is.
+  _swift:
+    lines: 697-704
+    hash: 614a22216fcc
+    summary: Loads lib/swift_struct.py once, on first use, and returns that module.
+    check: 6791426f6a73
+    text: It takes no inputs. The module is only loaded when the Swift port is asked for. If 'swift_struct' is not
+      yet in sys.modules, it builds an import spec from the file swift_struct.py beside this file, creates a module
+      from it, registers it in sys.modules, then runs it. It returns the module from sys.modules, so later calls
+      reuse it.
+  setup#5:
+    lines: 707-707
+    hash: bbb320e9fb2b
+    summary: Defines PARALLEL_MODELS, the cell models treated as parallel arrays.
+    check: 710303e2f5f3
+    text: This line sets PARALLEL_MODELS to the tuple ('buf', 'inv'). These are the buffer and inverter models.
+      The later function parallel_arrays uses it, according to its description, to decide which single instances
+      of the same cell may be merged into one drawn array instance. Only cells with these models are merged.
+  parallel_arrays:
+    lines: 710-733
+    hash: ad368151af7d
+    summary: Finds identical buffer or inverter instances and names the array each would merge into.
+    check: 905bd73abb26
+    text: |-
+      Input: y, a dict loaded from a cell YAML file. It has a list 'instances' and a table 'cells'.
+
+      Step 1: it loops over the instances. It skips any whose name already contains '[' (already an array) and any whose cell model is not in PARALLEL_MODELS, which holds 'buf' and 'inv'.
+
+      Step 2: the rest are grouped by a key made of the cell name and the sorted pin pairs. Instances with the same cell and the same pins land in one group, in order.
+
+      Step 3: "merging" is the set of names in groups with more than one member. "names" is every instance name except those. A new array name must not clash with these.
+
+      Step 4: for each group of two or more, it builds a base name. It takes the common prefix of the member names and strips trailing digits and underscores. If that is empty, it does the same to the first member's name. If that is also empty, it uses 'BUF'.
+
+      Step 5: it appends 'P' to the base while the base equals a name, or a name looks like base_digits, or an array already chosen starts with base plus '['.
+
+      Step 6: each member k is mapped to (base[n-1:0], k), where n is the group size.
+
+      Output: a dict from member name to (array name, index). The YAML itself is not changed.
+  bench_name:
+    lines: 736-739
+    hash: 567816bab678
+    summary: Gives the bench name of a structural cell, from its YAML or a default.
+    check: d01a41ae2fdb
+    text: |-
+      Input: s, a Struct object (a structural cell file). It uses s.y, the loaded YAML, and s.name, the cell name.
+
+      It reads the 'bench' entry of the YAML. If that is missing or empty, it uses an empty dict. It then takes 'name' from it. If there is a non-empty name, that is returned. Otherwise it returns 'TST_' followed by the cell name.
+
+      The docstring says a changed cell gets a new numbered bench, so the name can be set in the YAML.
+  recorder_words:
+    lines: 742-760
+    hash: 2c11af69f65d
+    summary: Builds the 24-bit words a bench recorder stores for a cell's outputs.
+    check: 4e29042df56c
+    text: |-
+      Input: s, a Struct object. It uses s.outputs (output net names), s.width (width of each net) and the optional 'analog' list under 'bench' in its YAML.
+
+      Step 1: it makes an empty list of words, an empty list of 1-bit flags, and a set "signed" of the buses named in 'analog'.
+
+      Step 2: for each output, if its width is 1, it is put into the flags list as (name, 0). Otherwise the output is cut into chunks of up to 24 bits, from bit 0 upward.
+
+      Step 3: for each chunk, the bits are (name, bit) pairs. If the output is in "signed" and the chunk reaches past the top bit, the padding is the top bit (name, width-1), a sign extension. Otherwise the padding is None, meaning Z (high impedance, read as 0). The chunk is padded to 24 entries and reversed, so the most significant bit comes first. It is added to the words.
+
+      Step 4: if there are any flags, all of them share one more word, padded with None to 24 and reversed.
+
+      Output: the list of words. Each word has 24 entries, each a (net, bit) pair or None.
+  word_value:
+    lines: 763-765
+    hash: 24d99d0d42cc
+    summary: Computes the 24-bit integer a recorder sees for one word of a result.
+    check: b73086e8861f
+    text: |-
+      Inputs: s (a Struct, not used in the body), r (a result dict from Struct.run, mapping net names to integers), and word (a list of 24 entries from recorder_words).
+
+      For each position i in the word, if the entry x is not None, it takes net x[0] from r, shifts it right by x[1] and keeps the lowest bit. That bit is shifted left by 23 - i, since entry 0 is the most significant bit. None entries add nothing, so they count as 0.
+
+      Output: the sum of these shifted bits, one integer.

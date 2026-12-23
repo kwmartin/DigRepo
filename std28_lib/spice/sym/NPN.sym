@@ -1,0 +1,28 @@
+v {xschem version=2.9.7 file_version=1.2
+* xschem is copyright 2022 Stefan Frederik Shippers
+* converted from Viewdraw V51
+}
+S {}
+V {}
+E {}
+K {
+type=primitive
+format="@spiceprefix@name @pinlist @VALUE m=@m"
+template="name=X1 spiceprefix=X VALUE=1K m=1"
+VALUE=@VALUE
+}
+L 4 10 15 20 5 {}
+L 4 20 33 10 26 {}
+L 4 17 31 14 31 {}
+L 4 17 31 16 28 {}
+L 4 10 31 10 10 {}
+B 5 17.5 -2.5 22.5 2.5 {name=C dir=inout sim_pinnumber=1}
+L 4 20 0 20 5 {}
+B 5 -2.5 17.5 2.5 22.5 {name=B dir=inout sim_pinnumber=2}
+L 4 0 20 10 20 {}
+B 5 17.5 37.5 22.5 42.5 {name=E dir=inout sim_pinnumber=3}
+L 4 20 40 20 33 {}
+B 5 22.5 7.5 27.5 12.5 {name=S dir=inout sim_pinnumber=4}
+L 4 25 10 30 10 {}
+T {@name} 22.5 -27.5 0 0 0.2 0.2 {}
+T {@symname} 0 50 0 0 0.2 0.2 {}

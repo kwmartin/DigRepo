@@ -1,0 +1,27 @@
+# CX_CSADD2: complex carry-save adder, SMR = S0R + S1R + S2R, SMQ = S0Q + S1Q + S2Q (20-bit), and the
+# carry-save pairs (SR, CR), (SQ, CQ). Repaired copy of CX_CSADD (converted from ver_lib/CX_CSADD.v by
+# CarrySave tools/v2struct.py): there each CLA20 carry out drives CR[0] / CQ[0] (a 1-bit net with the bus's
+# name), which iVerilog rejects ('CR' has already been declared); here it is the unused net COR / COQ.
+block: {name: CX_CSADD2, desc: "complex carry-save adder, SMR = S0R + S1R + S2R, SMQ = S0Q + S1Q + S2Q"}
+inputs:
+  - {name: S0R, width: 20}
+  - {name: S1R, width: 20}
+  - {name: S2R, width: 20}
+  - {name: S0Q, width: 20}
+  - {name: S1Q, width: 20}
+  - {name: S2Q, width: 20}
+outputs:
+  - {name: SMR, width: 20}
+  - {name: SMQ, width: 20}
+  - {name: SR, width: 20}
+  - {name: CR, width: 20}
+  - {name: SQ, width: 20}
+  - {name: CQ, width: 20}
+cells:
+  CSA20_A3: {sym: km_lib/sym/CSA20_A3.sym, model: csa_a3}
+  CLA20: {sym: km_lib/sym/CLA20.sym, model: cla}
+instances:
+  - {name: CSR, cell: CSA20_A3, level: 1, pins: {"A": "S0R[19:0]", "B": "S1R[19:0]", "CRY": "{CR_20, CR[19:0]}", "C": "S2R[19:0]", "SUM": "{SR_20, SR[19:0]}"}}
+  - {name: ADDR, cell: CLA20, level: 2, pins: {"A": "SR[19:0]", "B": "CR[19:0]", "CI": "1'b0", "CO": "COR", "G": "GR", "P": "PR", "S": "SMR[19:0]"}}
+  - {name: CSQ, cell: CSA20_A3, level: 1, pins: {"A": "S0Q[19:0]", "B": "S1Q[19:0]", "CRY": "{CQ_20, CQ[19:0]}", "C": "S2Q[19:0]", "SUM": "{SQ_20, SQ[19:0]}"}}
+  - {name: ADDQ, cell: CLA20, level: 2, pins: {"A": "SQ[19:0]", "B": "CQ[19:0]", "CI": "1'b0", "CO": "COQ", "G": "GQ", "P": "PQ", "S": "SMQ[19:0]"}}

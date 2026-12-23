@@ -1,0 +1,420 @@
+# CORDIC_BF14: the 14 butterflies of models/cordic/butterfly_model.py (Cordic3: 3 extra Z fraction bits, per-stage arctan
+# constants, rounded shifts), from the X0/Y0 tables after the swap to X, Y before the output inversion; a register after each.
+# Written by tools/cordic_bf_gen.py from tools/cordic_bf_gen.yaml: do not edit, change those and run it again.
+# ZP = ACM[12:0], S0 = SECTOR[0], REV = SECTOR[1] (rotation reversed) arrive WITH their X0, Y0; X, Y follow 14 clocks later.
+# X, Y: 22 bits: they reach 2^20 = 1.0, and in 12 phases next to 0 and the quarter turns dip to -1 on the way, so they
+# need a sign bit. Stage j shifts by k = j + 5: X' = X -/+ ((Y + 2^(k-1)) >> k). The rounding
+# bit is the last bit shifted out, so it goes in the adder's carry input (inverted with the copy when subtracting).
+# Z: |Z| halves at each stage, so each Z is one bit narrower than the one before (17 bits at the input
+# and after stage 0, whose constant is 41708).
+block: {name: CORDIC_BF14}
+inputs: [{name: CLK, width: 1}, {name: ZP, width: 13}, {name: S0, width: 1}, {name: REV, width: 1}, {name: X0, width: 20}, {name: Y0, width: 20}]
+outputs: [{name: X, width: 22}, {name: Y, width: 22}]
+cells:
+  TI_LO: {sym: diglib28/sym/TI_LO.sym, model: tilo}
+  EXNOR1_2X1: {sym: diglib28/sym/EXNOR1_2X1.sym, model: xnor2}
+  INV2_1X1: {sym: diglib28/sym/INV2_1X1.sym, model: inv}
+  BUF2_1X1: {sym: diglib28/sym/BUF2_1X1.sym, model: buf}
+  BUF4_1X1: {sym: diglib28/sym/BUF4_1X1.sym, model: buf}
+  BUF6_1X1: {sym: diglib28/sym/BUF6_1X1.sym, model: buf}
+  BUF8_1X1: {sym: diglib28/sym/BUF8_1X1.sym, model: buf}
+  BUF16_1X1: {sym: diglib28/sym/BUF16_1X1.sym, model: buf}
+  BUF20_1X1: {sym: diglib28/sym/BUF20_1X1.sym, model: buf}
+  EXOR1_2X1: {sym: diglib28/sym/EXOR1_2X1.sym, model: xor2}
+  DX_4X2: {sym: diglib28/sym/DX_4X2.sym, model: dx, state: true}
+  CLA6: {sym: km_lib/sym/CLA6.sym, model: cla}
+  CLA8: {sym: km_lib/sym/CLA8.sym, model: cla}
+  CLA10: {sym: km_lib/sym/CLA10.sym, model: cla}
+  CLA12: {sym: km_lib/sym/CLA12.sym, model: cla}
+  CLA16: {sym: km_lib/sym/CLA16.sym, model: cla}
+  CLA20: {sym: km_lib/sym/CLA20.sym, model: cla}
+  CLA24: {sym: km_lib/sym/CLA24.sym, model: cla}
+instances:
+  - {name: TILO, cell: TI_LO, pins: {OUT: Z}}
+  - {name: "CKR[4:0]", cell: BUF20_1X1, pins: {IN: CLK, OUT: "CK[4:0]"}}      # 3 stages each
+  - {name: BZ, cell: BUF4_1X1, pins: {IN: S0, OUT: S0B}}
+  # stage 0: shift 5
+  - {name: ZB0, cell: BUF8_1X1, pins: {IN: "S0B", OUT: ZS0}}
+  - {name: SX0, cell: EXNOR1_2X1, pins: {A: "REV", B: ZS0, OUT: SX0_}}
+  - {name: SY0, cell: EXOR1_2X1, pins: {A: "REV", B: ZS0, OUT: SY0_}}
+  - {name: SBX0, cell: BUF4_1X1, pins: {IN: SX0_, OUT: AXB0}}
+  - {name: SBY0, cell: BUF4_1X1, pins: {IN: SY0_, OUT: AYB0}}
+  - {name: BX0, cell: BUF16_1X1, pins: {IN: AXB0, OUT: AX0}}
+  - {name: BY0, cell: BUF16_1X1, pins: {IN: AYB0, OUT: AY0}}
+  # AX = 1: subtract in X (Z >= 0, not reversed); AY = its complement
+  - {name: "XY0[17:0]", cell: EXOR1_2X1, pins: {A: "{2{Z}, Y0[19:5], Y0[4]}", B: AX0, OUT: "YU0[17:0]"}}
+  - {name: "XX0[17:0]", cell: EXOR1_2X1, pins: {A: "{2{Z}, X0[19:5], X0[4]}", B: AY0, OUT: "XU0[17:0]"}}
+  - {name: "BYS0[17:0]", cell: BUF4_1X1, pins: {IN: "YU0[17:0]", OUT: "YS0[17:0]"}}
+  - {name: "BXS0[17:0]", cell: BUF4_1X1, pins: {IN: "XU0[17:0]", OUT: "XS0[17:0]"}}
+  # the shifted copies' top 5 bits are copies of their signs
+  - {name: "BSY0[1:0]", cell: BUF6_1X1, pins: {IN: "YS0[17]", OUT: "YT0[1:0]"}}
+  - {name: "BSX0[1:0]", cell: BUF6_1X1, pins: {IN: "XS0[17]", OUT: "XT0[1:0]"}}
+  - {name: ADX0, cell: CLA24, pins: {A: "{2{Z}, 2{Z}, X0[19:0]}", B: "{2{Z}, 3{YT0[1]}, 2{YT0[0]}, YS0[17:1]}", CI: "YS0[0]", CO: OX0, G: GX0, P: PX0, S: "{TX0[1:0], DX0[21:0]}"}}
+  - {name: ADY0, cell: CLA24, pins: {A: "{2{Z}, 2{Z}, Y0[19:0]}", B: "{2{Z}, 3{XT0[1]}, 2{XT0[0]}, XS0[17:1]}", CI: "XS0[0]", CO: OY0, G: GY0, P: PY0, S: "{TY0[1:0], DY0[21:0]}"}}
+  - {name: "CKX0[3:0]", cell: BUF20_1X1, pins: {IN: "CK[0]", OUT: "CF0[3:0]"}}
+  - {name: "RX0[21:0]", cell: DX_4X2, pins: {D: "DX0[21:0]", INIT: Z, D0: Z, CLK: "{11{CF0[1]}, 11{CF0[0]}}", QP: "X1_[21:0]", QN: "NX0[21:0]"}}
+  - {name: "RY0[21:0]", cell: DX_4X2, pins: {D: "DY0[21:0]", INIT: Z, D0: Z, CLK: "{11{CF0[3]}, 11{CF0[2]}}", QP: "Y1_[21:0]", QN: "NY0[21:0]"}}
+  - {name: ZN0, cell: INV2_1X1, pins: {IN: ZS0, OUT: ZU0}}
+  - {name: ZC0, cell: BUF20_1X1, pins: {IN: ZU0, OUT: ZP0}}
+  - {name: ZM0, cell: BUF16_1X1, pins: {IN: ZS0, OUT: ZG0}}
+  # Z - 41708 (Z >= 0) or Z + 41708
+  - {name: ADZ0, cell: CLA20, pins: {A: "{3{Z}, S0B, ZP[12:0], 3{Z}}", B: "{3{Z}, ZP0, ZG0, ZP0, ZG0, ZP0, ZP0, ZP0, ZG0, ZP0, ZG0, ZG0, ZG0, ZP0, ZG0, ZG0, ZP0, ZP0}", CI: ZP0, CO: OZ0, G: GZ0, P: PZ0, S: "{TZ0[2:0], DZ0[16:0]}"}}
+  - {name: "CKZ0[1:0]", cell: BUF16_1X1, pins: {IN: "CK[0]", OUT: "CG0[1:0]"}}
+  - {name: "RZ0[17:0]", cell: DX_4X2, pins: {D: "{REV, DZ0[16:0]}", INIT: Z, D0: Z, CLK: "{9{CG0[1]}, 9{CG0[0]}}", QP: "{RV1, Z1[16:0]}", QN: "NZ0[17:0]"}}
+  # stage 1: shift 6
+  - {name: ZB1, cell: BUF8_1X1, pins: {IN: "Z1[16]", OUT: ZS1}}
+  - {name: SX1, cell: EXNOR1_2X1, pins: {A: "RV1", B: ZS1, OUT: SX1_}}
+  - {name: SY1, cell: EXOR1_2X1, pins: {A: "RV1", B: ZS1, OUT: SY1_}}
+  - {name: SBX1, cell: BUF4_1X1, pins: {IN: SX1_, OUT: AXB1}}
+  - {name: SBY1, cell: BUF4_1X1, pins: {IN: SY1_, OUT: AYB1}}
+  - {name: BX1, cell: BUF8_1X1, pins: {IN: AXB1, OUT: AX1}}
+  - {name: BY1, cell: BUF8_1X1, pins: {IN: AYB1, OUT: AY1}}
+  # AX = 1: subtract in X (Z >= 0, not reversed); AY = its complement
+  - {name: "XY1[16:0]", cell: EXOR1_2X1, pins: {A: "{Y1_[21:6], Y1_[5]}", B: AX1, OUT: "YU1[16:0]"}}
+  - {name: "XX1[16:0]", cell: EXOR1_2X1, pins: {A: "{X1_[21:6], X1_[5]}", B: AY1, OUT: "XU1[16:0]"}}
+  - {name: "BYS1[16:0]", cell: BUF4_1X1, pins: {IN: "YU1[16:0]", OUT: "YS1[16:0]"}}
+  - {name: "BXS1[16:0]", cell: BUF4_1X1, pins: {IN: "XU1[16:0]", OUT: "XS1[16:0]"}}
+  # the shifted copies' top 6 bits are copies of their signs
+  - {name: "BSY1[1:0]", cell: BUF6_1X1, pins: {IN: "YS1[16]", OUT: "YT1[1:0]"}}
+  - {name: "BSX1[1:0]", cell: BUF6_1X1, pins: {IN: "XS1[16]", OUT: "XT1[1:0]"}}
+  - {name: ADX1, cell: CLA24, pins: {A: "{2{Z}, X1_[21:0]}", B: "{2{Z}, 3{YT1[1]}, 3{YT1[0]}, YS1[16:1]}", CI: "YS1[0]", CO: OX1, G: GX1, P: PX1, S: "{TX1[1:0], DX1[21:0]}"}}
+  - {name: ADY1, cell: CLA24, pins: {A: "{2{Z}, Y1_[21:0]}", B: "{2{Z}, 3{XT1[1]}, 3{XT1[0]}, XS1[16:1]}", CI: "XS1[0]", CO: OY1, G: GY1, P: PY1, S: "{TY1[1:0], DY1[21:0]}"}}
+  - {name: "CKX1[3:0]", cell: BUF20_1X1, pins: {IN: "CK[0]", OUT: "CF1[3:0]"}}
+  - {name: "RX1[21:0]", cell: DX_4X2, pins: {D: "DX1[21:0]", INIT: Z, D0: Z, CLK: "{11{CF1[1]}, 11{CF1[0]}}", QP: "X2_[21:0]", QN: "NX1[21:0]"}}
+  - {name: "RY1[21:0]", cell: DX_4X2, pins: {D: "DY1[21:0]", INIT: Z, D0: Z, CLK: "{11{CF1[3]}, 11{CF1[2]}}", QP: "Y2_[21:0]", QN: "NY1[21:0]"}}
+  - {name: ZN1, cell: INV2_1X1, pins: {IN: ZS1, OUT: ZU1}}
+  - {name: ZC1, cell: BUF20_1X1, pins: {IN: ZU1, OUT: ZP1}}
+  - {name: ZM1, cell: BUF16_1X1, pins: {IN: ZS1, OUT: ZG1}}
+  # Z - 20859 (Z >= 0) or Z + 20859
+  - {name: ADZ1, cell: CLA20, pins: {A: "{3{Z}, Z1[16:0]}", B: "{3{Z}, ZP1, ZP1, ZG1, ZP1, ZG1, ZP1, ZP1, ZP1, ZG1, ZP1, ZG1, ZG1, ZG1, ZG1, ZP1, ZG1, ZG1}", CI: ZP1, CO: OZ1, G: GZ1, P: PZ1, S: "{TZ1[2:0], DZ1[16:0]}"}}
+  - {name: "CKZ1[1:0]", cell: BUF16_1X1, pins: {IN: "CK[0]", OUT: "CG1[1:0]"}}
+  - {name: "RZ1[16:0]", cell: DX_4X2, pins: {D: "{RV1, DZ1[15:0]}", INIT: Z, D0: Z, CLK: "{9{CG1[1]}, 8{CG1[0]}}", QP: "{RV2, Z2[15:0]}", QN: "NZ1[16:0]"}}
+  # stage 2: shift 7
+  - {name: ZB2, cell: BUF8_1X1, pins: {IN: "Z2[15]", OUT: ZS2}}
+  - {name: SX2, cell: EXNOR1_2X1, pins: {A: "RV2", B: ZS2, OUT: SX2_}}
+  - {name: SY2, cell: EXOR1_2X1, pins: {A: "RV2", B: ZS2, OUT: SY2_}}
+  - {name: SBX2, cell: BUF4_1X1, pins: {IN: SX2_, OUT: AXB2}}
+  - {name: SBY2, cell: BUF4_1X1, pins: {IN: SY2_, OUT: AYB2}}
+  - {name: BX2, cell: BUF8_1X1, pins: {IN: AXB2, OUT: AX2}}
+  - {name: BY2, cell: BUF8_1X1, pins: {IN: AYB2, OUT: AY2}}
+  # AX = 1: subtract in X (Z >= 0, not reversed); AY = its complement
+  - {name: "XY2[15:0]", cell: EXOR1_2X1, pins: {A: "{Y2_[21:7], Y2_[6]}", B: AX2, OUT: "YU2[15:0]"}}
+  - {name: "XX2[15:0]", cell: EXOR1_2X1, pins: {A: "{X2_[21:7], X2_[6]}", B: AY2, OUT: "XU2[15:0]"}}
+  - {name: "BYS2[15:0]", cell: BUF4_1X1, pins: {IN: "YU2[15:0]", OUT: "YS2[15:0]"}}
+  - {name: "BXS2[15:0]", cell: BUF4_1X1, pins: {IN: "XU2[15:0]", OUT: "XS2[15:0]"}}
+  # the shifted copies' top 7 bits are copies of their signs
+  - {name: "BSY2[1:0]", cell: BUF8_1X1, pins: {IN: "YS2[15]", OUT: "YT2[1:0]"}}
+  - {name: "BSX2[1:0]", cell: BUF8_1X1, pins: {IN: "XS2[15]", OUT: "XT2[1:0]"}}
+  - {name: ADX2, cell: CLA24, pins: {A: "{2{Z}, X2_[21:0]}", B: "{2{Z}, 4{YT2[1]}, 3{YT2[0]}, YS2[15:1]}", CI: "YS2[0]", CO: OX2, G: GX2, P: PX2, S: "{TX2[1:0], DX2[21:0]}"}}
+  - {name: ADY2, cell: CLA24, pins: {A: "{2{Z}, Y2_[21:0]}", B: "{2{Z}, 4{XT2[1]}, 3{XT2[0]}, XS2[15:1]}", CI: "XS2[0]", CO: OY2, G: GY2, P: PY2, S: "{TY2[1:0], DY2[21:0]}"}}
+  - {name: "CKX2[3:0]", cell: BUF20_1X1, pins: {IN: "CK[0]", OUT: "CF2[3:0]"}}
+  - {name: "RX2[21:0]", cell: DX_4X2, pins: {D: "DX2[21:0]", INIT: Z, D0: Z, CLK: "{11{CF2[1]}, 11{CF2[0]}}", QP: "X3_[21:0]", QN: "NX2[21:0]"}}
+  - {name: "RY2[21:0]", cell: DX_4X2, pins: {D: "DY2[21:0]", INIT: Z, D0: Z, CLK: "{11{CF2[3]}, 11{CF2[2]}}", QP: "Y3_[21:0]", QN: "NY2[21:0]"}}
+  - {name: ZN2, cell: INV2_1X1, pins: {IN: ZS2, OUT: ZU2}}
+  - {name: ZC2, cell: BUF20_1X1, pins: {IN: ZU2, OUT: ZP2}}
+  - {name: ZM2, cell: BUF16_1X1, pins: {IN: ZS2, OUT: ZG2}}
+  # Z - 10430 (Z >= 0) or Z + 10430
+  - {name: ADZ2, cell: CLA16, pins: {A: "{Z2[15:0]}", B: "{ZP2, ZP2, ZG2, ZP2, ZG2, ZP2, ZP2, ZP2, ZG2, ZP2, ZG2, ZG2, ZG2, ZG2, ZG2, ZP2}", CI: ZP2, CO: OZ2, G: GZ2, P: PZ2, S: "DZ2[15:0]"}}
+  - {name: "CKZ2[1:0]", cell: BUF16_1X1, pins: {IN: "CK[0]", OUT: "CG2[1:0]"}}
+  - {name: "RZ2[15:0]", cell: DX_4X2, pins: {D: "{RV2, DZ2[14:0]}", INIT: Z, D0: Z, CLK: "{8{CG2[1]}, 8{CG2[0]}}", QP: "{RV3, Z3[14:0]}", QN: "NZ2[15:0]"}}
+  # stage 3: shift 8
+  - {name: ZB3, cell: BUF8_1X1, pins: {IN: "Z3[14]", OUT: ZS3}}
+  - {name: SX3, cell: EXNOR1_2X1, pins: {A: "RV3", B: ZS3, OUT: SX3_}}
+  - {name: SY3, cell: EXOR1_2X1, pins: {A: "RV3", B: ZS3, OUT: SY3_}}
+  - {name: SBX3, cell: BUF4_1X1, pins: {IN: SX3_, OUT: AXB3}}
+  - {name: SBY3, cell: BUF4_1X1, pins: {IN: SY3_, OUT: AYB3}}
+  - {name: BX3, cell: BUF8_1X1, pins: {IN: AXB3, OUT: AX3}}
+  - {name: BY3, cell: BUF8_1X1, pins: {IN: AYB3, OUT: AY3}}
+  # AX = 1: subtract in X (Z >= 0, not reversed); AY = its complement
+  - {name: "XY3[14:0]", cell: EXOR1_2X1, pins: {A: "{Y3_[21:8], Y3_[7]}", B: AX3, OUT: "YU3[14:0]"}}
+  - {name: "XX3[14:0]", cell: EXOR1_2X1, pins: {A: "{X3_[21:8], X3_[7]}", B: AY3, OUT: "XU3[14:0]"}}
+  - {name: "BYS3[14:0]", cell: BUF4_1X1, pins: {IN: "YU3[14:0]", OUT: "YS3[14:0]"}}
+  - {name: "BXS3[14:0]", cell: BUF4_1X1, pins: {IN: "XU3[14:0]", OUT: "XS3[14:0]"}}
+  # the shifted copies' top 8 bits are copies of their signs
+  - {name: "BSY3[1:0]", cell: BUF8_1X1, pins: {IN: "YS3[14]", OUT: "YT3[1:0]"}}
+  - {name: "BSX3[1:0]", cell: BUF8_1X1, pins: {IN: "XS3[14]", OUT: "XT3[1:0]"}}
+  - {name: ADX3, cell: CLA24, pins: {A: "{2{Z}, X3_[21:0]}", B: "{2{Z}, 4{YT3[1]}, 4{YT3[0]}, YS3[14:1]}", CI: "YS3[0]", CO: OX3, G: GX3, P: PX3, S: "{TX3[1:0], DX3[21:0]}"}}
+  - {name: ADY3, cell: CLA24, pins: {A: "{2{Z}, Y3_[21:0]}", B: "{2{Z}, 4{XT3[1]}, 4{XT3[0]}, XS3[14:1]}", CI: "XS3[0]", CO: OY3, G: GY3, P: PY3, S: "{TY3[1:0], DY3[21:0]}"}}
+  - {name: "CKX3[3:0]", cell: BUF20_1X1, pins: {IN: "CK[1]", OUT: "CF3[3:0]"}}
+  - {name: "RX3[21:0]", cell: DX_4X2, pins: {D: "DX3[21:0]", INIT: Z, D0: Z, CLK: "{11{CF3[1]}, 11{CF3[0]}}", QP: "X4_[21:0]", QN: "NX3[21:0]"}}
+  - {name: "RY3[21:0]", cell: DX_4X2, pins: {D: "DY3[21:0]", INIT: Z, D0: Z, CLK: "{11{CF3[3]}, 11{CF3[2]}}", QP: "Y4_[21:0]", QN: "NY3[21:0]"}}
+  - {name: ZN3, cell: INV2_1X1, pins: {IN: ZS3, OUT: ZU3}}
+  - {name: ZC3, cell: BUF16_1X1, pins: {IN: ZU3, OUT: ZP3}}
+  - {name: ZM3, cell: BUF16_1X1, pins: {IN: ZS3, OUT: ZG3}}
+  # Z - 5215 (Z >= 0) or Z + 5215
+  - {name: ADZ3, cell: CLA16, pins: {A: "{1{Z}, Z3[14:0]}", B: "{1{Z}, ZP3, ZP3, ZG3, ZP3, ZG3, ZP3, ZP3, ZP3, ZG3, ZP3, ZG3, ZG3, ZG3, ZG3, ZG3}", CI: ZP3, CO: OZ3, G: GZ3, P: PZ3, S: "{TZ3[0:0], DZ3[14:0]}"}}
+  - {name: "CKZ3[1:0]", cell: BUF16_1X1, pins: {IN: "CK[1]", OUT: "CG3[1:0]"}}
+  - {name: "RZ3[14:0]", cell: DX_4X2, pins: {D: "{RV3, DZ3[13:0]}", INIT: Z, D0: Z, CLK: "{8{CG3[1]}, 7{CG3[0]}}", QP: "{RV4, Z4[13:0]}", QN: "NZ3[14:0]"}}
+  # stage 4: shift 9
+  - {name: ZB4, cell: BUF8_1X1, pins: {IN: "Z4[13]", OUT: ZS4}}
+  - {name: SX4, cell: EXNOR1_2X1, pins: {A: "RV4", B: ZS4, OUT: SX4_}}
+  - {name: SY4, cell: EXOR1_2X1, pins: {A: "RV4", B: ZS4, OUT: SY4_}}
+  - {name: SBX4, cell: BUF4_1X1, pins: {IN: SX4_, OUT: AXB4}}
+  - {name: SBY4, cell: BUF4_1X1, pins: {IN: SY4_, OUT: AYB4}}
+  - {name: BX4, cell: BUF8_1X1, pins: {IN: AXB4, OUT: AX4}}
+  - {name: BY4, cell: BUF8_1X1, pins: {IN: AYB4, OUT: AY4}}
+  # AX = 1: subtract in X (Z >= 0, not reversed); AY = its complement
+  - {name: "XY4[13:0]", cell: EXOR1_2X1, pins: {A: "{Y4_[21:9], Y4_[8]}", B: AX4, OUT: "YU4[13:0]"}}
+  - {name: "XX4[13:0]", cell: EXOR1_2X1, pins: {A: "{X4_[21:9], X4_[8]}", B: AY4, OUT: "XU4[13:0]"}}
+  - {name: "BYS4[13:0]", cell: BUF4_1X1, pins: {IN: "YU4[13:0]", OUT: "YS4[13:0]"}}
+  - {name: "BXS4[13:0]", cell: BUF4_1X1, pins: {IN: "XU4[13:0]", OUT: "XS4[13:0]"}}
+  # the shifted copies' top 9 bits are copies of their signs
+  - {name: "BSY4[1:0]", cell: BUF16_1X1, pins: {IN: "YS4[13]", OUT: "YT4[1:0]"}}
+  - {name: "BSX4[1:0]", cell: BUF16_1X1, pins: {IN: "XS4[13]", OUT: "XT4[1:0]"}}
+  - {name: ADX4, cell: CLA24, pins: {A: "{2{Z}, X4_[21:0]}", B: "{2{Z}, 5{YT4[1]}, 4{YT4[0]}, YS4[13:1]}", CI: "YS4[0]", CO: OX4, G: GX4, P: PX4, S: "{TX4[1:0], DX4[21:0]}"}}
+  - {name: ADY4, cell: CLA24, pins: {A: "{2{Z}, Y4_[21:0]}", B: "{2{Z}, 5{XT4[1]}, 4{XT4[0]}, XS4[13:1]}", CI: "XS4[0]", CO: OY4, G: GY4, P: PY4, S: "{TY4[1:0], DY4[21:0]}"}}
+  - {name: "CKX4[3:0]", cell: BUF20_1X1, pins: {IN: "CK[1]", OUT: "CF4[3:0]"}}
+  - {name: "RX4[21:0]", cell: DX_4X2, pins: {D: "DX4[21:0]", INIT: Z, D0: Z, CLK: "{11{CF4[1]}, 11{CF4[0]}}", QP: "X5_[21:0]", QN: "NX4[21:0]"}}
+  - {name: "RY4[21:0]", cell: DX_4X2, pins: {D: "DY4[21:0]", INIT: Z, D0: Z, CLK: "{11{CF4[3]}, 11{CF4[2]}}", QP: "Y5_[21:0]", QN: "NY4[21:0]"}}
+  - {name: ZN4, cell: INV2_1X1, pins: {IN: ZS4, OUT: ZU4}}
+  - {name: ZC4, cell: BUF20_1X1, pins: {IN: ZU4, OUT: ZP4}}
+  - {name: ZM4, cell: BUF8_1X1, pins: {IN: ZS4, OUT: ZG4}}
+  # Z - 2608 (Z >= 0) or Z + 2608
+  - {name: ADZ4, cell: CLA16, pins: {A: "{2{Z}, Z4[13:0]}", B: "{2{Z}, ZP4, ZP4, ZG4, ZP4, ZG4, ZP4, ZP4, ZP4, ZG4, ZG4, ZP4, ZP4, ZP4, ZP4}", CI: ZP4, CO: OZ4, G: GZ4, P: PZ4, S: "{TZ4[1:0], DZ4[13:0]}"}}
+  - {name: "CKZ4[1:0]", cell: BUF16_1X1, pins: {IN: "CK[1]", OUT: "CG4[1:0]"}}
+  - {name: "RZ4[13:0]", cell: DX_4X2, pins: {D: "{RV4, DZ4[12:0]}", INIT: Z, D0: Z, CLK: "{7{CG4[1]}, 7{CG4[0]}}", QP: "{RV5, Z5[12:0]}", QN: "NZ4[13:0]"}}
+  # stage 5: shift 10
+  - {name: ZB5, cell: BUF8_1X1, pins: {IN: "Z5[12]", OUT: ZS5}}
+  - {name: SX5, cell: EXNOR1_2X1, pins: {A: "RV5", B: ZS5, OUT: SX5_}}
+  - {name: SY5, cell: EXOR1_2X1, pins: {A: "RV5", B: ZS5, OUT: SY5_}}
+  - {name: SBX5, cell: BUF4_1X1, pins: {IN: SX5_, OUT: AXB5}}
+  - {name: SBY5, cell: BUF4_1X1, pins: {IN: SY5_, OUT: AYB5}}
+  - {name: BX5, cell: BUF8_1X1, pins: {IN: AXB5, OUT: AX5}}
+  - {name: BY5, cell: BUF8_1X1, pins: {IN: AYB5, OUT: AY5}}
+  # AX = 1: subtract in X (Z >= 0, not reversed); AY = its complement
+  - {name: "XY5[12:0]", cell: EXOR1_2X1, pins: {A: "{Y5_[21:10], Y5_[9]}", B: AX5, OUT: "YU5[12:0]"}}
+  - {name: "XX5[12:0]", cell: EXOR1_2X1, pins: {A: "{X5_[21:10], X5_[9]}", B: AY5, OUT: "XU5[12:0]"}}
+  - {name: "BYS5[12:0]", cell: BUF4_1X1, pins: {IN: "YU5[12:0]", OUT: "YS5[12:0]"}}
+  - {name: "BXS5[12:0]", cell: BUF4_1X1, pins: {IN: "XU5[12:0]", OUT: "XS5[12:0]"}}
+  # the shifted copies' top 10 bits are copies of their signs
+  - {name: "BSY5[1:0]", cell: BUF16_1X1, pins: {IN: "YS5[12]", OUT: "YT5[1:0]"}}
+  - {name: "BSX5[1:0]", cell: BUF16_1X1, pins: {IN: "XS5[12]", OUT: "XT5[1:0]"}}
+  - {name: ADX5, cell: CLA24, pins: {A: "{2{Z}, X5_[21:0]}", B: "{2{Z}, 5{YT5[1]}, 5{YT5[0]}, YS5[12:1]}", CI: "YS5[0]", CO: OX5, G: GX5, P: PX5, S: "{TX5[1:0], DX5[21:0]}"}}
+  - {name: ADY5, cell: CLA24, pins: {A: "{2{Z}, Y5_[21:0]}", B: "{2{Z}, 5{XT5[1]}, 5{XT5[0]}, XS5[12:1]}", CI: "XS5[0]", CO: OY5, G: GY5, P: PY5, S: "{TY5[1:0], DY5[21:0]}"}}
+  - {name: "CKX5[3:0]", cell: BUF20_1X1, pins: {IN: "CK[1]", OUT: "CF5[3:0]"}}
+  - {name: "RX5[21:0]", cell: DX_4X2, pins: {D: "DX5[21:0]", INIT: Z, D0: Z, CLK: "{11{CF5[1]}, 11{CF5[0]}}", QP: "X6_[21:0]", QN: "NX5[21:0]"}}
+  - {name: "RY5[21:0]", cell: DX_4X2, pins: {D: "DY5[21:0]", INIT: Z, D0: Z, CLK: "{11{CF5[3]}, 11{CF5[2]}}", QP: "Y6_[21:0]", QN: "NY5[21:0]"}}
+  - {name: ZN5, cell: INV2_1X1, pins: {IN: ZS5, OUT: ZU5}}
+  - {name: ZC5, cell: BUF20_1X1, pins: {IN: ZU5, OUT: ZP5}}
+  - {name: ZM5, cell: BUF8_1X1, pins: {IN: ZS5, OUT: ZG5}}
+  # Z - 1304 (Z >= 0) or Z + 1304
+  - {name: ADZ5, cell: CLA16, pins: {A: "{3{Z}, Z5[12:0]}", B: "{3{Z}, ZP5, ZP5, ZG5, ZP5, ZG5, ZP5, ZP5, ZP5, ZG5, ZG5, ZP5, ZP5, ZP5}", CI: ZP5, CO: OZ5, G: GZ5, P: PZ5, S: "{TZ5[2:0], DZ5[12:0]}"}}
+  - {name: "CKZ5[1:0]", cell: BUF16_1X1, pins: {IN: "CK[1]", OUT: "CG5[1:0]"}}
+  - {name: "RZ5[12:0]", cell: DX_4X2, pins: {D: "{RV5, DZ5[11:0]}", INIT: Z, D0: Z, CLK: "{7{CG5[1]}, 6{CG5[0]}}", QP: "{RV6, Z6[11:0]}", QN: "NZ5[12:0]"}}
+  # stage 6: shift 11
+  - {name: ZB6, cell: BUF8_1X1, pins: {IN: "Z6[11]", OUT: ZS6}}
+  - {name: SX6, cell: EXNOR1_2X1, pins: {A: "RV6", B: ZS6, OUT: SX6_}}
+  - {name: SY6, cell: EXOR1_2X1, pins: {A: "RV6", B: ZS6, OUT: SY6_}}
+  - {name: SBX6, cell: BUF4_1X1, pins: {IN: SX6_, OUT: AXB6}}
+  - {name: SBY6, cell: BUF4_1X1, pins: {IN: SY6_, OUT: AYB6}}
+  - {name: BX6, cell: BUF6_1X1, pins: {IN: AXB6, OUT: AX6}}
+  - {name: BY6, cell: BUF6_1X1, pins: {IN: AYB6, OUT: AY6}}
+  # AX = 1: subtract in X (Z >= 0, not reversed); AY = its complement
+  - {name: "XY6[11:0]", cell: EXOR1_2X1, pins: {A: "{Y6_[21:11], Y6_[10]}", B: AX6, OUT: "YU6[11:0]"}}
+  - {name: "XX6[11:0]", cell: EXOR1_2X1, pins: {A: "{X6_[21:11], X6_[10]}", B: AY6, OUT: "XU6[11:0]"}}
+  - {name: "BYS6[11:0]", cell: BUF4_1X1, pins: {IN: "YU6[11:0]", OUT: "YS6[11:0]"}}
+  - {name: "BXS6[11:0]", cell: BUF4_1X1, pins: {IN: "XU6[11:0]", OUT: "XS6[11:0]"}}
+  # the shifted copies' top 11 bits are copies of their signs
+  - {name: "BSY6[1:0]", cell: BUF16_1X1, pins: {IN: "YS6[11]", OUT: "YT6[1:0]"}}
+  - {name: "BSX6[1:0]", cell: BUF16_1X1, pins: {IN: "XS6[11]", OUT: "XT6[1:0]"}}
+  - {name: ADX6, cell: CLA24, pins: {A: "{2{Z}, X6_[21:0]}", B: "{2{Z}, 6{YT6[1]}, 5{YT6[0]}, YS6[11:1]}", CI: "YS6[0]", CO: OX6, G: GX6, P: PX6, S: "{TX6[1:0], DX6[21:0]}"}}
+  - {name: ADY6, cell: CLA24, pins: {A: "{2{Z}, Y6_[21:0]}", B: "{2{Z}, 6{XT6[1]}, 5{XT6[0]}, XS6[11:1]}", CI: "XS6[0]", CO: OY6, G: GY6, P: PY6, S: "{TY6[1:0], DY6[21:0]}"}}
+  - {name: "CKX6[3:0]", cell: BUF20_1X1, pins: {IN: "CK[2]", OUT: "CF6[3:0]"}}
+  - {name: "RX6[21:0]", cell: DX_4X2, pins: {D: "DX6[21:0]", INIT: Z, D0: Z, CLK: "{11{CF6[1]}, 11{CF6[0]}}", QP: "X7_[21:0]", QN: "NX6[21:0]"}}
+  - {name: "RY6[21:0]", cell: DX_4X2, pins: {D: "DY6[21:0]", INIT: Z, D0: Z, CLK: "{11{CF6[3]}, 11{CF6[2]}}", QP: "Y7_[21:0]", QN: "NY6[21:0]"}}
+  - {name: ZN6, cell: INV2_1X1, pins: {IN: ZS6, OUT: ZU6}}
+  - {name: ZC6, cell: BUF20_1X1, pins: {IN: ZU6, OUT: ZP6}}
+  - {name: ZM6, cell: BUF8_1X1, pins: {IN: ZS6, OUT: ZG6}}
+  # Z - 652 (Z >= 0) or Z + 652
+  - {name: ADZ6, cell: CLA12, pins: {A: "{Z6[11:0]}", B: "{ZP6, ZP6, ZG6, ZP6, ZG6, ZP6, ZP6, ZP6, ZG6, ZG6, ZP6, ZP6}", CI: ZP6, CO: OZ6, G: GZ6, P: PZ6, S: "DZ6[11:0]"}}
+  - {name: "CKZ6[1:0]", cell: BUF16_1X1, pins: {IN: "CK[2]", OUT: "CG6[1:0]"}}
+  - {name: "RZ6[11:0]", cell: DX_4X2, pins: {D: "{RV6, DZ6[10:0]}", INIT: Z, D0: Z, CLK: "{6{CG6[1]}, 6{CG6[0]}}", QP: "{RV7, Z7[10:0]}", QN: "NZ6[11:0]"}}
+  # stage 7: shift 12
+  - {name: ZB7, cell: BUF8_1X1, pins: {IN: "Z7[10]", OUT: ZS7}}
+  - {name: SX7, cell: EXNOR1_2X1, pins: {A: "RV7", B: ZS7, OUT: SX7_}}
+  - {name: SY7, cell: EXOR1_2X1, pins: {A: "RV7", B: ZS7, OUT: SY7_}}
+  - {name: SBX7, cell: BUF4_1X1, pins: {IN: SX7_, OUT: AXB7}}
+  - {name: SBY7, cell: BUF4_1X1, pins: {IN: SY7_, OUT: AYB7}}
+  - {name: BX7, cell: BUF6_1X1, pins: {IN: AXB7, OUT: AX7}}
+  - {name: BY7, cell: BUF6_1X1, pins: {IN: AYB7, OUT: AY7}}
+  # AX = 1: subtract in X (Z >= 0, not reversed); AY = its complement
+  - {name: "XY7[10:0]", cell: EXOR1_2X1, pins: {A: "{Y7_[21:12], Y7_[11]}", B: AX7, OUT: "YU7[10:0]"}}
+  - {name: "XX7[10:0]", cell: EXOR1_2X1, pins: {A: "{X7_[21:12], X7_[11]}", B: AY7, OUT: "XU7[10:0]"}}
+  - {name: "BYS7[10:0]", cell: BUF4_1X1, pins: {IN: "YU7[10:0]", OUT: "YS7[10:0]"}}
+  - {name: "BXS7[10:0]", cell: BUF4_1X1, pins: {IN: "XU7[10:0]", OUT: "XS7[10:0]"}}
+  # the shifted copies' top 12 bits are copies of their signs
+  - {name: "BSY7[1:0]", cell: BUF16_1X1, pins: {IN: "YS7[10]", OUT: "YT7[1:0]"}}
+  - {name: "BSX7[1:0]", cell: BUF16_1X1, pins: {IN: "XS7[10]", OUT: "XT7[1:0]"}}
+  - {name: ADX7, cell: CLA24, pins: {A: "{2{Z}, X7_[21:0]}", B: "{2{Z}, 6{YT7[1]}, 6{YT7[0]}, YS7[10:1]}", CI: "YS7[0]", CO: OX7, G: GX7, P: PX7, S: "{TX7[1:0], DX7[21:0]}"}}
+  - {name: ADY7, cell: CLA24, pins: {A: "{2{Z}, Y7_[21:0]}", B: "{2{Z}, 6{XT7[1]}, 6{XT7[0]}, XS7[10:1]}", CI: "XS7[0]", CO: OY7, G: GY7, P: PY7, S: "{TY7[1:0], DY7[21:0]}"}}
+  - {name: "CKX7[3:0]", cell: BUF20_1X1, pins: {IN: "CK[2]", OUT: "CF7[3:0]"}}
+  - {name: "RX7[21:0]", cell: DX_4X2, pins: {D: "DX7[21:0]", INIT: Z, D0: Z, CLK: "{11{CF7[1]}, 11{CF7[0]}}", QP: "X8_[21:0]", QN: "NX7[21:0]"}}
+  - {name: "RY7[21:0]", cell: DX_4X2, pins: {D: "DY7[21:0]", INIT: Z, D0: Z, CLK: "{11{CF7[3]}, 11{CF7[2]}}", QP: "Y8_[21:0]", QN: "NY7[21:0]"}}
+  - {name: ZN7, cell: INV2_1X1, pins: {IN: ZS7, OUT: ZU7}}
+  - {name: ZC7, cell: BUF16_1X1, pins: {IN: ZU7, OUT: ZP7}}
+  - {name: ZM7, cell: BUF8_1X1, pins: {IN: ZS7, OUT: ZG7}}
+  # Z - 326 (Z >= 0) or Z + 326
+  - {name: ADZ7, cell: CLA12, pins: {A: "{1{Z}, Z7[10:0]}", B: "{1{Z}, ZP7, ZP7, ZG7, ZP7, ZG7, ZP7, ZP7, ZP7, ZG7, ZG7, ZP7}", CI: ZP7, CO: OZ7, G: GZ7, P: PZ7, S: "{TZ7[0:0], DZ7[10:0]}"}}
+  - {name: "CKZ7[1:0]", cell: BUF16_1X1, pins: {IN: "CK[2]", OUT: "CG7[1:0]"}}
+  - {name: "RZ7[10:0]", cell: DX_4X2, pins: {D: "{RV7, DZ7[9:0]}", INIT: Z, D0: Z, CLK: "{6{CG7[1]}, 5{CG7[0]}}", QP: "{RV8, Z8[9:0]}", QN: "NZ7[10:0]"}}
+  # stage 8: shift 13
+  - {name: ZB8, cell: BUF8_1X1, pins: {IN: "Z8[9]", OUT: ZS8}}
+  - {name: SX8, cell: EXNOR1_2X1, pins: {A: "RV8", B: ZS8, OUT: SX8_}}
+  - {name: SY8, cell: EXOR1_2X1, pins: {A: "RV8", B: ZS8, OUT: SY8_}}
+  - {name: SBX8, cell: BUF4_1X1, pins: {IN: SX8_, OUT: AXB8}}
+  - {name: SBY8, cell: BUF4_1X1, pins: {IN: SY8_, OUT: AYB8}}
+  - {name: BX8, cell: BUF6_1X1, pins: {IN: AXB8, OUT: AX8}}
+  - {name: BY8, cell: BUF6_1X1, pins: {IN: AYB8, OUT: AY8}}
+  # AX = 1: subtract in X (Z >= 0, not reversed); AY = its complement
+  - {name: "XY8[9:0]", cell: EXOR1_2X1, pins: {A: "{Y8_[21:13], Y8_[12]}", B: AX8, OUT: "YU8[9:0]"}}
+  - {name: "XX8[9:0]", cell: EXOR1_2X1, pins: {A: "{X8_[21:13], X8_[12]}", B: AY8, OUT: "XU8[9:0]"}}
+  - {name: "BYS8[9:0]", cell: BUF4_1X1, pins: {IN: "YU8[9:0]", OUT: "YS8[9:0]"}}
+  - {name: "BXS8[9:0]", cell: BUF4_1X1, pins: {IN: "XU8[9:0]", OUT: "XS8[9:0]"}}
+  # the shifted copies' top 13 bits are copies of their signs
+  - {name: "BSY8[1:0]", cell: BUF16_1X1, pins: {IN: "YS8[9]", OUT: "YT8[1:0]"}}
+  - {name: "BSX8[1:0]", cell: BUF16_1X1, pins: {IN: "XS8[9]", OUT: "XT8[1:0]"}}
+  - {name: ADX8, cell: CLA24, pins: {A: "{2{Z}, X8_[21:0]}", B: "{2{Z}, 7{YT8[1]}, 6{YT8[0]}, YS8[9:1]}", CI: "YS8[0]", CO: OX8, G: GX8, P: PX8, S: "{TX8[1:0], DX8[21:0]}"}}
+  - {name: ADY8, cell: CLA24, pins: {A: "{2{Z}, Y8_[21:0]}", B: "{2{Z}, 7{XT8[1]}, 6{XT8[0]}, XS8[9:1]}", CI: "XS8[0]", CO: OY8, G: GY8, P: PY8, S: "{TY8[1:0], DY8[21:0]}"}}
+  - {name: "CKX8[3:0]", cell: BUF20_1X1, pins: {IN: "CK[2]", OUT: "CF8[3:0]"}}
+  - {name: "RX8[21:0]", cell: DX_4X2, pins: {D: "DX8[21:0]", INIT: Z, D0: Z, CLK: "{11{CF8[1]}, 11{CF8[0]}}", QP: "X9_[21:0]", QN: "NX8[21:0]"}}
+  - {name: "RY8[21:0]", cell: DX_4X2, pins: {D: "DY8[21:0]", INIT: Z, D0: Z, CLK: "{11{CF8[3]}, 11{CF8[2]}}", QP: "Y9_[21:0]", QN: "NY8[21:0]"}}
+  - {name: ZN8, cell: INV2_1X1, pins: {IN: ZS8, OUT: ZU8}}
+  - {name: ZC8, cell: BUF16_1X1, pins: {IN: ZU8, OUT: ZP8}}
+  - {name: ZM8, cell: BUF8_1X1, pins: {IN: ZS8, OUT: ZG8}}
+  # Z - 163 (Z >= 0) or Z + 163
+  - {name: ADZ8, cell: CLA10, pins: {A: "{Z8[9:0]}", B: "{ZP8, ZP8, ZG8, ZP8, ZG8, ZP8, ZP8, ZP8, ZG8, ZG8}", CI: ZP8, CO: OZ8, G: GZ8, P: PZ8, S: "DZ8[9:0]"}}
+  - {name: "CKZ8[1:0]", cell: BUF8_1X1, pins: {IN: "CK[2]", OUT: "CG8[1:0]"}}
+  - {name: "RZ8[9:0]", cell: DX_4X2, pins: {D: "{RV8, DZ8[8:0]}", INIT: Z, D0: Z, CLK: "{5{CG8[1]}, 5{CG8[0]}}", QP: "{RV9, Z9[8:0]}", QN: "NZ8[9:0]"}}
+  # stage 9: shift 14
+  - {name: ZB9, cell: BUF8_1X1, pins: {IN: "Z9[8]", OUT: ZS9}}
+  - {name: SX9, cell: EXNOR1_2X1, pins: {A: "RV9", B: ZS9, OUT: SX9_}}
+  - {name: SY9, cell: EXOR1_2X1, pins: {A: "RV9", B: ZS9, OUT: SY9_}}
+  - {name: SBX9, cell: BUF4_1X1, pins: {IN: SX9_, OUT: AXB9}}
+  - {name: SBY9, cell: BUF4_1X1, pins: {IN: SY9_, OUT: AYB9}}
+  - {name: BX9, cell: BUF6_1X1, pins: {IN: AXB9, OUT: AX9}}
+  - {name: BY9, cell: BUF6_1X1, pins: {IN: AYB9, OUT: AY9}}
+  # AX = 1: subtract in X (Z >= 0, not reversed); AY = its complement
+  - {name: "XY9[8:0]", cell: EXOR1_2X1, pins: {A: "{Y9_[21:14], Y9_[13]}", B: AX9, OUT: "YU9[8:0]"}}
+  - {name: "XX9[8:0]", cell: EXOR1_2X1, pins: {A: "{X9_[21:14], X9_[13]}", B: AY9, OUT: "XU9[8:0]"}}
+  - {name: "BYS9[8:0]", cell: BUF4_1X1, pins: {IN: "YU9[8:0]", OUT: "YS9[8:0]"}}
+  - {name: "BXS9[8:0]", cell: BUF4_1X1, pins: {IN: "XU9[8:0]", OUT: "XS9[8:0]"}}
+  # the shifted copies' top 14 bits are copies of their signs
+  - {name: "BSY9[1:0]", cell: BUF16_1X1, pins: {IN: "YS9[8]", OUT: "YT9[1:0]"}}
+  - {name: "BSX9[1:0]", cell: BUF16_1X1, pins: {IN: "XS9[8]", OUT: "XT9[1:0]"}}
+  - {name: ADX9, cell: CLA24, pins: {A: "{2{Z}, X9_[21:0]}", B: "{2{Z}, 7{YT9[1]}, 7{YT9[0]}, YS9[8:1]}", CI: "YS9[0]", CO: OX9, G: GX9, P: PX9, S: "{TX9[1:0], DX9[21:0]}"}}
+  - {name: ADY9, cell: CLA24, pins: {A: "{2{Z}, Y9_[21:0]}", B: "{2{Z}, 7{XT9[1]}, 7{XT9[0]}, XS9[8:1]}", CI: "XS9[0]", CO: OY9, G: GY9, P: PY9, S: "{TY9[1:0], DY9[21:0]}"}}
+  - {name: "CKX9[3:0]", cell: BUF20_1X1, pins: {IN: "CK[3]", OUT: "CF9[3:0]"}}
+  - {name: "RX9[21:0]", cell: DX_4X2, pins: {D: "DX9[21:0]", INIT: Z, D0: Z, CLK: "{11{CF9[1]}, 11{CF9[0]}}", QP: "X10_[21:0]", QN: "NX9[21:0]"}}
+  - {name: "RY9[21:0]", cell: DX_4X2, pins: {D: "DY9[21:0]", INIT: Z, D0: Z, CLK: "{11{CF9[3]}, 11{CF9[2]}}", QP: "Y10_[21:0]", QN: "NY9[21:0]"}}
+  - {name: ZN9, cell: INV2_1X1, pins: {IN: ZS9, OUT: ZU9}}
+  - {name: ZC9, cell: BUF16_1X1, pins: {IN: ZU9, OUT: ZP9}}
+  - {name: ZM9, cell: BUF6_1X1, pins: {IN: ZS9, OUT: ZG9}}
+  # Z - 81 (Z >= 0) or Z + 81
+  - {name: ADZ9, cell: CLA10, pins: {A: "{1{Z}, Z9[8:0]}", B: "{1{Z}, ZP9, ZP9, ZG9, ZP9, ZG9, ZP9, ZP9, ZP9, ZG9}", CI: ZP9, CO: OZ9, G: GZ9, P: PZ9, S: "{TZ9[0:0], DZ9[8:0]}"}}
+  - {name: "CKZ9[1:0]", cell: BUF8_1X1, pins: {IN: "CK[3]", OUT: "CG9[1:0]"}}
+  - {name: "RZ9[8:0]", cell: DX_4X2, pins: {D: "{RV9, DZ9[7:0]}", INIT: Z, D0: Z, CLK: "{5{CG9[1]}, 4{CG9[0]}}", QP: "{RV10, Z10[7:0]}", QN: "NZ9[8:0]"}}
+  # stage 10: shift 15
+  - {name: ZB10, cell: BUF8_1X1, pins: {IN: "Z10[7]", OUT: ZS10}}
+  - {name: SX10, cell: EXNOR1_2X1, pins: {A: "RV10", B: ZS10, OUT: SX10_}}
+  - {name: SY10, cell: EXOR1_2X1, pins: {A: "RV10", B: ZS10, OUT: SY10_}}
+  - {name: SBX10, cell: BUF4_1X1, pins: {IN: SX10_, OUT: AXB10}}
+  - {name: SBY10, cell: BUF4_1X1, pins: {IN: SY10_, OUT: AYB10}}
+  - {name: BX10, cell: BUF4_1X1, pins: {IN: AXB10, OUT: AX10}}
+  - {name: BY10, cell: BUF4_1X1, pins: {IN: AYB10, OUT: AY10}}
+  # AX = 1: subtract in X (Z >= 0, not reversed); AY = its complement
+  - {name: "XY10[7:0]", cell: EXOR1_2X1, pins: {A: "{Y10_[21:15], Y10_[14]}", B: AX10, OUT: "YU10[7:0]"}}
+  - {name: "XX10[7:0]", cell: EXOR1_2X1, pins: {A: "{X10_[21:15], X10_[14]}", B: AY10, OUT: "XU10[7:0]"}}
+  - {name: "BYS10[7:0]", cell: BUF4_1X1, pins: {IN: "YU10[7:0]", OUT: "YS10[7:0]"}}
+  - {name: "BXS10[7:0]", cell: BUF4_1X1, pins: {IN: "XU10[7:0]", OUT: "XS10[7:0]"}}
+  # the shifted copies' top 15 bits are copies of their signs
+  - {name: "BSY10[1:0]", cell: BUF16_1X1, pins: {IN: "YS10[7]", OUT: "YT10[1:0]"}}
+  - {name: "BSX10[1:0]", cell: BUF16_1X1, pins: {IN: "XS10[7]", OUT: "XT10[1:0]"}}
+  - {name: ADX10, cell: CLA24, pins: {A: "{2{Z}, X10_[21:0]}", B: "{2{Z}, 8{YT10[1]}, 7{YT10[0]}, YS10[7:1]}", CI: "YS10[0]", CO: OX10, G: GX10, P: PX10, S: "{TX10[1:0], DX10[21:0]}"}}
+  - {name: ADY10, cell: CLA24, pins: {A: "{2{Z}, Y10_[21:0]}", B: "{2{Z}, 8{XT10[1]}, 7{XT10[0]}, XS10[7:1]}", CI: "XS10[0]", CO: OY10, G: GY10, P: PY10, S: "{TY10[1:0], DY10[21:0]}"}}
+  - {name: "CKX10[3:0]", cell: BUF20_1X1, pins: {IN: "CK[3]", OUT: "CF10[3:0]"}}
+  - {name: "RX10[21:0]", cell: DX_4X2, pins: {D: "DX10[21:0]", INIT: Z, D0: Z, CLK: "{11{CF10[1]}, 11{CF10[0]}}", QP: "X11_[21:0]", QN: "NX10[21:0]"}}
+  - {name: "RY10[21:0]", cell: DX_4X2, pins: {D: "DY10[21:0]", INIT: Z, D0: Z, CLK: "{11{CF10[3]}, 11{CF10[2]}}", QP: "Y11_[21:0]", QN: "NY10[21:0]"}}
+  - {name: ZN10, cell: INV2_1X1, pins: {IN: ZS10, OUT: ZU10}}
+  - {name: ZC10, cell: BUF16_1X1, pins: {IN: ZU10, OUT: ZP10}}
+  - {name: ZM10, cell: BUF6_1X1, pins: {IN: ZS10, OUT: ZG10}}
+  # Z - 41 (Z >= 0) or Z + 41
+  - {name: ADZ10, cell: CLA8, pins: {A: "{Z10[7:0]}", B: "{ZP10, ZP10, ZG10, ZP10, ZG10, ZP10, ZP10, ZG10}", CI: ZP10, CO: OZ10, G: GZ10, P: PZ10, S: "DZ10[7:0]"}}
+  - {name: "CKZ10[1:0]", cell: BUF6_1X1, pins: {IN: "CK[3]", OUT: "CG10[1:0]"}}
+  - {name: "RZ10[7:0]", cell: DX_4X2, pins: {D: "{RV10, DZ10[6:0]}", INIT: Z, D0: Z, CLK: "{4{CG10[1]}, 4{CG10[0]}}", QP: "{RV11, Z11[6:0]}", QN: "NZ10[7:0]"}}
+  # stage 11: shift 16
+  - {name: ZB11, cell: BUF8_1X1, pins: {IN: "Z11[6]", OUT: ZS11}}
+  - {name: SX11, cell: EXNOR1_2X1, pins: {A: "RV11", B: ZS11, OUT: SX11_}}
+  - {name: SY11, cell: EXOR1_2X1, pins: {A: "RV11", B: ZS11, OUT: SY11_}}
+  - {name: SBX11, cell: BUF4_1X1, pins: {IN: SX11_, OUT: AXB11}}
+  - {name: SBY11, cell: BUF4_1X1, pins: {IN: SY11_, OUT: AYB11}}
+  - {name: BX11, cell: BUF4_1X1, pins: {IN: AXB11, OUT: AX11}}
+  - {name: BY11, cell: BUF4_1X1, pins: {IN: AYB11, OUT: AY11}}
+  # AX = 1: subtract in X (Z >= 0, not reversed); AY = its complement
+  - {name: "XY11[6:0]", cell: EXOR1_2X1, pins: {A: "{Y11_[21:16], Y11_[15]}", B: AX11, OUT: "YU11[6:0]"}}
+  - {name: "XX11[6:0]", cell: EXOR1_2X1, pins: {A: "{X11_[21:16], X11_[15]}", B: AY11, OUT: "XU11[6:0]"}}
+  - {name: "BYS11[6:0]", cell: BUF4_1X1, pins: {IN: "YU11[6:0]", OUT: "YS11[6:0]"}}
+  - {name: "BXS11[6:0]", cell: BUF4_1X1, pins: {IN: "XU11[6:0]", OUT: "XS11[6:0]"}}
+  # the shifted copies' top 16 bits are copies of their signs
+  - {name: "BSY11[1:0]", cell: BUF16_1X1, pins: {IN: "YS11[6]", OUT: "YT11[1:0]"}}
+  - {name: "BSX11[1:0]", cell: BUF16_1X1, pins: {IN: "XS11[6]", OUT: "XT11[1:0]"}}
+  - {name: ADX11, cell: CLA24, pins: {A: "{2{Z}, X11_[21:0]}", B: "{2{Z}, 8{YT11[1]}, 8{YT11[0]}, YS11[6:1]}", CI: "YS11[0]", CO: OX11, G: GX11, P: PX11, S: "{TX11[1:0], DX11[21:0]}"}}
+  - {name: ADY11, cell: CLA24, pins: {A: "{2{Z}, Y11_[21:0]}", B: "{2{Z}, 8{XT11[1]}, 8{XT11[0]}, XS11[6:1]}", CI: "XS11[0]", CO: OY11, G: GY11, P: PY11, S: "{TY11[1:0], DY11[21:0]}"}}
+  - {name: "CKX11[3:0]", cell: BUF20_1X1, pins: {IN: "CK[3]", OUT: "CF11[3:0]"}}
+  - {name: "RX11[21:0]", cell: DX_4X2, pins: {D: "DX11[21:0]", INIT: Z, D0: Z, CLK: "{11{CF11[1]}, 11{CF11[0]}}", QP: "X12_[21:0]", QN: "NX11[21:0]"}}
+  - {name: "RY11[21:0]", cell: DX_4X2, pins: {D: "DY11[21:0]", INIT: Z, D0: Z, CLK: "{11{CF11[3]}, 11{CF11[2]}}", QP: "Y12_[21:0]", QN: "NY11[21:0]"}}
+  - {name: ZN11, cell: INV2_1X1, pins: {IN: ZS11, OUT: ZU11}}
+  - {name: ZC11, cell: BUF16_1X1, pins: {IN: ZU11, OUT: ZP11}}
+  - {name: ZM11, cell: BUF4_1X1, pins: {IN: ZS11, OUT: ZG11}}
+  # Z - 20 (Z >= 0) or Z + 20
+  - {name: ADZ11, cell: CLA8, pins: {A: "{1{Z}, Z11[6:0]}", B: "{1{Z}, ZP11, ZP11, ZG11, ZP11, ZG11, ZP11, ZP11}", CI: ZP11, CO: OZ11, G: GZ11, P: PZ11, S: "{TZ11[0:0], DZ11[6:0]}"}}
+  - {name: "CKZ11[1:0]", cell: BUF6_1X1, pins: {IN: "CK[3]", OUT: "CG11[1:0]"}}
+  - {name: "RZ11[6:0]", cell: DX_4X2, pins: {D: "{RV11, DZ11[5:0]}", INIT: Z, D0: Z, CLK: "{4{CG11[1]}, 3{CG11[0]}}", QP: "{RV12, Z12[5:0]}", QN: "NZ11[6:0]"}}
+  # stage 12: shift 17
+  - {name: ZB12, cell: BUF8_1X1, pins: {IN: "Z12[5]", OUT: ZS12}}
+  - {name: SX12, cell: EXNOR1_2X1, pins: {A: "RV12", B: ZS12, OUT: SX12_}}
+  - {name: SY12, cell: EXOR1_2X1, pins: {A: "RV12", B: ZS12, OUT: SY12_}}
+  - {name: SBX12, cell: BUF4_1X1, pins: {IN: SX12_, OUT: AXB12}}
+  - {name: SBY12, cell: BUF4_1X1, pins: {IN: SY12_, OUT: AYB12}}
+  - {name: BX12, cell: BUF4_1X1, pins: {IN: AXB12, OUT: AX12}}
+  - {name: BY12, cell: BUF4_1X1, pins: {IN: AYB12, OUT: AY12}}
+  # AX = 1: subtract in X (Z >= 0, not reversed); AY = its complement
+  - {name: "XY12[5:0]", cell: EXOR1_2X1, pins: {A: "{Y12_[21:17], Y12_[16]}", B: AX12, OUT: "YU12[5:0]"}}
+  - {name: "XX12[5:0]", cell: EXOR1_2X1, pins: {A: "{X12_[21:17], X12_[16]}", B: AY12, OUT: "XU12[5:0]"}}
+  - {name: "BYS12[5:0]", cell: BUF4_1X1, pins: {IN: "YU12[5:0]", OUT: "YS12[5:0]"}}
+  - {name: "BXS12[5:0]", cell: BUF4_1X1, pins: {IN: "XU12[5:0]", OUT: "XS12[5:0]"}}
+  # the shifted copies' top 17 bits are copies of their signs
+  - {name: "BSY12[1:0]", cell: BUF16_1X1, pins: {IN: "YS12[5]", OUT: "YT12[1:0]"}}
+  - {name: "BSX12[1:0]", cell: BUF16_1X1, pins: {IN: "XS12[5]", OUT: "XT12[1:0]"}}
+  - {name: ADX12, cell: CLA24, pins: {A: "{2{Z}, X12_[21:0]}", B: "{2{Z}, 9{YT12[1]}, 8{YT12[0]}, YS12[5:1]}", CI: "YS12[0]", CO: OX12, G: GX12, P: PX12, S: "{TX12[1:0], DX12[21:0]}"}}
+  - {name: ADY12, cell: CLA24, pins: {A: "{2{Z}, Y12_[21:0]}", B: "{2{Z}, 9{XT12[1]}, 8{XT12[0]}, XS12[5:1]}", CI: "XS12[0]", CO: OY12, G: GY12, P: PY12, S: "{TY12[1:0], DY12[21:0]}"}}
+  - {name: "CKX12[3:0]", cell: BUF20_1X1, pins: {IN: "CK[4]", OUT: "CF12[3:0]"}}
+  - {name: "RX12[21:0]", cell: DX_4X2, pins: {D: "DX12[21:0]", INIT: Z, D0: Z, CLK: "{11{CF12[1]}, 11{CF12[0]}}", QP: "X13_[21:0]", QN: "NX12[21:0]"}}
+  - {name: "RY12[21:0]", cell: DX_4X2, pins: {D: "DY12[21:0]", INIT: Z, D0: Z, CLK: "{11{CF12[3]}, 11{CF12[2]}}", QP: "Y13_[21:0]", QN: "NY12[21:0]"}}
+  - {name: ZN12, cell: INV2_1X1, pins: {IN: ZS12, OUT: ZU12}}
+  - {name: ZC12, cell: BUF16_1X1, pins: {IN: ZU12, OUT: ZP12}}
+  - {name: ZM12, cell: BUF4_1X1, pins: {IN: ZS12, OUT: ZG12}}
+  # Z - 10 (Z >= 0) or Z + 10
+  - {name: ADZ12, cell: CLA6, pins: {A: "{Z12[5:0]}", B: "{ZP12, ZP12, ZG12, ZP12, ZG12, ZP12}", CI: ZP12, CO: OZ12, G: GZ12, P: PZ12, S: "DZ12[5:0]"}}
+  - {name: "CKZ12[1:0]", cell: BUF6_1X1, pins: {IN: "CK[4]", OUT: "CG12[1:0]"}}
+  - {name: "RZ12[5:0]", cell: DX_4X2, pins: {D: "{RV12, DZ12[4:0]}", INIT: Z, D0: Z, CLK: "{3{CG12[1]}, 3{CG12[0]}}", QP: "{RV13, Z13[4:0]}", QN: "NZ12[5:0]"}}
+  # stage 13: shift 18
+  - {name: ZB13, cell: BUF8_1X1, pins: {IN: "Z13[4]", OUT: ZS13}}
+  - {name: SX13, cell: EXNOR1_2X1, pins: {A: "RV13", B: ZS13, OUT: SX13_}}
+  - {name: SY13, cell: EXOR1_2X1, pins: {A: "RV13", B: ZS13, OUT: SY13_}}
+  - {name: SBX13, cell: BUF4_1X1, pins: {IN: SX13_, OUT: AXB13}}
+  - {name: SBY13, cell: BUF4_1X1, pins: {IN: SY13_, OUT: AYB13}}
+  - {name: BX13, cell: BUF4_1X1, pins: {IN: AXB13, OUT: AX13}}
+  - {name: BY13, cell: BUF4_1X1, pins: {IN: AYB13, OUT: AY13}}
+  # AX = 1: subtract in X (Z >= 0, not reversed); AY = its complement
+  - {name: "XY13[4:0]", cell: EXOR1_2X1, pins: {A: "{Y13_[21:18], Y13_[17]}", B: AX13, OUT: "YU13[4:0]"}}
+  - {name: "XX13[4:0]", cell: EXOR1_2X1, pins: {A: "{X13_[21:18], X13_[17]}", B: AY13, OUT: "XU13[4:0]"}}
+  - {name: "BYS13[4:0]", cell: BUF4_1X1, pins: {IN: "YU13[4:0]", OUT: "YS13[4:0]"}}
+  - {name: "BXS13[4:0]", cell: BUF4_1X1, pins: {IN: "XU13[4:0]", OUT: "XS13[4:0]"}}
+  # the shifted copies' top 18 bits are copies of their signs
+  - {name: "BSY13[1:0]", cell: BUF16_1X1, pins: {IN: "YS13[4]", OUT: "YT13[1:0]"}}
+  - {name: "BSX13[1:0]", cell: BUF16_1X1, pins: {IN: "XS13[4]", OUT: "XT13[1:0]"}}
+  - {name: ADX13, cell: CLA24, pins: {A: "{2{Z}, X13_[21:0]}", B: "{2{Z}, 9{YT13[1]}, 9{YT13[0]}, YS13[4:1]}", CI: "YS13[0]", CO: OX13, G: GX13, P: PX13, S: "{TX13[1:0], DX13[21:0]}"}}
+  - {name: ADY13, cell: CLA24, pins: {A: "{2{Z}, Y13_[21:0]}", B: "{2{Z}, 9{XT13[1]}, 9{XT13[0]}, XS13[4:1]}", CI: "XS13[0]", CO: OY13, G: GY13, P: PY13, S: "{TY13[1:0], DY13[21:0]}"}}
+  - {name: "CKX13[3:0]", cell: BUF20_1X1, pins: {IN: "CK[4]", OUT: "CF13[3:0]"}}
+  - {name: "RX13[21:0]", cell: DX_4X2, pins: {D: "DX13[21:0]", INIT: Z, D0: Z, CLK: "{11{CF13[1]}, 11{CF13[0]}}", QP: "X[21:0]", QN: "NX13[21:0]"}}
+  - {name: "RY13[21:0]", cell: DX_4X2, pins: {D: "DY13[21:0]", INIT: Z, D0: Z, CLK: "{11{CF13[3]}, 11{CF13[2]}}", QP: "Y[21:0]", QN: "NY13[21:0]"}}

@@ -1,0 +1,41 @@
+# Settings and texts of swap_label_syms.py (one-off, 2026-12-18): every placement of xschem's label
+# symbols, and of our GPL copy custom_devs/lab_wire.sym, is switched to the designer's own label symbols
+# in std28_lib spice/sym/, so that only those two files need redrawing (licenses/requirements.yaml,
+# xschem_symbols). Only lines "C {OLD} ..." change; every changed schematic is netlisted (SPICE and
+# Verilog) before and after, and written back unchanged if either netlist differs.
+
+# Source repos whose tracked .sch files are switched (DigRepo gets them by sync/sync.py).
+repos:
+  std28_lib: /home/martin/.xschem/verilogParse/lib/std28_lib
+  simlib:    /home/martin/IC_Design/Testbenches/NgSpice/SimLib
+# Not CarrySave: its 222 tracked .sch are all review captures (docs/sch_review/), which DigRepo does not copy
+# (sync/manifest.yaml, carrysave exclude) and which record past layouts as they were.
+
+# Old symbol reference -> new symbol reference (as written inside C {...}).
+# Run 1 (2026-12-18): devices/lab_pin.sym, devices/lab_wire.sym, custom_devs/lab_wire.sym -> spice/sym/lab1_*.
+# Run 2 (2026-12-19): the designer moved the target to custom_devs/ (std28_lib 743ab49d, 518e191c); SimLib follows.
+swap:
+  spice/sym/lab1_pin.sym:  custom_devs/lab1_pin.sym
+  spice/sym/lab1_wire.sym: custom_devs/lab1_wire.sym
+
+# The new symbols must exist here (std28_lib is on XSCHEM_LIBRARY_PATH in ~/.xschem/xschemrc).
+new_symbol_root: /home/martin/.xschem/verilogParse/lib/std28_lib
+
+# xschem is run from this folder, as CarrySave tools/fix_in_place.py does.
+xschem_cwd: /home/martin/.xschem/verilogParse/lib/std28_lib
+xschem_timeout: 300
+# Netlist lines starting with these are comments (headers with paths and dates) and are not compared.
+comment_prefixes: ['**', '//']
+jobs: 16
+
+texts:
+  count_head: '$repo ($root): $files tracked .sch to change, $dirty of them with uncommitted changes (skipped)'
+  count_line: '  $old -> $new: $files files, $placements placements'
+  count_total: 'total: $files files, $placements placements'
+  dirty_line: '  uncommitted, skipped: $path'
+  missing_new: 'stop: new symbol $path does not exist'
+  untracked_new: 'warning: new symbol $path is not committed in std28_lib'
+  file_ok: 'ok        $repo $path ($n placements)'
+  file_same_before: 'no-net    $repo $path: $error (left unchanged)'
+  file_differs: 'REVERTED  $repo $path: $kind netlist differs (diff in $diff)'
+  summary: '$mode: $ok switched, $reverted reverted, $nonet not netlisted (left unchanged), $skipped skipped as uncommitted; log $log'

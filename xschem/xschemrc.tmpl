@@ -1,0 +1,10 @@
+# DigRepo xschem configuration. setup.sh copies this to xschem/xschemrc, replacing @ROOT@ with
+# the DigRepo top folder. XSCHEM_LIBRARY_PATH lists the folders xschem searches for the
+# schematic/symbol libraries; ${XSCHEM_SHAREDIR} is set by xschem itself at run time.
+#
+# NOTE (2026-12-08): minimal first cut — the library root the sync dependency check uses
+# (std28_lib) plus xschem's own devices. Verify and extend it against the
+# dev ~/.xschem/xschemrc (custom devices, ngspice_verilog_cosim, examples) before relying on
+# it inside xschem.
+append XSCHEM_LIBRARY_PATH :@ROOT@/std28_lib
+append XSCHEM_LIBRARY_PATH :${XSCHEM_SHAREDIR}/xschem_library/devices

@@ -1,0 +1,29 @@
+# Settings of sta_margin.py (plan ~/.claude/plans/sta-margin-for-clock-gating.md).
+kmargin: 0.25          # MARGIN-I-J = period - (1 + kmargin) * D_gates (designer, 2026-11-21)
+delay_index: 1         # DLY1 = gate_table dly_ps[1] (load width 54), worst of rise/fall,
+                       # single-input changes only (designer, 2026-11-21)
+primary_input_arrival_ps: 0
+# Sync-cell pins that are not timed data inputs (start no path, end no path).
+pin_roles:
+  clock: [CLK, CP, CN, CK, C]
+  power: [VDD, VSS, VDDIO, VSSIO]
+  control: [R, S, RN, SN, RB, SB, RST, SET, INIT, CLR, PRE]
+period_ps: 150         # clock period of the setup check; 150 ps while the process is developed (designer, 2026-11-21)
+# Sync cells whose timing is borrowed from another characterized cell (ff_sta.yml
+# symbol), marked "borrowed" in every report. TLDR_6X2 / TLDER_6X2 name the models
+# DG_TDR_6X2 / DG_TDER_6X2 but are other circuits (TLDMXN_5X1, DIFF_BFR1); ff_sta.py
+# keys by model so they were never characterized (designer, 2026-11-21: borrow for now).
+borrowed_sync_timing:
+  TLDR_6X2: TDR_6X2
+  TLDER_6X2: TDER_6X2
+# Pins where a combinational loop is cut ("instance path/pin"), none needed yet.
+loop_breaks: []
+# Self-clock-gated twin of each ungated sync cell (symbols), for step 7. Pairs come from
+# PowerConfig/flip_flops.yml; these are cells not registered there.
+twins_extra:
+  TLDR_6X2: TLDER_6X2
+# Clock gates on the clock path (an enable input): setup of the enable before the gate's
+# clock input falls, from block_timing.yml. DIFF_BFRE has none measured: DIFF_BFRE1's
+# (the gated twins' feeder, worst D edge 23.1 ps) is borrowed (designer, 2026-11-21).
+clock_gate_enable_setup:
+  DIFF_BFRE: {borrowed_from: DIFF_BFRE1}

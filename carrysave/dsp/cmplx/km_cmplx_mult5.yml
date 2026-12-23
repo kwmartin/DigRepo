@@ -1,0 +1,80 @@
+# KM_CMPLX_MULT5 (designer 2026-12-20): the bit-exact complex multiplier of the Swift CmplxMlt
+# (Sources/TwosCmplt/cmplx_mult.swift mult()), option A interface: the coefficient tables RC = k*c, QC = k*d
+# (24-bit entries, the STORED pre-rotated positive values from two KM_COEFF_GEN3) and the coefficient quadrant
+# QD = coeffQd (2 bits); the signal SIGR + jSIGQ. Output OR + jOQ = round(SIG * (c + jd) / 2^20), 20 bits, with
+# CmplxMlt's exact truncation and rounding (NOT KM_CMPLX_MULT4's truncate). Structure, mirroring CmplxMlt.mult:
+#   1 sgnlQd (KM_SGNLQD, zero-aware) and the input rotation (KM_QUADROT by sgnlQd) bring the signal into the
+#     first quadrant;   2 four KM_COEFF_MUX3W read the five nibbles of each rotated signal against RC / QC
+#     (rs*c, qs*c, qs*d, rs*d);   3 the carry-save tree - three CSA24_A3 per product to a (sum,carry) pair,
+#     two CSA24_A2S1 for the real part (rs*c - qs*d), two CSA24_A3 for the imaginary part (rs*d + qs*d... qs*c);
+#   4 each pair resolved by a CLA24, then +8 and >>4 (CLA24) = round_half_up(sum/16), low 20 bits;
+#   5 the output rotation by Q = -(QD + sgnlQd) mod 4 (KM_QUADROT), undoing the coefficient and signal quadrants.
+# The narrow partial products V0..V3 (8/12/16/20 bits) are zero-extended to the CSA's 24-bit inputs; the CSA
+# SUM[24]/CRY[24] (sign copy / carry out) and the CLA CO/G/P are left as unused stubs, as in km_cmplx_mult4.yml.
+block: {name: KM_CMPLX_MULT5, desc: "bit-exact CmplxMlt complex multiplier, round-to-nearest, quadrant rotation", circuit: comb}
+inputs:
+  - {name: SIGR, width: 20}
+  - {name: SIGQ, width: 20}
+  - {name: RC, width: [16, 24]}
+  - {name: QC, width: [16, 24]}
+  - {name: QD, width: 2}
+outputs:
+  - {name: OR, width: 20}
+  - {name: OQ, width: 20}
+cells:
+  KM_SGNLQD:     {file: km_sgnlqd.yml, sym: km_lib/sym/KM_SGNLQD.sym}
+  KM_QUADROT:    {file: km_quadrot.yml, sym: km_lib/sym/KM_QUADROT.sym}
+  KM_COEFF_MUX3W: {file: km_coeff_mux3w.yml, sym: km_lib/sym/KM_COEFF_MUX3W.sym}
+  CSA24_A3:      {sym: km_lib/sym/CSA24_A3.sym, model: csa_a3}
+  CSA24_A2S1:    {sym: km_lib/sym/CSA24_A2S1.sym, model: csa_a2s1}
+  CLA24:         {sym: km_lib/sym/CLA24.sym, model: cla}
+  NAND2_2X1:     {sym: diglib28/sym/NAND2_2X1.sym, model: nand2}
+  EXOR1_2X1:     {sym: diglib28/sym/EXOR1_2X1.sym, model: xor2}
+  INV1_1X1:      {sym: diglib28/sym/INV1_1X1.sym, model: inv}
+  TI_LO:         {sym: diglib28/sym/TI_LO.sym, model: tilo}
+instances:
+  - {name: TILO_Z, cell: TI_LO, level: 0, pins: {OUT: "Z"}, note: "zero: partial-product extension and CLA CI"}
+  # 1 sgnlQd and the input rotation
+  - {name: SQD, cell: KM_SGNLQD, level: 0, pins: {SIGR: "SIGR[19:0]", SIGQ: "SIGQ[19:0]", QD: "sgqd[1:0]"}, note: "signal quadrant"}
+  - {name: QROT_IN, cell: KM_QUADROT, level: 1, pins: {A: "SIGR[19:0]", B: "SIGQ[19:0]", Q: "sgqd[1:0]", RA: "rR[19:0]", RB: "rQ[19:0]"}, note: "rotate the signal into the first quadrant"}
+  # 2 the four nibble products
+  - {name: MX_RR, cell: KM_COEFF_MUX3W, level: 1, pins: {SIG: "rR[19:0]", D: "RC[15:0][23:0]", V0: "rr0[7:0]", V1: "rr1[11:0]", V2: "rr2[15:0]", V3: "rr3[19:0]", V4: "rr4[23:0]"}, note: "rs*c"}
+  - {name: MX_QQ, cell: KM_COEFF_MUX3W, level: 1, pins: {SIG: "rQ[19:0]", D: "RC[15:0][23:0]", V0: "qq0[7:0]", V1: "qq1[11:0]", V2: "qq2[15:0]", V3: "qq3[19:0]", V4: "qq4[23:0]"}, note: "qs*c"}
+  - {name: MX_RQ, cell: KM_COEFF_MUX3W, level: 1, pins: {SIG: "rQ[19:0]", D: "QC[15:0][23:0]", V0: "rq0[7:0]", V1: "rq1[11:0]", V2: "rq2[15:0]", V3: "rq3[19:0]", V4: "rq4[23:0]"}, note: "qs*d"}
+  - {name: MX_QR, cell: KM_COEFF_MUX3W, level: 1, pins: {SIG: "rR[19:0]", D: "QC[15:0][23:0]", V0: "qr0[7:0]", V1: "qr1[11:0]", V2: "qr2[15:0]", V3: "qr3[19:0]", V4: "qr4[23:0]"}, note: "rs*d"}
+  # 3a chain(qs*d) -> (sr2, cr2)
+  - {name: CS_C0, cell: CSA24_A3, level: 2, pins: {A: "rq4[23:0]", B: "{4{Z}, rq3[19:0]}", C: "{8{Z}, rq2[15:0]}", SUM: "c0s[24:0]", CRY: "c0c[24:0]"}}
+  - {name: CS_C1, cell: CSA24_A3, level: 3, pins: {A: "c0s[23:0]", B: "c0c[23:0]", C: "{12{Z}, rq1[11:0]}", SUM: "c1s[24:0]", CRY: "c1c[24:0]"}}
+  - {name: CS_C2, cell: CSA24_A3, level: 4, pins: {A: "c1s[23:0]", B: "c1c[23:0]", C: "{16{Z}, rq0[7:0]}", SUM: "sr2[24:0]", CRY: "cr2[24:0]"}}
+  # 3b chain(rs*c) -> (sr0, cr0)
+  - {name: CS_R0, cell: CSA24_A3, level: 2, pins: {A: "rr4[23:0]", B: "{4{Z}, rr3[19:0]}", C: "{8{Z}, rr2[15:0]}", SUM: "r0s[24:0]", CRY: "r0c[24:0]"}}
+  - {name: CS_R1, cell: CSA24_A3, level: 3, pins: {A: "r0s[23:0]", B: "r0c[23:0]", C: "{12{Z}, rr1[11:0]}", SUM: "r1s[24:0]", CRY: "r1c[24:0]"}}
+  - {name: CS_R2, cell: CSA24_A3, level: 4, pins: {A: "r1s[23:0]", B: "r1c[23:0]", C: "{16{Z}, rr0[7:0]}", SUM: "sr0[24:0]", CRY: "cr0[24:0]"}}
+  # 3c real part: (rs*c) - (qs*d), two CSA24_A2S1
+  - {name: CS_S3, cell: CSA24_A2S1, level: 5, pins: {A: "sr0[23:0]", B: "cr0[23:0]", C: "cr2[23:0]", SUM: "sr3[24:0]", CRY: "cr3[24:0]"}}
+  - {name: CS_S4, cell: CSA24_A2S1, level: 6, pins: {A: "sr3[23:0]", B: "cr3[23:0]", C: "sr2[23:0]", SUM: "sr4[24:0]", CRY: "cr4[24:0]"}}
+  # 3d chain(rs*d) -> (sq0, cq0)
+  - {name: CS_D0, cell: CSA24_A3, level: 2, pins: {A: "qr4[23:0]", B: "{4{Z}, qr3[19:0]}", C: "{8{Z}, qr2[15:0]}", SUM: "d0s[24:0]", CRY: "d0c[24:0]"}}
+  - {name: CS_D1, cell: CSA24_A3, level: 3, pins: {A: "d0s[23:0]", B: "d0c[23:0]", C: "{12{Z}, qr1[11:0]}", SUM: "d1s[24:0]", CRY: "d1c[24:0]"}}
+  - {name: CS_D2, cell: CSA24_A3, level: 4, pins: {A: "d1s[23:0]", B: "d1c[23:0]", C: "{16{Z}, qr0[7:0]}", SUM: "sq0[24:0]", CRY: "cq0[24:0]"}}
+  # 3e chain(qs*c) -> (sq2, cq2)
+  - {name: CS_Q0, cell: CSA24_A3, level: 2, pins: {A: "qq4[23:0]", B: "{4{Z}, qq3[19:0]}", C: "{8{Z}, qq2[15:0]}", SUM: "q0s[24:0]", CRY: "q0c[24:0]"}}
+  - {name: CS_Q1, cell: CSA24_A3, level: 3, pins: {A: "q0s[23:0]", B: "q0c[23:0]", C: "{12{Z}, qq1[11:0]}", SUM: "q1s[24:0]", CRY: "q1c[24:0]"}}
+  - {name: CS_Q2, cell: CSA24_A3, level: 4, pins: {A: "q1s[23:0]", B: "q1c[23:0]", C: "{16{Z}, qq0[7:0]}", SUM: "sq2[24:0]", CRY: "cq2[24:0]"}}
+  # 3f imaginary part: (qs*c) + (rs*d), two CSA24_A3
+  - {name: CS_I3, cell: CSA24_A3, level: 5, pins: {A: "sq2[23:0]", B: "cq2[23:0]", C: "cq0[23:0]", SUM: "sq3[24:0]", CRY: "cq3[24:0]"}}
+  - {name: CS_I4, cell: CSA24_A3, level: 6, pins: {A: "sq3[23:0]", B: "cq3[23:0]", C: "sq0[23:0]", SUM: "sq4[24:0]", CRY: "cq4[24:0]"}}
+  # 4 rounding: resolve each pair (CLA24), then +8 and >>4 (CLA24); the 20-bit result is TR[23:4]
+  - {name: CL_R0, cell: CLA24, level: 7, pins: {A: "sr4[23:0]", B: "cr4[23:0]", CI: "Z", S: "tr0r[23:0]", CO: "corR", G: "gorR", P: "gprR"}}
+  - {name: CL_R1, cell: CLA24, level: 8, pins: {A: "tr0r[23:0]", B: "24'b000000000000000000001000", CI: "Z", S: "trr[23:0]", CO: "corR2", G: "gorR2", P: "gprR2"}, note: "TR = T + 8; OR input = trr[23:4]"}
+  - {name: CL_Q0, cell: CLA24, level: 7, pins: {A: "sq4[23:0]", B: "cq4[23:0]", CI: "Z", S: "tr0q[23:0]", CO: "corQ", G: "gorQ", P: "gprQ"}}
+  - {name: CL_Q1, cell: CLA24, level: 8, pins: {A: "tr0q[23:0]", B: "24'b000000000000000000001000", CI: "Z", S: "trq[23:0]", CO: "corQ2", G: "gorQ2", P: "gprQ2"}, note: "OQ input = trq[23:4]"}
+  # 5 Q = -(QD + sgnlQd) mod 4:  S = QD + sgnlQd (mod 4), Q_out = -S mod 4 (Q_out[0]=S[0], Q_out[1]=S[1]^S[0])
+  - {name: XQ0, cell: EXOR1_2X1, level: 7, pins: {A: "QD[0]", B: "sgqd[0]", OUT: "qo[0]"}, note: "qo[0] = S[0] = QD[0]^sgqd[0]"}
+  - {name: XC0, cell: NAND2_2X1, level: 7, pins: {A: "QD[0]", B: "sgqd[0]", OUT: "carrn"}}
+  - {name: XC1, cell: INV1_1X1, level: 7, pins: {IN: "carrn", OUT: "carr"}}
+  - {name: XT0, cell: EXOR1_2X1, level: 7, pins: {A: "QD[1]", B: "sgqd[1]", OUT: "t0"}}
+  - {name: XT1, cell: EXOR1_2X1, level: 8, pins: {A: "t0", B: "carr", OUT: "s1"}}
+  - {name: XQ1, cell: EXOR1_2X1, level: 8, pins: {A: "s1", B: "qo[0]", OUT: "qo[1]"}, note: "qo[1] = S[1]^S[0]"}
+  # output rotation by Q = qo[1:0]
+  - {name: QROT_OUT, cell: KM_QUADROT, level: 9, pins: {A: "trr[23:4]", B: "trq[23:4]", Q: "qo[1:0]", RA: "OR[19:0]", RB: "OQ[19:0]"}, note: "undo the coefficient and signal quadrants"}

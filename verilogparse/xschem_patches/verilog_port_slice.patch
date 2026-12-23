@@ -1,0 +1,144 @@
+SPDX-License-Identifier: GPL-2.0-or-later
+
+verilog_port_slice.patch, version 1 (2026-11-18), against xschem 49e9d01e. Independent of
+verilog_nd_names.patch (no shared lines): applies with or without it, in either order.
+
+A pin that is a slice of a wider net, e.g. the output pin S[23:0] of KM_CS_MULT1 on the 25-bit net
+S[24:0] that adder CSA5 drives, netlists correctly in SPICE (S[24] is an internal node). In Verilog
+the C netlister (print_verilog_signals, src/node_hash.c) lists bit 24 as an internal signal under the
+port's name ("output S[23:0] ;" and "wire S[24] ; // S[24:0]"), and verilog.awk declares it as
+"wire [24:24] S": S is declared twice and iverilog stops ('S' has already been declared).
+
+The fix gives each bit outside the port's range its own name: base, "_", index (S[24] -> S_24;
+designer, 2026-11-18), with "_" appended if that name is already a port or signal of the module. A
+first pass over the raw netlist (find_port_slices) records the bits per module; they are renamed in
+the signal list, in primitive pin lists (----pin(...)) and in instance connections (cleanup(), which
+every instance connection line passes through). Bits inside the port's range keep the port's name.
+Checked on 193 std28_lib schematics: 186 netlist byte-identically, the 7 that change differ only in
+these names (KM_CS_MULT1, KM_COEFF_MULT3, TST_COEFF_GEN, CX_CSA2MB, KM_INTGR_LGC5, KM_CNST_VLT4,
+KM_MX_4X24).
+--- a/src/verilog.awk
++++ b/src/verilog.awk
+@@ -31,6 +31,7 @@
+    }
+    ARGC--
+  }
++ find_port_slices(ARGV[1])
+ 
+  net_types["wire"]=1
+  net_types["tri"]=1
+@@ -118,6 +119,12 @@
+   next
+ }
+ 
++# Bits of a port's bus that lie outside the port's range (pin S[23:0] on the net S[24:0]) are
++# listed as internal signals with the port's name; each gets its own name (S[24] -> S_24) in the
++# signal list, in primitive pin lists and (cleanup()) in instance connections.
++$1=="module" { ps_mod=$2; sub(/\(.*/, "", ps_mod) }
++architecture==0 && (ps_mod in port_slice_mod) && (siglist || primitive) { $0 = port_slice_line($0, ps_mod) }
++
+ primitive==1{primitive_line=primitive_line "\n" $0; next  }
+ 
+ # print signals/regs/variables
+@@ -549,9 +556,100 @@
+  } else return ""
+ }
+ 
+-function cleanup()
++# Bits of a port's bus that lie outside the port's range. A pin S[23:0] drawn on the net S[24:0]
++# gives the port "output S[23:0] ;" and the internal signal "wire S[24] ; // S[24:0]"; declared
++# as they are, S would be declared twice ('S' has already been declared). Per module, each such bit
++# gets its own name: base, "_", index (S[24] -> S_24; a negative index -1 -> m1), with "_" appended
++# while that name is already taken by a port or signal of the module. Bits inside the range keep
++# the port's name. ps_new[module, "S[24]"] = "S_24"; port_slice_mod[module] = 1.
++function find_port_slices(file,      ln, f, n, k, mod, arch, sig, base, name, idx, rng, pr, lo, hi, nn, key, kk)
++{
++ if(file == "") return
++ mod = ""; arch = 0; sig = 0
++ while((getline ln < file) > 0) {
++   n = split(ln, f)
++   if(n == 0) continue
++   if(ln ~ /^---- begin user architecture code/) { arch = 1; continue }
++   if(ln ~ /^---- end user architecture code/) { arch = 0; continue }
++   if(arch) continue
++   if(f[1] == "module") { mod = f[2]; sub(/\(.*/, "", mod); sig = 0; continue }
++   if(ln ~ /^---- begin signal list/) { sig = 1; continue }
++   if(ln ~ /^---- end signal list/) { sig = 0; continue }
++   if(!sig && n == 3 && f[3] == ";" && f[1] ~ /^(input|output|inout)$/) {   # output S[23:0] ;
++     base = f[2]; sub(/\[.*/, "", base)
++     ps_taken[mod, base] = 1
++     if(f[2] ~ /^[A-Za-z_][A-Za-z0-9_]*$/) ps_port[mod, base] = "scalar"
++     else if(f[2] ~ /^[A-Za-z_][A-Za-z0-9_]*\[-?[0-9]+(:-?[0-9]+)?\]$/) {
++       rng = f[2]; sub(/^[^[]*\[/, "", rng); sub(/\]$/, "", rng)
++       lo = rng; hi = rng
++       if(rng ~ /:/) { lo = rng; sub(/:.*/, "", lo); hi = rng; sub(/.*:/, "", hi) }
++       lo += 0; hi += 0
++       if(lo > hi) { k = lo; lo = hi; hi = k }
++       ps_port[mod, base] = lo ":" hi
++     }
++     continue
++   }
++   if(sig) {                                                # wire S[24] ; // S[24:0]
++     for(k = 1; k <= n && f[k] ~ /^(wire|tri|wor|trior|wand|triand|tri0|tri1|supply0|supply1|trireg|reg|integer|time|real|signed|logic|bool|#.*)$/; k++) ;
++     if(k > n) continue
++     name = f[k]
++     base = name; sub(/\[.*/, "", base)
++     ps_taken[mod, base] = 1
++     if(!((mod, base) in ps_port) || name !~ /^[A-Za-z_][A-Za-z0-9_]*\[-?[0-9]+\]$/) continue
++     idx = name; sub(/^[^[]*\[/, "", idx); sub(/\]$/, "", idx); idx += 0
++     if(ps_port[mod, base] != "scalar") {
++       split(ps_port[mod, base], pr, ":")
++       if(idx >= pr[1] + 0 && idx <= pr[2] + 0) continue
++     }
++     ps_cand[mod, name] = base SUBSEP idx
++   }
++ }
++ close(file)
++ for(key in ps_cand) {
++   split(key, kk, SUBSEP)                                   # kk[1] module, kk[2] S[24]
++   split(ps_cand[key], pr, SUBSEP)                           # pr[1] S, pr[2] 24
++   nn = pr[1] "_" pr[2]; sub(/_-/, "_m", nn)
++   while((kk[1], nn) in ps_taken) nn = nn "_"
++   ps_taken[kk[1], nn] = 1
++   ps_new[kk[1], kk[2]] = nn
++   port_slice_mod[kk[1]] = 1
++ }
++}
++
++# rename the outside bits (S[24] -> S_24) of module mod in s; S[24][3] (two indexes) is not one
++function port_slice(s, mod,      out, tok)
++{
++ out = ""
++ while(match(s, /[A-Za-z_][A-Za-z0-9_]*\[-?[0-9]+\]/)) {
++   tok = substr(s, RSTART, RLENGTH)
++   out = out substr(s, 1, RSTART - 1)
++   s = substr(s, RSTART + RLENGTH)
++   if(substr(s, 1, 1) != "[" && ((mod, tok) in ps_new)) out = out ps_new[mod, tok]
++   else out = out tok
++ }
++ return out s
++}
++
++# signal list line: the whole line; primitive line: only the nets, inside ----pin( ... )
++function port_slice_line(s, mod,      out, st, ln)
++{
++ if(!primitive) return port_slice(s, mod)
++ out = ""
++ while(match(s, /----pin\([^)]*\)/)) {
++   st = RSTART; ln = RLENGTH                      # port_slice() calls match() again
++   out = out substr(s, 1, st - 1) port_slice(substr(s, st, ln), mod)
++   s = substr(s, st + ln)
++ }
++ return out s
++}
++
++function cleanup(     j)
+ {
+  gsub(/\);/," );")
++ # instance connection lines "?25 SUM[24:0] S[24],S[23],...": rename the nets, not the pin name
++ if(architecture==0 && (ps_mod in port_slice_mod))
++   for(j = 1; j <= NF - 2; j++)
++     if($j ~ /^\?-?[0-9]+$/) { $(j+2) = port_slice($(j+2), ps_mod); j += 2 }
+ }
+ 
+ function on_single_line(     i,a,count)

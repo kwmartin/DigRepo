@@ -1,0 +1,18 @@
+# check netlist of the inc and lut models of lib/arch_netlist.py for the Swift, Julia and Rust ports
+# (docs/procedures/swift_sim.md section 5 step 2), written 2026-12-14 with CarrySave tools/port_bench.py
+block: {name: INC_LUT_CHECK}
+inputs:
+  - {name: A, width: 12}
+  - {name: INC, width: 1}
+outputs:
+  - {name: S, width: 12}
+  - {name: CO, width: 1}
+  - {name: P, width: 1}
+cells:
+  KM_INC8: {sym: km_lib/sym/KM_INC8.sym, model: inc}
+  KM_INC4: {sym: km_lib/sym/KM_INC4.sym, model: inc}
+  MXN1_3X1: {sym: diglib28/sym/MXN1_3X1.sym, model: lut, inputs: ['S', 'A', 'B'], table: {'OUT': 39}}
+instances:
+  - {name: I0, cell: KM_INC8, level: 1, pins: {"A": "A[7:0]", "INC": "INC", "S": "S[7:0]", "CO": "C0", "PN": "PN0"}}
+  - {name: I1, cell: KM_INC4, level: 2, pins: {"A": "A[11:8]", "CI": "C0", "S": "S[11:8]", "CO": "CO", "PN": "PN1"}}
+  - {name: M0, cell: MXN1_3X1, level: 3, pins: {"S": "INC", "A": "PN0", "B": "PN1", "OUT": "P"}}

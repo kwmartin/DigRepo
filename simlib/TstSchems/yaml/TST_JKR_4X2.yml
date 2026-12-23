@@ -1,0 +1,133 @@
+name: TST_JKR_4X2
+cell_under_test: JKR_4X2
+supply_type: digital
+pins:
+  inputs:
+  - name: J
+    nbits: 1
+    pin_number: 0
+  - name: K
+    nbits: 1
+    pin_number: 1
+  - name: R
+    nbits: 1
+    pin_number: 2
+  - name: CLK
+    nbits: 1
+    pin_number: 3
+  outputs:
+  - name: QP
+    nbits: 1
+    pin_number: 4
+  - name: QN
+    nbits: 1
+    pin_number: 5
+  supply:
+    name: VDD,VSS
+    pin_number: 6
+symbol:
+  body:
+    x1: 20
+    y1: 20
+    x2: 80
+    y2: 140
+  name_text:
+    x: 50
+    y: 10
+  schematic_sym_origin:
+    x: 240
+    y: 50
+  pins:
+    J:
+      connection:
+      - 10
+      - 30
+      box_center:
+      - 10
+      - 30
+      direction: in
+    K:
+      connection:
+      - 10
+      - 40
+      box_center:
+      - 10
+      - 40
+      direction: in
+    R:
+      connection:
+      - 10
+      - 50
+      box_center:
+      - 10
+      - 50
+      direction: in
+    CLK:
+      connection:
+      - 10
+      - 60
+      box_center:
+      - 10
+      - 60
+      direction: in
+    QP:
+      connection:
+      - 90
+      - 30
+      box_center:
+      - 90
+      - 30
+      direction: out
+    QN:
+      connection:
+      - 90
+      - 40
+      box_center:
+      - 90
+      - 40
+      direction: out
+    VDD,VSS:
+      connection:
+      - 10
+      - 110
+      box_center:
+      - 10
+      - 110
+      direction: in
+xschem_globals:
+  type: subcircuit
+  format: '@spiceprefix@name @pinlist VDD VSS @symname'
+  template: name=X1 spiceprefix=X VDD=VDD VSS=VSS
+  extra: VDD VSS
+  schematic: ../sch/TST_JKR_4X2.sch
+source:
+  sym_path: /home/martin/.xschem/std28_lib/diglib28/sym/JKR_4X2.sym
+  pins:
+    J:
+      cx: 0
+      cy: 30
+      dir: in
+    K:
+      cx: 0
+      cy: 50
+      dir: in
+    R:
+      cx: 0
+      cy: 70
+      dir: in
+    CLK:
+      cx: 0
+      cy: 90
+      dir: in
+    QP:
+      cx: 80
+      cy: 30
+      dir: out
+    QN:
+      cx: 80
+      cy: 50
+      dir: out
+    VDD,VSS:
+      cx: 0
+      cy: 110
+      dir: in

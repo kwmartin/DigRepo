@@ -1,0 +1,147 @@
+# Written by sta_margin.py (plan ~/.claude/plans/sta-margin-for-clock-gating.md); do not edit.
+dut: CNTR8G
+testbench: TST_CNTR8G
+date: '2026-11-21'
+period_ps: 150.0
+kmargin: 0.25
+delay_index: 1
+borrowed_sync_timing:
+  TLDR_6X2: TDR_6X2
+  TLDER_6X2: TDER_6X2
+vcd: /home/martin/.xschem/simulations/tst_cntr8g_tb.vcd
+cycles: 513
+models:
+- TLDR_6X2 -> TLDR_6X2 (DG_TDR_6X2 variant TLDR_6X2), twin -> TLDER_6X2 (DG_TDER_6X2 variant TLDER_6X2)
+n: 1
+all_recommended_together: null
+groups:
+- bits:
+  - CNTR0/TLD1
+  n: 1
+  scope:
+  - 0
+  - 0
+  - 0
+  - 12
+  cell: TLDR_6X2
+  twin: TLDER_6X2
+  gated_already: false
+  margin_ps: 34.096
+  activity: 0.499
+  margin_gated_own_ps: 6.786
+  margin_gated_design_ps: 6.786
+  limited_by: CNTR0/TLD1/L
+  timing_ok: true
+  clock_duty: 0.999
+  break_even_activity: 0.187
+  energy_model_borrowed: false
+  p_idle: 0.501
+  power_ungated_uw: 48.142
+  power_gated_uw: 68.527
+  saved_uw: -20.385
+  saved_pct: -42.343
+  recommended: false
+- bits:
+  - CNTR0/TLD0
+  n: 1
+  scope:
+  - 0
+  - 0
+  - 0
+  - 11
+  cell: TLDR_6X2
+  twin: TLDER_6X2
+  gated_already: false
+  margin_ps: 34.096
+  activity: 0.998
+  margin_gated_own_ps: 6.786
+  margin_gated_design_ps: 6.786
+  limited_by: CNTR0/TLD0/L
+  timing_ok: true
+  clock_duty: 0.999
+  break_even_activity: 0.187
+  energy_model_borrowed: false
+  p_idle: 0.002
+  power_ungated_uw: 80.514
+  power_gated_uw: 133.501
+  saved_uw: -52.987
+  saved_pct: -65.811
+  recommended: false
+- bits:
+  - CNTR0/TLD2
+  n: 1
+  scope:
+  - 0
+  - 0
+  - 0
+  - 13
+  cell: TLDER_6X2
+  twin: null
+  gated_already: true
+  margin_ps: 6.786
+  activity: 0.25
+- bits:
+  - CNTR0/XLD3
+  n: 1
+  scope:
+  - 0
+  - 0
+  - 0
+  - 14
+  cell: TLDER_6X2
+  twin: null
+  gated_already: true
+  margin_ps: 6.786
+  activity: 0.125
+- bits:
+  - CNTR1/TLD0
+  n: 1
+  scope:
+  - 0
+  - 0
+  - 1
+  - 11
+  cell: TLDER_6X2
+  twin: null
+  gated_already: true
+  margin_ps: 18.754
+  activity: 0.062
+- bits:
+  - CNTR1/TLD1
+  n: 1
+  scope:
+  - 0
+  - 0
+  - 1
+  - 12
+  cell: TLDER_6X2
+  twin: null
+  gated_already: true
+  margin_ps: 18.754
+  activity: 0.031
+- bits:
+  - CNTR1/TLD2
+  n: 1
+  scope:
+  - 0
+  - 0
+  - 1
+  - 13
+  cell: TLDER_6X2
+  twin: null
+  gated_already: true
+  margin_ps: 18.754
+  activity: 0.016
+- bits:
+  - CNTR1/TLD3
+  n: 1
+  scope:
+  - 0
+  - 0
+  - 1
+  - 14
+  cell: TLDER_6X2
+  twin: null
+  gated_already: true
+  margin_ps: 18.754
+  activity: 0.008

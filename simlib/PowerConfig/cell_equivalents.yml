@@ -1,0 +1,32 @@
+# Cells that are the same circuit as a characterized cell, and take its
+# numbers (docs/Library_Characterization.md, "Cell and model"). Written by
+# `vy cell_inventory.py --same-circuit --apply` (lib/cell_equiv.py): the two
+# netlists, flattened to transistors, have the same devices and wiring with
+# net and instance names ignored and the pins matched by name.
+#
+# <cell>: {same_as: <characterized cell>, checked: <date>, how: <method>}
+
+KM_DX_4X2:
+  checked: '2026-10-23'
+  how: 'lib/cell_equiv.py: flattened netlists, devices and wiring'
+  same_as: DX_4X2
+MXB4_3X1:
+  checked: '2026-10-26'
+  how: 'lib/cell_equiv.py: flattened netlists, devices and wiring'
+  same_as: KM_MXB4_3X1
+TDR_5X2:
+  checked: '2026-10-23'
+  how: 'lib/cell_equiv.py: flattened netlists, devices and wiring'
+  same_as: TLDR_5X2
+TELDR_6X2:
+  checked: '2026-10-23'
+  how: 'lib/cell_equiv.py: flattened netlists, devices and wiring'
+  same_as: TDER_6X2
+TLDR_6X2:
+  checked: '2026-10-23'
+  how: 'lib/cell_equiv.py: flattened netlists, devices and wiring'
+  same_as: TDR_6X2
+TLR_5X2:
+  checked: '2026-10-23'
+  how: 'lib/cell_equiv.py: flattened netlists, devices and wiring'
+  same_as: TLDR_5X2

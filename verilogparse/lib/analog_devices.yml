@@ -1,0 +1,8 @@
+# Transistors: a module containing one, at any depth, is an analog cell -- SPICE only.
+# lib/utils.write_modules never writes such a module into ver_lib, whatever its symbol says
+# (designer, 2026-11-19: KM_TRN_ARRY1_12, KM_TRN_ARRY2B_12, KM_OSC_STG_GF2 and KM_4STG_OSC_GF2
+# had verilog_netlist=true by mistake and ended up as "digital" models).
+# A digital cell must have a Verilog module; SimLib aborts any digital run that reaches a cell
+# without one (SimLib lib/verilog_flow.py, missing_verilog_modules) or an analog cell (lib/sim_kind.py).
+transistors: [PMOS, NMOS, pmos, nmos, PMOS4, NMOS4, pmos4, nmos4,
+              PMOS_IO, NMOS_IO, pmos_io, nmos_io, pfet, nfet]

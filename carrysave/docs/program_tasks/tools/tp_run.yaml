@@ -1,0 +1,201 @@
+program: tools/tp_run.py
+analyzed: '2026-12-17'
+machine: g23
+model: sonnet
+source: 221c22c1fe0a
+complete: true
+overview: |-
+  The program takes a netlist file (a description of a circuit's parts and wiring) and a bench spec. A bench spec is a YAML (a text data format) file of timed input values.
+  It runs the circuit period by period, where a period is one PER, the time length set in the spec.
+  It checks the results against Struct, the project's other model of the circuit (this check is called F3). It also checks arrival times (when a signal changes) against STA (static timing analysis), which gives an earliest and latest time.
+  An option can run the periods in a Swift program instead, or run both and compare them.
+  Under out/tp/<cell>/ it writes timing and power reports and per-period data. A cell is the circuit being tested.
+  Under results/<cell>/ it writes a register activity report (how often each register, a stored value, changes), unless turned off.
+  It exits with code 1 if a check fails.
+overview_check: 79b4461f9293
+lines:
+  1: setup
+  43: read_bench
+  68: async_rise_periods
+  88: python_loop
+  89: python_loop/1
+  121: python_loop/2
+  138: main
+  139: main/1
+  171: main/2
+  196: main/3
+  227: main/4
+  259: main/5
+  273: setup#2
+tasks:
+  setup:
+    lines: 1-40
+    hash: 1f7fe510cdb7
+    summary: Imports libraries and project modules, and defines small helpers.
+    check: 58f824c8245c
+    text: |-
+      The docstring (the opening description text) explains usage, options and output files.
+      Standard libraries are imported, plus numpy (numeric arrays) as np and yaml.
+      ROOT is the folder two levels above this file. Its lib folder is added to the import search path.
+      From lib come Struct (circuit model), CFG (settings), Flat (flattened netlist, with all levels merged into one), TimedSim and new_acc (timed simulator and its totals store).
+      Also imported are tp_power_tree, tp_reg_activity, tp_swift, and sta and path (static timing analysis).
+      setTmplt fills placeholders in a text template.
+      dump_yaml writes YAML, using the faster C writer when installed.
+      MSG holds the message texts from CFG.
+  read_bench:
+    lines: 43-65
+    hash: 7a388cf2400c
+    summary: Turns a bench spec into per-period input values and change times.
+    check: 811a7f04921d
+    text: |-
+      Inputs are the spec file path and the list of input names. tools/tp_ports_check.py calls it too.
+      It loads the YAML and reads PER, the period length. A helper evaluates time expressions that may use PER, in ps (picoseconds).
+      Every input starts at value 0.
+      For each timed entry, it finds the period number n. For each listed known input, it stores the value and the time within that period.
+      The number of periods runs through the last period with a stored change. FinishTime, if present, can extend it.
+      For each period, every input gets a default change time: the configured fraction input_arrival_per times PER.
+      Inputs that change in that period get their new value and their own time. Other inputs keep their last value.
+      It returns PER and a list of (values, times) pairs, one per period.
+  async_rise_periods:
+    lines: 68-85
+    hash: 2d8ddc16676a
+    summary: Finds periods where a flip-flop's asynchronous load or clear rises mid-period.
+    check: 7a537f02c23d
+    text: |-
+      Inputs are the flat netlist f, the simulator sim and the vectors (values and change times per period).
+      A flip-flop is a one-bit storage element. An asynchronous (async) load or clear acts on it without waiting for the clock.
+      It collects the nets (wires) connected to the load and clear pins of every flip-flop.
+      It strips the bit suffix, such as [0], so the names match the input names.
+      It returns the set of period numbers k above 0 where one of those inputs has a change time above 0 and value 1.
+      Internal nets never appear among the input times, so they never match.
+      The reason: Struct shows such a load one period late. Differences in these periods are therefore listed apart, not counted as failures.
+  python_loop:
+    lines: 88-135
+    hash: e8a9fbe6126d
+    summary: Simulates every period in Python and checks values and arrival times.
+    check: 3f0601786923
+    text: |-
+      Inputs are the flat netlist f, the Struct model s, the timed simulator sim, the vectors and the period length per. An optional dictionary, changes, collects signal changes for timed waveforms in tools/arch_run.py.
+      The purpose is to run TimedSim (the timed simulator) period by period, compare its values with Struct, and check its arrival times against STA (static timing analysis).
+      It returns the totals, latest arrival per output, latest output time per period, mismatch count, separately listed mismatches, out-of-window count, STA cache (saved results) and count of timed periods.
+      Part 1 sets up, then for each period runs both models and compares values. Part 2, inside the same loop, checks timing and records arrivals, then returns.
+  python_loop/1:
+    lines: 88-120
+    hash: 5dca11fc174a
+    summary: Sets up, runs both models each period, and compares their values.
+    check: b2b65869c7eb
+    text: |-
+      acc is a new store for totals. late holds, for each output, its latest arrival time and period, starting at -1.0 and none.
+      Counters, lists and an STA cache (saved results) start empty. clocks is the set of main and mid clock names.
+      apart is the set of periods where an async (not waiting for the clock) load or clear input rises.
+      For each period, s.step gives Struct's reference values and next state. sim.step runs the timed simulation and adds to acc.
+      For each signal in s.width except clocks, the simulator's bits are joined into a number. Clocks are skipped because the two models treat their values differently.
+      A difference is recorded only if all bits are known. In period 0 (power-up) its name is listed apart. In an apart period it is listed with the period number. Otherwise the mismatch count f3 goes up.
+      If sim.step returns nothing, the current values are saved as changes['init'] (when changes is given), and the loop moves to the next period.
+      Otherwise, when changes is given, every net change is added to changes['events'] with period, half, net and time.
+  python_loop/2:
+    lines: 121-135
+    hash: e5a6f179cba0
+    summary: Checks arrival times against STA and records the latest output arrivals.
+    check: 1abe8204e20a
+    text: |-
+      m counts the periods that reach this point.
+      For each half of the period, a key is built from the half and the input change times. STA runs only for a new key, and its result is reused afterwards.
+      Each changed net's time must lie between STA's earliest and latest times, with a tiny tolerance. If it does not, or STA has no earliest time for the net, outside goes up.
+      tt merges the changes of both halves. For a net in both, the second half's time wins.
+      For each output that changed, late is updated when this time is greater than the stored one, along with the period number.
+      t_rows gets the latest output time of this period, or NaN ("not a number") if no output changed.
+      After the loop, the function returns acc, late, t_rows, f3, f3_pu (the separately listed mismatches), outside, sta_cache and m.
+  main:
+    lines: 138-270
+    hash: b6d285d68dff
+    summary: Runs the circuit timing simulation, checks it, writes reports and prints results.
+    check: f9754f48f017
+    text: |-
+      Inputs are command-line arguments: a netlist (file describing circuit parts and wiring), a bench spec (timed input values) and options.
+      The purpose is to simulate the circuit period by period, check it, and report timing, power and register figures.
+      A register is a stored value in the circuit.
+      Outputs are report files, printed messages and a return code, which is 1 if a check fails and 0 otherwise.
+      The order is: read arguments, load the circuit and run the Python loop; optionally run a port (the same run in another language); write timing reports; write register, power and activity reports; print results and return.
+  main/1:
+    lines: 138-170
+    hash: a90958da9f81
+    summary: Reads arguments, loads the circuit and bench, and runs the Python simulation.
+    check: c8a14514edb7
+    text: |-
+      An argument parser (the `argparse` tool that reads the command line) defines the netlist, bench and options.
+      The options set the number of periods, how the power tree (energy broken down by part) is printed, a Swift run, register activity counting, a port (Swift, Julia or Rust) and a net-change file. A net is a wire in the circuit.
+      The netlist is loaded twice: `Flat` gives a flat form of it, and `Struct` gives the project's other model of the circuit.
+      `read_bench` gives PER (the period length) and the input values per period. These are cut to `--periods`, unless that is 0, and a run message is printed.
+      `TimedSim` creates the timed simulator, and the output names are noted.
+      The mode comes from `--swift`, or is '1' if `--port` is given, or else comes from the environment variable `TP_SWIFT` (a setting from the shell). The port defaults to Swift.
+      If the mode is empty, '0' or 'check', `python_loop` simulates all periods.
+      It returns the accumulated figures, latest output times, per-period times, F3 results (mismatches against `Struct`), values outside STA limits, the STA cache and a count of periods charged for power.
+      STA (static timing analysis) gives earliest and latest arrival times, and the cache stores its results.
+      Net changes are collected if `--net-changes` was given, and written here as JSON (a text data format) only when the mode is empty or '0'.
+  main/2:
+    lines: 171-195
+    hash: c34e92cdf5e9
+    summary: Runs the periods in a port and counts mismatches against Struct.
+    check: e05bfe82cfa5
+    text: |-
+      This part runs when the mode is neither empty nor '0'.
+      It makes a fresh `TimedSim` and creates the output folder under the configured output directory, named after the cell (the circuit) in lower case.
+      `sta_fn` is a helper that runs STA and caches each result, keyed by `h` and the input times. `h` is a number that tells the half periods apart.
+      `tp_swift.run` runs the periods in the chosen port, using that helper. It returns the figures, per-period values and run durations.
+      `Struct` then runs the same inputs as a reference.
+      `async_rise_periods` finds periods where a flip-flop (a one-bit register) has its asynchronous load or clear (acting without waiting for the clock) rise mid-period.
+      Every value that differs from the reference is examined.
+      In the first period (number 0) it is listed as a power-up difference, meaning from the start state.
+      In those asynchronous periods it is listed with its period number, because `Struct` shows the load one period late.
+      Any other difference is counted as an F3 failure.
+  main/3:
+    lines: 196-226
+    hash: ceea9b46ae6f
+    summary: Prints run times, optionally compares Python with the port, adopts port results.
+    check: 6c31d5d4d282
+    text: |-
+      A message gives the port's total time and its export, run, simulation and read times, plus simulation time per period in milliseconds (ms).
+      In 'check' mode, the Python and port results are gathered side by side: figures, latest times, per-period times, outside-STA values and both kinds of F3 result.
+      `tp_swift.compare` lists the differences, and a message shows their number, both run times and the first five.
+      If there is any difference, `main` returns 1 at once, so no reports are written.
+      Otherwise, the port's results replace the Python ones for everything that follows. The count of periods charged becomes the number of periods minus 1.
+      The `else` branch belongs to the mode test in the previous part. When only Python ran, it just prints the Python run time and period count.
+  main/4:
+    lines: 227-258
+    hash: 65d5567d9be2
+    summary: Writes the timing, register, power, per-period and activity reports.
+    check: 4f7ed94d1feb
+    text: |-
+      From the STA cache it takes the first entry as half A, and the matching entry with `h` equal to 1 as half B. A starts at time 0 and B at PER/2.
+      It finds the output with the latest simulated time and the output with the latest STA time. Either may be none.
+      `timing.yaml` (YAML is a text data format) records files, PER, period count and each output's simulated and STA latest times in ps (picoseconds). It also records the STA critical path (the chain of nets giving the latest time).
+      `registers.yaml` lists setup and hold slack (the time margin before and after the clock edge), smallest first.
+      `power.yaml` gives mean energy per period in fJ (femtojoules), mean power in uW (microwatts), energy by cell type, counts and what is not modelled.
+      `periods.npz` (a NumPy array file) stores the latest output time of each period.
+      `tp_power_tree.build` makes the power tree, saved as YAML and HTML (a web page).
+      If register activity is on, it is built from the simulator that matches the mode. A non-empty report is saved as YAML and HTML under the results directory for the cell, not under the output directory.
+  main/5:
+    lines: 259-270
+    hash: 0a8dd623d3cb
+    summary: Prints the summary results and checks, then returns the exit code.
+    check: 776402b9aa7e
+    text: |-
+      It computes the mean total energy per period.
+      It prints the latest output timing with the latest STA time, or a message that there are no timed outputs.
+      It prints energy for inputs, gates, flip-flops, flip-flop nets and leakage (power lost without switching), plus the total and mean power.
+      If there is setup or hold data, it prints the smallest slack of each, with its register, pin and period.
+      It prints counts of transitions (signal changes), grouped, fallback and glitches (brief unwanted pulses).
+      It prints the number of F3 failures and of values outside STA limits, then any power-up or late-load differences.
+      `tp_power_tree.check` checks the tree against the total energy, and the result is printed.
+      It then prints the power tree, the register activity summary if there is one, and the report folder.
+      It returns 1 if there were F3 failures or values outside STA limits, and 0 otherwise.
+  setup#2:
+    lines: 273-274
+    hash: 996c41d794f3
+    summary: Runs main when the file is run as a script.
+    check: bf8f0c963409
+    text: |-
+      The test `__name__ == '__main__'` is true only when the file is run directly, not imported.
+      In that case it calls `main()` with no arguments, so the command line is read.
+      `sys.exit` uses the returned value as the program's exit code, the number reported to the shell.

@@ -1,0 +1,251 @@
+`include "TECH_DIG.inc"
+
+// sch_path: /home/martin/.xschem/verilogParse/lib/std28_lib/km_lib/sch/CORDIC_R16.sch
+// sym_path: /home/martin/.xschem/verilogParse/lib/std28_lib/km_lib/sym/CORDIC_R16.sym
+
+module CORDIC_R16
+#(
+  parameter spiceprefix = X,
+  parameter circuit = "subcirc"
+)
+(
+  input wire [12:0] ZP,
+  input wire REV,
+  input wire INVX,
+  input wire INVY,
+  input wire [19:0] X0,
+  input wire [19:0] Y0,
+  input wire INIT,
+  input wire CLK,
+  output wire [20:0] X,
+  output wire [20:0] Y,
+  input wire VDD,VSS
+);
+wire [13:0] BN ;
+wire NAX ;
+wire NAY ;
+wire NBX ;
+wire NBY ;
+wire [20:0] Y2D ;
+wire [11:0] CKF ;
+wire [13:0] INF ;
+wire [19:0] X1N ;
+wire S16 ;
+wire SA1 ;
+wire SA2 ;
+wire SA4 ;
+wire SB1 ;
+wire SB2 ;
+wire [19:0] Y1D ;
+wire [20:0] XN ;
+wire [13:0] RN ;
+wire [13:0] A_R ;
+wire [19:0] X1 ;
+wire [20:0] X2D ;
+wire [20:0] YN ;
+wire CK ;
+wire S1 ;
+wire S4 ;
+wire [6:0] NEGX ;
+wire A_S1 ;
+wire A_S4 ;
+wire INVX1N ;
+wire INVX2N ;
+wire [6:0] NEGY ;
+wire INVY1N ;
+wire INVY2N ;
+wire [13:0] R ;
+wire [19:0] Y1N ;
+wire [6:0] TWO ;
+wire Z ;
+wire INVX1 ;
+wire INVX2 ;
+wire INVY1 ;
+wire INVY2 ;
+wire [6:0] ONED ;
+wire [6:0] NEGD ;
+wire A_NAX ;
+wire A_NBX ;
+wire [6:0] TWOD ;
+wire [6:0] ONE ;
+wire [19:0] Y1 ;
+wire [7:0] CN ;
+wire [19:0] X1D ;
+wire A_S16 ;
+wire REV1N ;
+wire A_SA1 ;
+wire A_SA2 ;
+wire A_SA4 ;
+wire A_SB1 ;
+wire A_SB2 ;
+wire INB ;
+wire REV1 ;
+
+DG_TILO #( .circuit( "async" ) )  TILO (  Z  ,   { VDD,VSS}    );
+DG_BUF20_1X1 #( .circuit( "async" ) )  CKR (  CLK  ,  CK  ,   { VDD,VSS}    );
+DG_BUF20_1X1 #( .circuit( "async" ) )  CKB_11 (  CK  ,  CKF[11]  ,   { VDD,VSS}    );
+DG_BUF20_1X1 #( .circuit( "async" ) )  CKB_10 (  CK  ,  CKF[10]  ,   { VDD,VSS}    );
+DG_BUF20_1X1 #( .circuit( "async" ) )  CKB_9 (  CK  ,  CKF[9]  ,   { VDD,VSS}    );
+DG_BUF20_1X1 #( .circuit( "async" ) )  CKB_8 (  CK  ,  CKF[8]  ,   { VDD,VSS}    );
+DG_BUF20_1X1 #( .circuit( "async" ) )  CKB_7 (  CK  ,  CKF[7]  ,   { VDD,VSS}    );
+DG_BUF20_1X1 #( .circuit( "async" ) )  CKB_6 (  CK  ,  CKF[6]  ,   { VDD,VSS}    );
+DG_BUF20_1X1 #( .circuit( "async" ) )  CKB_5 (  CK  ,  CKF[5]  ,   { VDD,VSS}    );
+DG_BUF20_1X1 #( .circuit( "async" ) )  CKB_4 (  CK  ,  CKF[4]  ,   { VDD,VSS}    );
+DG_BUF20_1X1 #( .circuit( "async" ) )  CKB_3 (  CK  ,  CKF[3]  ,   { VDD,VSS}    );
+DG_BUF20_1X1 #( .circuit( "async" ) )  CKB_2 (  CK  ,  CKF[2]  ,   { VDD,VSS}    );
+DG_BUF20_1X1 #( .circuit( "async" ) )  CKB_1 (  CK  ,  CKF[1]  ,   { VDD,VSS}    );
+DG_BUF20_1X1 #( .circuit( "async" ) )  CKB_0 (  CK  ,  CKF[0]  ,   { VDD,VSS}    );
+DG_BUF20_1X1 #( .circuit( "async" ) )  INR (  INIT  ,  INB  ,   { VDD,VSS}    );
+DG_BUF20_1X1 #( .circuit( "async" ) )  INBF_13 (  INB  ,  INF[13]  ,   { VDD,VSS}    );
+DG_BUF20_1X1 #( .circuit( "async" ) )  INBF_12 (  INB  ,  INF[12]  ,   { VDD,VSS}    );
+DG_BUF20_1X1 #( .circuit( "async" ) )  INBF_11 (  INB  ,  INF[11]  ,   { VDD,VSS}    );
+DG_BUF20_1X1 #( .circuit( "async" ) )  INBF_10 (  INB  ,  INF[10]  ,   { VDD,VSS}    );
+DG_BUF20_1X1 #( .circuit( "async" ) )  INBF_9 (  INB  ,  INF[9]  ,   { VDD,VSS}    );
+DG_BUF20_1X1 #( .circuit( "async" ) )  INBF_8 (  INB  ,  INF[8]  ,   { VDD,VSS}    );
+DG_BUF20_1X1 #( .circuit( "async" ) )  INBF_7 (  INB  ,  INF[7]  ,   { VDD,VSS}    );
+DG_BUF20_1X1 #( .circuit( "async" ) )  INBF_6 (  INB  ,  INF[6]  ,   { VDD,VSS}    );
+DG_BUF20_1X1 #( .circuit( "async" ) )  INBF_5 (  INB  ,  INF[5]  ,   { VDD,VSS}    );
+DG_BUF20_1X1 #( .circuit( "async" ) )  INBF_4 (  INB  ,  INF[4]  ,   { VDD,VSS}    );
+DG_BUF20_1X1 #( .circuit( "async" ) )  INBF_3 (  INB  ,  INF[3]  ,   { VDD,VSS}    );
+DG_BUF20_1X1 #( .circuit( "async" ) )  INBF_2 (  INB  ,  INF[2]  ,   { VDD,VSS}    );
+DG_BUF20_1X1 #( .circuit( "async" ) )  INBF_1 (  INB  ,  INF[1]  ,   { VDD,VSS}    );
+DG_BUF20_1X1 #( .circuit( "async" ) )  INBF_0 (  INB  ,  INF[0]  ,   { VDD,VSS}    );
+CORDIC_ANGLE #( .circuit( "async" ) )  ANG (  ZP[12:0]   ,  REV  ,  A_SA1  ,  A_SA2  ,  A_SA4  ,  A_SB1  ,  A_SB2  ,  A_S1  ,  A_S4  ,  A_S16  ,  A_NAX  ,  A_NBX  ,  A_R[13:0]   ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RC_12 (  INVX  ,  INF[1]  ,  Z  ,  CKF[6]  ,  INVX1  ,  INVX1N  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RC_11 (  INVY  ,  INF[1]  ,  Z  ,  CKF[6]  ,  INVY1  ,  INVY1N  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RC_10 (  REV  ,  INF[1]  ,  Z  ,  CKF[0]  ,  REV1  ,  REV1N  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RC_9 (  A_NBX  ,  INF[0]  ,  Z  ,  CKF[0]  ,  NBX  ,  NBY  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RC_8 (  A_NAX  ,  INF[0]  ,  Z  ,  CKF[0]  ,  NAX  ,  NAY  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RC_7 (  A_S16  ,  INF[0]  ,  Z  ,  CKF[0]  ,  S16  ,  CN[7]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RC_6 (  A_S4  ,  INF[0]  ,  Z  ,  CKF[0]  ,  S4  ,  CN[6]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RC_5 (  A_S1  ,  INF[0]  ,  Z  ,  CKF[0]  ,  S1  ,  CN[5]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RC_4 (  A_SB2  ,  INF[0]  ,  Z  ,  CKF[0]  ,  SB2  ,  CN[4]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RC_3 (  A_SB1  ,  INF[0]  ,  Z  ,  CKF[0]  ,  SB1  ,  CN[3]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RC_2 (  A_SA4  ,  INF[0]  ,  Z  ,  CKF[0]  ,  SA4  ,  CN[2]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RC_1 (  A_SA2  ,  INF[0]  ,  Z  ,  CKF[0]  ,  SA2  ,  CN[1]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RC_0 (  A_SA1  ,  INF[0]  ,  Z  ,  CKF[0]  ,  SA1  ,  CN[0]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RR_13 (  A_R[13]  ,  INF[2]  ,  Z  ,  CKF[1]  ,  R[13]  ,  RN[13]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RR_12 (  A_R[12]  ,  INF[2]  ,  Z  ,  CKF[1]  ,  R[12]  ,  RN[12]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RR_11 (  A_R[11]  ,  INF[2]  ,  Z  ,  CKF[1]  ,  R[11]  ,  RN[11]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RR_10 (  A_R[10]  ,  INF[2]  ,  Z  ,  CKF[1]  ,  R[10]  ,  RN[10]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RR_9 (  A_R[9]  ,  INF[2]  ,  Z  ,  CKF[1]  ,  R[9]  ,  RN[9]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RR_8 (  A_R[8]  ,  INF[2]  ,  Z  ,  CKF[1]  ,  R[8]  ,  RN[8]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RR_7 (  A_R[7]  ,  INF[2]  ,  Z  ,  CKF[1]  ,  R[7]  ,  RN[7]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RR_6 (  A_R[6]  ,  INF[1]  ,  Z  ,  CKF[1]  ,  R[6]  ,  RN[6]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RR_5 (  A_R[5]  ,  INF[1]  ,  Z  ,  CKF[1]  ,  R[5]  ,  RN[5]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RR_4 (  A_R[4]  ,  INF[1]  ,  Z  ,  CKF[1]  ,  R[4]  ,  RN[4]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RR_3 (  A_R[3]  ,  INF[1]  ,  Z  ,  CKF[1]  ,  R[3]  ,  RN[3]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RR_2 (  A_R[2]  ,  INF[1]  ,  Z  ,  CKF[1]  ,  R[2]  ,  RN[2]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RR_1 (  A_R[1]  ,  INF[1]  ,  Z  ,  CKF[0]  ,  R[1]  ,  RN[1]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RR_0 (  A_R[0]  ,  INF[1]  ,  Z  ,  CKF[0]  ,  R[0]  ,  RN[0]  ,   { VDD,VSS}    );
+CORDIC_ROT1 #( .circuit( "async" ) )  ROT1X (  X0[19:0]   ,  Y0[19:0]   ,  SA1  ,  SA2  ,  SA4  ,  SB1  ,  SB2  ,  S1  ,  S4  ,  S16  ,  NAX  ,  NBX  ,  X1D[19:0]   ,   { VDD,VSS}    );
+CORDIC_ROT1 #( .circuit( "async" ) )  ROT1Y (  Y0[19:0]   ,  X0[19:0]   ,  SA1  ,  SA2  ,  SA4  ,  SB1  ,  SB2  ,  S1  ,  S4  ,  S16  ,  NAY  ,  NBY  ,  Y1D[19:0]   ,   { VDD,VSS}    );
+CORDIC_RECODE #( .circuit( "async" ) )  REC (  R[13:0]   ,  REV1  ,  ONED[6:0]   ,  TWOD[6:0]   ,  NEGD[6:0]   ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX1_19 (  X1D[19]  ,  INF[4]  ,  Z  ,  CKF[3]  ,  X1[19]  ,  X1N[19]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX1_18 (  X1D[18]  ,  INF[4]  ,  Z  ,  CKF[3]  ,  X1[18]  ,  X1N[18]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX1_17 (  X1D[17]  ,  INF[4]  ,  Z  ,  CKF[3]  ,  X1[17]  ,  X1N[17]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX1_16 (  X1D[16]  ,  INF[4]  ,  Z  ,  CKF[3]  ,  X1[16]  ,  X1N[16]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX1_15 (  X1D[15]  ,  INF[4]  ,  Z  ,  CKF[3]  ,  X1[15]  ,  X1N[15]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX1_14 (  X1D[14]  ,  INF[4]  ,  Z  ,  CKF[3]  ,  X1[14]  ,  X1N[14]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX1_13 (  X1D[13]  ,  INF[4]  ,  Z  ,  CKF[3]  ,  X1[13]  ,  X1N[13]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX1_12 (  X1D[12]  ,  INF[4]  ,  Z  ,  CKF[3]  ,  X1[12]  ,  X1N[12]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX1_11 (  X1D[11]  ,  INF[4]  ,  Z  ,  CKF[3]  ,  X1[11]  ,  X1N[11]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX1_10 (  X1D[10]  ,  INF[4]  ,  Z  ,  CKF[3]  ,  X1[10]  ,  X1N[10]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX1_9 (  X1D[9]  ,  INF[3]  ,  Z  ,  CKF[2]  ,  X1[9]  ,  X1N[9]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX1_8 (  X1D[8]  ,  INF[3]  ,  Z  ,  CKF[2]  ,  X1[8]  ,  X1N[8]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX1_7 (  X1D[7]  ,  INF[3]  ,  Z  ,  CKF[2]  ,  X1[7]  ,  X1N[7]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX1_6 (  X1D[6]  ,  INF[3]  ,  Z  ,  CKF[2]  ,  X1[6]  ,  X1N[6]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX1_5 (  X1D[5]  ,  INF[3]  ,  Z  ,  CKF[2]  ,  X1[5]  ,  X1N[5]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX1_4 (  X1D[4]  ,  INF[3]  ,  Z  ,  CKF[2]  ,  X1[4]  ,  X1N[4]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX1_3 (  X1D[3]  ,  INF[3]  ,  Z  ,  CKF[2]  ,  X1[3]  ,  X1N[3]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX1_2 (  X1D[2]  ,  INF[3]  ,  Z  ,  CKF[2]  ,  X1[2]  ,  X1N[2]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX1_1 (  X1D[1]  ,  INF[3]  ,  Z  ,  CKF[2]  ,  X1[1]  ,  X1N[1]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX1_0 (  X1D[0]  ,  INF[3]  ,  Z  ,  CKF[2]  ,  X1[0]  ,  X1N[0]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY1_19 (  Y1D[19]  ,  INF[6]  ,  Z  ,  CKF[5]  ,  Y1[19]  ,  Y1N[19]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY1_18 (  Y1D[18]  ,  INF[6]  ,  Z  ,  CKF[5]  ,  Y1[18]  ,  Y1N[18]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY1_17 (  Y1D[17]  ,  INF[6]  ,  Z  ,  CKF[5]  ,  Y1[17]  ,  Y1N[17]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY1_16 (  Y1D[16]  ,  INF[6]  ,  Z  ,  CKF[5]  ,  Y1[16]  ,  Y1N[16]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY1_15 (  Y1D[15]  ,  INF[6]  ,  Z  ,  CKF[5]  ,  Y1[15]  ,  Y1N[15]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY1_14 (  Y1D[14]  ,  INF[6]  ,  Z  ,  CKF[5]  ,  Y1[14]  ,  Y1N[14]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY1_13 (  Y1D[13]  ,  INF[6]  ,  Z  ,  CKF[5]  ,  Y1[13]  ,  Y1N[13]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY1_12 (  Y1D[12]  ,  INF[6]  ,  Z  ,  CKF[5]  ,  Y1[12]  ,  Y1N[12]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY1_11 (  Y1D[11]  ,  INF[6]  ,  Z  ,  CKF[5]  ,  Y1[11]  ,  Y1N[11]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY1_10 (  Y1D[10]  ,  INF[6]  ,  Z  ,  CKF[5]  ,  Y1[10]  ,  Y1N[10]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY1_9 (  Y1D[9]  ,  INF[5]  ,  Z  ,  CKF[4]  ,  Y1[9]  ,  Y1N[9]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY1_8 (  Y1D[8]  ,  INF[5]  ,  Z  ,  CKF[4]  ,  Y1[8]  ,  Y1N[8]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY1_7 (  Y1D[7]  ,  INF[5]  ,  Z  ,  CKF[4]  ,  Y1[7]  ,  Y1N[7]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY1_6 (  Y1D[6]  ,  INF[5]  ,  Z  ,  CKF[4]  ,  Y1[6]  ,  Y1N[6]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY1_5 (  Y1D[5]  ,  INF[5]  ,  Z  ,  CKF[4]  ,  Y1[5]  ,  Y1N[5]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY1_4 (  Y1D[4]  ,  INF[5]  ,  Z  ,  CKF[4]  ,  Y1[4]  ,  Y1N[4]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY1_3 (  Y1D[3]  ,  INF[5]  ,  Z  ,  CKF[4]  ,  Y1[3]  ,  Y1N[3]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY1_2 (  Y1D[2]  ,  INF[5]  ,  Z  ,  CKF[4]  ,  Y1[2]  ,  Y1N[2]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY1_1 (  Y1D[1]  ,  INF[5]  ,  Z  ,  CKF[4]  ,  Y1[1]  ,  Y1N[1]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY1_0 (  Y1D[0]  ,  INF[5]  ,  Z  ,  CKF[4]  ,  Y1[0]  ,  Y1N[0]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RB_22 (  INVX1  ,  INF[2]  ,  Z  ,  CKF[7]  ,  INVX2  ,  INVX2N  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RB_21 (  INVY1  ,  INF[2]  ,  Z  ,  CKF[7]  ,  INVY2  ,  INVY2N  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RB_20 (  NEGD[6]  ,  INF[2]  ,  Z  ,  CKF[7]  ,  NEGX[6]  ,  NEGY[6]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RB_19 (  NEGD[5]  ,  INF[8]  ,  Z  ,  CKF[7]  ,  NEGX[5]  ,  NEGY[5]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RB_18 (  NEGD[4]  ,  INF[8]  ,  Z  ,  CKF[7]  ,  NEGX[4]  ,  NEGY[4]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RB_17 (  NEGD[3]  ,  INF[8]  ,  Z  ,  CKF[7]  ,  NEGX[3]  ,  NEGY[3]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RB_16 (  NEGD[2]  ,  INF[8]  ,  Z  ,  CKF[7]  ,  NEGX[2]  ,  NEGY[2]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RB_15 (  NEGD[1]  ,  INF[8]  ,  Z  ,  CKF[7]  ,  NEGX[1]  ,  NEGY[1]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RB_14 (  NEGD[0]  ,  INF[8]  ,  Z  ,  CKF[7]  ,  NEGX[0]  ,  NEGY[0]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RB_13 (  TWOD[6]  ,  INF[8]  ,  Z  ,  CKF[7]  ,  TWO[6]  ,  BN[13]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RB_12 (  TWOD[5]  ,  INF[8]  ,  Z  ,  CKF[7]  ,  TWO[5]  ,  BN[12]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RB_11 (  TWOD[4]  ,  INF[8]  ,  Z  ,  CKF[7]  ,  TWO[4]  ,  BN[11]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RB_10 (  TWOD[3]  ,  INF[8]  ,  Z  ,  CKF[6]  ,  TWO[3]  ,  BN[10]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RB_9 (  TWOD[2]  ,  INF[7]  ,  Z  ,  CKF[6]  ,  TWO[2]  ,  BN[9]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RB_8 (  TWOD[1]  ,  INF[7]  ,  Z  ,  CKF[6]  ,  TWO[1]  ,  BN[8]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RB_7 (  TWOD[0]  ,  INF[7]  ,  Z  ,  CKF[6]  ,  TWO[0]  ,  BN[7]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RB_6 (  ONED[6]  ,  INF[7]  ,  Z  ,  CKF[6]  ,  ONE[6]  ,  BN[6]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RB_5 (  ONED[5]  ,  INF[7]  ,  Z  ,  CKF[6]  ,  ONE[5]  ,  BN[5]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RB_4 (  ONED[4]  ,  INF[7]  ,  Z  ,  CKF[6]  ,  ONE[4]  ,  BN[4]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RB_3 (  ONED[3]  ,  INF[7]  ,  Z  ,  CKF[6]  ,  ONE[3]  ,  BN[3]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RB_2 (  ONED[2]  ,  INF[7]  ,  Z  ,  CKF[6]  ,  ONE[2]  ,  BN[2]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RB_1 (  ONED[1]  ,  INF[7]  ,  Z  ,  CKF[6]  ,  ONE[1]  ,  BN[1]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RB_0 (  ONED[0]  ,  INF[7]  ,  Z  ,  CKF[6]  ,  ONE[0]  ,  BN[0]  ,   { VDD,VSS}    );
+CORDIC_ROT2 #( .circuit( "async" ) )  ROT2X (  X1[19:0]   ,  Y1[19:0]   ,  ONE[6:0]   ,  TWO[6:0]   ,  NEGX[6:0]   ,  INVX2  ,  X2D[20:0]   ,   { VDD,VSS}    );
+CORDIC_ROT2 #( .circuit( "async" ) )  ROT2Y (  Y1[19:0]   ,  X1[19:0]   ,  ONE[6:0]   ,  TWO[6:0]   ,  NEGY[6:0]   ,  INVY2  ,  Y2D[20:0]   ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX2_20 (  X2D[20]  ,  INF[11]  ,  Z  ,  CKF[9]  ,  X[20]  ,  XN[20]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX2_19 (  X2D[19]  ,  INF[10]  ,  Z  ,  CKF[9]  ,  X[19]  ,  XN[19]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX2_18 (  X2D[18]  ,  INF[10]  ,  Z  ,  CKF[9]  ,  X[18]  ,  XN[18]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX2_17 (  X2D[17]  ,  INF[10]  ,  Z  ,  CKF[9]  ,  X[17]  ,  XN[17]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX2_16 (  X2D[16]  ,  INF[10]  ,  Z  ,  CKF[9]  ,  X[16]  ,  XN[16]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX2_15 (  X2D[15]  ,  INF[10]  ,  Z  ,  CKF[9]  ,  X[15]  ,  XN[15]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX2_14 (  X2D[14]  ,  INF[10]  ,  Z  ,  CKF[9]  ,  X[14]  ,  XN[14]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX2_13 (  X2D[13]  ,  INF[10]  ,  Z  ,  CKF[9]  ,  X[13]  ,  XN[13]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX2_12 (  X2D[12]  ,  INF[10]  ,  Z  ,  CKF[9]  ,  X[12]  ,  XN[12]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX2_11 (  X2D[11]  ,  INF[10]  ,  Z  ,  CKF[9]  ,  X[11]  ,  XN[11]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX2_10 (  X2D[10]  ,  INF[10]  ,  Z  ,  CKF[9]  ,  X[10]  ,  XN[10]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX2_9 (  X2D[9]  ,  INF[9]  ,  Z  ,  CKF[8]  ,  X[9]  ,  XN[9]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX2_8 (  X2D[8]  ,  INF[9]  ,  Z  ,  CKF[8]  ,  X[8]  ,  XN[8]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX2_7 (  X2D[7]  ,  INF[9]  ,  Z  ,  CKF[8]  ,  X[7]  ,  XN[7]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX2_6 (  X2D[6]  ,  INF[9]  ,  Z  ,  CKF[8]  ,  X[6]  ,  XN[6]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX2_5 (  X2D[5]  ,  INF[9]  ,  Z  ,  CKF[8]  ,  X[5]  ,  XN[5]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX2_4 (  X2D[4]  ,  INF[9]  ,  Z  ,  CKF[8]  ,  X[4]  ,  XN[4]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX2_3 (  X2D[3]  ,  INF[9]  ,  Z  ,  CKF[8]  ,  X[3]  ,  XN[3]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX2_2 (  X2D[2]  ,  INF[9]  ,  Z  ,  CKF[8]  ,  X[2]  ,  XN[2]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX2_1 (  X2D[1]  ,  INF[9]  ,  Z  ,  CKF[8]  ,  X[1]  ,  XN[1]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RX2_0 (  X2D[0]  ,  INF[9]  ,  Z  ,  CKF[8]  ,  X[0]  ,  XN[0]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY2_20 (  Y2D[20]  ,  INF[11]  ,  Z  ,  CKF[11]  ,  Y[20]  ,  YN[20]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY2_19 (  Y2D[19]  ,  INF[13]  ,  Z  ,  CKF[11]  ,  Y[19]  ,  YN[19]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY2_18 (  Y2D[18]  ,  INF[13]  ,  Z  ,  CKF[11]  ,  Y[18]  ,  YN[18]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY2_17 (  Y2D[17]  ,  INF[13]  ,  Z  ,  CKF[11]  ,  Y[17]  ,  YN[17]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY2_16 (  Y2D[16]  ,  INF[13]  ,  Z  ,  CKF[11]  ,  Y[16]  ,  YN[16]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY2_15 (  Y2D[15]  ,  INF[13]  ,  Z  ,  CKF[11]  ,  Y[15]  ,  YN[15]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY2_14 (  Y2D[14]  ,  INF[13]  ,  Z  ,  CKF[11]  ,  Y[14]  ,  YN[14]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY2_13 (  Y2D[13]  ,  INF[13]  ,  Z  ,  CKF[11]  ,  Y[13]  ,  YN[13]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY2_12 (  Y2D[12]  ,  INF[13]  ,  Z  ,  CKF[11]  ,  Y[12]  ,  YN[12]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY2_11 (  Y2D[11]  ,  INF[13]  ,  Z  ,  CKF[11]  ,  Y[11]  ,  YN[11]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY2_10 (  Y2D[10]  ,  INF[13]  ,  Z  ,  CKF[11]  ,  Y[10]  ,  YN[10]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY2_9 (  Y2D[9]  ,  INF[12]  ,  Z  ,  CKF[10]  ,  Y[9]  ,  YN[9]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY2_8 (  Y2D[8]  ,  INF[12]  ,  Z  ,  CKF[10]  ,  Y[8]  ,  YN[8]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY2_7 (  Y2D[7]  ,  INF[12]  ,  Z  ,  CKF[10]  ,  Y[7]  ,  YN[7]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY2_6 (  Y2D[6]  ,  INF[12]  ,  Z  ,  CKF[10]  ,  Y[6]  ,  YN[6]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY2_5 (  Y2D[5]  ,  INF[12]  ,  Z  ,  CKF[10]  ,  Y[5]  ,  YN[5]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY2_4 (  Y2D[4]  ,  INF[12]  ,  Z  ,  CKF[10]  ,  Y[4]  ,  YN[4]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY2_3 (  Y2D[3]  ,  INF[12]  ,  Z  ,  CKF[10]  ,  Y[3]  ,  YN[3]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY2_2 (  Y2D[2]  ,  INF[12]  ,  Z  ,  CKF[10]  ,  Y[2]  ,  YN[2]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY2_1 (  Y2D[1]  ,  INF[12]  ,  Z  ,  CKF[10]  ,  Y[1]  ,  YN[1]  ,   { VDD,VSS}    );
+DG_DX_4X2 #( .circuit( "sync" ) )  RY2_0 (  Y2D[0]  ,  INF[12]  ,  Z  ,  CKF[10]  ,  Y[0]  ,  YN[0]  ,   { VDD,VSS}    );
+endmodule

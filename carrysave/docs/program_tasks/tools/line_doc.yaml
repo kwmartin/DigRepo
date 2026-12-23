@@ -1,0 +1,107 @@
+program: tools/line_doc.py
+analyzed: '2026-12-18'
+machine: g22
+model: sonnet
+source: 35384cb8a4b8
+complete: true
+overview: |-
+  The program takes a Markdown document, a Python program file, and an optional --update flag. The document quotes program lines as **N: `line`**, has headings for each def, line references, and blocks of the program's output.
+  With --update, it first renumbers the quotes, references and headings, and reruns the program to refresh the output blocks.
+  It then always checks the document and prints each problem found, followed by a summary count of lines and functions explained.
+  It exits with code 1 if any problem was found, otherwise 0.
+overview_check: ff2e988cb550
+lines:
+  1: setup
+  24: defs
+  36: output
+  41: update
+  60: check
+  78: main
+  89: setup#2
+tasks:
+  setup:
+    lines: 1-21
+    hash: aeccc9258349
+    summary: Imports modules and defines four regular expressions for quotes, named headings, line references and
+      output blocks.
+    check: 86adc67ec52e
+    text: |-
+      Line 1 is a shebang, which lets the file run as a script on Unix. Lines 2 to 14 are the module docstring (a string that documents the file); main later uses its first line as the help description.
+      Line 15 imports argparse (command-line options), ast (parses Python code into a tree), difflib (finds matching parts of two sequences), re (regular expressions, patterns for matching text), subprocess (runs other programs) and sys (interpreter details and exit).
+      Line 16 imports Path, for file paths.
+      QUOTE matches a whole line shaped like **N: `text`**. It captures the number, the run of backticks, and the quoted text. The backtick run must repeat at the end. re.M makes ^ and $ work per line.
+      NAMED matches `name` (line N), capturing the name (word characters and dots) and the number.
+      REF matches "line" or "lines" followed by numbers joined by ", ", " to " or " and ".
+      BLOCK matches an <!-- output: ARGS --> comment, then a line of three backticks, the block body, and a closing line of three backticks. re.S lets . match newlines.
+  defs:
+    lines: 24-33
+    hash: d34735d1810f
+    summary: Returns a dictionary mapping each function or class name to its line number.
+    check: b4930872530b
+    text: |-
+      Input: src, the program's source text.
+      It parses src into a syntax tree with ast.parse. The inner function walk goes through a list of statements. For each function or class definition it stores the name in found with its line number (lineno). The key has the outer names as a prefix, joined with dots.
+      Then walk calls itself on that definition's body, with the name plus a dot as the new prefix. So nested items get names like outer.inner.
+      It starts with the top-level statements and an empty prefix, and returns found.
+      The docstring says "def", but classes are included too.
+  output:
+    lines: 36-38
+    hash: 205c22d9229a
+    summary: Runs the program with given arguments and returns its combined output without surrounding newlines.
+    check: e52a731823ba
+    text: |-
+      Inputs: prog, the program path, and args, a string of arguments.
+      It runs the current Python interpreter (sys.executable) on prog, with args split on whitespace. Output is captured as text. Standard input is set to DEVNULL (an empty source), so the program cannot wait for typed input.
+      It joins standard output and standard error, then removes newlines from both ends of the result.
+      This gives the "output" the document should show for those arguments.
+  update:
+    lines: 41-57
+    hash: 082b281b2292
+    summary: Renumbers quotes, references and headings in the document, and refreshes output blocks; returns the
+      new text.
+    check: eaffb46b6abb
+    text: |-
+      Inputs: doc (document text), src (program text), prog (program path).
+      1. It collects each quote as a pair of its old number and its quoted text. It splits src into lines.
+      2. difflib.SequenceMatcher compares the list of quoted texts with the program lines. For each matching block, new maps each old number to its new line number (index plus 1). Autojunk is off, so no items are ignored as too common.
+      3. at turns a matched number into its new number as text; an unmatched number stays unchanged.
+      4. It gets the current def lines with defs.
+      5. For each document line: if it is a quote, it is rewritten with the new number. Otherwise the numbers in each line reference are replaced using at, and each `name` (line N) gets the name's current line, keeping the old number if the name is not found.
+      6. It joins the lines and replaces each output block's body with the program's current output for that block's arguments, with a newline added.
+      Quotes whose text changed are not matched, so they keep their old numbers.
+  check:
+    lines: 60-75
+    hash: 3950d48e833a
+    summary: Compares the document with the program and returns a list of problems plus counts.
+    check: f0163f5108c3
+    text: |-
+      Inputs: doc, src, prog.
+      It sets up the program's lines, its def names, an empty problem list and a set of quoted numbers.
+      For each quote, it records the number. It reports a problem if the number is past the end or the quoted text differs from that program line.
+      It reports every non-blank program line that is not quoted.
+      For each `name` (line N), if the name is a known def and the number is wrong, it reports it.
+      It collects names that appear in heading lines (starting with #), and reports each def without a heading.
+      It reports any number in a line reference larger than the program's line count.
+      It reports each output block whose text differs from the program's current output plus a newline.
+      Last, it reports if the count of "<!-- output:" comments differs from the count of complete blocks.
+      It returns the problems, the number of distinct quoted lines, and the number of defs.
+  main:
+    lines: 78-86
+    hash: 05be8d294bed
+    summary: Reads command-line options, optionally updates the document, checks it, prints results and exits.
+    check: 957980efd7ce
+    text: |-
+      It builds an argument parser, described by the first line of the docstring. It takes a doc path, a program path and an optional --update flag.
+      It reads the program text.
+      If --update is set, it writes the updated document back to the file.
+      It then reads the document again (so the update is included) and runs check.
+      It prints each problem on its own line, then a summary: the document name, the counts of lines and functions explained, and the number of problems.
+      It exits with status 1 if there were problems, otherwise 0.
+  setup#2:
+    lines: 89-90
+    hash: ca1d766e1f08
+    summary: Runs main only when the file is executed directly.
+    check: 0438e8dcdad6
+    text: |-
+      The test on line 89 is true only when the file is run as a script, not when it is imported by another module.
+      In that case it calls main, which handles the whole job. The result of main is never returned: main ends the process itself with sys.exit.

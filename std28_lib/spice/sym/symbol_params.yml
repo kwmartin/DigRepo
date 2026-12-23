@@ -1,0 +1,9 @@
+# Parameters for xschem subcircuit symbols in this directory.
+# See diglib28/sym/symbol_params.yml for the field reference and
+# SPICE_SUBCKT_PARAMS_PLAN.md for the design.
+symbols: []
+
+# idiode is hand-written (spice_sym_def with its own .subckt carrying
+# gd=20.0); never retemplated by fix_circuit_params.py.
+manual:
+  - idiode

@@ -1,0 +1,57 @@
+// sch_path: /home/martin/.xschem/dig_lib/Accum.sch
+`timescale 1s / 10fs
+module Accum
+(
+  output reg [15:0] R0_,
+  input wire [19:0] RIN,
+  input wire [15:0] SET,
+  input wire INIT,
+  input wire CLK
+);
+
+rgstr
+#(
+.nbits ( 16 ) ,
+.nregs ( 1 ) ,
+.circuit ( "sync" )
+)
+R0 ( 
+ .IN( RIN[15:0] ),
+ .INIT( INIT ),
+ .QP( R0_[15:0] ),
+ .SET( SET[15:0] ),
+ .CLK( CLK )
+);
+
+
+// subcirc //
+endmodule
+
+
+[ [ [ 'module',
+      'Accum',
+      '(',
+      [ ['output', 'reg', '[', '15', ':', '0', ']', ['R0_']],
+        ['input', 'wire', '[', '19', ':', '0', ']', ['RIN']],
+        ['input', 'wire', '[', '15', ':', '0', ']', ['SET']],
+        ['input', 'wire', ['INIT']],
+        ['input', 'wire', ['CLK']]],
+      ')',
+      ';'],
+    [ [ 'rgstr',
+        [ '#',
+          '(',
+          [ ['.nbits', '(', '16', ')'],
+            ['.nregs', '(', '1', ')'],
+            ['.circuit', '(', '"sync"', ')']],
+          ')'],
+        [ ['R0'],
+          [ '(',
+            ['.', 'IN', '(', ['RIN', ['[', '15', '0', ']']], ')'],
+            ['.', 'INIT', '(', ['INIT'], ')'],
+            ['.', 'QP', '(', ['R0_', ['[', '15', '0', ']']], ')'],
+            ['.', 'SET', '(', ['SET', ['[', '15', '0', ']']], ')'],
+            ['.', 'CLK', '(', ['CLK'], ')'],
+            ')']],
+        ';']],
+    'endmodule']]

@@ -1,0 +1,227 @@
+# Written by sta_margin.py (plan ~/.claude/plans/sta-margin-for-clock-gating.md); do not edit.
+dut: KM_CNTR8D
+testbench: TST_CNTR8D
+date: '2026-11-21'
+period_ps: 150.0
+kmargin: 0.25
+delay_index: 1
+borrowed_sync_timing:
+  TLDR_6X2: TDR_6X2
+  TLDER_6X2: TDER_6X2
+vcd: /home/martin/.xschem/simulations/tst_cntr8d_tb.vcd
+cycles: 260
+models:
+- TLDR_6X2 -> TLDR_6X2 (DG_TDR_6X2 variant TLDR_6X2), twin -> TLDER_6X2 (DG_TDER_6X2 variant TLDER_6X2)
+n: 1
+all_recommended_together:
+  margin_ps: 18.754
+  at: CNTR0/TLD3/L
+groups:
+- bits:
+  - CNTR1/TLD3
+  n: 1
+  scope:
+  - 0
+  - 0
+  - 1
+  - 14
+  cell: TLDR_6X2
+  twin: TLDER_6X2
+  gated_already: false
+  margin_ps: 45.094
+  activity: 0.012
+  margin_gated_own_ps: 18.315
+  margin_gated_design_ps: 18.315
+  limited_by: CNTR1/TLD3/L
+  timing_ok: true
+  clock_duty: 0.998
+  break_even_activity: 0.187
+  energy_model_borrowed: false
+  p_idle: 0.988
+  power_ungated_uw: 16.506
+  power_gated_uw: 5.056
+  saved_uw: 11.451
+  saved_pct: 69.37
+  recommended: true
+- bits:
+  - CNTR1/TLD2
+  n: 1
+  scope:
+  - 0
+  - 0
+  - 1
+  - 13
+  cell: TLDR_6X2
+  twin: TLDER_6X2
+  gated_already: false
+  margin_ps: 45.094
+  activity: 0.019
+  margin_gated_own_ps: 17.784
+  margin_gated_design_ps: 17.784
+  limited_by: CNTR1/TLD2/L
+  timing_ok: true
+  clock_duty: 0.998
+  break_even_activity: 0.187
+  energy_model_borrowed: false
+  p_idle: 0.981
+  power_ungated_uw: 17.005
+  power_gated_uw: 6.057
+  saved_uw: 10.948
+  saved_pct: 64.379
+  recommended: true
+- bits:
+  - CNTR1/TLD1
+  n: 1
+  scope:
+  - 0
+  - 0
+  - 1
+  - 12
+  cell: TLDR_6X2
+  twin: TLDER_6X2
+  gated_already: false
+  margin_ps: 45.094
+  activity: 0.035
+  margin_gated_own_ps: 17.784
+  margin_gated_design_ps: 17.784
+  limited_by: CNTR1/TLD1/L
+  timing_ok: true
+  clock_duty: 0.998
+  break_even_activity: 0.187
+  energy_model_borrowed: false
+  p_idle: 0.965
+  power_ungated_uw: 18.003
+  power_gated_uw: 8.061
+  saved_uw: 9.943
+  saved_pct: 55.228
+  recommended: true
+- bits:
+  - CNTR1/TLD0
+  n: 1
+  scope:
+  - 0
+  - 0
+  - 1
+  - 11
+  cell: TLDR_6X2
+  twin: TLDER_6X2
+  gated_already: false
+  margin_ps: 45.094
+  activity: 0.065
+  margin_gated_own_ps: 17.784
+  margin_gated_design_ps: 17.784
+  limited_by: CNTR1/TLD0/L
+  timing_ok: true
+  clock_duty: 0.998
+  break_even_activity: 0.187
+  energy_model_borrowed: false
+  p_idle: 0.935
+  power_ungated_uw: 19.999
+  power_gated_uw: 12.067
+  saved_uw: 7.933
+  saved_pct: 39.665
+  recommended: true
+- bits:
+  - CNTR0/TLD3
+  n: 1
+  scope:
+  - 0
+  - 0
+  - 0
+  - 14
+  cell: TLDR_6X2
+  twin: TLDER_6X2
+  gated_already: false
+  margin_ps: 45.094
+  activity: 0.127
+  margin_gated_own_ps: 17.784
+  margin_gated_design_ps: 17.784
+  limited_by: CNTR0/TLD3/L
+  timing_ok: true
+  clock_duty: 0.998
+  break_even_activity: 0.187
+  energy_model_borrowed: false
+  p_idle: 0.873
+  power_ungated_uw: 23.991
+  power_gated_uw: 20.079
+  saved_uw: 3.912
+  saved_pct: 16.307
+  recommended: true
+- bits:
+  - CNTR0/TLD2
+  n: 1
+  scope:
+  - 0
+  - 0
+  - 0
+  - 13
+  cell: TLDR_6X2
+  twin: TLDER_6X2
+  gated_already: false
+  margin_ps: 45.094
+  activity: 0.25
+  margin_gated_own_ps: 17.784
+  margin_gated_design_ps: 17.784
+  limited_by: CNTR0/TLD2/L
+  timing_ok: true
+  clock_duty: 0.998
+  break_even_activity: 0.187
+  energy_model_borrowed: false
+  p_idle: 0.75
+  power_ungated_uw: 31.975
+  power_gated_uw: 36.104
+  saved_uw: -4.128
+  saved_pct: -12.911
+  recommended: false
+- bits:
+  - CNTR0/TLD1
+  n: 1
+  scope:
+  - 0
+  - 0
+  - 0
+  - 12
+  cell: TLDR_6X2
+  twin: TLDER_6X2
+  gated_already: false
+  margin_ps: 45.094
+  activity: 0.5
+  margin_gated_own_ps: 17.784
+  margin_gated_design_ps: 17.784
+  limited_by: CNTR0/TLD1/L
+  timing_ok: true
+  clock_duty: 0.998
+  break_even_activity: 0.187
+  energy_model_borrowed: false
+  p_idle: 0.5
+  power_ungated_uw: 48.193
+  power_gated_uw: 68.654
+  saved_uw: -20.461
+  saved_pct: -42.457
+  recommended: false
+- bits:
+  - CNTR0/TLD0
+  n: 1
+  scope:
+  - 0
+  - 0
+  - 0
+  - 11
+  cell: TLDR_6X2
+  twin: TLDER_6X2
+  gated_already: false
+  margin_ps: 45.094
+  activity: 0.996
+  margin_gated_own_ps: 17.784
+  margin_gated_design_ps: 17.784
+  limited_by: CNTR0/TLD0/L
+  timing_ok: true
+  clock_duty: 0.998
+  break_even_activity: 0.187
+  energy_model_borrowed: false
+  p_idle: 0.004
+  power_ungated_uw: 80.378
+  power_gated_uw: 133.254
+  saved_uw: -52.876
+  saved_pct: -65.783
+  recommended: false

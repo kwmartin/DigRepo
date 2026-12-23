@@ -1,0 +1,110 @@
+# CORDIC4 (CORDIC_R16B) uses the same arithmetic in CORDIC_ROT1B (dsp/cordic/cordic_rot1b.yml), with 23 fraction bits.
+# One half of stage 1 of the Cordic rotation: the cell CORDIC_ROT1 (dsp/cordic/cordic_rot1.yml), drawn as a
+# signal-flow graph by tools/sfg_draw.py (docs/procedures/sfg_figures.md); its place in stage 1 is the block "half" of
+# dsp/cordic/cordic_stage1_sfg.yml. The mathematical form of the cell, not its gates:
+#   S = M + a OT / 2^8 + b OT / 2^8 - (sq1 + sq2 + sq3) M / 2^17
+# M = the output's own input (Y0 for Y1), OT = the other one (X0 for Y1). a, b: the two shifted copies of OT (cell
+# instances SELA, SELB with XA, XB for the sign); sq1, sq2, sq3: the three d^2 rows (instances Q1, Q2, Q3), summed in
+# CSA_B. All five come from the decoder in CORDIC_ANGLE (dsp/cordic/cordic_angle.yml); for X1 it gives -a, -b.
+#   vy tools/sfg_draw.py dsp/cordic/cordic_half_sfg.yml --check
+
+block: {name: CORDIC_HALF_SFG}
+
+coeffs:
+  ka: {expr: a/256, label: "a·2^{−8}"}
+  kb: {expr: b/256, label: "b·2^{−8}"}
+  q1: {expr: sq1/131072, label: "sq_{1}·2^{−17}"}
+  q2: {expr: sq2/131072, label: "sq_{2}·2^{−17}"}
+  q3: {expr: sq3/131072, label: "sq_{3}·2^{−17}"}
+  k8: {expr: 1/256, label: "2^{−8}"}          # the figure's fixed shifts (a, b, sq1-sq3 are its control inputs)
+  k17: {expr: 1/131072, label: "2^{−17}"}
+
+inputs:
+  - {name: M, width: 20}
+  - {name: OT, width: 20}
+outputs:
+  - {name: S, from: s_d}
+registers: {}
+
+operations:
+  - {name: ra, op: coef, coeff: ka, in: OT, out: ra}
+  - {name: rb, op: coef, coeff: kb, in: OT, out: rb}
+  - {name: r1, op: coef, coeff: q1, in: M, out: r1}
+  - {name: r2, op: coef, coeff: q2, in: M, out: r2}
+  - {name: r3, op: coef, coeff: q3, in: M, out: r3}
+  - {name: csa, op: csa, plus: [M, ra, rb], minus: [r1, r2, r3], out: [sm, cr]}
+  - {name: cpa, op: cpa, in: [sm, cr], out: s_d}
+
+# --check also proves S against the half's function (the Y half; the X half has -d) in every row of decode: the
+# decoder's a, b, sq1, sq2, sq3 for each d (as in cordic_stage1_sfg.yml)
+function:
+  S: "M + (1 - 2*rev)*d*OT/256 - d**2*M/131072"
+decode:
+  symbols: [d, rev, a, b, sq1, sq2, sq3]
+  over: {d: [-6, 6], rev: [0, 1]}
+  define:
+    a: "(1 - 2*rev)*((d > 0) - (d < 0))*[0, 1, 2, 4, 4, 4, 4][abs(d)]"
+    b: "(1 - 2*rev)*((d > 0) - (d < 0))*[0, 0, 0, -1, 0, 1, 2][abs(d)]"
+    sq1: "[0, 1, 0, 1, 0, 1, 0][abs(d)]"
+    sq2: "[0, 0, 4, 8, 0, 8, 4][abs(d)]"
+    sq3: "[0, 0, 0, 0, 16, 16, 32][abs(d)]"
+
+figure:
+  grid: 0.25
+  out: out/figures/cordic_half_sfg
+  doc_png: docs/figures/cordic_half_sfg.png
+  # a, b, sq1, sq2, sq3 are control inputs (from the decoder, cordic_stage1_sfg.yml); each "×" takes a power of 2
+  # (or 0), so it is a choice of shifted copies, not a multiplier; 2^-8 and 2^-17 are fixed shifts
+  nodes:
+    M:   {type: input, at: [2, 26], label: M, net: M}
+    P1:  {type: dot, at: [8, 26]}
+    P2:  {type: dot, at: [12, 26]}
+    P3:  {type: dot, at: [16, 26]}
+    sq1: {type: input, at: [26, -4], label: "sq_{1}", symbol: sq1}
+    sq2: {type: input, at: [26, 6], label: "sq_{2}", symbol: sq2}
+    sq3: {type: input, at: [26, 14], label: "sq_{3}", symbol: sq3}
+    X1:  {type: mult, at: [26, 2]}
+    X2:  {type: mult, at: [26, 10]}
+    X3:  {type: mult, at: [26, 18]}
+    AQ:  {type: adder, at: [34, 10]}
+    A:   {type: adder, at: [44, 26]}
+    S:   {type: output, at: [50, 26], label: S, net: S}
+    OT:  {type: input, at: [2, 40], label: OT, net: OT}
+    PO:  {type: dot, at: [12, 40]}
+    b:   {type: input, at: [26, 30], label: b, symbol: b}
+    a:   {type: input, at: [26, 45], label: a, symbol: a}
+    XB:  {type: mult, at: [26, 34]}
+    XA:  {type: mult, at: [26, 40]}
+    AO:  {type: adder, at: [34, 40]}
+  branches:
+    - {from: M, to: P1}
+    - {from: P1, to: P2}
+    - {from: P2, to: P3}
+    - {from: P3, to: A}
+    - {from: P1, to: X1, via: [[8, 2]]}
+    - {from: P2, to: X2, via: [[12, 10]]}
+    - {from: P3, to: X3, via: [[16, 18]]}
+    - {from: sq1, to: X1}
+    - {from: sq2, to: X2}
+    - {from: sq3, to: X3}
+    - {from: X1, to: AQ, via: [[34, 2]]}
+    - {from: X2, to: AQ}
+    - {from: X3, to: AQ, via: [[34, 18]]}
+    - {from: AQ, to: A, via: [[44, 10]], sign: '-', gain: k17}
+    - {from: OT, to: PO}
+    - {from: PO, to: XA}
+    - {from: PO, to: XB, via: [[12, 34]]}
+    - {from: b, to: XB}
+    - {from: a, to: XA}
+    - {from: XB, to: AO, via: [[34, 34]]}
+    - {from: XA, to: AO}
+    - {from: AO, to: A, via: [[44, 40]], gain: k8}
+    - {from: A, to: S}
+  notes:
+    - at: [2, 50]
+      lines:
+        - "a = 0, ±1, ±1<<1, ±1<<2;  b = 0, ±1, ±1<<1;  a + b = d, −d when REV = 1  (−a, −b in the half for X_{1}); all 0 when d = 0"
+        - "sq_{1} = 1 when |d| = 1, 3, 5;  0 otherwise"
+        - "sq_{2} = 1<<2 when |d| = 2, 6;  1<<3 when |d| = 3, 5;  0 otherwise"
+        - "sq_{3} = 1<<4 when |d| = 4, 5;  1<<5 when |d| = 6;  0 otherwise"
+        - "sq_{1} + sq_{2} + sq_{3} = d^{2};  each × is a choice of shifted copies (a power of 2, or 0), not a multiplier"

@@ -1,0 +1,12 @@
+# /home/martin/.config/systemd/user/cell-calibration.service
+# What the timer runs: re-calibrate every leaf cell that is missing or out of date, report the numbers
+# that changed by more than 25 % (designer, 2026-11-20). Nothing is committed.
+# Report: SimLib/results/nightly_calibration/latest.md. Output: journalctl --user -u cell-calibration
+[Unit]
+Description=Re-calibrate leaf cells against SPICE (SimLib nightly_calibration.py)
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/martin/IC_Design/Testbenches/NgSpice/SimLib
+ExecStart=/home/Dropbox/programming/Python/lib/venv312/bin/python3 /home/martin/IC_Design/Testbenches/NgSpice/SimLib/nightly_calibration.py
+Nice=10

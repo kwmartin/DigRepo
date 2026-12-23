@@ -1,0 +1,66 @@
+# KM_SGNLQD (designer 2026-12-20): the signal quadrant sgnlQd (0..3) of a complex signal SIGR + jSIGQ, exactly as
+# CmplxMlt's mult() picks it (Sources/TwosCmplt/cmplx_mult.swift) - the zero-aware version. The quadrant decides the
+# input rotation of the bit-exact multiplier KM_CMPLX_MULT5. Cases (rn = SIGR[19], qn = SIGQ[19], zr = (SIGR==0),
+# zq = (SIGQ==0)):
+#   c0 (sgnlQd 0): rn==0 and not c1/c3        (rsig > 0, qsig >= 0)   no rotation
+#   c1 (sgnlQd 1): (rn | zr) & ~qn & ~zq       (rsig <= 0, qsig > 0)    -> (qsig, -rsig)
+#   c2 (sgnlQd 2): rn & (qn | zq)              (rsig < 0, qsig <= 0)    -> (-rsig, -qsig)
+#   c3 (sgnlQd 3): ~rn & qn                    (rsig >= 0, qsig < 0)    -> (-qsig, rsig)
+#   sgnlQd[0] = c1 | c3 ; sgnlQd[1] = c2 | c3.
+# The zero detect matters: the sign-bit-only quadrant diverges from CmplxMlt on 231 of 6800 zero-component inputs
+# (a rounding tie), so a component equal to 0 must be told apart from a positive/negative one. 20-bit zero detect =
+# three KM_DTCT_ZERO (8+8+4, the top chunk's D[7:4] tied to Z) ANDed. AND2 = NAND2+INV, OR2 = NOR2+INV.
+block: {name: KM_SGNLQD, desc: "signal quadrant sgnlQd 0..3, zero-aware (CmplxMlt mult case logic)", circuit: comb}
+inputs:
+  - {name: SIGR, width: 20}
+  - {name: SIGQ, width: 20}
+outputs:
+  - {name: QD, width: 2}
+cells:
+  KM_DTCT_ZERO: {sym: km_lib/sym/KM_DTCT_ZERO.sym, model: dtct_zero}
+  NAND2_2X1:    {sym: diglib28/sym/NAND2_2X1.sym, model: nand2}
+  NOR2_2X1:     {sym: diglib28/sym/NOR2_2X1.sym, model: nor2}
+  INV1_1X1:     {sym: diglib28/sym/INV1_1X1.sym, model: inv}
+  TI_LO:        {sym: diglib28/sym/TI_LO.sym, model: tilo}
+instances:
+  - {name: TILO_Z, cell: TI_LO, level: 0, pins: {OUT: "Z"}, note: "zero for the 4-bit top chunk's D[7:4]"}
+  # zr = (SIGR == 0): chunks SIGR[7:0], SIGR[15:8], SIGR[19:16], ANDed
+  - {name: ZR0, cell: KM_DTCT_ZERO, level: 0, pins: {D: "SIGR[7:0]", ZERO: "zr0"}}
+  - {name: ZR1, cell: KM_DTCT_ZERO, level: 0, pins: {D: "SIGR[15:8]", ZERO: "zr1"}}
+  - {name: ZR2, cell: KM_DTCT_ZERO, level: 0, pins: {D: "{4{Z}, SIGR[19:16]}", ZERO: "zr2"}}
+  - {name: ZRA, cell: NAND2_2X1, level: 1, pins: {A: "zr0", B: "zr1", OUT: "zr01n"}}
+  - {name: ZRB, cell: INV1_1X1, level: 1, pins: {IN: "zr01n", OUT: "zr01"}}
+  - {name: ZRC, cell: NAND2_2X1, level: 2, pins: {A: "zr01", B: "zr2", OUT: "zrn"}}
+  - {name: ZRD, cell: INV1_1X1, level: 2, pins: {IN: "zrn", OUT: "zr"}}
+  # zq = (SIGQ == 0)
+  - {name: ZQ0, cell: KM_DTCT_ZERO, level: 0, pins: {D: "SIGQ[7:0]", ZERO: "zq0"}}
+  - {name: ZQ1, cell: KM_DTCT_ZERO, level: 0, pins: {D: "SIGQ[15:8]", ZERO: "zq1"}}
+  - {name: ZQ2, cell: KM_DTCT_ZERO, level: 0, pins: {D: "{4{Z}, SIGQ[19:16]}", ZERO: "zq2"}}
+  - {name: ZQA, cell: NAND2_2X1, level: 1, pins: {A: "zq0", B: "zq1", OUT: "zq01n"}}
+  - {name: ZQB, cell: INV1_1X1, level: 1, pins: {IN: "zq01n", OUT: "zq01"}}
+  - {name: ZQC, cell: NAND2_2X1, level: 2, pins: {A: "zq01", B: "zq2", OUT: "zqn"}}
+  - {name: ZQD, cell: INV1_1X1, level: 2, pins: {IN: "zqn", OUT: "zq"}}
+  # inversions rnN = ~rn, qnN = ~qn, zqN = ~zq
+  - {name: IRN, cell: INV1_1X1, level: 1, pins: {IN: "SIGR[19]", OUT: "rnN"}}
+  - {name: IQN, cell: INV1_1X1, level: 1, pins: {IN: "SIGQ[19]", OUT: "qnN"}}
+  - {name: IQZ, cell: INV1_1X1, level: 3, pins: {IN: "zq", OUT: "zqN"}}
+  # c3 = ~rn & qn
+  - {name: C3A, cell: NAND2_2X1, level: 2, pins: {A: "rnN", B: "SIGQ[19]", OUT: "c3n"}}
+  - {name: C3B, cell: INV1_1X1, level: 2, pins: {IN: "c3n", OUT: "c3"}}
+  # c2 = rn & (qn | zq)
+  - {name: C2A, cell: NOR2_2X1, level: 2, pins: {A: "SIGQ[19]", B: "zq", OUT: "qnzqn"}}
+  - {name: C2B, cell: INV1_1X1, level: 2, pins: {IN: "qnzqn", OUT: "qnzq"}}
+  - {name: C2C, cell: NAND2_2X1, level: 3, pins: {A: "SIGR[19]", B: "qnzq", OUT: "c2n"}}
+  - {name: C2D, cell: INV1_1X1, level: 3, pins: {IN: "c2n", OUT: "c2"}}
+  # c1 = (rn | zr) & ~qn & ~zq
+  - {name: C1A, cell: NOR2_2X1, level: 2, pins: {A: "SIGR[19]", B: "zr", OUT: "rnzrn"}}
+  - {name: C1B, cell: INV1_1X1, level: 2, pins: {IN: "rnzrn", OUT: "rnzr"}}
+  - {name: C1C, cell: NAND2_2X1, level: 3, pins: {A: "rnzr", B: "qnN", OUT: "c1abn"}}
+  - {name: C1D, cell: INV1_1X1, level: 3, pins: {IN: "c1abn", OUT: "c1ab"}}
+  - {name: C1E, cell: NAND2_2X1, level: 4, pins: {A: "c1ab", B: "zqN", OUT: "c1n"}}
+  - {name: C1F, cell: INV1_1X1, level: 4, pins: {IN: "c1n", OUT: "c1"}}
+  # sgnlQd[0] = c1 | c3 ; sgnlQd[1] = c2 | c3
+  - {name: QD0A, cell: NOR2_2X1, level: 4, pins: {A: "c1", B: "c3", OUT: "qd0n"}}
+  - {name: QD0B, cell: INV1_1X1, level: 4, pins: {IN: "qd0n", OUT: "QD[0]"}}
+  - {name: QD1A, cell: NOR2_2X1, level: 4, pins: {A: "c2", B: "c3", OUT: "qd1n"}}
+  - {name: QD1B, cell: INV1_1X1, level: 4, pins: {IN: "qd1n", OUT: "QD[1]"}}

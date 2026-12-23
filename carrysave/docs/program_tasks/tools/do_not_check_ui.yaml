@@ -1,0 +1,141 @@
+program: tools/do_not_check_ui.py
+analyzed: '2026-12-20'
+machine: g23
+model: sonnet
+source: d6a9eacc8771
+complete: true
+overview: |-
+  The program reads its options and the schematic and symbol pairs of the libraries. A schematic is a circuit drawing. A symbol is the block that stands for it.
+  It opens a window with a search box, a "show only pairs on the list" tick box, the pairs and a status line.
+  The search is fuzzy: the typed letters must appear in the name in that order, but not necessarily side by side.
+  Ticking a pair puts it on the do_not_check list, and unticking takes it off. Each change is saved at once. The docstring names lib/do_not_check.yaml as the list's file (YAML is a text format for data).
+  With --example or --debug, it opens no window. It prints a worked example of the search step by step, and --debug then runs it in a debugger (a tool that pauses code so you can inspect it).
+overview_check: f541bb5c0348
+lines:
+  1: setup
+  21: fuzzy
+  40: Dialog
+  43: Dialog.__init__
+  64: Dialog.fill
+  88: Dialog.to_list
+  93: Dialog.changed
+  108: run
+  117: main
+  136: setup#2
+tasks:
+  setup:
+    lines: 1-18
+    hash: 8606d68696dd
+    summary: Imports modules and loads the user interface settings.
+    check: 5ac53d8b394c
+    text: |-
+      The docstring (the opening description text) says what the tool does and how to run it, from the CarrySave root folder.
+      It imports argparse (reads command line options), sys, Path (file paths) and Template (text with $ placeholders).
+      It adds the lib folder under the current directory to the module search path. Then it imports step_by_step as sbs (used for the example and debugger) and xsch_skip as xs (handles the pairs and the list).
+      It imports widgets from PyQt6, a library for building windows. A widget is a part of a window, such as a box or label.
+      setTmplt is a small function that fills every placeholder in a template from a dictionary (a table of names and values).
+      UI, short for user interface, is the 'ui' entry of xs.CFG. It holds the window's texts and the example settings.
+  fuzzy:
+    lines: 21-37
+    hash: 8e5af3d31cb8
+    summary: Scores how well a name matches the typed letters.
+    check: f1b48fd7c986
+    text: |-
+      Inputs are query (the typed text) and name. Both are turned to lower case, so case is ignored.
+      An empty query scores 0.0.
+      Each query letter is searched for in turn, after the previous match. If one is missing, the result is None, meaning no match.
+      Each found letter adds 3 if it directly follows the previous match, else 1.
+      A letter found at the very start of the name adds 5 more.
+      If the whole query appears unbroken in the name, 10 more is added.
+      Finally, a hundredth of the name's length is subtracted, so shorter names win among equals.
+      Letters are always taken at their earliest position, so the letter-by-letter points do not necessarily reflect the best possible placement.
+  Dialog:
+    lines: 40-105
+    hash: 37c7d8e2d06e
+    summary: The window that searches, shows and edits the list.
+    check: d2f82ce41db9
+    text: |-
+      Dialog is a QWidget, the basic PyQt6 window part.
+      It keeps keys (all pairs), files (each pair's file types) and data (the list as loaded).
+      Its widgets are search (text box), only (tick box), items (list of pairs) and status (message line).
+      __init__ builds the window and connects events to methods (functions belonging to the class).
+      fill redraws the list when the search text or the "only" box changes.
+      to_list moves the keyboard to the list when Return is pressed.
+      changed saves a tick or untick.
+  Dialog.__init__:
+    lines: 43-62
+    hash: 1b4d19b3f804
+    summary: Builds the window, loads the data and connects the events.
+    check: 0af5dbef97fe
+    text: |-
+      It sets the window title and a size of 720 by 640.
+      keys comes from xs.all_keys(). For each key, files holds the sorted file endings of its files, joined by "/".
+      data comes from xs.refresh().
+      It creates the search box with a hint text, the "only" tick box, the list and a status label that wraps long text.
+      It stacks these four from top to bottom.
+      It connects signals (notices a widget sends when something happens) to methods. Typing calls fill, Return calls to_list, toggling "only" calls fill, and changing a list item calls changed.
+      It ends by calling fill to show the first list.
+  Dialog.fill:
+    lines: 64-86
+    hash: 828b531f7c60
+    summary: Shows the matching pairs, best first, ticked if listed.
+    check: fdc41a833179
+    text: |-
+      It takes the search text without surrounding spaces, and listed, the do_not_check entries in data.
+      Each key is scored with fuzzy, using the part after its first "/" as the name.
+      Pairs that do not match are skipped. If "only" is ticked, unlisted pairs are skipped too.
+      The rest are sorted by higher score, then listed before unlisted, then by key.
+      Signals are blocked, so that rebuilding does not call changed. The old list is cleared.
+      Each row's text holds the key, its file types and, if listed, a "since" note filled from its entry.
+      Each row stores its key, can be ticked, and is ticked if listed.
+      Signals are then unblocked. The status line shows how many pairs are shown, the total and the number listed.
+  Dialog.to_list:
+    lines: 88-91
+    hash: 3bda02af485f
+    summary: Return in the search box jumps to the first pair.
+    check: 69b43842531a
+    text: |-
+      It gives the list the keyboard focus, meaning key presses now go there.
+      It makes the first row current, so that pressing Space ticks it.
+  Dialog.changed:
+    lines: 93-105
+    hash: 6f067764eb12
+    summary: Saves a tick or untick and reports it.
+    check: 4fb1faca4a0e
+    text: |-
+      The input is the list item that changed. Its key is read back from the item, and on is True if it is now ticked.
+      xs.set_listed puts the pair on the list or takes it off, with the reason text UI['why'].
+      data is then reloaded with xs.load().
+      The row text is rebuilt, with a "since" note if the pair now has an entry.
+      Signals are blocked during this text change, so that changed is not triggered again.
+      The status line then says which pair was saved and whether it was put on or taken off.
+      The list is not re-sorted or filtered here.
+  run:
+    lines: 108-114
+    hash: 33d9c1d63e0d
+    summary: Ranks the example names against a query.
+    check: 4f071207da28
+    text: |-
+      The input is query. The names come from the example settings in UI.
+      Each name is scored with fuzzy, and names scoring None are dropped.
+      The (score, name) pairs are sorted highest score first. Equal scores put the later name in alphabetical order first.
+      It returns that ranked list. The window breaks ties differently: listed pairs first, then by key.
+  main:
+    lines: 117-133
+    hash: 58aac7d79544
+    summary: Reads the options, then shows the example or the window.
+    check: 3c6ac84e2925
+    text: |-
+      It defines three options: --example, --debug and --stops. --stops is a comma-separated list of functions to pause in, with a default taken from UI.
+      With --example or --debug, it takes the example query, ranks the names with run, and prints the steps with sbs.show_example.
+      With --debug, it also calls sbs.debug with the non-empty stop names and a heading text. It then returns without opening a window.
+      Otherwise it creates the Qt application (Qt is the window library behind PyQt6), builds a Dialog and shows it.
+      app.exec() runs until the window closes, and its result becomes the program's exit code.
+  setup#2:
+    lines: 136-137
+    hash: abf59c67b9f1
+    summary: Runs main when the file is started directly.
+    check: 184b873c0130
+    text: |-
+      The check __name__ == '__main__' is true only when the file is run as a program, not imported.
+      In that case it calls main.

@@ -1,0 +1,18 @@
+# Impulse response of CMPLX_FLTR3F (CMPLX_FLTR3E with the clock-gated registers KM_REXS20 in its core CMPLX_FLTR3_COREF;
+# designer 2026-12-13; docs/procedures/analysis.md). The same settings as analysis/cmplx_fltr3e.yaml: `source: struct`
+# runs Struct of the cell YAML in its Swift port with the YAML's bench section (RCOEF = 402769, QCOEF = 335641 in
+# Q1.19, c + jd = e^(+j*39.806 deg); one UPD pulse; 3 periods of zeros); impulse A = 2^18 = 262144 in XR for one
+# period, then zeros; L = 1024 periods, as the iVerilog bench TST_CMPLX_FLTR3F (verified 2026-12-13, 0 mismatches).
+# h = output / A. CMPLX_FLTR3F's outputs equal CMPLX_FLTR3E's in every period (2026-12-13, 19 nets x 1,030 periods),
+# so this report must equal cmplx_fltr3e's.
+# One command: vy tools/analyze.py cmplx_fltr3f   (--no-show: save the plot only)
+source: struct
+set: {preamble: [{UPD: 1}, {}, {}, {}]}
+yaml: dsp/cmplx/cmplx_fltr3f.yml
+impulse: {values: {XR: 262144}, length: 1024, amplitude: 262144}
+signals:
+  - {name: X0, title: 'X0R + jX0Q', nets: [X0R, X0Q], start: 0, length: 1024}
+  - {name: X1, title: 'X1R + jX1Q', nets: [X1R, X1Q], start: 0, length: 1024}
+  - {name: X2, title: 'X2R + jX2Q', nets: [X2R, X2Q], start: 0, length: 1024}
+  - {name: X3, title: 'X3R + jX3Q', nets: [X3R, X3Q], start: 0, length: 1024}
+anal_functs: [-l, -80, 10]

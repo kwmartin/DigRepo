@@ -1,0 +1,37 @@
+# Parameters for xschem subcircuit symbols in this directory.
+#
+# Each 'symbols' entry describes one symbol (keyed by SYMBOL name, not
+# MODEL). Key order inside spice:/verilog: defines token order in the
+# generated K-block lines.
+#
+# Fields:
+#   symbol   .sym basename (required)
+#   name     template name= default (optional, default X1)
+#   model    MODEL= override (optional, default: existing K-block MODEL)
+#   spice    ordered dict of SPICE subckt params -> {value, type}
+#   verilog  ordered dict of Verilog params -> {value, type}
+#            ('circuit' is built-in; do not list it)
+#   type     real / integer / string. Emitted in generic_type; 'string' also
+#            selects escaped-quote rendering in verilog_format.
+#   value    template default. Quote non-numeric scalars (e.g. '1e-3').
+#   Shorthand: a bare scalar (IR: 205u) = {value: 205u} with NO
+#   generic_type contribution.
+#
+# Symbols under 'manual' are never touched by fix_circuit_params.py.
+#
+# See SPICE_SUBCKT_PARAMS_PLAN.md.
+symbols:
+  - symbol: IDL_INV
+    name: inv1
+    spice:
+      IR: {value: 205u, type: real}
+      IF: {value: 215u, type: real}
+  - symbol: IDL_INV1
+    name: inv1
+    model: DG_INV2_1X1
+    spice:
+      k: {value: 1, type: integer}
+      IR: {value: 102.5u, type: real}
+      IF: {value: 102.5u, type: real}
+
+manual: []

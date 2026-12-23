@@ -1,0 +1,55 @@
+# Settings, texts and the example of lib/raw_load.py (explained in docs/raw_load.md).
+
+# Folders searched for step_by_step.py (used only by --example and --debug), relative to lib/:
+# the copy inside DigRepo (simlib/lib -> carrysave/lib), then CarrySave itself.
+step_by_step: [../../carrysave/lib, /home/Dropbox/programming/Python/CarrySave/lib]
+
+texts:
+  no_marker: '$path is not a raw file: no line "Binary:" or "Values:" found.'
+  short: '$path ends early: its header promises $points points of $count variables.'
+  no_trace: 'no variable "$ref" in the raw file; the first ones are $names'
+  no_step: 'step $step of "$name": ngspice raw files have only step 0.'
+  usage: 'give a raw file, or --example'
+  summary_head: "$path\n  $fields"
+  summary_row: '  $name ($kind): $first ...'
+  example_head: |-
+
+    The steps of reading the example (above: what the program prints for it). The names are the program's variables;
+    compare them in the debugger (--example --debug).
+  example_step: |
+
+    $name (line $line): $what
+  example_value: "  $var = $val   $meaning"
+  example_end: ''
+  debug_head: |
+
+    Debugger, reading the example file.
+    Stops: the start of open_raw, then $stops (line numbers in brackets).
+    n = next line   s = step into a call   c = go on to the next stop   r = run to the end of this function
+    p NAME = print a variable   l = list the code   q = quit
+
+example:
+  # A transient result of 3 points and 3 variables, as ngspice writes it (binary).
+  header: "Title: * example\nDate: today\nCommand: ngspice-46\nPlotname: Transient Analysis\nFlags: real\nNo. Variables: 3\nNo. Points: 3\nVariables:\n\t0\ttime\ttime\n\t1\tv(a)\tvoltage\n\t2\ti(vdd)\tcurrent\nBinary:\n"
+  values:            # one row per point: time, v(a), i(vdd)
+    - [0.0,     0.0, -1.0e-6]
+    - [1.0e-12, 0.4, -2.5e-6]
+    - [2.0e-12, 0.8, -4.0e-6]
+  stops: [read_header, read_values]
+  steps:
+    - in: read_header
+      what: finds the marker line and splits the header into lines
+      values:
+        pos: position of the marker line in the file (bytes from the start)
+    - in: parse_header
+      what: the header fields and the variables
+      values:
+        count: number of variables (from "No. Variables")
+        variables: (name, kind) of each variable
+    - in: read_values
+      what: the values, one row per point
+      values:
+        start: position of the first value (pos + 8, the length of "Binary:" and its line break)
+        points: number of points (from "No. Points")
+        count: number of variables
+        per_value: 8-byte floats per value (2 if complex)

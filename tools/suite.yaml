@@ -1,0 +1,57 @@
+# Test inventory + config for tools/testrun.py (plan for-d6-ii-d7-ethereal-peach).
+# A test runs against a target: source (the real repo) or digrepo (the DigRepo copy).
+#   py.source / py.digrepo  the interpreter per target (testrun.py resolves to absolute)
+#   <repo>.source_root      absolute path of the real repo
+#   <repo>.digrepo_root     the copy, relative to the DigRepo root ("" = DigRepo itself)
+#   <repo>.unittest_glob    testrun.py enumerates tests/test_*.py here; each is a test whose
+#                           id is its basename and whose {test} is that path (run from the root)
+#   <repo>.run              command template; placeholders {py} {root} {test} {tools} are filled
+#                           by testrun.py ({tools} = DigRepo/tools, absolute)
+#   tests:                  explicit (non-discoverable) tests: id, run, targets, deps, headless,
+#                           secs (approx), compare (output compared source-vs-digrepo)
+# Headless: testrun.py always unsets DISPLAY and sets QT_QPA_PLATFORM=offscreen.
+
+py:
+  source: /home/Dropbox/programming/Python/lib/venv312/bin/python3
+  digrepo: .venv/bin/python
+
+repos:
+  simlib:
+    source_root: /home/martin/IC_Design/Testbenches/NgSpice/SimLib
+    digrepo_root: simlib
+    unittest_glob: tests/test_*.py
+    run: "{py} {test}"
+    tests: []
+
+  verilogparse:
+    source_root: /home/martin/.xschem/verilogParse
+    digrepo_root: verilogparse
+    unittest_glob: tests/test_*.py
+    run: "{py} {test}"
+    tests: []
+
+  carrysave:
+    source_root: /home/Dropbox/programming/Python/CarrySave
+    digrepo_root: carrysave
+    tests:
+      - {id: carry_save,    run: "{py} carry_save.py",       targets: [source, digrepo], deps: [],          headless: true, secs: 5,  compare: true}
+      - {id: twoscmplt_lib, run: "{py} lib/TwosCmpltLib.py", targets: [source, digrepo], deps: [],          headless: true, secs: 5,  compare: true}
+      - {id: cost_eval,     run: "{py} cost_eval.py",        targets: [source, digrepo], deps: [],          headless: true, secs: 15, compare: true}
+
+  std28_lib:
+    source_root: /home/martin/.xschem/verilogParse/lib/std28_lib
+    digrepo_root: std28_lib
+    tests:
+      - {id: integrity, run: "{py} {tools}/check_std28lib.py {root}", targets: [source, digrepo], deps: [], headless: true, secs: 60, compare: true}
+
+  twoscmplt:                      # source phase only — not yet in DigRepo
+    source_root: /home/Dropbox/programming/Swift/TwosCmplt
+    tests:
+      - {id: swift_test, run: "swift test", targets: [source], deps: [swift], headless: true, secs: 30, compare: false}
+
+  digrepo:                        # DigRepo's own integrity tests — digrepo target only
+    source_root: /home/Dropbox/IC_Design/DigRepo
+    digrepo_root: ""
+    tests:
+      - {id: own_tests,  run: "{py} -m unittest discover -s tests -t .",          targets: [digrepo], deps: [], headless: true, secs: 5, compare: false}
+      - {id: sync_tests, run: "{py} -m unittest discover -s sync/tests -t sync",  targets: [digrepo], deps: [], headless: true, secs: 5, compare: false}

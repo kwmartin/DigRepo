@@ -1,0 +1,96 @@
+program: tools/arch_bench.py
+analyzed: '2026-12-21'
+machine: g22
+model: sonnet
+source: f746db8971dd
+complete: true
+overview: |-
+  It takes in one cell's YAML file (a text file describing the circuit's structure) and a scratch working directory, plus optional flags.
+  It runs the same eight-step sequence for every cell: draw schematics and symbols, refresh their Verilog models, check connectivity, netlist the bench, build a testbench template, write test vectors, simulate with iVerilog, compare results, and keep the spec.
+  A cell is the structural design; its testbench TST_<cell> wraps it to feed inputs and check outputs.
+  Each step writes its output to a log in the scratch directory and prints its elapsed seconds.
+  It stops at the first failing step and commits nothing.
+  Steps 5 and 7 also sync a spec file into the Swift TwosCmplt resources, as the docstring notes.
+overview_check: 0897e6bd8509
+lines:
+  1: setup
+  35: step
+  50: main
+  51: main/1
+  74: main/2
+  107: setup#2
+tasks:
+  setup:
+    lines: 1-32
+    hash: c3c9dd5d4822
+    summary: Imports, path setup, and fixed directory constants used by all steps.
+    check: cd91dc801f96
+    text: |-
+      The docstring (lines 1-19) is a documentation string listing the eight steps and the command usage; it does not run.
+      It imports argparse (command-line parsing), os (environment access), shutil (copying files), subprocess (running other programs), sys (interpreter control), time (timing), and Path from pathlib (filesystem paths).
+      It puts the repository's lib directory on sys.path so arch_netlist can be imported; the "# noqa: E402" comment tells the linter to ignore the import not being at the top.
+      Struct reads a cell's metadata; bench_name derives the testbench name TST_<cell> from a cell.
+      PY is the project's Python interpreter; CS is the repository root; SIMLIB is the NgSpice simulator's testbench library; VP is the verilogParse tool directory (scripts that manage Verilog models and run simulations); STD is the standard-cell output library; SIM is the xschem simulations folder; RC is xschem's config file.
+      expanduser turns a leading ~ into the user's home directory.
+  step:
+    lines: 35-47
+    hash: 5368fdea6185
+    summary: Runs one pipeline step, logs its output, times it, and stops on failure.
+    check: 66effc613a06
+    text: |-
+      Inputs: step number n, a description what, the command list cmd, working directory cwd, log path, optional environment env, and optional file path made.
+      It notes the start time t0, then runs cmd via subprocess.run with cwd and env, capturing stdout and stderr (the program's normal output and error output) as text, with a 1800-second timeout.
+      If made is given, the result code is overridden: 0 when that file exists and was modified at or after t0 (within one second), otherwise the original code or 1; this is because xschem can return 10 even after writing its netlist.
+      It writes stdout+stderr to the log file.
+      It keeps the last non-empty output line and prints "n. what: rc <code>, <seconds> s <line>", flushed so it shows immediately.
+      A nonzero return code means failure: it calls sys.exit to stop the whole program.
+      Otherwise it returns the captured stdout to the caller.
+  main:
+    lines: 50-104
+    hash: 484ef783da47
+    summary: 'The main routine: parses arguments, then runs the eight pipeline steps in order.'
+    check: 1ef2317d45f1
+    text: |-
+      Inputs: the command-line cell YAML path, a scratch directory, and the flags --regen, --bench-only, --top, --random, --keep-sch.
+      Purpose: drive one cell through the whole generate-check-simulate pipeline.
+      Outputs: per-step logs and timings, a final comparison summary, and the spec copied into SimLib; it exits on the first failure.
+      Sections in order: argument parsing and name/file resolution (T4), then the guarded run of steps 1-8 (T5).
+  main/1:
+    lines: 50-73
+    hash: e7be12d96b41
+    summary: Parses arguments and resolves the cell, bench, scratch, and target file list.
+    check: 4149ed898d2f
+    text: |-
+      argparse defines positional cell and scratch plus flags: --regen (allow overwriting existing files), --bench-only (make only the testbench), --top (the YAML is itself a bench in km_tb_lib with recorders), --random (vector count, default 1000), --keep-sch (skip step 1; schematics already exist).
+      cell is resolved to an absolute path; Struct(cell) loads metadata into st; name = st.name.
+      tb is the bench name: name when --top, else bench_name(st) giving TST_<cell>.
+      sc is the scratch directory; spec = sc/specs is created with mkdir(parents=True, exist_ok=True), making any missing parent folders and not failing if it already exists.
+      files lists four targets: the cell's schematic (.sch) and symbol (.sym) in km_lib, then the bench's schematic and symbol in km_tb_lib.
+      With --top, files becomes just the two bench entries repeated twice (files[2:] * 2).
+      With --bench-only, the cell symbol files[1] must already exist, else stop; files_new is then only the bench pair.
+      Otherwise files_new is all four files.
+  main/2:
+    lines: 74-104
+    hash: 8d983cbc3a57
+    summary: 'Runs pipeline steps 1 through 8: generate, check, netlist, simulate, compare, keep.'
+    check: 0c0efc5c2423
+    text: |-
+      With --keep-sch, every needed file must already exist or it stops; it prints that step 1 is skipped.
+      Otherwise, if any target file already exists and --regen is not given, it stops listing them; --regen permits overwriting.
+      Step 1 runs dsp_schematic.py to draw the schematics and symbols; the default makes cell and bench and writes a spec copy into scratch specs, --top makes only the bench, and --bench-only appends a flag to make only the bench.
+      Step 2 refreshes verilogParse's index so ver_lib holds the Verilog models; the cell refresh is skipped under --bench-only or --top, the bench is always refreshed.
+      Step 3 runs arch_vcheck.py to compare the YAML cell with its generated Verilog and require 0 differences (connectivity).
+      Step 4 runs xschem to netlist the bench schematic (turn it into a Verilog connection list) into the simulations folder; success is the .v file being written, not xschem's exit code.
+      A copy of the environment adds VERILOG_SPECS_DIR pointing at the scratch specs; steps 5 and 7 use it.
+      Step 5 runs gen_verilog_tb.py --ensure-tb to build the testbench template from the netlist.
+      Step 6 runs arch_vectors.py write to create the stimulus and expected-value spec files in scratch specs, with --random vectors.
+      Step 7 prints a timing note, then makeTB.py runs iVerilog (the Verilog simulator), then arch_vectors.py compare checks results; step 8 copies the spec and expected files into SimLib Testbenches/<tb>/VerilogSpecs and prints the comparison output.
+  setup#2:
+    lines: 107-108
+    hash: ca1d766e1f08
+    summary: 'Entry point: runs main() only when the file is executed directly.'
+    check: b6208b0afb9d
+    text: |-
+      The __name__ == '__main__' guard calls main().
+      __name__ holds the module's name; it equals '__main__' only when Python runs this file directly, not when it is imported.
+      So the script is runnable from the command line, and importing it does not trigger the pipeline.

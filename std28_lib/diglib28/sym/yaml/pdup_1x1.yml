@@ -1,0 +1,105 @@
+globals:
+  attribs:
+  - !!python/tuple
+    - MODEL
+    - STD_PDUP_1X1
+  - !!python/tuple
+    - LEVEL
+    - CELL
+  - !!python/tuple
+    - '@NAME'
+    - PDUP_1X1
+  - !!python/tuple
+    - PINORDER
+    - EN Z VDD,VSS
+  - !!python/tuple
+    - REFDES
+    - PDUP_?
+  - !!python/tuple
+    - Model
+    - STD_PDUP_1X1
+  bounds: !!python/tuple
+  - 0
+  - 0
+  - 30
+  - 50
+  name: PDUP_1X1
+  sheet: CUSTOM
+  type: composite
+graphics:
+- center: !!python/tuple
+  - 20.0
+  - 40.0
+  radius: 10.0
+  type: circle
+name: pdup_1x1
+pins:
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 20
+  - !!python/tuple
+    - 20
+    - 20
+  id: P2
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: EN
+    position: !!python/tuple
+    - 0
+    - 30
+    rotate: 0
+    size: 12
+    visible: 1
+  name: EN
+  pin_num: 1
+  rotate: 2
+  type: BIDIR
+- endpoints:
+  - !!python/tuple
+    - 20
+    - 0
+  - !!python/tuple
+    - 20
+    - 30
+  id: P1
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: Z
+    position: !!python/tuple
+    - 20
+    - 10
+    rotate: 0
+    size: 16
+    visible: 0
+  name: Z
+  pin_num: 2
+  rotate: 1
+  type: BIDIR
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 50
+  - !!python/tuple
+    - 10
+    - 50
+  id: P4
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: VDD,VSS
+    position: !!python/tuple
+    - 10
+    - 40
+    rotate: 0
+    size: 16
+    visible: 0
+  name: VDD,VSS
+  pin_num: 3
+  rotate: 2
+  type: BIDIR

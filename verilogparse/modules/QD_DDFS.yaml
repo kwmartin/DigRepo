@@ -1,0 +1,113 @@
+# Many of the blocks can be "commented out" by adding repeat of parameter with None as value or
+# simply not specifying value
+
+# Constants are included at beginning of netlist file as for example `define DLY_MTLPY 1.0
+# Note: one of the constants must be PER
+Constants:
+  DLY_MLTPLY: 1.0
+  INIT_TIME: 420
+  HLF_PER: 500
+  PER: 1000
+  TWO_PER: 2000
+
+# the module name of the module being tested
+Module: QD_DDFS
+
+# the instatiation name of the module being tested
+Name: QD_DDFS0
+
+# The file name that the xschem produced as a netlist containg a single symbol being tested
+Infile: QD_DDFS_TB.v
+
+# The file name of the final test verilog file
+Outfile: qd_ddfs_tb.v
+
+# The file for writing nodes to be displayed
+Displayfile: qd_ddfs.out
+
+# The file for storing value change dumps (VCD's) int
+Vcdfile: qd_ddfs.vcd
+
+# ignore all of the above names and automatically set names from glbls.baseName
+SetNames: true
+
+# specification of clocks. When per is specifyed as PER, the period is taken
+# as the value of Constants['PER'] specifyed at the beginning of this file
+Clock:
+- clkNm: CLK
+  per: PER
+  initVal: 0
+  delay: 0
+
+# the time increment for displaying top level nodes. When 0, displaying top level
+# nodes is disabled
+DisplayIncr: 1000
+
+# Finish Time
+FinishTime: 65536*PER
+
+# Top level nodes to be displayed and the desired format
+# valid formats are: d,h,o,b,s and uppper case of these formats
+DisplayNds:
+- name: CLK
+  format: b
+- name: INIT
+  format: b
+- name: SINE
+  format: s
+- name: COS
+  format: s
+
+# A simpler version intended for just saving nodes to a file for later analysis
+# Nds are not sent to stout, and no header files
+# Don't define both DisplayNds and SaveNds
+SaveNds:
+- name: SINE
+  format: s
+- name: COS
+  format: s
+
+# Set either DisplayNds or SaveNds (or both) to None
+DisplayNds:
+
+# Specs for top level node values at specified times
+# n*PER is used, the value from PER above is used
+# FRQ = round(4294967296/osc_per): 32d214748365 => osc_per = 20
+# R0R_SET is 2^16 / 4
+AddTmSpcs: true
+
+TimeSpcs:
+- tm: 0
+  vls:
+  - [VDD, 1]
+  - [VSS, 0]
+  - [INIT, 1]
+  - [FRQ, 32d214748365]
+  - [R0R_SET, 16h4000]
+  - [R1R_SET, 17h0]
+  - [R0Q_SET, 16h0]
+  - [R1Q_SET, 17h0]
+- tm: PER
+  vls:
+  - [INIT, 0]
+
+# Increments a reg for testing all cases
+CodeLoop:
+  init: 0
+  final: 256
+  var: RL_
+  timeIncr: PER
+  varIncr: 256
+
+# Respecifying to None turns off CodeLoop
+CodeLoop:
+
+# CodeBlock is intended to add arbitrary code without using templates
+CodeBlock: |
+  integer tstFile;
+  initial begin
+    $timeformat (-9, 3, " ns.", 5);
+    // $display("     time      CLK INIT SINE COS");
+    // $fdisplay(tstFile, "     time      CLK INIT SINE COSE");
+    $fdisplay(tstFile, "SINE COSE");
+  end

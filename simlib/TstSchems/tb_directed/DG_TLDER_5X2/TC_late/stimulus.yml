@@ -1,0 +1,168 @@
+ungated: DG_TLDR_5X2
+gated: DG_TLDER_5X2
+timing_case: TC_late
+phase_per: 0.56
+seed: 1
+periods: 47
+alias: {}
+pins:
+  clock:
+  - CP
+  comp: []
+  async_high:
+  - R
+  async_low: []
+  static_low: []
+  static_high: []
+  data:
+  - L
+  - D
+  - T
+  out:
+  - QP
+  - QN
+per_ps: 100.0
+init_time_ps: 100.0
+criteria_sha1: 89a44ed383d169355ee120dbe0a6c3c7233fc25d
+iverilog_flags:
+- -g2005
+models:
+  DG_TLDR_5X2:
+    file: /home/martin/.xschem/std28_lib/diglib28_vl.v
+    sha1: eb03422cb1b9d78206f00de713223c96f37c3d1a
+  DG_TLDER_5X2:
+    file: /home/martin/.xschem/std28_lib/diglib28_vl.v
+    sha1: fa6bec1831d708aea21190974179efc471acca15
+events_ps:
+  210.0:
+    R: 1
+  234.0:
+    __async_check: 0
+  235.0:
+    R: 0
+  356.0:
+    L: 1
+    D: 1
+  456.0:
+    D: 0
+  556.0:
+    D: 1
+  656.0:
+    D: 0
+    T: 1
+  756.0:
+    D: 1
+    T: 0
+  856.0:
+    L: 0
+    T: 1
+  956.0:
+    D: 0
+    T: 0
+  1056.0:
+    T: 1
+  1156.0:
+    T: 0
+  1256.0:
+    L: 1
+  1356.0:
+    L: 0
+    T: 1
+  1456.0:
+    D: 1
+    T: 0
+  1556.0:
+    L: 1
+    D: 0
+  1656.0:
+    L: 0
+  1756.0:
+    D: 1
+    T: 1
+  1856.0:
+    L: 1
+    T: 0
+  1956.0:
+    D: 0
+  2156.0:
+    D: 1
+  2256.0:
+    L: 0
+    D: 0
+  2356.0:
+    T: 1
+  2456.0:
+    T: 0
+  2556.0:
+    L: 1
+  2656.0:
+    L: 0
+    T: 1
+  2756.0:
+    L: 1
+    D: 1
+  2856.0:
+    D: 0
+    T: 0
+  2956.0:
+    L: 0
+    D: 1
+  3056.0:
+    L: 1
+  3156.0:
+    L: 0
+    D: 0
+  3256.0:
+    L: 1
+    T: 1
+  3356.0:
+    L: 0
+  3556.0:
+    L: 1
+    T: 0
+  3656.0:
+    L: 0
+    D: 1
+    T: 1
+  3756.0:
+    L: 1
+  3856.0:
+    L: 0
+    D: 0
+  3956.0:
+    L: 1
+  4056.0:
+    D: 1
+  4156.0:
+    L: 0
+    D: 0
+  4256.0:
+    L: 1
+    D: 1
+  4356.0:
+    L: 0
+  4456.0:
+    L: 1
+    D: 0
+  4556.0:
+    D: 1
+    T: 0
+  4656.0:
+    D: 0
+    T: 1
+  4756.0:
+    L: 0
+    D: 1
+  4810.0:
+    R: 1
+  4834.0:
+    __async_check: 0
+  4835.0:
+    R: 0
+run_end_ps: 4950.0
+directed:
+  periods: 47
+  path_cases: 32
+  max_simultaneous: 2
+  path_targets: 32
+  setup_periods: 15

@@ -1,0 +1,29 @@
+v {xschem version=2.9.7 file_version=1.2
+* xschem is copyright 2022 Stefan Frederik Shippers
+* converted from Viewdraw V51
+}
+S {}
+V {}
+E {}
+K {
+type=primitive
+format="@spiceprefix@name @pinlist @symname"
+verilog_format="@MODEL #(  ) @name ( @pinlist , @VDD , @VSS );"
+template="name=X1 spiceprefix=X   VDD=VDD VSS=VSS MODEL=RMZW"
+generic_type=" VDD=string VSS=string MODEL=string"
+verilog_extra="VDD VSS"
+extra="VDD VSS MODEL"
+verilog_netlist=true
+spiceprefix=X
+schematic=../std28_lib/diglib28/sch/RMTLV.sch
+}
+L 4 14 20 6 20 {}
+L 4 10 16 10 24 {}
+P 4 6  60  30 54  30 47  40 39  20 30  30 20  30 {}
+B 5 -2.5 27.5 2.5 32.5 {name=P dir=inout sim_pinnumber=1}
+L 4 0 30 25 30 {}
+B 5 77.5 27.5 82.5 32.5 {name=N dir=inout sim_pinnumber=2}
+L 4 80 30 60 30 {}
+T {RSH=0.20 Ohm/Square} 10 45 0 0 0.2 0.2 {font=Monospace}
+T {@name} 0 -10 0 0 0.2 0.2 {}
+T {@symname} 5 65 0 0 0.2 0.2 {}

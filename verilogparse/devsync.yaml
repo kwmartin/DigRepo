@@ -1,0 +1,115 @@
+# devsync: make g22 and g23 identical, at the start and end of every session (designer, 2026-11-07;
+# DEV_PROCESS.md, ~/.claude/plans/g22-said-g23-was-composed-pelican.md). Messages are string.Template text.
+
+machines: [g22, g23]
+truth: g22                      # the source of truth: merges are made and GitHub is pushed from here only
+python: /home/Dropbox/programming/Python/lib/venv312/bin/python3
+iterate: /home/martin/IC_Design/Viewdraw/cnvrtViewDrw/lib/iterate.py
+verify: /home/martin/IC_Design/Viewdraw/cnvrtViewDrw/lib/merge.py
+verify_heads: [cnvrtViewDrw, std28_lib]   # verify is run again only when one of these moved
+# New xschem commits on GitHub, on both machines (designer, 2026-11-15; xschem_patches/README.md): only looks,
+# never installs. Exit 10 = new commits. The same script runs daily from the systemd user timer.
+xschem_check: /home/martin/.xschem/verilogParse/xschem_patches/check_xschem_updates.sh
+
+# The repositories kept identical, a submodule before its parent. iterations: std28_lib's iter/* branches
+# (cnvrtViewDrw/lib/iterate.py) are reset before syncing. submodule: the path of a submodule in this repo.
+# precheck: a script in the repo, run on both machines before its uncommitted files are committed; failing
+# stops the repo (cnvrtViewDrw: files in out/ saved by hand, not by the converter; designer, 2026-11-17).
+# postcheck: a script in the repo, run on both machines after the sync (and by --check); failing makes the
+# result DIFFERENT (SimLib: the compiled std28 models, outside git, must be the committed build; designer, 2026-12-08).
+# github: false: no GitHub repository yet, so g22 doesn't push it (delete the key once origin exists).
+repos:
+  - {name: std28_lib, path: /home/martin/.xschem/verilogParse/lib/std28_lib, iterations: true, branch: main}
+  - {name: verilogParse, path: /home/martin/.xschem/verilogParse, submodule: lib/std28_lib}
+  - {name: SimLib, path: /home/martin/IC_Design/Testbenches/NgSpice/SimLib, postcheck: tools/check_models.py}
+  - {name: cnvrtViewDrw, path: /home/martin/IC_Design/Viewdraw/cnvrtViewDrw, precheck: lib/handsaved.py}
+  - {name: TwosCmplt, path: /home/Dropbox/programming/Swift/TwosCmplt}
+  - {name: .claude, path: /home/martin/.claude}   # Claude's instructions, plans, memory (designer, 2026-11-07)
+  - {name: esp, path: /home/martin/esp}            # ESP-IDF projects, C6 + P4 (designer, 2026-11-11)
+  - {name: CarrySave, path: /home/Dropbox/programming/Python/CarrySave}   # fixed-point multiplier models (designer, 2026-11-26)
+  - {name: cmddb, path: /home/martin/cmddb}   # DuckDB database of command-line tools (designer, 2026-12-02)
+  - {name: DigRepo, path: /home/Dropbox/IC_Design/DigRepo, github: false}   # the public tool repo, copies made by its sync/sync.py (designer, 2026-12-03)
+  - {name: TwosCmpltLib, path: /home/Dropbox/programming/julia/TwosCmpltLib}   # fast Julia two's-complement fixed-point library, public GitHub repo kwmartin/TwosCmpltLib (designer, 2026-12-09)
+  - {name: TwosCmplt_Rust, path: /home/Dropbox/programming/Rust/TwosCmplt_Lib}   # Rust two's-complement fixed-point library, fourth of the compatible family; public GitHub repo kwmartin/TwosCmplt_Rust (designer, 2026-12-11)
+
+local_only: [.serena, .codegraph, .claude/settings.local.json]   # tool caches: never committed, never compared
+carried: [iter, diverged]       # branch families copied to the other machine (fast-forward only)
+ssh: [-o, BatchMode=yes, -o, ConnectTimeout=10, -o, ControlMaster=auto, -o, "ControlPath=/tmp/devsync-%C",
+      -o, ControlPersist=60]
+
+commit: "devsync $machine $date: $files"
+merge_commit: "devsync: merge $other's commits into $branch"
+saved_branch: "diverged/$machine/$date"
+iter_branch: "iter/$machine/$name"   # as cnvrtViewDrw/lib/iterate.yaml branch
+edits_name: "edits_%Y-%m-%d_%H%M"   # default name of an iteration saved from edits on main (strftime)
+
+msg:
+  start: "devsync on $here ($other is the other machine)$dry"
+  dry: " -- dry run: nothing is changed"
+  not_machine: "devsync: this machine is $here; it runs on $machines only"
+  unreachable: "devsync: $other can't be reached ($err)\n  NOT synchronized: nothing was changed. Check the VPN / ssh to $other, then run devsync again."
+  repo: "== $name"
+  missing: "  $machine: $path is not a git repository\n  NOT synchronized: tell Claude (devsync.yaml lists it)"
+  detached: "  $machine: $name has no branch checked out (detached HEAD at $head)\n  STOP: git -C $path switch <branch> on $machine, then run devsync again"
+  xschem: "  $machine: std28_lib is on iteration $branch and xschem is running there\n  STOP: close xschem on $machine (an open schematic would be saved back over the restored file), then run devsync again"
+  reset: "  $machine: iteration $branch saved on its branch; std28_lib back on main"
+  reset_failed: "  $machine: iterate.py reset left std28_lib on $branch:\n$out\n  STOP: tell Claude"
+  would_reset: "  $machine: on iteration $branch: would save it on its branch and go back to main"
+  edits: "  $machine: std28_lib has $n edits on main, not in an iteration: $files"
+  ask_edits: "  k = keep them in main (checked again on g22 by lib/merge.py register)   s = save them as an iteration, std28_lib back to main: "
+  ask_iter_name: "  Name of the iteration (Enter: $default): "
+  edits_kept: "  $machine: kept in main; committed below, then lib/merge.py register on g22"
+  edits_saved: "  $machine: saved as iteration $branch; std28_lib back on main (to continue: vy lib/iterate.py resume $name)"
+  save_failed: "  $machine: saving the edits as iteration $name failed:\n$out\n  STOP: tell Claude"
+  xschem_edits: "  $machine: xschem is running\n  STOP: close xschem on $machine (an open schematic would be saved back over the restored file), then run devsync again"
+  would_ask_edits: "  $machine: std28_lib has $n edits on main, not in an iteration: $files\n  would ask: keep them in main, or save them as an iteration"
+  register: "\n$machine: lib/merge.py register (the kept cells checked again, out/ takes their files):"
+  register_failed: "  $machine: lib/merge.py register failed (see above): tell Claude"
+  register_test: "  (test: lib/merge.py register skipped)"
+  second_pass: "\n-- synchronizing again, with register's results --"
+  precheck_stop: "  $machine: $name: the check above found files that must be sorted out first\n  NOT synchronized: $name (nothing committed). Do what it says, then run devsync again."
+  postcheck_fail: "  $machine: $name: $script failed (above): do what it says on $machine, then run devsync again"
+  postcheck_missing: "  $machine: $script not there yet: check skipped"
+  precheck_missing: "  $machine: $script not there yet (it arrives with this sync): check skipped"
+  committed: "  $machine: committed $n uncommitted files ($sha): $files"
+  would_commit: "  $machine: would commit $n uncommitted files: $files"
+  commit_failed: "  $machine: commit failed: $err\n  STOP: tell Claude"
+  branches_differ: "  the machines are on different branches: g22 $b22, g23 $b23"
+  ask_branch: "  Use which branch on both machines?  1 = $b22 (g22's)   2 = $b23 (g23's)   3 = stop: "
+  switched: "  $machine: switched to $branch"
+  switch_failed: "  $machine: could not switch to $branch: $err\n  STOP: tell Claude"
+  same: "  same commit on both: $head"
+  ff: "  $machine: fast-forwarded $branch $old -> $new"
+  merged: "  $truth: merged $other's commits into $branch ($sha); $other follows"
+  ff_failed: "  $machine: fast-forward of $branch failed: $err\n  STOP: tell Claude"
+  fetch_failed: "  $machine: fetching from $other failed: $err"
+  carried_refused: "  $machine: $refs not copied (the two machines' versions differ):\n$out"
+  would_fetch: "  $machine has commits on $branch that $other lacks: would fast-forward $other"
+  would_diverge: "  both machines have commits on $branch the other lacks: would try to merge them on $truth"
+  diverged: "  $name: both machines have new commits on $branch, and merging them conflicts.\n  Commits only on g22:\n$c22\n  Commits only on g23:\n$c23\n  Conflicting files (lines as on g23 '-' and as on g22 '+'):\n$diffs"
+  make_changes: "  The merge was undone: each machine has its own files, as committed above. Make any changes you want\n  now, on either machine (edit, commit, or not), then press Enter here (Ctrl-C to stop): "
+  ask_overwrite: "  Still conflicting. Choose:  1 = g23 overwrites g22   2 = g22 overwrites g23   3 = abort: "
+  saved: "  $loser's commits saved on branch $saved (on both machines); $loser's $branch is now $winner's ($sha)"
+  aborted: "  $name: aborted; nothing changed. NOT synchronized."
+  no_tty: "  STOP: devsync needs your answer, and isn't running in a terminal. Run devsync in a terminal."
+  submodule: "  $machine: $sub is at $subhead, but $name records $link"
+  table_head: "\nRepository     machine  branch                      commit   clean  state"
+  table_row: "$name $machine  $branch $head  $clean  $state"
+  match: "\nMATCH: g22 and g23 are identical ($n repositories)."
+  differ: "\nDIFFERENT: g22 and g23 are not identical (see above)."
+  github: "  GitHub: $name $branch $result"
+  github_failed: "  GitHub: $name $branch not pushed: $err"
+  verify: "\ncnvrtViewDrw lib/merge.py verify:"
+  verified: "\ncnvrtViewDrw lib/merge.py verify: passed already at these commits ($heads), not run again"
+  iterations: "\nSaved iterations (to continue one: cd /home/martin/IC_Design/Viewdraw/cnvrtViewDrw && vy lib/iterate.py resume NAME):"
+  iteration: "  $branch  $date"
+  xschem_update: "  $machine: $line"
+  xschem_head: "\nxschem (GitHub vs the clone; to update and install: xsup):"
+  xschem_missing: "  $machine: not checked ($err)"
+  took: "devsync took $s s"
+  id_row: "$name $id"
+  id: "state number of $machine: $id"
+  check_head: "Repository     g22              g23"
+  check_row: "$name $a $b $state"
+  check_total: "state number   $a $b $state"
+  numbers: "\nstate numbers: g22 $a, g23 $b"

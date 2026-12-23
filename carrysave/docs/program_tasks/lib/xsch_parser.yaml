@@ -1,0 +1,346 @@
+program: lib/xsch_parser.py
+analyzed: '2026-12-19'
+machine: g23
+model: sonnet
+source: 8109097cb01f
+complete: true
+overview: |-
+  The program takes a path to a schematic file (.sch) or symbol file (.sym) of the drawing tool xschem, or a folder of them.
+  It uses PLY (Python Lex-Yacc, a library for reading structured text). A lexer splits the text into tokens (small labelled pieces). A parser then matches the tokens against a grammar (rules for their allowed order).
+  Each record (one entry in the file, started by a letter) becomes a dict (a table of names and values).
+  The records can be written back as text. The program checks that nothing is lost in this round trip.
+  For a folder, or with no path, it prints a count of files per verdict (result category) and writes a report file.
+  For a single file, or the built-in example, it shows the steps of reading it and can step through them in a debugger (a tool that pauses code so you can inspect it).
+  A record type listed in the settings as not yet read makes the file "unsupported".
+overview_check: 7c12a5cd9e6b
+lines:
+  1: setup
+  25: ParseError
+  29: Unsupported
+  33: setup#2
+  38: t_PROP
+  45: t_NUM
+  50: t_NL
+  56: t_VERSION
+  64: t_error
+  68: p_file
+  74: p_records_more
+  80: p_records_one
+  85: p_record
+  98: p_numbers_more
+  104: p_numbers_one
+  109: p_error
+  114: make_item
+  129: setup#3
+  133: tokens_of
+  146: parse
+  158: attrs
+  164: write
+  173: fields
+  178: round_trip
+  189: verdict
+  204: check_tree
+  226: run
+  235: main
+  257: setup#4
+tasks:
+  setup:
+    lines: 1-22
+    hash: ba64a4213e67
+    summary: Imports libraries, loads the settings, and prepares lookup tables and a pattern.
+    check: 3162dd27f97c
+    text: |-
+      Imports standard tools for command-line options (argparse), text patterns (re), the Python search path (sys), timing (time), file paths (Path) and fill-in text (Template).
+      Also imports yaml, which reads YAML (a readable text format for settings), and PLY's two parts: lex (builds lexers) and yacc (builds parsers).
+      It puts the "lib" folder of the current directory first on the search path. Then it imports step_by_step as sbs, which main uses to show and debug the steps.
+      CFG holds the settings from the YAML file that has the script's name with the ending .yaml.
+      setTmplt is a lambda (a small unnamed function, here given a name). It fills the $name placeholders of a template from a dict.
+      RECORDS holds each record letter's settings, plus "fields": the placeholder names found in its template.
+      TYPE_OF maps each letter to its item name in capitals, for example 'N' to 'WIRE'.
+      ATTR is a compiled regular expression (a text pattern). It finds key=value pairs, where the value is quoted or runs up to a space.
+  ParseError:
+    lines: 25-26
+    hash: 988c35f3d482
+    summary: The error for a file that cannot be read.
+    check: b0c2cadee961
+    text: |-
+      ParseError is an exception (an error object that stops normal flow until some code catches it).
+      It is based on Python's Exception and adds no attributes or methods of its own.
+      The lexer and grammar code raise it with a message. The message names the line, except for an unexpected end of file.
+      verdict catches it and reports the file as "error".
+  Unsupported:
+    lines: 29-30
+    hash: cf8509c2d078
+    summary: The error for a record type that is not read yet.
+    check: e4960f11c072
+    text: |-
+      Unsupported is a subclass (a more specific kind) of ParseError. It adds no attributes or methods.
+      t_VERSION raises it when a record letter is in the "later" setting.
+      verdict catches it before the general ParseError, so such a file is reported as "unsupported" rather than "error".
+  setup#2:
+    lines: 33-35
+    hash: 5117b7d5706a
+    summary: Declares the token types and the characters the lexer skips.
+    check: 07f1e2efe045
+    text: |-
+      tokens lists every token type PLY may produce.
+      It has PROP (text in braces), NUM (a number) and NL (a line end).
+      It also has each distinct item name from TYPE_OF, sorted. These are the types for record letters.
+      t_ignore tells the lexer to skip spaces and tabs between tokens.
+      PLY reads both names when the lexer and parser are built.
+  t_PROP:
+    lines: 38-42
+    hash: 9d3340f3eaef
+    summary: Lexer rule that reads a text in braces.
+    check: 3aa4df2e4ed2
+    text: |-
+      The input t is the matched token. The first line of the function is the pattern PLY matches, not an ordinary comment.
+      The pattern starts at "{" and ends at the first "}" that has no backslash before it. A backslash plus any character is taken as a pair.
+      The text may span several lines, so the function adds its newline count to the lexer's line number.
+      It then removes the outer braces and returns the token. Backslashes inside stay as they are.
+  t_NUM:
+    lines: 45-47
+    hash: ab2dccb5ea4c
+    summary: Lexer rule that reads a number.
+    check: 8e60aa4c97c7
+    text: |-
+      The pattern accepts an optional sign, then digits with an optional decimal point, or a point followed by digits.
+      An exponent such as "e-3" may follow.
+      The token is returned unchanged, so the value stays text. This keeps the number exactly as written.
+  t_NL:
+    lines: 50-53
+    hash: 1ae7fb4bc085
+    summary: Lexer rule that reads the end of a line.
+    check: 8cf0dede66a0
+    text: |-
+      The pattern matches one or more newlines, with any spaces or tabs before them.
+      Before that it may also take leftover text on the same line that ends in "}" and contains no "{".
+      The function adds the number of newlines to the line count and returns the token.
+      The grammar needs this token because every record ends with it. Blank lines are absorbed into it.
+  t_VERSION:
+    lines: 56-61
+    hash: 12c0aa36fc78
+    summary: Lexer rule that turns a record letter into its token type.
+    check: 06e4ecb87d9f
+    text: |-
+      The pattern matches a single letter, "[" or "]".
+      If the character is in the "later" setting, it raises Unsupported with the line number.
+      Otherwise, if it is not a known record letter in TYPE_OF, it raises ParseError.
+      For a known letter it sets the token type to the item name, such as WIRE. The value stays the letter.
+      It returns the token, so the grammar can tell the record types apart.
+  t_error:
+    lines: 64-65
+    hash: 163a977ba0fb
+    summary: Reports a character that no lexer rule accepts.
+    check: 46bed7828f05
+    text: |-
+      PLY calls this when nothing matches.
+      It raises ParseError with the line number and the first unread character.
+  p_file:
+    lines: 68-71
+    hash: f8d509e03911
+    summary: 'Top grammar rule: a file is a list of records.'
+    check: 07b3c2a542a3
+    text: |-
+      The first line of the function states the grammar rule for PLY.
+      The input p holds the matched parts. The function passes the record list (p[1]) on as the result (p[0]).
+  p_records_more:
+    lines: 74-77
+    hash: f9db90bb09d8
+    summary: Grammar rule that adds one record to the list.
+    check: 018795cf55a7
+    text: |-
+      It applies when a list of records is followed by another record.
+      It appends the new record (p[2]) to the existing list (p[1]).
+      It returns that same list as the result, keeping file order.
+  p_records_one:
+    lines: 80-82
+    hash: 3fd0701490d2
+    summary: Grammar rule that starts the record list.
+    check: c94aef36fcd5
+    text: |-
+      It applies to the first record.
+      It returns a new list holding only that record. p_records_more then extends it.
+  p_record:
+    lines: 85-95
+    hash: c7589c1b193d
+    summary: Lists the allowed token order for every record type.
+    check: d031172d2ef4
+    text: |-
+      The first lines of the function are the grammar for one record. Each choice starts with the record's token type and ends with NL (line end).
+      VERSION and GLOBAL have one PROP (brace text).
+      WIRE has four numbers and a PROP.
+      INSTANCE has a PROP, four numbers and another PROP.
+      TEXT has a PROP, six numbers and another PROP.
+      BOX and LINE have five numbers and a PROP. ARC has six numbers and a PROP.
+      POLYGON has two numbers, a list of any length (at least one number) and a PROP.
+      For whichever choice matches, make_item turns the parts into a dict, which becomes the result.
+  p_numbers_more:
+    lines: 98-101
+    hash: 6070e141ff7c
+    summary: Grammar rule that adds a number to a number list.
+    check: f12020d292c5
+    text: |-
+      It applies when a number list is followed by another number.
+      It appends the number to the list and returns the list.
+      The list is used for the points of a polygon.
+  p_numbers_one:
+    lines: 104-106
+    hash: a67cc38e1089
+    summary: Grammar rule that starts a number list.
+    check: bfd4200a1966
+    text: It turns the first number into a one-item list. p_numbers_more then extends it.
+  p_error:
+    lines: 109-111
+    hash: 8b95371dd71f
+    summary: Reports tokens in an order the grammar does not allow.
+    check: 05c7d20e5013
+    text: |-
+      PLY calls this with the token that did not fit.
+      If there is no token, the file ended too early, and it raises ParseError saying so.
+      Otherwise the ParseError names the line, the token type and the token value.
+  make_item:
+    lines: 114-126
+    hash: c26731dd064d
+    summary: Builds the dict for one matched record.
+    check: 71f0349d1ace
+    text: |-
+      The input p holds the matched tokens. p[1] is the record letter and the last part is the line end.
+      The parts in between become the list of values.
+      For a polygon ("P"), the second value is the point count. The number list must hold twice that many numbers, or ParseError is raised.
+      The dict starts with "rec" (the letter) and "item" (the item name from the settings).
+      The values are then paired, in order, with the field names taken from the record's template.
+      "line" is the line where the record starts.
+      "raw" is the exact source text from the record letter to the end of its line-end token. It is used later to check that no text is missed.
+      The dict is returned.
+  setup#3:
+    lines: 129-130
+    hash: ca13db5ce7c6
+    summary: Builds the lexer and the parser.
+    check: b12fe46ec6fd
+    text: |-
+      lex.lex() builds LEXER from the token list and the t_ rules above.
+      yacc.yacc() builds PARSER from the p_ grammar rules.
+      write_tables=False and debug=False stop PLY from writing its table and debug files.
+      parse uses both objects, and tokens_of uses a copy of LEXER.
+  tokens_of:
+    lines: 133-143
+    hash: f0fd165edfba
+    summary: Returns all tokens of a text, to show the lexer's work.
+    check: d1e34bbd0d4e
+    text: |-
+      The input is the file text. It works on a clone (copy) of LEXER, with the line number reset to 1.
+      It gives the text to the lexer and collects tokens until there are no more.
+      It then finds the first NL (line end) token and builds "type:value" strings for the tokens before it.
+      Those strings and the token count n are not used afterwards. A text with no NL token would raise an error at this search.
+      The output is the full token list. parse does not need this function.
+  parse:
+    lines: 146-155
+    hash: ddb77e49b52a
+    summary: Turns one file's text into a list of record dicts.
+    check: 5bf57a4855b6
+    text: |-
+      It resets the shared lexer's line number to 1.
+      If the text does not end with a newline, it adds one, because every record must end with a line end.
+      PARSER reads the text using LEXER and returns the records in file order.
+      If a newline was added, it is cut from the last record's "raw" text, so the raw texts match the original.
+      It also computes the record count and a string of record letters, but neither is used.
+      It returns the list. Bad input raises ParseError or its subclass Unsupported.
+  attrs:
+    lines: 158-161
+    hash: 9321ff56f550
+    summary: Splits a property string into key and value pairs.
+    check: cd4f05ad4345
+    text: |-
+      The input is the text of a property field (the settings attached to a record).
+      The ATTR pattern finds every key=value pair, and these become a dict.
+      Quotes around a value are kept. If a key appears twice, the last value wins.
+  write:
+    lines: 164-170
+    hash: a69533999d4b
+    summary: Writes records back as text in a standard layout.
+    check: '252885968664'
+    text: |-
+      The input is a list of record dicts.
+      In a copy of each dict, any list value (such as polygon points) is joined with spaces.
+      Each record's template is filled from its fields.
+      The results are joined with newlines, and a final newline is added.
+      The output is this canonical (standard form) text. The input records are not changed.
+  fields:
+    lines: 173-175
+    hash: 2cf5694f233a
+    summary: Removes line numbers and raw text from records.
+    check: e8672694745e
+    text: |-
+      It returns new dicts without "line" and "raw".
+      Those two can differ after rewriting. The rest must stay the same, so this is what round_trip compares.
+  round_trip:
+    lines: 178-186
+    hash: 940363d41120
+    summary: Runs three checks on reading and rewriting one file.
+    check: bf4281242123
+    text: |-
+      The inputs are the original text and its records.
+      It writes the records in canonical (standard) form.
+      "tiles" is 1 if the records' raw texts, joined, equal the original exactly. This means nothing was skipped.
+      It then parses the written text again.
+      "same" is 1 if the new records equal the old ones, ignoring line numbers and raw text.
+      "identical" is 1 if the written text equals the original exactly.
+      It returns the three results, each 1 or 0, in a dict.
+  verdict:
+    lines: 189-201
+    hash: d6e7ba7e5451
+    summary: Classifies one file's text and gives a detail message.
+    check: a98f13072935
+    text: |-
+      The input is the file text. The output is a pair: a verdict name and a detail.
+      If the text does not start with "v ", the verdict is "foreign". The detail is its first line, cut to at most 20 characters.
+      Otherwise it parses the text. An unread record type gives "unsupported", and another reading failure gives "error", both with the message.
+      If parsing works, round_trip runs its checks.
+      Raw texts that do not rebuild the file give "gaps". Different records after rewriting give "changed".
+      Otherwise the verdict is "canonical" if the rewrite is identical, and "spacing" if not. The detail is empty in these last cases.
+  check_tree:
+    lines: 204-223
+    hash: 009be1da843f
+    summary: Checks every schematic and symbol under a folder and reports results.
+    check: 2a355788c7b5
+    text: |-
+      The input is the root folder. It notes the start time and finds all .sch and .sym files in it and its subfolders, sorted.
+      It prepares an empty list for each verdict named in the settings.
+      Each file is read, keeping any undecodable bytes (surrogateescape), and passed to verdict.
+      The file's relative path and detail are added to that verdict's list.
+      It prints a heading with file count, folder and seconds taken, then one count row per verdict.
+      It writes a YAML report to the path in the settings, creating parent folders if needed.
+      The report gives each verdict's count and meaning, but lists only the first "report_files" files.
+      It prints where the report is and returns the full lists.
+  run:
+    lines: 226-232
+    hash: 0816cdc638fa
+    summary: Runs the whole reading chain on one text, as a demonstration.
+    check: 97634a5c8297
+    text: |-
+      The input is a text. It gets the tokens with tokens_of and the records with parse.
+      It splits each record's "prop" field into key=value pairs with attrs.
+      It then runs round_trip and returns only those check results.
+      The tokens and pairs are not returned. main hands this function to the step-by-step helpers, so these steps can be shown.
+  main:
+    lines: 235-254
+    hash: 4f3de10e5f40
+    summary: Reads the command line and either checks files or shows one.
+    check: 7e66d1e24332
+    text: |-
+      It accepts an optional path and the options --example, --debug and --stops (functions where the debugger pauses).
+      Without --debug or --example, no path or a folder path runs check_tree. The default folder is the "library" setting.
+      Otherwise the text comes from the given path, or from the example in the settings if there is no path.
+      It splits --stops at commas. A name that sbs.def_lines does not list for this file ends the program with an error.
+      It runs verdict first. For "foreign", "unsupported" or "error" it prints the reason and exits with status 1 (failure).
+      Otherwise sbs.show_example is given run and the text, to show the steps.
+      With --debug, sbs.debug then steps through run, using the chosen stops.
+  setup#4:
+    lines: 257-258
+    hash: abf59c67b9f1
+    summary: Starts the program when the file is run directly.
+    check: 6a58838df80d
+    text: |-
+      The test on __name__ is true only when the file is run as a script, not when it is imported.
+      In that case it calls main.

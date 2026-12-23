@@ -1,0 +1,86 @@
+bench: TstSchems/tb_directed/DG_DER_4X2/TC_std
+timing_case: TC_std
+criteria_sha1: 89a44ed383d169355ee120dbe0a6c3c7233fc25d
+band_vdd_fraction: 0.1
+cells:
+  DG_DR_4X2:
+    edges: 9
+    edges_checked: 9
+    logic_mismatches: 0
+    first_mismatches: []
+    min_slack_ps: 10.75
+    min_slack_per: 0.1075
+    node: v(n.xff.xltch0.xtary1.nmn1#di)
+    edge_ps: 500.5
+    worst_edges:
+    - edge_ps: 500.5
+      slack_ps: 10.75
+      node: v(n.xff.xltch0.xtary1.nmn1#di)
+    - edge_ps: 800.5
+      slack_ps: 10.75
+      node: v(n.xff.xltch0.xtary1.nmn1#di)
+    - edge_ps: 400.5
+      slack_ps: 12.25
+      node: v(n.xff.xltch0.xtary0.nmn2#di)
+    - edge_ps: 600.5
+      slack_ps: 12.25
+      node: v(n.xff.xltch0.xtary0.nmn2#di)
+    - edge_ps: 900.5
+      slack_ps: 12.25
+      node: v(n.xff.xltch0.xtary0.nmn2#di)
+    - edge_ps: 1000.5
+      slack_ps: 12.25
+      node: v(n.xff.xltch0.xtary1.nmp1#di)
+    - edge_ps: 700.5
+      slack_ps: 26.25
+      node: v(qn_l)
+    - edge_ps: 200.5
+      slack_ps: 32.75
+      node: v(n.xff.xx2.xtry9.nmp1#di)
+    - edge_ps: 300.5
+      slack_ps: 32.75
+      node: v(n.xff.xx2.xtry9.nmp1#di)
+    pass: true
+  DG_DER_4X2:
+    edges: 9
+    edges_checked: 9
+    logic_mismatches: 0
+    first_mismatches: []
+    min_slack_ps: 8.75
+    min_slack_per: 0.0875
+    node: v(n.xff.xltch0.xtary0.nmp2#di)
+    edge_ps: 500.5
+    worst_edges:
+    - edge_ps: 500.5
+      slack_ps: 8.75
+      node: v(n.xff.xltch0.xtary0.nmp2#di)
+    - edge_ps: 800.5
+      slack_ps: 8.75
+      node: v(n.xff.xltch0.xtary0.nmp2#di)
+    - edge_ps: 400.5
+      slack_ps: 9.75
+      node: v(n.xff.xltch0.xtary1.nmp1#di)
+    - edge_ps: 600.5
+      slack_ps: 9.75
+      node: v(n.xff.xltch0.xtary1.nmp1#di)
+    - edge_ps: 900.5
+      slack_ps: 9.75
+      node: v(n.xff.xltch0.xtary1.nmp1#di)
+    - edge_ps: 1000.5
+      slack_ps: 10.25
+      node: v(n.xff.xltch0.xtary1.nmp1#di)
+    - edge_ps: 700.5
+      slack_ps: 23.75
+      node: v(qn_l)
+    - edge_ps: 200.5
+      slack_ps: 42.75
+      node: v(cn)
+    - edge_ps: 300.5
+      slack_ps: 42.75
+      node: v(cn)
+    pass: true
+netlist_sha1:
+  TST_DR_4X2: 95ad2ef33ff7be40fb4daf27d7f07fe2ba92a65a
+  TST_DER_4X2: 77ab634ae7ae726e7b8316e4c9853b4386a1ab5c
+gating_cost_ps: 2.0
+pass: true

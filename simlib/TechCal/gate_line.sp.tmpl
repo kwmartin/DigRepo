@@ -1,0 +1,47 @@
+* Gate-table line: ${cell} (${technology}), docs/StaticAnalysis_101.md section 2.
+* Written by SimLib/gate_line.py on ${date}; runs directly:
+*   cd TechCal/${technology}/${deck_dir} && ngspice -b ${deck}
+*
+* Inputs (code: 0 no change, 1 rising, 2 falling):
+${input_comments}
+* Each input is driven by IDL_INV1 (IR = ${ir}, IF = ${i_f}, from tech_constants.yml,
+* k matched to the input's width), on its own supply VDDI so that the energy
+* drawn from VDD is the gate's alone.
+* One period of ${period}; the drivers switch at ${edge_at}. The transient starts at
+* the DC operating point at the initial input levels.
+${load_comment}
+*   on each output.
+*   Dly = 50 % of the earliest changing input -> 50 % of the latest output crossing.
+*   C   = 2 E / VDD^2, E = the energy dissipated in the gate's transistors in the
+*         period, less the leakage (from ${leak_deck}):
+${leak_comment}
+.option ${options}
+.temp ${temp_c}
+
+${model_includes}
+
+.param
+${param_lines}
++ VDD=${vdd}
++ IRP=${ir}
++ IFP=${i_f}
++ CL=0
+
+* the input drivers, from ${idl_source}
+${idl_subckts}
+* the gate, from xschem's netlist of ${schematic}
+${gate_subckts}
+XDUT ${dut_nodes} ${cell}
+${load_caps}
+${drivers}
+VVDD VDD 0 'VDD'
+VVDDI VDDI 0 'VDD'
+VVSS VSS 0 0
+
+.control
+pre_osdi ${osdi}
+set numdgt=6
+${sims}
+.endc
+
+.end

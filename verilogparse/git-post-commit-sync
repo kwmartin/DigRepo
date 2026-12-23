@@ -1,0 +1,23 @@
+#!/bin/sh
+# git-post-commit-sync — install as .git/hooks/post-commit (plus each
+# submodule's hooks dir) to auto-sync every commit to the other machine.
+#
+# Uses whichever of the 'work' (on the home machine) or 'home' (on the work
+# machine) remotes exists. Runs in the background and fails silently: if the
+# other machine is unreachable the push is simply skipped, and the next
+# successful push fast-forwards it, so nothing is ever lost.
+#
+# The receiving repos need: git config receive.denyCurrentBranch updateInstead
+#
+# Install:
+#   cp ~/bin/git-post-commit-sync .git/hooks/post-commit && chmod +x .git/hooks/post-commit
+
+remote=$(git remote | grep -E '^(work|home)$' | head -n 1)
+[ -n "$remote" ] || exit 0
+
+branch=$(git branch --show-current)
+[ -n "$branch" ] || exit 0
+
+(git push "$remote" "$branch" >/dev/null 2>&1 &)
+
+exit 0

@@ -1,0 +1,10 @@
+# Memory limit of every simulation started by SimLib, and of what follows it (waveform conversion, viewer, loading
+# into the main window). Explained in docs/mem_cap.md. Read again at every run: save this file and run again.
+
+cap_gb: 20          # the limit of each program, in GB (1 GB = 1024 x 1024 x 1024 bytes)
+
+# Test benches that may use more than the limit (waived: no limit at all). One per line, as in:
+#   - TST_CMPLX_FLTR5
+# If a waived bench uses all of the computer's memory, the whole desktop can go down.
+waived:
+

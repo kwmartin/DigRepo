@@ -1,0 +1,431 @@
+period_s: 1e-09
+finish_s: 1.29e-07
+digital:
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.C_24
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_c_24
+    values: true
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.DATA_OUT
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_data_out
+    nbits: 24
+    range:
+      - 23
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.G_24
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_g_24
+    values: true
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.P_32
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_p_32
+    values: true
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.RG2N_
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_rg2n
+    nbits: 24
+    range:
+      - 23
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.RG2_
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_rg2
+    nbits: 24
+    range:
+      - 23
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.RGN_
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_rgn
+    nbits: 24
+    range:
+      - 23
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.IN
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_in
+    nbits: 24
+    range:
+      - 23
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.UPD
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_upd
+    init: 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.RG_
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_rg
+    nbits: 24
+    range:
+      - 23
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.C2_
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_c2
+    nbits: 384
+    range:
+      - 383
+      - 0
+    dims:
+      -   - 15
+          - 0
+      -   - 23
+          - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.O
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_o
+    nbits: 24
+    range:
+      - 23
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.CGEN2.CLK
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_cgen2_clk
+    values: true
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.CGEN2.COEFF
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_cgen2_coeff
+    nbits: 20
+    range:
+      - 19
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.CGEN2.C
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_cgen2_c
+    nbits: 384
+    range:
+      - 383
+      - 0
+    dims:
+      -   - 15
+          - 0
+      -   - 23
+          - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.CGEN2.QP
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_cgen2_qp
+    nbits: 4
+    range:
+      - 3
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.CGEN2.RSUM
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_cgen2_rsum
+    nbits: 24
+    range:
+      - 23
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.CGEN2.UPD
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_cgen2_upd
+    values: true
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.CGEN2.PH
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_cgen2_ph
+    nbits: 16
+    range:
+      - 15
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.CGEN2.SUM
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_cgen2_sum
+    nbits: 24
+    range:
+      - 23
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.CGEN2.RG1.D
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_cgen2_rg1_d
+    nbits: 24
+    range:
+      - 23
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.CGEN2.RG1.INIT
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_cgen2_rg1_init
+    init: 1
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.CGEN2.RG1.CLK
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_cgen2_rg1_clk
+    init: 1
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.CGEN2.RG1.QP
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_cgen2_rg1_qp
+    nbits: 24
+    range:
+      - 23
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.CGEN2.RG1.CLKB
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_cgen2_rg1_clkb
+    values: true
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.CGEN2.RG4.D
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_cgen2_rg4_d
+    nbits: 24
+    range:
+      - 23
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.CGEN2.RG4.INIT
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_cgen2_rg4_init
+    init: 1
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.CGEN2.RG4.CLK
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_cgen2_rg4_clk
+    init: 1
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.CGEN2.RG4.QP
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_cgen2_rg4_qp
+    nbits: 24
+    range:
+      - 23
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.CGEN2.RG4.CLKB
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_cgen2_rg4_clkb
+    values: true
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.KM_COEFF_GEN2_0.CLK
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_km_coeff_gen2_0_clk
+    values: true
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.KM_COEFF_GEN2_0.COEF
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_km_coeff_gen2_0_coef
+    nbits: 20
+    range:
+      - 19
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.KM_COEFF_GEN2_0.UPD
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_km_coeff_gen2_0_upd
+    init: 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.KM_COEFF_GEN2_0.C
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_km_coeff_gen2_0_c
+    nbits: 384
+    range:
+      - 383
+      - 0
+    dims:
+      -   - 15
+          - 0
+      -   - 23
+          - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.KM_COEFF_GEN2_0.CLKB
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_km_coeff_gen2_0_clkb
+    values: true
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.MULT.SIG
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_mult_sig
+    nbits: 20
+    range:
+      - 19
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.MULT.O
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_mult_o
+    nbits: 24
+    range:
+      - 23
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.MULT.MULT.SIG
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_mult_mult_sig
+    nbits: 20
+    range:
+      - 19
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.MULT.MULT.D
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_mult_mult_d
+    nbits: 384
+    range:
+      - 383
+      - 0
+    dims:
+      -   - 15
+          - 0
+      -   - 23
+          - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.MULT.MULT.S
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_mult_mult_s
+    nbits: 24
+    range:
+      - 23
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.MULT.MULT.C
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_mult_mult_c
+    nbits: 24
+    range:
+      - 23
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.MULT.MULT.S2
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_mult_mult_s2
+    nbits: 25
+    range:
+      - 24
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.MULT.MULT.C2
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_mult_mult_c2
+    nbits: 25
+    range:
+      - 24
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.MULT.MULT.S0
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_mult_mult_s0
+    nbits: 25
+    range:
+      - 24
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.MULT.MULT.V2_
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_mult_mult_v2
+    nbits: 24
+    range:
+      - 23
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.MULT.MULT.V4_
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_mult_mult_v4
+    nbits: 24
+    range:
+      - 23
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.MULT.MULT.C1
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_mult_mult_c1
+    nbits: 25
+    range:
+      - 24
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.MULT.MULT.V0_
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_mult_mult_v0
+    nbits: 24
+    range:
+      - 23
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.MULT.MULT.S_24
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_mult_mult_s_24
+    values: true
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.MULT.MULT.C_24
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_mult_mult_c_24
+    values: true
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.MULT.MULT.V3_
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_mult_mult_v3
+    nbits: 24
+    range:
+      - 23
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.MULT.MULT.S1
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_mult_mult_s1
+    nbits: 25
+    range:
+      - 24
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.MULT.MULT.C0
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_mult_mult_c0
+    nbits: 25
+    range:
+      - 24
+      - 0
+  - label: TB_TST_COEFF_MLTPLY.TST_COEFF_MLTPLY.MULT.MULT.V1_
+    file: tb_tst_coeff_mltply_tst_coeff_mltply_mult_mult_v1
+    nbits: 24
+    range:
+      - 23
+      - 0
+analog: []
+sampling:
+    clock: CLK
+    edge: rise
+    before: 0.05
+    times_s:
+      - 4.5e-10
+      - 1.4500000000000002e-09
+      - 2.45e-09
+      - 3.45e-09
+      - 4.45e-09
+      - 5.45e-09
+      - 6.45e-09
+      - 7.45e-09
+      - 8.45e-09
+      - 9.45e-09
+      - 1.0450000000000001e-08
+      - 1.1450000000000002e-08
+      - 1.2450000000000002e-08
+      - 1.3450000000000003e-08
+      - 1.4450000000000004e-08
+      - 1.5450000000000003e-08
+      - 1.6450000000000002e-08
+      - 1.745e-08
+      - 1.845e-08
+      - 1.945e-08
+      - 2.0449999999999998e-08
+      - 2.1449999999999997e-08
+      - 2.2449999999999996e-08
+      - 2.3449999999999995e-08
+      - 2.4449999999999994e-08
+      - 2.5449999999999993e-08
+      - 2.6449999999999992e-08
+      - 2.744999999999999e-08
+      - 2.844999999999999e-08
+      - 2.944999999999999e-08
+      - 3.044999999999999e-08
+      - 3.1449999999999994e-08
+      - 3.2449999999999996e-08
+      - 3.345e-08
+      - 3.445e-08
+      - 3.545e-08
+      - 3.6450000000000005e-08
+      - 3.745000000000001e-08
+      - 3.845000000000001e-08
+      - 3.945000000000001e-08
+      - 4.0450000000000015e-08
+      - 4.145000000000002e-08
+      - 4.245000000000002e-08
+      - 4.345000000000002e-08
+      - 4.4450000000000024e-08
+      - 4.5450000000000026e-08
+      - 4.645000000000003e-08
+      - 4.745000000000003e-08
+      - 4.8450000000000033e-08
+      - 4.9450000000000036e-08
+      - 5.045000000000004e-08
+      - 5.145000000000004e-08
+      - 5.245000000000004e-08
+      - 5.3450000000000045e-08
+      - 5.445000000000005e-08
+      - 5.545000000000005e-08
+      - 5.645000000000005e-08
+      - 5.7450000000000055e-08
+      - 5.845000000000006e-08
+      - 5.945000000000006e-08
+      - 6.045000000000005e-08
+      - 6.145000000000005e-08
+      - 6.245000000000005e-08
+      - 6.345000000000004e-08
+      - 6.445000000000004e-08
+      - 6.545000000000003e-08
+      - 6.645000000000003e-08
+      - 6.745000000000002e-08
+      - 6.845000000000002e-08
+      - 6.945000000000002e-08
+      - 7.045000000000001e-08
+      - 7.145000000000001e-08
+      - 7.245e-08
+      - 7.345e-08
+      - 7.445e-08
+      - 7.544999999999999e-08
+      - 7.644999999999999e-08
+      - 7.744999999999998e-08
+      - 7.844999999999998e-08
+      - 7.944999999999997e-08
+      - 8.044999999999997e-08
+      - 8.144999999999997e-08
+      - 8.244999999999996e-08
+      - 8.344999999999996e-08
+      - 8.444999999999995e-08
+      - 8.544999999999995e-08
+      - 8.644999999999994e-08
+      - 8.744999999999994e-08
+      - 8.844999999999994e-08
+      - 8.944999999999993e-08
+      - 9.044999999999993e-08
+      - 9.144999999999992e-08
+      - 9.244999999999992e-08
+      - 9.344999999999991e-08
+      - 9.444999999999991e-08
+      - 9.54499999999999e-08
+      - 9.64499999999999e-08
+      - 9.74499999999999e-08
+      - 9.844999999999989e-08
+      - 9.944999999999989e-08
+      - 1.0044999999999988e-07
+      - 1.0144999999999988e-07
+      - 1.0244999999999988e-07
+      - 1.0344999999999987e-07
+      - 1.0444999999999987e-07
+      - 1.0544999999999986e-07
+      - 1.0644999999999986e-07
+      - 1.0744999999999985e-07
+      - 1.0844999999999985e-07
+      - 1.0944999999999985e-07
+      - 1.1044999999999984e-07
+      - 1.1144999999999984e-07
+      - 1.1244999999999983e-07
+      - 1.1344999999999983e-07
+      - 1.1444999999999982e-07
+      - 1.1544999999999982e-07
+      - 1.1644999999999982e-07
+      - 1.1744999999999981e-07
+      - 1.1844999999999981e-07
+      - 1.1944999999999982e-07
+      - 1.204499999999998e-07
+      - 1.214499999999998e-07
+      - 1.224499999999998e-07
+      - 1.234499999999998e-07
+      - 1.244499999999998e-07
+      - 1.254499999999998e-07
+      - 1.2644999999999979e-07
+      - 1.2744999999999978e-07
+      - 1.2844999999999978e-07

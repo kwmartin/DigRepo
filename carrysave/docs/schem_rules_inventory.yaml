@@ -1,0 +1,272 @@
+# Inventory of the rules of docs/procedures/xschem_drawing.md, sorted for the rule language of
+# docs/schem_transforms.md (section 3, "The rule inventory"). One entry per rule or sub-rule (item).
+# This is a finding aid for designing the language, not yet the rule file the checker will read.
+#
+# Fields
+#   id:         short name, kebab-case (becomes the rule id later)
+#   source:     item in docs/procedures/xschem_drawing.md ("9iv" = item 9, sub-item iv; "15.6b" = item 15, guideline 6b)
+#   text:       the rule, paraphrased in one line
+#   kind:       one of
+#     check       pass/fail on each selected item, decidable by a program from the files
+#     metric      a number with a target or range; gives a graded score, not just pass/fail
+#     judgment    needs a person (or a calibrated metric that does not exist yet)
+#     invariant   must hold before and after every transform (e.g. the netlist is unchanged)
+#     definition  defines a schematic type, an item class or a derived item; not scored itself
+#     transform   an operation that changes a schematic (a candidate operation of the language)
+#     process     how work is done (order of steps, dialogs, review); not a property of a file
+#     superseded  replaced by a later item (named in note)
+#     out-of-scope  not about schematics or symbols (e.g. the DSP YAML)
+#   applies_to: schematic types: sym (box symbol), cell (a cell's .sch), gen-cell (generated cell .sch),
+#               hand-cell (hand-drawn cell .sch), bench (test bench TST_*.sch), any (every .sch and .sym),
+#               parents (the .sch files that instantiate a symbol)
+#   items:      the items of the file the rule reads (vocabulary of docs/schem_transforms.md section 4)
+#   needs:      data beyond the one file: symbols (the instantiated .sym files), netlist (xschem run),
+#               font (real text widths), parents, verilog (ver_lib .v), render (PNG), classes (cell classes:
+#               driver, peripheral, recorder, ...)
+#   tool:       existing code that checks or fixes it (CarrySave unless SimLib is named)
+#   fip:        the rule id in tools/fix_in_place_rules.yaml, where one exists
+#   note:       duplicates, conflicts, open questions
+
+rules:
+# ---- Section 1: generating a DSP block (items 1-8) ----
+- {id: dsp-yaml-spec, source: "1-5", kind: out-of-scope,
+   text: "Structure of the DSP block YAML (inputs, constants, registers, carry-save additions)",
+   note: "Belongs to docs/procedures/python_sim.md; not a schematic rule"}
+- {id: subcircuits-exist, source: 6i, kind: check, applies_to: [any],
+   text: "Every instantiated symbol has its .sym and, for subcircuits, its .sch in the library",
+   items: [instance], needs: [symbols]}
+- {id: generator-places-and-makes-symbol, source: 6ii, kind: process,
+   text: "The generator places the sub-circuits and writes the block's symbol"}
+- {id: wires-from-middle-block, source: 6iii, kind: superseded,
+   text: "Wiring starts at the middle block, one row, left wires under the blocks",
+   note: "Superseded by 10v (labels on stubs, no wires between blocks) and item 15 (placement)"}
+- {id: wires-from-following-blocks, source: 6iv, kind: superseded,
+   text: "Wires from following blocks favour the top", note: "Superseded as 6iii"}
+- {id: every-wire-labelled, source: 6v, kind: check, applies_to: [gen-cell, bench],
+   text: "Every wire carries a label (lab_pin.sym or lab_wire.sym)", items: [wire, label]}
+- {id: ports-match-symbol, source: 6vi, kind: check, applies_to: [cell],
+   text: "The schematic's port names equal the symbol's pin names", items: [port, pin], needs: [symbols],
+   note: "The port order of 6vi (VDD,VSS before the outputs) is superseded by 0iii and 10ii (VDD,VSS last)"}
+- {id: symbol-has-name-symname, source: 6vii, kind: check, applies_to: [sym],
+   text: "The symbol has the texts @name and @symname", items: [text]}
+- {id: pin-numbering-old, source: 6viii, kind: superseded,
+   text: "sim_pinnumber from 1, left then right then VDD,VSS", note: "Superseded by 0iii and 9vi (from 0)"}
+- {id: pin-pitch, source: 7, kind: check, applies_to: [sym],
+   text: "Pins 20g apart, the first 20g below the box's top edge", items: [pin, box]}
+- {id: pins-off-edges, source: 7, kind: check, applies_to: [sym],
+   text: "Every pin except VDD,VSS at least 10g from the box's edges, never on an edge or corner",
+   items: [pin, box]}
+- {id: box-height, source: "7, 9i", kind: check, applies_to: [sym],
+   text: "Box height = 20g x (n + 1), n = the longer signal-pin column (VDD,VSS not counted)",
+   items: [box, pin], tool: tools/sym_pinnumber.py}
+- {id: supply-pin-corner, source: "7, 9iii", kind: check, applies_to: [sym],
+   text: "VDD,VSS on the box's bottom-left corner; its label optional, text size 0.10",
+   items: [pin, box, text], tool: tools/sym_pinnumber.py,
+   note: "Item 7 says at most 0.15, item 9iii says 0.10; 9iii is the more specific (0.10 also meets 7)"}
+- {id: emulate-existing, source: 8, kind: judgment, applies_to: [any],
+   text: "Emulate the spacing and layout of the current schematics and symbols"}
+
+# ---- Section 2: the pin phase (item 0) ----
+- {id: pin-phase-first, source: 0i, kind: process,
+   text: "Run tools/sym_pinnumber.py on a cell before any other change", tool: "tools/sym_pinnumber.py --check"}
+- {id: pin-phase-scope, source: 0ii, kind: definition, applies_to: [sym],
+   text: "Box symbol = digital cell (verilog_netlist=true) whose symbol is one B 4 rectangle, no arcs or polygons; cells on std28_lib/pin/pin_phase_leave.yml excluded",
+   items: [box, arc, polygon, k-block]}
+- {id: pin-groups-order, source: "0iii, 9v, 9vi", kind: check, applies_to: [sym],
+   text: "Groups inputs (INIT, CLK last), inouts, outputs, VDD,VSS; inputs left, inouts then outputs right; sim_pinnumber from 0 in group order",
+   items: [pin], tool: "tools/sym_pinnumber.py --check"}
+- {id: parents-follow-pins, source: 0v, kind: check, applies_to: [parents],
+   text: "A moved symbol pin is reconnected in every parent; parent labels whose net count differs from the pin's are reported",
+   items: [instance, wire, label], needs: [parents, symbols], tool: tools/sym_pinnumber.py}
+- {id: pin-phase-dialog, source: 0vi, kind: process,
+   text: "Every pin-phase change is shown in a dialog (Accept / Defer / Leave) and netlisted before and after"}
+- {id: only-edited-cells, source: 0vii, kind: process,
+   text: "Only cells being edited are changed by the pin phase"}
+- {id: xsym-fix, source: 0viii, kind: transform, applies_to: [sym],
+   text: "A symbol made by xschem's a key is rewritten: library K block, pin dirs from the ports, box layout, moved to <lib>/sym",
+   items: [k-block, pin, polygon], tool: tools/fix_xsym.py}
+- {id: k-block-complete, source: 0viii, kind: check, applies_to: [sym],
+   text: "The K block has verilog_format, MODEL, circuit=sync|async, schematic= and verilog_netlist (true only with a Verilog model)",
+   items: [k-block], needs: [verilog]}
+
+# ---- Section 3: symbols, layout and benches (items 9-11) ----
+- {id: box-width, source: 9ii, kind: check, applies_to: [sym],
+   text: "Box width = smallest multiple of 20g fitting left label + right label + 5g on every row, and the cell name",
+   items: [box, text], needs: [font]}
+- {id: symname-place, source: 9iv, kind: metric, applies_to: [sym],
+   text: "@symname size 0.15, centred between the VDD,VSS label and the right edge (or under @name without that label); within 2.5g counts as placed",
+   items: [text], needs: [font], tool: tools/sym_pinnumber.py}
+- {id: name-place, source: 9iv-b, kind: check, applies_to: [sym],
+   text: "@name size 0.2 at the box's top-left + (15, 0) when added; an existing @name is not moved",
+   items: [text], note: "Applies only when the text is added: a transform rule more than a check"}
+- {id: text-size-hierarchy, source: "9vii, 13iii", kind: check, applies_to: [sym],
+   text: "Pin labels 0.2 > cell name 0.15 > supply label 0.10", items: [text]}
+- {id: title-top-left, source: 10i, kind: check, applies_to: [cell, bench],
+   text: "The title block (title.sym) is at the top left of the drawing", items: [title, instance]}
+- {id: grow-right-not-down, source: 10i, kind: metric, applies_to: [cell, bench],
+   text: "Larger cells extend right of the title to stay landscape", items: [bbox],
+   note: "Measured by aspect-ratio (15.1)"}
+- {id: port-column, source: "0iv, 10ii", kind: check, applies_to: [cell],
+   text: "One port column from (title_x + 20, title_y + 120): inputs 15g apart, 20g gap, inouts, 20g gap, outputs, 20g gap, VDD,VSS; symbol pin order",
+   items: [port, title], needs: [symbols], tool: tools/sym_pinnumber.py}
+- {id: stage-columns, source: 10iii, kind: metric, applies_to: [gen-cell],
+   text: "Main sub-circuits in columns per signal stage, top-aligned with the first port, 30-40g between stacked blocks, wrap at the title's right edge",
+   items: [block, port, title], note: "Item 15 takes precedence where they conflict"}
+- {id: peripherals-under-ports, source: 10iv, kind: metric, applies_to: [cell],
+   text: "Peripheral blocks (TI_LO/TI_HI, clock and sign buffers) first under the port column",
+   items: [block, port], needs: [classes]}
+- {id: labels-not-wires, source: 10v, kind: check, applies_to: [gen-cell, bench],
+   text: "Blocks connect by labels on pin stubs; no wire joins two blocks",
+   items: [wire, label, block], note: "Same condition that stops placement in section 8 step 3"}
+- {id: bench-one-dut, source: 11, kind: check, applies_to: [bench],
+   text: "A bench holds exactly one circuit under test plus stimulus, recorders and clock buffer; never the DUT's parts flat",
+   items: [instance], needs: [classes]}
+
+# ---- Section 4: checking a drawing (items 13, 18) ----
+- {id: render-before-showing, source: 13i, kind: process, text: "Render to PNG and look before showing a drawing"}
+- {id: render-real-content, source: 13ii, kind: process, text: "Render with the real cell name and longest labels"}
+- {id: even-space, source: 13iii, kind: judgment, applies_to: [any],
+   text: "Even empty space; nothing jammed against an edge or floating; corner items snug (1-2g)",
+   items: [text, block, bbox], needs: [render],
+   note: "Partly measurable: edge clearances, spacing variance; candidate metric"}
+- {id: compare-reference, source: 13iv, kind: judgment, applies_to: [cell],
+   text: "Compare a schematic with the reference layouts of item 10 (CMPLX_REG2, CMPLX_REG2A)"}
+- {id: cell-check-rounds, source: 18, kind: process,
+   text: "Hand-drawn cells are checked in rounds (connectivity, polarity, Verilog models, loading)",
+   note: "Its own procedure, docs/procedures/cell_check.md; its electrical checks may become rules later"}
+
+# ---- Section 5: placement guidelines (item 15) ----
+- {id: write-framing, source: 15i, kind: process, text: "Write down goal, what may change, what stays fixed, how checked"}
+- {id: parallel-drivers-array, source: 15ii, kind: check, applies_to: [cell],
+   text: "Single buffers/inverters of one cell with identical pins are drawn as one array instance",
+   items: [instance], needs: [symbols], tool: "lib/arch_netlist.py parallel_arrays()"}
+- {id: aspect-ratio, source: 15.1, kind: metric, applies_to: [cell, bench],
+   text: "Whole drawing width:height 1.5-1.86 incl. the title (tools accept 1.38-1.98); small cells: closest to target",
+   items: [bbox], tool: "SimLib tools/place.py score15() term A"}
+- {id: group-blocks, source: "15.2, 15.10x", kind: definition, applies_to: [cell],
+   text: "Group blocks with something in common (same cell, indexed set, ring, datapath, one chain) before layout",
+   items: [block, group], needs: [classes], fip: group-by-kind-chain,
+   note: "Grouping is partly judgment; classify-first is its current automatic form"}
+- {id: groups-landscape, source: "15.3, 15.6c", kind: metric, applies_to: [cell],
+   text: "Each group roughly landscape, else rectangular; never vertical", items: [group],
+   tool: "SimLib tools/place.py score15() term O"}
+- {id: few-large-groups, source: 15.4, kind: definition,
+   text: "Most schematics have 1-3 groups of larger blocks", note: "An observation, useful as a prior, not a rule"}
+- {id: periphery-separate, source: 15.5, kind: definition, applies_to: [cell],
+   text: "Input buffers, output buffers, clock drivers and tie cells are separate groups, laid out last",
+   needs: [classes]}
+- {id: largest-group-middle, source: 15.6, kind: metric, applies_to: [cell],
+   text: "Largest group horizontally centred and landscape", items: [group, bbox],
+   tool: "SimLib tools/place.py score15() term G"}
+- {id: input-side-top, source: 15.6a, kind: metric, applies_to: [cell],
+   text: "Blocks closer to the inputs go higher; the groups they feed below", items: [group], needs: [netlist],
+   tool: "score15() term I (judged from renders today)"}
+- {id: drivers-never-right-bottom, source: 15.6b, kind: check, applies_to: [cell],
+   text: "Buffers and drivers near the top or left, never at the right or bottom", items: [block, bbox],
+   needs: [classes], fip: drivers-never-bottom}
+- {id: three-alternatives, source: 15.7, kind: process, text: "Make at least 3 significantly different alternatives"}
+- {id: score15-total, source: 15.8, kind: metric, applies_to: [cell],
+   text: "Total = 5G + 3A + 2I + O + D (out of 120); acceptable within 15 % of the best or reference",
+   tool: "SimLib tools/place.py score15()", note: "D = block footprint area / bounding-box area"}
+- {id: critique-before-showing, source: 15.9, kind: process, text: "Critique against guidelines 1-6 in order; redo layouts that break 1-4 or 6"}
+- {id: save-original, source: 15.10i, kind: process, text: "Save the original in docs/sch_review/<CELL>/ before iterating"}
+- {id: rules-literal, source: 15.10ii, kind: process, text: "Absolute words are hard limits; preferences say so"}
+- {id: alternatives-files, source: "15.10iii, 15.10iv, 15.10v", kind: process,
+   text: "Alternatives as altN.sch; shown one at a time; rendered on a landscape canvas"}
+- {id: netlist-identical, source: "15.10vi, 16iv, section 8", kind: invariant, applies_to: [any],
+   text: "After any layout change the sorted netlist equals the original's (only merged-array instance names may differ)",
+   needs: [netlist], tool: tools/fix_in_place.py, fip: netlist-identical}
+- {id: no-label-collisions, source: 15.10vii, kind: check, applies_to: [cell, bench],
+   text: "No label overlaps another label or block (pitch per cell, e.g. DER_4X2 >= 210g, KM_RG24 >= 330g)",
+   items: [label, text, block], needs: [font], note: "Not scored in 15.8; fixed after placement"}
+
+# ---- Section 6: label compaction (item 16) ----
+- {id: labels-compact, source: "16i a-c", kind: check, applies_to: [any],
+   text: "Every label is in compact form: bus ranges (XR[19:0]), k*NET runs, 2-D names with fixed first index",
+   items: [label, wire], tool: "SimLib tools/sch_labels.py compact_label(); tools/fix_in_place.py --labels-only",
+   note: "Check = compact_label(lab) == lab"}
+- {id: compaction-same-nets, source: 16i, kind: invariant, applies_to: [any],
+   text: "A compacted label expands to exactly the nets of the original", items: [label]}
+- {id: k-net-semantics, source: 16ii, kind: definition,
+   text: "k*NET means k nets, in xschem's SPICE and Verilog netlists; tools that count nets must expand it",
+   note: "A requirement on the parser's label grammar (docs/schem_transforms.md section 5)"}
+- {id: bench-layout, source: 16iii, kind: check, applies_to: [bench],
+   text: "DUT right of the port column, recorders right of the DUT and top-aligned, 80g gap between labels, TI_LO under the port column; aspect still applies, recorders not centred",
+   items: [block, port], needs: [classes], tool: "SimLib struct_schematic.testbench(); tools/sch_review/bench_layouts.py"}
+- {id: labels-only-for-existing, source: 16v, kind: process,
+   text: "Existing schematics get compaction only through fix_in_place.py --labels-only"}
+
+# ---- Section 7: changing a cell (item 12) ----
+- {id: new-numbered-cell, source: 12i, kind: process,
+   text: "An improvement makes a new numbered cell (KM_COEFF_MUX3), except a fix in place the designer asks for",
+   note: "For the language: a transform's target is a new cell by default"}
+- {id: parents-before-symbol-change, source: 12ii, kind: check, applies_to: [parents],
+   text: "Before replacing a symbol, find its parents and compare pin positions; a moved pin means redrawing parents",
+   needs: [parents, symbols], note: "A precondition of every symbol transform"}
+- {id: diff-before-overwrite, source: 12iii, kind: process, text: "Diff a regenerated .sch into a scratch folder before overwriting"}
+- {id: testbench-writes-simlib, source: 12iv, kind: process, text: "--testbench writes SimLib VerilogSpecs; trial runs use --spec-out"}
+
+# ---- Section 8: fixing a cell in place (item 12v, 17) ----
+- {id: fix-in-place-when, source: "12v, 17", kind: process,
+   text: "Fix in place only when the designer says so; only changes certain not to break the cell", fip: when}
+- {id: no-detached-stubs, source: "8 step 1b", kind: check, applies_to: [any],
+   text: "Every stub wire touches its pin (a detached stub within stub_tol = 50g is moved onto it)",
+   items: [wire, pin, instance], needs: [symbols], tool: "tools/fix_in_place.py (fix, nearest within 50g); lib/xsch_items.py dangling() (check), --fix (stub_moves: unique shift onto an open pin, touching nothing else connected; an instance moved off all its stubs is moved back)", fip: reconnect-stubs}
+- {id: label-width-matches-pin, source: "item 0v (warning there)", kind: check, applies_to: [any],
+   text: "A label joined to an instance pin names as many nets as the pin takes (its width, or width x the copies of an array instance)",
+   items: [label, pin, instance], needs: [symbols], tool: "lib/xsch_items.py width_faults()",
+   note: "Added 2026-12-19 (RD_DCO5_AMS: labels one pin off after a symbol change, invisible to the touch checks)"}
+- {id: wire-lab-current, source: "designer 2026-12-19 (RD_DCO5_AMS line 70)", kind: check, applies_to: [any],
+   text: "Every wire's lab= names a label or port on its group of wires (xschem rewrites it on a real save; warning only)",
+   items: [wire, label, port], needs: [], tool: "lib/xsch_items.py stale_labs()",
+   note: "Agrees with xschem 3.4.8RC on 4 rewritten schematics: 0 warnings after its saveas"}
+- {id: ports-reach-instances, source: "designer 2026-12-19 (RD_DCO5_AMS DOSC, TDOSC); cell_check A2", kind: check, applies_to: [cell],
+   text: "Every port's nets reach an instance pin (fault if none does; warning if only some bits do not)",
+   items: [port, label, wire, pin], needs: [symbols], tool: "lib/xsch_items.py dead_ports()",
+   note: "Agrees with xschem's netlist on 158 nets of 25 random schematics"}
+- {id: one-name-per-net, source: "designer 2026-12-19", kind: check, applies_to: [any],
+   text: "A group of connected wires carries labels and ports of one net only (two names: an alias or a short; warning)",
+   items: [wire, label, port], needs: [], tool: "lib/xsch_items.py shorts()"}
+- {id: unique-names, source: "designer 2026-12-19; cell_check A5", kind: check, applies_to: [any],
+   text: "No two instances, and no two ports, share a name (fault); no two labels share a name= (warning)",
+   items: [instance, port, label], needs: [], tool: "lib/xsch_items.py duplicates()"}
+- {id: no-zero-wires, source: "designer 2026-12-19", kind: check, applies_to: [any],
+   text: "No wire has zero length (warning; xschem drops it on a real save)",
+   items: [wire], needs: [], tool: "lib/xsch_items.py zero_wires()"}
+- {id: no-floating-labels, source: "8 step 1b, 10v", kind: check, applies_to: [any],
+   text: "Every label and port pin touches a wire or another pin, or each of its nets is named by a connected label or port (joined by name, designer 2026-12-19); instance pins may be left open, 10v",
+   items: [label, port, pin, wire], needs: [symbols], tool: "lib/xsch_items.py floating()",
+   note: "Added 2026-12-19 with the check itself (designer: the parser is to become part of design rule checking)"}
+- {id: netlists-at-all, source: "8 step 1b", kind: check, applies_to: [any],
+   text: "The schematic netlists: both netlists produced, non-empty, with a module line", needs: [netlist]}
+- {id: block-definition, source: "8 step 3", kind: definition, applies_to: [cell],
+   text: "Block = an instance (not title, port or label) with the stub wires and labels joined to it; an instance joined directly to another stops placement",
+   items: [block, instance, wire, label]}
+- {id: classify-blocks, source: section 8, kind: definition, applies_to: [cell],
+   text: "Every block classified driver, peripheral or instantiation; instantiations grouped by cell or name stem + pin signature",
+   needs: [symbols], fip: classify-first}
+- {id: keep-frame-clear, source: section 8, kind: check, applies_to: [cell],
+   text: "No block touches the title band or the port column", items: [block, title, port], fip: keep-frame-clear}
+- {id: array-by-class, source: section 8, kind: transform, applies_to: [cell],
+   text: "Each class re-formed into one uniform array, signal order, landscape preferred", fip: array-by-class}
+- {id: grid-aligned, source: "8 example a", kind: metric, applies_to: [cell],
+   text: "A grid of like blocks: every column at one x, every row at one y, equal pitch", items: [block, group],
+   fip: grid-aligned}
+- {id: no-empty-band, source: "8 example b", kind: metric, applies_to: [cell],
+   text: "No empty band between groups; a small block fills a partial row", items: [block, group], fip: no-empty-band}
+- {id: left-column-snug, source: "8 example c", kind: metric, applies_to: [cell],
+   text: "The left column of small blocks is snug under the ports", items: [block, port], fip: left-column-snug}
+- {id: close-gaps, source: section 8, kind: transform, applies_to: [cell],
+   text: "Slide each unit up-and-left into open space, keeping a margin", fip: close-gaps}
+- {id: min-block-gap, source: section 8, kind: check, applies_to: [cell],
+   text: "Every pair of blocks at least min_gap = 30g apart", items: [block], fip: check-spacing}
+- {id: dry-run-review, source: section 8, kind: process,
+   text: "A --dry-run proposal is reviewed (report.txt, before/after renders) before installing", fip: dry-run-review}
+- {id: sandbox-iteration, source: section 8, kind: process,
+   text: "Rules are iterated on copies in out/sandbox/<CELL>/ with tools/fix_sandbox.py"}
+
+# ---- Section 9 and appendix ----
+- {id: where-documented, source: 14, kind: out-of-scope,
+   text: "Pointers to SimLib docs/DSP_Schematic.md and tools/dsp_schematic.yml",
+   note: "tools/dsp_schematic.yml holds the generators' layout numbers: inventory it next"}
+- {id: filter-3e-note, source: appendix, kind: out-of-scope, text: "Filter_3E equations"}

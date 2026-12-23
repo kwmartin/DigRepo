@@ -1,0 +1,50 @@
+top: TST_JKER_4X2
+vdd_v: 0.8
+per_ps: 100.0
+generated: true
+windows:
+  - name: quiet
+    start_after:
+        value: 1.0
+        unit: PER
+    n_periods: 4.0
+    measured_power_w: 3.341646983569287e-06
+    transitions:
+        CLK: 8
+  - name: active
+    start_after:
+        value: 18.0
+        unit: PER
+    n_periods: 4.0
+    measured_power_w: 0.00021627636446101576
+    transitions:
+        CLK: 8
+        CLKB: 8
+        QN1: 4
+        QP1: 4
+        STATE: 4
+known_capacitances_f:
+    J: 0.0
+    K: 0.0
+    INIT: 0.0
+    QP1: 1.8400000000000003e-15
+    QN1: 1.8400000000000003e-15
+    CLKB: 0.0
+    CLK: 0.0
+solve_for:
+  - STATE
+overrides:
+    zero_nodes:
+      - QN2
+      - QP2
+    regs_total_capac:
+        STATE: auto
+leakage_adjust_known:
+  - CLK
+merged_unknowns:
+  - CLKB
+source:
+    cell: DG_JKER_4X2
+    model_sha: 89f7693dd2c37e12
+    date: '2026-12-20'
+    spice_wiring: false

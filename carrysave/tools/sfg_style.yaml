@@ -1,0 +1,24 @@
+# Style of the signal-flow-graph figures drawn by tools/sfg_draw.py (docs/procedures/sfg_figures.md).
+# Measured from the designer's hand drawing /home/Dropbox/doc/Papers/IEEE/CMPLX_MLTPLY/Figs/Filter_3E.odg
+# (LibreOffice Draw, content.xml; 2026-12-06). Lengths in cm, text sizes in pt.
+font: Liberation Sans               # the font embedded in Filter_3E.pdf
+text_rgb: [0.1529, 0.1725, 0.1804]  # Filter_3E.pdf text fill, rgb(15.3 %, 17.3 %, 18.0 %)
+line_rgb: [0, 0, 0]
+wire: 0.04                          # line width of every wire (.odg gr4, gr8, ...)
+adder:  {diameter: 0.5, stroke: 0.03, plus: 0.25, plus_stroke: 0.03}
+delay:  {size: 0.75, stroke: 0.04, text: z, sup: '-1', pt: 12}      # "z" 12 pt, "-1" superscript (T1, T2)
+arrow:  {width: 0.25, length: 0.25}  # filled triangle, tip at the wire's end (marker "Triangle", 0.23-0.26 cm)
+dot:    {diameter: 0.2}              # pick-off point (marker "Circle")
+input:  {diameter: 0.3, stroke: 0.03, label_gap: 0.25}   # open circle (marker "Circle unfilled"), label to its left
+output: {label_gap: 0.2}             # label after the arrow tip
+label:  {pt: 14, above: 0.5}         # gain k with subscript, centred this far above its branch (T3, T4)
+script: {scale: 0.58, sup_rise: 0.33, sub_drop: 0.08}    # LibreOffice "super 58 %" / "sub 58 %" (fractions of pt)
+minus:  {length: 0.375, stroke: 0.03, offset: [-0.39, 0.625]}  # "−" beside a subtracting input entering from below
+block:  {stroke: 0.04, pt: 12, pin_pt: 10, pin_gap: 0.12, pin_in: 0.3}   # box, its label, pin labels inside it
+notes:  {pt: 10, spacing: 1.35}       # text lines under a figure (figure.notes)
+values: {pt: 12, spacing: 1.15}      # the "k1 = 1/4" block (T5), line pitch = spacing x pt
+table:  {pt: 12, row: 0.6, pad: 0.3, rule: 0.03, head_rule: 0.02}   # figure.table: row height, cell padding (cm)
+background: [1, 1, 1]               # white under the PDF, SVG and PNG; null = transparent (SVG viewers
+                                    # show transparency as a checkerboard)
+margin: 0.25                         # around the drawing's ink in the PDF, SVG and PNG
+png_dpi: 300

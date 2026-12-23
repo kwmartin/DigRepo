@@ -1,0 +1,31 @@
+# Settings and texts of tools/gate_luts.py (a logic gate's truth table from its own Verilog module).
+cache: lib/gate_luts.yaml            # CarrySave-relative; one entry per module
+# where iVerilog finds the gate modules: the order of ~/.xschem/simulations/in_files (ver_lib first)
+ydirs:
+  - /home/martin/.xschem/verilogParse/ver_lib/
+  - /home/martin/.xschem/verilogParse/lib/std28_lib/
+libfiles:
+  - /home/martin/.xschem/verilogParse/lib/std28_lib/diglib28_vl.v
+  - /home/martin/.xschem/verilogParse/lib/std28_lib/cstm_diglib28_vl.v
+incdirs:
+  - /home/martin/.xschem/verilogParse/ver_lib/
+  - /home/martin/.xschem/verilogParse/lib/std28_lib/
+max_inputs: 5                         # 2^n combinations; at most 5 so a table fits 32 bits in every port (Swift, Julia, Rust)
+settle_ps: 1000                       # each combination is held this long before the outputs are read
+# the exhaustive test bench: $wires = the output wires, $conns = named connections, $show = output bits
+tb: |
+  `timescale 1ps/1fs
+  module gate_lut_tb;
+    reg [$nm1:0] x;
+    $wires
+    $module u ($conns);
+    integer i;
+    initial begin
+      for (i = 0; i < $ncomb; i = i + 1) begin
+        x = i;
+        #$settle;
+        $$display("LUT %0d $fmt", i, $show);
+      end
+      $$finish;
+    end
+  endmodule

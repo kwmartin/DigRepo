@@ -1,0 +1,107 @@
+program: tools/bench_list.py
+analyzed: '2026-12-16'
+machine: g22
+model: sonnet
+source: 7c0b2b1daeac
+complete: true
+overview: |-
+  The program reads the YAML files (a text data format) under the dsp/ folder of SimLib. It takes an optional search text and the options --fzf and --show.
+  A test bench is a circuit set up to test another circuit. The program finds which YAML files produce one.
+  For each selected bench it prints the circuit under test, the YAML file and whether the schematic (circuit drawing file) exists. It also prints the state of the stimulus (input test data) and check instructions.
+  With --fzf you pick a bench interactively in fzf, a fuzzy search tool that also matches inexact typing.
+  The printed text comes from templates (text with placeholders) in a YAML file beside the script.
+overview_check: 3447f3321871
+lines:
+  1: setup
+  32: loads
+  43: benches
+  70: describe
+  90: label
+  95: main
+  130: setup#2
+tasks:
+  setup:
+    lines: 1-29
+    hash: 4e69eb999070
+    summary: Imports modules, loads the text templates and sets shared paths.
+    check: 6f495ed367a7
+    text: |-
+      The module docstring (the description text at the top) explains usage and where benches come from.
+      It imports datetime, sys, Path (file paths), Template (text with $ placeholders) and yaml (the YAML reader).
+      setTmplt is a small function that fills a template with values from a dictionary (a table of names and values). It fails if a value is missing.
+      T holds the contents of the .yaml file that has the same name and folder as this script.
+      SIM and STD are paths to SimLib and the std28_lib library, taken from T. CS is the carrysave entry of T, kept as given.
+      PERIPH lists name beginnings of helper cells: recorders, ties and buffers. These are not the circuit under test, so benches() skips them.
+  loads:
+    lines: 32-40
+    hash: e30d7c51dc76
+    summary: Checks whether a YAML file can be read as a circuit structure.
+    check: 1e1765a1e170
+    text: |-
+      The input f is the path of a YAML file.
+      It puts the lib folder, one level above the script's folder, first on the module search path.
+      It then imports Struct from arch_netlist. Struct is a class (an object type) that reads the YAML.
+      It builds a Struct from f. If that works, it returns None, meaning the bench can be generated.
+      If any error occurs, it returns the first line of the error message, cut to 160 characters.
+      The import itself is outside this error handling, so an import failure is not caught.
+  benches:
+    lines: 43-67
+    hash: 0cd46a54f91e
+    summary: Finds every YAML file that produces a test bench.
+    check: f9bb7e085e87
+    text: |-
+      It searches the dsp/ folder of SimLib and all its subfolders for .yml files, in sorted order. It takes no inputs.
+      Each file is read. An empty result counts as an empty dictionary.
+      If the YAML is invalid, it records (None, first error line, None, path), so the failure can be reported later.
+      It takes the block section and its name. Files without a name, or whose content is not a dictionary, are skipped. The block lookup comes before that type check, so non-empty content such as a list would raise an error.
+      A file with instances (the list of used parts) is a structural circuit. A DUT (device under test) is the circuit being tested.
+      If it is marked top, the file itself is the bench, named by the block name. Its DUT cells are the distinct instance cells not starting with a PERIPH prefix, or "?" if none. The kind is top.
+      Otherwise the bench is named by bench.name, or TST_ plus the block name. The kind is cell.
+      A file with registers or operations instead is a filter, named TST_ plus the block name.
+      It returns a list of (bench, cell, kind, path) tuples (fixed groups of values). Other files are ignored.
+  describe:
+    lines: 70-87
+    hash: fe9ed829a906
+    summary: Builds the printed text entry for one bench.
+    check: d7f0cca71c96
+    text: |-
+      The inputs are the bench name, circuit cell, kind and YAML path.
+      It works out where the schematic should be, in km_tb_lib of std28_lib. It also finds the bench's VerilogSpecs folder in SimLib (Verilog is a hardware description language).
+      It chooses the "present" or "absent" text for the schematic, depending on whether the file exists.
+      For the stimulus, it first looks for BENCH.expected.yml. If found, it reports it as verified, dated by that file's last change.
+      Otherwise, if BENCH.yml exists, it reports it as unverified. If neither exists, it reports it as absent.
+      It picks the check instructions for a filter or for a structural circuit.
+      For non-filters it calls loads(). If that returns an error, a "stale" message with the error replaces the check instructions.
+      It returns the entry template filled with all these parts.
+  label:
+    lines: 90-92
+    hash: b05ca06fd985
+    summary: Makes a one-line label for a bench.
+    check: 6e7af80a58f6
+    text: |-
+      The input b is a (bench, cell, kind, path) tuple.
+      It returns the bench name, the circuit cell or cells, and the YAML file name without its folder.
+      This line is used for text matching and as the list shown in fzf.
+  main:
+    lines: 95-127
+    hash: cbcd05b8197f
+    summary: Reads the command options, selects benches and prints their entries.
+    check: 17978f3551d2
+    text: |-
+      It sets up argparse (the standard command line reader) with an optional TEXT, --fzf and --show BENCH. The help text comes from the docstring.
+      It gets all benches from benches(). The good ones are those with a bench name.
+      With --show, it keeps only the bench with exactly that name.
+      With --fzf, it sends sorted labels to fzf, with TEXT as the starting query. The preview pane runs this script with --show on the highlighted bench. If fzf fails or returns nothing, the program ends without output. Otherwise it takes the bench named by the first word of the chosen line.
+      Without these options, it keeps benches whose label contains TEXT, ignoring case. Empty TEXT keeps all.
+      Unless --show is used, the output starts with a heading giving the number of rows.
+      It then adds describe() for each selected bench, sorted by name.
+      Unless --show is used, it ends with a message for every YAML file that failed to parse, whatever the search text.
+      It writes everything to standard output (normally the terminal).
+  setup#2:
+    lines: 130-131
+    hash: ca1d766e1f08
+    summary: Runs main() when the file is executed as a script.
+    check: b10ddfe03c17
+    text: |-
+      The test on __name__ is true only when the file is run directly.
+      Then main() is called. Importing the file does not start the listing, though the setup lines above still run.

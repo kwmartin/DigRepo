@@ -1,0 +1,157 @@
+# DigRepo
+
+<!-- about:begin -->
+
+## What DigRepo is for
+
+DigRepo is a set of tools, libraries and examples for designing digital circuits that are to be built as integrated circuits (ICs). Much of it is also useful for analog IC design. It has two main goals:
+
+1. to be a useful teaching tool for digital IC design at a low level (transistors, cells and gates), using modern technologies;
+2. to be a useful tool for estimating and minimizing the power dissipated by digital circuits.
+
+It has many secondary goals as well; they are described in the sections below.
+
+## Before you start
+
+DigRepo assumes that you already know and have installed three open-source tools: **Xschem** (the schematic editor), **NgSpice** (the transistor-level circuit simulator) and **Icarus Verilog** (`iverilog`, the digital, Verilog-level simulator). Installing and running these tools is outside the scope of this project.
+
+The project is developed and run on Ubuntu 24.04, and uses Python 3.12 extensively.
+
+## Simulation and test benches made easier
+
+A major secondary goal is to hide much of the difficulty of simulating circuits with NgSpice. Much of the work of making test benches, at both the SPICE (transistor) level and the Verilog (digital) level, is done for you.
+
+## One waveform viewer for analog and digital signals
+
+We never managed to use NgSpice's own plotting properly, so we replaced it. We also replaced the graphing of GTKWave (a digital waveform viewer, which we do like), so that a single interface shows both SPICE and digital signals.
+
+We think our Waveform Viewer is good. To a large degree it is based on copying the viewer of Dolphin's SMASH simulator, an excellent alternative that we highly praise. Ours has since drifted away from SMASH's viewer, so consider it an alternative rather than a copy.
+
+To use the viewer well you need to memorize its keyboard shortcuts; pressing **F2** displays them.
+
+## Struct: fast, bit-accurate simulation
+
+We have also developed a higher-level simulation method, called **Struct**. It is bit-accurate (every bit of every signal is the same as in the gate-level circuit), can optionally estimate power and timing, and runs much faster than Icarus Verilog. Struct simulations can run in Python, Swift, Julia or Rust.
+
+Struct reads its netlists (the lists of cells and their connections) in a YAML netlist format. The YAML netlists are generated automatically by parsing Verilog. The format is intended as a starting point for a general standard for architectural netlists.
+
+## Two's complement libraries
+
+To support high-level modelling of digital circuits, the project includes "Two's Complement" libraries for Python, Swift, Julia and Rust. They come with unit tests that check both that each library works and that the libraries agree with each other. A secondary goal is to propose a standard for two's-complement functions and libraries.
+
+## A standard digital library
+
+DigRepo includes a standard digital cell library, which many of the examples use. It is similar to many other digital libraries that are available and is not meant to be special, but it is reasonable, well exercised and fairly extensive. It does contain flip-flops optimized for significant power reductions, which we believe is new.
+
+It should be possible to replace this library with another available library if you wish; doing so is outside the scope of the project.
+
+## Timing and power models, calibrated automatically
+
+For power estimation and simulation, we have automated the calibration of our standard digital library to timing and power models in Icarus Verilog, in Swift and in our high-level Struct modelling. We think it would be straightforward to port this calibration to other digital libraries; unfortunately, we do not expect to have the resources to do so in the near future.
+
+## Transistor models
+
+All of our NgSpice simulations use "fictitious", encrypted transistor models, compiled with OpenVAF (a Verilog-A compiler) into BSIM-IMG models (BSIM-IMG is a standard model for multi-gate transistors). They are somewhat similar to generic models for a 20 nm process, but their parameters are at best guesses: under no circumstances should they be considered accurate. We hope they are representative.
+
+A determined party could reverse-engineer this project to find the model parameters, but we have made that as difficult as possible, and we have worked at it. The goal is that, with a policy of never revealing model parameters, foundries will give us access to modern models, so that students can get "real" experience. We feel that teaching with the ancient 120 nm models that are available today (they were around when the author was young i.e. a long time ago) is bad teaching. We do not have high hopes, but we hope this policy will convince Foundries to allow us to give safe access to modern models; we would very much like to hear from any interested foundry.
+
+Either way, replacing our models with any other models compiled by OpenVAF should be trivial.
+
+## Examples
+
+The project comes with many examples. We are working towards more complex signal-processing examples; today there is a third-order complex band-pass filter with finite zeros, and a couple of complex resonators (that is oscillators having accurate sinusoidal outputs that are 90&deg; out of phase). We have recently finished a fifth-order complex band-pass filter that is equivalent complexity to a 10'th order real filter; predicting the speed and power of such a filter using NgSpice is not possible.
+
+Our best project to date is a 24-bit, complex-output Direct Digital Frequency Synthesizer (DDFS: a circuit that generates the sine and cosine of a programmable frequency from an accumulator). In a 20 nm technology it:
+
+- clocks at better than 2 GS/s (gigasamples per second);
+- dissipates a little more than 25 mW;
+- has only a six period latency;
+- needs 5000 gates from our digital library;
+- has a spurious-free dynamic range of 139 dBc (the largest unwanted tone is 139 dB below the wanted one, "dBc" meaning decibels relative to the carrier), and an average noise density of −217 dBc/Hz with a 1 GHz clock.
+
+We challenge students to surpass these numbers, especially the dynamic range. These DDFSs are small enough, in power and in area, for a large number of them to be used in a single IC. DDFSs are critical in applications such as digital communications, phased-array receivers and range finding.
+
+## Support, and working with Claude
+
+Support for this project is currently minimal, especially since we want to keep moving it forward, and we expect that users will have difficulties. However, we have gone out of our way to include extensive Markdown (`*.md`) files in the `docs` folders of the sub-repositories (for example `carrysave/docs` and `simlib/docs`). When you have trouble, point Claude (Anthropic's AI assistant) at these files, and Claude should solve the problem.
+
+We believe that today one cannot do circuit design without using Claude continuously: times have changed! Indeed, we find that our Struct approach with YAML netlists is very amenable to working with AI, for debugging and even for having the AI suggest improvements. We highly recommend this as an area of research for students, and we think this project would be a good starting point.
+
+In support of using AI for digital ciruit design, we have developed tools that go from Xschem schematics to Struct netlists and **round-trip** back to schematics with identical netlists (both spice and verilog). We have also developed a number of **operations** that allow for generating, moving, and transforming Xschem schematic components. Adding these tools to the automatic test-bench generation and timing and power simulation gives a complete suite for using AI to generate digital circuits.
+
+## Suggestions
+
+Please consider making suggestions for improvements.
+
+<!-- about:end -->
+
+The description above is generated: edit `docs/about.yaml`, then run
+`.venv/bin/python tools/readme_about.py` (explained in `docs/readme_about.md`).
+
+Licences: `LICENSE`, `REUSE.toml` and `LICENSES/`; the credits page `licenses/THIRD_PARTY.md` is generated from the
+register `licenses/requirements.yaml` by `tools/third_party.py` (explained in `docs/third_party.md`).
+
+## This repository
+
+A single downloadable repository that gathers the IC-design flow: the xschem cell libraries,
+the Verilog parser / testbench flow, and the Python analysis and characterization code. It is a
+**mirror** — every folder is copied one-way from the source repositories by `sync/sync.py`,
+guided by the manifest in `sync/manifest.yaml`. Development stays in the sources; DigRepo only
+receives copies, and each sync commit names the source-repo commits it came from.
+
+## What is here
+
+| folder | copied from | what it is |
+|---|---|---|
+| `std28_lib/` | std28_lib (xschem submodule) | the xschem schematic/symbol cell libraries + `TECH_DIG.inc` |
+| `simlib/` | SimLib | simulation / characterization code |
+| `verilogparse/` | verilogParse | the Verilog parser and testbench-generation flow, with `ply/` and `pyverilog/` inside it — diverged upstream copies we maintain |
+| `carrysave/` | CarrySave | carry-save multiplier models and cost evaluation |
+| `sync/` | DigRepo | the manifest and the sync script that produce the copies |
+| `tests/` | DigRepo | this repo's own unit tests |
+
+`paths.yaml` + `digpaths.py` name the locations; `work/` (git-ignored) holds staging and
+simulation output.
+
+## Install
+
+```sh
+sh setup.sh
+```
+
+creates `.venv/`, installs the pinned `requirements.txt`, writes `xschem/xschemrc` from
+`xschem/xschemrc.tmpl`, and installs the commit hook. Activate with `. .venv/bin/activate`.
+
+## Keeping it in sync
+
+Do **not** edit the copied folders by hand — a commit-msg hook refuses hand commits that touch
+them. Fix the problem in the source repository, then re-run `sync/sync.py`; the manifest
+(`sync/manifest.yaml`) is the only list of what is copied.
+
+std28_lib follows marks set in a window, which `sync/sync.py` opens when it is started without arguments
+(how to use it: `docs/Help.md`, also in the window's Help menu; how it works: `docs/deps_ui.md`). They are kept in `sync/updates.yml`: a test bench marked Include is updated together with everything it uses, a
+branch marked Exclude is removed, and all other files of the copy are left as they are.
+`sync/selection.lock.yaml` (generated) records the cells included and the source commits.
+
+- **Add a testbench:** mark it Include in the window, look at Dry-run, press Update. The window lists every
+  file first and asks; then it copies, tests and commits, for std28_lib only.
+- **Sync all sources:** `sync/sync.py --dry-run`; cells DigRepo does not have yet are listed and held, and
+  `sync/sync.py --accept-new` publishes them.
+- **Take a folder out of the std28_lib copy** without marking it: `sync/sync.py --sources FILE --move-aside std28_lib km_lib`.
+- **Add an exception** (a file or folder outside these rules):
+  `sync/sync.py --sources FILE --add-extra std28_lib km_lib/sym/X.sym --note "why"`; remove one
+  with `--remove-extra`. The list is `sync/extras.yaml`, which can also be edited by hand.
+- **Is a sync needed?** `sync/sync.py --sources FILE --check`: exit 0 = up to date, 1 = needed.
+
+How `sync/sync.py` works, with a worked example and every line explained: `docs/sync.md`
+(`sync/sync.py --example --debug` steps through the example).
+
+## Licence
+
+Apache-2.0, except `std28_lib/` (LPPL-1.3c, modified files must be renamed) and third-party files: see `LICENSE`,
+`REUSE.toml` and `licenses/THIRD_PARTY.md`.
+
+## Status
+
+Private while the flow is being assembled. The licences and credits are in place; what remains before it goes public is
+listed in `licenses/plan.md` (steps 3, 11 and 12).

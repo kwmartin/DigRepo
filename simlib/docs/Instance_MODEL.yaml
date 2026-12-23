@@ -1,0 +1,58 @@
+# Text of docs/Instance_MODEL.md (generated: vy docs/gen_doc.py docs/Instance_MODEL.yaml).
+# Edit this file, not the .md. A literal dollar sign is written $$.
+title: "Instance MODEL values: the check on Run, and deleting the redundant ones"
+intro: |
+  In the Verilog netlist xschem writes each instance as `@MODEL ... @name (...)`. `@MODEL` is the
+  instance's own MODEL attribute (in its instantiation) if it has one, otherwise the MODEL in its
+  symbol's `template=`. So an instance copied from an older schematic keeps its old MODEL. If the
+  symbol is swapped later, the parent still calls the old cell's Verilog module. Example
+  (TST_COEFF_MLTPLY, 2026-11-25): `CSADDR24P6.sch` placed `CSSLCD.sym` with its own
+  `MODEL=CSSLCB`, so iVerilog loaded the old CSSLCB from `ver_lib` and failed.
+
+  Two tools deal with this. The **check** (`SimLib/lib/model_check.py`) stops an iVerilog or Swift
+  Run Simulation before netlisting if an instance at any depth of the test bench calls a module
+  other than its own cell's. The **fixer** (`SimLib/strip_instance_models.py`) deletes every
+  instance MODEL that only repeats its symbol's default, so nothing stale is copied from then on.
+  The development plan is `~/.claude/plans/instance-model-drc-and-cleanup.md`.
+howto: |
+  1. **When a Run is aborted with "Instances call another cell's model":** read
+     `cnvrtViewDrw/review/SimError.md`. Each line names the schematic and line, the instance, and
+     the change. Usually the fix is: open the schematic in xschem, select the instance, press q,
+     delete `MODEL=...` from its attributes, and save. When the line says the symbol's template is
+     wrong, change the `.sym` instead. Then Run again.
+  2. **To clean the library:** run the fixer as a dry run first:
+     `vy strip_instance_models.py` (from SimLib). It lists, for each schematic, how many MODEL values
+     it would delete, and writes nothing.
+  3. **Commit or revert** any schematic listed under "Left alone, file not committed in git". The
+     fixer changes only committed, unchanged files, so `git` can undo every change.
+  4. **Apply:** `vy strip_instance_models.py --apply`, then review `git diff` in std28_lib and
+     commit. Only ` MODEL=x` tokens are removed; nothing else in the files changes.
+  5. **Fix the cases it lists as "Wrong MODEL on a cell with a schematic"** by hand, as in step 1.
+     These are also what the check on Run stops on.
+reference:
+  - heading: What the check reports
+    body: |
+      Only instances of digital cells that have a schematic and are not leaf cells
+      (`verilog_primitive`) are checked: their MODEL must be the cell's own name. Analog cells (a
+      transistor or other non-digital leaf at any depth beneath them, `lib/sim_kind.is_analog_cell`)
+      are not checked or walked into: their MODEL often differs from the symbol by design. A leaf cell placed with another size's
+      model (INV1_1X1.sym with MODEL=DG_INV2_1X1) is normal and not reported. Three kinds of line:
+      the instance's own MODEL overrides a correct symbol default (delete it); the instance's own
+      MODEL and the symbol's template are both wrong (change the instance); the instance has no
+      MODEL and the template is wrong (change the `.sym`). SPICE runs are not checked, because a
+      SPICE netlist calls the symbol's name, not MODEL. Messages: `lib/model_check.yaml`; SimError
+      text: `lib/sim_error.yaml`, reason `model_mismatch`.
+  - heading: What the fixer deletes and leaves alone
+    body: |
+      Deleted: an instance MODEL that is the same as its symbol's `template=` MODEL. xschem then
+      uses the template value, so every netlist is unchanged (checked 2026-11-25 by netlisting
+      original and stripped copies in Verilog and SPICE). Left alone and listed: files not committed
+      in git or with uncommitted changes; a MODEL that differs from the symbol's on a cell with a
+      digital schematic (an error); MODEL values written in a form it does not recognise. Left alone and
+      counted: a different MODEL on a leaf cell or an analog cell; instances whose symbol has no MODEL (the instance's
+      is the only one); instances whose symbol file no longer exists. Folders skipped: `archive/`.
+      Settings and text: `SimLib/strip_instance_models.yaml`.
+  - heading: Options
+    body: |
+      `vy strip_instance_models.py [FILE.sch ...] [--apply]`. With no files, the whole of
+      `~/.xschem/verilogParse/lib/std28_lib` is scanned. Without `--apply`, nothing is written.

@@ -1,0 +1,65 @@
+cell: DG_NAND2_3X1
+model: toggle
+inputs:
+  - A
+  - B
+  - C
+vdd_v: 0.8
+per_ps: 100.0
+n_used: 168
+n_skipped: 0
+outputs:
+    OUT:
+        n: 42
+        mean_uw: 3.656744193278395
+        min_uw: -11.76176160417243
+        max_uw: 18.364808424886807
+        spread_pct: 421.64573135282984
+        mean_energy_j: 3.6567441932783946e-16
+        internal_cap_f: 1.1427325603994978e-15
+        by_edge:
+            rise:
+                n: 21
+                mean_uw: 15.590196742057248
+                min_uw: 12.44700531270858
+                max_uw: 18.364808424886807
+                spread_pct: 20.161332671763954
+                mean_energy_j: 1.5590196742057252e-15
+            fall:
+                n: 21
+                mean_uw: -8.27670835550046
+                min_uw: -11.76176160417243
+                max_uw: -6.266309191462537
+                spread_pct: -42.10675426730368
+                mean_energy_j: -8.27670835550046e-16
+input_internal:
+    A:
+        n: 96
+        internal_cap_f: 7.484347151982665e-17
+    B:
+        n: 96
+        internal_cap_f: 9.534393516603839e-17
+    C:
+        n: 96
+        internal_cap_f: 1.2117479734615637e-16
+no_toggle_periods:
+    n: 126
+    mean_uw: 0.5339832029399904
+    min_uw: -5.063557841466389
+    max_uw: 5.657156927026928
+    spread_pct: 1048.2616332475607
+    mean_energy_j: 5.3398320293999027e-17
+fit_rms_pct: 24.960749819370623
+input_capacitances:
+    A:
+        n: 96
+        cap_f: 6.3131230931617945e-16
+        spread_pct: 26.35362670594617
+    B:
+        n: 96
+        cap_f: 6.858262647254601e-16
+        spread_pct: 20.49680443558678
+    C:
+        n: 96
+        cap_f: 7.51134863092691e-16
+        spread_pct: 8.565865894957266

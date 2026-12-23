@@ -1,0 +1,32 @@
+cell: DG_LTCH_3X1
+testbench: TST_LTCH_3X1
+date: '2026-10-24'
+seed: 1
+periods: 127
+leakage_w: 2.2359320000000002e-07
+rms_per_period: 0.14101123042349137
+internal_capacitances_f:
+  CLK: 4.7540448108565116e-17
+  D: 1.980156318674304e-16
+  QP: 2.7509035185073473e-15
+toggles:
+  CLK: 254
+  D: 205
+  QP: 137
+check:
+- name: quiet
+  periods: 13
+  spice_w: 3.9841718581710266e-07
+  predicted_w: 5.278520678948168e-07
+  error: 0.32487273813818973
+- name: active
+  periods: 8
+  spice_w: 1.58176885004771e-05
+  predicted_w: 1.5852393349094107e-05
+  error: 0.0021940531080733017
+- name: whole run
+  periods: 21
+  spice_w: 6.272425305687577e-06
+  predicted_w: 6.365772555970738e-06
+  error: 0.014882162119733255
+pass: true

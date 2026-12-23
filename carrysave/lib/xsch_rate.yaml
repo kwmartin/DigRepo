@@ -1,0 +1,161 @@
+# Settings, rules, weights and texts of lib/xsch_rate.py (rating of xschem schematics and symbols). Explained: docs/xsch_rate.md.
+# The rules are those of docs/schem_rules_inventory.yaml (same ids) that a program can measure from the files today.
+
+library: /home/martin/.xschem/verilogParse/lib/std28_lib/km_lib     # rated when the program runs with no path
+lib_root: /home/martin/.xschem/verilogParse/lib/std28_lib     # a relative path not found from here is looked for under it
+report: out/xsch_rate/report.yaml
+report_files: 20
+bench_prefix: TST_          # a schematic whose name starts with this is a test bench, any other a cell
+kind_names: {cell: cells, bench: benches, sym: symbols}
+pin_layer: 5                # a symbol's pins are boxes on layer 5 (as in lib/xsch_items.yaml)
+
+title:                      # devices/title.sym: its line runs from x - 160 to x + 1020 at its own y (xschem_drawing.md item 10i)
+  left: -160
+  right: 1020
+  tolerance: 10             # grid units a drawing may reach past the title's left end or above it
+  top: 30                   # the title's logo and texts reach 30 above its line (positive-coordinates)
+
+aspect:                     # xschem_drawing.md item 15.1: target 1.5-1.86; the layout tools accept 1.38-1.98
+  low: 1.38
+  high: 1.98
+  zero_low: 0.9             # proposed (not the designer's): the score falls linearly to 0 at these ratios
+  zero_high: 3.0
+
+sym:                        # xschem_drawing.md items 7 and 9
+  box_layer: '4'            # the box of a box symbol: one B record on layer 4
+  supply: VDD,VSS
+  pitch: 20                 # pins 20g apart, the first 20g below the box's top edge; box height 20g x (n + 1)
+  edge: 10                  # a signal pin at least 10g from the box's top and bottom edges
+  stub: 10                  # the VDD,VSS pin at most this far left of the box's bottom-left corner (the end of its stub)
+  sizes: {pin: 0.2, symname: 0.15, supply: 0.1}    # item 9vii: pin labels 0.2 > cell name 0.15 > supply label 0.10
+
+# Rule weights by class: proposed defaults until the designer's ranking of reference schematics sets them
+# (docs/schem_transforms.md section 2, "Decisions for the designer"; docs/xsch_rate.md section 5).
+weights: {fault: 3, symbol: 2, layout: 1.5, warning: 1}   # layout 1.5: designer 2026-12-19 (CNTR8G, one cause failing two layout rules, should cost 1.2 points)
+fault_penalty: 1.0          # rating points taken off for each fault, whatever its fraction of items (designer 2026-12-19)
+
+# The rules rated. class: fault = a fault of the design rule check (lib/xsch_items.py --check), warning = one of its warnings,
+# layout = a layout rule of xschem_drawing.md item 10 or 15, symbol = a symbol rule of items 7 and 9.
+# applies_to: cell (a cell's .sch), bench (TST_*.sch), sym (a box symbol). Score = 1 - violations / items, or the aspect curve.
+rules:
+  subcircuits-exist:       {class: fault, applies_to: [cell, bench], text: "every instance's symbol is found (items: instances)"}
+  no-detached-stubs:       {class: fault, applies_to: [cell, bench], text: "no loose wire end (items: wire ends)"}
+  no-floating-labels:      {class: fault, applies_to: [cell, bench], text: "no floating label or port with a net named nowhere else (items: labels and ports)"}
+  label-width-matches-pin: {class: fault, applies_to: [cell, bench], text: "a label on a pin has the pin's net count (items: labels and ports)"}
+  ports-reach-instances:   {class: fault, applies_to: [cell], text: "every port reaches an instance pin (items: ports)"}
+  unique-names:            {class: fault, applies_to: [cell, bench], text: "no two instances or ports share a name (items: instances and ports)"}
+  one-name-per-net:        {class: warning, applies_to: [cell, bench], text: "one net name per group of wires (items: wire groups)"}
+  no-zero-wires:           {class: warning, applies_to: [cell, bench], text: "no zero-length wire (items: wires)"}
+  wire-lab-current:        {class: warning, applies_to: [cell, bench], text: "every wire's lab= is current (items: wires)"}
+  title-top-left:          {class: layout, applies_to: [cell, bench], text: "the title block is at the top left of the drawing, item 10i"}
+  positive-coordinates:    {class: layout, applies_to: [cell, bench], text: "every coordinate positive, the title's included (designer 2026-12-20)"}
+  port-column:             {class: layout, applies_to: [cell], text: "the ports in one column, item 10ii (items: ports)"}
+  aspect-ratio:            {class: layout, applies_to: [cell, bench], text: "width:height 1.38-1.98 with the title block, item 15.1"}
+  symbol-has-name-symname: {class: symbol, applies_to: [sym], text: "the texts @name and @symname, item 6vii (items: the two)"}
+  pin-pitch:               {class: symbol, applies_to: [sym], text: "pins 20g apart, the first 20g below the box top, item 7 (items: signal pins)"}
+  pins-off-edges:          {class: symbol, applies_to: [sym], text: "signal pins at least 10g from the box's top and bottom, item 7 (items: signal pins)"}
+  box-height:              {class: symbol, applies_to: [sym], text: "box height 20g x (n + 1), item 9i"}
+  supply-pin-corner:       {class: symbol, applies_to: [sym], text: "VDD,VSS on the box's bottom-left corner, item 9iii"}
+  text-size-hierarchy:     {class: symbol, applies_to: [sym], text: "text sizes: pin labels 0.2, @symname 0.15, supply 0.10, items 9iv, 9vii (items: those texts)"}
+
+# Simple changes that raise the rating (--improve; --apply makes them). Tried in this order, each kept only if the rating rises.
+improve:
+  order: [fix-stubs, move-title]
+  min_gain: 0.10            # significant: the rating rises by more than 10 % (designer's rule 2, ~/.claude/CLAUDE.md, 2026-11-27)
+  title_dx: 20              # item 10ii: the first port at (title x + 20, title y + 120)
+  title_dy: 120
+  title_at: [190, 70]       # then the whole drawing is shifted so the title is here (the reference CMPLX_REG2; every coordinate positive)
+  title_clear: 60           # no wire end or pin within this far below the moved title's line (its texts reach about 30 below it)
+  folder: out/xsch_rate/improve       # --apply keeps the old file and both netlists here, in NAME.YYYYMMDD-HHMMSS/
+  report: out/xsch_rate/improve.yaml
+  what:
+    move-title: "title moved so the port column is where item 10ii puts it, then the drawing shifted so the title is at (190, 70)"
+    fix-stubs: "stubs moved off their pins put back (lib/xsch_items.py --fix)"
+
+# The work list (--worklist; designer 2026-12-19): schematics with a fault, and files without one rated low; looked at every so often.
+worklist:
+  file: docs/schematic_worklist.md
+  libraries: [km_lib, km_tb_lib]      # under lib_root
+  always: [title-top-left, positive-coordinates]   # part (b) also lists every file failing one of these, whatever its rating (designer 2026-12-20)
+  below: {cell: 9.0, bench: 9.0, sym: 6.0}    # part (b) lists a file without faults rated below this (symbols: most predate items 7, 9), or with an automatic change
+  texts:
+    head: |
+      # Schematic work list
+
+      Generated $date by `vy lib/xsch_rate.py --worklist` (CarrySave; $secs s) from the rating of `docs/xsch_rate.md`: do not edit by hand,
+      run it again. Libraries: $libs (under std28_lib). $n_faults files have a fault; $n_low more are rated low.
+
+      - **(a) Faults**: a fault of the design rule check (`vy lib/xsch_items.py --check FILE` lists each with its place); each costs 1 point
+        of the rating. Most faults first.
+      - **(b) Rated low, no fault**: below the threshold in the section's heading, lowest first. "Rules below 1" are the rules (score
+        0..1) that pull the rating down; "Automatic" is a change `vy lib/xsch_rate.py --improve --apply FILE` can make, with the rating
+        after it.
+    library: |
+
+      ## $lib
+
+      Not checked: $held pairs on the do_not_check list (`lib/do_not_check.yaml`; `vy tools/do_not_check_ui.py`): $not_checked.
+
+      Not listed: $twins lowercase files with an uppercase twin (e.g. `sch/tst_lgc_gts.sch` beside `sch/TST_LGC_GTS.sch`; old copies,
+      their lowercase symbol names mostly no longer exist).
+
+      ### (a) Faults: $n_faults files
+
+      | Faults | Rating | File | Type | Fault rules (violations) | Other rules below 1 (score) |
+      |---|---|---|---|---|---|
+      $faults
+
+      ### (b) No fault, to improve: $n_low files (cells and benches below $below_cell, symbols below $below_sym, an automatic change, or the title misplaced)
+
+      | Rating | File | Type | Rules below 1 (score) | Automatic |
+      |---|---|---|---|---|
+      $low
+    fault_row: "| $n | $rating | `$file` | $kind | $rules | $other |"
+    low_row: "| $rating | `$file` | $kind | $rules | $auto |"
+    none: "| none | | | | |"
+    nobody: "none"
+    held_name: "`$name`"
+
+# One file step by step (`xsch_rate.py --example` or `--debug`; docs/xsch_rate.md, lib/step_by_step.py).
+example:
+  file: /home/martin/.xschem/verilogParse/lib/std28_lib/km_lib/sch/CMPLX_REG2.sch   # a reference layout of item 10
+  stops: [sch_counts, layout_counts, scores, rating]
+  steps:
+    - in: sch_counts
+      what: "the connectivity rules, from the design rule check"
+      values: {kinds: "how many items of each kind", ends: "wire ends", dead: "ports reaching no instance pin"}
+    - in: layout_counts
+      what: "the layout rules: where the title is, the port column, the drawing's size"
+      values: {tx: "title x", ty: "title y", above: "1 if the drawing reaches past the title's left end or above it",
+               off_column: "ports not in the column", width: "drawing width, title included", height: "drawing height"}
+    - in: scores
+      what: "every rule that applies: (score, violations, items)"
+      values: {kind: "the schematic type", out: "rule -> (score, violations, items)"}
+    - in: rating
+      what: "the rating: the weighted mean of the scores, times 10"
+      values: {weights: "each rule's weight, in the order of the rules"}
+
+texts:
+  example_head: "The rating of $file, step by step. The names are the program's variables; compare them in the debugger.\n"
+  example_step: "$name (line $line): $what"
+  example_value: "  $var = $val   $meaning"
+  example_end: "\n$rules rules apply; rating $rating of 10."
+  debug_head: "Python's debugger, stopped at the start of run; breakpoints at: $stops. Type c to go on, q to quit."
+  unread: "$file: cannot be read by the parser; not rated"
+  nofile: "$file: no such file"
+  file_head: "$file ($kind): rating $rating of 10 from $rules rules"
+  file_rule: "  $score  $rule: $what  ($text)"
+  count: "$bad of $items"
+  ratio: "ratio $ratio"
+  tree_head: "$files files rated under $root in $secs s. Mean score of each rule (1 = every file conforms):"
+  tree_rule: "  $mean  $rule: $full of $files files conform fully"
+  tree_kind: "mean rating of the $kind: $mean of 10 ($files files)"
+  tree_end: "Report: $report"
+  improve_held: "$file: $key is on the do_not_check list (lib/do_not_check.yaml): left alone; take it off first (vy tools/do_not_check_ui.py)"
+  worklist_done: "Work list written: $file ($n_faults files with faults, $n_low rated low; $secs s)"
+  improve_none: "$file: rating $rating; no simple change raises it significantly"
+  improve_head: "$file: rating $before -> $after with:"
+  improve_step: "  $after  $name: $what"
+  improve_netlist: "$file: NOT changed: the check after the change failed (files in $work)"
+  improve_done: "$file: changed; old file kept as $keep"
+  improve_tree: "$files schematics under $root can be improved significantly ($secs s); by change: $by"

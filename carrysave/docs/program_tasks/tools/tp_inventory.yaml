@@ -1,0 +1,73 @@
+program: tools/tp_inventory.py
+analyzed: '2026-12-22'
+machine: g22
+model: sonnet
+source: cfee0af57571
+complete: true
+overview: |-
+  The program takes one or more SimLib netlist files. A netlist is a description of a circuit as cells and their connections.
+  It breaks each netlist into leaf cells, the basic parts that are not split further, such as gates and flip-flops (one-bit storage elements).
+  For each leaf type, it looks up the timing data (signal delays) and power data (energy use).
+  It registers a flip-flop that has data but is not yet listed in the configuration file.
+  It writes an inventory.yaml file for each netlist that loads. YAML is a plain-text data format.
+  It prints one line per leaf type, and reports missing data.
+  It ends with exit status 1 (the number that signals failure) if any data is missing, and 0 otherwise.
+overview_check: de04b17f624e
+lines:
+  1: setup
+  33: classify
+  48: main
+  93: setup#2
+tasks:
+  setup:
+    lines: 1-30
+    hash: 6d5a74319948
+    summary: Loads libraries and helpers, and defines shared paths and message templates.
+    check: 1ff365c816ab
+    text: |-
+      The opening docstring (the built-in description text) explains the purpose and use of the program.
+      It imports the standard modules sys and Path (file paths), Template (text with $name blanks), and yaml (writes YAML files).
+      It adds the project's lib folder to the module search path. From there it imports CFG (configuration settings), Cells (data lookup) and MissingData (the error for absent data).
+      It also imports Flat (reads a netlist into leaf cells), CONST_MODELS (constant cell models) and Unregistered (the error for an unlisted flip-flop).
+      It adds the script's own folder to the search path and imports add as add_flop, which registers a flip-flop.
+      setTmplt is a small function that fills a template's blanks from a dictionary (a table of names and values).
+      ROOT is the project's top folder, used later to build the output path.
+      LINE, REGISTERING and EXPANDED are the templates for the messages that main prints.
+  classify:
+    lines: 33-45
+    hash: db9aacddb9ac
+    summary: Finds where one leaf type's data comes from, or reports it missing.
+    check: 81845d03da71
+    text: |-
+      The inputs are cells (the data lookup object), sym (the cell's name) and model (the kind of cell).
+      The output is a pair: a source label and an extra note.
+      First, a constant model, or a model the configuration lists as needing no data, gives "none needed" with an empty note.
+      Next, for a flip-flop (model "flop"), it reads the cell's entry in the configured flip-flop list, if there is one. It then looks up the data with cells.flop.
+      The result is "ff_sta", with a note giving the entry's ff_sta and energy values. STA means static timing analysis, which checks delays without simulating signals.
+      Any other model is looked up with cells.gate and gives "gate_table" with an empty note.
+      If a lookup raises MissingData, the result is "MISSING" with the error text as the note.
+      The docstring says this matches the lookup in tools/tp_run.py, the timing and power run.
+  main:
+    lines: 48-90
+    hash: 007f488b45b6
+    summary: Lists each netlist's leaf cells, checks their data, and writes reports.
+    check: 0e52c0500492
+    text: |-
+      The input is a list of netlist file paths. It creates one Cells lookup object and handles each path in turn.
+      It loads the netlist with Flat. If a flip-flop is unregistered, it prints a message, registers it with add_flop, creates a fresh Cells object and tries again.
+      If data is missing during loading or registering, it prints the error, marks the run as failed and skips that netlist.
+      It counts the leaves that share the same cell name and model.
+      In sorted order, it calls classify for each such type. It builds a row with name, model, register (true for flip-flops), count, source and note. Spaces and parentheses are trimmed from the note's ends. A "MISSING" source marks the run as failed.
+      It collects the sorted, unique names of cells that were expanded, meaning replaced by the gates and flip-flops in their schematic (circuit drawing).
+      It writes the netlist path, cell name, rows and expanded names to inventory.yaml, in a folder named after the lowercased cell name under the configured output folder. It creates folders as needed.
+      It prints the total number of leaf instance-bits (individual leaf copies) and the file path, then one line per row, then any expanded cells.
+      It returns 1 if anything was missing and 0 otherwise, so that the timing and power run is not started on incomplete data.
+  setup#2:
+    lines: 93-94
+    hash: cd85801d28f9
+    summary: Runs main when the file is executed as a script.
+    check: 5422f7e66480
+    text: |-
+      This part runs only when the file is started directly, not when it is imported by other code.
+      It passes the command-line arguments after the script name, which are the netlist paths, to main.
+      The value main returns becomes the program's exit status through sys.exit.

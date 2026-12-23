@@ -1,0 +1,37 @@
+# CMPLX_REG2: registered complex product, (XRO + jXQO) <= ((XR + jXQ)(c + jd)) / 2^19 on each falling CLK edge.
+# Replaces CMPLX_REG1 (KM_CMPLX_MULT3, quadrant rotation, unsigned 25-bit tables): KM_CMPLX_MULT4 with the
+# signed 24-bit tables RC = k*c, QC = k*d (two KM_COEFF_GEN5 in the parent), c, d Q1.19 within +-(2^19 - 1);
+# the registers store OR[22:3], OQ[22:3] (fix (a), CarrySave docs/records/change_list_2026-11-27.md D1). OVFR / OVFQ (overflow of
+# those 20 bits) are left on labelled stubs (designer, 2026-11-27). No QDK. CMPLX_REG1 drove CLKB with four
+# BUF20_1X1 in parallel; here one BUF20_1X1 drives the two register clocks (each KM_REGS20 buffers it again).
+block: {name: CMPLX_REG2, desc: "registered signed complex product, KM_CMPLX_MULT4 + two KM_REGS20", circuit: sync}
+inputs:
+  - {name: XR, width: 20}
+  - {name: XQ, width: 20}
+  - {name: RC, width: [16, 24]}
+  - {name: QC, width: [16, 24]}
+  - {name: INIT, width: 1}
+  - {name: CLK, width: 1}
+outputs:
+  - {name: XRO, width: 20}
+  - {name: XQO, width: 20}
+cells:
+  KM_CMPLX_MULT4: {file: ../km_signed/km_cmplx_mult4.yml, sym: km_lib/sym/KM_CMPLX_MULT4.sym}
+  KM_REGS20:      {file: km_regs20.yml, sym: km_lib/sym/KM_REGS20.sym, model: regs, state: true}
+  BUF20_1X1:      {sym: diglib28/sym/BUF20_1X1.sym, model: buf}
+  TI_LO:          {sym: diglib28/sym/TI_LO.sym, model: tilo}
+instances:
+  - {name: BUFC, cell: BUF20_1X1, level: 0, pins: {IN: "CLK", OUT: "CLKB"}, note: "register clock"}
+  - {name: "TILO[19:0]", cell: TI_LO, level: 0, pins: {OUT: "ZR[19:0]"}, note: "SET_ = 0: INIT clears the registers"}
+  - {name: MLT, cell: KM_CMPLX_MULT4, level: 1,
+     pins: {XR: "XR[19:0]", XQ: "XQ[19:0]", RC: "RC[15:0][23:0]", QC: "QC[15:0][23:0]",
+            OR: "OR[23:0]", OQ: "OQ[23:0]", OVFR: "OVFR", OVFQ: "OVFQ"},
+     note: "OR, OQ = product / 2^16; OVFR, OVFQ unconnected (labelled stubs)"}
+  - {name: REGR, cell: KM_REGS20, level: 2,
+     pins: {CLK: "CLKB", INIT: "INIT", IN_: "OR[22:3]", SET_: "ZR[19:0]", QP: "XRO[19:0]", QN: "XRN_[19:0]"},
+     note: "XRO <= OR[22:3]"}
+  - {name: REGQ, cell: KM_REGS20, level: 2,
+     pins: {CLK: "CLKB", INIT: "INIT", IN_: "OQ[22:3]", SET_: "ZR[19:0]", QP: "XQO[19:0]", QN: "XQN_[19:0]"},
+     note: "XQO <= OQ[22:3]"}
+# Bench protocol (CarrySave tools/arch_vectors.py): INIT high over the first edge, then one vector per period.
+bench: {protocol: clocked, init: INIT}

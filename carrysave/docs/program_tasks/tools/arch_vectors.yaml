@@ -1,0 +1,241 @@
+program: tools/arch_vectors.py
+analyzed: '2026-12-21'
+machine: g22
+model: sonnet
+source: 4ac2590c875c
+complete: true
+overview: |-
+  The program takes a cell's YAML definition file (CELL.yml) and a directory for the testbench spec (SPEC_DIR), with optional flags --random N or --dat-dir D.
+  In write mode it builds test vectors: every combination of directed corner values of the inputs, plus N random ones (default 1,000).
+  For a 20-bit coefficient or signal the corners are 0, ±1, ±(2^19 − 1), and −2^19; for a 16×24 table input they are k*C of a corner C.
+  Vector n is applied 0.1 of a period after a falling CLK edge, writing only the pins that changed.
+  It gives out the bench spec file SPEC_DIR/TST_<cell>.yml and an expected-values file, computed by Struct and packed into recorder words.
+  In compare mode it reads the recorder files from a data directory and compares them against the expected values, reporting mismatches.
+overview_check: a179aed7263d
+lines:
+  1: setup
+  32: corners
+  42: rand
+  48: vectors
+  63: _inits
+  69: default_lines
+  79: _tm
+  84: _changes_only
+  101: spec
+  141: recorders
+  151: write_top
+  173: write_cell
+  195: top
+  217: main
+  249: setup#2
+tasks:
+  setup:
+    lines: 1-29
+    hash: dd7ab2b91c93
+    summary: Imports, path setup, constants, helpers, and result template.
+    check: 0a427a572761
+    text: |-
+      The file header states the program's purpose and command forms.
+      It imports argparse for command-line arguments, itertools for combinations, random for random vectors, sys for path and exit, Path for filesystem paths, Template for name substitution, and yaml for YAML data.
+      It adds the sibling lib directory to sys.path so arch_netlist can be imported.
+      arch_netlist supplies Struct, bench_name, recorder_words, and word_value.
+      setTmplt substitutes dict fields into a Template string.
+      PER is 2500 ps, one testbench period; ps means picosecond.
+      F is 1 shifted left 19 binary places, so 524288; M24 is a 24-bit all-ones mask.
+      table packs 16 products k*C into one value; RESULT is the summary string template.
+  corners:
+    lines: 32-39
+    hash: caf2fd6d55c8
+    summary: Corner values for one signal or table input.
+    check: db7b81f7fc03
+    text: |-
+      Input is Struct s and an input name.
+      It reads s.width[name], the signal width in bits.
+      If s.dims.get(name) is (16, 24), the input is a 16-row, 24-bit table.
+      It returns table values for C = -(2^19 - 1), 2^19 - 1, 0, 1, and -1.
+      If width is 1, it returns [0, 1].
+      Otherwise m = (1 << width) - 1 is the all-ones mask for that width.
+      It builds the set {0, 1, m, m >> 1, (m >> 1) + 1}.
+      In two's complement, the signed binary encoding used here, m is -1, m >> 1 is the largest positive value, and (m >> 1) + 1 is the most negative value.
+      sorted removes duplicates and orders the corner list.
+  rand:
+    lines: 42-45
+    hash: 44b7ae2b2831
+    summary: Random value for one signal or table input.
+    check: a728c505a63c
+    text: |-
+      Input is Struct s and an input name.
+      For a (16, 24) table, random.randrange(-F + 1, F) chooses C from -(2^19 - 1) through 2^19 - 1.
+      It returns table(C), the packed table form.
+      For other signals, random.getrandbits(s.width[name]) returns a random unsigned integer with that width in bits.
+  vectors:
+    lines: 48-60
+    hash: 5b8339df0c0a
+    summary: Builds directed corner vectors plus random vectors.
+    check: 9a8bf8e53afb
+    text: |-
+      Input is Struct s and random count n.
+      b is s.y['bench'] if present, else None.
+      If b has run, it returns b['run'] empty dicts and ignores n.
+      ctl is the control set: CLK, init pins from _inits(b), and fixed input names.
+      If b has data, names are b['data']; otherwise names are all s.inputs not in ctl.
+      cs maps each name to its corner list from corners.
+      It materializes the Cartesian product to count it; Cartesian product means every combination of one corner from each input.
+      If the count is <= 1000, vs is every corner combination.
+      Otherwise vs gives each input's corners while all other names are 0.
+      random.seed(13) fixes the random sequence.
+      It returns vs followed by n random vectors built with rand for each name.
+  _inits:
+    lines: 63-66
+    hash: 9b8080706ccf
+    summary: Normalizes a bench init pin or list.
+    check: 95a258cead1d
+    text: |-
+      Input b is the bench section or None.
+      It reads b['init'] through get, so missing or None gives no init pins.
+      If init is a string, it returns [i].
+      Otherwise it returns list(i), treating init as a list.
+      These names are later treated as initialization pins, not ordinary data pins.
+  default_lines:
+    lines: 69-76
+    hash: 5e0c9223b380
+    summary: Default recorder comparison lines per protocol.
+    check: 4cacc2ce108e
+    text: |-
+      Input is Struct s and vector count n.
+      b is the bench section if present.
+      For protocol load with b['periods'] P, line k is 2 + P*k + P.
+      For protocol clocked, the preamble length is added: line k is len(preamble) + k + 2.
+      For any other case, line k is k + 2.
+      It returns the list of recorder lines used when an expected file has no lines entry.
+  _tm:
+    lines: 79-81
+    hash: 79c23d0cf787
+    summary: Formats periods as one-decimal time strings.
+    check: 514b8626c9d8
+    text: |-
+      Input x is a time in periods.
+      It formats x with one decimal digit and appends *PER.
+      The result is a string such as 3.1*PER.
+      The one-decimal format avoids long floating-point artifacts like 3.1000000000000005.
+  _changes_only:
+    lines: 84-98
+    hash: 99776f7bf0f3
+    summary: Merges time entries and removes unchanged pin writes.
+    check: 4014d0e12226
+    text: |-
+      Input ts is a list of time entries; each has tm and vls.
+      tm is a time expression; vls is a list of [pin, value] pairs.
+      t_of turns 0 or 0 as text into 0.0 and otherwise takes the text before * and converts it to float.
+      at merges entries with the same tm key; a later value for a pin replaces the earlier one.
+      It sorts the merged times by numeric period.
+      At time 0 it keeps every pin, so initial values are written.
+      At later times it keeps only pins whose value differs from the last written value.
+      It updates last after each time and drops entries whose vls becomes empty.
+      The output is the cleaned list of time entries.
+  spec:
+    lines: 101-138
+    hash: 3bdb2afdc1d3
+    summary: Builds VerilogSpecs stimulus and comparison lines.
+    check: f895434c4113
+    text: |-
+      Inputs are tb, the testbench module name; s, the Struct; and vs, the vectors.
+      It returns a VerilogSpecs dict and the recorder line for each vector.
+      val formats values: one-bit pins become 0 or 1; wider pins become masked lowercase hexadecimal, base-16, text.
+      data is every s.inputs except CLK; b is the bench section.
+      For load protocol, P, ld, ini are periods, load pin, init pin.
+      It writes time 0 power pins and data init, releases ini at 1.1*PER, then for each vector writes data and a load pulse.
+      It compares at 2 + P*n + P and finishes at 2 + P*len(vs) + 2.
+      For clocked protocol, it sets init pins high at time 0, releases them at 1.1*PER, and treats preamble as P periods.
+      It runs preamble vectors plus vs; vv zeroes data and preamble keys, applies the vector, and keep limits writes to allowed data pins.
+      Lines are P + n + 2 and finish is P + len(vs) + 3.
+      With no protocol, it zeroes data at time 0, writes vector n at n + 1.1 periods, uses lines n + 2, and finishes at len(vs) + 3.
+  recorders:
+    lines: 141-148
+    hash: de5c61840fd3
+    summary: Lists recorder instances, files, and bit references.
+    check: 0e24bd5f12b0
+    text: |-
+      Input is Struct s for a top bench.
+      It loops over s.insts, the placed cell instances.
+      For each instance it reads b, the instance bench information.
+      If the instance cell's model is rec, it is a recorder.
+      It appends the instance name, the cell property FILENAME, and it['con']['BS'][0].
+      BS is the connection field holding bit references; the code uses only the first BS item.
+      The output list gives the recorder instance, its output file, and its bit-reference list.
+  write_top:
+    lines: 151-170
+    hash: fb448f6aa76d
+    summary: Writes top-bench stimulus and expected recorder lines.
+    check: 7adedb31e197
+    text: |-
+      Inputs are s, output directory d, expected file exp_file, vectors vs, and expected flag.
+      It builds the spec with spec(tb, s, vs), forces module to tb, and writes d/tb.yml as YAML.
+      If expected is false, it prints that no expected values were written and returns sp.
+      Otherwise it reads fixed and preamble values from b.
+      full fills every s.inputs with 0 unless the vector supplies a value.
+      per is period 0 with fixed values and init pins high, then preamble periods, then one period per vector.
+      Fixed values are applied after vector values, so fixed pins are not overridden by a vector.
+      s.run_cycles(per) simulates those periods and returns results.
+      get packs bit references into one hex value: a reference 1 is constant 1; otherwise it takes the referenced bit.
+      exp maps each recorder name to its file, bit count, and hex lines from res.
+      It writes exp_file with bench, periods, and recorders, prints a summary, and returns sp.
+  write_cell:
+    lines: 173-192
+    hash: 3dcc507c3ef3
+    summary: Writes cell-bench stimulus and expected recorder words.
+    check: 049abe2f548a
+    text: |-
+      Inputs are s, testbench name tb, directory d, expected file exp_file, vectors vs, and expected flag.
+      It builds spec and comparison lines, writes d/tb.yml as YAML.
+      If expected is false, it prints that no expected values were written and returns sp.
+      Otherwise recorder_words(s) gives the recorder words, the expected result fields for the cell.
+      full fills every input with 0 unless the vector supplies a value.
+      For clocked protocol, per is init period, preamble periods, then vector periods; it keeps results after init and preamble.
+      For other protocols, it calls s.run once per vector with the full input mapping.
+      word_value converts each result and word into a six-digit lowercase hex string.
+      exp is a list per word of hex lines for all results.
+      It writes exp_file with cell name, vector count, lines, and words, prints a summary, and returns sp.
+  top:
+    lines: 195-214
+    hash: 1149378a893a
+    summary: Handles top-bench write mode and record comparison.
+    check: 976c402c5b21
+    text: |-
+      Inputs are command arguments a, Struct s, directory d, and expected file exp_file.
+      It reads tb from s.name and reads b from s.y['bench'], but the shown code does not use b.
+      In write mode it returns write_top with vectors(s, a.random).
+      In compare mode it loads the expected YAML.
+      For each recorder in ey['recorders'], it reads a.dat_dir/file and keeps nonblank lines, stripped and lowercased.
+      got starts at recorded line 1 and takes len(e['lines']) lines.
+      diff finds positions where expected and got differ after ignoring leading zeros.
+      miss is expected lines minus got lines; bad adds diff count and any positive miss count.
+      It prints per-recorder counts and first differences, then prints RESULT and exits nonzero if bad.
+      If got has extra lines, their count is printed but bad does not add them.
+  main:
+    lines: 217-246
+    hash: 1dec75a5c8a1
+    summary: Parses arguments and runs write or compare flow.
+    check: 84ec7b257c45
+    text: |-
+      It defines argparse parser with mode write or compare, cell, spec_dir, --random default 1000, and --dat-dir default expanded ~/.xschem/simulations.
+      It parses arguments into a.
+      It creates Struct(a.cell); tb is s.name for a top block, otherwise bench_name(s).
+      It computes words with recorder_words(s), though the shown main does not use words.
+      It creates spec_dir d, making parents if needed, and exp_file d/tb.expected.yml.
+      If block.top is true, it returns top(a, s, d, exp_file).
+      In write mode it returns write_cell with vectors(s, a.random).
+      In compare mode it loads expected YAML; exp is ey['words'].
+      lines are ey['lines'] if present and truthy, else default_lines(s, len(exp[0])).
+      For each word k it reads a.dat_dir/tb_k.dat, keeps nonblank stripped lowercased lines, and selects expected line numbers that exist.
+      diff counts exact string mismatches; bad adds mismatch count and absolute count-length difference.
+      It prints bad words, prints RESULT, and exits nonzero if bad.
+  setup#2:
+    lines: 249-250
+    hash: ca1d766e1f08
+    summary: Runs main when the file is started directly.
+    check: a6f1125b63b0
+    text: |-
+      When Python runs this file as __main__, it calls main().
+      __main__ is Python's name for the top-level script run.
+      All argument handling and flow selection are inside main.

@@ -1,0 +1,123 @@
+program: tools/fix_sandbox.py
+analyzed: '2026-12-18'
+machine: g22
+model: sonnet
+source: c87999942a42
+complete: true
+overview: The program takes a cell name and options such as the library path, a rules file, rule ids to try, and
+  flags to close windows or install rules. xschem is a schematic editor. It copies the cell's .sch and .sym files
+  into a sandbox folder, along with a rules file. It runs tools/fix_in_place.py on a working copy and prints that
+  tool's output. It records the run folder and opens the result in xschem. With --close it closes the windows it
+  opened. With --install it copies the sandbox rules over the real rules file. It returns the exit code of the fix
+  run.
+overview_check: 3ea2cd17df5e
+lines:
+  1: setup
+  35: find_cell
+  52: load_state
+  57: save_state
+  61: kill_opened
+  71: main
+  72: main/1
+  88: main/2
+  109: main/3
+  142: main/4
+  156: setup#2
+tasks:
+  setup:
+    lines: 1-32
+    hash: b5684ca4c616
+    summary: Imports, reads the config file, and defines the python path, library path and sandbox folder.
+    check: 8fd258ad93e0
+    text: |-
+      Line 1 is a shebang, which lets the file run as a script. The docstring explains the sandbox folders and the loop. The imports are argparse (command-line options), difflib (text diffs), os, shutil (file copying), signal, subprocess (running other programs), sys, and Path. The yaml module is also imported.
+
+      ROOT is the folder above tools/, found from this file's resolved path. CFG is the parsed tools/fix_in_place.yaml. PY is the Python command from CFG, and STD is the path of the std28_lib library from CFG. SANDBOX is out/sandbox under ROOT. Later code uses these to find cells, run the fixer, and place the sandbox files.
+  find_cell:
+    lines: 35-49
+    hash: 47fb4184962e
+    summary: Finds the .sch and .sym file paths of a cell, searching libraries if needed.
+    check: 76e5c258ba67
+    text: |-
+      Inputs are the cell name and an optional library folder.
+
+      If a library folder is given, it becomes the root. Otherwise the function searches STD for files matching */sch/CELL.sch, sorted. If none are found, it exits with an error asking for --lib. If several are found, it exits with an error listing them and asking for --lib. With exactly one hit, the root is two folders above that file, which is the library folder.
+
+      It then builds the paths root/sch/CELL.sch and root/sym/CELL.sym. If the .sch file does not exist, it exits with an error. It returns both paths. The .sym file is not checked, so it may be missing. The caller handles that.
+  load_state:
+    lines: 52-54
+    hash: daafee0acbec
+    summary: Reads the sandbox's saved state file, or returns an empty default.
+    check: 527d0fea599e
+    text: The input is the sandbox folder. The function looks for state.yaml in it. If the file exists, it parses
+      it with yaml and returns the result. If not, it returns a new dictionary with two empty lists, opened and
+      runs. The opened list holds the process ids (PIDs) of xschem windows. The runs list holds the run folders.
+  save_state:
+    lines: 57-58
+    hash: 26471117729e
+    summary: Writes the state dictionary to state.yaml in the sandbox folder.
+    check: b0dd1d0137ea
+    text: The inputs are the sandbox folder and the state dictionary. The function turns the dictionary into YAML
+      text with safe_dump, keeping the key order (sort_keys=False). It writes that text to state.yaml in the sandbox
+      folder. It returns nothing.
+  kill_opened:
+    lines: 61-68
+    hash: 46c841a3377b
+    summary: Sends a terminate signal to every recorded xschem process and clears the list.
+    check: 326ad7658527
+    text: The input is the state dictionary. For each PID in its opened list, the function sends SIGTERM, a polite
+      request to stop. If the process no longer exists, the ProcessLookupError is ignored. After the loop it sets
+      opened to an empty list. The docstring mentions a KILL if the process is still alive, but the code sends only
+      the TERM signal. The function does not save the state. The caller does that.
+  main:
+    lines: 71-153
+    hash: 538769e105e9
+    summary: 'Main entry: handles close and install modes, else runs the fixer and views the result.'
+    check: 394bd9eb65bc
+    text: |-
+      The inputs are the command-line options. The function first parses them and finds the cell files. It then loads the sandbox state.
+
+      The first section handles --close and returns early. The second handles --install and returns early. The third sets up orig/ and rules.yaml in the sandbox. The fourth copies the files to work/, runs fix_in_place.py, and records the run folder. The last section opens xschem unless --no-view is given and prints a hint. It returns 0 in the early modes. Otherwise it returns the fixer's exit code.
+  main/1:
+    lines: 71-86
+    hash: 4e08a763276f
+    summary: Defines the command-line options, parses them, locates the cell and loads state.
+    check: cb39aecf8840
+    text: |-
+      An ArgumentParser is made, using the first line of the module docstring as its description. It defines a required cell name. The options are --lib, --rules, --try (stored as try_rules, default empty text), and the flags --no-view, --fresh, --close and --install. Each flag is false unless given.
+
+      The arguments are parsed. find_cell returns the .sch and .sym paths. The sandbox folder is SANDBOX/CELL. The state is loaded from it with load_state.
+  main/2:
+    lines: 88-107
+    hash: 4eeb9cb1c719
+    summary: Handles the --close and --install modes, each returning early.
+    check: 3210e1d10e87
+    text: |-
+      If --close is set, kill_opened ends the recorded xschem processes. The state is saved, a message is printed, and the function returns 0.
+
+      If --install is set, the source is the sandbox rules.yaml and the destination is tools/fix_in_place_rules.yaml. If the source is missing, the program exits with an error. Otherwise it builds a unified diff (a line-by-line change listing) from the installed file to the sandbox file. If there are differences, it prints the first 60 lines. If not, it prints that they are identical. It then copies the sandbox file over the installed one with shutil.copy2, which also keeps file times. It prints notes that only the rules were installed, and that the real change comes from running fix_in_place.py. It returns 0.
+  main/3:
+    lines: 109-140
+    hash: cb13d3dfb4c7
+    summary: Prepares the sandbox, refreshes work copies, runs the fixer, and records its run folder.
+    check: a3a6c29a9d1b
+    text: |-
+      Setup: if --fresh is set, or orig/ lacks the .sch file, orig/ is created and the .sch is copied in. The .sym is copied too, if it exists. A message says so, noting a missing .sym. If rules.yaml is absent in the sandbox, it is copied from --rules or the default rules file, with a message.
+
+      Run: work/lib/sch and work/lib/sym are created. The .sch from orig/ is copied into work, and the .sym too if it exists in orig/. This overwrites the earlier work copy. A command list is built to run fix_in_place.py on the work .sch with --yes, --sandbox, and the sandbox rules. If --try was given, it adds --try with those ids. The command runs in ROOT with output captured. Its stdout is printed, and its stderr goes to stderr if present. The first stdout line holding "saved in " gives the run folder, the text after that phrase. If found, it is added to runs, the state is saved, and the folder is printed.
+  main/4:
+    lines: 142-153
+    hash: fbf00e77c3cc
+    summary: Optionally opens the result in xschem, prints a next-step hint, returns the fixer's exit code.
+    check: 6f47241625ef
+    text: |-
+      Unless --no-view is set, kill_opened ends any earlier windows. An environment copy is made with DISPLAY set to :1, the screen xschem draws on. xschem is started in the background on the work .sch, with its working folder set to work and its output discarded. Its PID is added to opened, the state is saved, and a message shows the PID and path.
+
+      In all cases, a hint is printed about editing rules.yaml, re-running, and using --close and --install. The function returns the fixer's exit code.
+  setup#2:
+    lines: 156-157
+    hash: 996c41d794f3
+    summary: Runs main when the file is executed as a script and exits with its code.
+    check: 4e11007cc1ca
+    text: The standard guard checks that the file is run directly, not imported. If so, main is called and its return
+      value becomes the process exit code through sys.exit.

@@ -1,0 +1,176 @@
+globals:
+  attribs:
+  - !!python/tuple
+    - MODEL
+    - DG_TR_FF
+  - !!python/tuple
+    - PINORDER
+    - T R CLK QP QN VDD,VSS
+  - !!python/tuple
+    - '@NAME'
+    - TR_3X2
+  - !!python/tuple
+    - LEVEL
+    - CELL
+  - !!python/tuple
+    - REFDES
+    - TFF?
+  - !!python/tuple
+    - Model
+    - DG_TR_FF
+  bounds: !!python/tuple
+  - 0
+  - 0
+  - 80
+  - 100
+  name: TR_3X2
+  sheet: CUSTOM
+  type: composite
+graphics:
+- corner1: !!python/tuple
+  - 10
+  - 10
+  corner2: !!python/tuple
+  - 70
+  - 90
+  type: box
+name: tr_3x2
+pins:
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 70
+  - !!python/tuple
+    - 10
+    - 70
+  id: P29
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: T
+    position: !!python/tuple
+    - 10
+    - 70
+    rotate: 0
+    size: 12
+    visible: 1
+  name: T
+  pin_num: 1
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 50
+  - !!python/tuple
+    - 10
+    - 50
+  id: P26
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: R
+    position: !!python/tuple
+    - 10
+    - 50
+    rotate: 0
+    size: 12
+    visible: 1
+  name: R
+  pin_num: 2
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 30
+  - !!python/tuple
+    - 10
+    - 30
+  id: P32
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: CLK
+    position: !!python/tuple
+    - 10
+    - 30
+    rotate: 0
+    size: 12
+    visible: 1
+  name: CLK
+  pin_num: 3
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 80
+    - 70
+  - !!python/tuple
+    - 70
+    - 70
+  id: P3
+  label:
+    anchor: 8
+    global: 0
+    invert: 0
+    name: QP
+    position: !!python/tuple
+    - 70
+    - 70
+    rotate: 0
+    size: 12
+    visible: 1
+  name: QP
+  pin_num: 4
+  rotate: 3
+  type: OUT
+- endpoints:
+  - !!python/tuple
+    - 80
+    - 50
+  - !!python/tuple
+    - 70
+    - 50
+  id: P20
+  label:
+    anchor: 8
+    global: 0
+    invert: 0
+    name: QN
+    position: !!python/tuple
+    - 70
+    - 50
+    rotate: 0
+    size: 12
+    visible: 1
+  name: QN
+  pin_num: 5
+  rotate: 3
+  type: OUT
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 10
+  - !!python/tuple
+    - 10
+    - 10
+  id: P27
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: VDD,VSS
+    position: !!python/tuple
+    - 0
+    - 10
+    rotate: 0
+    size: 16
+    visible: 0
+  name: VDD,VSS
+  pin_num: 6
+  rotate: 2
+  type: IN

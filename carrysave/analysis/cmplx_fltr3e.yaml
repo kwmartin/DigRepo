@@ -1,0 +1,26 @@
+# Impulse response of the complex third-order filter CMPLX_FLTR3E (signed coefficient tables KM_COEFF_GEN5 + core
+# CMPLX_FLTR3D; docs/procedures/analysis.md). `source: struct` runs Struct of the cell YAML in its Swift port
+# (docs/procedures/swift_sim.md) with the YAML's bench section: RCOEF = 402769, QCOEF = 335641 in Q1.19
+# (c + jd = e^(+j*39.806 deg): FILTER_3E shifted up by 0.1106 cycles per sample; designer 2026-12-11), one UPD pulse,
+# 3 periods of zeros. Impulse A = 2^18 = 262144 in XR for one period, then zeros; L = 1024 periods, as the iVerilog
+# bench TST_CMPLX_FLTR3E (verified 2026-12-11, 0 mismatches; its own FFT: SimLib tools/bench_fft.py, /home/martin/IC_Design/Testbenches/NgSpice/SimLib/docs/Bench_FFT.md);
+# h = output / A. Before 2026-12-11: RCOEF = 314572 (0.6), QCOEF = -262144 (-0.5), L = 256.
+# One command: vy tools/analyze.py cmplx_fltr3e   (--no-show: save the plot only)
+source: struct` runs Struct of
+# the cell YAML (its bench section: RCOEF = 314572 = 0.6, QCOEF = -262144 = -0.5 in Q1.19, one UPD pulse, 3 periods
+# of zeros) in its Swift port (docs/procedures/swift_sim.md). Impulse and length as tst_cmplx_fltr3c (the earlier
+# cell CMPLX_FLTR3, iVerilog): A = 2^18 = 262144 in XR for one period, then zeros; L = 256 periods; h = output / A.
+# One command: vy tools/analyze.py cmplx_fltr3e   (--no-show: save the plot only)
+source: struct
+# The bench's preamble holds the impulse itself (entry 5, {XR: 262144}, since 2026-12-11); `impulse:` below adds its
+# own as data vector 0 (on XR: the bench has `run:`, no `data:` pins), so the preamble is given here without it: vector
+# 0 is then period 5, as in the bench, and sample 0 is recorder line 6 (0-based), as SimLib tools/bench_fft.py reads it.
+set: {preamble: [{UPD: 1}, {}, {}, {}]}
+yaml: dsp/cmplx/cmplx_fltr3e.yml
+impulse: {values: {XR: 262144}, length: 1024, amplitude: 262144}
+signals:
+  - {name: X0, title: 'X0R + jX0Q', nets: [X0R, X0Q], start: 0, length: 1024}
+  - {name: X1, title: 'X1R + jX1Q', nets: [X1R, X1Q], start: 0, length: 1024}
+  - {name: X2, title: 'X2R + jX2Q', nets: [X2R, X2Q], start: 0, length: 1024}
+  - {name: X3, title: 'X3R + jX3Q', nets: [X3R, X3Q], start: 0, length: 1024}
+anal_functs: [-l, -80, 10]

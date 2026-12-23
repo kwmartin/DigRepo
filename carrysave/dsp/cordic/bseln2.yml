@@ -1,0 +1,11 @@
+# BSELN2: the inverted selected copy: OUT = ~((S1 & D1) | (S2 & D2))
+block: {name: BSELN2}
+inputs: [{name: S1, width: 1}, {name: D1, width: 1}, {name: S2, width: 1}, {name: D2, width: 1}]
+outputs: [{name: OUT, width: 1}]
+cells:
+  NAND1_2X1: {sym: diglib28/sym/NAND1_2X1.sym, model: nand2}
+  AND2_2X1: {sym: diglib28/sym/AND2_2X1.sym, model: lut, inputs: [A, B], table: {OUT: 8}}
+instances:
+  - {name: NA1, cell: NAND1_2X1, pins: {A: S1, B: D1, OUT: N1}}
+  - {name: NA2, cell: NAND1_2X1, pins: {A: S2, B: D2, OUT: N2}}
+  - {name: ANO, cell: AND2_2X1, pins: {A: N1, B: N2, OUT: OUT}}

@@ -1,0 +1,10 @@
+# What the timer runs: look for new xschem commits on GitHub, notify if there are any (designer, 2026-11-15).
+# Installed into ~/.config/systemd/user/ by ../install_timer.sh. Output: journalctl --user -u xschem-update-check
+[Unit]
+Description=Check GitHub for new xschem commits (notification only; install with xsup)
+
+[Service]
+Type=oneshot
+ExecStart=/home/martin/.xschem/verilogParse/xschem_patches/check_xschem_updates.sh --notify
+# exit 10 means "new commits found", not a failure
+SuccessExitStatus=10

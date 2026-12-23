@@ -1,0 +1,19 @@
+# Impulse response of the complex fifth-order filter CMPLX_FLTR5 (signed self-refilling coefficient tables
+# KM_COEFF_GEN6 + core CMPLX_FLTR_CORE5; docs/procedures/analysis.md). `source: struct` runs Struct of the cell
+# YAML in its Swift port with the YAML's bench section: RCOEF = 484378, QCOEF = 200636 in Q1.19 (the first Swift
+# coefficient set (a), 0xec835 / 0x61f78 mapped K -> K/2), the tables refilling every 16 periods, 40 periods of
+# zeros while they fill. Impulse A = 2^18 = 262144 in XR for one period, then zeros; L = 1024 periods; h = output / A.
+# The cell YAML master is in CarrySave dsp/cmplx/ (no SimLib copy yet), so `yaml` is an absolute path.
+# Bench TST_CMPLX_FLTR5 verified 2026-12-21: iVerilog == Python == Swift == Julia == Rust, 0 mismatches.
+# One command: vy tools/analyze.py cmplx_fltr5   (--no-show: save the plot only)
+source: struct
+yaml: /home/Dropbox/programming/Python/CarrySave/dsp/cmplx/cmplx_fltr5.yml
+impulse: {values: {XR: 262144}, length: 1024, amplitude: 262144}
+signals:
+  - {name: X0, title: 'X0R + jX0Q', nets: [X0R, X0Q], start: 0, length: 1024}
+  - {name: X1, title: 'X1R + jX1Q', nets: [X1R, X1Q], start: 0, length: 1024}
+  - {name: X2, title: 'X2R + jX2Q', nets: [X2R, X2Q], start: 0, length: 1024}
+  - {name: X3, title: 'X3R + jX3Q', nets: [X3R, X3Q], start: 0, length: 1024}
+  - {name: X4, title: 'X4R + jX4Q', nets: [X4R, X4Q], start: 0, length: 1024}
+  - {name: X5, title: 'X5R + jX5Q', nets: [X5R, X5Q], start: 0, length: 1024}
+anal_functs: [-l, -80, 10]

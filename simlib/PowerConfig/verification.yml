@@ -1,0 +1,69 @@
+# Verification criteria for flip-flop pairs (ungated vs gated twin).
+# Read by ff_equivalence.py (iVerilog bench) and the SPICE bench; stored
+# beside each saved bench (TstSchems/tb_equiv/<GATED>/stimulus.yml) so a
+# re-run can tell whether the criteria changed since the bench was built.
+#
+# Designer rule (docs/FlipFlopDev.md, 2026-10-20): every verification has
+#   a) a defined unacceptable failure, b) a figure of merit of how far from
+#   failure it is, c) a) and b) approved before it runs, d) a result
+#   table, e) a re-runnable bench.
+# Nothing here is used until status is 'approved'.
+
+status: approved            # proposed | approved
+approved: 2026-10-20        # by the designer, as written
+
+# Active edge: the falling edge of CLK/CP, at every multiple of PER
+# (the clock starts low, rises at PER/2, falls on each period boundary).
+# INIT_TIME is read from TECH_DIG.inc.
+
+# The verification clock period (designer, 2026-10-20): 100 ps, the same as
+# library.yml's calibration condition. (125 ps and 200 ps were tried first;
+# at 0.1 PER TLDER_5X2 failed TC_late at 100 and 125 ps.) Phases given in PER
+# scale with it.
+per_ps: 100.0
+
+timing_cases:               # when the bench changes the inputs, after the falling edge
+  TC_std:
+    phase_per: 0.25         # library.yml data_phase
+    why: the standard characterization stimulus
+  TC_late:
+    phase_ps: 56.0          # TLDR_C2Q 46 ps + 10 ps routing (absolute, not scaled with PER)
+    why: a same-domain driver flip-flop with the slowest clock-to-Q, plus routing
+# R (and S/INIT) changes at the same phase as the data. TC_std puts it in
+# the clock-low phase, TC_late in the clock-high phase.
+
+failure:
+  logic: >-
+    any QP, QN or STATE difference between the ungated and gated cell at any
+    falling edge (iVerilog); any QP differing from the iVerilog STATE at any
+    falling edge (SPICE)
+  timing_min_slack_ps: 2.0    # failure if any node settles later than 2 ps before an edge
+                              # (designer, 2026-10-20; was 0.1 PER); speed to be revisited
+
+figure_of_merit:
+  # For every change of any node after INIT_TIME at time t:
+  #   slack = PER - (t mod PER), the time left before the next falling edge.
+  # FOM = the minimum slack over all nodes and edges (ps and PER), to be
+  # maximized; reported with the node and edge that set it. The gating cost
+  # is slack(ungated) - slack(gated).
+  slack: min over all node changes
+  exclude_driven_clock: true  # the bench's own clock nets (CLK/CP/CN as driven) are
+                              # stimulus, not settling; internal clocks (CLKB, the
+                              # cell's CP/CN in SPICE) count
+
+coverage:
+  # every class must occur at a falling edge at least once
+  classes: all (L, D, T) x STATE in {0, 1}   # 16 for TLDR/TLDER; generally all data-input values x STATE
+  async: asserted and released at least once in each timing case
+  required_percent: 100
+
+spice:
+  node_event: >-
+    the last time before the edge that the node is outside +/-10 % VDD of
+    the value it holds just before the edge
+  band_vdd_fraction: 0.10
+  exclude_nodes: []           # each addition approved by the designer
+
+reported_only:
+  - CLKB toggles (power property, not a criterion)
+  - chngs (state changes) of each cell

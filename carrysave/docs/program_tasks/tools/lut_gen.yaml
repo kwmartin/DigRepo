@@ -1,0 +1,164 @@
+program: tools/lut_gen.py
+analyzed: '2026-12-19'
+machine: g23
+model: sonnet
+source: 57926028b010
+complete: true
+overview: |-
+  The program builds look-up tables, which are fixed lists of stored values read by position. Each holds 16 words (numbers) of 20 or 24 bits (binary digits).
+  It takes table files in YAML (a plain-text format for structured data). It can also create such a file from a .dat file of hex (base 16) values.
+  It produces cells for xschem, a circuit drawing program. A cell is one reusable circuit block, stored here as a schematic file (the circuit) and a symbol file (its outline for use in other drawings).
+  For each table it makes word cells (one per distinct value), a table cell and a look-up cell. These go into a new run folder.
+  A separate script, tools/lut_check.py, checks them. With --install they are then copied into std28_lib, the folder of cell libraries (named groups of cells).
+  A third command remakes the templates, which are text files with blanks that get filled in to form the cells.
+overview_check: 51f048c54b49
+lines:
+  1: setup
+  27: hexval
+  31: check_values
+  41: load_table
+  49: cmd_import
+  61: cmd_templates
+  96: fill
+  101: word_cell
+  107: table_cells
+  119: cmd_make
+  159: main
+  173: setup#2
+tasks:
+  setup:
+    lines: 1-24
+    hash: 8cde2b675589
+    summary: Imports modules, loads the settings file and defines shared names.
+    check: 37aa72d000e8
+    text: |-
+      It imports standard modules for command-line reading, dates, regular expressions (text search patterns), file copying, running other programs, paths and text templates. It also imports yaml, which reads YAML.
+      `setTmplt` is a small helper. It takes a text with `$name` blanks and a dictionary (name-to-value map), and fills in every blank.
+      `ROOT` is the folder two levels above this script file.
+      `CFG` holds the settings read from tools/lut_gen.yaml under `ROOT`.
+      `M` holds the message texts and `N` the cell and library naming settings.
+      `STD` is the std28_lib path from the settings. If it is a relative path, it is taken from the folder you run the program in.
+      `TDIR` is the template folder under `ROOT`.
+  hexval:
+    lines: 27-28
+    hash: 831cd902e592
+    summary: Formats a value as fixed-width uppercase hex.
+    check: 7d3e1d9d70fd
+    text: |-
+      It takes a value `v` and a bit count `bits`.
+      It works out the number of hex digits needed, one per 4 bits, rounded up. That is 5 digits for 20 bits and 6 for 24.
+      It returns the value in uppercase hex, padded with leading zeros to that width.
+  check_values:
+    lines: 31-38
+    hash: ba4ad7ca5f9d
+    summary: Stops the program if a list of table values is invalid.
+    check: c49a02c68040
+    text: |-
+      It takes the values, the bit width, and `where`, a label (the file) used in error messages.
+      First, the bit width must be one of the widths allowed in the settings.
+      Second, the number of values must equal the entry count in the settings.
+      Third, each value must be a whole number from 0 up to the largest that fits in `bits` bits.
+      At the first failure it exits with a message. For a bad value, the message names its position, counted from 0.
+      If all is well, it returns nothing.
+  load_table:
+    lines: 41-46
+    hash: 6a6a0c964d46
+    summary: Reads a table YAML file and validates it.
+    check: f1ab97428fcd
+    text: |-
+      It takes the path of a table file and parses the YAML into a dictionary `t`.
+      It exits if the file's `entries` number differs from the entry count in the settings.
+      It then has `check_values` test the values against the file's `bits` width.
+      It returns the whole dictionary, so later code only works with checked tables.
+  cmd_import:
+    lines: 49-58
+    hash: 99bdc5fa9340
+    summary: 'The import command: converts a .dat file of hex values into table YAML.'
+    check: c66172f50f44
+    text: |-
+      It reads the input file, splits it at spaces and line breaks, and reads each piece as a hex number.
+      It checks the values against the requested bit width.
+      The output path is `--out` if given. Otherwise it is luts/<name in lower case>.yaml under `ROOT`.
+      It builds one text line per value, with its position and hex form, using a template from the settings.
+      It fills the table file template with the name, entry count, bit width, source file's full path and value lines. It also passes a `--bits N` option text, which is empty when the width is the default one.
+      It writes the file, then loads it again with `load_table`. An `assert` (a check that raises an error if false) confirms that the values read back are unchanged.
+      Finally it prints the output path.
+  cmd_templates:
+    lines: 61-93
+    hash: 3dda15bc6abd
+    summary: 'The templates command: rebuilds the cell templates from drawings stored in Git.'
+    check: bc8601d4b7d7
+    text: |-
+      It creates the template folder if missing. Then it handles each template listed in the settings, skipping the `commit` item, which is not a template.
+      It reads the source drawing as it was at that commit (a saved version in Git, the version control tool), running `git show` inside `STD`.
+      It exits if the text holds a `$`, because that would be mistaken for a blank.
+      It applies a regular expression replacement, which puts new text wherever a pattern matches. The number of matches must equal the expected count.
+      It applies any further edits. Each old text must appear exactly once.
+      It saves the result as <name>.tmpl, ending in one line break, followed by any extra text from the settings. It prints a message.
+      Then, for each extra width under `wide`, it makes a subfolder named after the width.
+      There it takes the templates just saved, applies replacements that must each match an expected number of times, adds any extra text, saves and prints.
+  fill:
+    lines: 96-98
+    hash: f4501cd37f46
+    summary: Fills the schematic and symbol templates for one kind of cell.
+    check: 183032f635f5
+    text: |-
+      It takes the kind of cell (word, coeffs or look_up), a dictionary of blank values, and the bit width.
+      For 20 bits it uses the main template folder. For other widths it uses the subfolder named after the width.
+      It reads the two templates, `sch` (schematic) and `sym` (symbol), and fills their blanks.
+      It returns a dictionary with the two finished texts under `sch` and `sym`.
+  word_cell:
+    lines: 101-104
+    hash: abc61bb6d3dd
+    summary: Builds the cell that holds one fixed value.
+    check: 3be234e27292
+    text: |-
+      It takes a value, the bit width and, optionally, a cell name.
+      Without a name, it forms one from the settings' pattern for that width and the value in hex.
+      For each bit `i`, counted from the lowest, it picks a tie cell from the settings according to whether the bit is 0 or 1. A tie cell supplies a constant low (TI_LO) or high (TI_HI) signal.
+      It fills the word templates with these choices and the cell name.
+      It returns the name and the two file texts.
+  table_cells:
+    lines: 107-116
+    hash: 3e91021e5d1c
+    summary: Builds all cells needed for one table.
+    check: e6691d7f8ffa
+    text: |-
+      It takes a loaded table `t`.
+      For each value, at position `n`, it builds a word cell and records its name as `word_n`. Equal values get the same name, so that cell is stored only once.
+      It then builds the table cell (`coeffs`), which is filled with the 16 word cell names.
+      Last it builds the look-up cell, which is filled with its own name and the table cell's name. The names of both cells come from the table file.
+      It returns a dictionary. Each key is (library, cell name), and each entry holds the schematic and symbol texts.
+  cmd_make:
+    lines: 119-156
+    hash: d51162cddd6a
+    summary: 'The make command: generates, checks, compares and optionally installs the cells.'
+    check: d6bdabfbf561
+    text: |-
+      It names a new run folder after the current date and time. It loads and validates all the table files first.
+      It builds each table's cells and merges them. If two tables give different contents for the same library and cell, it exits. For each table it prints a message, including the number of distinct values.
+      It writes every file to <run folder>/std28_lib/<library>/<sch or sym>/.
+      It runs tools/lut_check.py on the run folder and table files. If that fails, it exits and installs nothing.
+      It then compares each cell's new files with those already in `STD`, byte for byte. A cell is `same` if both files exist and match, and `new` if neither exists, or one exists and matches.
+      If an existing file differs, the cell is `replaced` when both `--install` and `--replace` are given, and `differs` otherwise. Each cell's state is printed.
+      Without `--install` it stops here. With it, any `differs` cell stops the whole install.
+      Otherwise it copies both files of every cell that is not `same` and prints the file count. This step does not create missing destination folders.
+  main:
+    lines: 159-170
+    hash: a9c8d589f54b
+    summary: Reads the command line and runs the chosen command.
+    check: 0c7b86b56ce2
+    text: |-
+      It sets up a command-line parser with the file's opening comment as help text. One of three subcommands is required.
+      `import` takes a file, a required `--name`, an optional `--out`, and `--bits`, whose default comes from the settings.
+      `make` takes one or more table files, plus the optional switches `--install` and `--replace`.
+      `templates` takes no arguments of its own.
+      It parses what the user typed and calls the matching function with the result.
+  setup#2:
+    lines: 173-174
+    hash: ca1d766e1f08
+    summary: Runs main when the file is executed directly.
+    check: 1d2d544a8b5d
+    text: |-
+      The test on __name__ is true only when the file is run as a program, not when it is imported by other code.
+      In that case main is called.

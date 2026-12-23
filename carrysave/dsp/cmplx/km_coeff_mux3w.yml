@@ -1,0 +1,34 @@
+# KM_COEFF_MUX3W (designer, 2026-12-20): KM_COEFF_MUX3 (dsp/km_signed/km_coeff_mux3.yml) with the TOP nibble
+# selection widened from 8 entries to 16: V4 = D[SIG[19:16]][23:0] through KM_MX_16X1B (was KM_MX_8X1B on
+# SIG[18:16], D[7:0]). V0..V3 are unchanged. Why: the bit-exact CmplxMlt multiplier (KM_CMPLX_MULT5) feeds this
+# the quadrant-ROTATED signal, which is positive but can reach 2^19 (signal = -2^19 rotated), so its top nibble
+# SIG[19:16] takes values 0..15 and all sixteen table entries must be selectable. KM_COEFF_MUX3's 8-entry top
+# serves KM_CS_MULT3, which keeps SIG signed and corrects the sign in a separate CSA (so SIG[19] is never a
+# nibble bit). Named ...3W (a KM_COEFF_MUX3 variant, wide top) because KM_COEFF_MUX4 is already a different cell
+# (a 24-bit-signal, six-output mux used by KM_CS_MULT4). BUF is widened to SIG[19:0] to buffer the extra select bit.
+block: {name: KM_COEFF_MUX3W, desc: "five table selections V0..V4 of 8/12/16/20/24 bits, 16-entry top nibble"}
+inputs:
+  - {name: SIG, width: 20}
+  - {name: D, width: [16, 24]}
+outputs:
+  - {name: V0, width: 8}
+  - {name: V1, width: 12}
+  - {name: V2, width: 16}
+  - {name: V3, width: 20}
+  - {name: V4, width: 24}
+cells:
+  BUF20_1X1:   {sym: diglib28/sym/BUF20_1X1.sym, model: buf}
+  KM_MX_16X1B: {sym: km_lib/sym/KM_MX_16X1B.sym, model: mux}
+instances:
+  - {name: "BUF[19:0]", cell: BUF20_1X1, level: 1, pins: {IN: "SIG[19:0]", OUT: "SL[19:0]"},
+     note: "select buffers (sizes to be set by the load-ratio rule)"}
+  - {name: "MX0[7:0]", cell: KM_MX_16X1B, level: 2, pins: {S: "SL[3:0]", D: "D[15:0][${i}+16]", OUT: "V0[7:0]"},
+     note: "V0 = D[SIG[3:0]][23:16]"}
+  - {name: "MX1[11:0]", cell: KM_MX_16X1B, level: 2, pins: {S: "SL[7:4]", D: "D[15:0][${i}+12]", OUT: "V1[11:0]"},
+     note: "V1 = D[SIG[7:4]][23:12]"}
+  - {name: "MX2[15:0]", cell: KM_MX_16X1B, level: 2, pins: {S: "SL[11:8]", D: "D[15:0][${i}+8]", OUT: "V2[15:0]"},
+     note: "V2 = D[SIG[11:8]][23:8]"}
+  - {name: "MX3[19:0]", cell: KM_MX_16X1B, level: 2, pins: {S: "SL[15:12]", D: "D[15:0][${i}+4]", OUT: "V3[19:0]"},
+     note: "V3 = D[SIG[15:12]][23:4]"}
+  - {name: "MX4[23:0]", cell: KM_MX_16X1B, level: 2, pins: {S: "SL[19:16]", D: "D[15:0][${i}]", OUT: "V4[23:0]"},
+     note: "V4 = D[SIG[19:16]][23:0], 16 entries (was 8 in KM_COEFF_MUX3)"}

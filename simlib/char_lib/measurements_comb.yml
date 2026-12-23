@@ -1,0 +1,649 @@
+# Part A: Combinational gate delay characterization catalog
+#
+# Schema per entry:
+#   name:     measurement result key (written to results.txt)
+#   cell:     xschem cell name in diglib or cstmdig
+#   lib:      diglib | cstmdig
+#   nds:      [input_net, output_net] — net names in TST_CHAR_COMB.spice
+#   diff:     true if differential I/O (use diff_dly_tmpl)
+#   skip:     true → script generator skips this cell
+#   skip_reason: why it needs manual investigation
+#
+# Testbench wiring convention (net names must match TST_CHAR_COMB.spice):
+#   Single-ended gates: {cell}_in drives all data inputs simultaneously;
+#                       {cell}_out = output.
+#   Mux gates: {cell}_in drives the selected data input A;
+#              S or SN is tied static (VDD or VSS) in the testbench;
+#              the unselected input B is tied to a static level (VSS or VDD).
+#   For 2-input gates (AND,NAND,NOR,OR,XOR): both A and B tied to same net.
+
+# ─── Inverters ───────────────────────────────────────────────────────────────
+- name: inv1_1x1_dly
+  cell: INV1_1X1
+  lib: diglib
+  nds: [inv1_1x1_in, inv1_1x1_out]
+  diff: false
+
+- name: inv2_1x1_dly
+  cell: INV2_1X1
+  lib: diglib
+  nds: [inv2_1x1_in, inv2_1x1_out]
+  diff: false
+
+- name: inv2_10_dly
+  cell: INV2_10
+  lib: diglib
+  nds: [inv2_10_in, inv2_10_out]
+  diff: false
+
+- name: inv3_dly
+  cell: INV3
+  lib: diglib
+  nds: [inv3_in, inv3_out]
+  diff: false
+
+- name: inv4_1x1_dly
+  cell: INV4_1X1
+  lib: diglib
+  nds: [inv4_1x1_in, inv4_1x1_out]
+  diff: false
+
+- name: inv6_1x1_dly
+  cell: INV6_1X1
+  lib: diglib
+  nds: [inv6_1x1_in, inv6_1x1_out]
+  diff: false
+
+- name: inv8_1x1_dly
+  cell: INV8_1X1
+  lib: diglib
+  nds: [inv8_1x1_in, inv8_1x1_out]
+  diff: false
+
+- name: inv12_1x1_dly
+  cell: INV12_1X1
+  lib: diglib
+  nds: [inv12_1x1_in, inv12_1x1_out]
+  diff: false
+
+- name: inv16_1x1_dly
+  cell: INV16_1X1
+  lib: diglib
+  nds: [inv16_1x1_in, inv16_1x1_out]
+  diff: false
+
+- name: inv20_1x1_dly
+  cell: INV20_1X1
+  lib: diglib
+  nds: [inv20_1x1_in, inv20_1x1_out]
+  diff: false
+
+- name: idl_inv_dly
+  cell: IDL_INV
+  lib: diglib
+  nds: [idl_inv_in, idl_inv_out]
+  diff: false
+  skip: true
+  skip_reason: "IDL_INV is likely a behavioral ideal inverter stub. Confirm it has transistor-level SPICE content before characterizing."
+
+# ─── Buffers ─────────────────────────────────────────────────────────────────
+- name: buf1_1x1_dly
+  cell: BUF1_1X1
+  lib: diglib
+  nds: [buf1_1x1_in, buf1_1x1_out]
+  diff: false
+
+- name: buf2_1x1_dly
+  cell: BUF2_1X1
+  lib: diglib
+  nds: [buf2_1x1_in, buf2_1x1_out]
+  diff: false
+
+- name: buf4_1x1_dly
+  cell: BUF4_1X1
+  lib: diglib
+  nds: [buf4_1x1_in, buf4_1x1_out]
+  diff: false
+
+- name: buf4_10_dly
+  cell: BUF4_10
+  lib: diglib
+  nds: [buf4_10_in, buf4_10_out]
+  diff: false
+
+- name: buf6_1x1_dly
+  cell: BUF6_1X1
+  lib: diglib
+  nds: [buf6_1x1_in, buf6_1x1_out]
+  diff: false
+
+- name: buf8_1x1_dly
+  cell: BUF8_1X1
+  lib: diglib
+  nds: [buf8_1x1_in, buf8_1x1_out]
+  diff: false
+
+- name: buf16_1x1_dly
+  cell: BUF16_1X1
+  lib: diglib
+  nds: [buf16_1x1_in, buf16_1x1_out]
+  diff: false
+
+- name: buf20_1x1_dly
+  cell: BUF20_1X1
+  lib: diglib
+  nds: [buf20_1x1_in, buf20_1x1_out]
+  diff: false
+
+- name: buf40_1x1_dly
+  cell: BUF40_1X1
+  lib: diglib
+  nds: [buf40_1x1_in, buf40_1x1_out]
+  diff: false
+
+- name: buf80_1x1_dly
+  cell: BUF80_1X1
+  lib: diglib
+  nds: [buf80_1x1_in, buf80_1x1_out]
+  diff: false
+
+- name: buf_hyst_dly
+  cell: BUF_HYST
+  lib: diglib
+  nds: [buf_hyst_in, buf_hyst_out]
+  diff: false
+  skip: true
+  skip_reason: "Hysteresis buffer: switching threshold is offset from VDD/2. Standard cross=N at 0.4V may double-count transitions. Determine actual trip points and adjust threshold or use a single-crossing measurement."
+
+- name: buf8_hv_dly
+  cell: BUF8_HV
+  lib: diglib
+  nds: [buf8_hv_in, buf8_hv_out]
+  diff: false
+  skip: true
+  skip_reason: "High-voltage output buffer: confirm supply voltage (likely 1.8 V) and adjust testbench VDD accordingly."
+
+- name: buf_hyst_hv_dly
+  cell: BUF_HYST_HV
+  lib: diglib
+  nds: [buf_hyst_hv_in, buf_hyst_hv_out]
+  diff: false
+  skip: true
+  skip_reason: "HV + hysteresis: needs 1.8 V supply AND non-standard threshold — investigate both."
+
+# ─── NAND gates (2-input; A and B tied together in testbench) ────────────────
+- name: nand1_2x1_dly
+  cell: NAND1_2X1
+  lib: diglib
+  nds: [nand1_2x1_in, nand1_2x1_out]
+  diff: false
+
+- name: nand1_3x1_dly
+  cell: NAND1_3X1
+  lib: diglib
+  nds: [nand1_3x1_in, nand1_3x1_out]
+  diff: false
+
+- name: nand1_4x1_dly
+  cell: NAND1_4X1
+  lib: diglib
+  nds: [nand1_4x1_in, nand1_4x1_out]
+  diff: false
+
+- name: nand2_2x1_dly
+  cell: NAND2_2X1
+  lib: diglib
+  nds: [nand2_2x1_in, nand2_2x1_out]
+  diff: false
+
+- name: nand2_3x1_dly
+  cell: NAND2_3X1
+  lib: diglib
+  nds: [nand2_3x1_in, nand2_3x1_out]
+  diff: false
+
+# ─── AND gates (A and B tied together) ───────────────────────────────────────
+- name: and2_2x1_dly
+  cell: AND2_2X1
+  lib: diglib
+  nds: [and2_2x1_in, and2_2x1_out]
+  diff: false
+
+- name: and2_3x1_dly
+  cell: AND2_3X1
+  lib: diglib
+  nds: [and2_3x1_in, and2_3x1_out]
+  diff: false
+
+- name: and2_4x1_dly
+  cell: AND2_4X1
+  lib: diglib
+  nds: [and2_4x1_in, and2_4x1_out]
+  diff: false
+
+- name: and4_2x1_dly
+  cell: AND4_2X1
+  lib: diglib
+  nds: [and4_2x1_in, and4_2x1_out]
+  diff: false
+
+- name: and4_3x1_dly
+  cell: AND4_3X1
+  lib: diglib
+  nds: [and4_3x1_in, and4_3x1_out]
+  diff: false
+
+- name: and4_4x1_dly
+  cell: AND4_4X1
+  lib: diglib
+  nds: [and4_4x1_in, and4_4x1_out]
+  diff: false
+
+# ─── NOR gates (A and B tied together) ───────────────────────────────────────
+- name: nor1_2x1_dly
+  cell: NOR1_2X1
+  lib: diglib
+  nds: [nor1_2x1_in, nor1_2x1_out]
+  diff: false
+
+- name: nor1_3x1_dly
+  cell: NOR1_3X1
+  lib: diglib
+  nds: [nor1_3x1_in, nor1_3x1_out]
+  diff: false
+
+- name: nor1_2_10_dly
+  cell: NOR1_2_10
+  lib: diglib
+  nds: [nor1_2_10_in, nor1_2_10_out]
+  diff: false
+
+- name: nor2_2x1_dly
+  cell: NOR2_2X1
+  lib: diglib
+  nds: [nor2_2x1_in, nor2_2x1_out]
+  diff: false
+
+- name: nor2_3x1_dly
+  cell: NOR2_3X1
+  lib: diglib
+  nds: [nor2_3x1_in, nor2_3x1_out]
+  diff: false
+
+# ─── OR gates (A and B tied together) ────────────────────────────────────────
+- name: or2_2x1_dly
+  cell: OR2_2X1
+  lib: diglib
+  nds: [or2_2x1_in, or2_2x1_out]
+  diff: false
+
+- name: or2_3x1_dly
+  cell: OR2_3X1
+  lib: diglib
+  nds: [or2_3x1_in, or2_3x1_out]
+  diff: false
+
+- name: or4_2x1_dly
+  cell: OR4_2X1
+  lib: diglib
+  nds: [or4_2x1_in, or4_2x1_out]
+  diff: false
+
+- name: or4_3x1_dly
+  cell: OR4_3X1
+  lib: diglib
+  nds: [or4_3x1_in, or4_3x1_out]
+  diff: false
+
+# ─── XOR / XNOR gates (A and B tied together) ────────────────────────────────
+- name: exor1_2x1_dly
+  cell: EXOR1_2X1
+  lib: diglib
+  nds: [exor1_2x1_in, exor1_2x1_out]
+  diff: false
+
+- name: exnor1_2x1_dly
+  cell: EXNOR1_2X1
+  lib: diglib
+  nds: [exnor1_2x1_in, exnor1_2x1_out]
+  diff: false
+
+- name: exnor1_4x1_dly
+  cell: EXNOR1_4X1
+  lib: diglib
+  nds: [exnor1_4x1_in, exnor1_4x1_out]
+  diff: false
+
+# ─── Mux gates ───────────────────────────────────────────────────────────────
+# Testbench: S=VDD (selects A path), {cell}_in→A, B tied to VSS.
+# MXB4 uses SN (active-low select): SN=VSS selects A.
+# MXN* outputs are inverted.
+- name: mx1_3x1_dly
+  cell: MX1_3X1
+  lib: diglib
+  nds: [mx1_3x1_in, mx1_3x1_out]
+  diff: false
+
+- name: mx2_3x1_dly
+  cell: MX2_3X1
+  lib: diglib
+  nds: [mx2_3x1_in, mx2_3x1_out]
+  diff: false
+
+- name: mx4_3x1_dly
+  cell: MX4_3X1
+  lib: diglib
+  nds: [mx4_3x1_in, mx4_3x1_out]
+  diff: false
+
+- name: mxb4_3x1_dly
+  cell: MXB4_3X1
+  lib: diglib
+  nds: [mxb4_3x1_in, mxb4_3x1_out]
+  diff: false
+
+- name: mxn1_3x1_dly
+  cell: MXN1_3X1
+  lib: diglib
+  nds: [mxn1_3x1_in, mxn1_3x1_out]
+  diff: false
+
+- name: mxn2_3x1_dly
+  cell: MXN2_3X1
+  lib: diglib
+  nds: [mxn2_3x1_in, mxn2_3x1_out]
+  diff: false
+
+# ─── Cells requiring investigation (skip) ────────────────────────────────────
+
+- name: sw_inv1_2x1_dly
+  cell: SW_INV1_2X1
+  lib: diglib
+  nds: [sw_inv1_2x1_in, sw_inv1_2x1_out]
+  diff: false
+  skip: true
+  skip_reason: "Tri-state inverter: OUT is high-Z when S=1 (disabled). Hold S=0 to enable output. Decide whether to measure IN→OUT propagation (enabled) or disable-to-enable transition."
+
+- name: sw_inv2_2x1_dly
+  cell: SW_INV2_2X1
+  lib: diglib
+  nds: [sw_inv2_2x1_in, sw_inv2_2x1_out]
+  diff: false
+  skip: true
+  skip_reason: "Tri-state inverter (2x drive). Same investigation as SW_INV1_2X1."
+
+- name: sw_inv6_2x1_dly
+  cell: SW_INV6_2X1
+  lib: diglib
+  nds: [sw_inv6_2x1_in, sw_inv6_2x1_out]
+  diff: false
+  skip: true
+  skip_reason: "Tri-state inverter (6x drive). Same investigation as SW_INV1_2X1."
+
+- name: dvd2_2x1_dly
+  cell: DVD2_2X1
+  lib: diglib
+  nds: [dvd2_cp, dvd2_qp]
+  diff: false
+  skip: true
+  skip_reason: "DVD2 is a divide-by-2 sequential cell (belongs in Part B). Uses differential clock CP/CN. Output QP transitions at f/2. Add to measurements_seq.yml."
+
+- name: haddra_dly
+  cell: HADDRA
+  lib: diglib
+  nds: [haddra_cin, haddra_sum]
+  diff: false
+  skip: true
+  skip_reason: "Half adder: two outputs SUM and COUT with different path delays. Need separate measurements for CIN→SUM, CIN→COUT, A→SUM, A→COUT. Set up four YAML entries."
+
+- name: haddrb_dly
+  cell: HADDRB
+  lib: diglib
+  nds: [haddrb_cin, haddrb_sum]
+  diff: false
+  skip: true
+  skip_reason: "Half adder variant. Same as HADDRA — multiple output paths need separate entries."
+
+- name: haddrc_dly
+  cell: HADDRC
+  lib: diglib
+  nds: [haddrc_cin, haddrc_sum]
+  diff: false
+  skip: true
+  skip_reason: "3-input half adder (carry chain cell). Multiple input→output paths."
+
+- name: haddra_2x2_dly
+  cell: HADDRA_2X2
+  lib: diglib
+  nds: [haddra_2x2_cin, haddra_2x2_sum]
+  diff: false
+  skip: true
+  skip_reason: "HADDRA 2x2 variant. Same multi-path issue."
+
+- name: haddrb_2x2_dly
+  cell: HADDRB_2X2
+  lib: diglib
+  nds: [haddrb_2x2_cin, haddrb_2x2_sum]
+  diff: false
+  skip: true
+  skip_reason: "HADDRB 2x2 variant. Same multi-path issue."
+
+- name: haddrc_3x2_dly
+  cell: HADDRC_3X2
+  lib: diglib
+  nds: [haddrc_3x2_cin, haddrc_3x2_sum]
+  diff: false
+  skip: true
+  skip_reason: "HADDRC 3x2 variant. Same multi-path issue."
+
+- name: faddr_3x2_dly
+  cell: FADDR_3X2
+  lib: diglib
+  nds: [faddr_3x2_cin, faddr_3x2_sum]
+  diff: false
+  skip: true
+  skip_reason: "Full adder: CIN→SUM, CIN→COUT, A→SUM, A→COUT, B→SUM, B→COUT are all distinct delays."
+
+- name: faddr_3x2b_dly
+  cell: FADDR_3X2B
+  lib: diglib
+  nds: [faddr_3x2b_cin, faddr_3x2b_sum]
+  diff: false
+  skip: true
+  skip_reason: "Full adder variant B. Same multi-path issue as FADDR_3X2."
+
+- name: s2diff_1x2_dly
+  cell: S2DIFF_1X2
+  lib: diglib
+  nds: [s2diff_in, s2diff_out]
+  diff: false
+  skip: true
+  skip_reason: "Single-to-differential converter: single-ended IN, differential OUTP/OUTN. Measure IN → (OUTP-OUTN) crossing at 0 V. Requires custom template (single-ended input, differential output)."
+
+- name: s2diffb_1x2_dly
+  cell: S2DIFFB_1X2
+  lib: diglib
+  nds: [s2diffb_in, s2diffb_out]
+  diff: false
+  skip: true
+  skip_reason: "S2DIFFB: same as S2DIFF_1X2 — single-ended input, differential output."
+
+# DIFF_BFR family: all differential amplifiers
+- name: diff_bfr_dly
+  cell: DIFF_BFR
+  lib: diglib
+  nds: [diff_bfr, diff_bfr]
+  diff: true
+  skip: true
+  skip_reason: "Differential amplifier: needs differential DP/DN stimulus in testbench. Once diff testbench exists, use diff_dly_tmpl directly."
+
+- name: diff_bfr1_dly
+  cell: DIFF_BFR1
+  lib: diglib
+  nds: [diff_bfr1, diff_bfr1]
+  diff: true
+  skip: true
+  skip_reason: "Differential amplifier. See DIFF_BFR."
+
+- name: diff_bfr2_dly
+  cell: DIFF_BFR2
+  lib: diglib
+  nds: [diff_bfr2, diff_bfr2]
+  diff: true
+  skip: true
+  skip_reason: "Differential amplifier. See DIFF_BFR."
+
+- name: diff_bfr3_dly
+  cell: DIFF_BFR3
+  lib: diglib
+  nds: [diff_bfr3, diff_bfr3]
+  diff: true
+  skip: true
+  skip_reason: "Differential amplifier. See DIFF_BFR."
+
+- name: diff_bfr3a_dly
+  cell: DIFF_BFR3A
+  lib: diglib
+  nds: [diff_bfr3a, diff_bfr3a]
+  diff: true
+  skip: true
+  skip_reason: "Differential amplifier variant A. See DIFF_BFR."
+
+- name: diff_bfr4_dly
+  cell: DIFF_BFR4
+  lib: diglib
+  nds: [diff_bfr4, diff_bfr4]
+  diff: true
+  skip: true
+  skip_reason: "Differential amplifier. See DIFF_BFR."
+
+- name: diff_bfr4b_dly
+  cell: DIFF_BFR4B
+  lib: diglib
+  nds: [diff_bfr4b, diff_bfr4b]
+  diff: true
+  skip: true
+  skip_reason: "Differential amplifier variant B. See DIFF_BFR."
+
+- name: diff_bfr6_dly
+  cell: DIFF_BFR6
+  lib: diglib
+  nds: [diff_bfr6, diff_bfr6]
+  diff: true
+  skip: true
+  skip_reason: "Differential amplifier. See DIFF_BFR."
+
+- name: diff_bfr6a_dly
+  cell: DIFF_BFR6A
+  lib: diglib
+  nds: [diff_bfr6a, diff_bfr6a]
+  diff: true
+  skip: true
+  skip_reason: "Differential amplifier variant A. See DIFF_BFR."
+
+- name: diff_bfr6b_dly
+  cell: DIFF_BFR6B
+  lib: diglib
+  nds: [diff_bfr6b, diff_bfr6b]
+  diff: true
+  skip: true
+  skip_reason: "Differential amplifier variant B. See DIFF_BFR."
+
+- name: diff_bfr8_dly
+  cell: DIFF_BFR8
+  lib: diglib
+  nds: [diff_bfr8, diff_bfr8]
+  diff: true
+  skip: true
+  skip_reason: "Differential amplifier. See DIFF_BFR."
+
+- name: diff_bfr8b_dly
+  cell: DIFF_BFR8B
+  lib: diglib
+  nds: [diff_bfr8b, diff_bfr8b]
+  diff: true
+  skip: true
+  skip_reason: "Differential amplifier variant B. See DIFF_BFR."
+
+- name: diff_bfr9_dly
+  cell: DIFF_BFR9
+  lib: diglib
+  nds: [diff_bfr9, diff_bfr9]
+  diff: true
+  skip: true
+  skip_reason: "Differential amplifier. See DIFF_BFR."
+
+# TLDMX family: complex transmission-gate demultiplexers
+- name: tldmx_5x1_dly
+  cell: TLDMX_5X1
+  lib: diglib
+  nds: [tldmx_5x1_d, tldmx_5x1_out]
+  diff: false
+  skip: true
+  skip_reason: "TLDMX: pins L (latch), D, T (select), QP, QN (feedback), OUT. Complex control topology — determine correct operating mode and which input/output path to measure."
+
+- name: tldmxn_5x1_dly
+  cell: TLDMXN_5X1
+  lib: diglib
+  nds: [tldmxn_5x1_d, tldmxn_5x1_out]
+  diff: false
+  skip: true
+  skip_reason: "TLDMXN: inverted output version of TLDMX. Same investigation needed."
+
+- name: tdmxn_5x1_dly
+  cell: TDMXN_5X1
+  lib: diglib
+  nds: [tdmxn_5x1_d, tdmxn_5x1_out]
+  diff: false
+  skip: true
+  skip_reason: "TDMXN: T flip-flop demux variant. Complex control — investigate."
+
+- name: tndmx_5x1_dly
+  cell: TNDMX_5X1
+  lib: diglib
+  nds: [tndmx_5x1_d, tndmx_5x1_out]
+  diff: false
+  skip: true
+  skip_reason: "TNDMX: TN-input demux. Investigate control topology before setting up testbench."
+
+# Chip-specific cells with KM_ prefix (not renamed to GSC_)
+- name: km_cmpl11_dly
+  cell: KM_CMPL11
+  lib: diglib
+  nds: [km_cmpl11_in, km_cmpl11_out]
+  diff: false
+  skip: true
+  skip_reason: "KM_CMPL11: chip-specific cell retained in diglib with KM_ prefix. Function unknown — investigate schematic before characterizing."
+
+- name: km_nab_cda_cdb_dly
+  cell: KM_NAB_CDA_CDB
+  lib: diglib
+  nds: [km_nab_cda_cdb_in, km_nab_cda_cdb_out]
+  diff: false
+  skip: true
+  skip_reason: "KM_NAB_CDA_CDB: chip-specific cell. Investigate function and pin mapping."
+
+# cstmdig differential combinational cells (need differential testbench)
+- name: mx_diff_dly
+  cell: MX_DIFF
+  lib: cstmdig
+  nds: [mx_diff, mx_diff]
+  diff: true
+  skip: true
+  skip_reason: "Differential mux: SP/SN (select), AP/AN (input A), BP/BN (input B), OP/ON (output). Needs differential stimulus. Once diff testbench exists, use diff_dly_tmpl."
+
+- name: mx_diffb_dly
+  cell: MX_DIFFB
+  lib: cstmdig
+  nds: [mx_diffb, mx_diffb]
+  diff: true
+  skip: true
+  skip_reason: "Differential mux variant B. See MX_DIFF."
+
+- name: sngl2diff_1x2_dly
+  cell: SNGL2DIFF_1X2
+  lib: cstmdig
+  nds: [sngl2diff_in, sngl2diff_out]
+  diff: false
+  skip: true
+  skip_reason: "Single-to-differential converter: single-ended IN, differential OUTP/OUTN. Needs custom measurement (IN → OUTP-OUTN crossing at 0 V)."

@@ -1,0 +1,33 @@
+# Designs to generate from the bit-accurate models (cost_gen.py, docs/designs/lut_multiplier.md 6.9).
+# Each entry runs one model once with a hardware recorder and writes its block graph to
+# out/cost_designs_auto.yaml. The structure does not depend on C and S; they are only
+# needed to run the model (the result is checked against floor(C*S/2**20)).
+#   model:  csa (csa_mult.py), lut (lut_mult.py), csacc (csacc_mult.py),
+#           radix16 (radix16_mult.py), booth (booth_mult.py)
+#   params: passed to the model's multiply method
+#   clocked: true -> one recorded step per clock, hardware shared between steps
+#   multicycle: {step: cycles} for clocked designs
+#   err:    fraction of results with Y != floor(C*S/2**20), from the error studies
+
+C: 0x80000
+S: -123457
+
+designs:
+  - {name: csa_wallace,   model: csa,   params: {tree: wallace}, err: 0}
+  - {name: csa_linear,    model: csa,   params: {tree: linear},  err: 0}
+  - {name: lut_cpa_split,  model: lut,  params: {mode: split},  err: 0}
+  - {name: lut_cpa_signed, model: lut,  params: {mode: signed}, err: 0}
+  - {name: lut_cpa_signed_seq, model: lut, params: {mode: signed}, clocked: true, err: 0}
+  - {name: lut_cpa_split_seq,  model: lut, params: {mode: split},  clocked: true, err: 0}
+  - {name: csacc_plain_signed, model: csacc, params: {mode: signed, exact: false}, err: 0.019}
+  - {name: csacc_guard2_signed, model: csacc, params: {mode: signed, guard: 2}, err: 0.004}
+  - {name: csacc_exact_signed, model: csacc, params: {mode: signed, exact: true}, err: 0}
+  - {name: csacc_exact_split,  model: csacc, params: {mode: split, exact: true},  err: 0}
+  - {name: csacc_exact_signed_seq, model: csacc, params: {mode: signed, exact: true},
+     clocked: true, multicycle: {cpa: 2}, err: 0}
+  - {name: radix16_signed_cut16_comp, model: radix16, params: {mode: signed, cut: 16, comp: true}, err: 0.045}
+  - {name: radix16_signed_cut0,       model: radix16, params: {mode: signed, cut: 0},  err: 0}
+  - {name: radix16_split_cut16_comp,  model: radix16, params: {mode: split, cut: 16, comp: true},  err: 0.045}
+  - {name: booth_cut16_comp, model: booth, params: {cut: 16, comp: true}, err: 0.051}
+  - {name: booth_cut16,      model: booth, params: {cut: 16}, err: 0.147}
+  - {name: booth_cut0,       model: booth, params: {cut: 0},  err: 0}

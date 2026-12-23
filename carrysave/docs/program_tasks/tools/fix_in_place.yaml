@@ -1,0 +1,767 @@
+program: tools/fix_in_place.py
+analyzed: '2026-12-16'
+machine: g23
+model: sonnet
+source: 2b1c6e6936fa
+complete: true
+overview: |-
+  The input is the schematic (circuit drawing) file of one cell (circuit building block), LIB/sch/CELL.sch, plus options.
+  It saves the originals, renders and netlists (text lists of what connects to what) before changing anything.
+  It then fixes pin numbering (pins are a part's connection points), reconnects detached stubs (short wires at pins) and shortens labels (net names; a net is one electrical connection).
+  It places the blocks (the parts to be arranged) and applies the enabled layout rules.
+  If the Verilog (hardware description language) netlist then differs from the baseline taken after the earlier repairs, the placement is undone. The SPICE (circuit simulator format) netlist is also compared and reported.
+  The output is the fixed schematic and a report in a run folder. With --dry-run, the proposed schematic goes to that folder instead.
+  Options can skip the pin and placement steps (--labels-only), use a test folder (--sandbox), or choose rules (--rules, --try).
+overview_check: 53d59cc91d70
+lines:
+  1: setup
+  2: setup/1
+  49: setup/2
+  67: xnet
+  82: render
+  88: setup#2
+  91: sym_extra
+  107: compact
+  127: arrange
+  128: arrange/1
+  141: arrange/2
+  160: arrange/3
+  165: arrange/4
+  195: arrange/5
+  216: arrange/6
+  241: arrange/7
+  255: arrange/8
+  267: move_item
+  283: _clusters
+  294: _median
+  300: _snap
+  304: _in_left_band
+  309: _stem
+  315: _enabled
+  321: classify_first
+  367: apply_rules
+  387: pin_signatures
+  399: attach_diff
+  412: reconnect_stubs
+  413: reconnect_stubs/1
+  445: reconnect_stubs/2
+  462: rule_array_by_class
+  463: rule_array_by_class/1
+  487: rule_array_by_class/2
+  510: rule_array_by_class/3
+  530: rule_array_by_class/4
+  562: rule_keep_frame_clear
+  563: rule_keep_frame_clear/1
+  583: rule_keep_frame_clear/2
+  596: rule_keep_frame_clear/3
+  628: rule_close_gaps
+  629: rule_close_gaps/1
+  641: rule_close_gaps/2
+  655: rule_close_gaps/3
+  671: rule_close_gaps/4
+  696: rule_close_gaps/5
+  721: rule_check_spacing
+  749: rule_grid_aligned
+  792: rule_left_column_snug
+  814: rule_drivers_never_bottom
+  849: rule_no_empty_band
+  884: main
+  885: main/1
+  916: main/2
+  943: main/3
+  957: main/4
+  985: main/5
+  1009: setup#3
+tasks:
+  setup:
+    lines: 1-64
+    hash: 77e1a9bc5d1c
+    summary: 'File header and setup: describes the tool, then loads libraries and settings.'
+    check: 4c7980c17544
+    text: |-
+      This setup prepares a tool that repairs the schematic (circuit drawing) file of one cell (circuit building block).
+      It takes no inputs of its own. It produces the names, settings and imported modules (files of Python code) that later code uses.
+      First comes the docstring (the description text at the top of a file). It explains the command, its steps and its options.
+      Then come the imports, the settings file, the project root folder and the extra search folders for modules.
+  setup/1:
+    lines: 1-48
+    hash: 7ba308aa2ebd
+    summary: The top description explains how to run the tool, its steps and options.
+    check: 20caf8f3165b
+    text: |-
+      Line 1 asks the system to run the file with python3. The rest is the docstring, a description that changes nothing by itself.
+      The run command takes a .sch (schematic) file, with optional --yes and --dry-run. Each step is logged in a dated run folder.
+      Step 1 saves the .sch and .sym (symbol, the drawing that stands for a cell) files, a picture, and netlists (text lists of connections) in Verilog (hardware description language) and SPICE (circuit simulator format). Step 2 fixes pin (connection point) numbering, with a dialog unless --yes is given, and may repair parent cells (cells using this one).
+      Step 2b reconnects detached stubs (short wires at pins), then stops with exit code 2 if no netlist can be made. Step 3 shortens labels (net names; a net is one electrical connection), such as O[23],...,O[0] to O[23:0].
+      Step 4 places blocks, meaning instances (placed copies of symbols) other than title, ports (the cell's outside connections) and labels. Step 5 undoes the placement if the Verilog netlist changed, and also compares and reports the SPICE netlist.
+      --dry-run only checks pins and puts the proposed file in the run folder. --labels-only skips the pin phase and placement. --sandbox DIR uses a separate test library folder for the pin phase.
+      --rules FILE picks the layout rules file. A rule runs if its status is enforced, or if --try names it.
+      Step 4b tags blocks by class before placement, then applies layout rules afterwards: clear the title and pin areas, form arrays, align grids, keep small left blocks under the ports, keep drivers (signal-strengthening blocks) off the right and bottom, and fill empty bands.
+      The file is edited one record (entry in the file) at a time. Message text is filled in using string.Template, with messages kept in tools/fix_in_place.yaml.
+  setup/2:
+    lines: 49-64
+    hash: de0dcf85bb02
+    summary: Imports libraries, loads settings and messages, and sets module search paths.
+    check: 4a86183be8fc
+    text: |-
+      Standard Python modules are imported for options, dates, text comparison, maths, patterns, file copying, running programs and file paths. The yaml library reads YAML (a plain text settings format).
+      setTmplt is a small function that fills the placeholders in a message template. It fails if a value is missing.
+      ROOT is the folder two levels above this file. CFG holds the settings read from tools/fix_in_place.yaml, and M holds its messages.
+      The configured SimLib tools folder and the project's tools folder are put at the front of the module search path.
+      sym_pinnumber (imported as sp) handles schematic records and connections. place does block placement.
+      compact_label and expand_label shorten and expand labels. text_w gives text widths using real font sizes.
+  xnet:
+    lines: 67-79
+    hash: b0e441471059
+    summary: Makes a netlist with xschem and returns its cleaned, sorted lines.
+    check: 547f59547cdc
+    text: |-
+      Inputs are the schematic path, an output folder and a kind: 'v' for Verilog or 'spice' for SPICE.
+      It creates the folder if needed. It names the output file after the schematic, with the kind as its extension.
+      It runs xschem (the schematic editor) without its window, from the configured std28_lib folder, for at most 300 seconds.
+      If the file does not exist afterwards, it raises an error with the exit code and up to 200 characters of xschem's messages.
+      The file is checked instead of the exit code because xschem can exit with code 10 even on success.
+      It drops blank lines and comment lines starting with ** or //. It trims trailing spaces and sorts the rest.
+      Sorting means that line order does not matter when netlists are compared.
+  render:
+    lines: 82-85
+    hash: b852aa7620cd
+    summary: Saves a picture of a schematic as a PNG image.
+    check: a343e9383e63
+    text: |-
+      Inputs are the schematic path and the output path for a PNG (picture file).
+      The picture's width and height come from the settings.
+      It runs xschem to zoom to the whole drawing, print it to the PNG and exit, with a 120-second limit.
+      It returns nothing and does not check whether xschem succeeded.
+  setup#2:
+    lines: 88-88
+    hash: 329577b36e2d
+    summary: Creates an empty cache for symbol information.
+    check: 58d2c1839cd7
+    text: |-
+      _SYM is an empty dictionary (a lookup table).
+      It serves as a cache (a store of earlier results). sym_extra fills it so each symbol reference is looked up only once.
+  sym_extra:
+    lines: 91-104
+    hash: b0ef2b141ab7
+    summary: Returns a symbol's pin directions and label text size, using a cache.
+    check: 17b21b86e23c
+    text: |-
+      Inputs are ref, the reference naming a symbol, and near, which is passed to the symbol lookup.
+      If ref is not yet cached, it asks sp.sym_info for the symbol file's path.
+      It starts with no pins and a text size of 0.33. If there is no path, these defaults are kept.
+      Otherwise it reads the file record by record. A record starting "B 5 " is read as a pin, giving its name (default '?') and direction (default 'in').
+      A record starting "T {@lab}" is the label text, and gives the text size.
+      The result is stored under ref alone. It returns the pair: pin name to direction, and text size.
+  compact:
+    lines: 107-124
+    hash: fe3ff9a22ec5
+    summary: Shortens label names and renames the matching wires to agree.
+    check: c86789b17079
+    text: |-
+      The input is doc, the schematic's records. It is changed in memory.
+      It goes through all instances and picks those of type label that have a non-empty lab (net name).
+      Each name is shortened with compact_label. If it changes, the label's record is rewritten and the old and new names are noted.
+      It then goes through the wire records (type N). A wire whose lab matches an old name gets the new name, so wires and labels stay consistent.
+      It returns the list of (old, new) name pairs, one for each changed label.
+  arrange:
+    lines: 127-264
+    hash: 46ce7e0cb69b
+    summary: Places each block, with its stub wires and labels, on the sheet.
+    check: 39f34778663a
+    text: |-
+      The inputs are doc (the loaded schematic), rules (the layout rules) and tried (rule ids forced on).
+      It moves every block to a computed position, keeping its wires and labels with it.
+      It returns a message, the list of placed items (one dictionary per block) and ctx (shared data for later rules). On failure the list and ctx are empty.
+      In order, it finds the title, ports and blocks, measures the port column, and sets up lists.
+      It then collects each block's wires and labels, assigns detached stubs, and builds the block entries.
+      Last, it ranks and places the blocks, then moves them in the schematic.
+  arrange/1:
+    lines: 127-139
+    hash: 055c518a3074
+    summary: Sorts instances into title block, ports and blocks.
+    check: 55a47e7479ca
+    text: |-
+      doc is wrapped in a schematic object, sch. Its instances (parts placed on the drawing) are listed.
+      The title block is the first instance whose ref (symbol file reference) ends with the configured title_ref. A symbol is the drawing that represents a part.
+      With no title block, the function returns a "not placed" message, an empty list and an empty dictionary.
+      Ports (the cell's outside connections) are instances whose type is one of the configured port_types.
+      Blocks are all other instances, except the title and labels.
+      If there are no blocks or no ports, it returns the same kind of "not placed" result.
+  arrange/2:
+    lines: 141-158
+    hash: e0344804f915
+    summary: Measures the port column's box and sets the drawing frame limits.
+    check: 727fcbeb9588
+    text: |-
+      The helper lab_x gives a label's left and right limits. It takes the text width at the symbol's text size, adds label_pad (default 20), and extends that far on both sides of the label's x.
+      For every pin of every port, the pin's x and y are recorded.
+      The left and right limits of each label electrically connected to that pin are added to the x values.
+      A point left of the pin by the width of the port's own label text is added too.
+      pbox, the port column's box, is (left, top minus 10, width, height plus 20).
+      frame holds three numbers: the title's x plus the first title_frame offset, the top of pbox, and the title's x plus the second offset.
+      title_bottom is the title's y plus the configured title_bottom (default 20).
+  arrange/3:
+    lines: 160-164
+    hash: a1357886fd2d
+    summary: Sets the stub search distance and creates empty result lists.
+    check: 6aac729b7d8e
+    text: |-
+      A stub is a short wire meant to end on a pin. A drawing can leave one slightly detached from its pin.
+      tol is the largest distance at which such a stub is still offered to a pin. It is the configured stub_tol, or 50.
+      Three empty lists are created: items (block dictionaries), blocks (objects for the placer) and parsed (raw data gathered pin by pin).
+  arrange/4:
+    lines: 165-194
+    hash: 1a033197b854
+    summary: Gathers each pin's wires, labels, net names and horizontal extent.
+    check: 8e414f509e00
+    text: |-
+      For each block, it reads the pin directions from the symbol. It starts sets for wires, input nets and output nets, and a table of labels.
+      It records the limits of the pin positions. lo and hi start as the leftmost and rightmost pin x.
+      For each pin, it finds the wires electrically connected to it and the instances they touch.
+      If any touched instance is not a label, the function gives up with a "not placed" message naming the block, pin and other instances.
+      Otherwise the wires are added. Each label is recorded, widens lo and hi, and has its net names expanded. They count as outputs if the pin direction is "out", else as inputs.
+      The connected wires also widen lo and hi.
+      If the pin has no wire, every wire with an end within tol (straight-line distance) of the pin is noted as a candidate stub.
+      One row is added to parsed for every pin, with the candidates if any.
+  arrange/5:
+    lines: 195-215
+    hash: de021e916977
+    summary: Merges pin rows per block and picks the nearest pin for each stub.
+    check: e77176c0f929
+    text: |-
+      Consecutive rows of the same block are merged into one entry in groups_p. The smallest lo and largest hi are kept, and the candidate stubs are joined.
+      The sets of wires and nets and the label table are already shared between a block's rows.
+      joined is the set of all wires already electrically connected to any block's pins.
+      For each candidate wire, offers keeps only the closest pin. The distance is from the pin to the nearer wire end.
+      win then lists, per block, the wires it won. A wire already in joined is left out, so it never moves with another block.
+  arrange/6:
+    lines: 216-240
+    hash: 9f2d256e0743
+    summary: Adds won stubs to blocks and builds the two records per block.
+    check: d06da90efb12
+    text: |-
+      For each block, every won stub is added to its wires and widens lo and hi.
+      The stub's net names come from its lab attribute. Any label not yet recorded that has a pin on the stub is added, widening the extent and adding its net names.
+      These names join the outputs if the block pin's direction is "out", else the inputs.
+      The block's name is its name attribute, or "I" plus its instance number.
+      A place.Block object gets the name, cell name, width (hi minus lo), height (pin span plus 20), 0, input nets and output nets.
+      A dictionary in items stores the instance number, name, cell name, position, size, and offsets from the instance's position to the box corner.
+      It also stores the sorted wire and label numbers, and the counts of input and output pins.
+      Last, it stores the pin area's offset and size, and how far the extent reaches right (roe) and left (loe) of the pins.
+  arrange/7:
+    lines: 241-253
+    hash: 9f49b98317cc
+    summary: Ranks blocks by signal depth, classifies if enabled, and computes positions.
+    check: ca5a4fdf5e6f
+    text: |-
+      A block's level (lv) is 0 if no other block drives its inputs. Otherwise it is one more than the highest level among its drivers.
+      This is recalculated once per block in the list, and capped at the number of blocks, so loops cannot grow without limit.
+      Each level is copied into the matching item.
+      _enabled finds which rules are on.
+      If classify-first or array-by-class is on, classify_first tags the items before placement, and its message is kept in extra.
+      place.place then positions the blocks. It is given the frame, the port box, a target aspect (width-to-height shape) and a gap. It returns costs and best, the chosen strategy.
+  arrange/8:
+    lines: 255-264
+    hash: 31de7e0906dd
+    summary: Moves blocks to their new grid positions and returns the results.
+    check: 0aae2894135f
+    text: |-
+      g is the grid spacing.
+      For each block, the new instance position is the placer's position minus the box offset, rounded to the grid.
+      The shift is the new position minus the old one. A block with no shift is skipped.
+      Otherwise the old and new positions are recorded as text, and move_item moves the block with its wires and labels.
+      The function returns a "placed" message with the block count, the strategy and the list of moves (or "none").
+      It also returns items, and ctx with the port box, frame, title bottom and the classification messages.
+  move_item:
+    lines: 267-280
+    hash: 6a7dbfc782ee
+    summary: Shifts one block, its labels and its stub wires together.
+    check: 6556234a1fb4
+    text: |-
+      The inputs are the schematic document, one item and the shifts dx and dy.
+      The instance's stored record (its line of data) is split into fields, and dx and dy are added to its x and y.
+      The same is done for each of the item's labels.
+      For each of its wires, both end points are shifted. The other fields are kept.
+      The item's own x and y are updated too, so later rules see the new position. Nothing is returned.
+  _clusters:
+    lines: 283-291
+    hash: 842d586c3422
+    summary: Groups nearby numbers into clusters.
+    check: 40a996ba0bef
+    text: |-
+      The inputs are a list of numbers and a tolerance, tol.
+      The numbers are sorted. Each joins the current group if it is within tol of that group's last number.
+      Otherwise it starts a new group. A chain of close values therefore stays together.
+      The output is a list of lists.
+  _median:
+    lines: 294-297
+    hash: 003b57bf734a
+    summary: Returns the median, the middle value, of some numbers.
+    check: 38de42c1614a
+    text: |-
+      The numbers are sorted.
+      With an odd count, the middle one is returned.
+      With an even count, the average of the two middle ones is returned.
+  _snap:
+    lines: 300-301
+    hash: 9646f49b459a
+    summary: Rounds a value to the nearest grid step.
+    check: 4cd58f0a4901
+    text: It divides v by the grid spacing g, rounds to a whole number, and multiplies by g.
+  _in_left_band:
+    lines: 304-306
+    hash: 8986f4fafc2f
+    summary: Tests whether an item lies in the band under the ports.
+    check: bdc970b4a30d
+    text: |-
+      The inputs are an item, the port column's box and a margin.
+      It returns True if the item's x is between the box's left edge minus the margin and its right edge plus the margin. Only x is checked.
+  _stem:
+    lines: 309-312
+    hash: 4cb5e7b0a91a
+    summary: Reduces an instance name to its basic stem.
+    check: ea29c8b084ee
+    text: |-
+      It first removes everything from the first "[" onward. It then removes digits at the end.
+      For example, R15 becomes R, INV[23:0] becomes INV, and ADDB_1 becomes ADDB_.
+      This lets similarly named instances be compared.
+  _enabled:
+    lines: 315-318
+    hash: c29e9957eaa0
+    summary: Finds which layout rules are switched on.
+    check: 72fefa63bd79
+    text: |-
+      The inputs are the list of rules and tried, the ids given with --try.
+      It builds a table from id to rule, ignoring entries that are not dictionaries with an id.
+      A rule is on if its status is "enforced" or its id is in tried.
+      It returns the set of those ids and the table.
+  classify_first:
+    lines: 321-364
+    hash: 2ece5c68c02f
+    summary: Labels each block's class and groups similar ordinary blocks.
+    check: c86a9c9c5c61
+    text: |-
+      The inputs are the items and the rule's settings p.
+      Each item gets class "driver" if its cell name starts with a driver prefix (default BUF or INV). Failing that, it is "periph" (peripheral) if it starts with a place.PERIPH prefix (tie cells, which hold a signal fixed). All others are "inst" (ordinary instantiations).
+      Every pair of "inst" items is compared. They are linked if they use the same cell.
+      They are also linked if their name stems match, the stem has at least min_stem characters (default 2), and their input and output pin counts match.
+      Linking uses union-find (a method that merges linked items into shared groups), so chains of links form one group.
+      Each "inst" item gets a group number in grp. Others keep None.
+      It returns a message with the counts per class and the groups, largest first. A group is named by its cell, or by its name stems if cells differ.
+  apply_rules:
+    lines: 367-384
+    hash: ebab6ff813e4
+    summary: Runs the enabled post-placement layout rules in a fixed order.
+    check: 80bd949687b4
+    text: |-
+      The inputs are the document, items, ctx, the rules and the forced ids.
+      The order is keep-frame-clear, array-by-class, grid-aligned, left-column-snug, drivers-never-bottom, no-empty-band, close-gaps, then check-spacing.
+      Rules that are not on are skipped. Each other rule's function runs with its settings, and its messages are collected.
+      If a rule raises an error, a "skipped" message records it and the next rule runs. This function does not undo any changes that rule had already made.
+      It returns the messages.
+  pin_signatures:
+    lines: 387-396
+    hash: 3fa3591d1aa4
+    summary: Records which wires connect to every pin, for before-and-after comparison.
+    check: a25737336755
+    text: |-
+      The input is a schematic object.
+      For every instance and each of its pins, it finds the electrically connected wires and sorts their numbers.
+      It returns a list with one entry per instance: its number, its name (or "I" plus the number) and a table from pin name to wire numbers.
+      Comparing two such records shows whether a move changed what is connected to a pin.
+  attach_diff:
+    lines: 399-409
+    hash: 11ca3f444566
+    summary: Lists pins whose connected wires differ between two snapshots.
+    check: 6b864a3ae0db
+    text: |-
+      Takes two snapshots, `before` and `after`. Each entry holds an instance number, a name and its pins. An instance is one placed part. A pin is a part's connection point.
+      Each pin maps to its component, meaning the wires connected to it.
+      It indexes `after` by instance number. It then checks every pin listed in `before`.
+      An instance or pin missing from `after` counts as having no wires there.
+      Each mismatch adds a line with the instance name, pin and the old and new wire counts.
+      It returns these lines, so the caller can see which connections changed. Pins found only in `after` are not checked.
+  reconnect_stubs:
+    lines: 412-459
+    hash: 5fbf687713e6
+    summary: Moves nearby loose wires onto pins that have nothing attached.
+    check: 16b853ac0394
+    text: |-
+      The input `doc` is the schematic (circuit drawing) being edited.
+      A stub is a short wire meant for a pin (a part's connection point). The routine finds pins with nothing attached and looks for a wire end close by.
+      It moves that wire's connected group, and the labels on it, so the end sits on the pin. A label is a marker naming a net (one electrical connection).
+      It changes `doc` directly and returns one report line per reconnected pin.
+      Part 1 finds the pin, the wire and the labels. Part 2 moves them and reports.
+  reconnect_stubs/1:
+    lines: 412-444
+    hash: 6a12442839bb
+    summary: Finds an empty pin, its nearest stub wire and attached labels.
+    check: 51c130e09228
+    text: |-
+      It reads the schematic with `sp.Sch`. The distance limit `tol` is the `stub_tol` setting, or 50 if not set. `claimed` records items already used, and `msgs` collects report lines.
+      It visits every instance (placed part). It skips port types (the cell's outside connections), labels (net name markers) and the title block.
+      For each pin, `sch.component` returns `comp` (connected wires) and `touch` (a second connection result). If either is non-empty, the pin is left alone.
+      Otherwise it checks both ends of every unclaimed wire, using straight-line distance. It keeps the closest end within `tol`. If there is none, it moves on.
+      It claims that wire and computes `delta`, the shift from the wire end to the pin.
+      `ws2` is the set of wires connected to that end.
+      `labs` is every label with a pin lying on one of those wires.
+  reconnect_stubs/2:
+    lines: 445-459
+    hash: c352133c0d94
+    summary: Shifts the wires and labels onto the pin, then reports.
+    check: 89228034c400
+    text: |-
+      Every wire in `ws2` has both ends shifted by `delta`. Its line in `doc` is rewritten, keeping the fields after the coordinates.
+      Each label in `labs` is shifted by the same amount and marked as claimed.
+      Of the wires, only the one chosen in part 1 is marked as claimed.
+      The net name is read from the chosen wire's `lab` attribute (stored property), or `?` if missing.
+      A report line gives the block name (or `I` plus its number), pin, net name and shift.
+      After all pins are checked, the routine returns the report lines.
+  rule_array_by_class:
+    lines: 462-559
+    hash: eb87758026bb
+    summary: Arranges blocks of the same class into compact grids.
+    check: 18d66cd602fb
+    text: |-
+      Inputs are the schematic `doc`, the blocks `items`, shared layout facts `ctx` and rule settings `p`. A block is a part to be arranged. Its class is its assigned kind, such as driver (a signal-strengthening block).
+      The aim is to keep each group of like blocks together in one array (a grid).
+      It moves blocks in `items` and `doc`, and returns a report.
+      Part 1 reads settings and forms groups. Part 2 sets the start point, group order and grid shape.
+      Part 3 calculates member positions. Part 4 searches for a clear spot, moves the blocks and reports.
+  rule_array_by_class/1:
+    lines: 462-485
+    hash: add8f07322fd
+    summary: Reads the spacing settings and sorts blocks into groups.
+    check: 91b4c970b8e2
+    text: |-
+      `g` is the grid step (the drawing's position spacing). Settings and their defaults are:
+      `group_gap` 50 (between arrays), `edge_gap` 30 (between columns), `row_gap` 30 (between rows), `min_count` 2 (smallest group) and `clearance` one grid step (space from other boxes).
+      `classes` says which classes to handle. By default these are `inst` (ordinary block) and `driver`.
+      All driver blocks go into one group.
+      Ordinary blocks are grouped by their `grp` value. Those without one are left out.
+  rule_array_by_class/2:
+    lines: 487-509
+    hash: bac9958d6242
+    summary: Sets the start point, orders groups and chooses grid shapes.
+    check: 19311c986df4
+    text: |-
+      `box` gives a block's full rectangle, including stub wires (short wires at pins) and labels (net names).
+      The start is `group_gap` right of the port box `pbox`, the area holding the cell's outside connections. It is `head` (default 60) below that box's top.
+      Without `pbox`, x is the smallest block x (0 if there are no blocks) and y is 0.
+      Groups are ordered by lowest level `lv` (signal order), then larger size, then key text. Groups below `min_count` are skipped.
+      Members are sorted by level, then y, then x.
+      The report name is `drivers`, or the one shared `ref` (part type), or the joined name stems (shortened instance names).
+      One or two members form one row. Otherwise the column count is the square root of the member count, rounded up. Rows follow from that. The swap for more rows than columns never triggers with these formulas.
+      `nr` is the `name_row` setting (default 30), room for name text above each box.
+  rule_array_by_class/3:
+    lines: 510-528
+    hash: b69111ba1315
+    summary: Calculates member positions and collects boxes to avoid.
+    check: 1a582a5fc8cb
+    text: |-
+      `rowh` is the tallest block height in each row.
+      `lay(sx, sy)` builds a trial layout, shifted by `sx` and `sy` from the start point.
+      Each first-column block starts at the start x. Each other block starts `edge_gap` past the previous block's right edge.
+      First-row blocks share the start y. Each later block is placed below the previous member's top by the previous row's height, `nr` and `row_gap`.
+      Because it uses the previous member, not the previous row, blocks within a lower row step further down one by one. This looks like a bug, since it contradicts the description of level rows.
+      It converts left and top to block positions using the offsets `ox` and `byo`, then rounds them to the grid.
+      `others` holds the boxes of non-members, boxes of arrays already formed, and the port box if present.
+  rule_array_by_class/4:
+    lines: 530-559
+    hash: 16a9110807a9
+    summary: Finds a clear spot, moves the array and reports.
+    check: e2c1cb7cc707
+    text: |-
+      `clashes` tests whether any planned box overlaps another box or comes closer than the clearance.
+      One horizontal step is the widest member plus `edge_gap`. One vertical step is the tallest row plus `nr` and `row_gap`. Both are rounded to the grid.
+      It tries, in order: no shift, 1 to 4 steps right, 1 down, 1 right and 1 down, then 2 down. The first clear layout wins.
+      If none is clear, the group stays put and is listed as skipped.
+      Otherwise its planned boxes are recorded, and blocks needing to move are moved.
+      The report notes size, gaps, position and any shift.
+      The next start y drops by the row heights, row spacing and `group_gap`. This ignores any vertical shift and the extra stepping within lower rows.
+      Finally, one summary message is added if any group was arranged or skipped, and returned.
+  rule_keep_frame_clear:
+    lines: 562-625
+    hash: 3665ca5d3865
+    summary: Moves block groups out of the title and port areas.
+    check: 7d7dafa925ce
+    text: |-
+      Inputs are the schematic `doc`, the blocks `items`, shared layout facts `ctx` and settings `p`.
+      Two areas are reserved: the title band (strip for the title) and the pin column (area of the cell's outside connections).
+      Any group of blocks touching them is moved down, or else right.
+      It changes `items` and `doc`, and returns report lines.
+      Part 1 sets up the reserved areas. Part 2 defines the overlap test and grouping. Part 3 moves the groups.
+  rule_keep_frame_clear/1:
+    lines: 562-581
+    hash: 19d37ff5bd92
+    summary: Reads settings and builds the list of reserved areas.
+    check: a6f050f20dd9
+    text: |-
+      `g` is the grid step (the drawing's position spacing). `sep` (default 10) is the required clearance. `max_move` (default 2000) limits a move.
+      With no blocks, it returns an empty report.
+      If no block has a class (assigned kind), it calls `classify_first` to assign them.
+      The list `res` gets the port box `pbox`, the pin column, if present.
+      If there is a `frame` (sheet border), it also gets the title band. This spans the frame's width, from y 0 down to the top of `pbox`, with height at least 1.
+      With no reserved areas, it returns.
+  rule_keep_frame_clear/2:
+    lines: 583-594
+    hash: 0ac73af05f6b
+    summary: Defines the overlap test and the groups that move together.
+    check: 9c8043d9e0d6
+    text: |-
+      `hit` is true when a block box overlaps a reserved area, or comes within `sep` of it.
+      `units` groups block numbers into units, which move as one.
+      All drivers (signal-strengthening blocks) form one unit.
+      Ordinary blocks (`inst`) are grouped by their `grp` value.
+      All other blocks are grouped by `ref` (part type) and labelled `periph` (peripheral).
+  rule_keep_frame_clear/3:
+    lines: 596-625
+    hash: 61907acd3c98
+    summary: Moves offending groups down or right, then reports.
+    check: 3d1da7f3d6f1
+    text: |-
+      It makes up to four passes over the units, in key text order.
+      A unit is left alone if none of its full boxes hits a reserved area.
+      It tries downward moves one grid step at a time, up to `max_move`. It takes the first that clears every member.
+      If none works, it tries rightward moves the same way. It never combines both directions.
+      A successful move shifts all members and adds a report line. Passes stop early when one moves nothing.
+      It does not check for collisions with other blocks.
+      If there are no report lines, it says the sheet is already clear. This also happens if a unit overlaps but no move works, so the message can be wrong.
+      It returns the report. The count `n_moved` is kept but not used.
+  rule_close_gaps:
+    lines: 628-718
+    hash: 6a4b6e15ed5d
+    summary: Slides block groups left and up to close empty space.
+    check: f39783bcbea2
+    text: |-
+      Inputs are the schematic (circuit drawing) data doc, the items (blocks, the placed parts), ctx (facts about the sheet) and p (rule settings).
+      The goal is to move each group, as one rigid unit, toward the top-left without crowding other boxes.
+      It changes the positions in place and returns a list of report messages.
+      Section order: set up limits and reserved areas, define the spacing tests, form the groups.
+      It then handles the smallest groups first, finding how far each can slide, and finally moves it and records the result.
+  rule_close_gaps/1:
+    lines: 628-640
+    hash: 5160dd22893e
+    summary: Reads the settings and stops early if there are no blocks.
+    check: 52c05f1b1cc2
+    text: |-
+      The docstring (description text inside the function) states the rule: slide groups left and up to reduce empty space, in one pass.
+      msgs starts as an empty list of report messages.
+      g is the grid step (the spacing unit of the drawing), read from the configuration CFG.
+      margin is the wanted clearance between boxes (default 50).
+      max_slide is the farthest a group may move in each direction (default 1500).
+      pbox is the box around the ports (the cell's outside connections), and frame is the sheet's frame, both taken from ctx if present.
+      With no items, the empty message list is returned.
+  rule_close_gaps/2:
+    lines: 641-653
+    hash: 3dd201875ce7
+    summary: Builds the forbidden areas and a helper that gets blocks' boxes.
+    check: baaa73e1f424
+    text: |-
+      lw is the left limit: the smaller of the left x values of pbox and frame, using those that exist, or 0 if neither does.
+      reserved is a list of boxes (x, y, width, height) that groups must keep clear of.
+      It starts with the port box, if there is one.
+      If there is a frame, a title area is added. It spans the frame's width from y = 0. Its height is title_bottom from ctx. If that is missing or zero, the height is the port box's top y (or 0 without a port box), but at least 1.
+      A very large box is added as a wall left of lw.
+      Another is added as a wall above y = 0.
+      These walls stop groups sliding off the sheet.
+      boxes_of returns each given block's box: its position plus offsets ox and oy, with its width w and height h.
+  rule_close_gaps/3:
+    lines: 655-670
+    hash: 59eef3eebeaa
+    summary: Defines the spacing tests and sorts blocks into groups.
+    check: 63c4124742fc
+    text: |-
+      apart finds the horizontal gap gx and the vertical gap gy between two boxes.
+      It returns true if either gap is at least the required distance, so one well-separated direction is enough.
+      clear returns true only if every box of the moving group is apart from every other box.
+      Blocks whose class (cls, a type label) is periph (peripheral, a small side block) are left out of the groups, so they are not moved.
+      All blocks of class driver form one group.
+      The remaining blocks are grouped by their grp value (a group label).
+      Each group is stored as a list of positions in items.
+  rule_close_gaps/4:
+    lines: 671-694
+    hash: f015e41bdce2
+    summary: Takes groups smallest first and defines how one slides.
+    check: 9b80ef1bdfe4
+    text: |-
+      Groups are sorted by block count, then by the text of their key, so a lone block can claim a gap before large groups.
+      mine holds the boxes of the group's blocks.
+      others holds the reserved boxes plus the current boxes of all blocks outside the group, including peripheral ones.
+      label names the group for messages: "drivers", or the first block's ref (cell name) and the block count.
+      slide tries one path with a given clearance. L is the distance moved left and U the distance moved up.
+      With order "lu" it moves left first, then up. Otherwise it moves up first, then left.
+      In each direction it advances one grid step at a time, while the distance stays within max_slide and the new position is clear.
+      It returns L and U.
+  rule_close_gaps/5:
+    lines: 696-718
+    hash: 7a329da72828
+    summary: Chooses a slide, moves the group and reports the outcome.
+    check: 724ecdc334d8
+    text: |-
+      fb is the fallback clearance (fallback_sep, default 30).
+      The margin clearance is tried first. If fb is smaller than margin, fb is tried second.
+      At each clearance, up-then-left ("ul") is tried before left-then-up ("lu").
+      The first result that moves the group at all is taken. The two results are not compared.
+      The smaller clearance lets a group that is already tightly placed still move.
+      If no result moves it, L and U are zero.
+      Otherwise every block in the group is moved by L to the left and U up, and a message records this.
+      A group that does not move gets a "stays put" message.
+      After all groups, the message list is returned.
+  rule_check_spacing:
+    lines: 721-746
+    hash: b0c81b6896d7
+    summary: Reports pairs of blocks that are too close, without moving any.
+    check: 4e3b3e0d2f14
+    text: |-
+      Inputs are the items and settings p. min_gap is the required distance (default 30). doc and ctx are not used.
+      With fewer than two blocks, it returns an empty list.
+      It builds each block's box from its position, offsets, size and name.
+      For every pair, it finds the horizontal and vertical gaps between the box edges.
+      A pair is bad if both gaps are below min_gap, which includes overlapping boxes.
+      The output is one message. It either gives the bad count and lists up to 12 bad pairs with their gaps, or says all pairs pass.
+      This checks the actual result of the earlier group moves.
+  rule_grid_aligned:
+    lines: 749-789
+    hash: 62905356ae30
+    summary: Lines up repeated cells into even columns and rows.
+    check: fd65824fe23f
+    text: |-
+      Inputs are doc, items and settings p. Blocks are grouped by ref (cell name), and groups under min_count (default 3) are skipped.
+      x values within tolerance x_tol (150) are clustered (grouped as nearly equal) into columns, and y values within y_tol (60) into rows.
+      A group with fewer than two columns and fewer than two rows is skipped.
+      Each column or row first targets the average of its values.
+      With several, they are respaced from the first one using the median (middle value) of the spacings, if that median is positive.
+      Each block's shift to its target is rounded to the grid step.
+      A block needing more than max_snap (160) in either direction is reported and left alone. Others are moved.
+      The output is the message list, including a count of moved blocks.
+  rule_left_column_snug:
+    lines: 792-811
+    hash: ee3860459269
+    summary: Moves the small left-side blocks to sit just below the ports.
+    check: 1aab382c39d9
+    text: |-
+      Inputs are doc, items, ctx and p. Without items or pbox (the box around the ports, the cell's outside connections), nothing happens.
+      It selects peripheral blocks: those whose ref (cell name) starts with a prefix in place.PERIPH.
+      They must also be in the left band (the area under the ports) and start at or below the port box's bottom edge.
+      It computes the vertical shift that puts the highest of them a gap (default 20) below that edge, rounded to the grid step.
+      If the shift is smaller than one grid step, nothing moves.
+      Otherwise all selected blocks move together, keeping their relative spacing.
+      It returns a message giving the count and shift, or an empty list.
+  rule_drivers_never_bottom:
+    lines: 814-846
+    hash: 262f1563ac28
+    summary: Moves buffers and inverters away from the bottom and right.
+    check: b130d3e40f14
+    text: |-
+      Inputs are doc, items, ctx and p. Without items or pbox (the box around the ports, the cell's outside connections), nothing happens.
+      Drivers here are blocks whose ref (cell name) starts with BUF (buffer) or INV (inverter).
+      All block positions are clustered (grouped as nearly equal) into rows and columns, with tolerance cluster_tol (default 60).
+      A driver is misplaced if it is in the last row or last column, and not in the left band (the area under the ports).
+      The target x is the median (middle value) x of the peripheral (small side) blocks in that band, or else the port box's left edge.
+      The target y is a gap (default 20) below the lowest of those blocks, or else below the port box.
+      All misplaced drivers move by one shared, grid-rounded shift, so they keep their arrangement.
+      It returns a message naming up to three of them and the shift.
+  rule_no_empty_band:
+    lines: 849-881
+    hash: d22b65d9ac4c
+    summary: Meant to move lone blocks into other rows, but has a crashing bug.
+    check: c6e8a6eabaf0
+    text: |-
+      Inputs are doc, items (the blocks) and settings p. Blocks are clustered by y, within y_tol (default 60), into bands (rows).
+      overall_x1 is the rightmost block edge. An empty items list would cause an error here.
+      It looks for blocks alone in their band, skipping peripheral (small side) ones.
+      It then means to check each other band with at least min_count (default 2) blocks.
+      Bug: line 866 loops over the blocks themselves but uses each as a list position in items[j]. This raises an error as soon as such a band is checked.
+      The intended choice is the band with the most room at the right. The block would go one median (middle value) spacing after that band's last x, limited by overall_x1, and be rounded to the grid.
+      If no band qualifies or has room, a "stays alone" message is added.
+      The output is the message list.
+  main:
+    lines: 884-1006
+    hash: 83ccdfa523a1
+    summary: Runs the whole repair of one schematic, from options to report.
+    check: f51333c6ed6e
+    text: |-
+      Inputs are command-line options, including the path of a schematic (circuit drawing) file.
+      The purpose is to repair and tidy that drawing and check that its connections were kept.
+      Outputs are the fixed file (or a proposal in a dry run, a trial run), a run folder with a report, and an exit code (a number telling the caller the result).
+      The sections run in this order: read options and find files; save originals and fix pin numbers (pins are a part's connection points).
+      Next, reconnect detached stubs (short wires at pins), shorten labels (net names; a net is one electrical connection) and make a test netlist (a text list of connections).
+      Then check that netlist and place the blocks (the parts to be arranged). Finally, write, compare and report.
+  main/1:
+    lines: 884-914
+    hash: 7256d07cd11b
+    summary: Reads options, loads rules, finds the schematic and creates the run folder.
+    check: 0f1f6bc28279
+    text: |-
+      Defines the options `--yes`, `--dry-run`, `--labels-only`, `--sandbox` (a test folder), `--rules` and `--try`, plus the schematic path, then reads them.
+      Loads layout rules from the YAML (a text format for settings) file given by `--rules`, or else from `tools/fix_in_place_rules.yaml`. If that file does not exist, the rule list is empty.
+      Splits the `--try` text at commas into a set of rule ids (rule names). It prints a warning for ids not found in the rules.
+      If the schematic path is not an existing file, it looks for it inside the `std28_lib` library folder. If it is not there either, the program stops with a message.
+      Turns the path into a full path. It also works out the matching symbol file (the drawing that stands for the cell, a circuit building block): `sym/CELL.sym`, next to the schematic's folder.
+      Creates a new run folder, named from the cell name and the current date and time.
+      Starts an empty list for the report lines.
+  main/2:
+    lines: 916-941
+    hash: 8bc2b8e0be6e
+    summary: Saves and records the originals, then runs the pin-numbering step.
+    check: 289d4d7b44d4
+    text: |-
+      Defines `say`, which formats a step number and text, adds the line to the report list and prints it at once.
+      Copies the schematic, and the symbol file if it exists, into the run folder.
+      Saves a picture of the schematic as `before.png`.
+      Makes the original netlists in two formats: Verilog (a hardware description language) and SPICE (a circuit simulator format). Then it reports where things were saved.
+      With `--labels-only`, it reports that the pin step is skipped and sets the comparison baseline to the originals. A later section replaces this baseline.
+      Otherwise it runs the separate script `sym_pinnumber.py` on the schematic, passing on `--sandbox` if given.
+      In a dry run it adds `--check`. If not a dry run, it adds `--yes` when that option was given.
+      All the script's printed output and error text is saved in `pin_phase.log`.
+      The verdict is the text after `result: ` in the last output line that has it. If there is none, the verdict gives the exit code and points to the log. The verdict is reported.
+  main/3:
+    lines: 943-956
+    hash: 0a2d3a554643
+    summary: Reconnects loose stubs, saves a test copy, shortens labels and netlists the copy.
+    check: dbdd41722935
+    text: |-
+      Loads the schematic into `doc`, an editable copy held in memory.
+      Reconnects detached stubs in `doc`, in every mode, and reports each message as step 2b.
+      Creates the `gate_src` folder and writes the repaired schematic there under its original file name. The name matters because the Verilog module (the named circuit block) takes it.
+      Only after that, it shortens the labels in `doc` and keeps the list of renames. So the test copy still has the old labels.
+      Tries to make Verilog and SPICE netlists from the test copy. If this raises a `RuntimeError`, the result is left empty.
+  main/4:
+    lines: 957-983
+    hash: 7b0f6e3dadda
+    summary: Checks the test netlists, then places blocks and applies layout rules.
+    check: 37351b5d7288
+    text: |-
+      If either netlist is missing or empty, or no Verilog line starts with `module `, it reports a fatal error as step G. It then returns exit code 2 without placing anything.
+      Otherwise the test netlists become the new baseline, in every mode.
+      Unless `--labels-only` is set, it records which wires connect to each pin, before placement.
+      Reports the number of renamed labels with up to three examples, cutting old names longer than 40 characters. If there were none, it says so.
+      With `--labels-only`, it reports that placement is skipped and uses empty block data.
+      Otherwise it places the blocks and reports the placement messages.
+      If there are blocks, it applies the layout rules and reports their messages as step 4b.
+      It then records the pin connections again and compares them with the earlier record. Step 4v reports up to eight differences, or success with a count of recorded connections. This check does not undo anything itself.
+  main/5:
+    lines: 985-1006
+    hash: 8207beaa460e
+    summary: Writes the result, checks netlists, undoes if needed and reports.
+    check: d51be811e864
+    text: |-
+      Writes `doc` to the schematic itself, or to `new/` in the run folder for a dry run.
+      Makes new Verilog and SPICE netlists from that file.
+      If the Verilog differs from the baseline, it saves the line-by-line differences in `verilog.diff`. Except in a dry run, it overwrites the schematic with the test copy. This undoes both the placement and the label shortening. It reports the reversal message.
+      If the Verilog matches, it reports whether the SPICE netlist is identical or DIFFERENT. A SPICE difference alone undoes nothing.
+      Except in a dry run, it reports whether each new netlist is identical to the original one. In a dry run, it reports where the proposal is.
+      These comparisons use the netlists made before any reversal.
+      Saves a picture as `after.png`, reports both picture paths and writes all report lines to `report.txt`.
+      Returns 1 if the Verilog differed from the baseline, otherwise 0.
+  setup#3:
+    lines: 1009-1010
+    hash: 996c41d794f3
+    summary: Starts the program when the file is run directly.
+    check: 1bd1783912e5
+    text: |-
+      When the file is run as a script (not loaded by other code), it calls `main`.
+      The value `main` returns becomes the program's exit code.
+      This setup imports nothing and defines no values for later code.

@@ -1,0 +1,58 @@
+name: TST_INV
+cell_under_test: INV
+supply_type: digital
+pins:
+  inputs:
+  - name: IN
+    nbits: 1
+    pin_number: 0
+  outputs:
+  - name: OUT
+    nbits: 1
+    pin_number: 1
+  supply:
+    name: VDD,VSS
+    pin_number: 2
+symbol:
+  body:
+    x1: 20
+    y1: 20
+    x2: 80
+    y2: 80
+  name_text:
+    x: 50
+    y: 10
+  schematic_sym_origin:
+    x: 240
+    y: 50
+  pins:
+    IN:
+      connection:
+      - 10
+      - 30
+      box_center:
+      - 10
+      - 30
+      direction: in
+    OUT:
+      connection:
+      - 90
+      - 30
+      box_center:
+      - 90
+      - 30
+      direction: out
+    VDD,VSS:
+      connection:
+      - 10
+      - 50
+      box_center:
+      - 10
+      - 50
+      direction: in
+xschem_globals:
+  type: subcircuit
+  format: '@spiceprefix@name @pinlist VDD VSS @symname'
+  template: name=X1 spiceprefix=X VDD=VDD VSS=VSS
+  extra: VDD VSS
+  schematic: ../sch/TST_INV.sch

@@ -1,0 +1,670 @@
+index: 2
+type: Qd_Accum
+params:
+- type: Str
+  name: circuit
+  value: subcirc
+- type: Int
+  name: delay
+  value: 5
+inPrts:
+- type: Wire
+  name: FRQ
+  direct: Input
+  signed: 'False'
+  width:
+  - 19
+  - 0
+- type: Wire
+  name: R0R_SET
+  direct: Input
+  signed: 'False'
+  width:
+  - 15
+  - 0
+- type: Wire
+  name: R0Q_SET
+  direct: Input
+  signed: 'False'
+  width:
+  - 15
+  - 0
+- type: Wire
+  name: INIT
+  direct: Input
+  signed: 'False'
+  width:
+  - 0
+  - 0
+- type: Wire
+  name: CLK
+  direct: Input
+  signed: 'False'
+  width:
+  - 0
+  - 0
+- type: Wire
+  name: VDD
+  direct: Input
+  signed: 'False'
+  width:
+  - 0
+  - 0
+- type: Wire
+  name: VSS
+  direct: Input
+  signed: 'False'
+  width:
+  - 0
+  - 0
+outPrts:
+- type: Reg
+  name: RL_
+  direct: Output
+  signed: 'False'
+  width:
+  - 15
+  - 0
+- type: Reg
+  name: QD_
+  direct: Output
+  signed: 'False'
+  width:
+  - 15
+  - 0
+inoutPrts: []
+aCircs:
+- name: BUF1
+  type: buf
+  params:
+  - type: Str
+    name: circuit
+    value: async
+  - type: Int
+    name: delay
+    value: 5
+  inPrts:
+  - type: Input
+    name: IN
+    sgmnts:
+    - name: CLK
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  outPrts:
+  - type: Output
+    name: OUT
+    sgmnts:
+    - name: CLKB
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  ioPrts: []
+- name: ADDR0R
+  type: addr
+  params:
+  - type: Int
+    name: nbits
+    value: 16
+  - type: Str
+    name: circuit
+    value: async
+  - type: Int
+    name: delay
+    value: 5
+  inPrts:
+  - type: Input
+    name: A
+    sgmnts:
+    - name: FRQ
+      seg:
+      - 19
+      - 4
+    width:
+    - 15
+    - 0
+    fullPrt: false
+  - type: Input
+    name: B
+    sgmnts:
+    - name: RL_
+      seg:
+      - 15
+      - 0
+    width:
+    - 15
+    - 0
+    fullPrt: true
+  - type: Input
+    name: CI
+    sgmnts:
+    - name: R1R_
+      seg:
+      - 4
+      - 4
+    width:
+    - 0
+    - 0
+    fullPrt: false
+  outPrts:
+  - type: Output
+    name: QP
+    sgmnts:
+    - name: ADDR0R_
+      seg:
+      - 15
+      - 0
+    width:
+    - 15
+    - 0
+    fullPrt: true
+  - type: Output
+    name: CO
+    sgmnts:
+    - name: CO0R
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  ioPrts: []
+- name: ADDR1R
+  type: addr
+  params:
+  - type: Int
+    name: nbits
+    value: 4
+  - type: Str
+    name: circuit
+    value: async
+  - type: Int
+    name: delay
+    value: 5
+  inPrts:
+  - type: Input
+    name: A
+    sgmnts:
+    - name: FRQ
+      seg:
+      - 3
+      - 0
+    width:
+    - 3
+    - 0
+    fullPrt: true
+  - type: Input
+    name: B
+    sgmnts:
+    - name: R1R_
+      seg:
+      - 3
+      - 0
+    width:
+    - 3
+    - 0
+    fullPrt: true
+  - type: Input
+    name: CI
+    sgmnts:
+    - name: VSS
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  outPrts:
+  - type: Output
+    name: QP
+    sgmnts:
+    - name: ADDR1R_
+      seg:
+      - 3
+      - 0
+    width:
+    - 3
+    - 0
+    fullPrt: true
+  - type: Output
+    name: CO
+    sgmnts:
+    - name: CO1R
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  ioPrts: []
+- name: ADDR0Q
+  type: addr
+  params:
+  - type: Int
+    name: nbits
+    value: 16
+  - type: Str
+    name: circuit
+    value: async
+  - type: Int
+    name: delay
+    value: 5
+  inPrts:
+  - type: Input
+    name: A
+    sgmnts:
+    - name: FRQ
+      seg:
+      - 19
+      - 4
+    width:
+    - 15
+    - 0
+    fullPrt: false
+  - type: Input
+    name: B
+    sgmnts:
+    - name: QD_
+      seg:
+      - 15
+      - 0
+    width:
+    - 15
+    - 0
+    fullPrt: true
+  - type: Input
+    name: CI
+    sgmnts:
+    - name: R1Q_
+      seg:
+      - 4
+      - 4
+    width:
+    - 0
+    - 0
+    fullPrt: false
+  outPrts:
+  - type: Output
+    name: QP
+    sgmnts:
+    - name: ADDR0Q_
+      seg:
+      - 15
+      - 0
+    width:
+    - 15
+    - 0
+    fullPrt: true
+  - type: Output
+    name: CO
+    sgmnts:
+    - name: CO0Q
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  ioPrts: []
+- name: ADDR1Q
+  type: addr
+  params:
+  - type: Int
+    name: nbits
+    value: 4
+  - type: Str
+    name: circuit
+    value: async
+  - type: Int
+    name: delay
+    value: 5
+  inPrts:
+  - type: Input
+    name: A
+    sgmnts:
+    - name: FRQ
+      seg:
+      - 3
+      - 0
+    width:
+    - 3
+    - 0
+    fullPrt: true
+  - type: Input
+    name: B
+    sgmnts:
+    - name: R1Q_
+      seg:
+      - 3
+      - 0
+    width:
+    - 3
+    - 0
+    fullPrt: true
+  - type: Input
+    name: CI
+    sgmnts:
+    - name: VSS
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  outPrts:
+  - type: Output
+    name: QP
+    sgmnts:
+    - name: ADDR1Q_
+      seg:
+      - 3
+      - 0
+    width:
+    - 3
+    - 0
+    fullPrt: true
+  - type: Output
+    name: CO
+    sgmnts:
+    - name: CO1Q
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  ioPrts: []
+sCircs:
+- name: R2R
+  type: regstr
+  params:
+  - type: Int
+    name: nbits
+    value: 5
+  - type: Int
+    name: nregs
+    value: 1
+  - type: Str
+    name: circuit
+    value: sync
+  - type: Int
+    name: delay
+    value: 5
+  inPrts:
+  - type: Input
+    name: IN
+    sgmnts:
+    - name: CO1R
+      seg:
+      - 0
+      - 0
+    - name: ADDR1R_
+      seg:
+      - 3
+      - 0
+    width:
+    - 4
+    - 0
+    fullPrt: false
+  - type: Input
+    name: INIT
+    sgmnts:
+    - name: INIT
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  - type: Input
+    name: CLK
+    sgmnts:
+    - name: CLKB
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  outPrts:
+  - type: Output
+    name: QP
+    sgmnts:
+    - name: R1R_
+      seg:
+      - 4
+      - 0
+    width:
+    - 4
+    - 0
+    fullPrt: true
+  ioPrts: []
+- name: R0R
+  type: rgstr
+  params:
+  - type: Int
+    name: nbits
+    value: 16
+  - type: Int
+    name: nregs
+    value: 1
+  - type: Str
+    name: circuit
+    value: sync
+  - type: Int
+    name: delay
+    value: 5
+  inPrts:
+  - type: Input
+    name: IN
+    sgmnts:
+    - name: ADDR0R_
+      seg:
+      - 15
+      - 0
+    width:
+    - 15
+    - 0
+    fullPrt: true
+  - type: Input
+    name: SET
+    sgmnts:
+    - name: R0R_SET
+      seg:
+      - 15
+      - 0
+    width:
+    - 15
+    - 0
+    fullPrt: true
+  - type: Input
+    name: INIT
+    sgmnts:
+    - name: INIT
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  - type: Input
+    name: CLK
+    sgmnts:
+    - name: CLKB
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  outPrts:
+  - type: Output
+    name: QP
+    sgmnts:
+    - name: RL_
+      seg:
+      - 15
+      - 0
+    width:
+    - 15
+    - 0
+    fullPrt: true
+  ioPrts: []
+- name: R1Q
+  type: regstr
+  params:
+  - type: Int
+    name: nbits
+    value: 5
+  - type: Int
+    name: nregs
+    value: 1
+  - type: Str
+    name: circuit
+    value: sync
+  - type: Int
+    name: delay
+    value: 5
+  inPrts:
+  - type: Input
+    name: IN
+    sgmnts:
+    - name: CO1Q
+      seg:
+      - 0
+      - 0
+    - name: ADDR1Q_
+      seg:
+      - 3
+      - 0
+    width:
+    - 4
+    - 0
+    fullPrt: false
+  - type: Input
+    name: INIT
+    sgmnts:
+    - name: INIT
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  - type: Input
+    name: CLK
+    sgmnts:
+    - name: CLKB
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  outPrts:
+  - type: Output
+    name: QP
+    sgmnts:
+    - name: R1Q_
+      seg:
+      - 4
+      - 0
+    width:
+    - 4
+    - 0
+    fullPrt: true
+  ioPrts: []
+- name: R0Q
+  type: rgstr
+  params:
+  - type: Int
+    name: nbits
+    value: 16
+  - type: Int
+    name: nregs
+    value: 1
+  - type: Str
+    name: circuit
+    value: sync
+  - type: Int
+    name: delay
+    value: 5
+  inPrts:
+  - type: Input
+    name: IN
+    sgmnts:
+    - name: ADDR0Q_
+      seg:
+      - 15
+      - 0
+    width:
+    - 15
+    - 0
+    fullPrt: true
+  - type: Input
+    name: SET
+    sgmnts:
+    - name: R0Q_SET
+      seg:
+      - 15
+      - 0
+    width:
+    - 15
+    - 0
+    fullPrt: true
+  - type: Input
+    name: INIT
+    sgmnts:
+    - name: INIT
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  - type: Input
+    name: CLK
+    sgmnts:
+    - name: CLKB
+      seg:
+      - 0
+      - 0
+    width:
+    - 0
+    - 0
+    fullPrt: true
+  outPrts:
+  - type: Output
+    name: QP
+    sgmnts:
+    - name: QD_
+      seg:
+      - 15
+      - 0
+    width:
+    - 15
+    - 0
+    fullPrt: true
+  ioPrts: []
+cCircs: []

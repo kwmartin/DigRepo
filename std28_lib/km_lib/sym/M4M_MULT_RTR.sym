@@ -1,0 +1,51 @@
+v {xschem version=3.4.8RC file_version=1.3
+* xschem is copyright 2022 Stefan Frederik Shippers
+* converted from Viewdraw V51
+}
+G {}
+K {
+type=subcircuit
+format="@spiceprefix@name @pinlist  @symname "
+verilog_format="@MODEL #( .circuit( \\"@circuit\\\\\\" ) ) @name ( @pinlist );"
+template="name=X1 spiceprefix=X circuit=async MODEL=M4M_MULT_RTR"
+generic_type="VDD=string VSS=string MODEL=string circuit=string"
+extra="MODEL circuit"
+verilog_netlist=true
+schematic=../std28_lib/km_lib/sch/M4M_MULT_RTR.sch
+}
+V {}
+S {}
+F {}
+E {}
+B 5 117.5 177.5 122.5 182.5 {name=OUT0_[5:0] dir=out sim_pinnumber=1}
+L 4 120 180 110 180 {}
+T {OUT0_[5:0]} 108 180 0 1 0.2 0.2 {vcenter=true}
+B 5 117.5 157.5 122.5 162.5 {name=OUT1_[5:0] dir=out sim_pinnumber=2}
+L 4 120 160 110 160 {}
+T {OUT1_[5:0]} 108 160 0 1 0.2 0.2 {vcenter=true}
+B 5 117.5 137.5 122.5 142.5 {name=OUT2_[5:0] dir=out sim_pinnumber=3}
+L 4 120 140 110 140 {}
+T {OUT2_[5:0]} 108 140 0 1 0.2 0.2 {vcenter=true}
+B 5 117.5 117.5 122.5 122.5 {name=OUT3_[5:0] dir=out sim_pinnumber=4}
+L 4 120 120 110 120 {}
+T {OUT3_[5:0]} 108 120 0 1 0.2 0.2 {vcenter=true}
+B 5 117.5 97.5 122.5 102.5 {name=OUT4_[5:0] dir=out sim_pinnumber=5}
+L 4 120 100 110 100 {}
+T {OUT4_[5:0]} 108 100 0 1 0.2 0.2 {vcenter=true}
+B 5 117.5 77.5 122.5 82.5 {name=OUT5_[5:0] dir=out sim_pinnumber=6}
+L 4 120 80 110 80 {}
+T {OUT5_[5:0]} 108 80 0 1 0.2 0.2 {vcenter=true}
+B 5 117.5 57.5 122.5 62.5 {name=OUT6_[5:0] dir=out sim_pinnumber=7}
+L 4 120 60 110 60 {}
+T {OUT6_[5:0]} 108 60 0 1 0.2 0.2 {vcenter=true}
+B 5 117.5 37.5 122.5 42.5 {name=OUT7_[5:0] dir=out sim_pinnumber=8}
+L 4 120 40 110 40 {}
+T {OUT7_[5:0]} 108 40 0 1 0.2 0.2 {vcenter=true}
+B 5 -2.5 187.5 2.5 192.5 {name=VDD,VSS dir=in sim_pinnumber=9}
+L 4 0 190 10 190 {}
+B 5 -2.5 17.5 2.5 22.5 {name=IN[5:0] dir=in sim_pinnumber=0}
+L 4 0 20 10 20 {}
+T {IN[5:0]} 12 20 0 0 0.2 0.2 {vcenter=true}
+B 4 10 10 110 190 {fill=false}
+T {@name} 0 -15 0 0 0.2 0.2 {}
+T {@symname} 5 200 0 0 0.2 0.2 {}

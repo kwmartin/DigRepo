@@ -1,0 +1,101 @@
+* TST_INVRTR calibration for ${technology} (docs/StaticAnalysis_101.md section 1).
+* Written by SimLib/tech_calibrate.py from TechCal/${technology}/tech.yml on ${date};
+* runs directly:  cd TechCal/${technology} && ngspice -b TST_INVRTR_cal.sp
+*
+* sim 1: INV0 edges 1 ps, IDL_INV1 IR = IF = ${initial_current}.
+*        TR0, TF0 = 10-90 % rise / fall of ${inv_out} (INV2_1X1 driving INV4_1X1 + ${wiring_cap}).
+* sim 2: INV0 edges TR0 (rising) / TF0 (falling).
+*        IR, IF   = values giving ${idl_out} (IDL_INV1 driving INV4_1X1 + ${wiring_cap})
+*                   10-90 % times equal to TR0, TF0. The IDL edge time is
+*                   inversely proportional to its current and independent of its
+*                   input slope: IR rises its output, IF falls it.
+*        c_w      = INV4_1X1 input capacitance per unit width: the charge the IDL
+*                   output delivers on its rising edge, / VDD, minus the wiring,
+*                   / ${load_width} (INV4_1X1 input width).
+* sim 3: the new IR, IF; ${idl_out}'s edges should equal TR0, TF0.
+.option ${options}
+.temp ${temp_c}
+
+${model_includes}
+
+.param
+${param_lines}
++ VDD=${vdd}
++ TRIN=1p
++ TFIN=1p
++ IRP=${initial_current}
++ IFP=${initial_current}
++ CWIRE=${wiring_cap}
+
+.inc TST_INVRTR_subckts.spice
+
+* top level, from xschem's netlist of ${schematic}
+${top_level}
+
+* INV0 rises at ${edge_at} (edge TRIN), falls ${edge_width} later (edge TFIN)
+VINV0 INV0 0 PULSE(0 'VDD' ${edge_at} 'TRIN' 'TFIN' ${edge_width} 1n)
+VVDD VDD 0 'VDD'
+VVSS VSS 0 0
+
+.control
+pre_osdi ${osdi}
+set numdgt=6
+let lo = ${lo}
+let hi = ${hi}
+
+* ---- sim 1
+save v(${inv_out_l}) v(${idl_out_l})
+tran ${tran_step} ${tran_stop}
+meas tran tf0 TRIG v(${inv_out_l}) VAL=hi FALL=1 TARG v(${inv_out_l}) VAL=lo FALL=1
+meas tran tr0 TRIG v(${inv_out_l}) VAL=lo RISE=1 TARG v(${inv_out_l}) VAL=hi RISE=1
+echo "sim 1 (INV0 edges 1 ps): TR0 = $$&tr0  TF0 = $$&tf0"
+* variables survive the new plots of the later runs; vectors do not
+set r_tr0 = $$&tr0
+set r_tf0 = $$&tf0
+
+* ---- sim 2
+alterparam trin = $$&tr0
+alterparam tfin = $$&tf0
+reset
+save v(${inv_out_l}) v(${idl_out_l}) ${idl_current}
+tran ${tran_step} ${tran_stop}
+meas tran tf3 TRIG v(${idl_out_l}) VAL=hi FALL=1 TARG v(${idl_out_l}) VAL=lo FALL=1
+meas tran tr3 TRIG v(${idl_out_l}) VAL=lo RISE=1 TARG v(${idl_out_l}) VAL=hi RISE=1
+* the IDL output rises when INV0 falls: the charge it delivers
+meas tran qrise INTEG ${idl_current} FROM=${q_from} TO=${q_to}
+let tr0v = $$r_tr0
+let tf0v = $$r_tf0
+let ir_new = ${initial_current} * tr3 / tr0v
+let if_new = ${initial_current} * tf3 / tf0v
+let c_total = abs(qrise) / ${vdd}
+let c_load = c_total - ${wiring_cap}
+let c_w = c_load / ${load_width}
+echo "sim 2 (INV0 edges TR0/TF0): ${idl_out} rise $$&tr3 fall $$&tf3 (at IR = IF = ${initial_current})"
+echo "   IR = $$&ir_new   IF = $$&if_new"
+echo "   charge on the rise $$&qrise C -> C(${idl_out}) = $$&c_total F, INV4_1X1 input = $$&c_load F"
+echo "   c_w = $$&c_w F per unit width"
+set r_ir = $$&ir_new
+set r_if = $$&if_new
+set r_cw = $$&c_w
+
+* ---- sim 3: check
+alterparam irp = $$&ir_new
+alterparam ifp = $$&if_new
+reset
+save v(${idl_out_l})
+tran ${tran_step} ${tran_stop}
+meas tran tf3c TRIG v(${idl_out_l}) VAL=hi FALL=1 TARG v(${idl_out_l}) VAL=lo FALL=1
+meas tran tr3c TRIG v(${idl_out_l}) VAL=lo RISE=1 TARG v(${idl_out_l}) VAL=hi RISE=1
+echo "sim 3 (new IR, IF): ${idl_out} rise $$&tr3c fall $$&tf3c ; target TR0 $$r_tr0 TF0 $$r_tf0"
+set r_tr3c = $$&tr3c
+set r_tf3c = $$&tf3c
+echo "RESULT TR0 $$r_tr0"
+echo "RESULT TF0 $$r_tf0"
+echo "RESULT IR $$r_ir"
+echo "RESULT IF $$r_if"
+echo "RESULT c_w $$r_cw"
+echo "RESULT check_rise $$r_tr3c"
+echo "RESULT check_fall $$r_tf3c"
+.endc
+
+.end

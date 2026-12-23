@@ -1,0 +1,17 @@
+cell: ENBL_BFRC
+top: TST_KM_ENBL_BFR2A
+temp_c: 53.0
+vdd_v: 0.8
+inputs:
+  - DP
+  - DN
+  - ENP
+  - ENN
+n_states: 4
+states_from: transient
+mean: 6.742422e-07
+by_state:
+    '0101': 5.80108e-07
+    '0110': 5.820464000000001e-07
+    '1001': 9.527680000000001e-07
+    '1010': 5.820464000000001e-07

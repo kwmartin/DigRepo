@@ -1,0 +1,60 @@
+program: tools/results_doc.py
+analyzed: '2026-12-22'
+machine: g22
+model: sonnet
+source: 201ef8b57c10
+complete: true
+overview: |-
+  The program reads two YAML files (a plain-text data format). One lists the circuits. The other, developments.yml, lists result files grouped into sections.
+  A third YAML file, tools/results_doc.yaml, holds the templates (text with blanks to fill in) and the file paths.
+  For each circuit, it collects the files the circuit names directly and the files in its sections.
+  It builds one table row and one longer entry per circuit.
+  It writes the filled page to the output path and prints the number of circuits.
+  It also prints each problem found: a missing section, a missing file, or a section that no circuit lists.
+  It exits with status 1 if there was any problem, and 0 otherwise. An exit status is the number a program returns when it ends.
+overview_check: 0ceec7e0e35b
+lines:
+  1: setup
+  2: setup/1
+  20: setup/2
+tasks:
+  setup:
+    lines: 1-46
+    hash: 48f5ec18c42b
+    summary: Loads the inputs, builds each circuit's text, then writes the page.
+    check: 484fda3cf3d4
+    text: |-
+      The inputs are the templates file tools/results_doc.yaml, and the circuits and developments files that it names.
+      The purpose is to write a results page for all circuits and to report anything missing or unlisted.
+      The outputs are the page file, printed messages and an exit status (the number returned when the program ends).
+      The first section imports tools, loads the data and defines small helpers.
+      The second section processes each circuit, checks for unlisted sections, writes the page and reports problems.
+  setup/1:
+    lines: 1-18
+    hash: b407a6bad5bf
+    summary: Imports modules, defines helpers and loads the three YAML files.
+    check: 39edf823c300
+    text: |-
+      The docstring (the descriptive text at the top of the file) states the purpose, how to run the script, and its inputs.
+      The script imports `sys` (used to exit), `Path` (file paths), `Template` (fill-in text) and `yaml` (reads YAML, a plain-text data format).
+      `setTmplt` fills the `$` blanks of a template with values from a dictionary (a table of names and values).
+      `T` is loaded from tools/results_doc.yaml. It holds the templates and paths.
+      `C` is loaded from the file named by `T['circuits']`. It holds the circuit data.
+      `D` is loaded from the file named by `T['developments']`. It holds the sections of result files.
+      `one` turns a value into text and collapses all line breaks and repeated spaces into single spaces.
+      `KEYS` lists the field names that may hold a file path in a section item, in the order they are tried.
+  setup/2:
+    lines: 20-46
+    hash: 58a8e7152a09
+    summary: Builds rows and entries, writes the page and reports problems.
+    check: 943f7a2b9bbe
+    text: |-
+      Three empty lists collect table rows, entries and problems. Circuits are numbered from 1.
+      For each circuit, every path in its `files` gets a file line with no description.
+      For each name in its `sections`, a name absent from `D` is recorded as a problem and skipped. Otherwise each item gives a line with the path from the first matching key in `KEYS`, plus its `shows` text after a dash (the dash is added even if that text is empty).
+      The path is then read back from between the backticks (the ` character) of each line, and any path that does not exist is recorded.
+      If there are lines, a heading goes above them. An `unsaved` note, if present, is added after them.
+      The values are the number, name, model, bench, result, design and file text. A missing model or bench uses `T['none']`. These fill the row and entry templates. In the row only, each `|` in the result is escaped (marked with a backslash) so it does not split the table cell.
+      After the loop, every section in `D` that no circuit lists is recorded as a problem.
+      The title, intro, rows and entries fill the page template, which is written to `T['out']`.
+      The script prints the output path and circuit count, then each problem. It exits with 1 if there are problems, else 0.

@@ -1,0 +1,37 @@
+v {xschem version=3.4.8RC file_version=1.3
+* xschem is copyright 2022 Stefan Frederik Shippers
+* converted from Viewdraw V51
+}
+G {}
+K {}
+V {}
+S {}
+F {}
+E {}
+N 990 840 1010 840 {lab=INIT}
+C {custom_devs/lab1_pin.sym} 990 840 0 0 {name=g1 lab=INIT pinnumber=1}
+N 990 820 1010 820 {lab=D[7:0]}
+C {custom_devs/lab1_pin.sym} 990 820 0 0 {name=g2 lab=D[7:0] pinnumber=1}
+N 1090 820 1110 820 {lab=QP[7:0]}
+C {custom_devs/lab1_pin.sym} 1110 820 0 1 {name=g3 lab=QP[7:0] pinnumber=1}
+N 1000 880 1010 880 {lab=VDD,VSS}
+C {custom_devs/lab_pin2.sym} 1000 880 0 0 {name=g4 lab=VDD,VSS pinnumber=1}
+N 990 860 1010 860 {lab=CLK}
+C {custom_devs/lab1_pin.sym} 990 860 0 0 {name=g5 lab=CLK pinnumber=1}
+N 780 870 800 870 {lab=CLK}
+C {custom_devs/lab1_pin.sym} 800 870 0 1 {name=g6 lab=CLK pinnumber=1}
+N 780 780 800 780 {lab=VDD,VSS}
+C {custom_devs/lab_pin2.sym} 800 780 0 1 {name=g7 lab=VDD,VSS pinnumber=1}
+N 780 810 800 810 {lab=D[7:0]}
+C {custom_devs/lab1_pin.sym} 800 810 0 1 {name=g8 lab=D[7:0] pinnumber=1}
+N 760 900 780 900 {lab=QP[7:0]}
+C {custom_devs/lab1_pin.sym} 760 900 0 0 {name=g9 lab=QP[7:0] pinnumber=1}
+N 780 840 800 840 {lab=INIT}
+C {custom_devs/lab1_pin.sym} 800 840 0 1 {name=g10 lab=INIT pinnumber=1}
+C {custom_devs/title.sym} 840 700 0 0 {name=l1 author="Kenneth Martin"}
+C {custom_devs/ipin.sym} 780 870 0 0 {name=g11 lab=CLK pinnumber=0}
+C {diglib28/sym/RG_3X1.sym} 1010 790 0 0 {name=RG[7:0] spiceprefix=X}
+C {custom_devs/ipin.sym} 780 780 0 0 {name=g12 lab=VDD,VSS pinnumber=0}
+C {custom_devs/ipin.sym} 780 810 0 0 {name=g13 lab=D[7:0] pinnumber=0}
+C {custom_devs/opin.sym} 780 900 0 0 {name=g14 lab=QP[7:0] pinnumber=1}
+C {custom_devs/ipin.sym} 780 840 0 0 {name=g15 lab=INIT pinnumber=0}

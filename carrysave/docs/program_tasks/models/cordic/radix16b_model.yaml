@@ -1,0 +1,140 @@
+program: models/cordic/radix16b_model.py
+analyzed: '2026-12-18'
+machine: g23
+model: sonnet
+source: e83468cc3d3f
+complete: true
+overview: |-
+  The program takes accumulator values (36-bit phase counters). It keeps the top 24 bits as the phase. It looks up a cosine and sine pair for the middle of a 1/128-turn slice, then rotates that pair by a digit d (stage 1) and by a small leftover angle r (stage 2). It then flips signs by quadrant using bitwise inversion.
+  It outputs X (cosine) and Y (sine) as integers with 23 fraction bits. It is a bit-exact model, so it ignores clocks, registers and delays.
+  Run with no argument, it checks the output range and prints spur and signal-to-noise figures. Given a phase, it prints every step of that phase, and with --debug it also opens the debugger.
+overview_check: 61adcad6cb02
+lines:
+  1: setup
+  29: tables
+  41: angle
+  57: stage1
+  71: stage2
+  88: run
+  111: spectrum
+  124: report
+  137: main
+  159: setup#2
+tasks:
+  setup:
+    lines: 1-26
+    hash: bc47b3856cc2
+    summary: Imports, loads the YAML settings, and builds constants shared by the later code.
+    check: 0b4646142ead
+    text: |-
+      The docstring explains the model and how to run it. The imports are argparse (command-line options), math, sys, Path (file paths), Template (text with $name slots), numpy and yaml.
+      HERE is the folder of this file. The code puts that folder and a lib folder two levels up at the front of sys.path, the list Python searches for modules. This lets it import radix16_model (as r16), the earlier model, and step_by_step (as sbs), a helper for showing steps.
+      setTmplt fills a text template from a dictionary.
+      CFG is the settings read from the YAML file with the same name as this file. PB (phase bits), FR (fraction bits) and RF (the fraction bits of r) come from it.
+      ANG and DIG come from r16 and hold angle and digit constants. GAIN is the gain list from the settings as a numpy int64 array.
+  tables:
+    lines: 29-39
+    hash: a51ac5202468
+    summary: Builds the 16-entry cosine and sine tables at slice centres, with an amplitude correction.
+    check: 84f2f5fd8568
+    text: |-
+      It takes no inputs. First it computes growth, the amplitude growth r*r/2 (in units of 2^-23) at the middle of each gain step. It subtracts GAIN to get what the gain row leaves uncorrected. The midpoint between the largest and smallest leftover is centre.
+      The amplitude is (1 - centre*2^-23) times (1 - headroom*2^-20). The first factor centres the leftover growth. The second keeps the output within range.
+      Next it computes the angle c for each of 16 slice centres, (k+0.5) * 2*pi/128. Cosine and sine of c are scaled by the amplitude and 2^FR, then rounded by adding 0.5 and flooring. They become int64.
+      It returns the cosine and sine arrays. run uses them as starting values.
+  angle:
+    lines: 41-54
+    hash: cce990c8b7f3
+    summary: Splits the fine phase bits into digit magnitude, digit sign, and leftover angle r.
+    check: 6d2fe52551a7
+    text: |-
+      The input is fine, the 17 low phase bits in a slice (a numpy array).
+      Step 1: z is fine minus the slice middle, so it is the signed distance from the centre.
+      Step 2: zt is the top 7 bits of z. Its sign gives neg (1 means negative). m is the magnitude, using ~zt for negatives.
+      Step 3: mag counts how many ANG thresholds m reaches. This is the digit size index.
+      Step 4: each entry in z_shifts is adjusted, then z is shifted left or right by it. These rows add up to z times 3217/256, in units of r's LSB (least significant bit).
+      Step 5: a is the angle for the digit, 8192*mag plus a correction from EXTRA. The constant is +a or -a by sign, shifted left by RF, plus half a unit for rounding.
+      Step 6: the rows and the constant are summed, and shifted right by RF to give r.
+      It returns mag, neg and r.
+  stage1:
+    lines: 57-69
+    hash: '734420445328'
+    summary: 'First rotation: adds or subtracts a digit times the other value, and subtracts a square term.'
+    check: 055437195e42
+    text: |-
+      Inputs are main (the value being updated), other (the partner value), mag (digit index) and sub (1 means subtract the digit part).
+      The digit size is the sum or difference of two parts, a and b. Row a and row b are each the table factor times other, shifted right 8.
+      sub_b is sub XOR the b_neg flag, so b can flip sign relative to a. turn_a and turn_b are the rows negated where their sign flag is 1.
+      The square term d*d is split into three parts, sq1, sq2 and sq3. Each is multiplied by main and shifted right 17.
+      The result is main + turn_a + turn_b minus the three square rows. The square rows correct for the amplitude loss of the rotation.
+      It returns result.
+  stage2:
+    lines: 71-85
+    hash: 123fb7b8e60f
+    summary: Second rotation by small angle r, with a gain correction and a final minus one.
+    check: aeddedbdb37c
+    text: |-
+      Inputs are main, other, r (signed leftover angle) and sub (1 means subtract the r part).
+      Step 1: r is cut into 7 digits of 2 bits each. Each digit is bit(2i-1) + bit(2i) - 2*bit(2i+1). The bit helper gives 0 for a negative position.
+      Step 2: for each digit, the size is |digit| times other, shifted right by U - 2i. The row is negated if the digit is negative XOR sub is 1.
+      Step 3: step is |r| shifted right 8, giving a value from 0 to 17 that picks g from GAIN. The gain row is g*main shifted right 23. It cancels the amplitude growth of about r*r/2.
+      Step 4: result is main plus all rows, minus the gain row, minus 1. The 1 is there because the gain row is inverted without its +1.
+      It returns result.
+  run:
+    lines: 88-108
+    hash: 43dec2b5efcb
+    summary: Runs the whole phase-to-X,Y calculation on an array of accumulator values.
+    check: dad1713fc434
+    text: |-
+      Inputs are acc (accumulator values) and optional info, a dictionary.
+      Step 1: P is the top PB bits of acc. Bits s0, s1, s2 are the three top phase bits (the octant). sl is the next 4 bits, flipped when s0 is 1. fine is the remaining low bits.
+      Step 2: the tables are fetched. If s0 XOR s1 is 1, the cosine and sine table values swap places, giving X0 and Y0.
+      Step 3: angle(fine) gives mag, neg and r. d_neg is neg XOR s1, since the rotation reverses when s1 is 1.
+      Step 4: stage1 rotates both values, then stage2 rotates them by r, with signs set from s1.
+      Step 5: if info is given, it stores the lowest and highest outputs.
+      Step 6: the signs are fixed by inversion (~) of X2 where s2 XOR s1 is 1, and of Y2 where s2 is 1.
+      It returns X3 and Y3.
+  spectrum:
+    lines: 111-122
+    hash: 1822a91ba310
+    summary: Measures the largest spur and signal-to-noise ratio of the X + jY tone.
+    check: d210177dfa93
+    text: |-
+      Inputs are X, Y and word, the frequency word. The frequency is word/2^36.
+      Step 1: the phase of each sample is index*word mod 2^36, divided by 2^36. Python objects avoid overflow. An ideal complex tone is built from it.
+      Step 2: x is X + jY. The tone amplitude a is the mean of x times the conjugate of the tone. This fits the tone.
+      Step 3: rest is x minus a times the tone. No window is used.
+      Step 4: the spur is the largest FFT (Fourier transform) magnitude of rest on a 4 times finer grid, divided by n and by |a|.
+      It returns the spur in dB (20*log10) and the SNR in dB, which is tone power over the mean power of rest.
+  report:
+    lines: 124-134
+    hash: c7ef0ec1eac9
+    summary: Prints the output range over random phases, then spectrum lines for configured frequencies.
+    check: 42f3c37b56cb
+    text: |-
+      It takes no inputs.
+      Step 1: it runs the model on 2^22 random 36-bit values from a seeded generator, filling info with the lowest and highest outputs. It prints a range text from the settings.
+      Step 2: it asserts that all outputs lie from 0 up to below 2^FR.
+      Step 3: for each frequency word in the settings, it builds n accumulator values as index*word mod 2^36. It runs the model and calls spectrum.
+      Step 4: it prints a line with the frequency, spur, SNR and sample count, filled into the text template.
+      It returns nothing.
+  main:
+    lines: 137-156
+    hash: 0d9542a333ac
+    summary: 'Command-line entry: runs the report, or shows the steps of one phase, with optional debugger.'
+    check: 4ca98e3b1f98
+    text: |-
+      It reads three options: an optional phase, --debug, and --stops (function names to stop in, defaulting from the settings).
+      With no phase and no --debug, it returns report().
+      Otherwise P is the given phase, or the example phase from the settings. It must be 0 to 2^PB-1, or the parser reports an error.
+      The stops are split by commas. Any name that is not a function in this file (via sbs.def_lines) gives an error listing the valid ones.
+      acc is P shifted left to a 36-bit accumulator value. It computes the angle t, a degree label, and the ideal cosine and sine scaled by 2^FR for comparison.
+      sbs.show_example prints every step. With --debug, sbs.debug then opens the debugger.
+  setup#2:
+    lines: 159-160
+    hash: abf59c67b9f1
+    summary: Runs main when the file is executed directly.
+    check: 837c744d95d0
+    text: |-
+      This checks whether the file is the program being run, not imported. If so it calls main().
+      Because of this check, other tools such as tools/cordic24_check.py can import the file and use its functions without starting the command-line program.

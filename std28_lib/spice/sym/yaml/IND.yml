@@ -1,0 +1,129 @@
+globals:
+  attribs:
+  - !!python/tuple
+    - MODEL1
+    - L
+  - !!python/tuple
+    - ORDER
+    - VALUE$
+  - !!python/tuple
+    - PREFIX
+    - L
+  - !!python/tuple
+    - PINORDER
+    - P N
+  - !!python/tuple
+    - VALUE
+    - 1N
+  - !!python/tuple
+    - REFDES
+    - L?
+  - !!python/tuple
+    - InstanceParameters
+    - ''
+  bounds: !!python/tuple
+  - 0
+  - 0
+  - 80
+  - 40
+  sheet: CUSTOM
+  type: module
+graphics:
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '10'
+    - '25'
+  - !!python/tuple
+    - '10'
+    - '35'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '15'
+    - '30'
+  - !!python/tuple
+    - '5'
+    - '30'
+  type: polyline
+- angles: !!python/tuple
+  - 168.6900675259798
+  - 11.309932474020195
+  center: !!python/tuple
+  - 55.0
+  - 21.0
+  radius: 5.0990195135927845
+  type: arc
+- angles: !!python/tuple
+  - 168.6900675259798
+  - 11.309932474020195
+  center: !!python/tuple
+  - 45.0
+  - 21.0
+  radius: 5.0990195135927845
+  type: arc
+- angles: !!python/tuple
+  - 168.6900675259798
+  - 11.309932474020195
+  center: !!python/tuple
+  - 35.0
+  - 21.0
+  radius: 5.0990195135927845
+  type: arc
+- angles: !!python/tuple
+  - 168.6900675259798
+  - 11.309932474020195
+  center: !!python/tuple
+  - 25.0
+  - 21.0
+  radius: 5.0990195135927845
+  type: arc
+name: IND
+pins:
+- endpoints:
+  - !!python/tuple
+    - 80
+    - 20
+  - !!python/tuple
+    - 60
+    - 20
+  id: P1
+  label:
+    anchor: 1
+    global: 0
+    invert: 0
+    name: N
+    position: !!python/tuple
+    - 64
+    - 26
+    rotate: 1
+    size: 10
+    visible: 0
+  name: N
+  pin_num: 2
+  rotate: 3
+  type: BIDIR
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 20
+  - !!python/tuple
+    - 20
+    - 20
+  id: P3
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: P
+    position: !!python/tuple
+    - 20
+    - 25
+    rotate: 1
+    size: 10
+    visible: 0
+  name: P
+  pin_num: 1
+  rotate: 2
+  type: BIDIR

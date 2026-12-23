@@ -1,0 +1,24 @@
+v {xschem version=3.4.7 file_version=1.2
+* xschem is copyright 2022 Stefan Frederik Shippers
+* converted from Viewdraw V51
+}
+G {}
+K {type=source
+format="@name @pinlist VALUE=@FUNC m=@m"
+template="name=E1 I FUNC=\\"\{V(N1,N2)*2.0\}\\" m=1"}
+V {}
+S {}
+E {}
+L 4 40 40 40 50 {}
+L 4 35 45 45 45 {}
+L 4 35 60 45 60 {}
+L 4 40 0 40 30 {}
+L 4 40 72.5 40 100 {}
+B 5 37.5 -2.5 42.5 2.5 {name=P dir=in sim_pinnumber=1}
+B 5 37.5 97.5 42.5 102.5 {name=N dir=out sim_pinnumber=2}
+A 4 40 51.42857142857143 20.36027544819889 111.6147789427862 360 {}
+T {@#0:net_name} 45 17.5 0 0 0.15 0.15 {layer=15 hide=instance}
+T {@#1:net_name} 45 77.5 0 0 0.15 0.15 {layer=15 hide=instance}
+T {@name} 65 35 0 0 0.2 0.2 {}
+T {@FUNC} 65 50 0 0 0.2 0.2 {}
+T {@symname} 42.5 110 0 0 0.2 0.2 {}

@@ -1,0 +1,18 @@
+# Modules whose xschem-netlisted $array= instantiations drop one of their
+# two trailing power-pin args (see CLAUDE.md). Each module below declares
+# two separate scalar VDD/VSS ports (not a bundled one), so a correct
+# instantiation always supplies both as separate trailing positional args,
+# `..., VDD, VSS )`. The xschem array-expansion bug instead rotates a single
+# bundled schematic pin's comma label across the array, supplying only one
+# of the two args per instance. This registry is deliberately narrow and
+# manually curated (see lib/std28_lib/symbol_params.yml's `manual:` list for
+# the same convention) -- it is not an attempt to auto-detect every module
+# that could theoretically hit this bug.
+DG_INV2_1X1: {}
+KM_MXB4_3X1: {}
+DG_BUF16_1X1: {}   # KM_MX_16X16B / KM_MX_16X8A select buffers X1[3:0], X2[3:0] (2026-11-14)
+DG_BUF20_1X1: {}   # KM_MX_16X24 select buffers BUF[3:0] (2026-11-17)
+DG_EXNOR1_3X1: {}   # EXNOR_3X1 / EXNORB_3X1 arrays in CSA24_A2S1, CSA20_A2S1, CSA8S_A3_NEGE, CSSLCC (2026-11-17)
+DG_NAB_AC_BC: {}   # N_AB_AC_BC[7:0] array in CSA8S_A3_NEGE (2026-11-17)
+DG_EXOR1_3X1: {}   # EXOR_3X1 arrays EXOR[23:0] / EXOR[19:0] in CSA24_A3, CSADDR24P, P2, P3, CSA20_A3 (2026-11-17)
+AB_ANC_BNC: {}   # AB_AC_BC[24:1] / [20:1] arrays (MODEL=AB_ANC_BNC) in CSA24_A2S1, CSA20_A2S1 (2026-11-17)

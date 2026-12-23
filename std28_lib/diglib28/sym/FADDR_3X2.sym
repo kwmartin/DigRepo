@@ -1,0 +1,38 @@
+v {xschem version=3.4.7 file_version=1.2
+* xschem is copyright 2022 Stefan Frederik Shippers
+* converted from Viewdraw V51
+}
+G {}
+K {type=subcircuit
+format="@spiceprefix@name @pinlist  @symname "
+verilog_format="@MODEL #( .circuit( \\"@circuit\\\\\\" ) ) @name ( @pinlist );"
+template="name=X1 spiceprefix=X circuit=async MODEL=FADDR_3X2"
+generic_type="VDD=string VSS=string MODEL=string circuit=string"
+extra="MODEL circuit"
+verilog_netlist=true
+schematic=../std28_lib/diglib28/sch/FADDR_3X2.sch
+verilog_primitive = true
+}
+V {}
+S {}
+E {}
+L 4 0 70 10 70 {}
+L 4 0 90 10 90 {}
+L 4 0 50 10 50 {}
+L 4 0 30 10 30 {}
+L 4 90 30 100 30 {}
+L 4 90 50 100 50 {}
+B 4 10 10 90 90 {fill=false}
+B 5 -2.5 27.5 2.5 32.5 {name=CIN dir=in sim_pinnumber=0}
+B 5 -2.5 47.5 2.5 52.5 {name=A dir=in sim_pinnumber=1}
+B 5 -2.5 67.5 2.5 72.5 {name=B dir=in sim_pinnumber=2}
+B 5 97.5 27.5 102.5 32.5 {name=SUM dir=out sim_pinnumber=3}
+B 5 97.5 47.5 102.5 52.5 {name=COUT dir=out sim_pinnumber=4}
+B 5 -2.5 87.5 2.5 92.5 {name=VDD,VSS dir=in sim_pinnumber=5}
+T {B} 12 70 0 0 0.2 0.2 {vcenter=true}
+T {A} 12 50 0 0 0.2 0.2 {vcenter=true}
+T {CIN} 12 30 0 0 0.2 0.2 {vcenter=true}
+T {SUM} 88 30 0 1 0.2 0.2 {vcenter=true}
+T {COUT} 88 50 0 1 0.2 0.2 {vcenter=true}
+T {@name} 0 -15 0 0 0.2 0.2 {}
+T {@symname} 22.5 75 0 0 0.2 0.2 {}

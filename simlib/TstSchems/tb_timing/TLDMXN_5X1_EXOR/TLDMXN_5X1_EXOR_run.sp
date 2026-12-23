@@ -1,0 +1,50 @@
+* TLDMXN_5X1_EXOR_TB testbench
+.option rseries=0.1m rshunt=1.0e10
+.temp 53
+
+.include ~/IC_Design/Testbenches/NgSpice/SimLib/TechCal/std28/std28_models.inc
+
+.model limit5 limit(in_offset=0.0 gain=1.0 out_lower_limit=0.0
++ out_upper_limit='VDD' limit_range=0.05 fraction=FALSE)
+
+.param
++ GNOISER=1
++ GAMMA=5e-9
++ F1='4*GAMMA'
++ J1='13*GAMMA'
++ JL='J1'
++ F2='40*GAMMA'
++ J2='40*GAMMA'
++ FCLK=1e+10
++ PER='1.0/FCLK'
++ TS='PER/80'
++ NA=1e-3
++ Vth=0.8
++ Vslope=1m
++ VDD=0.8
++ VSS=0.0
++ VDD_18=1.8
++ TR=1p
++ TF=1p
++ RESET_TM=20p
+.csparam per='PER'
+.csparam vpwr='VDD'
+.csparam __tstop__=2500.0p
+.inc TLDMXN_5X1_EXOR_TB.spice
+
+VL_N L_N 0 PWL(0 0.8 99.500p 0.8 100.500p 0.0 149.500p 0.0 150.500p 0.8 249.500p 0.8 250.500p 0.0 299.500p 0.0 300.500p 0.8 399.500p 0.8 400.500p 0.0 449.500p 0.0 450.500p 0.8 549.500p 0.8 550.500p 0.0 599.500p 0.0 600.500p 0.8 649.500p 0.8 650.500p 0.0 1249.500p 0.0 1250.500p 0.8)
+VD_N D_N 0 PWL(0 0.8 49.500p 0.8 50.500p 0.0 199.500p 0.0 200.500p 0.8 499.500p 0.8 500.500p 0.0 649.500p 0.0 650.500p 0.8 699.500p 0.8 700.500p 0.0 749.500p 0.0 750.500p 0.8 849.500p 0.8 850.500p 0.0 899.500p 0.0 900.500p 0.8 999.500p 0.8 1000.500p 0.0 1049.500p 0.0 1050.500p 0.8 1149.500p 0.8 1150.500p 0.0 1199.500p 0.0 1200.500p 0.8 1399.500p 0.8 1400.500p 0.0 1549.500p 0.0 1550.500p 0.8 1699.500p 0.8 1700.500p 0.0 1849.500p 0.0 1850.500p 0.8 1999.500p 0.8 2000.500p 0.0 2149.500p 0.0 2150.500p 0.8 2299.500p 0.8 2300.500p 0.0)
+VT_N T_N 0 PWL(0 0.8 199.500p 0.8 200.500p 0.0 349.500p 0.0 350.500p 0.8 499.500p 0.8 500.500p 0.0 649.500p 0.0 650.500p 0.8 799.500p 0.8 800.500p 0.0 949.500p 0.0 950.500p 0.8 1099.500p 0.8 1100.500p 0.0 1249.500p 0.0 1250.500p 0.8 1299.500p 0.8 1300.500p 0.0 1349.500p 0.0 1350.500p 0.8 1449.500p 0.8 1450.500p 0.0 1499.500p 0.0 1500.500p 0.8 1599.500p 0.8 1600.500p 0.0 1649.500p 0.0 1650.500p 0.8 1749.500p 0.8 1750.500p 0.0 1799.500p 0.0 1800.500p 0.8 2149.500p 0.8 2150.500p 0.0)
+VQP_N QP_N 0 PWL(0 0.8 349.500p 0.8 350.500p 0.0 649.500p 0.0 650.500p 0.8 949.500p 0.8 950.500p 0.0 1249.500p 0.0 1250.500p 0.8 1549.500p 0.8 1550.500p 0.0 1849.500p 0.0 1850.500p 0.8 1899.500p 0.8 1900.500p 0.0 1949.500p 0.0 1950.500p 0.8 2049.500p 0.8 2050.500p 0.0 2099.500p 0.0 2100.500p 0.8 2199.500p 0.8 2200.500p 0.0 2249.500p 0.0 2250.500p 0.8 2349.500p 0.8 2350.500p 0.0 2399.500p 0.0 2400.500p 0.8)
+VVDD VDD 0 'VDD'
+VVSS VSS 0 0
+
+.control
+pre_osdi /home/martin/IC_Design/Testbenches/NgSpice/osdi_libs/std28_bsimimg.osdi
+set numdgt=6
+save v(L) v(D) v(T) v(QP) v(out)
+tran 0.5p $&__tstop__ 0 0.5p
+write /home/martin/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_timing/TLDMXN_5X1_EXOR/TLDMXN_5X1_EXOR.raw
+.endc
+
+.end

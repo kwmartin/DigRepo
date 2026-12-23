@@ -1,0 +1,95 @@
+# LDI_RSNTR4: LDI_RSNTR3 (ldi_rsntr3.yml) with a 24-bit loop (designer, 2026-12-03; CarrySave doc/Flow.md 3.9
+# "LDI_RSNTR4's datapath", chosen g = 4). Bit-exact reference: CarrySave results/ldi_correction/ldi_v1.py v2g(K4, C, n, V, W, 4).
+# Widths and truncations (all chosen by the designer in doc/Flow.md 3.9, "Chosen"):
+#  - R1 (v1 = O0_), R2 (w = O1_): KM_REGS24, 4 bits below LDI_RSNTR3's output unit; nothing dropped in the loop.
+#  - KCOEF = round(k*2^20) (needs 0 < k < 0.5), CCOEF = round(sqrt(1 - k^2/4)*2^19); both 20-bit, KM_COEFF_GEN6 unchanged.
+#  - Multipliers KM_CS_MULT4 (24-bit SIG, 28-bit carry-save pair at scale 2^4 = g guard bits, 5 lower rows floored).
+#  - ADD1/ADD2 add the state at scale 2^4 (C = {state, 4 zeros}), 28-bit; registers load CPA[27:4]
+#    = state + floor((S + C)/16) mod 2^24.
+#  - XQ = CPA3[26:3] = floor(C*v1/2^19) (C at 2^19); XR = ZS[24:1] = floor((w_next + w)/2) (1 bit dropped).
+# 28-bit carry-propagate adders: no CLA28 exists; CLA32 with A[31:28] = B[31:28] = 0 (those bits neither generate
+# nor propagate, so S[31:29] stay 0 and only S[28] can switch; not used). ADDZ is also a CLA32 (25-bit sum,
+# A[31:25] = B[31:25] = 0): a CLA24 on the halved operands would need CI = W2[0] AND W[0], and Struct
+# (CarrySave lib/arch_netlist.py) has no AND2 model.
+# Buffers (load ratio <= 4, ~/.claude/CLAUDE.md rule 3; CarrySave tools/load_ratio.py on the unbuffered cell, 2026-12-03):
+#  CPA1's sum outputs WS[27:4] (INV2_1X1, 0.92 fF) drove R2 (0.92), ADDZ A (3.66) and MLT2 SIG (1.83 for SIG[7:0],
+#  3.66 for SIG[22:8], 1.83 for SIG[23]): ratio 7.0 (bits 4-11), 9.0 (12-26), 11.0 (27, also ADDZ A[24]).
+#  Now WS drives R2 and one buffer (1.83 fF, ratio 2.0); BUFW[22:0] (BUF4_1X1, INV2 -> INV4) WS[26:4] -> WB[26:4]
+#  drive MLT2 SIG and ADDZ A (at most 7.32 / 1.83 = 4.0); BUFS (BUF6_1X1) WS[27] -> WB[27] drives MLT2 SIG[23] and
+#  ADDZ A[24:23] (9.15 fF). LDI_RSNTR3's buffer only on ADDZ would leave 5.5 / 0.92 = 6.0 (MLT2 SIG alone is 3.66).
+# Loop, quadrature outputs and pin names otherwise as LDI_RSNTR3:
+#   w[n] = w[n-1] + floor(K*(~v1[n])/2^20), v1[n+1] = v1[n] + floor(K*w[n]/2^20) (each floor per multiplier row as
+#   KM_CS_MULT4); XR <= z = (w + w_next)/2, XQ <= c*v1, both one period behind O0_.
+block: {name: LDI_RSNTR4, desc: "LDI resonator with a 24-bit loop (28-bit carry-save multipliers), quadrature outputs XR, XQ", circuit: sync}
+inputs:
+  - {name: KCOEF, width: 20}
+  - {name: CCOEF, width: 20}
+  - {name: O0_ST, width: 24}
+  - {name: O1_ST, width: 24}
+  - {name: INITK, width: 1}
+  - {name: INIT, width: 1}
+  - {name: CLK, width: 1}
+outputs:
+  - {name: O0_, width: 24}
+  - {name: O1_, width: 24}
+  - {name: XR, width: 24}
+  - {name: XQ, width: 24}
+cells:
+  KM_COEFF_GEN6: {file: km_coeff_gen6.yml, sym: km_lib/sym/KM_COEFF_GEN6.sym}
+  KM_LRG20:      {file: km_lrg20.yml, sym: km_lib/sym/KM_LRG20.sym, state: true}
+  KM_CS_MULT4:   {file: ../km_signed/km_cs_mult4.yml, sym: km_lib/sym/KM_CS_MULT4.sym}
+  CSA28_A3:      {file: ../km_signed/csa28_a3.yml, sym: km_lib/sym/CSA28_A3.sym, model: csa_a3}
+  CLA32:         {sym: km_lib/sym/CLA32.sym, model: cla}
+  KM_REGS24:     {sym: km_lib/sym/KM_REGS24.sym, model: regs, state: true}
+  BUF20_1X1:     {sym: diglib28/sym/BUF20_1X1.sym, model: buf}
+  BUF4_1X1:      {sym: diglib28/sym/BUF4_1X1.sym, model: buf}
+  BUF6_1X1:      {sym: diglib28/sym/BUF6_1X1.sym, model: buf}
+  TI_LO:         {sym: diglib28/sym/TI_LO.sym, model: tilo}
+instances:
+  - {name: BUF_0, cell: BUF20_1X1, level: 0, pins: {IN: "CLK", OUT: "CLKB"}, note: "clock for the tables and the registers"}
+  - {name: TILO_0, cell: TI_LO, level: 0, pins: {OUT: "Z"}, note: "zeros: state LSBs at scale 2^4, CLA32 top bits and carry-ins, R3/R4 start values"}
+  - {name: LK, cell: KM_LRG20, level: 1, pins: {LD: "UPD_K", D: "KCOEF[19:0]", INIT: "INITK", CLK: "CLKB", QP: "KCFF[19:0]", QN: "KCN[19:0]"},
+     note: "coefficient register k: loads KCOEF while INITK is high and at each UPD of GEN"}
+  - {name: LC, cell: KM_LRG20, level: 1, pins: {LD: "UPD_C", D: "CCOEF[19:0]", INIT: "INITK", CLK: "CLKB", QP: "CCFF[19:0]", QN: "CCN[19:0]"},
+     note: "coefficient register c: loads CCOEF while INITK is high and at each UPD of GENC"}
+  - {name: GEN, cell: KM_COEFF_GEN6, level: 2, pins: {COEFF: "KCFF[19:0]", INIT: "INITK", CLK: "CLKB", UPD: "UPD_K", C: "KC[15:0][23:0]"},
+     note: "KC[j] = j*K"}
+  - {name: GENC, cell: KM_COEFF_GEN6, level: 2, pins: {COEFF: "CCFF[19:0]", INIT: "INITK", CLK: "CLKB", UPD: "UPD_C", C: "CC[15:0][23:0]"},
+     note: "CC[j] = j*C"}
+  - {name: MLT1, cell: KM_CS_MULT4, level: 3, pins: {SIG: "O0N[23:0]", D: "KC[15:0][23:0]", S: "P1S[27:0]", C: "P1C[27:0]"},
+     note: "K*(~v1)/2^16 as a 28-bit carry-save pair (scale 2^4); ~v1 from R1's QN"}
+  - {name: MLT3, cell: KM_CS_MULT4, level: 3, pins: {SIG: "O0_[23:0]", D: "CC[15:0][23:0]", S: "P3S[27:0]", C: "P3C[27:0]"},
+     note: "C*v1/2^16 as a 28-bit carry-save pair"}
+  - {name: ADD1, cell: CSA28_A3, level: 4,
+     pins: {A: "P1S[27:0]", B: "P1C[27:0]", C: "{O1_[23:0], 4{Z}}", SUM: "{S1_28, S1[27:0]}", CRY: "{C1_28, C1[27:0]}"},
+     note: "+ w at scale 2^4; S1_28, C1_28 not used"}
+  - {name: CPA3, cell: CLA32, level: 4, pins: {A: "{4{Z}, P3S[27:0]}", B: "{4{Z}, P3C[27:0]}", CI: "Z", S: "{CVX[3:0], CVS[27:0]}", CO: "CO3", G: "G3", P: "P3"},
+     note: "c*v1 = CVS[26:3]; 28-bit (top 4 bits zero); CVX, CO3, G3, P3 not used"}
+  - {name: CPA1, cell: CLA32, level: 5, pins: {A: "{4{Z}, S1[27:0]}", B: "{4{Z}, C1[27:0]}", CI: "Z", S: "{WX[3:0], WS[27:0]}", CO: "CO1", G: "G1", P: "P1"},
+     note: "w[n] = WS[27:4]; 28-bit (top 4 bits zero); WX, CO1, G1, P1 not used"}
+  - {name: R2, cell: KM_REGS24, level: 6, pins: {CLK: "CLKB", INIT: "INIT", IN_: "WS[27:4]", SET_: "O1_ST[23:0]", QP: "O1_[23:0]", QN: "O1N_[23:0]"},
+     note: "O1_ <= w[n]; INIT loads O1_ST"}
+  - {name: "BUFW[22:0]", cell: BUF4_1X1, level: 6, pins: {IN: "WS[26:4]", OUT: "WB[26:4]"},
+     note: "w for MLT2 and ADDZ (load ratio); R2 stays on WS"}
+  - {name: BUFS, cell: BUF6_1X1, level: 6, pins: {IN: "WS[27]", OUT: "WB[27]"}, note: "w's sign for MLT2 SIG[23] and ADDZ A[24:23] (load ratio)"}
+  - {name: ADDZ, cell: CLA32, level: 7,
+     pins: {A: "{7{Z}, WB[27], WB[27:4]}", B: "{7{Z}, O1_[23], O1_[23:0]}", CI: "Z", S: "{ZX[6:0], ZS[24:0]}", CO: "CO4", G: "G4", P: "P4"},
+     note: "w_next + w as 25 bits: z = ZS[24:1]; ZX, ZS[0], CO4, G4, P4 not used"}
+  - {name: MLT2, cell: KM_CS_MULT4, level: 6, pins: {SIG: "WB[27:4]", D: "KC[15:0][23:0]", S: "P2S[27:0]", C: "P2C[27:0]"},
+     note: "K*w[n]/2^16 as a 28-bit carry-save pair"}
+  - {name: R3, cell: KM_REGS24, level: 8, pins: {CLK: "CLKB", INIT: "INIT", IN_: "ZS[24:1]", SET_: "24{Z}", QP: "XR[23:0]", QN: "XRN[23:0]"},
+     note: "XR <= z; INIT loads 0"}
+  - {name: R4, cell: KM_REGS24, level: 7, pins: {CLK: "CLKB", INIT: "INIT", IN_: "CVS[26:3]", SET_: "24{Z}", QP: "XQ[23:0]", QN: "XQN[23:0]"},
+     note: "XQ <= c*v1; INIT loads 0"}
+  - {name: ADD2, cell: CSA28_A3, level: 7,
+     pins: {A: "P2S[27:0]", B: "P2C[27:0]", C: "{O0_[23:0], 4{Z}}", SUM: "{S2_28, S2[27:0]}", CRY: "{C2_28, C2[27:0]}"},
+     note: "+ v1 at scale 2^4; S2_28, C2_28 not used"}
+  - {name: CPA2, cell: CLA32, level: 8, pins: {A: "{4{Z}, S2[27:0]}", B: "{4{Z}, C2[27:0]}", CI: "Z", S: "{VX[3:0], VS[27:0]}", CO: "CO2", G: "G2", P: "P2"},
+     note: "v1[n+1] = VS[27:4]; 28-bit (top 4 bits zero); VX, CO2, G2, P2 not used"}
+  - {name: R1, cell: KM_REGS24, level: 9, pins: {CLK: "CLKB", INIT: "INIT", IN_: "VS[27:4]", SET_: "O0_ST[23:0]", QP: "O0_[23:0]", QN: "O0N[23:0]"},
+     note: "O0_ <= v1[n+1], O0N = ~v1; INIT loads O0_ST"}
+# Bench as TST_LDI_RSNTR3 at the same k = 51451/2^19: KCOEF = round(k*2^20) = 102902, CCOEF = round(sqrt(1 - k^2/4)*2^19)
+# = 523656, O0_ST = 262144*16 = 4194304 (amplitude 2^22 of the 2^23 range).
+bench: {name: TST_LDI_RSNTR4, protocol: clocked, init: INITK, analog: [XR, XQ, O0_, O1_],
+        fixed: {KCOEF: 102902, CCOEF: 523656, O0_ST: 4194304, O1_ST: 0},
+        preamble: [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {INIT: 1}], run: 300}

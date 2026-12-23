@@ -1,0 +1,57 @@
+v {xschem version=3.4.8RC file_version=1.2
+* xschem is copyright 2022 Stefan Frederik Shippers
+* converted from Viewdraw V51
+}
+G {}
+K {
+type=primitive
+format="A@name @@IN @@OUT limiter VLOW=@VLOW VHIGH=@VHIGH GAIN=@GAIN"
+template="name=ALIM VLOW=-1 VHIGH=1 GAIN=1"
+select=VLOW
+}
+V {}
+S {}
+F {}
+E {}
+
+
+T 0 0 0 0 0 0 0 0 0
+# limiter.sym - XSPICE analog limiter
+# Triangle pointing to OUT
+
+# Global symbol properties
+P 0 0 0 0 0 0 0 0 0
+type=primitive
+format="A@name @@IN @@OUT limiter VLOW=@VLOW VHIGH=@VHIGH GAIN=@GAIN"
+template="name=ALIM VLOW=-1 VHIGH=1 GAIN=1"
+select=VLOW
+
+# Instance name text (visible label)
+L 0 0 0 0 0 0 0 0 0
+@name
+
+# Triangle body (three lines)
+# Coordinates are arbitrary; adjust for your style
+# Left base
+l -20 10 -20 -10 3 0
+# Diagonal up to output tip
+l -20 10 10 0 3 0
+# Diagonal down to output tip
+l -20 -10 10 0 3 0
+
+# Pins: rectangles on pin layer
+# IN pin at left side of triangle
+r -30 -4 -20 4 2 0
+P -30 -4 -20 4 0 0 0 0 0
+name=IN
+dir=in
+pinnumber=1
+
+# OUT pin at right tip of triangle
+r 10 -4 20 4 2 0
+P 10 -4 20 4 0 0 0 0 0
+name=OUT
+dir=out
+pinnumber=2
+T {@name} 0 -25 0 0 0.2 0.2 {}
+T {@symname} 5 7.5 0 0 0.2 0.2 {}

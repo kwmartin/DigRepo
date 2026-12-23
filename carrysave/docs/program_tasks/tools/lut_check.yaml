@@ -1,0 +1,99 @@
+program: tools/lut_check.py
+analyzed: '2026-12-19'
+machine: g23
+model: sonnet
+source: b9075bce8a7a
+complete: true
+overview: |-
+  The program takes a stamp folder (the run directory) and one or more table description files in YAML (a text data format).
+  It checks the cells that tools/lut_gen.py made, working from netlists (lists of parts and their connections) made by xschem, a schematic drawing tool.
+  The expected numbers come from each table's source .dat file, not from the generator.
+  First, it reads the stored words from the table cell's SPICE (circuit simulator format) netlist.
+  Second, it simulates the look-up cell's Verilog (hardware description language) netlist with iVerilog, a Verilog simulator.
+  It prints a passed or failed message for each check.
+  The exit code is 0 only if every check passed, and 1 if a check failed.
+overview_check: 1cc4927e5262
+lines:
+  1: setup
+  24: netlist
+  40: spice_values
+  66: simulate
+  93: main
+  112: setup#2
+tasks:
+  setup:
+    lines: 1-21
+    hash: e8d12252910c
+    summary: Imports libraries, loads settings and defines shared helpers.
+    check: 1573480ab503
+    text: |-
+      The script imports standard modules for capturing printed text, regular expressions (text patterns), running other programs, file paths and text templates.
+      It also imports yaml, which reads YAML files.
+      `setTmplt` is a small function that fills the `$` placeholders in a template string with values from a dictionary.
+      `ROOT` is the folder one level above the script's own folder.
+      `CFG` holds the settings read from tools/lut_gen.yaml. Later code takes templates, library names, paths and the number of table entries from it.
+      `VP` is the verilog_parse folder named in the settings. It is added to Python's module search path, so `simulate` can import from it. `simulate` also uses it for iVerilog's search folders.
+  netlist:
+    lines: 24-37
+    hash: cbedf40023c9
+    summary: Makes a SPICE or Verilog netlist of one cell using xschem.
+    check: d413782edd0b
+    text: |-
+      Inputs are the run folder, the cell name, its library, and the kind ("v" means Verilog, anything else means SPICE).
+      It creates the folder net inside the run folder, if needed.
+      It writes an xschemrc file (xschem's startup settings) from a template. The template gets the configured xschemrc value and the run's std28_lib folder.
+      It writes a wrapper schematic (circuit drawing) from a template, holding the cell's symbol (its drawing as a part). The source says this netlists the cell as a parent circuit sees it.
+      It runs xschem without a graphics window, asking for a Verilog or SPICE netlist. The time limit is 120 seconds.
+      If the netlist file does not exist afterwards, the program stops and shows the last 300 characters of xschem's messages.
+      Otherwise it returns the netlist file's text.
+  spice_values:
+    lines: 40-63
+    hash: 3333c306ae7b
+    summary: Reads the table's stored words from its SPICE netlist.
+    check: 96e4e9bc0e39
+    text: |-
+      Inputs are the netlist text, the table cell's name and the number of bits per word.
+      Lines starting with `+` continue the previous line, so they are joined first.
+      The netlist is split into subcircuits (named circuit blocks, written `.subckt` to `.ends`). For each, the function records its ports (connection points) and its instances (lines starting with X, meaning placed copies of other blocks).
+      For each instance inside the table cell, it checks that the number of connected nets (wires) matches the block's port count.
+      It then maps each port name to the net connected to it.
+      Inside that block, each instance's first connection is its output port, and its last word names a tie cell (a cell giving a fixed value). TI_LO means 0 and TI_HI means 1.
+      That value is stored for the outer net. A net driven twice stops the program.
+      For each entry n, the bits `OUTn_[i]` are removed from the collection and combined into one number, with bit i at position i.
+      Any net left over raises an error. The result is the list of words, in entry order.
+  simulate:
+    lines: 66-90
+    hash: b4cf38138a3f
+    summary: Simulates the look-up cell with iVerilog and reports whether it passed.
+    check: 2166dc93cad4
+    text: |-
+      Inputs are the run folder, the table description `t` and the expected words `want`.
+      It gets the Verilog netlist of the look-up cell and applies two fixes to row bus ports and array power pins.
+      It removes the wrapper module (the outer block that only holds one copy of the cell).
+      It applies the same default repairs as the normal iVerilog flow, hiding their printed lines. It also deletes `parameter spiceprefix = X,` lines.
+      It fills a test bench (code that drives and checks the design) from a template. This includes the cell names, the bit width, wires listed from the highest entry down (the symbol's pin order), the expected values and a direct check for each output.
+      The netlist and bench are written to a file in the `sim` folder, then compiled with iverilog. If compiling fails, it returns False and the start of the error text.
+      Otherwise it runs the result with vvp, the iVerilog run program.
+      It passes if the output contains `SEEN` followed by 48 plus the entry count, then `BAD 0`. It returns that pass flag and the end of the output.
+  main:
+    lines: 93-109
+    hash: 22195cecb151
+    summary: Runs both checks on every table and returns the exit code.
+    check: dd439b233a31
+    text: |-
+      The first command line argument is the run folder. Each further argument is a table description file.
+      The inner function `report` prints a passed or failed message and remembers if any check has failed.
+      For each table, it loads the description and reads the expected words as hexadecimal (base 16) numbers from the source file.
+      It netlists the coefficient cell (the cell holding the table words) in SPICE form and reads its words with `spice_values`.
+      It reports how many words match. The check passes only if the whole list equals the expected list.
+      It then runs `simulate` on the look-up cell and reports that result.
+      It returns 0 if all checks passed, otherwise 1.
+  setup#2:
+    lines: 112-113
+    hash: 996c41d794f3
+    summary: Starts the program when the file is run directly.
+    check: 7001346254b3
+    text: |-
+      The test on __name__ is true only when the file is run as a script, not imported.
+      In that case it calls main.
+      The value main returns becomes the program's exit code.

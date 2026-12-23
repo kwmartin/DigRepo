@@ -1,0 +1,69 @@
+# Templates of tools/cordic_bf_gen.py: the netlist dsp/cordic/cordic_bf14.yml (14 butterflies, one clock each).
+out: dsp/cordic/cordic_bf14.yml
+adders: [4, 6, 8, 10, 12, 16, 20, 24]       # CLA widths of km_lib; the smallest that holds a stage's Z is used
+# buffer sizing: the smallest BUF<n> with load <= 4 x the input of its last inverter, n/2 x inv2_fF; pin loads in fF
+buffers: [2, 4, 6, 8, 16, 20]
+inv2_fF: 0.9155
+pins_fF: {cla: 3.1, ci: 5.4, xor: 0.86, inv2: 0.92}
+head: |
+  # CORDIC_BF14: the 14 butterflies of models/cordic/butterfly_model.py (Cordic3: 3 extra Z fraction bits, per-stage arctan
+  # constants, rounded shifts), from the X0/Y0 tables after the swap to X, Y before the output inversion; a register after each.
+  # Written by tools/cordic_bf_gen.py from tools/cordic_bf_gen.yaml: do not edit, change those and run it again.
+  # ZP = ACM[12:0], S0 = SECTOR[0], REV = SECTOR[1] (rotation reversed) arrive WITH their X0, Y0; X, Y follow 14 clocks later.
+  # X, Y: 22 bits: they reach 2^20 = 1.0, and in 12 phases next to 0 and the quarter turns dip to -1 on the way, so they
+  # need a sign bit. Stage j shifts by k = j + 5: X' = X -/+ ((Y + 2^(k-1)) >> k). The rounding
+  # bit is the last bit shifted out, so it goes in the adder's carry input (inverted with the copy when subtracting).
+  # Z: |Z| halves at each stage, so each Z is one bit narrower than the one before (17 bits at the input
+  # and after stage 0, whose constant is 41708).
+  block: {name: CORDIC_BF14}
+  inputs: [{name: CLK, width: 1}, {name: ZP, width: 13}, {name: S0, width: 1}, {name: REV, width: 1}, {name: X0, width: 20}, {name: Y0, width: 20}]
+  outputs: [{name: X, width: 22}, {name: Y, width: 22}]
+  cells:
+    TI_LO: {sym: diglib28/sym/TI_LO.sym, model: tilo}
+    EXNOR1_2X1: {sym: diglib28/sym/EXNOR1_2X1.sym, model: xnor2}
+    INV2_1X1: {sym: diglib28/sym/INV2_1X1.sym, model: inv}
+    BUF2_1X1: {sym: diglib28/sym/BUF2_1X1.sym, model: buf}
+    BUF4_1X1: {sym: diglib28/sym/BUF4_1X1.sym, model: buf}
+    BUF6_1X1: {sym: diglib28/sym/BUF6_1X1.sym, model: buf}
+    BUF8_1X1: {sym: diglib28/sym/BUF8_1X1.sym, model: buf}
+    BUF16_1X1: {sym: diglib28/sym/BUF16_1X1.sym, model: buf}
+    BUF20_1X1: {sym: diglib28/sym/BUF20_1X1.sym, model: buf}
+    EXOR1_2X1: {sym: diglib28/sym/EXOR1_2X1.sym, model: xor2}
+    DX_4X2: {sym: diglib28/sym/DX_4X2.sym, model: dx, state: true}
+  $clas
+  instances:
+    - {name: TILO, cell: TI_LO, pins: {OUT: Z}}
+    - {name: "CKR[4:0]", cell: BUF20_1X1, pins: {IN: CLK, OUT: "CK[4:0]"}}      # 3 stages each
+cla: '  CLA$n: {sym: km_lib/sym/CLA$n.sym, model: cla}'
+first: |2
+    - {name: BZ, cell: BUF4_1X1, pins: {IN: S0, OUT: S0B}}
+stage: |2
+    # stage $j: shift $k
+    - {name: ZB$j, cell: BUF8_1X1, pins: {IN: "$zsign", OUT: ZS$j}}
+    - {name: SX$j, cell: EXNOR1_2X1, pins: {A: "$rev", B: ZS$j, OUT: SX${j}_}}
+    - {name: SY$j, cell: EXOR1_2X1, pins: {A: "$rev", B: ZS$j, OUT: SY${j}_}}
+    - {name: SBX$j, cell: BUF4_1X1, pins: {IN: SX${j}_, OUT: AXB$j}}
+    - {name: SBY$j, cell: BUF4_1X1, pins: {IN: SY${j}_, OUT: AYB$j}}
+    - {name: BX$j, cell: BUF${bx}_1X1, pins: {IN: AXB$j, OUT: AX$j}}
+    - {name: BY$j, cell: BUF${bx}_1X1, pins: {IN: AYB$j, OUT: AY$j}}
+    # AX = 1: subtract in X (Z >= 0, not reversed); AY = its complement
+    - {name: "XY$j[$nx:0]", cell: EXOR1_2X1, pins: {A: "{$ysh, $yr}", B: AX$j, OUT: "YU$j[$nx:0]"}}
+    - {name: "XX$j[$nx:0]", cell: EXOR1_2X1, pins: {A: "{$xsh, $xr}", B: AY$j, OUT: "XU$j[$nx:0]"}}
+    - {name: "BYS$j[$nx:0]", cell: BUF4_1X1, pins: {IN: "YU$j[$nx:0]", OUT: "YS$j[$nx:0]"}}
+    - {name: "BXS$j[$nx:0]", cell: BUF4_1X1, pins: {IN: "XU$j[$nx:0]", OUT: "XS$j[$nx:0]"}}
+    # the shifted copies' top $k bits are copies of their signs
+    - {name: "BSY$j[1:0]", cell: BUF${bs}_1X1, pins: {IN: "YS$j[$nx]", OUT: "YT$j[1:0]"}}
+    - {name: "BSX$j[1:0]", cell: BUF${bs}_1X1, pins: {IN: "XS$j[$nx]", OUT: "XT$j[1:0]"}}
+    - {name: ADX$j, cell: CLA24, pins: {A: "{2{Z}, $xa}", B: "{2{Z}, $ka{YT$j[1]}, $kb{YT$j[0]}, YS$j[$nx:1]}", CI: "YS$j[0]", CO: OX$j, G: GX$j, P: PX$j, S: "{TX$j[1:0], DX$j[21:0]}"}}
+    - {name: ADY$j, cell: CLA24, pins: {A: "{2{Z}, $ya}", B: "{2{Z}, $ka{XT$j[1]}, $kb{XT$j[0]}, XS$j[$nx:1]}", CI: "XS$j[0]", CO: OY$j, G: GY$j, P: PY$j, S: "{TY$j[1:0], DY$j[21:0]}"}}
+    - {name: "CKX$j[3:0]", cell: BUF20_1X1, pins: {IN: "CK[$ck]", OUT: "CF$j[3:0]"}}
+    - {name: "RX$j[21:0]", cell: DX_4X2, pins: {D: "DX$j[21:0]", INIT: Z, D0: Z, CLK: "{11{CF$j[1]}, 11{CF$j[0]}}", QP: "$xo[21:0]", QN: "NX$j[21:0]"}}
+    - {name: "RY$j[21:0]", cell: DX_4X2, pins: {D: "DY$j[21:0]", INIT: Z, D0: Z, CLK: "{11{CF$j[3]}, 11{CF$j[2]}}", QP: "$yo[21:0]", QN: "NY$j[21:0]"}}
+zstage: |2
+    - {name: ZN$j, cell: INV2_1X1, pins: {IN: ZS$j, OUT: ZU$j}}
+    - {name: ZC$j, cell: BUF${bp}_1X1, pins: {IN: ZU$j, OUT: ZP$j}}
+    - {name: ZM$j, cell: BUF${bg}_1X1, pins: {IN: ZS$j, OUT: ZG$j}}
+    # Z - $rot (Z >= 0) or Z + $rot
+    - {name: ADZ$j, cell: CLA$n, pins: {A: "$za", B: "$zb", CI: ZP$j, CO: OZ$j, G: GZ$j, P: PZ$j, S: "$zs"}}
+    - {name: "CKZ$j[1:0]", cell: BUF${bc}_1X1, pins: {IN: "CK[$ck]", OUT: "CG$j[1:0]"}}
+    - {name: "RZ$j[$zw:0]", cell: DX_4X2, pins: {D: "{$rev, DZ$j[$ztop:0]}", INIT: Z, D0: Z, CLK: "{$c1{CG$j[1]}, $c0{CG$j[0]}}", QP: "{RV$jn, Z$jn[$ztop:0]}", QN: "NZ$j[$zw:0]"}}

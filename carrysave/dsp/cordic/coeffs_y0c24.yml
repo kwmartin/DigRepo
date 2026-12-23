@@ -1,0 +1,57 @@
+# COEFFS_Y0C24: 16 words of 24 bits (sign 0 + 23 fraction bits): sin at the slice centres (n + 1/2)*2pi/128, amplitude as tables() of
+# models/cordic/radix16b_model.py
+block: {name: COEFFS_Y0C24}
+inputs: []
+outputs:
+  - {name: OUT15_, width: 24}
+  - {name: OUT14_, width: 24}
+  - {name: OUT13_, width: 24}
+  - {name: OUT12_, width: 24}
+  - {name: OUT11_, width: 24}
+  - {name: OUT10_, width: 24}
+  - {name: OUT9_, width: 24}
+  - {name: OUT8_, width: 24}
+  - {name: OUT7_, width: 24}
+  - {name: OUT6_, width: 24}
+  - {name: OUT5_, width: 24}
+  - {name: OUT4_, width: 24}
+  - {name: OUT3_, width: 24}
+  - {name: OUT2_, width: 24}
+  - {name: OUT1_, width: 24}
+  - {name: OUT0_, width: 24}
+cells:
+  TI_HI: {sym: diglib28/sym/TI_HI.sym, model: tihi}
+  TI_LO: {sym: diglib28/sym/TI_LO.sym, model: tilo}
+instances:
+  - {name: "H0_[6:0]", cell: TI_HI, pins: {OUT: "{OUT0_[17], OUT0_[16], OUT0_[13], OUT0_[10], OUT0_[5], OUT0_[3], OUT0_[1]}"}}    # entry 0 = 0x03242A
+  - {name: "L0_[16:0]", cell: TI_LO, pins: {OUT: "{OUT0_[23], OUT0_[22], OUT0_[21], OUT0_[20], OUT0_[19], OUT0_[18], OUT0_[15], OUT0_[14], OUT0_[12], OUT0_[11], OUT0_[9], OUT0_[8], OUT0_[7], OUT0_[6], OUT0_[4], OUT0_[2], OUT0_[0]}"}}
+  - {name: "H1_[9:0]", cell: TI_HI, pins: {OUT: "{OUT1_[19], OUT1_[16], OUT1_[14], OUT1_[13], OUT1_[11], OUT1_[9], OUT1_[7], OUT1_[3], OUT1_[2], OUT1_[1]}"}}    # entry 1 = 0x096A8E
+  - {name: "L1_[13:0]", cell: TI_LO, pins: {OUT: "{OUT1_[23], OUT1_[22], OUT1_[21], OUT1_[20], OUT1_[18], OUT1_[17], OUT1_[15], OUT1_[12], OUT1_[10], OUT1_[8], OUT1_[6], OUT1_[5], OUT1_[4], OUT1_[0]}"}}
+  - {name: "H2_[11:0]", cell: TI_HI, pins: {OUT: "{OUT2_[19], OUT2_[18], OUT2_[17], OUT2_[16], OUT2_[15], OUT2_[13], OUT2_[11], OUT2_[9], OUT2_[8], OUT2_[5], OUT2_[1], OUT2_[0]}"}}    # entry 2 = 0x0FAB23
+  - {name: "L2_[11:0]", cell: TI_LO, pins: {OUT: "{OUT2_[23], OUT2_[22], OUT2_[21], OUT2_[20], OUT2_[14], OUT2_[12], OUT2_[10], OUT2_[7], OUT2_[6], OUT2_[4], OUT2_[3], OUT2_[2]}"}}
+  - {name: "H3_[9:0]", cell: TI_HI, pins: {OUT: "{OUT3_[20], OUT3_[18], OUT3_[16], OUT3_[15], OUT3_[14], OUT3_[13], OUT3_[9], OUT3_[3], OUT3_[2], OUT3_[1]}"}}    # entry 3 = 0x15E20E
+  - {name: "L3_[13:0]", cell: TI_LO, pins: {OUT: "{OUT3_[23], OUT3_[22], OUT3_[21], OUT3_[19], OUT3_[17], OUT3_[12], OUT3_[11], OUT3_[10], OUT3_[8], OUT3_[7], OUT3_[6], OUT3_[5], OUT3_[4], OUT3_[0]}"}}
+  - {name: "H4_[11:0]", cell: TI_HI, pins: {OUT: "{OUT4_[20], OUT4_[19], OUT4_[18], OUT4_[11], OUT4_[9], OUT4_[8], OUT4_[6], OUT4_[5], OUT4_[4], OUT4_[3], OUT4_[1], OUT4_[0]}"}}    # entry 4 = 0x1C0B7B
+  - {name: "L4_[11:0]", cell: TI_LO, pins: {OUT: "{OUT4_[23], OUT4_[22], OUT4_[21], OUT4_[17], OUT4_[16], OUT4_[15], OUT4_[14], OUT4_[13], OUT4_[12], OUT4_[10], OUT4_[7], OUT4_[2]}"}}
+  - {name: "H5_[9:0]", cell: TI_HI, pins: {OUT: "{OUT5_[21], OUT5_[17], OUT5_[13], OUT5_[9], OUT5_[8], OUT5_[7], OUT5_[4], OUT5_[3], OUT5_[1], OUT5_[0]}"}}    # entry 5 = 0x22239B
+  - {name: "L5_[13:0]", cell: TI_LO, pins: {OUT: "{OUT5_[23], OUT5_[22], OUT5_[20], OUT5_[19], OUT5_[18], OUT5_[16], OUT5_[15], OUT5_[14], OUT5_[12], OUT5_[11], OUT5_[10], OUT5_[6], OUT5_[5], OUT5_[2]}"}}
+  - {name: "H6_[9:0]", cell: TI_HI, pins: {OUT: "{OUT6_[21], OUT6_[19], OUT6_[13], OUT6_[10], OUT6_[9], OUT6_[7], OUT6_[5], OUT6_[3], OUT6_[2], OUT6_[1]}"}}    # entry 6 = 0x2826AE
+  - {name: "L6_[13:0]", cell: TI_LO, pins: {OUT: "{OUT6_[23], OUT6_[22], OUT6_[20], OUT6_[18], OUT6_[17], OUT6_[16], OUT6_[15], OUT6_[14], OUT6_[12], OUT6_[11], OUT6_[8], OUT6_[6], OUT6_[4], OUT6_[0]}"}}
+  - {name: "H7_[11:0]", cell: TI_HI, pins: {OUT: "{OUT7_[21], OUT7_[19], OUT7_[18], OUT7_[17], OUT7_[12], OUT7_[7], OUT7_[6], OUT7_[5], OUT7_[4], OUT7_[3], OUT7_[2], OUT7_[1]}"}}    # entry 7 = 0x2E10FE
+  - {name: "L7_[11:0]", cell: TI_LO, pins: {OUT: "{OUT7_[23], OUT7_[22], OUT7_[20], OUT7_[16], OUT7_[15], OUT7_[14], OUT7_[13], OUT7_[11], OUT7_[10], OUT7_[9], OUT7_[8], OUT7_[0]}"}}
+  - {name: "H8_[13:0]", cell: TI_HI, pins: {OUT: "{OUT8_[21], OUT8_[20], OUT8_[17], OUT8_[16], OUT8_[15], OUT8_[14], OUT8_[12], OUT8_[11], OUT8_[10], OUT8_[9], OUT8_[7], OUT8_[6], OUT8_[5], OUT8_[2]}"}}    # entry 8 = 0x33DEE4
+  - {name: "L8_[9:0]", cell: TI_LO, pins: {OUT: "{OUT8_[23], OUT8_[22], OUT8_[19], OUT8_[18], OUT8_[13], OUT8_[8], OUT8_[4], OUT8_[3], OUT8_[1], OUT8_[0]}"}}
+  - {name: "H9_[11:0]", cell: TI_HI, pins: {OUT: "{OUT9_[21], OUT9_[20], OUT9_[19], OUT9_[16], OUT9_[15], OUT9_[11], OUT9_[10], OUT9_[7], OUT9_[6], OUT9_[3], OUT9_[2], OUT9_[0]}"}}    # entry 9 = 0x398CCD
+  - {name: "L9_[11:0]", cell: TI_LO, pins: {OUT: "{OUT9_[23], OUT9_[22], OUT9_[18], OUT9_[17], OUT9_[14], OUT9_[13], OUT9_[12], OUT9_[9], OUT9_[8], OUT9_[5], OUT9_[4], OUT9_[1]}"}}
+  - {name: "H10_[12:0]", cell: TI_HI, pins: {OUT: "{OUT10_[21], OUT10_[20], OUT10_[19], OUT10_[18], OUT10_[17], OUT10_[16], OUT10_[12], OUT10_[10], OUT10_[9], OUT10_[8], OUT10_[5], OUT10_[4], OUT10_[3]}"}}    # entry 10 = 0x3F1738
+  - {name: "L10_[10:0]", cell: TI_LO, pins: {OUT: "{OUT10_[23], OUT10_[22], OUT10_[15], OUT10_[14], OUT10_[13], OUT10_[11], OUT10_[7], OUT10_[6], OUT10_[2], OUT10_[1], OUT10_[0]}"}}
+  - {name: "H11_[11:0]", cell: TI_HI, pins: {OUT: "{OUT11_[22], OUT11_[18], OUT11_[14], OUT11_[13], OUT11_[12], OUT11_[11], OUT11_[9], OUT11_[7], OUT11_[5], OUT11_[4], OUT11_[3], OUT11_[1]}"}}    # entry 11 = 0x447ABA
+  - {name: "L11_[11:0]", cell: TI_LO, pins: {OUT: "{OUT11_[23], OUT11_[21], OUT11_[20], OUT11_[19], OUT11_[17], OUT11_[16], OUT11_[15], OUT11_[10], OUT11_[8], OUT11_[6], OUT11_[2], OUT11_[0]}"}}
+  - {name: "H12_[7:0]", cell: TI_HI, pins: {OUT: "{OUT12_[22], OUT12_[19], OUT12_[16], OUT12_[15], OUT12_[13], OUT12_[12], OUT12_[10], OUT12_[0]}"}}    # entry 12 = 0x49B401
+  - {name: "L12_[15:0]", cell: TI_LO, pins: {OUT: "{OUT12_[23], OUT12_[21], OUT12_[20], OUT12_[18], OUT12_[17], OUT12_[14], OUT12_[11], OUT12_[9], OUT12_[8], OUT12_[7], OUT12_[6], OUT12_[5], OUT12_[4], OUT12_[3], OUT12_[2], OUT12_[1]}"}}
+  - {name: "H13_[15:0]", cell: TI_HI, pins: {OUT: "{OUT13_[22], OUT13_[19], OUT13_[18], OUT13_[17], OUT13_[15], OUT13_[13], OUT13_[12], OUT13_[11], OUT13_[10], OUT13_[9], OUT13_[8], OUT13_[7], OUT13_[6], OUT13_[4], OUT13_[1], OUT13_[0]}"}}    # entry 13 = 0x4EBFD3
+  - {name: "L13_[7:0]", cell: TI_LO, pins: {OUT: "{OUT13_[23], OUT13_[21], OUT13_[20], OUT13_[16], OUT13_[14], OUT13_[5], OUT13_[3], OUT13_[2]}"}}
+  - {name: "H14_[10:0]", cell: TI_HI, pins: {OUT: "{OUT14_[22], OUT14_[20], OUT14_[17], OUT14_[16], OUT14_[15], OUT14_[12], OUT14_[11], OUT14_[9], OUT14_[8], OUT14_[4], OUT14_[2]}"}}    # entry 14 = 0x539B14
+  - {name: "L14_[12:0]", cell: TI_LO, pins: {OUT: "{OUT14_[23], OUT14_[21], OUT14_[19], OUT14_[18], OUT14_[14], OUT14_[13], OUT14_[10], OUT14_[7], OUT14_[6], OUT14_[5], OUT14_[3], OUT14_[1], OUT14_[0]}"}}
+  - {name: "H15_[8:0]", cell: TI_HI, pins: {OUT: "{OUT15_[22], OUT15_[20], OUT15_[19], OUT15_[14], OUT15_[9], OUT15_[7], OUT15_[6], OUT15_[2], OUT15_[0]}"}}    # entry 15 = 0x5842C5
+  - {name: "L15_[14:0]", cell: TI_LO, pins: {OUT: "{OUT15_[23], OUT15_[21], OUT15_[18], OUT15_[17], OUT15_[16], OUT15_[15], OUT15_[13], OUT15_[12], OUT15_[11], OUT15_[10], OUT15_[8], OUT15_[5], OUT15_[4], OUT15_[3], OUT15_[1]}"}}

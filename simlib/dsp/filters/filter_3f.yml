@@ -1,0 +1,90 @@
+# FILTER_3F: FILTER_3E (filter_3e.yml, CarrySave docs/designs/Filter_3E.pdf) with each coefficient k = c/2 made by a
+# multiplier instead of a shift right by 2 (designer, 2026-12-06; plan ~/.claude/plans/
+# look-at-km-lib-sch-filter-3e-s-golden-platypus-of-ec647548-df5d-4fab-a15f-bcfb385fb6ec.md).
+# Bit-exact reference: CarrySave models/filter_3/filter_3f_model.py run_seq('M4', ...); check: models/filter_3/check_filter_3f.py.
+# Decisions (designer, 2026-12-06):
+#  - D1: one coefficient c for all four k, unsigned in practice (0 <= c < 1): KM_COEFF_GEN6 unchanged (its sign
+#    extension fills zeros for C >= 0; a zero-fill copy would save one BUF4_1X1).
+#  - D2: KM_CS_MULT4 (24-bit SIG, 28-bit carry-save pair at scale 2^4), 28-bit sums, registers load CPA[27:4]
+#    (floor): largest impulse-response error 4.35 LSB against KM_CS_MULT3's 14.39 (float k = 1/4, c = 1/2).
+#  - D3: bench coefficient c = 1/2, COEFF = C = c*2^19 = 262144, so k = 1/4 as FILTER_3E.
+# KM_CS_MULT4's product: K*SIG/2^20 at scale 2^4 = 16*(c/2)*R (minus 0..5 units, its rows floored); so the shift by 1 is
+# in the multiplier's alignment. Every coefficient equals c, so each signal is multiplied once (4 multipliers, not 7):
+#   PX = k*X, P1 = k*R1, P3 = k*R3, P4 = k*R4 (28-bit carry-save pairs, scale 2^4)
+#   R1 <- R1 + PX - P3;  CF = R2 + P1 - P3, R2 <- CF;  R3 <- CF + PX (from CF's carry-save pair);  R4 <- R4 + P3 - P4
+# Each sum at scale 2^4 (a register enters as {R, 4 zeros}), mod 2^28: CSA28_A3 adds a pair and the register,
+# two CSA28_A2S1E (ENBL = 1) subtract the other pair's S and C, a CLA32 (A, B[31:28] = 0, as LDI_RSNTR4: no CLA28)
+# resolves it.
+# Buffers (load ratio <= 4, ~/.claude/CLAUDE.md rule 3; CarrySave tools/load_ratio.py on the unbuffered cell, 2026-12-06):
+#  ADD2C's CRY C2C[27:1] (AB_AC_BC, 1.36 fF) drove CPA2 B (3.66 fF) and ADD3A B (2.85 fF): 6.51 / 1.36 = 4.80; its
+#  SUM[27] S2C[27] (1.83 fF) drove its own SUM[28] copy (0.92), CPA2 A (3.66), ADD3A A (2.85): 7.43 / 1.83 = 4.06.
+#  Now the CPA2 branch is buffered (BUFC[26:0], BUFS2: BUF4_1X1, input 0.92 fF, INV4_1X1 output 1.83 fF), off the
+#  slower R3 path: C2C (2.85 + 0.92) / 1.36 = 2.77, S2C[27] (0.92 + 2.85 + 0.92) / 1.83 = 2.56, buffers 3.66 / 1.83 = 2.0.
+#  Over 4 and left: tie nets (H, CRY[0] of every row), which never switch.
+block: {name: FILTER_3F, desc: "third-order filter, k = c/2 by four KM_CS_MULT4 multipliers sharing one KM_COEFF_GEN6 table", circuit: sync}
+inputs:
+  - {name: X, width: 24}
+  - {name: COEFF, width: 20}
+  - {name: INITK, width: 1}
+  - {name: INIT, width: 1}
+  - {name: CLK, width: 1}
+outputs:
+  - {name: OUT, width: 24}
+cells:
+  KM_COEFF_GEN6: {file: ../cmplx/km_coeff_gen6.yml, sym: km_lib/sym/KM_COEFF_GEN6.sym}
+  KM_LRG20:      {file: ../cmplx/km_lrg20.yml, sym: km_lib/sym/KM_LRG20.sym, state: true}
+  KM_CS_MULT4:   {file: ../km_signed/km_cs_mult4.yml, sym: km_lib/sym/KM_CS_MULT4.sym}
+  CSA28_A3:      {file: ../km_signed/csa28_a3.yml, sym: km_lib/sym/CSA28_A3.sym, model: csa_a3}
+  CSA28_A2S1E:   {file: ../km_signed/csa28_a2s1e.yml, sym: km_lib/sym/CSA28_A2S1E.sym, model: csa_a2s1e}
+  CLA32:         {sym: km_lib/sym/CLA32.sym, model: cla}
+  KM_REGS24:     {sym: km_lib/sym/KM_REGS24.sym, model: regs, state: true}
+  BUF20_1X1:     {sym: diglib28/sym/BUF20_1X1.sym, model: buf}
+  BUF4_1X1:      {sym: diglib28/sym/BUF4_1X1.sym, model: buf}
+  TI_LO:         {sym: diglib28/sym/TI_LO.sym, model: tilo}
+  TI_HI:         {sym: diglib28/sym/TI_HI.sym, model: tihi}
+instances:
+  - {name: BUF_0, cell: BUF20_1X1, level: 0, pins: {IN: "CLK", OUT: "CLKB"}, note: "clock for the table, coefficient register and registers"}
+  - {name: TILO_0, cell: TI_LO, level: 0, pins: {OUT: "Z"}, note: "zeros: register LSBs at scale 2^4, CLA32 top bits and carry-ins, register start values"}
+  - {name: TIHI_0, cell: TI_HI, level: 0, pins: {OUT: "H"}, note: "ENBL = 1 of the subtracting rows"}
+  - {name: LK, cell: KM_LRG20, level: 1, pins: {LD: "UPD", D: "COEFF[19:0]", INIT: "INITK", CLK: "CLKB", QP: "KCFF[19:0]", QN: "KCN[19:0]"},
+     note: "coefficient register: loads COEFF while INITK is high and at each UPD of GEN"}
+  - {name: GEN, cell: KM_COEFF_GEN6, level: 2, pins: {COEFF: "KCFF[19:0]", INIT: "INITK", CLK: "CLKB", UPD: "UPD", C: "KC[15:0][23:0]"},
+     note: "KC[j] = j*C, complete 16 periods after INITK"}
+  - {name: MLTX, cell: KM_CS_MULT4, level: 3, pins: {SIG: "X[23:0]", D: "KC[15:0][23:0]", S: "PXS[27:0]", C: "PXC[27:0]"}, note: "PX = k*X"}
+  - {name: MLT1, cell: KM_CS_MULT4, level: 3, pins: {SIG: "R1[23:0]", D: "KC[15:0][23:0]", S: "P1S[27:0]", C: "P1C[27:0]"}, note: "P1 = k*R1"}
+  - {name: MLT3, cell: KM_CS_MULT4, level: 3, pins: {SIG: "R3[23:0]", D: "KC[15:0][23:0]", S: "P3S[27:0]", C: "P3C[27:0]"}, note: "P3 = k*R3"}
+  - {name: MLT4, cell: KM_CS_MULT4, level: 3, pins: {SIG: "OUT[23:0]", D: "KC[15:0][23:0]", S: "P4S[27:0]", C: "P4C[27:0]"}, note: "P4 = k*R4"}
+  # R1 <- R1 + PX - P3
+  - {name: ADD1A, cell: CSA28_A3, level: 4, pins: {A: "PXS[27:0]", B: "PXC[27:0]", C: "{R1[23:0], 4{Z}}", SUM: "{S1A_28, S1A[27:0]}", CRY: "{C1A_28, C1A[27:0]}"}, note: "PX + R1"}
+  - {name: ADD1B, cell: CSA28_A2S1E, level: 5, pins: {A: "S1A[27:0]", B: "C1A[27:0]", C: "P3S[27:0]", ENBL: "H", SUM: "{S1B_28, S1B[27:0]}", CRY: "{C1B_28, C1B[27:0]}"}, note: "- P3S"}
+  - {name: ADD1C, cell: CSA28_A2S1E, level: 6, pins: {A: "S1B[27:0]", B: "C1B[27:0]", C: "P3C[27:0]", ENBL: "H", SUM: "{S1C_28, S1C[27:0]}", CRY: "{C1C_28, C1C[27:0]}"}, note: "- P3C"}
+  - {name: CPA1, cell: CLA32, level: 7, pins: {A: "{4{Z}, S1C[27:0]}", B: "{4{Z}, C1C[27:0]}", CI: "Z", S: "{R1X[3:0], R1S[27:0]}", CO: "CO1", G: "G1", P: "P1"},
+     note: "R1's next value = R1S[27:4]; R1X, CO1, G1, P1 not used"}
+  - {name: R1_, cell: KM_REGS24, level: 8, pins: {CLK: "CLKB", INIT: "INIT", IN_: "R1S[27:4]", SET_: "24{Z}", QP: "R1[23:0]", QN: "R1N[23:0]"}, note: "R1; INIT loads 0"}
+  # CF = R2 + P1 - P3; R2 <- CF
+  - {name: ADD2A, cell: CSA28_A3, level: 4, pins: {A: "P1S[27:0]", B: "P1C[27:0]", C: "{R2[23:0], 4{Z}}", SUM: "{S2A_28, S2A[27:0]}", CRY: "{C2A_28, C2A[27:0]}"}, note: "P1 + R2"}
+  - {name: ADD2B, cell: CSA28_A2S1E, level: 5, pins: {A: "S2A[27:0]", B: "C2A[27:0]", C: "P3S[27:0]", ENBL: "H", SUM: "{S2B_28, S2B[27:0]}", CRY: "{C2B_28, C2B[27:0]}"}, note: "- P3S"}
+  - {name: ADD2C, cell: CSA28_A2S1E, level: 6, pins: {A: "S2B[27:0]", B: "C2B[27:0]", C: "P3C[27:0]", ENBL: "H", SUM: "{S2C_28, S2C[27:0]}", CRY: "{C2C_28, C2C[27:0]}"}, note: "- P3C: CF in carry-save form"}
+  - {name: "BUFC[26:0]", cell: BUF4_1X1, level: 7, pins: {IN: "C2C[27:1]", OUT: "C2CB[27:1]"}, note: "CF's carry for CPA2 (load ratio); ADD3A stays on C2C"}
+  - {name: BUFS2, cell: BUF4_1X1, level: 7, pins: {IN: "S2C[27]", OUT: "S2CB27"}, note: "CF's sum bit 27 for CPA2 (load ratio)"}
+  - {name: CPA2, cell: CLA32, level: 8, pins: {A: "{4{Z}, S2CB27, S2C[26:0]}", B: "{4{Z}, C2CB[27:1], C2C[0]}", CI: "Z", S: "{R2X[3:0], R2S[27:0]}", CO: "CO2", G: "G2", P: "P2"},
+     note: "CF = R2S[27:4]; R2X, CO2, G2, P2 not used"}
+  - {name: R2_, cell: KM_REGS24, level: 9, pins: {CLK: "CLKB", INIT: "INIT", IN_: "R2S[27:4]", SET_: "24{Z}", QP: "R2[23:0]", QN: "R2N[23:0]"}, note: "R2 <- CF; INIT loads 0"}
+  # R3 <- CF + PX, from CF's carry-save pair (does not wait for CPA2)
+  - {name: ADD3A, cell: CSA28_A3, level: 7, pins: {A: "S2C[27:0]", B: "C2C[27:0]", C: "PXS[27:0]", SUM: "{S3A_28, S3A[27:0]}", CRY: "{C3A_28, C3A[27:0]}"}, note: "CF + PXS"}
+  - {name: ADD3B, cell: CSA28_A3, level: 8, pins: {A: "S3A[27:0]", B: "C3A[27:0]", C: "PXC[27:0]", SUM: "{S3B_28, S3B[27:0]}", CRY: "{C3B_28, C3B[27:0]}"}, note: "+ PXC"}
+  - {name: CPA3, cell: CLA32, level: 9, pins: {A: "{4{Z}, S3B[27:0]}", B: "{4{Z}, C3B[27:0]}", CI: "Z", S: "{R3X[3:0], R3S[27:0]}", CO: "CO3", G: "G3", P: "P3"},
+     note: "R3's next value = R3S[27:4]; R3X, CO3, G3, P3 not used"}
+  - {name: R3_, cell: KM_REGS24, level: 10, pins: {CLK: "CLKB", INIT: "INIT", IN_: "R3S[27:4]", SET_: "24{Z}", QP: "R3[23:0]", QN: "R3N[23:0]"}, note: "R3; INIT loads 0"}
+  # R4 <- R4 + P3 - P4
+  - {name: ADD4A, cell: CSA28_A3, level: 4, pins: {A: "P3S[27:0]", B: "P3C[27:0]", C: "{OUT[23:0], 4{Z}}", SUM: "{S4A_28, S4A[27:0]}", CRY: "{C4A_28, C4A[27:0]}"}, note: "P3 + R4"}
+  - {name: ADD4B, cell: CSA28_A2S1E, level: 5, pins: {A: "S4A[27:0]", B: "C4A[27:0]", C: "P4S[27:0]", ENBL: "H", SUM: "{S4B_28, S4B[27:0]}", CRY: "{C4B_28, C4B[27:0]}"}, note: "- P4S"}
+  - {name: ADD4C, cell: CSA28_A2S1E, level: 6, pins: {A: "S4B[27:0]", B: "C4B[27:0]", C: "P4C[27:0]", ENBL: "H", SUM: "{S4C_28, S4C[27:0]}", CRY: "{C4C_28, C4C[27:0]}"}, note: "- P4C"}
+  - {name: CPA4, cell: CLA32, level: 7, pins: {A: "{4{Z}, S4C[27:0]}", B: "{4{Z}, C4C[27:0]}", CI: "Z", S: "{R4X[3:0], R4S[27:0]}", CO: "CO4", G: "G4", P: "P4"},
+     note: "R4's next value = R4S[27:4]; R4X, CO4, G4, P4 not used"}
+  - {name: R4_, cell: KM_REGS24, level: 8, pins: {CLK: "CLKB", INIT: "INIT", IN_: "R4S[27:4]", SET_: "24{Z}", QP: "OUT[23:0]", QN: "R4N[23:0]"}, note: "OUT = R4; INIT loads 0"}
+# Bench: INITK in period 0 builds the table (complete from period 16); INIT in period 17 clears R1..R4 (as TST_LDI_RSNTR4);
+# then one X per period (25 corner + random vectors). COEFF = 262144 (c = 1/2, D3).
+bench: {name: TST_FILTER_3F, protocol: clocked, init: INITK, analog: [X, OUT],
+        fixed: {COEFF: 262144},
+        preamble: [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {INIT: 1}], data: [X]}

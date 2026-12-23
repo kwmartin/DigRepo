@@ -1,0 +1,32 @@
+cell: DG_LTCHSN_5X1
+testbench: TST_LTCHSN_5X1
+date: '2026-10-24'
+seed: 1
+periods: 127
+leakage_w: 4.7315300000000005e-07
+rms_per_period: 0.11063865907594896
+internal_capacitances_f:
+  CLK: 3.112340372785833e-16
+  D: 1.310396024486964e-16
+  QP: 4.375961720685243e-15
+toggles:
+  CLK: 254
+  D: 205
+  QP: 137
+check:
+- name: quiet
+  periods: 13
+  spice_w: 7.255466775834565e-07
+  predicted_w: 2.465050838582933e-06
+  error: 2.3975082716844067
+- name: active
+  periods: 8
+  spice_w: 2.366794260523279e-05
+  predicted_w: 2.2775455072611543e-05
+  error: -0.03770870782929492
+- name: whole run
+  periods: 21
+  spice_w: 9.46550703097368e-06
+  predicted_w: 1.0202347689641452e-05
+  error: 0.07784481658052034
+pass: true

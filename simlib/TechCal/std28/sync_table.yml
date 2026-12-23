@@ -1,0 +1,256 @@
+cells:
+  DVD2_2X1:
+    clock:
+    - CP
+    - CN
+    outputs:
+      QP: fall
+    initial:
+      QP: 0
+    leakage_nW: 561.971157797121
+    loads_fF:
+    - 0.0
+    - 0.9211320000000001
+    - 7.3690560000000005
+    period_ps: 100.0
+    delay_ps:
+      QP:
+        rise:
+        - 8.256
+        - 10.375
+        - 18.294
+        fall:
+        - 7.254
+        - 9.339
+        - 20.893
+    energy_per_cycle_fJ:
+    - 2.1289231019132173
+    - 2.389380192430533
+    - 4.443231858206979
+    dynamic_C_per_cycle_fF:
+    - 3.2386343533336013
+    - 3.645598557266907
+    - 6.854741785042603
+    fmax_GHz:
+    - 46.08
+    - 45.31
+    - 32.67
+    correct_at_nominal:
+    - true
+    - true
+    - true
+    check:
+    - period_ps: 50.0
+      dynamic_C_per_cycle_fF: 3.170814714040712
+      correct: true
+      vs_nominal: -0.0209408139029591
+    - period_ps: 200.0
+      dynamic_C_per_cycle_fF: 3.2631092774010515
+      correct: true
+      vs_nominal: 0.0075571742275437614
+    pass: true
+    date: '2026-12-02'
+  DVD2_QD:
+    clock:
+    - CP
+    - CN
+    outputs:
+      RP: fall
+      RN: fall
+      QP: rise
+      QN: rise
+    initial:
+      RP: 0
+      RN: 1
+      QP: 0
+      QN: 1
+    leakage_nW: 2520.452154202245
+    loads_fF:
+    - 0.0
+    - 0.9211320000000001
+    - 7.3690560000000005
+    period_ps: 100.0
+    delay_ps:
+      RP:
+        rise:
+        - 11.899
+        - 13.036
+        - 20.444
+        fall:
+        - 12.651
+        - 13.953
+        - 22.234
+      RN:
+        rise:
+        - 11.899
+        - 13.036
+        - 20.444
+        fall:
+        - 12.651
+        - 13.953
+        - 22.234
+      QP:
+        rise:
+        - 12.395
+        - 13.532
+        - 20.94
+        fall:
+        - 13.147
+        - 14.449
+        - 22.73
+      QN:
+        rise:
+        - 12.395
+        - 13.532
+        - 20.94
+        fall:
+        - 13.147
+        - 14.449
+        - 22.73
+    energy_per_cycle_fJ:
+    - 10.529462493285319
+    - 11.901249495858103
+    - 21.654929105997077
+    dynamic_C_per_cycle_fF:
+    - 16.058464496664207
+    - 18.201881688184184
+    - 33.44200607902633
+    fmax_GHz:
+    - 52.35
+    - 49.47
+    - 35.7
+    correct_at_nominal:
+    - true
+    - true
+    - true
+    check:
+    - period_ps: 50.0
+      dynamic_C_per_cycle_fF: 15.860228801905015
+      correct: true
+      vs_nominal: -0.012344623285767575
+    - period_ps: 200.0
+      dynamic_C_per_cycle_fF: 16.122740790451914
+      correct: true
+      vs_nominal: 0.004002642581490745
+    pass: true
+    date: '2026-12-02'
+  KM_CLK_SLCT3:
+    clock:
+    - D1P
+    - D1N
+    outputs:
+      OP: both
+      'ON': both
+    initial: {}
+    leakage_nW: 1205.4763623685608
+    loads_fF:
+    - 0.0
+    - 0.9211320000000001
+    - 7.3690560000000005
+    period_ps: 100.0
+    delay_ps:
+      OP:
+        rise:
+        - 4.336
+        - 5.154
+        - 9.836
+        fall:
+        - 3.713
+        - 4.558
+        - 10.008
+      'ON':
+        rise:
+        - 3.413
+        - 4.273
+        - 9.015
+        fall:
+        - 4.82
+        - 5.641
+        - 11.15
+    energy_per_cycle_fJ:
+    - 4.725433881367364
+    - 6.003910791322802
+    - 15.069709139510907
+    dynamic_C_per_cycle_fF:
+    - 7.195134758016416
+    - 9.19275492982179
+    - 23.358064848865702
+    fmax_GHz:
+    - 59.26
+    - 53.39
+    - 25.31
+    correct_at_nominal:
+    - true
+    - true
+    - true
+    check:
+    - period_ps: 50.0
+      dynamic_C_per_cycle_fF: 7.1306652052870705
+      correct: true
+      vs_nominal: -0.008960159176659932
+    - period_ps: 200.0
+      dynamic_C_per_cycle_fF: 7.23882912169217
+      correct: true
+      vs_nominal: 0.006072765159411686
+    pass: true
+    date: '2026-12-02'
+  KM_CLK_OUTMX:
+    clock:
+    - AP
+    - AN
+    outputs:
+      OP: both
+      'ON': both
+    initial: {}
+    leakage_nW: 1139.5447555708267
+    loads_fF:
+    - 0.0
+    - 0.9211320000000001
+    - 7.3690560000000005
+    period_ps: 100.0
+    delay_ps:
+      OP:
+        rise:
+        - 4.225
+        - 5.048
+        - 9.716
+        fall:
+        - 3.862
+        - 4.682
+        - 10.115
+      'ON':
+        rise:
+        - 3.512
+        - 4.356
+        - 9.053
+        fall:
+        - 4.663
+        - 5.469
+        - 10.934
+    energy_per_cycle_fJ:
+    - 4.516188377814094
+    - 5.794554028823638
+    - 14.86122780280814
+    dynamic_C_per_cycle_fF:
+    - 6.878490472276579
+    - 8.875936801978991
+    - 23.04261457382977
+    fmax_GHz:
+    - 60.59
+    - 54.47
+    - 25.79
+    correct_at_nominal:
+    - true
+    - true
+    - true
+    check:
+    - period_ps: 50.0
+      dynamic_C_per_cycle_fF: 6.838335186870561
+      correct: true
+      vs_nominal: -0.005837804903250587
+    - period_ps: 200.0
+      dynamic_C_per_cycle_fF: 6.910425985131749
+      correct: true
+      vs_nominal: 0.004642808328932713
+    pass: true
+    date: '2026-12-02'

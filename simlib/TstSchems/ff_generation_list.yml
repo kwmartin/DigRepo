@@ -1,0 +1,159 @@
+DG_DLR_5X2:            # gated twin DG_DLER_5X2
+  gated_name: DG_DLER_5X2
+  async_reset: R
+  delay_macro: DLR_C2Q
+  inputs:
+  - L
+  - D
+  - LI
+  - R
+  - CP
+  next_state: '(L ? LI : D)'
+  reset_val: 0
+  verified: true
+DG_DLUR_6X2:
+  gated_name: DG_DLEUR_6X2
+  async_reset: R
+  delay_macro: DLUR_C2Q
+  inputs:
+  - U
+  - L
+  - LI
+  - D
+  - R
+  - CP
+  next_state: '(U ? (L ? LI : D) : STATE)'
+  reset_val: 0
+  verified: true
+DG_DLUX_7X2:
+  gated_name: DG_DLEUX_7X2
+  async_reset: INIT
+  delay_macro: DLUR_C2Q
+  inputs:
+  - U
+  - L
+  - LI
+  - D
+  - INIT
+  - D0
+  - CLK
+  next_state: '(U ? (L ? LI : D) : STATE)'
+  reset_val: D0
+  verified: true
+DG_DR_4X2:
+  gated_name: DG_DER_4X2
+  async_reset: R
+  delay_macro: DR_C2Q
+  inputs:
+  - D
+  - R
+  - CP
+  - CN
+  next_state: D
+  reset_val: 0
+  verified: true
+DG_DUR_4X2:            # gated twin DG_DEUR_4X2 (not DUER)
+  gated_name: DG_DEUR_4X2
+  async_reset: R
+  delay_macro: JKDUR_C2Q
+  inputs:
+  - U
+  - D
+  - R
+  - CLK
+  next_state: '(U ? D : STATE)'
+  reset_val: 0
+  verified: true
+DG_DUX_5X2:
+  gated_name: DG_DEUX_5X2
+  async_reset: INIT
+  delay_macro: DLUR_C2Q
+  inputs:
+  - U
+  - D
+  - INIT
+  - D0
+  - CLK
+  next_state: '(U ? D : STATE)'
+  reset_val: D0
+  verified: true
+DG_JKDR_6X2:            # symbol JKLR_6X2: L LI J K R CLK (model names LI D, CLK CP)
+  gated_name: DG_JKDER_6X2
+  async_reset: R
+  delay_macro: JKDR_C2Q
+  inputs:
+  - L
+  - D
+  - J
+  - K
+  - R
+  - CP
+  next_state: '(L ? D : (STATE ? ~K : J))'
+  reset_val: 0
+  verified: true
+DG_JKDUR_7X2:           # symbol JKLUR_7X2: U L LI J K R CLK
+  gated_name: DG_JKDEUR_7X2
+  async_reset: R
+  delay_macro: JKDUR_C2Q
+  inputs:
+  - U
+  - L
+  - D
+  - J
+  - K
+  - R
+  - CP
+  next_state: '(U ? (L ? D : (STATE ? ~K : J)) : STATE)'
+  reset_val: 0
+  verified: false
+DG_JKDUS_7X2:           # symbol JKLUS_7X2: U L LI J K S CLK
+  gated_name: DG_JKDEUS_7X2
+  async_reset: S
+  delay_macro: JKDUS_C2Q
+  inputs:
+  - U
+  - L
+  - D
+  - J
+  - K
+  - S
+  - CP
+  next_state: '(U ? (L ? D : (STATE ? ~K : J)) : STATE)'
+  reset_val: 1
+  verified: false
+DG_JKS_4X2:
+  gated_name: DG_JKES_4X2
+  async_reset: S
+  delay_macro: JKS_C2Q
+  inputs:
+  - J
+  - K
+  - S
+  - CP
+  next_state: 'STATE ? ~K : J'
+  reset_val: 1
+  verified: true
+DG_RG_3X1:
+  gated_name: DG_REG_3X1
+  async_reset: R
+  delay_macro: DR_C2Q
+  inputs:
+  - D
+  - R
+  - CLK
+  next_state: D
+  reset_val: 0
+  verified: false
+DG_TLDR_5X2:
+  gated_name: DG_TLDER_5X2
+  async_reset: R
+  delay_macro: TLDR_C2Q
+  inputs:
+  - L
+  - D
+  - T
+  - R
+  - CP
+  next_state: '(L ? D : (T ? ~STATE : STATE))'
+  reset_val: 0
+  verified: true

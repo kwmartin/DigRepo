@@ -1,0 +1,79 @@
+# KM_COEFF_MULT4 with signed C, narrow-to-wide carry-save chain: the exact architecture.
+# tools/km_signed_arch.py simulates this file bit by bit and generates the HTML table from it.
+#
+# Expression syntax (Verilog style): NET (whole net), NET[i], NET[hi:lo], N'bBITS (constant),
+# {a, b, ...} concatenation, MSB first, and N{a} (N copies of a) inside a concatenation.
+# In MUX inputs, ${k} is the input number k.
+# Blocks are listed in evaluation order: a net is used only after the block that drives it.
+
+title: KM_COEFF_MULT4, signed C, narrow-to-wide CSA chain
+function: "O = floor(C*SIG / 2^16) - e, e = 0..3 LSB (truncation); Y = O[22:3] = floor(C*SIG / 2^19) - (0..1). C is Q1.19 (2^19 = 1.0, fix (a) of docs/procedures/flow.md D1), kept within +-(2^19 - 1) by the coefficient software; Y overflows when O[23] != O[22]"
+
+inputs:
+  C:   {width: 20, desc: "coefficient, two's complement, held in a register"}
+  SIG: {width: 20, desc: "signal, two's complement"}
+outputs: [O, Y]
+
+cells:
+  WIRE:      {pins: "A -> Y", function: "Y = A. Wiring only: no gates. Constants are TI_HI / TI_LO."}
+  INV:       {pins: "A -> Y", function: "Y[i] = NOT A[i]."}
+  CLA:       {pins: "A, B, CI -> Y", function: "Y = (A + B + CI) mod 2^w. Carry out not used."}
+  MUX:       {pins: "SEL, IN[0..n-1] -> Y", function: "Y = IN[SEL], n = 2^(width of SEL)."}
+  CSA_A3:    {pins: "A, B, C -> S, CO",
+              function: "per column i = 0..w-1: S[i] = A[i] xor B[i] xor C[i]; CO[i+1] = maj(A[i], B[i], C[i]); CO[0] = 0. S has w bits, CO has w+1 bits (CO[w] = carry out of column w-1). S + CO = A + B + C exactly, as signed numbers, when S is read as w-bit and CO as (w+1)-bit two's complement."}
+  CSA_A2S1E: {pins: "A, B, C, ENBL -> S, CO",
+              function: "per column i: CB[i] = NAND(C[i], ENBL); S[i] = A[i] xor B[i] xor CB[i]; CO[i+1] = maj(A[i], B[i], CB[i]); CO[0] = 1 (TI_HI). S + CO = A + B - ENBL*C (mod 2^w). Existing cell CSA24_A2S1E (three CSA8S_A2S1EM1 slices)."}
+
+blocks:
+  # ---- coefficient table, KM_COEFF_GEN: D<k> = k*C, 24-bit two's complement ----
+  - {name: CX,  cell: WIRE, width: 24, level: 0, in: {A: "{4{C[19]}, C}"}, out: {Y: CX},
+     note: "C sign-extended to 24 bits (4 copies of C[19])"}
+  - {name: D0,  cell: WIRE, width: 24, level: 0, in: {A: "24'b0"}, out: {Y: D0}, note: "0"}
+  - {name: D1,  cell: WIRE, width: 24, level: 0, in: {A: "CX"}, out: {Y: D1}, note: "C"}
+  - {name: D2,  cell: WIRE, width: 24, level: 0, in: {A: "{CX[22:0], 1'b0}"}, out: {Y: D2}, note: "2C"}
+  - {name: D4,  cell: WIRE, width: 24, level: 0, in: {A: "{CX[21:0], 2'b0}"}, out: {Y: D4}, note: "4C"}
+  - {name: D8,  cell: WIRE, width: 24, level: 0, in: {A: "{CX[20:0], 3'b0}"}, out: {Y: D8}, note: "8C"}
+  - {name: D16, cell: WIRE, width: 24, level: 0, in: {A: "{CX[19:0], 4'b0}"}, out: {Y: D16},
+     note: "16C, used only to form 15C; not a table entry"}
+  - {name: N1,  cell: INV,  width: 24, level: 0, in: {A: "D1"}, out: {Y: N1}, note: "NOT C = -C - 1"}
+  - {name: D3,  cell: CLA,  width: 24, level: 1, in: {A: "D2", B: "D1", CI: "1'b0"}, out: {Y: D3}, note: "3C = 2C + C"}
+  - {name: D5,  cell: CLA,  width: 24, level: 1, in: {A: "D4", B: "D1", CI: "1'b0"}, out: {Y: D5}, note: "5C = 4C + C"}
+  - {name: D7,  cell: CLA,  width: 24, level: 1, in: {A: "D8", B: "N1", CI: "1'b1"}, out: {Y: D7}, note: "7C = 8C - C"}
+  - {name: D9,  cell: CLA,  width: 24, level: 1, in: {A: "D8", B: "D1", CI: "1'b0"}, out: {Y: D9}, note: "9C = 8C + C"}
+  - {name: D15, cell: CLA,  width: 24, level: 1, in: {A: "D16", B: "N1", CI: "1'b1"}, out: {Y: D15}, note: "15C = 16C - C"}
+  - {name: D6,  cell: WIRE, width: 24, level: 1, in: {A: "{D3[22:0], 1'b0}"}, out: {Y: D6}, note: "6C"}
+  - {name: D12, cell: WIRE, width: 24, level: 1, in: {A: "{D3[21:0], 2'b0}"}, out: {Y: D12}, note: "12C"}
+  - {name: D10, cell: WIRE, width: 24, level: 1, in: {A: "{D5[22:0], 1'b0}"}, out: {Y: D10}, note: "10C"}
+  - {name: D14, cell: WIRE, width: 24, level: 1, in: {A: "{D7[22:0], 1'b0}"}, out: {Y: D14}, note: "14C"}
+  - {name: D11, cell: CLA,  width: 24, level: 2, in: {A: "D8", B: "D3", CI: "1'b0"}, out: {Y: D11}, note: "11C = 8C + 3C"}
+  - {name: D13, cell: CLA,  width: 24, level: 2, in: {A: "D12", B: "D1", CI: "1'b0"}, out: {Y: D13}, note: "13C = 12C + C"}
+
+  # ---- selection, KM_COEFF_MUX2: each mux reads only the entry bits it uses ----
+  - {name: M0, cell: MUX, width: 8,  level: 3, in: {SEL: "SIG[3:0]",   IN: "D${k}[23:16]"}, out: {Y: M0},
+     note: "D[SIG[3:0]] >> 16; sign bit M0[7]"}
+  - {name: M1, cell: MUX, width: 12, level: 3, in: {SEL: "SIG[7:4]",   IN: "D${k}[23:12]"}, out: {Y: M1},
+     note: "D[SIG[7:4]] >> 12; sign bit M1[11]"}
+  - {name: M2, cell: MUX, width: 16, level: 3, in: {SEL: "SIG[11:8]",  IN: "D${k}[23:8]"},  out: {Y: M2},
+     note: "D[SIG[11:8]] >> 8"}
+  - {name: M3, cell: MUX, width: 20, level: 3, in: {SEL: "SIG[15:12]", IN: "D${k}[23:4]"},  out: {Y: M3},
+     note: "D[SIG[15:12]] >> 4"}
+  - {name: M4, cell: MUX, width: 24, level: 3, in: {SEL: "SIG[18:16]", IN: "D${k}"},        out: {Y: M4},
+     note: "D[SIG[18:16]], 8:1 (D0..D7 only)"}
+
+  # ---- carry-save chain, narrow to wide ----
+  - {name: CSA0, cell: CSA_A3, width: 16, level: 4,
+     in: {A: "{8{M0[7]}, M0}", B: "{4{M1[11]}, M1}", C: "M2"}, out: {S: S0, CO: CY0},
+     note: "new cell CSA16_A3; 8 copies of M0[7], 4 of M1[11]"}
+  - {name: CSA1, cell: CSA_A3, width: 20, level: 5,
+     in: {A: "{4{S0[15]}, S0}", B: "{3{CY0[16]}, CY0}", C: "M3"}, out: {S: S1, CO: CY1},
+     note: "new cell CSA20_A3; B[0] = CY0[0] = 0 always"}
+  - {name: CSA2, cell: CSA_A3, width: 24, level: 6,
+     in: {A: "{4{S1[19]}, S1}", B: "{3{CY1[20]}, CY1}", C: "M4"}, out: {S: S2, CO: CY2},
+     note: "CSA24_A3; B[0] = CY1[0] = 0 always; CY2[24] not used"}
+  - {name: CSA3, cell: CSA_A2S1E, width: 24, level: 7,
+     in: {A: "S2", B: "CY2[23:0]", C: "D8", ENBL: "SIG[19]"}, out: {S: S3, CO: CY3},
+     note: "CSA24_A2S1E: subtracts 8C when SIG[19] = 1; CY3[24] not used"}
+  - {name: CPA, cell: CLA, width: 24, level: 8,
+     in: {A: "S3", B: "CY3[23:0]", CI: "1'b0"}, out: {Y: O}, note: "CLA24; O = floor(C*SIG/2^16) - (0..3)"}
+  - {name: YOUT, cell: WIRE, width: 20, level: 8, in: {A: "O[22:3]"}, out: {Y: Y},
+     note: "Y = floor(C*SIG/2^19) - (0..1), 20-bit two's complement; C is Q1.19 (2^19 = 1.0); overflow when O[23] != O[22]"}

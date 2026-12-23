@@ -1,0 +1,13 @@
+# Impulse response of the third-order filter FILTER_3E (docs/designs/Filter_3E.pdf, k = 1/4; docs/procedures/analysis.md).
+# `source: struct`: Struct of the cell's structural file (SimLib dsp/filters/filter_3e.yml, converted from
+# ver_lib/FILTER_3E.v) in its Swift port, the same stimulus as the bench TST_FILTER_3E: X = 2^20 = 1048576 for one
+# period, then zeros (as dsp/filter_3e.yml `sim.impulse`); L = 512 periods; h = OUT / 2^20.
+# Expected: a transmission zero on the unit circle at F = acos(1 - 2k^2)/(2 pi) = acos(0.875)/(2 pi) = 0.080431 cycles
+# per sample, and unity gain at F = 0.
+# One command: vy tools/analyze.py filter_3e   (--no-show: save the plot only)
+source: struct
+yaml: dsp/filters/filter_3e.yml
+impulse: {values: {X: 1048576}, length: 512, amplitude: 1048576}
+signals:
+  - {name: OUT, title: 'OUT', nets: [OUT], start: 0, length: 512}
+anal_functs: [-l, -50, 5]

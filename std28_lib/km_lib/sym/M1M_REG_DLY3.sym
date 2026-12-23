@@ -1,0 +1,42 @@
+v {xschem version=3.4.8RC file_version=1.3
+* xschem is copyright 2022 Stefan Frederik Shippers
+* converted from Viewdraw V51
+}
+G {}
+K {
+type=subcircuit
+format="@spiceprefix@name @pinlist  @symname "
+verilog_format="@MODEL @name ( @pinlist );"
+template="name=X1 spiceprefix=X MODEL=M1M_REG_DLY3 circuit=subcirc"
+generic_type="VDD=string VSS=string MODEL=string circuit=string"
+extra="MODEL circuit"
+verilog_netlist=true
+schematic=../std28_lib/km_lib/sch/M1M_REG_DLY3.sch
+}
+V {}
+S {}
+F {}
+E {}
+L 4 0 50 10 50 {}
+L 4 0 90 10 90 {}
+L 4 0 70 10 70 {}
+L 4 0 110 10 110 {}
+L 4 0 30 10 30 {}
+L 4 110 50 120 50 {}
+L 4 110 70 120 70 {}
+B 4 10 10 110 110 {fill=false}
+B 5 -2.5 87.5 2.5 92.5 {name=CLK dir=in sim_pinnumber=3}
+B 5 -2.5 47.5 2.5 52.5 {name=INB dir=in sim_pinnumber=1}
+B 5 -2.5 67.5 2.5 72.5 {name=INIT dir=in sim_pinnumber=2}
+B 5 -2.5 27.5 2.5 32.5 {name=IN[15:0] dir=in sim_pinnumber=0}
+B 5 117.5 67.5 122.5 72.5 {name=OUTB dir=out sim_pinnumber=5}
+B 5 117.5 47.5 122.5 52.5 {name=OUT[15:0] dir=out sim_pinnumber=4}
+B 5 -2.5 107.5 2.5 112.5 {name=VDD,VSS dir=in sim_pinnumber=6}
+T {INB} 12 50 0 0 0.2 0.2 {vcenter=true}
+T {CLK} 12 90 0 0 0.2 0.2 {vcenter=true}
+T {INIT} 12 70 0 0 0.2 0.2 {vcenter=true}
+T {IN[15:0]} 12 30 0 0 0.2 0.2 {vcenter=true}
+T {OUT[15:0]} 108 50 0 1 0.2 0.2 {vcenter=true}
+T {OUTB} 108 70 0 1 0.2 0.2 {vcenter=true}
+T {@name} 60 20 0 0 0.2 0.2 {}
+T {@symname} 40 90 0 0 0.2 0.2 {}

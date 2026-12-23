@@ -1,0 +1,32 @@
+cell: DG_LTCHR_4X1
+testbench: TST_LTCHR_4X1
+date: '2026-10-24'
+seed: 1
+periods: 127
+leakage_w: 2.797592e-07
+rms_per_period: 0.09786934722804959
+internal_capacitances_f:
+  CLK: 1.787500085678619e-16
+  D: 1.4757503197158513e-16
+  QP: 3.3938866712382176e-15
+toggles:
+  CLK: 254
+  D: 205
+  QP: 137
+check:
+- name: quiet
+  periods: 13
+  spice_w: 3.986832212455633e-07
+  predicted_w: 1.4237592548343163e-06
+  error: 2.5711541869914107
+- name: active
+  periods: 8
+  spice_w: 1.888035804112858e-05
+  predicted_w: 1.864443670510569e-05
+  error: -0.012495596508761309
+- name: whole run
+  periods: 21
+  spice_w: 7.439321247867665e-06
+  predicted_w: 7.984017331128168e-06
+  error: 0.07321851888257003
+pass: true

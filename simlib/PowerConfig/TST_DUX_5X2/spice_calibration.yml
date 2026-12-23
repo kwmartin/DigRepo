@@ -1,0 +1,49 @@
+top: TST_DUX_5X2
+vdd_v: 0.8
+per_ps: 100.0
+generated: true
+windows:
+  - name: quiet
+    start_after:
+        value: 1.0
+        unit: PER
+    n_periods: 4.0
+    measured_power_w: 2.4300490250424876e-05
+    transitions:
+        CLK: 8
+        CLKB: 8
+  - name: active
+    start_after:
+        value: 10.0
+        unit: PER
+    n_periods: 4.0
+    measured_power_w: 0.00012723624232099232
+    transitions:
+        CLK: 8
+        CLKB: 8
+        D: 4
+        QN: 4
+        QP: 4
+        STATE: 4
+known_capacitances_f:
+    U: 0.0
+    D: 0.0
+    INIT: 0.0
+    Q0: 0.0
+    QP: 1.8400000000000003e-15
+    QN: 1.8400000000000003e-15
+    CLK: 0.0
+solve_for:
+  - STATE
+  - CLKB
+overrides:
+    zero_nodes:
+      - QP_L
+      - QN_L
+    regs_total_capac:
+        STATE: auto
+source:
+    cell: DG_DUX_5X2
+    model_sha: 3572f1ce157f5271
+    date: '2026-12-20'
+    spice_wiring: false

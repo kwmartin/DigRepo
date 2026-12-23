@@ -1,0 +1,12526 @@
+module: TST_CSA28_A2S1E
+Constants:
+  PER: 2500
+Clock:
+- clkNm: CLK
+  per: PER
+FinishTime: 1253*PER
+ResetRelease: 1.1*PER
+TimeSpcs:
+- tm: 0
+  vls:
+  - - CLK
+    - 0
+  - - VDD
+    - 1
+  - - VSS
+    - 0
+  - - A
+    - '0x0'
+  - - B
+    - '0x0'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 0
+- tm: 1.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x0'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 0
+- tm: 2.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x0'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 1
+- tm: 3.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x0'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 0
+- tm: 4.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x0'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 1
+- tm: 5.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x0'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 0
+- tm: 6.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x0'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 1
+- tm: 7.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x0'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 0
+- tm: 8.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x0'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 1
+- tm: 9.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x0'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 0
+- tm: 10.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x0'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 1
+- tm: 11.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x1'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 0
+- tm: 12.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x1'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 1
+- tm: 13.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x1'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 0
+- tm: 14.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x1'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 1
+- tm: 15.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x1'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 0
+- tm: 16.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x1'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 1
+- tm: 17.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x1'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 0
+- tm: 18.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x1'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 1
+- tm: 19.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x1'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 0
+- tm: 20.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x1'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 1
+- tm: 21.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 0
+- tm: 22.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 1
+- tm: 23.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 0
+- tm: 24.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 1
+- tm: 25.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 0
+- tm: 26.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 1
+- tm: 27.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 0
+- tm: 28.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 1
+- tm: 29.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 0
+- tm: 30.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 1
+- tm: 31.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 0
+- tm: 32.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 1
+- tm: 33.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 0
+- tm: 34.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 1
+- tm: 35.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 0
+- tm: 36.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 1
+- tm: 37.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 0
+- tm: 38.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 1
+- tm: 39.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 0
+- tm: 40.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 1
+- tm: 41.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 0
+- tm: 42.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 1
+- tm: 43.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 0
+- tm: 44.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 1
+- tm: 45.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 0
+- tm: 46.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 1
+- tm: 47.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 0
+- tm: 48.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 1
+- tm: 49.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 0
+- tm: 50.5*PER
+  vls:
+  - - A
+    - '0x0'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 1
+- tm: 51.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x0'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 0
+- tm: 52.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x0'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 1
+- tm: 53.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x0'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 0
+- tm: 54.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x0'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 1
+- tm: 55.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x0'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 0
+- tm: 56.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x0'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 1
+- tm: 57.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x0'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 0
+- tm: 58.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x0'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 1
+- tm: 59.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x0'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 0
+- tm: 60.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x0'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 1
+- tm: 61.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x1'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 0
+- tm: 62.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x1'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 1
+- tm: 63.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x1'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 0
+- tm: 64.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x1'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 1
+- tm: 65.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x1'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 0
+- tm: 66.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x1'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 1
+- tm: 67.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x1'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 0
+- tm: 68.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x1'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 1
+- tm: 69.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x1'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 0
+- tm: 70.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x1'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 1
+- tm: 71.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 0
+- tm: 72.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 1
+- tm: 73.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 0
+- tm: 74.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 1
+- tm: 75.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 0
+- tm: 76.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 1
+- tm: 77.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 0
+- tm: 78.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 1
+- tm: 79.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 0
+- tm: 80.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 1
+- tm: 81.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 0
+- tm: 82.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 1
+- tm: 83.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 0
+- tm: 84.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 1
+- tm: 85.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 0
+- tm: 86.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 1
+- tm: 87.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 0
+- tm: 88.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 1
+- tm: 89.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 0
+- tm: 90.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 1
+- tm: 91.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 0
+- tm: 92.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 1
+- tm: 93.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 0
+- tm: 94.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 1
+- tm: 95.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 0
+- tm: 96.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 1
+- tm: 97.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 0
+- tm: 98.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 1
+- tm: 99.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 0
+- tm: 100.5*PER
+  vls:
+  - - A
+    - '0x1'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 1
+- tm: 101.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x0'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 0
+- tm: 102.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x0'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 1
+- tm: 103.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x0'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 0
+- tm: 104.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x0'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 1
+- tm: 105.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x0'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 0
+- tm: 106.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x0'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 1
+- tm: 107.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x0'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 0
+- tm: 108.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x0'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 1
+- tm: 109.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x0'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 0
+- tm: 110.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x0'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 1
+- tm: 111.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x1'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 0
+- tm: 112.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x1'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 1
+- tm: 113.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x1'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 0
+- tm: 114.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x1'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 1
+- tm: 115.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x1'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 0
+- tm: 116.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x1'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 1
+- tm: 117.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x1'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 0
+- tm: 118.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x1'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 1
+- tm: 119.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x1'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 0
+- tm: 120.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x1'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 1
+- tm: 121.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 0
+- tm: 122.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 1
+- tm: 123.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 0
+- tm: 124.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 1
+- tm: 125.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 0
+- tm: 126.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 1
+- tm: 127.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 0
+- tm: 128.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 1
+- tm: 129.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 0
+- tm: 130.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 1
+- tm: 131.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 0
+- tm: 132.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 1
+- tm: 133.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 0
+- tm: 134.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 1
+- tm: 135.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 0
+- tm: 136.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 1
+- tm: 137.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 0
+- tm: 138.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 1
+- tm: 139.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 0
+- tm: 140.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 1
+- tm: 141.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 0
+- tm: 142.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 1
+- tm: 143.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 0
+- tm: 144.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 1
+- tm: 145.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 0
+- tm: 146.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 1
+- tm: 147.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 0
+- tm: 148.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 1
+- tm: 149.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 0
+- tm: 150.5*PER
+  vls:
+  - - A
+    - '0x7ffffff'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 1
+- tm: 151.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x0'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 0
+- tm: 152.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x0'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 1
+- tm: 153.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x0'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 0
+- tm: 154.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x0'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 1
+- tm: 155.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x0'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 0
+- tm: 156.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x0'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 1
+- tm: 157.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x0'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 0
+- tm: 158.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x0'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 1
+- tm: 159.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x0'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 0
+- tm: 160.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x0'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 1
+- tm: 161.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x1'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 0
+- tm: 162.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x1'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 1
+- tm: 163.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x1'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 0
+- tm: 164.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x1'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 1
+- tm: 165.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x1'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 0
+- tm: 166.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x1'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 1
+- tm: 167.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x1'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 0
+- tm: 168.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x1'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 1
+- tm: 169.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x1'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 0
+- tm: 170.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x1'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 1
+- tm: 171.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 0
+- tm: 172.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 1
+- tm: 173.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 0
+- tm: 174.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 1
+- tm: 175.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 0
+- tm: 176.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 1
+- tm: 177.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 0
+- tm: 178.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 1
+- tm: 179.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 0
+- tm: 180.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 1
+- tm: 181.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 0
+- tm: 182.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 1
+- tm: 183.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 0
+- tm: 184.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 1
+- tm: 185.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 0
+- tm: 186.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 1
+- tm: 187.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 0
+- tm: 188.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 1
+- tm: 189.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 0
+- tm: 190.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 1
+- tm: 191.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 0
+- tm: 192.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 1
+- tm: 193.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 0
+- tm: 194.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 1
+- tm: 195.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 0
+- tm: 196.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 1
+- tm: 197.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 0
+- tm: 198.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 1
+- tm: 199.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 0
+- tm: 200.5*PER
+  vls:
+  - - A
+    - '0x8000000'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 1
+- tm: 201.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x0'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 0
+- tm: 202.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x0'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 1
+- tm: 203.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x0'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 0
+- tm: 204.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x0'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 1
+- tm: 205.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x0'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 0
+- tm: 206.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x0'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 1
+- tm: 207.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x0'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 0
+- tm: 208.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x0'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 1
+- tm: 209.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x0'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 0
+- tm: 210.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x0'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 1
+- tm: 211.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x1'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 0
+- tm: 212.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x1'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 1
+- tm: 213.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x1'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 0
+- tm: 214.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x1'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 1
+- tm: 215.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x1'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 0
+- tm: 216.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x1'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 1
+- tm: 217.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x1'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 0
+- tm: 218.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x1'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 1
+- tm: 219.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x1'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 0
+- tm: 220.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x1'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 1
+- tm: 221.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 0
+- tm: 222.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 1
+- tm: 223.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 0
+- tm: 224.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 1
+- tm: 225.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 0
+- tm: 226.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 1
+- tm: 227.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 0
+- tm: 228.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 1
+- tm: 229.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 0
+- tm: 230.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x7ffffff'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 1
+- tm: 231.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 0
+- tm: 232.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 1
+- tm: 233.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 0
+- tm: 234.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 1
+- tm: 235.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 0
+- tm: 236.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 1
+- tm: 237.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 0
+- tm: 238.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 1
+- tm: 239.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 0
+- tm: 240.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0x8000000'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 1
+- tm: 241.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 0
+- tm: 242.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x0'
+  - - ENBL
+    - 1
+- tm: 243.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 0
+- tm: 244.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x1'
+  - - ENBL
+    - 1
+- tm: 245.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 0
+- tm: 246.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x7ffffff'
+  - - ENBL
+    - 1
+- tm: 247.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 0
+- tm: 248.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0x8000000'
+  - - ENBL
+    - 1
+- tm: 249.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 0
+- tm: 250.5*PER
+  vls:
+  - - A
+    - '0xfffffff'
+  - - B
+    - '0xfffffff'
+  - - C
+    - '0xfffffff'
+  - - ENBL
+    - 1
+- tm: 251.5*PER
+  vls:
+  - - A
+    - '0x424e617'
+  - - B
+    - '0x4a6f188'
+  - - C
+    - '0xaf6d114'
+  - - ENBL
+    - 1
+- tm: 252.5*PER
+  vls:
+  - - A
+    - '0xaf1ffe0'
+  - - B
+    - '0xcd502d4'
+  - - C
+    - '0xd96e182'
+  - - ENBL
+    - 1
+- tm: 253.5*PER
+  vls:
+  - - A
+    - '0x2f8b9e9'
+  - - B
+    - '0xa6ea1c0'
+  - - C
+    - '0x3b05e39'
+  - - ENBL
+    - 1
+- tm: 254.5*PER
+  vls:
+  - - A
+    - '0x25ac45a'
+  - - B
+    - '0xde85eb9'
+  - - C
+    - '0x39a4472'
+  - - ENBL
+    - 1
+- tm: 255.5*PER
+  vls:
+  - - A
+    - '0xbbe8f88'
+  - - B
+    - '0x2ff7c0f'
+  - - C
+    - '0x2155a41'
+  - - ENBL
+    - 0
+- tm: 256.5*PER
+  vls:
+  - - A
+    - '0x88043e5'
+  - - B
+    - '0xd885bba'
+  - - C
+    - '0x36c2a4c'
+  - - ENBL
+    - 1
+- tm: 257.5*PER
+  vls:
+  - - A
+    - '0x4b6ea01'
+  - - B
+    - '0x7ac5fe'
+  - - C
+    - '0x6e7c0c6'
+  - - ENBL
+    - 0
+- tm: 258.5*PER
+  vls:
+  - - A
+    - '0xd670a83'
+  - - B
+    - '0xaf2529c'
+  - - C
+    - '0x9bc03e2'
+  - - ENBL
+    - 1
+- tm: 259.5*PER
+  vls:
+  - - A
+    - '0x3b1d74'
+  - - B
+    - '0xfe339ec'
+  - - C
+    - '0x469d3e7'
+  - - ENBL
+    - 1
+- tm: 260.5*PER
+  vls:
+  - - A
+    - '0x258ecec'
+  - - B
+    - '0x15bf54d'
+  - - C
+    - '0xdf0c841'
+  - - ENBL
+    - 1
+- tm: 261.5*PER
+  vls:
+  - - A
+    - '0xcf4b185'
+  - - B
+    - '0xe36b075'
+  - - C
+    - '0xce5915e'
+  - - ENBL
+    - 0
+- tm: 262.5*PER
+  vls:
+  - - A
+    - '0xd38cadc'
+  - - B
+    - '0x73790df'
+  - - C
+    - '0xbea7f23'
+  - - ENBL
+    - 0
+- tm: 263.5*PER
+  vls:
+  - - A
+    - '0xf306dc0'
+  - - B
+    - '0x23b6bd8'
+  - - C
+    - '0xcb348bf'
+  - - ENBL
+    - 1
+- tm: 264.5*PER
+  vls:
+  - - A
+    - '0x41b79d3'
+  - - B
+    - '0x5b1196f'
+  - - C
+    - '0xd9959a6'
+  - - ENBL
+    - 0
+- tm: 265.5*PER
+  vls:
+  - - A
+    - '0x7c9df94'
+  - - B
+    - '0xe5f31be'
+  - - C
+    - '0xc147eea'
+  - - ENBL
+    - 1
+- tm: 266.5*PER
+  vls:
+  - - A
+    - '0x906b630'
+  - - B
+    - '0xfb3e719'
+  - - C
+    - '0x6df8ccf'
+  - - ENBL
+    - 1
+- tm: 267.5*PER
+  vls:
+  - - A
+    - '0x5d3c620'
+  - - B
+    - '0xe37d373'
+  - - C
+    - '0x6e08d51'
+  - - ENBL
+    - 1
+- tm: 268.5*PER
+  vls:
+  - - A
+    - '0x5052aa3'
+  - - B
+    - '0xa7be99a'
+  - - C
+    - '0x1e0b4ee'
+  - - ENBL
+    - 0
+- tm: 269.5*PER
+  vls:
+  - - A
+    - '0xd1d42a6'
+  - - B
+    - '0x983ca1b'
+  - - C
+    - '0xcc5aad8'
+  - - ENBL
+    - 1
+- tm: 270.5*PER
+  vls:
+  - - A
+    - '0xfc559a2'
+  - - B
+    - '0x434cbf2'
+  - - C
+    - '0xb0e04e9'
+  - - ENBL
+    - 0
+- tm: 271.5*PER
+  vls:
+  - - A
+    - '0x8de1c74'
+  - - B
+    - '0x9c76df5'
+  - - C
+    - '0xbf97e52'
+  - - ENBL
+    - 1
+- tm: 272.5*PER
+  vls:
+  - - A
+    - '0x2285c6a'
+  - - B
+    - '0x70bcb8e'
+  - - C
+    - '0xad442d8'
+  - - ENBL
+    - 1
+- tm: 273.5*PER
+  vls:
+  - - A
+    - '0x7182a8d'
+  - - B
+    - '0x8935b82'
+  - - C
+    - '0x2d37de8'
+  - - ENBL
+    - 0
+- tm: 274.5*PER
+  vls:
+  - - A
+    - '0x33df56d'
+  - - B
+    - '0x2dedf12'
+  - - C
+    - '0x85cf3a6'
+  - - ENBL
+    - 0
+- tm: 275.5*PER
+  vls:
+  - - A
+    - '0x40d90a1'
+  - - B
+    - '0x5f013c8'
+  - - C
+    - '0x759f1b4'
+  - - ENBL
+    - 0
+- tm: 276.5*PER
+  vls:
+  - - A
+    - '0x9b01f7c'
+  - - B
+    - '0x47b7097'
+  - - C
+    - '0x65505ac'
+  - - ENBL
+    - 1
+- tm: 277.5*PER
+  vls:
+  - - A
+    - '0x217adc6'
+  - - B
+    - '0x93c38b3'
+  - - C
+    - '0x7da8d02'
+  - - ENBL
+    - 1
+- tm: 278.5*PER
+  vls:
+  - - A
+    - '0x3c46411'
+  - - B
+    - '0x90bb348'
+  - - C
+    - '0x3c556a2'
+  - - ENBL
+    - 1
+- tm: 279.5*PER
+  vls:
+  - - A
+    - '0x31c8b78'
+  - - B
+    - '0xb3988b5'
+  - - C
+    - '0x5dcf019'
+  - - ENBL
+    - 0
+- tm: 280.5*PER
+  vls:
+  - - A
+    - '0x12c2339'
+  - - B
+    - '0x6e2d704'
+  - - C
+    - '0xa6b7201'
+  - - ENBL
+    - 1
+- tm: 281.5*PER
+  vls:
+  - - A
+    - '0xf423752'
+  - - B
+    - '0x76b1fd3'
+  - - C
+    - '0x63c2a48'
+  - - ENBL
+    - 0
+- tm: 282.5*PER
+  vls:
+  - - A
+    - '0xb808a67'
+  - - B
+    - '0x6c9fee2'
+  - - C
+    - '0xeed7a24'
+  - - ENBL
+    - 1
+- tm: 283.5*PER
+  vls:
+  - - A
+    - '0xb0fb71'
+  - - B
+    - '0x39935c5'
+  - - C
+    - '0x24496fe'
+  - - ENBL
+    - 0
+- tm: 284.5*PER
+  vls:
+  - - A
+    - '0xce5c429'
+  - - B
+    - '0xb2b8af9'
+  - - C
+    - '0xd690b21'
+  - - ENBL
+    - 0
+- tm: 285.5*PER
+  vls:
+  - - A
+    - '0xa399246'
+  - - B
+    - '0x40f2700'
+  - - C
+    - '0x28e5d0e'
+  - - ENBL
+    - 1
+- tm: 286.5*PER
+  vls:
+  - - A
+    - '0x69da8a2'
+  - - B
+    - '0xbc7b3b1'
+  - - C
+    - '0xde45139'
+  - - ENBL
+    - 0
+- tm: 287.5*PER
+  vls:
+  - - A
+    - '0xe2dd81a'
+  - - B
+    - '0xc28cb59'
+  - - C
+    - '0xcd9cb03'
+  - - ENBL
+    - 0
+- tm: 288.5*PER
+  vls:
+  - - A
+    - '0x33fba0d'
+  - - B
+    - '0xb494a73'
+  - - C
+    - '0xda89152'
+  - - ENBL
+    - 1
+- tm: 289.5*PER
+  vls:
+  - - A
+    - '0x5ff0066'
+  - - B
+    - '0x8535dcf'
+  - - C
+    - '0xb76d454'
+  - - ENBL
+    - 1
+- tm: 290.5*PER
+  vls:
+  - - A
+    - '0x2312ec6'
+  - - B
+    - '0xe6c4b8f'
+  - - C
+    - '0xf8a7551'
+  - - ENBL
+    - 1
+- tm: 291.5*PER
+  vls:
+  - - A
+    - '0x9a7ef9e'
+  - - B
+    - '0x3cd73b4'
+  - - C
+    - '0xb903ce2'
+  - - ENBL
+    - 0
+- tm: 292.5*PER
+  vls:
+  - - A
+    - '0x3632ffc'
+  - - B
+    - '0xdc8fe9e'
+  - - C
+    - '0x9e03793'
+  - - ENBL
+    - 0
+- tm: 293.5*PER
+  vls:
+  - - A
+    - '0x94b431d'
+  - - B
+    - '0xb3a8d61'
+  - - C
+    - '0x975a855'
+  - - ENBL
+    - 0
+- tm: 294.5*PER
+  vls:
+  - - A
+    - '0x5bfe6fb'
+  - - B
+    - '0x9541240'
+  - - C
+    - '0xba4a204'
+  - - ENBL
+    - 1
+- tm: 295.5*PER
+  vls:
+  - - A
+    - '0x5761a86'
+  - - B
+    - '0x2ea1733'
+  - - C
+    - '0x4b9a6c8'
+  - - ENBL
+    - 0
+- tm: 296.5*PER
+  vls:
+  - - A
+    - '0x2a1b961'
+  - - B
+    - '0xc993245'
+  - - C
+    - '0xaf1cac6'
+  - - ENBL
+    - 1
+- tm: 297.5*PER
+  vls:
+  - - A
+    - '0x1cbd152'
+  - - B
+    - '0xe68ee56'
+  - - C
+    - '0x39be217'
+  - - ENBL
+    - 0
+- tm: 298.5*PER
+  vls:
+  - - A
+    - '0x11b36a9'
+  - - B
+    - '0x6ddc74e'
+  - - C
+    - '0xa4be2c3'
+  - - ENBL
+    - 1
+- tm: 299.5*PER
+  vls:
+  - - A
+    - '0x8e600ac'
+  - - B
+    - '0xce98225'
+  - - C
+    - '0x8b16bb0'
+  - - ENBL
+    - 1
+- tm: 300.5*PER
+  vls:
+  - - A
+    - '0x9f0992'
+  - - B
+    - '0xf89a724'
+  - - C
+    - '0x7089026'
+  - - ENBL
+    - 1
+- tm: 301.5*PER
+  vls:
+  - - A
+    - '0x57d2b7d'
+  - - B
+    - '0xa524bf3'
+  - - C
+    - '0x17b8b12'
+  - - ENBL
+    - 1
+- tm: 302.5*PER
+  vls:
+  - - A
+    - '0xc2f09'
+  - - B
+    - '0x2061499'
+  - - C
+    - '0xff7746e'
+  - - ENBL
+    - 0
+- tm: 303.5*PER
+  vls:
+  - - A
+    - '0x1f1baf6'
+  - - B
+    - '0x6875944'
+  - - C
+    - '0x4d2f4ed'
+  - - ENBL
+    - 1
+- tm: 304.5*PER
+  vls:
+  - - A
+    - '0x44d988f'
+  - - B
+    - '0x90a6957'
+  - - C
+    - '0x98e5f5a'
+  - - ENBL
+    - 1
+- tm: 305.5*PER
+  vls:
+  - - A
+    - '0x13d2463'
+  - - B
+    - '0xf03b318'
+  - - C
+    - '0x784abeb'
+  - - ENBL
+    - 1
+- tm: 306.5*PER
+  vls:
+  - - A
+    - '0x5ddfe74'
+  - - B
+    - '0xda04896'
+  - - C
+    - '0xd5a2038'
+  - - ENBL
+    - 0
+- tm: 307.5*PER
+  vls:
+  - - A
+    - '0x1769a3'
+  - - B
+    - '0x51d6d6d'
+  - - C
+    - '0x55b25b9'
+  - - ENBL
+    - 0
+- tm: 308.5*PER
+  vls:
+  - - A
+    - '0x7f1e7f8'
+  - - B
+    - '0x8f4c739'
+  - - C
+    - '0xf843fb2'
+  - - ENBL
+    - 1
+- tm: 309.5*PER
+  vls:
+  - - A
+    - '0x8445918'
+  - - B
+    - '0xd308349'
+  - - C
+    - '0x7966a24'
+  - - ENBL
+    - 0
+- tm: 310.5*PER
+  vls:
+  - - A
+    - '0xab647bc'
+  - - B
+    - '0x350cc53'
+  - - C
+    - '0x4beb197'
+  - - ENBL
+    - 1
+- tm: 311.5*PER
+  vls:
+  - - A
+    - '0x82018f'
+  - - B
+    - '0x604c877'
+  - - C
+    - '0x805a391'
+  - - ENBL
+    - 1
+- tm: 312.5*PER
+  vls:
+  - - A
+    - '0xe91014a'
+  - - B
+    - '0x283643b'
+  - - C
+    - '0xbd06096'
+  - - ENBL
+    - 0
+- tm: 313.5*PER
+  vls:
+  - - A
+    - '0x4220eca'
+  - - B
+    - '0x6ce4744'
+  - - C
+    - '0xaf1dbf2'
+  - - ENBL
+    - 1
+- tm: 314.5*PER
+  vls:
+  - - A
+    - '0xd95fd86'
+  - - B
+    - '0x37157ac'
+  - - C
+    - '0x42302b7'
+  - - ENBL
+    - 0
+- tm: 315.5*PER
+  vls:
+  - - A
+    - '0x9687f28'
+  - - B
+    - '0x3c5b3ee'
+  - - C
+    - '0x5b064a0'
+  - - ENBL
+    - 1
+- tm: 316.5*PER
+  vls:
+  - - A
+    - '0x3e87b42'
+  - - B
+    - '0x97933e6'
+  - - C
+    - '0x499006c'
+  - - ENBL
+    - 0
+- tm: 317.5*PER
+  vls:
+  - - A
+    - '0x342f57c'
+  - - B
+    - '0xa405317'
+  - - C
+    - '0x59cf4bb'
+  - - ENBL
+    - 0
+- tm: 318.5*PER
+  vls:
+  - - A
+    - '0x9c1616'
+  - - B
+    - '0x5122961'
+  - - C
+    - '0x65cb60b'
+  - - ENBL
+    - 0
+- tm: 319.5*PER
+  vls:
+  - - A
+    - '0x1635b51'
+  - - B
+    - '0x118e533'
+  - - C
+    - '0xc215e19'
+  - - ENBL
+    - 0
+- tm: 320.5*PER
+  vls:
+  - - A
+    - '0x998d152'
+  - - B
+    - '0xebda5a4'
+  - - C
+    - '0x10c6b5'
+  - - ENBL
+    - 1
+- tm: 321.5*PER
+  vls:
+  - - A
+    - '0xc61b1fb'
+  - - B
+    - '0x4e6ee40'
+  - - C
+    - '0x30bff19'
+  - - ENBL
+    - 0
+- tm: 322.5*PER
+  vls:
+  - - A
+    - '0x7b11691'
+  - - B
+    - '0xfdd2cb4'
+  - - C
+    - '0x8dfc230'
+  - - ENBL
+    - 0
+- tm: 323.5*PER
+  vls:
+  - - A
+    - '0x5536b8d'
+  - - B
+    - '0xfb13bb'
+  - - C
+    - '0x4a18738'
+  - - ENBL
+    - 1
+- tm: 324.5*PER
+  vls:
+  - - A
+    - '0x6f599e7'
+  - - B
+    - '0xf39947a'
+  - - C
+    - '0x2311acf'
+  - - ENBL
+    - 0
+- tm: 325.5*PER
+  vls:
+  - - A
+    - '0xdd12968'
+  - - B
+    - '0xd770f3'
+  - - C
+    - '0x1ca7bd1'
+  - - ENBL
+    - 0
+- tm: 326.5*PER
+  vls:
+  - - A
+    - '0xd2d1274'
+  - - B
+    - '0x280088d'
+  - - C
+    - '0x37e0de0'
+  - - ENBL
+    - 0
+- tm: 327.5*PER
+  vls:
+  - - A
+    - '0x4da88f8'
+  - - B
+    - '0x9a6da5b'
+  - - C
+    - '0x636a75e'
+  - - ENBL
+    - 0
+- tm: 328.5*PER
+  vls:
+  - - A
+    - '0x88b3e9'
+  - - B
+    - '0x58fc034'
+  - - C
+    - '0x20d68ce'
+  - - ENBL
+    - 0
+- tm: 329.5*PER
+  vls:
+  - - A
+    - '0x5c6c32a'
+  - - B
+    - '0x7dabb70'
+  - - C
+    - '0x711e622'
+  - - ENBL
+    - 1
+- tm: 330.5*PER
+  vls:
+  - - A
+    - '0xe05e8c5'
+  - - B
+    - '0x955235a'
+  - - C
+    - '0xfd67059'
+  - - ENBL
+    - 0
+- tm: 331.5*PER
+  vls:
+  - - A
+    - '0xb27c37'
+  - - B
+    - '0x59dde33'
+  - - C
+    - '0x88f931f'
+  - - ENBL
+    - 0
+- tm: 332.5*PER
+  vls:
+  - - A
+    - '0x211d785'
+  - - B
+    - '0xf7b47b6'
+  - - C
+    - '0xcdbd527'
+  - - ENBL
+    - 0
+- tm: 333.5*PER
+  vls:
+  - - A
+    - '0x529d62b'
+  - - B
+    - '0x2aa8e42'
+  - - C
+    - '0xe494f02'
+  - - ENBL
+    - 1
+- tm: 334.5*PER
+  vls:
+  - - A
+    - '0x8b9f859'
+  - - B
+    - '0xbd5a3c0'
+  - - C
+    - '0x2029ab7'
+  - - ENBL
+    - 1
+- tm: 335.5*PER
+  vls:
+  - - A
+    - '0x143ac6'
+  - - B
+    - '0xe5004dd'
+  - - C
+    - '0x3f84e6e'
+  - - ENBL
+    - 1
+- tm: 336.5*PER
+  vls:
+  - - A
+    - '0xde38d7e'
+  - - B
+    - '0xae7c7ae'
+  - - C
+    - '0x2655fa9'
+  - - ENBL
+    - 0
+- tm: 337.5*PER
+  vls:
+  - - A
+    - '0x7a9ac0a'
+  - - B
+    - '0xee8f948'
+  - - C
+    - '0x5f249e4'
+  - - ENBL
+    - 0
+- tm: 338.5*PER
+  vls:
+  - - A
+    - '0x585022a'
+  - - B
+    - '0x4399ec2'
+  - - C
+    - '0xcd41cad'
+  - - ENBL
+    - 1
+- tm: 339.5*PER
+  vls:
+  - - A
+    - '0x36b8abd'
+  - - B
+    - '0xc04f66'
+  - - C
+    - '0xb7e7669'
+  - - ENBL
+    - 0
+- tm: 340.5*PER
+  vls:
+  - - A
+    - '0xaaa57a5'
+  - - B
+    - '0xd3f0b27'
+  - - C
+    - '0xef72d4b'
+  - - ENBL
+    - 0
+- tm: 341.5*PER
+  vls:
+  - - A
+    - '0x8517e50'
+  - - B
+    - '0xc943be4'
+  - - C
+    - '0xeba2561'
+  - - ENBL
+    - 1
+- tm: 342.5*PER
+  vls:
+  - - A
+    - '0x70c6ca3'
+  - - B
+    - '0x31eeb89'
+  - - C
+    - '0x92c226b'
+  - - ENBL
+    - 0
+- tm: 343.5*PER
+  vls:
+  - - A
+    - '0x9edfcc1'
+  - - B
+    - '0xde1a33'
+  - - C
+    - '0xd6f3abb'
+  - - ENBL
+    - 1
+- tm: 344.5*PER
+  vls:
+  - - A
+    - '0xe5c7946'
+  - - B
+    - '0xd4c58a'
+  - - C
+    - '0x1d88ddd'
+  - - ENBL
+    - 1
+- tm: 345.5*PER
+  vls:
+  - - A
+    - '0x231d058'
+  - - B
+    - '0xf14cc62'
+  - - C
+    - '0x88aa6eb'
+  - - ENBL
+    - 1
+- tm: 346.5*PER
+  vls:
+  - - A
+    - '0xcffaea0'
+  - - B
+    - '0x5ee957a'
+  - - C
+    - '0x8899bd3'
+  - - ENBL
+    - 0
+- tm: 347.5*PER
+  vls:
+  - - A
+    - '0x4cace19'
+  - - B
+    - '0x26252dc'
+  - - C
+    - '0xf63c60c'
+  - - ENBL
+    - 1
+- tm: 348.5*PER
+  vls:
+  - - A
+    - '0x4c4006c'
+  - - B
+    - '0x42c1be6'
+  - - C
+    - '0x163e120'
+  - - ENBL
+    - 0
+- tm: 349.5*PER
+  vls:
+  - - A
+    - '0xd5574b'
+  - - B
+    - '0xee84a99'
+  - - C
+    - '0x7c8adb'
+  - - ENBL
+    - 0
+- tm: 350.5*PER
+  vls:
+  - - A
+    - '0xba18649'
+  - - B
+    - '0x3fd3b8'
+  - - C
+    - '0x1b6e777'
+  - - ENBL
+    - 1
+- tm: 351.5*PER
+  vls:
+  - - A
+    - '0xb754c09'
+  - - B
+    - '0x457288a'
+  - - C
+    - '0xddc8991'
+  - - ENBL
+    - 0
+- tm: 352.5*PER
+  vls:
+  - - A
+    - '0xffe797d'
+  - - B
+    - '0x5569dab'
+  - - C
+    - '0xcf1ec7b'
+  - - ENBL
+    - 1
+- tm: 353.5*PER
+  vls:
+  - - A
+    - '0x6ca2239'
+  - - B
+    - '0x29191a6'
+  - - C
+    - '0x9f440f9'
+  - - ENBL
+    - 1
+- tm: 354.5*PER
+  vls:
+  - - A
+    - '0xd54a1ba'
+  - - B
+    - '0xac9c890'
+  - - C
+    - '0xb74d161'
+  - - ENBL
+    - 1
+- tm: 355.5*PER
+  vls:
+  - - A
+    - '0x4a59af5'
+  - - B
+    - '0xeb18731'
+  - - C
+    - '0xc312e04'
+  - - ENBL
+    - 0
+- tm: 356.5*PER
+  vls:
+  - - A
+    - '0x1c02900'
+  - - B
+    - '0x183c57d'
+  - - C
+    - '0x4ef73c2'
+  - - ENBL
+    - 0
+- tm: 357.5*PER
+  vls:
+  - - A
+    - '0xff03170'
+  - - B
+    - '0x633f9e3'
+  - - C
+    - '0x78a268f'
+  - - ENBL
+    - 0
+- tm: 358.5*PER
+  vls:
+  - - A
+    - '0x448bfe1'
+  - - B
+    - '0x269e192'
+  - - C
+    - '0xc8ea69a'
+  - - ENBL
+    - 0
+- tm: 359.5*PER
+  vls:
+  - - A
+    - '0x733f59a'
+  - - B
+    - '0x4d0957f'
+  - - C
+    - '0xf0a57'
+  - - ENBL
+    - 1
+- tm: 360.5*PER
+  vls:
+  - - A
+    - '0x77de52'
+  - - B
+    - '0x883ead0'
+  - - C
+    - '0x424f631'
+  - - ENBL
+    - 0
+- tm: 361.5*PER
+  vls:
+  - - A
+    - '0x54fad64'
+  - - B
+    - '0x39f303d'
+  - - C
+    - '0xefeffc4'
+  - - ENBL
+    - 1
+- tm: 362.5*PER
+  vls:
+  - - A
+    - '0x3f4f287'
+  - - B
+    - '0xf438569'
+  - - C
+    - '0xd99f72d'
+  - - ENBL
+    - 1
+- tm: 363.5*PER
+  vls:
+  - - A
+    - '0xda80dde'
+  - - B
+    - '0x5ffeeea'
+  - - C
+    - '0x6a8877c'
+  - - ENBL
+    - 0
+- tm: 364.5*PER
+  vls:
+  - - A
+    - '0xfe45463'
+  - - B
+    - '0xd60373d'
+  - - C
+    - '0xc30802d'
+  - - ENBL
+    - 1
+- tm: 365.5*PER
+  vls:
+  - - A
+    - '0x7bea8a8'
+  - - B
+    - '0x68c03c1'
+  - - C
+    - '0x42ee9aa'
+  - - ENBL
+    - 0
+- tm: 366.5*PER
+  vls:
+  - - A
+    - '0x7608ea6'
+  - - B
+    - '0x94054de'
+  - - C
+    - '0xe6eca3d'
+  - - ENBL
+    - 1
+- tm: 367.5*PER
+  vls:
+  - - A
+    - '0x8964663'
+  - - B
+    - '0x7691cb9'
+  - - C
+    - '0x31a3cf7'
+  - - ENBL
+    - 1
+- tm: 368.5*PER
+  vls:
+  - - A
+    - '0x6025666'
+  - - B
+    - '0xb6cf3de'
+  - - C
+    - '0x79e1fd9'
+  - - ENBL
+    - 1
+- tm: 369.5*PER
+  vls:
+  - - A
+    - '0x30d2ec9'
+  - - B
+    - '0x77041b'
+  - - C
+    - '0x92abf1f'
+  - - ENBL
+    - 1
+- tm: 370.5*PER
+  vls:
+  - - A
+    - '0x8c0d13'
+  - - B
+    - '0x7b60049'
+  - - C
+    - '0xd23c564'
+  - - ENBL
+    - 1
+- tm: 371.5*PER
+  vls:
+  - - A
+    - '0x2dc04d3'
+  - - B
+    - '0x2012228'
+  - - C
+    - '0x1a5632e'
+  - - ENBL
+    - 0
+- tm: 372.5*PER
+  vls:
+  - - A
+    - '0x96c0304'
+  - - B
+    - '0x220746c'
+  - - C
+    - '0x4ea98ba'
+  - - ENBL
+    - 0
+- tm: 373.5*PER
+  vls:
+  - - A
+    - '0xe29b08c'
+  - - B
+    - '0xe753ebb'
+  - - C
+    - '0x7f370bf'
+  - - ENBL
+    - 1
+- tm: 374.5*PER
+  vls:
+  - - A
+    - '0x8579adc'
+  - - B
+    - '0xb984800'
+  - - C
+    - '0xd5a341b'
+  - - ENBL
+    - 0
+- tm: 375.5*PER
+  vls:
+  - - A
+    - '0x36dc679'
+  - - B
+    - '0xb495548'
+  - - C
+    - '0xbecf0c0'
+  - - ENBL
+    - 1
+- tm: 376.5*PER
+  vls:
+  - - A
+    - '0xa6276c9'
+  - - B
+    - '0xb0f94bb'
+  - - C
+    - '0x6dae454'
+  - - ENBL
+    - 0
+- tm: 377.5*PER
+  vls:
+  - - A
+    - '0xf596d92'
+  - - B
+    - '0x8819341'
+  - - C
+    - '0x5a3a9b'
+  - - ENBL
+    - 1
+- tm: 378.5*PER
+  vls:
+  - - A
+    - '0xdcbdfe6'
+  - - B
+    - '0xae5fdcb'
+  - - C
+    - '0x24b6b67'
+  - - ENBL
+    - 0
+- tm: 379.5*PER
+  vls:
+  - - A
+    - '0xd6f8e84'
+  - - B
+    - '0x9e93193'
+  - - C
+    - '0x275bbf8'
+  - - ENBL
+    - 1
+- tm: 380.5*PER
+  vls:
+  - - A
+    - '0xdb7990'
+  - - B
+    - '0xbb62bd1'
+  - - C
+    - '0x802ccf7'
+  - - ENBL
+    - 0
+- tm: 381.5*PER
+  vls:
+  - - A
+    - '0xed04c66'
+  - - B
+    - '0xc03750b'
+  - - C
+    - '0x41e5a5d'
+  - - ENBL
+    - 0
+- tm: 382.5*PER
+  vls:
+  - - A
+    - '0x7c8a0ac'
+  - - B
+    - '0x581ee7'
+  - - C
+    - '0x9ba8d55'
+  - - ENBL
+    - 0
+- tm: 383.5*PER
+  vls:
+  - - A
+    - '0x3e61013'
+  - - B
+    - '0x50faac1'
+  - - C
+    - '0x87c56f6'
+  - - ENBL
+    - 1
+- tm: 384.5*PER
+  vls:
+  - - A
+    - '0x274846'
+  - - B
+    - '0x9241b7e'
+  - - C
+    - '0x730b07b'
+  - - ENBL
+    - 1
+- tm: 385.5*PER
+  vls:
+  - - A
+    - '0xc2804ce'
+  - - B
+    - '0xe8334ba'
+  - - C
+    - '0x5705603'
+  - - ENBL
+    - 1
+- tm: 386.5*PER
+  vls:
+  - - A
+    - '0x386ef95'
+  - - B
+    - '0x9bae401'
+  - - C
+    - '0xd02f9e'
+  - - ENBL
+    - 1
+- tm: 387.5*PER
+  vls:
+  - - A
+    - '0xb35a8de'
+  - - B
+    - '0xfe183d0'
+  - - C
+    - '0x6d5c287'
+  - - ENBL
+    - 0
+- tm: 388.5*PER
+  vls:
+  - - A
+    - '0xea002f3'
+  - - B
+    - '0x8290f39'
+  - - C
+    - '0xbd94509'
+  - - ENBL
+    - 0
+- tm: 389.5*PER
+  vls:
+  - - A
+    - '0x19b3426'
+  - - B
+    - '0x5e75bd5'
+  - - C
+    - '0xea068ba'
+  - - ENBL
+    - 0
+- tm: 390.5*PER
+  vls:
+  - - A
+    - '0xee8eb1b'
+  - - B
+    - '0x777eff8'
+  - - C
+    - '0xd1262cc'
+  - - ENBL
+    - 0
+- tm: 391.5*PER
+  vls:
+  - - A
+    - '0xd4cfc3c'
+  - - B
+    - '0x22210d7'
+  - - C
+    - '0xae6d4bc'
+  - - ENBL
+    - 0
+- tm: 392.5*PER
+  vls:
+  - - A
+    - '0xb888d02'
+  - - B
+    - '0x3a028d2'
+  - - C
+    - '0xaaccb15'
+  - - ENBL
+    - 0
+- tm: 393.5*PER
+  vls:
+  - - A
+    - '0x9738bfb'
+  - - B
+    - '0x17c5da8'
+  - - C
+    - '0x41d7b79'
+  - - ENBL
+    - 1
+- tm: 394.5*PER
+  vls:
+  - - A
+    - '0x222eece'
+  - - B
+    - '0x20176db'
+  - - C
+    - '0xb9e861c'
+  - - ENBL
+    - 0
+- tm: 395.5*PER
+  vls:
+  - - A
+    - '0x98b5e57'
+  - - B
+    - '0x1abfe6b'
+  - - C
+    - '0xe740c7'
+  - - ENBL
+    - 1
+- tm: 396.5*PER
+  vls:
+  - - A
+    - '0xa4465f1'
+  - - B
+    - '0x2446b39'
+  - - C
+    - '0x9c2ca93'
+  - - ENBL
+    - 1
+- tm: 397.5*PER
+  vls:
+  - - A
+    - '0x82f5546'
+  - - B
+    - '0x6ab1f2'
+  - - C
+    - '0xc668508'
+  - - ENBL
+    - 0
+- tm: 398.5*PER
+  vls:
+  - - A
+    - '0xe057776'
+  - - B
+    - '0x5b36d6a'
+  - - C
+    - '0x61901e6'
+  - - ENBL
+    - 1
+- tm: 399.5*PER
+  vls:
+  - - A
+    - '0xd091714'
+  - - B
+    - '0x9230a15'
+  - - C
+    - '0x7fcfcda'
+  - - ENBL
+    - 1
+- tm: 400.5*PER
+  vls:
+  - - A
+    - '0x9268004'
+  - - B
+    - '0x8364a70'
+  - - C
+    - '0x69f35da'
+  - - ENBL
+    - 0
+- tm: 401.5*PER
+  vls:
+  - - A
+    - '0xeed9797'
+  - - B
+    - '0xdbef219'
+  - - C
+    - '0x71c7bd6'
+  - - ENBL
+    - 1
+- tm: 402.5*PER
+  vls:
+  - - A
+    - '0xf3d05e5'
+  - - B
+    - '0x47cd73e'
+  - - C
+    - '0x5697ebd'
+  - - ENBL
+    - 0
+- tm: 403.5*PER
+  vls:
+  - - A
+    - '0xac1cc90'
+  - - B
+    - '0x1fe4ed6'
+  - - C
+    - '0xe9a39cc'
+  - - ENBL
+    - 0
+- tm: 404.5*PER
+  vls:
+  - - A
+    - '0xaf02ecd'
+  - - B
+    - '0x53cdfee'
+  - - C
+    - '0x6013e02'
+  - - ENBL
+    - 1
+- tm: 405.5*PER
+  vls:
+  - - A
+    - '0x13e5cf6'
+  - - B
+    - '0xc407e2a'
+  - - C
+    - '0x7a76c58'
+  - - ENBL
+    - 1
+- tm: 406.5*PER
+  vls:
+  - - A
+    - '0x6a0f709'
+  - - B
+    - '0x4cd613c'
+  - - C
+    - '0xd065af7'
+  - - ENBL
+    - 1
+- tm: 407.5*PER
+  vls:
+  - - A
+    - '0xc8cb7d4'
+  - - B
+    - '0x6b7e88'
+  - - C
+    - '0xfc75354'
+  - - ENBL
+    - 1
+- tm: 408.5*PER
+  vls:
+  - - A
+    - '0x729d8fd'
+  - - B
+    - '0x63b8bc3'
+  - - C
+    - '0x6917397'
+  - - ENBL
+    - 0
+- tm: 409.5*PER
+  vls:
+  - - A
+    - '0x906e69a'
+  - - B
+    - '0xe4fa4f2'
+  - - C
+    - '0xbfed6be'
+  - - ENBL
+    - 0
+- tm: 410.5*PER
+  vls:
+  - - A
+    - '0x1475d76'
+  - - B
+    - '0x401b99a'
+  - - C
+    - '0x372a6a1'
+  - - ENBL
+    - 0
+- tm: 411.5*PER
+  vls:
+  - - A
+    - '0x2552fbf'
+  - - B
+    - '0x884a2af'
+  - - C
+    - '0x5319ccf'
+  - - ENBL
+    - 1
+- tm: 412.5*PER
+  vls:
+  - - A
+    - '0x4cc6082'
+  - - B
+    - '0xd713197'
+  - - C
+    - '0xf7dffe0'
+  - - ENBL
+    - 1
+- tm: 413.5*PER
+  vls:
+  - - A
+    - '0x352ea75'
+  - - B
+    - '0x6e73b7f'
+  - - C
+    - '0xeef8b47'
+  - - ENBL
+    - 1
+- tm: 414.5*PER
+  vls:
+  - - A
+    - '0x4b6ae0a'
+  - - B
+    - '0x2e39b4'
+  - - C
+    - '0x342eedf'
+  - - ENBL
+    - 1
+- tm: 415.5*PER
+  vls:
+  - - A
+    - '0xf96eaff'
+  - - B
+    - '0xe05474e'
+  - - C
+    - '0x16cfd29'
+  - - ENBL
+    - 1
+- tm: 416.5*PER
+  vls:
+  - - A
+    - '0x1ce5521'
+  - - B
+    - '0xa7f4751'
+  - - C
+    - '0x20eb965'
+  - - ENBL
+    - 1
+- tm: 417.5*PER
+  vls:
+  - - A
+    - '0x112154c'
+  - - B
+    - '0x8df80a8'
+  - - C
+    - '0x62fb60e'
+  - - ENBL
+    - 1
+- tm: 418.5*PER
+  vls:
+  - - A
+    - '0x365ee1e'
+  - - B
+    - '0x503a597'
+  - - C
+    - '0x28bb15c'
+  - - ENBL
+    - 1
+- tm: 419.5*PER
+  vls:
+  - - A
+    - '0x40368a'
+  - - B
+    - '0x28f58ad'
+  - - C
+    - '0xb2bf5b5'
+  - - ENBL
+    - 0
+- tm: 420.5*PER
+  vls:
+  - - A
+    - '0xc9dc3e'
+  - - B
+    - '0xe39992'
+  - - C
+    - '0x3b3eb0b'
+  - - ENBL
+    - 0
+- tm: 421.5*PER
+  vls:
+  - - A
+    - '0x90c1222'
+  - - B
+    - '0xfc3dfe2'
+  - - C
+    - '0xe22d1ab'
+  - - ENBL
+    - 0
+- tm: 422.5*PER
+  vls:
+  - - A
+    - '0xa8d15ff'
+  - - B
+    - '0xc512b09'
+  - - C
+    - '0xb574fd5'
+  - - ENBL
+    - 0
+- tm: 423.5*PER
+  vls:
+  - - A
+    - '0xb3576f0'
+  - - B
+    - '0x14a7dd8'
+  - - C
+    - '0xcc11f70'
+  - - ENBL
+    - 0
+- tm: 424.5*PER
+  vls:
+  - - A
+    - '0xda615d8'
+  - - B
+    - '0x83653eb'
+  - - C
+    - '0x27b012a'
+  - - ENBL
+    - 0
+- tm: 425.5*PER
+  vls:
+  - - A
+    - '0xdd51cb'
+  - - B
+    - '0x5942beb'
+  - - C
+    - '0x9ef4ce8'
+  - - ENBL
+    - 0
+- tm: 426.5*PER
+  vls:
+  - - A
+    - '0x84d16be'
+  - - B
+    - '0xd1fbf87'
+  - - C
+    - '0x855eecd'
+  - - ENBL
+    - 1
+- tm: 427.5*PER
+  vls:
+  - - A
+    - '0xc827b0e'
+  - - B
+    - '0xbffb6c5'
+  - - C
+    - '0x2c9aaa4'
+  - - ENBL
+    - 0
+- tm: 428.5*PER
+  vls:
+  - - A
+    - '0xb4c2b19'
+  - - B
+    - '0xc680323'
+  - - C
+    - '0x6d2db9e'
+  - - ENBL
+    - 0
+- tm: 429.5*PER
+  vls:
+  - - A
+    - '0x6befa14'
+  - - B
+    - '0x4c24c5a'
+  - - C
+    - '0x3ea485f'
+  - - ENBL
+    - 0
+- tm: 430.5*PER
+  vls:
+  - - A
+    - '0x4814dc4'
+  - - B
+    - '0xce56ee2'
+  - - C
+    - '0x943635c'
+  - - ENBL
+    - 1
+- tm: 431.5*PER
+  vls:
+  - - A
+    - '0x8dd19d7'
+  - - B
+    - '0x6aede47'
+  - - C
+    - '0xe820ba0'
+  - - ENBL
+    - 0
+- tm: 432.5*PER
+  vls:
+  - - A
+    - '0x47b9c18'
+  - - B
+    - '0xbe4349e'
+  - - C
+    - '0xb733640'
+  - - ENBL
+    - 0
+- tm: 433.5*PER
+  vls:
+  - - A
+    - '0x18d2e69'
+  - - B
+    - '0xd6de887'
+  - - C
+    - '0xa6e915b'
+  - - ENBL
+    - 0
+- tm: 434.5*PER
+  vls:
+  - - A
+    - '0x292268c'
+  - - B
+    - '0xc0a800'
+  - - C
+    - '0xdb8bf02'
+  - - ENBL
+    - 0
+- tm: 435.5*PER
+  vls:
+  - - A
+    - '0xf719217'
+  - - B
+    - '0xc0a83d8'
+  - - C
+    - '0x4120010'
+  - - ENBL
+    - 0
+- tm: 436.5*PER
+  vls:
+  - - A
+    - '0xcee6c94'
+  - - B
+    - '0xff31944'
+  - - C
+    - '0x383a144'
+  - - ENBL
+    - 1
+- tm: 437.5*PER
+  vls:
+  - - A
+    - '0x4e2e744'
+  - - B
+    - '0x19a55fa'
+  - - C
+    - '0x1a6bc3b'
+  - - ENBL
+    - 0
+- tm: 438.5*PER
+  vls:
+  - - A
+    - '0x710733f'
+  - - B
+    - '0x994902c'
+  - - C
+    - '0x1ab5ffe'
+  - - ENBL
+    - 0
+- tm: 439.5*PER
+  vls:
+  - - A
+    - '0xb452931'
+  - - B
+    - '0xe52fb08'
+  - - C
+    - '0x93547e4'
+  - - ENBL
+    - 1
+- tm: 440.5*PER
+  vls:
+  - - A
+    - '0x6b8bae5'
+  - - B
+    - '0x2306bcc'
+  - - C
+    - '0xb5bb3b2'
+  - - ENBL
+    - 0
+- tm: 441.5*PER
+  vls:
+  - - A
+    - '0x3bbc81c'
+  - - B
+    - '0x7a67fcc'
+  - - C
+    - '0x54e9685'
+  - - ENBL
+    - 1
+- tm: 442.5*PER
+  vls:
+  - - A
+    - '0x5d1139a'
+  - - B
+    - '0x1ff934c'
+  - - C
+    - '0x85456'
+  - - ENBL
+    - 1
+- tm: 443.5*PER
+  vls:
+  - - A
+    - '0xe30aa42'
+  - - B
+    - '0x7d6e045'
+  - - C
+    - '0x16973ae'
+  - - ENBL
+    - 1
+- tm: 444.5*PER
+  vls:
+  - - A
+    - '0x19e390b'
+  - - B
+    - '0xc4f6271'
+  - - C
+    - '0xcc406a6'
+  - - ENBL
+    - 1
+- tm: 445.5*PER
+  vls:
+  - - A
+    - '0xd183808'
+  - - B
+    - '0x44d22a4'
+  - - C
+    - '0x7290710'
+  - - ENBL
+    - 0
+- tm: 446.5*PER
+  vls:
+  - - A
+    - '0x6be0755'
+  - - B
+    - '0xeb9a539'
+  - - C
+    - '0x23a3e25'
+  - - ENBL
+    - 1
+- tm: 447.5*PER
+  vls:
+  - - A
+    - '0x4fb0b'
+  - - B
+    - '0xa1d02d4'
+  - - C
+    - '0x853ed27'
+  - - ENBL
+    - 0
+- tm: 448.5*PER
+  vls:
+  - - A
+    - '0x3e6a210'
+  - - B
+    - '0x590c01c'
+  - - C
+    - '0x26a9d98'
+  - - ENBL
+    - 0
+- tm: 449.5*PER
+  vls:
+  - - A
+    - '0xe7d8fb2'
+  - - B
+    - '0x6fb0f1c'
+  - - C
+    - '0x4ef062'
+  - - ENBL
+    - 0
+- tm: 450.5*PER
+  vls:
+  - - A
+    - '0x5cbfc83'
+  - - B
+    - '0x5415a04'
+  - - C
+    - '0xc066972'
+  - - ENBL
+    - 0
+- tm: 451.5*PER
+  vls:
+  - - A
+    - '0xbf29d2b'
+  - - B
+    - '0x3161b01'
+  - - C
+    - '0x1b607a8'
+  - - ENBL
+    - 0
+- tm: 452.5*PER
+  vls:
+  - - A
+    - '0xbdfb497'
+  - - B
+    - '0x28f20e4'
+  - - C
+    - '0x903d35c'
+  - - ENBL
+    - 0
+- tm: 453.5*PER
+  vls:
+  - - A
+    - '0xa145383'
+  - - B
+    - '0x6d64e7a'
+  - - C
+    - '0xf17dc31'
+  - - ENBL
+    - 0
+- tm: 454.5*PER
+  vls:
+  - - A
+    - '0xcc735e1'
+  - - B
+    - '0xf4f31a2'
+  - - C
+    - '0x996b813'
+  - - ENBL
+    - 0
+- tm: 455.5*PER
+  vls:
+  - - A
+    - '0xc516a51'
+  - - B
+    - '0x1f893d0'
+  - - C
+    - '0x7de7f42'
+  - - ENBL
+    - 0
+- tm: 456.5*PER
+  vls:
+  - - A
+    - '0x8d394c6'
+  - - B
+    - '0x355695e'
+  - - C
+    - '0xd14317c'
+  - - ENBL
+    - 0
+- tm: 457.5*PER
+  vls:
+  - - A
+    - '0x9e93f6c'
+  - - B
+    - '0xf326303'
+  - - C
+    - '0x6060f3b'
+  - - ENBL
+    - 1
+- tm: 458.5*PER
+  vls:
+  - - A
+    - '0x538236'
+  - - B
+    - '0x65ea48f'
+  - - C
+    - '0xca27330'
+  - - ENBL
+    - 0
+- tm: 459.5*PER
+  vls:
+  - - A
+    - '0x5716517'
+  - - B
+    - '0xe969fb6'
+  - - C
+    - '0x6dd54cb'
+  - - ENBL
+    - 0
+- tm: 460.5*PER
+  vls:
+  - - A
+    - '0x499c015'
+  - - B
+    - '0x14942fc'
+  - - C
+    - '0x8e2b5c7'
+  - - ENBL
+    - 0
+- tm: 461.5*PER
+  vls:
+  - - A
+    - '0x66a4e1f'
+  - - B
+    - '0x2b217fb'
+  - - C
+    - '0xd581c03'
+  - - ENBL
+    - 1
+- tm: 462.5*PER
+  vls:
+  - - A
+    - '0x9817d25'
+  - - B
+    - '0xc046e9b'
+  - - C
+    - '0x8ef141a'
+  - - ENBL
+    - 0
+- tm: 463.5*PER
+  vls:
+  - - A
+    - '0xc8738f3'
+  - - B
+    - '0x761b9c9'
+  - - C
+    - '0x70c200c'
+  - - ENBL
+    - 0
+- tm: 464.5*PER
+  vls:
+  - - A
+    - '0x8951d39'
+  - - B
+    - '0xda36468'
+  - - C
+    - '0xc01558b'
+  - - ENBL
+    - 1
+- tm: 465.5*PER
+  vls:
+  - - A
+    - '0xb8f66a4'
+  - - B
+    - '0x73cc914'
+  - - C
+    - '0xbe5fbc2'
+  - - ENBL
+    - 0
+- tm: 466.5*PER
+  vls:
+  - - A
+    - '0xe41217e'
+  - - B
+    - '0xc77c44c'
+  - - C
+    - '0x8ed9771'
+  - - ENBL
+    - 0
+- tm: 467.5*PER
+  vls:
+  - - A
+    - '0x8e1fbd9'
+  - - B
+    - '0xb903f11'
+  - - C
+    - '0x303ca1d'
+  - - ENBL
+    - 0
+- tm: 468.5*PER
+  vls:
+  - - A
+    - '0x3dbf4fd'
+  - - B
+    - '0xf8dd089'
+  - - C
+    - '0x6f3b6fa'
+  - - ENBL
+    - 0
+- tm: 469.5*PER
+  vls:
+  - - A
+    - '0x7fb1ac6'
+  - - B
+    - '0x45def5b'
+  - - C
+    - '0xe6372f4'
+  - - ENBL
+    - 0
+- tm: 470.5*PER
+  vls:
+  - - A
+    - '0xae9555'
+  - - B
+    - '0xc6592aa'
+  - - C
+    - '0x598183d'
+  - - ENBL
+    - 0
+- tm: 471.5*PER
+  vls:
+  - - A
+    - '0xbd7a505'
+  - - B
+    - '0xe88130b'
+  - - C
+    - '0x757e522'
+  - - ENBL
+    - 0
+- tm: 472.5*PER
+  vls:
+  - - A
+    - '0xd92f977'
+  - - B
+    - '0x9da9065'
+  - - C
+    - '0x28ead8d'
+  - - ENBL
+    - 0
+- tm: 473.5*PER
+  vls:
+  - - A
+    - '0xc56629c'
+  - - B
+    - '0x34be6de'
+  - - C
+    - '0x6e662b2'
+  - - ENBL
+    - 1
+- tm: 474.5*PER
+  vls:
+  - - A
+    - '0x914aad8'
+  - - B
+    - '0x64ad8cd'
+  - - C
+    - '0xe945e9'
+  - - ENBL
+    - 0
+- tm: 475.5*PER
+  vls:
+  - - A
+    - '0x67212b9'
+  - - B
+    - '0x38c4bcd'
+  - - C
+    - '0xcd852ea'
+  - - ENBL
+    - 1
+- tm: 476.5*PER
+  vls:
+  - - A
+    - '0xbc3346b'
+  - - B
+    - '0x30f8df8'
+  - - C
+    - '0x9061fad'
+  - - ENBL
+    - 1
+- tm: 477.5*PER
+  vls:
+  - - A
+    - '0x6c456bf'
+  - - B
+    - '0x3461d5b'
+  - - C
+    - '0x9fc3d7'
+  - - ENBL
+    - 0
+- tm: 478.5*PER
+  vls:
+  - - A
+    - '0xb2fe4fc'
+  - - B
+    - '0x440ea5'
+  - - C
+    - '0x724467b'
+  - - ENBL
+    - 1
+- tm: 479.5*PER
+  vls:
+  - - A
+    - '0xb95bf2e'
+  - - B
+    - '0xaf698a5'
+  - - C
+    - '0x9ca99ac'
+  - - ENBL
+    - 0
+- tm: 480.5*PER
+  vls:
+  - - A
+    - '0x66eef9f'
+  - - B
+    - '0xea7bd40'
+  - - C
+    - '0xdfe4c7a'
+  - - ENBL
+    - 1
+- tm: 481.5*PER
+  vls:
+  - - A
+    - '0x21d37d2'
+  - - B
+    - '0xdd9329f'
+  - - C
+    - '0xf5858bc'
+  - - ENBL
+    - 0
+- tm: 482.5*PER
+  vls:
+  - - A
+    - '0x1606f8c'
+  - - B
+    - '0x7e08e34'
+  - - C
+    - '0xf81a1eb'
+  - - ENBL
+    - 0
+- tm: 483.5*PER
+  vls:
+  - - A
+    - '0x963ab5d'
+  - - B
+    - '0xa0fa6a2'
+  - - C
+    - '0x729f32f'
+  - - ENBL
+    - 0
+- tm: 484.5*PER
+  vls:
+  - - A
+    - '0xef900fb'
+  - - B
+    - '0x88e2003'
+  - - C
+    - '0x8324c23'
+  - - ENBL
+    - 1
+- tm: 485.5*PER
+  vls:
+  - - A
+    - '0x82283ae'
+  - - B
+    - '0x368a58'
+  - - C
+    - '0xf56806'
+  - - ENBL
+    - 1
+- tm: 486.5*PER
+  vls:
+  - - A
+    - '0xcc31d1d'
+  - - B
+    - '0x7d3aed3'
+  - - C
+    - '0xa3a3048'
+  - - ENBL
+    - 0
+- tm: 487.5*PER
+  vls:
+  - - A
+    - '0x3d56ac8'
+  - - B
+    - '0xb93ac7e'
+  - - C
+    - '0x1d19df8'
+  - - ENBL
+    - 0
+- tm: 488.5*PER
+  vls:
+  - - A
+    - '0x6b89332'
+  - - B
+    - '0xb3aa58e'
+  - - C
+    - '0xef6855e'
+  - - ENBL
+    - 1
+- tm: 489.5*PER
+  vls:
+  - - A
+    - '0xdedbf20'
+  - - B
+    - '0x341a418'
+  - - C
+    - '0x7727bd6'
+  - - ENBL
+    - 0
+- tm: 490.5*PER
+  vls:
+  - - A
+    - '0x92936e'
+  - - B
+    - '0x6a1e5eb'
+  - - C
+    - '0xd435846'
+  - - ENBL
+    - 0
+- tm: 491.5*PER
+  vls:
+  - - A
+    - '0x33bfb0e'
+  - - B
+    - '0x46ed37b'
+  - - C
+    - '0xbb1e7ce'
+  - - ENBL
+    - 1
+- tm: 492.5*PER
+  vls:
+  - - A
+    - '0x7fda462'
+  - - B
+    - '0x86a45d2'
+  - - C
+    - '0xf6b2ec9'
+  - - ENBL
+    - 0
+- tm: 493.5*PER
+  vls:
+  - - A
+    - '0x25cc1d2'
+  - - B
+    - '0x27bb366'
+  - - C
+    - '0xcb2f0dd'
+  - - ENBL
+    - 1
+- tm: 494.5*PER
+  vls:
+  - - A
+    - '0xb862b8b'
+  - - B
+    - '0xf916b26'
+  - - C
+    - '0x46a841'
+  - - ENBL
+    - 0
+- tm: 495.5*PER
+  vls:
+  - - A
+    - '0x90bcd78'
+  - - B
+    - '0x1112f43'
+  - - C
+    - '0x4b79760'
+  - - ENBL
+    - 0
+- tm: 496.5*PER
+  vls:
+  - - A
+    - '0xb201328'
+  - - B
+    - '0x79d99f5'
+  - - C
+    - '0xf61ab0f'
+  - - ENBL
+    - 0
+- tm: 497.5*PER
+  vls:
+  - - A
+    - '0xaa86a9a'
+  - - B
+    - '0xfe4bd6a'
+  - - C
+    - '0x7e774d2'
+  - - ENBL
+    - 0
+- tm: 498.5*PER
+  vls:
+  - - A
+    - '0x9a8f538'
+  - - B
+    - '0xb79784c'
+  - - C
+    - '0x3fa3cb1'
+  - - ENBL
+    - 0
+- tm: 499.5*PER
+  vls:
+  - - A
+    - '0x77b73ab'
+  - - B
+    - '0xc7d84fb'
+  - - C
+    - '0x1dcebae'
+  - - ENBL
+    - 0
+- tm: 500.5*PER
+  vls:
+  - - A
+    - '0xb879b1a'
+  - - B
+    - '0x985c590'
+  - - C
+    - '0x10d4ece'
+  - - ENBL
+    - 0
+- tm: 501.5*PER
+  vls:
+  - - A
+    - '0x86e8a2a'
+  - - B
+    - '0xb27d832'
+  - - C
+    - '0x2df5e78'
+  - - ENBL
+    - 0
+- tm: 502.5*PER
+  vls:
+  - - A
+    - '0x902c6f3'
+  - - B
+    - '0xea2c086'
+  - - C
+    - '0xe7c4b3'
+  - - ENBL
+    - 1
+- tm: 503.5*PER
+  vls:
+  - - A
+    - '0x7071f9'
+  - - B
+    - '0x61bfac3'
+  - - C
+    - '0x9ff8915'
+  - - ENBL
+    - 0
+- tm: 504.5*PER
+  vls:
+  - - A
+    - '0xb8301c1'
+  - - B
+    - '0xffc086c'
+  - - C
+    - '0xe365476'
+  - - ENBL
+    - 0
+- tm: 505.5*PER
+  vls:
+  - - A
+    - '0xad6279c'
+  - - B
+    - '0xcde8507'
+  - - C
+    - '0xfee41ee'
+  - - ENBL
+    - 0
+- tm: 506.5*PER
+  vls:
+  - - A
+    - '0x2487d73'
+  - - B
+    - '0x72b84be'
+  - - C
+    - '0xa0fc0bf'
+  - - ENBL
+    - 1
+- tm: 507.5*PER
+  vls:
+  - - A
+    - '0xa2e479c'
+  - - B
+    - '0xc46f2c9'
+  - - C
+    - '0x2ce4d64'
+  - - ENBL
+    - 1
+- tm: 508.5*PER
+  vls:
+  - - A
+    - '0x23ce0a0'
+  - - B
+    - '0xd6d5dbd'
+  - - C
+    - '0x3d8dcd9'
+  - - ENBL
+    - 1
+- tm: 509.5*PER
+  vls:
+  - - A
+    - '0x85f9501'
+  - - B
+    - '0xf012dce'
+  - - C
+    - '0xc9847f7'
+  - - ENBL
+    - 1
+- tm: 510.5*PER
+  vls:
+  - - A
+    - '0xb603896'
+  - - B
+    - '0xcab001c'
+  - - C
+    - '0x926576a'
+  - - ENBL
+    - 1
+- tm: 511.5*PER
+  vls:
+  - - A
+    - '0x13d7870'
+  - - B
+    - '0x80fc1b5'
+  - - C
+    - '0xb8cb70a'
+  - - ENBL
+    - 0
+- tm: 512.5*PER
+  vls:
+  - - A
+    - '0x832c938'
+  - - B
+    - '0xcff4ffa'
+  - - C
+    - '0x2b69de5'
+  - - ENBL
+    - 0
+- tm: 513.5*PER
+  vls:
+  - - A
+    - '0x9e45601'
+  - - B
+    - '0x69e7174'
+  - - C
+    - '0x3ee2a5e'
+  - - ENBL
+    - 1
+- tm: 514.5*PER
+  vls:
+  - - A
+    - '0x4f0ee2b'
+  - - B
+    - '0x496465f'
+  - - C
+    - '0x73870ef'
+  - - ENBL
+    - 1
+- tm: 515.5*PER
+  vls:
+  - - A
+    - '0xc052cf8'
+  - - B
+    - '0x1a9d78'
+  - - C
+    - '0x1b59a5c'
+  - - ENBL
+    - 1
+- tm: 516.5*PER
+  vls:
+  - - A
+    - '0x71430fa'
+  - - B
+    - '0x751a93c'
+  - - C
+    - '0x3c31425'
+  - - ENBL
+    - 1
+- tm: 517.5*PER
+  vls:
+  - - A
+    - '0xabc6cf8'
+  - - B
+    - '0xce59c2b'
+  - - C
+    - '0xd0d768a'
+  - - ENBL
+    - 0
+- tm: 518.5*PER
+  vls:
+  - - A
+    - '0x439dc05'
+  - - B
+    - '0x535af8'
+  - - C
+    - '0xb841f97'
+  - - ENBL
+    - 1
+- tm: 519.5*PER
+  vls:
+  - - A
+    - '0x76c8193'
+  - - B
+    - '0xf571e53'
+  - - C
+    - '0x37b7524'
+  - - ENBL
+    - 1
+- tm: 520.5*PER
+  vls:
+  - - A
+    - '0x468f269'
+  - - B
+    - '0x9b0a27b'
+  - - C
+    - '0x89b8386'
+  - - ENBL
+    - 1
+- tm: 521.5*PER
+  vls:
+  - - A
+    - '0xce898d7'
+  - - B
+    - '0xb48c041'
+  - - C
+    - '0x9a10eb2'
+  - - ENBL
+    - 1
+- tm: 522.5*PER
+  vls:
+  - - A
+    - '0x22f54'
+  - - B
+    - '0xa98419e'
+  - - C
+    - '0xc80cd4a'
+  - - ENBL
+    - 1
+- tm: 523.5*PER
+  vls:
+  - - A
+    - '0x9486432'
+  - - B
+    - '0x20b4f90'
+  - - C
+    - '0x6c2c521'
+  - - ENBL
+    - 0
+- tm: 524.5*PER
+  vls:
+  - - A
+    - '0x3db96dd'
+  - - B
+    - '0xfbc51bd'
+  - - C
+    - '0x70d9109'
+  - - ENBL
+    - 0
+- tm: 525.5*PER
+  vls:
+  - - A
+    - '0xb12c031'
+  - - B
+    - '0x6655265'
+  - - C
+    - '0x4567f1f'
+  - - ENBL
+    - 0
+- tm: 526.5*PER
+  vls:
+  - - A
+    - '0x236df03'
+  - - B
+    - '0x91935a'
+  - - C
+    - '0xe0f5c66'
+  - - ENBL
+    - 0
+- tm: 527.5*PER
+  vls:
+  - - A
+    - '0x712cc6b'
+  - - B
+    - '0x73fb30'
+  - - C
+    - '0x12137ed'
+  - - ENBL
+    - 1
+- tm: 528.5*PER
+  vls:
+  - - A
+    - '0xe409a5f'
+  - - B
+    - '0x1359a66'
+  - - C
+    - '0x1c0473c'
+  - - ENBL
+    - 1
+- tm: 529.5*PER
+  vls:
+  - - A
+    - '0x5d67129'
+  - - B
+    - '0x15bc501'
+  - - C
+    - '0x9e7d97c'
+  - - ENBL
+    - 1
+- tm: 530.5*PER
+  vls:
+  - - A
+    - '0xaa0e25b'
+  - - B
+    - '0xc54aae4'
+  - - C
+    - '0xe623cd6'
+  - - ENBL
+    - 1
+- tm: 531.5*PER
+  vls:
+  - - A
+    - '0x2d0bbee'
+  - - B
+    - '0xbf0e8ea'
+  - - C
+    - '0x91c658c'
+  - - ENBL
+    - 0
+- tm: 532.5*PER
+  vls:
+  - - A
+    - '0xe11ead6'
+  - - B
+    - '0x9256ca0'
+  - - C
+    - '0x77ab662'
+  - - ENBL
+    - 1
+- tm: 533.5*PER
+  vls:
+  - - A
+    - '0xb6f0710'
+  - - B
+    - '0x2e3ea'
+  - - C
+    - '0x77708a0'
+  - - ENBL
+    - 1
+- tm: 534.5*PER
+  vls:
+  - - A
+    - '0xb76892a'
+  - - B
+    - '0x49fe1c'
+  - - C
+    - '0xf53eaf8'
+  - - ENBL
+    - 1
+- tm: 535.5*PER
+  vls:
+  - - A
+    - '0x56fe443'
+  - - B
+    - '0x8d9343a'
+  - - C
+    - '0xbcb00ea'
+  - - ENBL
+    - 1
+- tm: 536.5*PER
+  vls:
+  - - A
+    - '0x58498f7'
+  - - B
+    - '0x1457478'
+  - - C
+    - '0xe33b55e'
+  - - ENBL
+    - 0
+- tm: 537.5*PER
+  vls:
+  - - A
+    - '0xc39563e'
+  - - B
+    - '0x68c0ac3'
+  - - C
+    - '0xdb99300'
+  - - ENBL
+    - 1
+- tm: 538.5*PER
+  vls:
+  - - A
+    - '0xdfb24f3'
+  - - B
+    - '0x150d86f'
+  - - C
+    - '0x9867797'
+  - - ENBL
+    - 0
+- tm: 539.5*PER
+  vls:
+  - - A
+    - '0xf351600'
+  - - B
+    - '0x5749636'
+  - - C
+    - '0x27ccab2'
+  - - ENBL
+    - 0
+- tm: 540.5*PER
+  vls:
+  - - A
+    - '0x92e7d25'
+  - - B
+    - '0x278cd64'
+  - - C
+    - '0x1306567'
+  - - ENBL
+    - 0
+- tm: 541.5*PER
+  vls:
+  - - A
+    - '0x954af6c'
+  - - B
+    - '0x4ad3177'
+  - - C
+    - '0xafe431f'
+  - - ENBL
+    - 0
+- tm: 542.5*PER
+  vls:
+  - - A
+    - '0x4902992'
+  - - B
+    - '0xbe930dc'
+  - - C
+    - '0xcfe2ea9'
+  - - ENBL
+    - 1
+- tm: 543.5*PER
+  vls:
+  - - A
+    - '0x6ad91c4'
+  - - B
+    - '0xd0db9d0'
+  - - C
+    - '0x328aac8'
+  - - ENBL
+    - 0
+- tm: 544.5*PER
+  vls:
+  - - A
+    - '0x318034d'
+  - - B
+    - '0x1a7a68a'
+  - - C
+    - '0x93fccec'
+  - - ENBL
+    - 1
+- tm: 545.5*PER
+  vls:
+  - - A
+    - '0x625c5d3'
+  - - B
+    - '0x4d4c98f'
+  - - C
+    - '0xbfcb2b'
+  - - ENBL
+    - 0
+- tm: 546.5*PER
+  vls:
+  - - A
+    - '0x4e491af'
+  - - B
+    - '0x7381650'
+  - - C
+    - '0xf97ea53'
+  - - ENBL
+    - 0
+- tm: 547.5*PER
+  vls:
+  - - A
+    - '0x78ec703'
+  - - B
+    - '0x20f358'
+  - - C
+    - '0xaee3112'
+  - - ENBL
+    - 0
+- tm: 548.5*PER
+  vls:
+  - - A
+    - '0x6d2c345'
+  - - B
+    - '0x8533675'
+  - - C
+    - '0x12354ce'
+  - - ENBL
+    - 0
+- tm: 549.5*PER
+  vls:
+  - - A
+    - '0x9cb61c9'
+  - - B
+    - '0x4e469c5'
+  - - C
+    - '0x35caa9d'
+  - - ENBL
+    - 1
+- tm: 550.5*PER
+  vls:
+  - - A
+    - '0x1f44c64'
+  - - B
+    - '0x9a22878'
+  - - C
+    - '0x9df6932'
+  - - ENBL
+    - 1
+- tm: 551.5*PER
+  vls:
+  - - A
+    - '0xacf5531'
+  - - B
+    - '0x52b43a9'
+  - - C
+    - '0x2bc59b'
+  - - ENBL
+    - 0
+- tm: 552.5*PER
+  vls:
+  - - A
+    - '0xf23565f'
+  - - B
+    - '0x7896e42'
+  - - C
+    - '0x54e6a8'
+  - - ENBL
+    - 1
+- tm: 553.5*PER
+  vls:
+  - - A
+    - '0x2a7f257'
+  - - B
+    - '0x86ed0d8'
+  - - C
+    - '0x5427629'
+  - - ENBL
+    - 0
+- tm: 554.5*PER
+  vls:
+  - - A
+    - '0xcc20a28'
+  - - B
+    - '0x4ab6421'
+  - - C
+    - '0xbe184d6'
+  - - ENBL
+    - 1
+- tm: 555.5*PER
+  vls:
+  - - A
+    - '0xbe45649'
+  - - B
+    - '0xcea92bb'
+  - - C
+    - '0x6e04676'
+  - - ENBL
+    - 0
+- tm: 556.5*PER
+  vls:
+  - - A
+    - '0xe97673f'
+  - - B
+    - '0x6c5585e'
+  - - C
+    - '0x2231099'
+  - - ENBL
+    - 1
+- tm: 557.5*PER
+  vls:
+  - - A
+    - '0xf5fc441'
+  - - B
+    - '0x6c0cb21'
+  - - C
+    - '0xcda5b7'
+  - - ENBL
+    - 0
+- tm: 558.5*PER
+  vls:
+  - - A
+    - '0x2751c7a'
+  - - B
+    - '0x2a9fd02'
+  - - C
+    - '0xc03d02b'
+  - - ENBL
+    - 0
+- tm: 559.5*PER
+  vls:
+  - - A
+    - '0xc50f872'
+  - - B
+    - '0xe464ab2'
+  - - C
+    - '0xac4fd07'
+  - - ENBL
+    - 0
+- tm: 560.5*PER
+  vls:
+  - - A
+    - '0x3fa0bf3'
+  - - B
+    - '0x4c9d855'
+  - - C
+    - '0xdde5245'
+  - - ENBL
+    - 1
+- tm: 561.5*PER
+  vls:
+  - - A
+    - '0x83dccd5'
+  - - B
+    - '0x7ae1498'
+  - - C
+    - '0x34cf565'
+  - - ENBL
+    - 0
+- tm: 562.5*PER
+  vls:
+  - - A
+    - '0x18b1ad5'
+  - - B
+    - '0x507b55f'
+  - - C
+    - '0xfd2db5a'
+  - - ENBL
+    - 0
+- tm: 563.5*PER
+  vls:
+  - - A
+    - '0xe49c80'
+  - - B
+    - '0x3f0f48a'
+  - - C
+    - '0x3840bf9'
+  - - ENBL
+    - 0
+- tm: 564.5*PER
+  vls:
+  - - A
+    - '0x5b38b86'
+  - - B
+    - '0xcb25c6a'
+  - - C
+    - '0xe4af78c'
+  - - ENBL
+    - 1
+- tm: 565.5*PER
+  vls:
+  - - A
+    - '0xd4aa300'
+  - - B
+    - '0x66375db'
+  - - C
+    - '0xd7780e6'
+  - - ENBL
+    - 1
+- tm: 566.5*PER
+  vls:
+  - - A
+    - '0xa184655'
+  - - B
+    - '0x4963cc6'
+  - - C
+    - '0x2f5a76'
+  - - ENBL
+    - 0
+- tm: 567.5*PER
+  vls:
+  - - A
+    - '0xbcf0f5e'
+  - - B
+    - '0xea86a94'
+  - - C
+    - '0x30c2ea8'
+  - - ENBL
+    - 1
+- tm: 568.5*PER
+  vls:
+  - - A
+    - '0xf282bc1'
+  - - B
+    - '0x422726e'
+  - - C
+    - '0xf866087'
+  - - ENBL
+    - 1
+- tm: 569.5*PER
+  vls:
+  - - A
+    - '0x10e1f25'
+  - - B
+    - '0x8cd8159'
+  - - C
+    - '0xbb333c6'
+  - - ENBL
+    - 1
+- tm: 570.5*PER
+  vls:
+  - - A
+    - '0x3dde677'
+  - - B
+    - '0x2368cfb'
+  - - C
+    - '0x1abcf74'
+  - - ENBL
+    - 0
+- tm: 571.5*PER
+  vls:
+  - - A
+    - '0xdff68e6'
+  - - B
+    - '0x64cf7df'
+  - - C
+    - '0x7143547'
+  - - ENBL
+    - 1
+- tm: 572.5*PER
+  vls:
+  - - A
+    - '0x4b69f30'
+  - - B
+    - '0x5086600'
+  - - C
+    - '0x8f64a32'
+  - - ENBL
+    - 0
+- tm: 573.5*PER
+  vls:
+  - - A
+    - '0x1080c29'
+  - - B
+    - '0xb1553c2'
+  - - C
+    - '0x6c7c758'
+  - - ENBL
+    - 0
+- tm: 574.5*PER
+  vls:
+  - - A
+    - '0xa644764'
+  - - B
+    - '0x3a39a4e'
+  - - C
+    - '0xdd49389'
+  - - ENBL
+    - 0
+- tm: 575.5*PER
+  vls:
+  - - A
+    - '0x1f5f516'
+  - - B
+    - '0x7b64da8'
+  - - C
+    - '0xe4cc629'
+  - - ENBL
+    - 0
+- tm: 576.5*PER
+  vls:
+  - - A
+    - '0x1af9cf8'
+  - - B
+    - '0x1111cd9'
+  - - C
+    - '0x34d9d34'
+  - - ENBL
+    - 0
+- tm: 577.5*PER
+  vls:
+  - - A
+    - '0x556dbd3'
+  - - B
+    - '0x37e28a6'
+  - - C
+    - '0x2b3de76'
+  - - ENBL
+    - 1
+- tm: 578.5*PER
+  vls:
+  - - A
+    - '0x174fccc'
+  - - B
+    - '0xf8444f7'
+  - - C
+    - '0xa7c9649'
+  - - ENBL
+    - 0
+- tm: 579.5*PER
+  vls:
+  - - A
+    - '0x6615eed'
+  - - B
+    - '0x3f740bf'
+  - - C
+    - '0x3090d80'
+  - - ENBL
+    - 1
+- tm: 580.5*PER
+  vls:
+  - - A
+    - '0x83c3b36'
+  - - B
+    - '0x51af211'
+  - - C
+    - '0x1fb8c93'
+  - - ENBL
+    - 0
+- tm: 581.5*PER
+  vls:
+  - - A
+    - '0xae69b78'
+  - - B
+    - '0x53dc214'
+  - - C
+    - '0xf6d659e'
+  - - ENBL
+    - 0
+- tm: 582.5*PER
+  vls:
+  - - A
+    - '0x7794302'
+  - - B
+    - '0xb013eba'
+  - - C
+    - '0x6bf3061'
+  - - ENBL
+    - 0
+- tm: 583.5*PER
+  vls:
+  - - A
+    - '0x660ce73'
+  - - B
+    - '0x1350f2b'
+  - - C
+    - '0x5dd8fdb'
+  - - ENBL
+    - 1
+- tm: 584.5*PER
+  vls:
+  - - A
+    - '0x69dc183'
+  - - B
+    - '0x820276c'
+  - - C
+    - '0x2dab41a'
+  - - ENBL
+    - 0
+- tm: 585.5*PER
+  vls:
+  - - A
+    - '0x4bd4265'
+  - - B
+    - '0xc820372'
+  - - C
+    - '0xb0c9540'
+  - - ENBL
+    - 0
+- tm: 586.5*PER
+  vls:
+  - - A
+    - '0x7ac69cd'
+  - - B
+    - '0x8bcf8b8'
+  - - C
+    - '0x1167ce0'
+  - - ENBL
+    - 1
+- tm: 587.5*PER
+  vls:
+  - - A
+    - '0x252f787'
+  - - B
+    - '0xe8dd7a5'
+  - - C
+    - '0xd749094'
+  - - ENBL
+    - 0
+- tm: 588.5*PER
+  vls:
+  - - A
+    - '0x5a65cc0'
+  - - B
+    - '0xa7f581a'
+  - - C
+    - '0xd47d706'
+  - - ENBL
+    - 1
+- tm: 589.5*PER
+  vls:
+  - - A
+    - '0x9dfac6c'
+  - - B
+    - '0x353111'
+  - - C
+    - '0xa01fddb'
+  - - ENBL
+    - 0
+- tm: 590.5*PER
+  vls:
+  - - A
+    - '0x5b0cdce'
+  - - B
+    - '0x6aea8bc'
+  - - C
+    - '0x9466a2e'
+  - - ENBL
+    - 1
+- tm: 591.5*PER
+  vls:
+  - - A
+    - '0x6a36613'
+  - - B
+    - '0xbeeee55'
+  - - C
+    - '0x843c5bd'
+  - - ENBL
+    - 0
+- tm: 592.5*PER
+  vls:
+  - - A
+    - '0xf1de1cf'
+  - - B
+    - '0x283f16e'
+  - - C
+    - '0x1b8186f'
+  - - ENBL
+    - 1
+- tm: 593.5*PER
+  vls:
+  - - A
+    - '0x36af93d'
+  - - B
+    - '0xf4692f6'
+  - - C
+    - '0xe73eecf'
+  - - ENBL
+    - 1
+- tm: 594.5*PER
+  vls:
+  - - A
+    - '0xed583b1'
+  - - B
+    - '0x65e9937'
+  - - C
+    - '0xd012ba4'
+  - - ENBL
+    - 1
+- tm: 595.5*PER
+  vls:
+  - - A
+    - '0xdc4800c'
+  - - B
+    - '0x80fa575'
+  - - C
+    - '0x1a91bc4'
+  - - ENBL
+    - 1
+- tm: 596.5*PER
+  vls:
+  - - A
+    - '0xb7ecf54'
+  - - B
+    - '0x34d1344'
+  - - C
+    - '0x1fd55b0'
+  - - ENBL
+    - 1
+- tm: 597.5*PER
+  vls:
+  - - A
+    - '0xd9122d8'
+  - - B
+    - '0xa1ee687'
+  - - C
+    - '0x655fc5b'
+  - - ENBL
+    - 0
+- tm: 598.5*PER
+  vls:
+  - - A
+    - '0x7d3aee5'
+  - - B
+    - '0xac3936a'
+  - - C
+    - '0x851f566'
+  - - ENBL
+    - 1
+- tm: 599.5*PER
+  vls:
+  - - A
+    - '0x34ae62c'
+  - - B
+    - '0x67332f4'
+  - - C
+    - '0x90fe39a'
+  - - ENBL
+    - 0
+- tm: 600.5*PER
+  vls:
+  - - A
+    - '0xdcbe494'
+  - - B
+    - '0x453a35d'
+  - - C
+    - '0x72e6f68'
+  - - ENBL
+    - 1
+- tm: 601.5*PER
+  vls:
+  - - A
+    - '0x705ac61'
+  - - B
+    - '0x1d7b51'
+  - - C
+    - '0x5dda46b'
+  - - ENBL
+    - 1
+- tm: 602.5*PER
+  vls:
+  - - A
+    - '0x30c93be'
+  - - B
+    - '0xd2ea5c2'
+  - - C
+    - '0x48da6cd'
+  - - ENBL
+    - 0
+- tm: 603.5*PER
+  vls:
+  - - A
+    - '0xd67d22a'
+  - - B
+    - '0x465dbf6'
+  - - C
+    - '0xf7086f3'
+  - - ENBL
+    - 0
+- tm: 604.5*PER
+  vls:
+  - - A
+    - '0x5fe868f'
+  - - B
+    - '0xae8ef02'
+  - - C
+    - '0x498ca97'
+  - - ENBL
+    - 1
+- tm: 605.5*PER
+  vls:
+  - - A
+    - '0x564ffad'
+  - - B
+    - '0xde516d3'
+  - - C
+    - '0xdd1ce48'
+  - - ENBL
+    - 1
+- tm: 606.5*PER
+  vls:
+  - - A
+    - '0x432d142'
+  - - B
+    - '0xd28a5a5'
+  - - C
+    - '0x2ebafc3'
+  - - ENBL
+    - 0
+- tm: 607.5*PER
+  vls:
+  - - A
+    - '0x50b87b0'
+  - - B
+    - '0xefde518'
+  - - C
+    - '0x1624f88'
+  - - ENBL
+    - 1
+- tm: 608.5*PER
+  vls:
+  - - A
+    - '0x259feda'
+  - - B
+    - '0xf78bbd5'
+  - - C
+    - '0x3b66ecb'
+  - - ENBL
+    - 1
+- tm: 609.5*PER
+  vls:
+  - - A
+    - '0xa6bc459'
+  - - B
+    - '0xdd8af39'
+  - - C
+    - '0xedd57dc'
+  - - ENBL
+    - 1
+- tm: 610.5*PER
+  vls:
+  - - A
+    - '0x4241cae'
+  - - B
+    - '0xe863e7f'
+  - - C
+    - '0x4b09161'
+  - - ENBL
+    - 1
+- tm: 611.5*PER
+  vls:
+  - - A
+    - '0x9640d05'
+  - - B
+    - '0x5d9320a'
+  - - C
+    - '0x79ed01'
+  - - ENBL
+    - 0
+- tm: 612.5*PER
+  vls:
+  - - A
+    - '0x16cc5d3'
+  - - B
+    - '0x2d5883f'
+  - - C
+    - '0x92d6fe0'
+  - - ENBL
+    - 0
+- tm: 613.5*PER
+  vls:
+  - - A
+    - '0x76f74c3'
+  - - B
+    - '0x6c5b271'
+  - - C
+    - '0x59f2af2'
+  - - ENBL
+    - 1
+- tm: 614.5*PER
+  vls:
+  - - A
+    - '0x6a50fa4'
+  - - B
+    - '0x19299e0'
+  - - C
+    - '0x5077c3'
+  - - ENBL
+    - 1
+- tm: 615.5*PER
+  vls:
+  - - A
+    - '0x4281b2f'
+  - - B
+    - '0xf778218'
+  - - C
+    - '0x2d5f327'
+  - - ENBL
+    - 1
+- tm: 616.5*PER
+  vls:
+  - - A
+    - '0x3d1db10'
+  - - B
+    - '0xcafd0b2'
+  - - C
+    - '0x11e30a9'
+  - - ENBL
+    - 1
+- tm: 617.5*PER
+  vls:
+  - - A
+    - '0xd0d6b17'
+  - - B
+    - '0x251bd9'
+  - - C
+    - '0x429cd3'
+  - - ENBL
+    - 0
+- tm: 618.5*PER
+  vls:
+  - - A
+    - '0x6a1968a'
+  - - B
+    - '0x3cf2c09'
+  - - C
+    - '0x2c02f08'
+  - - ENBL
+    - 1
+- tm: 619.5*PER
+  vls:
+  - - A
+    - '0x34143ce'
+  - - B
+    - '0x742d705'
+  - - C
+    - '0xc270391'
+  - - ENBL
+    - 1
+- tm: 620.5*PER
+  vls:
+  - - A
+    - '0xf60bb7e'
+  - - B
+    - '0x2fead62'
+  - - C
+    - '0xf726985'
+  - - ENBL
+    - 1
+- tm: 621.5*PER
+  vls:
+  - - A
+    - '0x54c4eac'
+  - - B
+    - '0x1b5de36'
+  - - C
+    - '0x8aa8e37'
+  - - ENBL
+    - 1
+- tm: 622.5*PER
+  vls:
+  - - A
+    - '0x6e85015'
+  - - B
+    - '0x867498f'
+  - - C
+    - '0x147de58'
+  - - ENBL
+    - 0
+- tm: 623.5*PER
+  vls:
+  - - A
+    - '0x6c445ec'
+  - - B
+    - '0x953354f'
+  - - C
+    - '0x9c83dd3'
+  - - ENBL
+    - 1
+- tm: 624.5*PER
+  vls:
+  - - A
+    - '0x6616cdb'
+  - - B
+    - '0xd4cf71b'
+  - - C
+    - '0xc8ef006'
+  - - ENBL
+    - 0
+- tm: 625.5*PER
+  vls:
+  - - A
+    - '0x7240689'
+  - - B
+    - '0xef1a630'
+  - - C
+    - '0x4b3c43c'
+  - - ENBL
+    - 0
+- tm: 626.5*PER
+  vls:
+  - - A
+    - '0xe5353bf'
+  - - B
+    - '0xa0f6bd0'
+  - - C
+    - '0x91fac27'
+  - - ENBL
+    - 0
+- tm: 627.5*PER
+  vls:
+  - - A
+    - '0x415676f'
+  - - B
+    - '0x345b73c'
+  - - C
+    - '0xe78029f'
+  - - ENBL
+    - 0
+- tm: 628.5*PER
+  vls:
+  - - A
+    - '0x7ad1526'
+  - - B
+    - '0xfaf6276'
+  - - C
+    - '0x9a5e003'
+  - - ENBL
+    - 0
+- tm: 629.5*PER
+  vls:
+  - - A
+    - '0x77e6bcf'
+  - - B
+    - '0x96c43f'
+  - - C
+    - '0xdbdea52'
+  - - ENBL
+    - 0
+- tm: 630.5*PER
+  vls:
+  - - A
+    - '0xbb4ea99'
+  - - B
+    - '0xa3f7f13'
+  - - C
+    - '0x713f573'
+  - - ENBL
+    - 0
+- tm: 631.5*PER
+  vls:
+  - - A
+    - '0x5d8528f'
+  - - B
+    - '0x7f3f1ae'
+  - - C
+    - '0xc5b02d0'
+  - - ENBL
+    - 1
+- tm: 632.5*PER
+  vls:
+  - - A
+    - '0xd65df59'
+  - - B
+    - '0x32a6a8a'
+  - - C
+    - '0x9a317fe'
+  - - ENBL
+    - 0
+- tm: 633.5*PER
+  vls:
+  - - A
+    - '0xdf721b9'
+  - - B
+    - '0x77ea698'
+  - - C
+    - '0x871bc92'
+  - - ENBL
+    - 1
+- tm: 634.5*PER
+  vls:
+  - - A
+    - '0x6a3e4c3'
+  - - B
+    - '0xbb4db66'
+  - - C
+    - '0x5118593'
+  - - ENBL
+    - 1
+- tm: 635.5*PER
+  vls:
+  - - A
+    - '0x44e8d09'
+  - - B
+    - '0x6001079'
+  - - C
+    - '0x273188a'
+  - - ENBL
+    - 0
+- tm: 636.5*PER
+  vls:
+  - - A
+    - '0xec51383'
+  - - B
+    - '0xa1c8443'
+  - - C
+    - '0x8d732c0'
+  - - ENBL
+    - 0
+- tm: 637.5*PER
+  vls:
+  - - A
+    - '0x155e6f6'
+  - - B
+    - '0x7d7b039'
+  - - C
+    - '0x356f269'
+  - - ENBL
+    - 1
+- tm: 638.5*PER
+  vls:
+  - - A
+    - '0x6c92607'
+  - - B
+    - '0xd17e4d1'
+  - - C
+    - '0xce5b3bf'
+  - - ENBL
+    - 1
+- tm: 639.5*PER
+  vls:
+  - - A
+    - '0xdb2501a'
+  - - B
+    - '0xd2628b9'
+  - - C
+    - '0xc26e111'
+  - - ENBL
+    - 1
+- tm: 640.5*PER
+  vls:
+  - - A
+    - '0x4af0d41'
+  - - B
+    - '0x585790e'
+  - - C
+    - '0x6d55de8'
+  - - ENBL
+    - 1
+- tm: 641.5*PER
+  vls:
+  - - A
+    - '0xf28a4c0'
+  - - B
+    - '0x341a9e1'
+  - - C
+    - '0x633ab2c'
+  - - ENBL
+    - 1
+- tm: 642.5*PER
+  vls:
+  - - A
+    - '0xa648480'
+  - - B
+    - '0xe38befa'
+  - - C
+    - '0xce020f'
+  - - ENBL
+    - 1
+- tm: 643.5*PER
+  vls:
+  - - A
+    - '0x7ad8ab1'
+  - - B
+    - '0x682ff8b'
+  - - C
+    - '0x81a4b05'
+  - - ENBL
+    - 1
+- tm: 644.5*PER
+  vls:
+  - - A
+    - '0xe8d141d'
+  - - B
+    - '0x9125d74'
+  - - C
+    - '0xf5f0d8d'
+  - - ENBL
+    - 0
+- tm: 645.5*PER
+  vls:
+  - - A
+    - '0xc09c6ab'
+  - - B
+    - '0xb52eb0a'
+  - - C
+    - '0x54f9ebc'
+  - - ENBL
+    - 0
+- tm: 646.5*PER
+  vls:
+  - - A
+    - '0xdf4efc0'
+  - - B
+    - '0xee2d4e8'
+  - - C
+    - '0xea62d5e'
+  - - ENBL
+    - 0
+- tm: 647.5*PER
+  vls:
+  - - A
+    - '0x138426d'
+  - - B
+    - '0x9e3981e'
+  - - C
+    - '0x6cba880'
+  - - ENBL
+    - 0
+- tm: 648.5*PER
+  vls:
+  - - A
+    - '0x8d1803e'
+  - - B
+    - '0xd985ca'
+  - - C
+    - '0x4e17b5a'
+  - - ENBL
+    - 1
+- tm: 649.5*PER
+  vls:
+  - - A
+    - '0x3d9f19c'
+  - - B
+    - '0xab0ea51'
+  - - C
+    - '0xc8ecfeb'
+  - - ENBL
+    - 1
+- tm: 650.5*PER
+  vls:
+  - - A
+    - '0x359f84c'
+  - - B
+    - '0x12f2f2c'
+  - - C
+    - '0x8db21af'
+  - - ENBL
+    - 0
+- tm: 651.5*PER
+  vls:
+  - - A
+    - '0x51b1af'
+  - - B
+    - '0x20cb019'
+  - - C
+    - '0x7637e70'
+  - - ENBL
+    - 0
+- tm: 652.5*PER
+  vls:
+  - - A
+    - '0xf6e0168'
+  - - B
+    - '0x35a5787'
+  - - C
+    - '0xf5acf'
+  - - ENBL
+    - 0
+- tm: 653.5*PER
+  vls:
+  - - A
+    - '0x1b8c738'
+  - - B
+    - '0xf64be53'
+  - - C
+    - '0xe6943ae'
+  - - ENBL
+    - 0
+- tm: 654.5*PER
+  vls:
+  - - A
+    - '0xea19325'
+  - - B
+    - '0x99dd5b'
+  - - C
+    - '0x818412f'
+  - - ENBL
+    - 0
+- tm: 655.5*PER
+  vls:
+  - - A
+    - '0x4b8621e'
+  - - B
+    - '0xdaf8af1'
+  - - C
+    - '0x4c52eaf'
+  - - ENBL
+    - 0
+- tm: 656.5*PER
+  vls:
+  - - A
+    - '0xbbcd977'
+  - - B
+    - '0xcec24e8'
+  - - C
+    - '0x949661a'
+  - - ENBL
+    - 1
+- tm: 657.5*PER
+  vls:
+  - - A
+    - '0x724aa31'
+  - - B
+    - '0xf50a3d4'
+  - - C
+    - '0xb0ee3a1'
+  - - ENBL
+    - 0
+- tm: 658.5*PER
+  vls:
+  - - A
+    - '0x1966470'
+  - - B
+    - '0x4bdf6e2'
+  - - C
+    - '0x63946d4'
+  - - ENBL
+    - 0
+- tm: 659.5*PER
+  vls:
+  - - A
+    - '0xe0d99e0'
+  - - B
+    - '0x93e0ff'
+  - - C
+    - '0xe986aeb'
+  - - ENBL
+    - 0
+- tm: 660.5*PER
+  vls:
+  - - A
+    - '0x7c5c54f'
+  - - B
+    - '0x4643457'
+  - - C
+    - '0xc842db2'
+  - - ENBL
+    - 1
+- tm: 661.5*PER
+  vls:
+  - - A
+    - '0xe272b2d'
+  - - B
+    - '0x7a2534f'
+  - - C
+    - '0x8583051'
+  - - ENBL
+    - 0
+- tm: 662.5*PER
+  vls:
+  - - A
+    - '0x2492dd2'
+  - - B
+    - '0x2f1bb86'
+  - - C
+    - '0x1aad9c8'
+  - - ENBL
+    - 0
+- tm: 663.5*PER
+  vls:
+  - - A
+    - '0xabd17e0'
+  - - B
+    - '0xed700a7'
+  - - C
+    - '0x5763b0c'
+  - - ENBL
+    - 1
+- tm: 664.5*PER
+  vls:
+  - - A
+    - '0x86c6a47'
+  - - B
+    - '0x6f6018'
+  - - C
+    - '0xace36b'
+  - - ENBL
+    - 0
+- tm: 665.5*PER
+  vls:
+  - - A
+    - '0xf295212'
+  - - B
+    - '0x29ebab5'
+  - - C
+    - '0x471cdae'
+  - - ENBL
+    - 0
+- tm: 666.5*PER
+  vls:
+  - - A
+    - '0xa25d58d'
+  - - B
+    - '0xa2e2ea5'
+  - - C
+    - '0x9f593da'
+  - - ENBL
+    - 0
+- tm: 667.5*PER
+  vls:
+  - - A
+    - '0x5b1e8f9'
+  - - B
+    - '0x3a1c55d'
+  - - C
+    - '0x35916c6'
+  - - ENBL
+    - 0
+- tm: 668.5*PER
+  vls:
+  - - A
+    - '0x8fd8931'
+  - - B
+    - '0x39a4e1d'
+  - - C
+    - '0x53a2819'
+  - - ENBL
+    - 0
+- tm: 669.5*PER
+  vls:
+  - - A
+    - '0x13abb2d'
+  - - B
+    - '0x61ce766'
+  - - C
+    - '0x2d11fb0'
+  - - ENBL
+    - 1
+- tm: 670.5*PER
+  vls:
+  - - A
+    - '0xa0698d'
+  - - B
+    - '0x21f53ca'
+  - - C
+    - '0xe5e6440'
+  - - ENBL
+    - 1
+- tm: 671.5*PER
+  vls:
+  - - A
+    - '0x33e4260'
+  - - B
+    - '0xf5dff54'
+  - - C
+    - '0xeb619ad'
+  - - ENBL
+    - 1
+- tm: 672.5*PER
+  vls:
+  - - A
+    - '0x9e675c8'
+  - - B
+    - '0x77c6033'
+  - - C
+    - '0xf4e4f72'
+  - - ENBL
+    - 1
+- tm: 673.5*PER
+  vls:
+  - - A
+    - '0x783743c'
+  - - B
+    - '0xac778e7'
+  - - C
+    - '0x414fb2a'
+  - - ENBL
+    - 0
+- tm: 674.5*PER
+  vls:
+  - - A
+    - '0x15985e8'
+  - - B
+    - '0xea6a96'
+  - - C
+    - '0x9f0fa4d'
+  - - ENBL
+    - 1
+- tm: 675.5*PER
+  vls:
+  - - A
+    - '0xb1f7e2e'
+  - - B
+    - '0x127a39c'
+  - - C
+    - '0xade2cb0'
+  - - ENBL
+    - 0
+- tm: 676.5*PER
+  vls:
+  - - A
+    - '0xe8ebfe5'
+  - - B
+    - '0x7939cf8'
+  - - C
+    - '0x1934abe'
+  - - ENBL
+    - 0
+- tm: 677.5*PER
+  vls:
+  - - A
+    - '0xa535794'
+  - - B
+    - '0xe6e2667'
+  - - C
+    - '0xb41d2b3'
+  - - ENBL
+    - 1
+- tm: 678.5*PER
+  vls:
+  - - A
+    - '0xf0fe818'
+  - - B
+    - '0x5878585'
+  - - C
+    - '0x4026115'
+  - - ENBL
+    - 0
+- tm: 679.5*PER
+  vls:
+  - - A
+    - '0xee5eb2e'
+  - - B
+    - '0x9724841'
+  - - C
+    - '0x690dca'
+  - - ENBL
+    - 1
+- tm: 680.5*PER
+  vls:
+  - - A
+    - '0x96c9aed'
+  - - B
+    - '0x208d7ca'
+  - - C
+    - '0x53fcedc'
+  - - ENBL
+    - 1
+- tm: 681.5*PER
+  vls:
+  - - A
+    - '0x84cfaa1'
+  - - B
+    - '0x4a520c9'
+  - - C
+    - '0x2c98ff7'
+  - - ENBL
+    - 0
+- tm: 682.5*PER
+  vls:
+  - - A
+    - '0x6278776'
+  - - B
+    - '0x40f75f1'
+  - - C
+    - '0x594ea4c'
+  - - ENBL
+    - 0
+- tm: 683.5*PER
+  vls:
+  - - A
+    - '0x76a8403'
+  - - B
+    - '0x887d4d7'
+  - - C
+    - '0x67cfa3c'
+  - - ENBL
+    - 0
+- tm: 684.5*PER
+  vls:
+  - - A
+    - '0x37e28f7'
+  - - B
+    - '0x1034ca3'
+  - - C
+    - '0x2b2eab0'
+  - - ENBL
+    - 1
+- tm: 685.5*PER
+  vls:
+  - - A
+    - '0x77b2868'
+  - - B
+    - '0x3d92312'
+  - - C
+    - '0xfdc97ea'
+  - - ENBL
+    - 1
+- tm: 686.5*PER
+  vls:
+  - - A
+    - '0xd92e7de'
+  - - B
+    - '0x6d176a2'
+  - - C
+    - '0x265a0e6'
+  - - ENBL
+    - 1
+- tm: 687.5*PER
+  vls:
+  - - A
+    - '0xa2560de'
+  - - B
+    - '0x9cadabc'
+  - - C
+    - '0x2576cb4'
+  - - ENBL
+    - 0
+- tm: 688.5*PER
+  vls:
+  - - A
+    - '0x534d977'
+  - - B
+    - '0x24402d9'
+  - - C
+    - '0xfee5055'
+  - - ENBL
+    - 1
+- tm: 689.5*PER
+  vls:
+  - - A
+    - '0x56c5726'
+  - - B
+    - '0xccd5553'
+  - - C
+    - '0x1a38270'
+  - - ENBL
+    - 1
+- tm: 690.5*PER
+  vls:
+  - - A
+    - '0x8fbb4ba'
+  - - B
+    - '0xe445895'
+  - - C
+    - '0x964be26'
+  - - ENBL
+    - 1
+- tm: 691.5*PER
+  vls:
+  - - A
+    - '0x82bbed3'
+  - - B
+    - '0x732001b'
+  - - C
+    - '0xf28a920'
+  - - ENBL
+    - 0
+- tm: 692.5*PER
+  vls:
+  - - A
+    - '0x83404e8'
+  - - B
+    - '0x90a88f9'
+  - - C
+    - '0x5d391f7'
+  - - ENBL
+    - 0
+- tm: 693.5*PER
+  vls:
+  - - A
+    - '0x355eeed'
+  - - B
+    - '0x258617'
+  - - C
+    - '0x94d1f3f'
+  - - ENBL
+    - 1
+- tm: 694.5*PER
+  vls:
+  - - A
+    - '0xbe7e4bc'
+  - - B
+    - '0x6b4832a'
+  - - C
+    - '0x80e0e46'
+  - - ENBL
+    - 0
+- tm: 695.5*PER
+  vls:
+  - - A
+    - '0x63fff7e'
+  - - B
+    - '0x276f905'
+  - - C
+    - '0x4051dee'
+  - - ENBL
+    - 1
+- tm: 696.5*PER
+  vls:
+  - - A
+    - '0xd8607a4'
+  - - B
+    - '0x95007c'
+  - - C
+    - '0xfddf917'
+  - - ENBL
+    - 0
+- tm: 697.5*PER
+  vls:
+  - - A
+    - '0x95ce51e'
+  - - B
+    - '0x69e4d32'
+  - - C
+    - '0xb5f7c68'
+  - - ENBL
+    - 0
+- tm: 698.5*PER
+  vls:
+  - - A
+    - '0x531dfa6'
+  - - B
+    - '0xd7be5ed'
+  - - C
+    - '0x286294d'
+  - - ENBL
+    - 0
+- tm: 699.5*PER
+  vls:
+  - - A
+    - '0xe86b8f'
+  - - B
+    - '0x1d457c0'
+  - - C
+    - '0x9df9a35'
+  - - ENBL
+    - 1
+- tm: 700.5*PER
+  vls:
+  - - A
+    - '0xeacce39'
+  - - B
+    - '0x79e2035'
+  - - C
+    - '0xb0c016c'
+  - - ENBL
+    - 0
+- tm: 701.5*PER
+  vls:
+  - - A
+    - '0xac47210'
+  - - B
+    - '0x203685c'
+  - - C
+    - '0xdbfd434'
+  - - ENBL
+    - 1
+- tm: 702.5*PER
+  vls:
+  - - A
+    - '0x698443f'
+  - - B
+    - '0x2863145'
+  - - C
+    - '0x6dbf456'
+  - - ENBL
+    - 1
+- tm: 703.5*PER
+  vls:
+  - - A
+    - '0x42aabf2'
+  - - B
+    - '0xb5bd5b1'
+  - - C
+    - '0xd4c61a7'
+  - - ENBL
+    - 0
+- tm: 704.5*PER
+  vls:
+  - - A
+    - '0xb0b2d94'
+  - - B
+    - '0xbeea206'
+  - - C
+    - '0x86202bc'
+  - - ENBL
+    - 1
+- tm: 705.5*PER
+  vls:
+  - - A
+    - '0xc771793'
+  - - B
+    - '0xa7ed008'
+  - - C
+    - '0xe99aa2f'
+  - - ENBL
+    - 0
+- tm: 706.5*PER
+  vls:
+  - - A
+    - '0xbbe9cb'
+  - - B
+    - '0x692c4da'
+  - - C
+    - '0x383d2c2'
+  - - ENBL
+    - 1
+- tm: 707.5*PER
+  vls:
+  - - A
+    - '0x77b6d0c'
+  - - B
+    - '0xffeb4fa'
+  - - C
+    - '0xb6dce51'
+  - - ENBL
+    - 1
+- tm: 708.5*PER
+  vls:
+  - - A
+    - '0x3de5ae1'
+  - - B
+    - '0xc126ab6'
+  - - C
+    - '0x715aa1f'
+  - - ENBL
+    - 0
+- tm: 709.5*PER
+  vls:
+  - - A
+    - '0xa9dcc47'
+  - - B
+    - '0x8713730'
+  - - C
+    - '0x4b49153'
+  - - ENBL
+    - 0
+- tm: 710.5*PER
+  vls:
+  - - A
+    - '0xab6222e'
+  - - B
+    - '0x7da0351'
+  - - C
+    - '0xf74894'
+  - - ENBL
+    - 1
+- tm: 711.5*PER
+  vls:
+  - - A
+    - '0x6996647'
+  - - B
+    - '0xf7e4099'
+  - - C
+    - '0xa3825d4'
+  - - ENBL
+    - 1
+- tm: 712.5*PER
+  vls:
+  - - A
+    - '0xdd13885'
+  - - B
+    - '0x45c1d91'
+  - - C
+    - '0x82d9116'
+  - - ENBL
+    - 0
+- tm: 713.5*PER
+  vls:
+  - - A
+    - '0xaa3493f'
+  - - B
+    - '0x5b296ee'
+  - - C
+    - '0xa9ed823'
+  - - ENBL
+    - 0
+- tm: 714.5*PER
+  vls:
+  - - A
+    - '0xa5cfe43'
+  - - B
+    - '0x735b6ae'
+  - - C
+    - '0x738eab2'
+  - - ENBL
+    - 0
+- tm: 715.5*PER
+  vls:
+  - - A
+    - '0x511ff94'
+  - - B
+    - '0xd641e50'
+  - - C
+    - '0x20b4d97'
+  - - ENBL
+    - 0
+- tm: 716.5*PER
+  vls:
+  - - A
+    - '0xe314e2c'
+  - - B
+    - '0xb224590'
+  - - C
+    - '0xc6788ca'
+  - - ENBL
+    - 0
+- tm: 717.5*PER
+  vls:
+  - - A
+    - '0xa6b84f9'
+  - - B
+    - '0x4371f8d'
+  - - C
+    - '0xc0c9169'
+  - - ENBL
+    - 0
+- tm: 718.5*PER
+  vls:
+  - - A
+    - '0x507f131'
+  - - B
+    - '0x620ec08'
+  - - C
+    - '0x2d3c75d'
+  - - ENBL
+    - 0
+- tm: 719.5*PER
+  vls:
+  - - A
+    - '0x88446a8'
+  - - B
+    - '0x575b43b'
+  - - C
+    - '0x77b0b05'
+  - - ENBL
+    - 1
+- tm: 720.5*PER
+  vls:
+  - - A
+    - '0xa6140e1'
+  - - B
+    - '0x9855ec'
+  - - C
+    - '0xdf8cddc'
+  - - ENBL
+    - 0
+- tm: 721.5*PER
+  vls:
+  - - A
+    - '0x6470b63'
+  - - B
+    - '0xcd5c56c'
+  - - C
+    - '0x5fa8c59'
+  - - ENBL
+    - 1
+- tm: 722.5*PER
+  vls:
+  - - A
+    - '0xb46b9a2'
+  - - B
+    - '0xdabdafe'
+  - - C
+    - '0xe201269'
+  - - ENBL
+    - 0
+- tm: 723.5*PER
+  vls:
+  - - A
+    - '0x90ef03e'
+  - - B
+    - '0x1ebd438'
+  - - C
+    - '0x981538b'
+  - - ENBL
+    - 1
+- tm: 724.5*PER
+  vls:
+  - - A
+    - '0xe44915f'
+  - - B
+    - '0xe6b58ed'
+  - - C
+    - '0xeba3bd4'
+  - - ENBL
+    - 0
+- tm: 725.5*PER
+  vls:
+  - - A
+    - '0xb7f2b3'
+  - - B
+    - '0x1e9313c'
+  - - C
+    - '0xf950986'
+  - - ENBL
+    - 1
+- tm: 726.5*PER
+  vls:
+  - - A
+    - '0x185273f'
+  - - B
+    - '0x8617f1f'
+  - - C
+    - '0x8d334c6'
+  - - ENBL
+    - 1
+- tm: 727.5*PER
+  vls:
+  - - A
+    - '0x7ffc5dc'
+  - - B
+    - '0xdfdce79'
+  - - C
+    - '0xfa9cc59'
+  - - ENBL
+    - 0
+- tm: 728.5*PER
+  vls:
+  - - A
+    - '0x3bcb015'
+  - - B
+    - '0xdb481fa'
+  - - C
+    - '0xb54ae4'
+  - - ENBL
+    - 0
+- tm: 729.5*PER
+  vls:
+  - - A
+    - '0xf57196e'
+  - - B
+    - '0xa16b244'
+  - - C
+    - '0x74f795e'
+  - - ENBL
+    - 0
+- tm: 730.5*PER
+  vls:
+  - - A
+    - '0x7551554'
+  - - B
+    - '0xff47be8'
+  - - C
+    - '0x6d44857'
+  - - ENBL
+    - 1
+- tm: 731.5*PER
+  vls:
+  - - A
+    - '0x46f6199'
+  - - B
+    - '0x1f12e0c'
+  - - C
+    - '0x78302d'
+  - - ENBL
+    - 1
+- tm: 732.5*PER
+  vls:
+  - - A
+    - '0x8e737b2'
+  - - B
+    - '0xfef12d7'
+  - - C
+    - '0x37502bd'
+  - - ENBL
+    - 0
+- tm: 733.5*PER
+  vls:
+  - - A
+    - '0x7fdb1cf'
+  - - B
+    - '0xa0a11a5'
+  - - C
+    - '0xfee429a'
+  - - ENBL
+    - 0
+- tm: 734.5*PER
+  vls:
+  - - A
+    - '0xfbc021c'
+  - - B
+    - '0x8bebda7'
+  - - C
+    - '0x4eec247'
+  - - ENBL
+    - 1
+- tm: 735.5*PER
+  vls:
+  - - A
+    - '0x559a71f'
+  - - B
+    - '0xf3d8abb'
+  - - C
+    - '0x1f4011a'
+  - - ENBL
+    - 1
+- tm: 736.5*PER
+  vls:
+  - - A
+    - '0x9b7f41b'
+  - - B
+    - '0x45429f3'
+  - - C
+    - '0x2de7887'
+  - - ENBL
+    - 1
+- tm: 737.5*PER
+  vls:
+  - - A
+    - '0x20570a4'
+  - - B
+    - '0xd5dd3ea'
+  - - C
+    - '0xea47ea7'
+  - - ENBL
+    - 1
+- tm: 738.5*PER
+  vls:
+  - - A
+    - '0x8f0463d'
+  - - B
+    - '0xd08b56c'
+  - - C
+    - '0xe3c6a2e'
+  - - ENBL
+    - 0
+- tm: 739.5*PER
+  vls:
+  - - A
+    - '0x36f9f5e'
+  - - B
+    - '0x20f0df0'
+  - - C
+    - '0x2d3a353'
+  - - ENBL
+    - 1
+- tm: 740.5*PER
+  vls:
+  - - A
+    - '0x93ed71b'
+  - - B
+    - '0xbaf8016'
+  - - C
+    - '0xb10ba8a'
+  - - ENBL
+    - 1
+- tm: 741.5*PER
+  vls:
+  - - A
+    - '0x2da37ac'
+  - - B
+    - '0x40d2f5e'
+  - - C
+    - '0x808b0b0'
+  - - ENBL
+    - 1
+- tm: 742.5*PER
+  vls:
+  - - A
+    - '0x8fda940'
+  - - B
+    - '0x844364e'
+  - - C
+    - '0x7fdf0ab'
+  - - ENBL
+    - 0
+- tm: 743.5*PER
+  vls:
+  - - A
+    - '0x5071fd0'
+  - - B
+    - '0x42d88d4'
+  - - C
+    - '0x725bfa8'
+  - - ENBL
+    - 1
+- tm: 744.5*PER
+  vls:
+  - - A
+    - '0x1c394b4'
+  - - B
+    - '0x5bc3ff1'
+  - - C
+    - '0x192e40f'
+  - - ENBL
+    - 0
+- tm: 745.5*PER
+  vls:
+  - - A
+    - '0xf19df2'
+  - - B
+    - '0x3df1760'
+  - - C
+    - '0xd56b761'
+  - - ENBL
+    - 0
+- tm: 746.5*PER
+  vls:
+  - - A
+    - '0x3fdba88'
+  - - B
+    - '0x751eb2'
+  - - C
+    - '0xacad198'
+  - - ENBL
+    - 1
+- tm: 747.5*PER
+  vls:
+  - - A
+    - '0x1d6f3fa'
+  - - B
+    - '0x573adad'
+  - - C
+    - '0xe24747f'
+  - - ENBL
+    - 0
+- tm: 748.5*PER
+  vls:
+  - - A
+    - '0x74b5e5'
+  - - B
+    - '0x86e1be1'
+  - - C
+    - '0xce39703'
+  - - ENBL
+    - 1
+- tm: 749.5*PER
+  vls:
+  - - A
+    - '0x880ec8c'
+  - - B
+    - '0xa5d4f35'
+  - - C
+    - '0xe86beb1'
+  - - ENBL
+    - 1
+- tm: 750.5*PER
+  vls:
+  - - A
+    - '0xe3cf9d9'
+  - - B
+    - '0xcbec675'
+  - - C
+    - '0x327deb'
+  - - ENBL
+    - 0
+- tm: 751.5*PER
+  vls:
+  - - A
+    - '0xcfd683'
+  - - B
+    - '0x1dfa26d'
+  - - C
+    - '0x3fcb5aa'
+  - - ENBL
+    - 0
+- tm: 752.5*PER
+  vls:
+  - - A
+    - '0xb495b6'
+  - - B
+    - '0xd18c49a'
+  - - C
+    - '0xdd72b69'
+  - - ENBL
+    - 0
+- tm: 753.5*PER
+  vls:
+  - - A
+    - '0x24e0f96'
+  - - B
+    - '0x55ab4cd'
+  - - C
+    - '0xad14331'
+  - - ENBL
+    - 0
+- tm: 754.5*PER
+  vls:
+  - - A
+    - '0xf204e78'
+  - - B
+    - '0x88a03ac'
+  - - C
+    - '0xb3baa1b'
+  - - ENBL
+    - 0
+- tm: 755.5*PER
+  vls:
+  - - A
+    - '0xfecece0'
+  - - B
+    - '0xb8740fd'
+  - - C
+    - '0xa5e9b79'
+  - - ENBL
+    - 1
+- tm: 756.5*PER
+  vls:
+  - - A
+    - '0x637c758'
+  - - B
+    - '0x56b31d9'
+  - - C
+    - '0xf935287'
+  - - ENBL
+    - 1
+- tm: 757.5*PER
+  vls:
+  - - A
+    - '0x377f468'
+  - - B
+    - '0xd90aa15'
+  - - C
+    - '0x8de34dd'
+  - - ENBL
+    - 0
+- tm: 758.5*PER
+  vls:
+  - - A
+    - '0x6a3353c'
+  - - B
+    - '0x296b595'
+  - - C
+    - '0x8b8bdbd'
+  - - ENBL
+    - 0
+- tm: 759.5*PER
+  vls:
+  - - A
+    - '0x4c43c66'
+  - - B
+    - '0x5a0e7cb'
+  - - C
+    - '0xf5c3ff2'
+  - - ENBL
+    - 1
+- tm: 760.5*PER
+  vls:
+  - - A
+    - '0xfdbeb05'
+  - - B
+    - '0xdb7e20d'
+  - - C
+    - '0xb2ddf2b'
+  - - ENBL
+    - 0
+- tm: 761.5*PER
+  vls:
+  - - A
+    - '0x7f3e418'
+  - - B
+    - '0xfe38f86'
+  - - C
+    - '0xf36c7dd'
+  - - ENBL
+    - 0
+- tm: 762.5*PER
+  vls:
+  - - A
+    - '0xf289eba'
+  - - B
+    - '0x945a830'
+  - - C
+    - '0xc6ae74'
+  - - ENBL
+    - 0
+- tm: 763.5*PER
+  vls:
+  - - A
+    - '0xe292b3f'
+  - - B
+    - '0x728bd44'
+  - - C
+    - '0x1bb5996'
+  - - ENBL
+    - 1
+- tm: 764.5*PER
+  vls:
+  - - A
+    - '0x17e3b83'
+  - - B
+    - '0x1340700'
+  - - C
+    - '0x40c5157'
+  - - ENBL
+    - 0
+- tm: 765.5*PER
+  vls:
+  - - A
+    - '0x5ef007a'
+  - - B
+    - '0xad52ed2'
+  - - C
+    - '0x7bf92e8'
+  - - ENBL
+    - 0
+- tm: 766.5*PER
+  vls:
+  - - A
+    - '0xf43e2d7'
+  - - B
+    - '0x4d67769'
+  - - C
+    - '0x2638557'
+  - - ENBL
+    - 0
+- tm: 767.5*PER
+  vls:
+  - - A
+    - '0xa588c93'
+  - - B
+    - '0xe02e872'
+  - - C
+    - '0x80e1bd8'
+  - - ENBL
+    - 1
+- tm: 768.5*PER
+  vls:
+  - - A
+    - '0x2043716'
+  - - B
+    - '0xc3b9d0d'
+  - - C
+    - '0xff00635'
+  - - ENBL
+    - 1
+- tm: 769.5*PER
+  vls:
+  - - A
+    - '0xea676df'
+  - - B
+    - '0xa401e57'
+  - - C
+    - '0x5889e72'
+  - - ENBL
+    - 1
+- tm: 770.5*PER
+  vls:
+  - - A
+    - '0xdeceb27'
+  - - B
+    - '0x18e96d8'
+  - - C
+    - '0x736abed'
+  - - ENBL
+    - 1
+- tm: 771.5*PER
+  vls:
+  - - A
+    - '0xac66b20'
+  - - B
+    - '0x1bea642'
+  - - C
+    - '0xed8c663'
+  - - ENBL
+    - 0
+- tm: 772.5*PER
+  vls:
+  - - A
+    - '0xa39ed5f'
+  - - B
+    - '0x1d29bda'
+  - - C
+    - '0x5c718d1'
+  - - ENBL
+    - 1
+- tm: 773.5*PER
+  vls:
+  - - A
+    - '0xd6fe9d'
+  - - B
+    - '0xe985b88'
+  - - C
+    - '0x7767bd6'
+  - - ENBL
+    - 1
+- tm: 774.5*PER
+  vls:
+  - - A
+    - '0x941d179'
+  - - B
+    - '0x7c0224e'
+  - - C
+    - '0x45d23af'
+  - - ENBL
+    - 1
+- tm: 775.5*PER
+  vls:
+  - - A
+    - '0x9398ca0'
+  - - B
+    - '0xa92e105'
+  - - C
+    - '0x41d687'
+  - - ENBL
+    - 0
+- tm: 776.5*PER
+  vls:
+  - - A
+    - '0x40b789e'
+  - - B
+    - '0xd204d7'
+  - - C
+    - '0x7b4343d'
+  - - ENBL
+    - 1
+- tm: 777.5*PER
+  vls:
+  - - A
+    - '0x7b67dc2'
+  - - B
+    - '0x7684c3a'
+  - - C
+    - '0xb4bf389'
+  - - ENBL
+    - 0
+- tm: 778.5*PER
+  vls:
+  - - A
+    - '0x3b4c6ff'
+  - - B
+    - '0xc8d3358'
+  - - C
+    - '0x47dcf31'
+  - - ENBL
+    - 1
+- tm: 779.5*PER
+  vls:
+  - - A
+    - '0xbb91423'
+  - - B
+    - '0xb28311'
+  - - C
+    - '0x4891a52'
+  - - ENBL
+    - 0
+- tm: 780.5*PER
+  vls:
+  - - A
+    - '0x267acff'
+  - - B
+    - '0x5138531'
+  - - C
+    - '0x9f4bc88'
+  - - ENBL
+    - 1
+- tm: 781.5*PER
+  vls:
+  - - A
+    - '0x599bbc7'
+  - - B
+    - '0xfe6cd13'
+  - - C
+    - '0x96cf0e2'
+  - - ENBL
+    - 1
+- tm: 782.5*PER
+  vls:
+  - - A
+    - '0xf81d0d3'
+  - - B
+    - '0x3a04faf'
+  - - C
+    - '0xf888839'
+  - - ENBL
+    - 1
+- tm: 783.5*PER
+  vls:
+  - - A
+    - '0xca8c49f'
+  - - B
+    - '0xfff65dd'
+  - - C
+    - '0xf90d4e5'
+  - - ENBL
+    - 1
+- tm: 784.5*PER
+  vls:
+  - - A
+    - '0xcb01ba0'
+  - - B
+    - '0x48d354'
+  - - C
+    - '0x5c1df77'
+  - - ENBL
+    - 1
+- tm: 785.5*PER
+  vls:
+  - - A
+    - '0xeed65a1'
+  - - B
+    - '0x32a969d'
+  - - C
+    - '0x203e9cc'
+  - - ENBL
+    - 1
+- tm: 786.5*PER
+  vls:
+  - - A
+    - '0x358548d'
+  - - B
+    - '0xb3ae7d4'
+  - - C
+    - '0x817029c'
+  - - ENBL
+    - 0
+- tm: 787.5*PER
+  vls:
+  - - A
+    - '0x1f96b8a'
+  - - B
+    - '0x4787b8b'
+  - - C
+    - '0x9a742b9'
+  - - ENBL
+    - 1
+- tm: 788.5*PER
+  vls:
+  - - A
+    - '0x8ba1976'
+  - - B
+    - '0xc91f118'
+  - - C
+    - '0x356f117'
+  - - ENBL
+    - 1
+- tm: 789.5*PER
+  vls:
+  - - A
+    - '0xbe4fcea'
+  - - B
+    - '0xf55ed62'
+  - - C
+    - '0x15620f8'
+  - - ENBL
+    - 1
+- tm: 790.5*PER
+  vls:
+  - - A
+    - '0x7d09ed2'
+  - - B
+    - '0xd7e98c1'
+  - - C
+    - '0x4646a0d'
+  - - ENBL
+    - 1
+- tm: 791.5*PER
+  vls:
+  - - A
+    - '0xf012dac'
+  - - B
+    - '0x4c9349d'
+  - - C
+    - '0x25050cc'
+  - - ENBL
+    - 0
+- tm: 792.5*PER
+  vls:
+  - - A
+    - '0x6166a9b'
+  - - B
+    - '0x98f016e'
+  - - C
+    - '0xb69f352'
+  - - ENBL
+    - 0
+- tm: 793.5*PER
+  vls:
+  - - A
+    - '0x4d9bf7a'
+  - - B
+    - '0xd4ba730'
+  - - C
+    - '0xd3e2c1e'
+  - - ENBL
+    - 0
+- tm: 794.5*PER
+  vls:
+  - - A
+    - '0x1cf8604'
+  - - B
+    - '0x54e158e'
+  - - C
+    - '0x1363b22'
+  - - ENBL
+    - 0
+- tm: 795.5*PER
+  vls:
+  - - A
+    - '0x3507d3'
+  - - B
+    - '0x2848e1c'
+  - - C
+    - '0x8e5d827'
+  - - ENBL
+    - 1
+- tm: 796.5*PER
+  vls:
+  - - A
+    - '0x7ac1c2f'
+  - - B
+    - '0x9a5a7a8'
+  - - C
+    - '0x8917b6e'
+  - - ENBL
+    - 0
+- tm: 797.5*PER
+  vls:
+  - - A
+    - '0x78dfc86'
+  - - B
+    - '0x34eb091'
+  - - C
+    - '0xe0a4cfb'
+  - - ENBL
+    - 1
+- tm: 798.5*PER
+  vls:
+  - - A
+    - '0x3760a62'
+  - - B
+    - '0x63ca533'
+  - - C
+    - '0x258bacb'
+  - - ENBL
+    - 0
+- tm: 799.5*PER
+  vls:
+  - - A
+    - '0x3f88b78'
+  - - B
+    - '0xb8687ec'
+  - - C
+    - '0xd546e1c'
+  - - ENBL
+    - 0
+- tm: 800.5*PER
+  vls:
+  - - A
+    - '0xcfb5e21'
+  - - B
+    - '0xf7abc12'
+  - - C
+    - '0x1ceac56'
+  - - ENBL
+    - 0
+- tm: 801.5*PER
+  vls:
+  - - A
+    - '0x402b0'
+  - - B
+    - '0x6245bc1'
+  - - C
+    - '0xfd37f1e'
+  - - ENBL
+    - 0
+- tm: 802.5*PER
+  vls:
+  - - A
+    - '0xf7f6bf0'
+  - - B
+    - '0x7e2a83f'
+  - - C
+    - '0x46968c1'
+  - - ENBL
+    - 0
+- tm: 803.5*PER
+  vls:
+  - - A
+    - '0x882c024'
+  - - B
+    - '0x3c103cb'
+  - - C
+    - '0xc0c709'
+  - - ENBL
+    - 0
+- tm: 804.5*PER
+  vls:
+  - - A
+    - '0x825a446'
+  - - B
+    - '0xcfed968'
+  - - C
+    - '0x2c1bd4e'
+  - - ENBL
+    - 0
+- tm: 805.5*PER
+  vls:
+  - - A
+    - '0xaeb9866'
+  - - B
+    - '0x381d2b3'
+  - - C
+    - '0x27d3974'
+  - - ENBL
+    - 0
+- tm: 806.5*PER
+  vls:
+  - - A
+    - '0x908e4c7'
+  - - B
+    - '0xac8377e'
+  - - C
+    - '0x5439c5c'
+  - - ENBL
+    - 1
+- tm: 807.5*PER
+  vls:
+  - - A
+    - '0x7b63876'
+  - - B
+    - '0xf3f73e4'
+  - - C
+    - '0xf33ac5f'
+  - - ENBL
+    - 0
+- tm: 808.5*PER
+  vls:
+  - - A
+    - '0x85fa0ad'
+  - - B
+    - '0xbffbbc0'
+  - - C
+    - '0xf97ef18'
+  - - ENBL
+    - 1
+- tm: 809.5*PER
+  vls:
+  - - A
+    - '0xb873b74'
+  - - B
+    - '0x8739f0a'
+  - - C
+    - '0x3a069e9'
+  - - ENBL
+    - 0
+- tm: 810.5*PER
+  vls:
+  - - A
+    - '0x40be03b'
+  - - B
+    - '0x8e34d25'
+  - - C
+    - '0xd137df4'
+  - - ENBL
+    - 1
+- tm: 811.5*PER
+  vls:
+  - - A
+    - '0xc6d72cc'
+  - - B
+    - '0x2401a0e'
+  - - C
+    - '0x24cfd71'
+  - - ENBL
+    - 1
+- tm: 812.5*PER
+  vls:
+  - - A
+    - '0xcf4c950'
+  - - B
+    - '0xd59c7d8'
+  - - C
+    - '0x4c40dee'
+  - - ENBL
+    - 0
+- tm: 813.5*PER
+  vls:
+  - - A
+    - '0x9130d87'
+  - - B
+    - '0x8914e3a'
+  - - C
+    - '0xe45f3e5'
+  - - ENBL
+    - 0
+- tm: 814.5*PER
+  vls:
+  - - A
+    - '0xeb12067'
+  - - B
+    - '0x115019e'
+  - - C
+    - '0x2ca7448'
+  - - ENBL
+    - 1
+- tm: 815.5*PER
+  vls:
+  - - A
+    - '0x2484c47'
+  - - B
+    - '0x9d0274d'
+  - - C
+    - '0x4445c70'
+  - - ENBL
+    - 0
+- tm: 816.5*PER
+  vls:
+  - - A
+    - '0x9b092a8'
+  - - B
+    - '0x439a1ea'
+  - - C
+    - '0xf713ca6'
+  - - ENBL
+    - 1
+- tm: 817.5*PER
+  vls:
+  - - A
+    - '0xa73b973'
+  - - B
+    - '0x4f5fb66'
+  - - C
+    - '0xc34bfe9'
+  - - ENBL
+    - 1
+- tm: 818.5*PER
+  vls:
+  - - A
+    - '0xd275626'
+  - - B
+    - '0xbc418ac'
+  - - C
+    - '0x799e0f7'
+  - - ENBL
+    - 1
+- tm: 819.5*PER
+  vls:
+  - - A
+    - '0x603d3b4'
+  - - B
+    - '0x27e8ae6'
+  - - C
+    - '0xcc4b7bb'
+  - - ENBL
+    - 0
+- tm: 820.5*PER
+  vls:
+  - - A
+    - '0x9eeb360'
+  - - B
+    - '0xc60a94c'
+  - - C
+    - '0xe2537c8'
+  - - ENBL
+    - 0
+- tm: 821.5*PER
+  vls:
+  - - A
+    - '0xff45f35'
+  - - B
+    - '0x17280cd'
+  - - C
+    - '0x772fda3'
+  - - ENBL
+    - 1
+- tm: 822.5*PER
+  vls:
+  - - A
+    - '0x582c7c0'
+  - - B
+    - '0x6952ba1'
+  - - C
+    - '0x20ee918'
+  - - ENBL
+    - 0
+- tm: 823.5*PER
+  vls:
+  - - A
+    - '0x95a9edc'
+  - - B
+    - '0xc0a19dd'
+  - - C
+    - '0x50bbff4'
+  - - ENBL
+    - 0
+- tm: 824.5*PER
+  vls:
+  - - A
+    - '0x50b2b05'
+  - - B
+    - '0x829daaa'
+  - - C
+    - '0x81a6c11'
+  - - ENBL
+    - 0
+- tm: 825.5*PER
+  vls:
+  - - A
+    - '0xba80fd1'
+  - - B
+    - '0xfef88b8'
+  - - C
+    - '0xae5db01'
+  - - ENBL
+    - 0
+- tm: 826.5*PER
+  vls:
+  - - A
+    - '0x75c77f6'
+  - - B
+    - '0x49ac815'
+  - - C
+    - '0xa6ac239'
+  - - ENBL
+    - 1
+- tm: 827.5*PER
+  vls:
+  - - A
+    - '0xa0b8ab8'
+  - - B
+    - '0x9aea74f'
+  - - C
+    - '0xe9eb2a0'
+  - - ENBL
+    - 0
+- tm: 828.5*PER
+  vls:
+  - - A
+    - '0xaee356c'
+  - - B
+    - '0x918018b'
+  - - C
+    - '0xd93beeb'
+  - - ENBL
+    - 0
+- tm: 829.5*PER
+  vls:
+  - - A
+    - '0x3daa1f7'
+  - - B
+    - '0xff4248a'
+  - - C
+    - '0xd9e7c1b'
+  - - ENBL
+    - 1
+- tm: 830.5*PER
+  vls:
+  - - A
+    - '0x18b126'
+  - - B
+    - '0x9945026'
+  - - C
+    - '0xd0661c8'
+  - - ENBL
+    - 1
+- tm: 831.5*PER
+  vls:
+  - - A
+    - '0x3b870a'
+  - - B
+    - '0x2d40992'
+  - - C
+    - '0x9beae1b'
+  - - ENBL
+    - 0
+- tm: 832.5*PER
+  vls:
+  - - A
+    - '0x462d663'
+  - - B
+    - '0xb2d57b9'
+  - - C
+    - '0x29a320c'
+  - - ENBL
+    - 1
+- tm: 833.5*PER
+  vls:
+  - - A
+    - '0xbe2dea9'
+  - - B
+    - '0x2708da5'
+  - - C
+    - '0x231c09c'
+  - - ENBL
+    - 0
+- tm: 834.5*PER
+  vls:
+  - - A
+    - '0xae2c36a'
+  - - B
+    - '0xc5a7857'
+  - - C
+    - '0x151173e'
+  - - ENBL
+    - 0
+- tm: 835.5*PER
+  vls:
+  - - A
+    - '0x35450e4'
+  - - B
+    - '0xc781bb'
+  - - C
+    - '0x65532f2'
+  - - ENBL
+    - 1
+- tm: 836.5*PER
+  vls:
+  - - A
+    - '0x9216add'
+  - - B
+    - '0x73966ef'
+  - - C
+    - '0xa8a51fc'
+  - - ENBL
+    - 0
+- tm: 837.5*PER
+  vls:
+  - - A
+    - '0x5c1caa5'
+  - - B
+    - '0x61f56d8'
+  - - C
+    - '0xddc9fe4'
+  - - ENBL
+    - 1
+- tm: 838.5*PER
+  vls:
+  - - A
+    - '0x742f56'
+  - - B
+    - '0xf4bd6a7'
+  - - C
+    - '0x31531e8'
+  - - ENBL
+    - 0
+- tm: 839.5*PER
+  vls:
+  - - A
+    - '0x64a7f7e'
+  - - B
+    - '0xd38958c'
+  - - C
+    - '0x9caaf6f'
+  - - ENBL
+    - 0
+- tm: 840.5*PER
+  vls:
+  - - A
+    - '0xa783011'
+  - - B
+    - '0xde5247a'
+  - - C
+    - '0xe30cf50'
+  - - ENBL
+    - 0
+- tm: 841.5*PER
+  vls:
+  - - A
+    - '0x599e0de'
+  - - B
+    - '0xde9402b'
+  - - C
+    - '0xa425e74'
+  - - ENBL
+    - 0
+- tm: 842.5*PER
+  vls:
+  - - A
+    - '0xb0baa9e'
+  - - B
+    - '0xa361376'
+  - - C
+    - '0x28f8998'
+  - - ENBL
+    - 0
+- tm: 843.5*PER
+  vls:
+  - - A
+    - '0x5e2c4cd'
+  - - B
+    - '0xaea892f'
+  - - C
+    - '0x7164254'
+  - - ENBL
+    - 0
+- tm: 844.5*PER
+  vls:
+  - - A
+    - '0x9997bd7'
+  - - B
+    - '0x656491e'
+  - - C
+    - '0x8769b37'
+  - - ENBL
+    - 1
+- tm: 845.5*PER
+  vls:
+  - - A
+    - '0x2375b85'
+  - - B
+    - '0x3994b74'
+  - - C
+    - '0x3415ed2'
+  - - ENBL
+    - 0
+- tm: 846.5*PER
+  vls:
+  - - A
+    - '0x5405179'
+  - - B
+    - '0xde4556b'
+  - - C
+    - '0x164486b'
+  - - ENBL
+    - 0
+- tm: 847.5*PER
+  vls:
+  - - A
+    - '0xc567fa4'
+  - - B
+    - '0xd9170c5'
+  - - C
+    - '0xe556413'
+  - - ENBL
+    - 0
+- tm: 848.5*PER
+  vls:
+  - - A
+    - '0xbbd84cd'
+  - - B
+    - '0x9c7af2'
+  - - C
+    - '0x3849f1c'
+  - - ENBL
+    - 1
+- tm: 849.5*PER
+  vls:
+  - - A
+    - '0x967ba8b'
+  - - B
+    - '0x9d38112'
+  - - C
+    - '0x83bb7d'
+  - - ENBL
+    - 0
+- tm: 850.5*PER
+  vls:
+  - - A
+    - '0x3610439'
+  - - B
+    - '0x9cff85c'
+  - - C
+    - '0x4125924'
+  - - ENBL
+    - 0
+- tm: 851.5*PER
+  vls:
+  - - A
+    - '0x9913129'
+  - - B
+    - '0x2f1c478'
+  - - C
+    - '0x9516cda'
+  - - ENBL
+    - 0
+- tm: 852.5*PER
+  vls:
+  - - A
+    - '0x8a9caf3'
+  - - B
+    - '0xaa585cf'
+  - - C
+    - '0x29264a7'
+  - - ENBL
+    - 1
+- tm: 853.5*PER
+  vls:
+  - - A
+    - '0x80964c9'
+  - - B
+    - '0xd8f5fe2'
+  - - C
+    - '0xbf5d4d2'
+  - - ENBL
+    - 0
+- tm: 854.5*PER
+  vls:
+  - - A
+    - '0xdf7d9fa'
+  - - B
+    - '0x7b1eb77'
+  - - C
+    - '0x5e7f71c'
+  - - ENBL
+    - 0
+- tm: 855.5*PER
+  vls:
+  - - A
+    - '0x72f04ad'
+  - - B
+    - '0xfa0f718'
+  - - C
+    - '0xdeed4c6'
+  - - ENBL
+    - 1
+- tm: 856.5*PER
+  vls:
+  - - A
+    - '0xb94e1a'
+  - - B
+    - '0xb1860dc'
+  - - C
+    - '0x9a901ed'
+  - - ENBL
+    - 0
+- tm: 857.5*PER
+  vls:
+  - - A
+    - '0x1a2bcda'
+  - - B
+    - '0xcc79261'
+  - - C
+    - '0xcdf6292'
+  - - ENBL
+    - 1
+- tm: 858.5*PER
+  vls:
+  - - A
+    - '0xacf7119'
+  - - B
+    - '0x1f63473'
+  - - C
+    - '0x1257cc7'
+  - - ENBL
+    - 1
+- tm: 859.5*PER
+  vls:
+  - - A
+    - '0xb27cc0'
+  - - B
+    - '0xdd3eecd'
+  - - C
+    - '0xf0d1496'
+  - - ENBL
+    - 1
+- tm: 860.5*PER
+  vls:
+  - - A
+    - '0x4e8a723'
+  - - B
+    - '0xfc808dd'
+  - - C
+    - '0x94d24be'
+  - - ENBL
+    - 1
+- tm: 861.5*PER
+  vls:
+  - - A
+    - '0x9492bde'
+  - - B
+    - '0xca0085a'
+  - - C
+    - '0x61e8b59'
+  - - ENBL
+    - 1
+- tm: 862.5*PER
+  vls:
+  - - A
+    - '0x1974a55'
+  - - B
+    - '0xd4bf0f'
+  - - C
+    - '0xb95a5a9'
+  - - ENBL
+    - 1
+- tm: 863.5*PER
+  vls:
+  - - A
+    - '0x55b3c44'
+  - - B
+    - '0x6582503'
+  - - C
+    - '0x6d63b18'
+  - - ENBL
+    - 1
+- tm: 864.5*PER
+  vls:
+  - - A
+    - '0xcd19e1a'
+  - - B
+    - '0x1b9a1c4'
+  - - C
+    - '0xf031dcd'
+  - - ENBL
+    - 1
+- tm: 865.5*PER
+  vls:
+  - - A
+    - '0x4945cd8'
+  - - B
+    - '0x74e3281'
+  - - C
+    - '0x555d336'
+  - - ENBL
+    - 1
+- tm: 866.5*PER
+  vls:
+  - - A
+    - '0xc6793d8'
+  - - B
+    - '0x803c051'
+  - - C
+    - '0x73343e5'
+  - - ENBL
+    - 0
+- tm: 867.5*PER
+  vls:
+  - - A
+    - '0xe496ea0'
+  - - B
+    - '0x96c1492'
+  - - C
+    - '0x5f85046'
+  - - ENBL
+    - 1
+- tm: 868.5*PER
+  vls:
+  - - A
+    - '0xddb56a'
+  - - B
+    - '0xc69f036'
+  - - C
+    - '0x48fe661'
+  - - ENBL
+    - 0
+- tm: 869.5*PER
+  vls:
+  - - A
+    - '0xe603e43'
+  - - B
+    - '0xcfd53ba'
+  - - C
+    - '0x9426230'
+  - - ENBL
+    - 0
+- tm: 870.5*PER
+  vls:
+  - - A
+    - '0xf97c696'
+  - - B
+    - '0x57deed9'
+  - - C
+    - '0xd25cd25'
+  - - ENBL
+    - 1
+- tm: 871.5*PER
+  vls:
+  - - A
+    - '0xae3cfaf'
+  - - B
+    - '0x81c0527'
+  - - C
+    - '0x2de137e'
+  - - ENBL
+    - 0
+- tm: 872.5*PER
+  vls:
+  - - A
+    - '0x6a61320'
+  - - B
+    - '0xdb16f3c'
+  - - C
+    - '0x53661f'
+  - - ENBL
+    - 1
+- tm: 873.5*PER
+  vls:
+  - - A
+    - '0x559f1a2'
+  - - B
+    - '0x9b4e6b2'
+  - - C
+    - '0x37ebe5b'
+  - - ENBL
+    - 0
+- tm: 874.5*PER
+  vls:
+  - - A
+    - '0xeffbd30'
+  - - B
+    - '0xdbb2e26'
+  - - C
+    - '0x27e5733'
+  - - ENBL
+    - 1
+- tm: 875.5*PER
+  vls:
+  - - A
+    - '0x586c20b'
+  - - B
+    - '0x7a50355'
+  - - C
+    - '0x5e5335'
+  - - ENBL
+    - 0
+- tm: 876.5*PER
+  vls:
+  - - A
+    - '0x2749299'
+  - - B
+    - '0x4469f06'
+  - - C
+    - '0xb235bc5'
+  - - ENBL
+    - 0
+- tm: 877.5*PER
+  vls:
+  - - A
+    - '0x674e1ed'
+  - - B
+    - '0xea7cfe3'
+  - - C
+    - '0x8156c27'
+  - - ENBL
+    - 0
+- tm: 878.5*PER
+  vls:
+  - - A
+    - '0xd20481f'
+  - - B
+    - '0x86784ca'
+  - - C
+    - '0xb21c890'
+  - - ENBL
+    - 1
+- tm: 879.5*PER
+  vls:
+  - - A
+    - '0x3654074'
+  - - B
+    - '0x4415de6'
+  - - C
+    - '0xbf1988f'
+  - - ENBL
+    - 0
+- tm: 880.5*PER
+  vls:
+  - - A
+    - '0xaf19f50'
+  - - B
+    - '0xec2caf7'
+  - - C
+    - '0x96ac77c'
+  - - ENBL
+    - 0
+- tm: 881.5*PER
+  vls:
+  - - A
+    - '0x8055392'
+  - - B
+    - '0x9ff54c5'
+  - - C
+    - '0xea49566'
+  - - ENBL
+    - 1
+- tm: 882.5*PER
+  vls:
+  - - A
+    - '0x998992e'
+  - - B
+    - '0xd306701'
+  - - C
+    - '0xf85630'
+  - - ENBL
+    - 1
+- tm: 883.5*PER
+  vls:
+  - - A
+    - '0xd6e402f'
+  - - B
+    - '0x6384038'
+  - - C
+    - '0xa8e14f4'
+  - - ENBL
+    - 0
+- tm: 884.5*PER
+  vls:
+  - - A
+    - '0x44480be'
+  - - B
+    - '0x9989909'
+  - - C
+    - '0xc5dfdae'
+  - - ENBL
+    - 0
+- tm: 885.5*PER
+  vls:
+  - - A
+    - '0xee7571c'
+  - - B
+    - '0x9249d94'
+  - - C
+    - '0xbbbb872'
+  - - ENBL
+    - 0
+- tm: 886.5*PER
+  vls:
+  - - A
+    - '0x7a14dc9'
+  - - B
+    - '0x45e155a'
+  - - C
+    - '0xd3d49d9'
+  - - ENBL
+    - 1
+- tm: 887.5*PER
+  vls:
+  - - A
+    - '0x14bae61'
+  - - B
+    - '0x48a4022'
+  - - C
+    - '0xd6f808'
+  - - ENBL
+    - 0
+- tm: 888.5*PER
+  vls:
+  - - A
+    - '0x678fc7f'
+  - - B
+    - '0xdd12c3c'
+  - - C
+    - '0x84b6b19'
+  - - ENBL
+    - 1
+- tm: 889.5*PER
+  vls:
+  - - A
+    - '0xa489fb3'
+  - - B
+    - '0x3943ffb'
+  - - C
+    - '0xa86b839'
+  - - ENBL
+    - 0
+- tm: 890.5*PER
+  vls:
+  - - A
+    - '0x84a0fb3'
+  - - B
+    - '0xa55342b'
+  - - C
+    - '0x5f793fb'
+  - - ENBL
+    - 0
+- tm: 891.5*PER
+  vls:
+  - - A
+    - '0xbbbd559'
+  - - B
+    - '0xfa628ac'
+  - - C
+    - '0x8ee4e47'
+  - - ENBL
+    - 0
+- tm: 892.5*PER
+  vls:
+  - - A
+    - '0x35334a5'
+  - - B
+    - '0x39df6c4'
+  - - C
+    - '0x93b1f87'
+  - - ENBL
+    - 0
+- tm: 893.5*PER
+  vls:
+  - - A
+    - '0x7556bee'
+  - - B
+    - '0x4047f40'
+  - - C
+    - '0xcb392a9'
+  - - ENBL
+    - 1
+- tm: 894.5*PER
+  vls:
+  - - A
+    - '0xb3ce04b'
+  - - B
+    - '0x3c8d8e1'
+  - - C
+    - '0xfc2db37'
+  - - ENBL
+    - 0
+- tm: 895.5*PER
+  vls:
+  - - A
+    - '0xc3a061e'
+  - - B
+    - '0x271838e'
+  - - C
+    - '0x83121cc'
+  - - ENBL
+    - 0
+- tm: 896.5*PER
+  vls:
+  - - A
+    - '0xab9305e'
+  - - B
+    - '0x5de61d1'
+  - - C
+    - '0x4b07ff7'
+  - - ENBL
+    - 1
+- tm: 897.5*PER
+  vls:
+  - - A
+    - '0x8db755b'
+  - - B
+    - '0xce92023'
+  - - C
+    - '0xfdb6971'
+  - - ENBL
+    - 1
+- tm: 898.5*PER
+  vls:
+  - - A
+    - '0x1ed619d'
+  - - B
+    - '0x58d4d69'
+  - - C
+    - '0x6ccd709'
+  - - ENBL
+    - 1
+- tm: 899.5*PER
+  vls:
+  - - A
+    - '0x6e4a171'
+  - - B
+    - '0x67bea89'
+  - - C
+    - '0xb6e49d8'
+  - - ENBL
+    - 0
+- tm: 900.5*PER
+  vls:
+  - - A
+    - '0x309a184'
+  - - B
+    - '0x81c8c37'
+  - - C
+    - '0xaefab55'
+  - - ENBL
+    - 0
+- tm: 901.5*PER
+  vls:
+  - - A
+    - '0x1cc26fb'
+  - - B
+    - '0x389ab9e'
+  - - C
+    - '0xf69cb40'
+  - - ENBL
+    - 1
+- tm: 902.5*PER
+  vls:
+  - - A
+    - '0x14ada03'
+  - - B
+    - '0xb9625e6'
+  - - C
+    - '0xa526c1d'
+  - - ENBL
+    - 0
+- tm: 903.5*PER
+  vls:
+  - - A
+    - '0xbfb1b88'
+  - - B
+    - '0x3bc65f'
+  - - C
+    - '0x8db18c6'
+  - - ENBL
+    - 0
+- tm: 904.5*PER
+  vls:
+  - - A
+    - '0x44ea59b'
+  - - B
+    - '0x9ab946d'
+  - - C
+    - '0x5c9e945'
+  - - ENBL
+    - 0
+- tm: 905.5*PER
+  vls:
+  - - A
+    - '0xe490046'
+  - - B
+    - '0x28957cb'
+  - - C
+    - '0x755a374'
+  - - ENBL
+    - 1
+- tm: 906.5*PER
+  vls:
+  - - A
+    - '0x8fee574'
+  - - B
+    - '0x2889998'
+  - - C
+    - '0xf485199'
+  - - ENBL
+    - 0
+- tm: 907.5*PER
+  vls:
+  - - A
+    - '0x7bf2c45'
+  - - B
+    - '0x4f8bba8'
+  - - C
+    - '0xd054a76'
+  - - ENBL
+    - 1
+- tm: 908.5*PER
+  vls:
+  - - A
+    - '0x9976d0f'
+  - - B
+    - '0x28f126b'
+  - - C
+    - '0xd45b018'
+  - - ENBL
+    - 0
+- tm: 909.5*PER
+  vls:
+  - - A
+    - '0x9fa4645'
+  - - B
+    - '0x8c75aec'
+  - - C
+    - '0x226a6b9'
+  - - ENBL
+    - 1
+- tm: 910.5*PER
+  vls:
+  - - A
+    - '0x3a1807e'
+  - - B
+    - '0xcb3f63d'
+  - - C
+    - '0x46b7938'
+  - - ENBL
+    - 0
+- tm: 911.5*PER
+  vls:
+  - - A
+    - '0x389a337'
+  - - B
+    - '0x7c0b11'
+  - - C
+    - '0x9768ca5'
+  - - ENBL
+    - 0
+- tm: 912.5*PER
+  vls:
+  - - A
+    - '0x6b07081'
+  - - B
+    - '0xdab43fe'
+  - - C
+    - '0x5d95998'
+  - - ENBL
+    - 0
+- tm: 913.5*PER
+  vls:
+  - - A
+    - '0x528da6'
+  - - B
+    - '0xc7d3b69'
+  - - C
+    - '0xfc8d356'
+  - - ENBL
+    - 0
+- tm: 914.5*PER
+  vls:
+  - - A
+    - '0x7c44c3d'
+  - - B
+    - '0x319487e'
+  - - C
+    - '0x3560af2'
+  - - ENBL
+    - 0
+- tm: 915.5*PER
+  vls:
+  - - A
+    - '0xa9a3725'
+  - - B
+    - '0xd89cdfa'
+  - - C
+    - '0x1753976'
+  - - ENBL
+    - 1
+- tm: 916.5*PER
+  vls:
+  - - A
+    - '0x2559f90'
+  - - B
+    - '0x288c917'
+  - - C
+    - '0xf17ba6c'
+  - - ENBL
+    - 1
+- tm: 917.5*PER
+  vls:
+  - - A
+    - '0xaac4a37'
+  - - B
+    - '0x74aac7b'
+  - - C
+    - '0x5bc1a8d'
+  - - ENBL
+    - 0
+- tm: 918.5*PER
+  vls:
+  - - A
+    - '0x221e3de'
+  - - B
+    - '0x2631e28'
+  - - C
+    - '0xb9de439'
+  - - ENBL
+    - 1
+- tm: 919.5*PER
+  vls:
+  - - A
+    - '0x3dc4202'
+  - - B
+    - '0x4693cba'
+  - - C
+    - '0x53d545b'
+  - - ENBL
+    - 0
+- tm: 920.5*PER
+  vls:
+  - - A
+    - '0x47c0a24'
+  - - B
+    - '0xb15974e'
+  - - C
+    - '0xa140a9c'
+  - - ENBL
+    - 1
+- tm: 921.5*PER
+  vls:
+  - - A
+    - '0x3e51bec'
+  - - B
+    - '0xa35e997'
+  - - C
+    - '0xdee468'
+  - - ENBL
+    - 0
+- tm: 922.5*PER
+  vls:
+  - - A
+    - '0xd937340'
+  - - B
+    - '0x8b26170'
+  - - C
+    - '0x8787918'
+  - - ENBL
+    - 1
+- tm: 923.5*PER
+  vls:
+  - - A
+    - '0x2056ef5'
+  - - B
+    - '0x5503b4c'
+  - - C
+    - '0x10345a5'
+  - - ENBL
+    - 1
+- tm: 924.5*PER
+  vls:
+  - - A
+    - '0xe960ab5'
+  - - B
+    - '0xe46a215'
+  - - C
+    - '0x8285673'
+  - - ENBL
+    - 0
+- tm: 925.5*PER
+  vls:
+  - - A
+    - '0x8cb0ca9'
+  - - B
+    - '0x270c316'
+  - - C
+    - '0xe682654'
+  - - ENBL
+    - 1
+- tm: 926.5*PER
+  vls:
+  - - A
+    - '0x610054'
+  - - B
+    - '0x4ce491f'
+  - - C
+    - '0x1b479ef'
+  - - ENBL
+    - 0
+- tm: 927.5*PER
+  vls:
+  - - A
+    - '0x3501044'
+  - - B
+    - '0x255241f'
+  - - C
+    - '0xb314a40'
+  - - ENBL
+    - 0
+- tm: 928.5*PER
+  vls:
+  - - A
+    - '0x1d0791b'
+  - - B
+    - '0x2b350fd'
+  - - C
+    - '0x8fff141'
+  - - ENBL
+    - 0
+- tm: 929.5*PER
+  vls:
+  - - A
+    - '0xcb1ada7'
+  - - B
+    - '0x49d77a1'
+  - - C
+    - '0x66c992b'
+  - - ENBL
+    - 1
+- tm: 930.5*PER
+  vls:
+  - - A
+    - '0xaa7af79'
+  - - B
+    - '0x4727590'
+  - - C
+    - '0xad9a55'
+  - - ENBL
+    - 1
+- tm: 931.5*PER
+  vls:
+  - - A
+    - '0x7b7d079'
+  - - B
+    - '0xed627c6'
+  - - C
+    - '0x5fd023b'
+  - - ENBL
+    - 0
+- tm: 932.5*PER
+  vls:
+  - - A
+    - '0xacce0ba'
+  - - B
+    - '0xa410012'
+  - - C
+    - '0x6477878'
+  - - ENBL
+    - 0
+- tm: 933.5*PER
+  vls:
+  - - A
+    - '0xa94085e'
+  - - B
+    - '0x5ccf407'
+  - - C
+    - '0xe62338c'
+  - - ENBL
+    - 1
+- tm: 934.5*PER
+  vls:
+  - - A
+    - '0xeea910d'
+  - - B
+    - '0xc9776c8'
+  - - C
+    - '0xd008703'
+  - - ENBL
+    - 1
+- tm: 935.5*PER
+  vls:
+  - - A
+    - '0xb4c90ca'
+  - - B
+    - '0x42fadab'
+  - - C
+    - '0xf666e19'
+  - - ENBL
+    - 1
+- tm: 936.5*PER
+  vls:
+  - - A
+    - '0x6e12564'
+  - - B
+    - '0x2fc4fbe'
+  - - C
+    - '0x53fd4c'
+  - - ENBL
+    - 0
+- tm: 937.5*PER
+  vls:
+  - - A
+    - '0xce00d8e'
+  - - B
+    - '0x8feb541'
+  - - C
+    - '0x5c18a4b'
+  - - ENBL
+    - 0
+- tm: 938.5*PER
+  vls:
+  - - A
+    - '0x55ca19e'
+  - - B
+    - '0x509dbe0'
+  - - C
+    - '0xf2d522e'
+  - - ENBL
+    - 0
+- tm: 939.5*PER
+  vls:
+  - - A
+    - '0x667c451'
+  - - B
+    - '0xac16f6e'
+  - - C
+    - '0x221a2fc'
+  - - ENBL
+    - 0
+- tm: 940.5*PER
+  vls:
+  - - A
+    - '0xe7caa0a'
+  - - B
+    - '0x149a8de'
+  - - C
+    - '0xc2b13'
+  - - ENBL
+    - 0
+- tm: 941.5*PER
+  vls:
+  - - A
+    - '0xd4eae1'
+  - - B
+    - '0x72c7580'
+  - - C
+    - '0xb32cffc'
+  - - ENBL
+    - 1
+- tm: 942.5*PER
+  vls:
+  - - A
+    - '0x2c2f974'
+  - - B
+    - '0x1d6cef9'
+  - - C
+    - '0xb8aa7c5'
+  - - ENBL
+    - 0
+- tm: 943.5*PER
+  vls:
+  - - A
+    - '0xd4e48'
+  - - B
+    - '0x512b0e2'
+  - - C
+    - '0x4ab1718'
+  - - ENBL
+    - 0
+- tm: 944.5*PER
+  vls:
+  - - A
+    - '0x654c3d7'
+  - - B
+    - '0x7a94efe'
+  - - C
+    - '0xa07bc70'
+  - - ENBL
+    - 1
+- tm: 945.5*PER
+  vls:
+  - - A
+    - '0xbe84079'
+  - - B
+    - '0x7a676b8'
+  - - C
+    - '0xad6f5e2'
+  - - ENBL
+    - 1
+- tm: 946.5*PER
+  vls:
+  - - A
+    - '0x31b4783'
+  - - B
+    - '0x39b18e8'
+  - - C
+    - '0xda8e991'
+  - - ENBL
+    - 0
+- tm: 947.5*PER
+  vls:
+  - - A
+    - '0xdbcf9f'
+  - - B
+    - '0xf8d3d4d'
+  - - C
+    - '0x708b8f6'
+  - - ENBL
+    - 1
+- tm: 948.5*PER
+  vls:
+  - - A
+    - '0xce96e8'
+  - - B
+    - '0x1506a5'
+  - - C
+    - '0xc4ee642'
+  - - ENBL
+    - 0
+- tm: 949.5*PER
+  vls:
+  - - A
+    - '0x78d4a39'
+  - - B
+    - '0xe9230d9'
+  - - C
+    - '0x70845cc'
+  - - ENBL
+    - 0
+- tm: 950.5*PER
+  vls:
+  - - A
+    - '0xef87d95'
+  - - B
+    - '0x815ddef'
+  - - C
+    - '0x3e107e0'
+  - - ENBL
+    - 1
+- tm: 951.5*PER
+  vls:
+  - - A
+    - '0xa7707cc'
+  - - B
+    - '0x209dd8a'
+  - - C
+    - '0xb286327'
+  - - ENBL
+    - 1
+- tm: 952.5*PER
+  vls:
+  - - A
+    - '0x122ceaa'
+  - - B
+    - '0x2d9e007'
+  - - C
+    - '0xc533d84'
+  - - ENBL
+    - 0
+- tm: 953.5*PER
+  vls:
+  - - A
+    - '0x574bb56'
+  - - B
+    - '0x2d8e2cd'
+  - - C
+    - '0xbb231c5'
+  - - ENBL
+    - 1
+- tm: 954.5*PER
+  vls:
+  - - A
+    - '0xc0cd740'
+  - - B
+    - '0x5bf6392'
+  - - C
+    - '0x55d1e29'
+  - - ENBL
+    - 0
+- tm: 955.5*PER
+  vls:
+  - - A
+    - '0x650a310'
+  - - B
+    - '0xd7ab118'
+  - - C
+    - '0x6930db9'
+  - - ENBL
+    - 0
+- tm: 956.5*PER
+  vls:
+  - - A
+    - '0x19a878f'
+  - - B
+    - '0x743df85'
+  - - C
+    - '0x91162bb'
+  - - ENBL
+    - 0
+- tm: 957.5*PER
+  vls:
+  - - A
+    - '0xb9b23fa'
+  - - B
+    - '0x6924be7'
+  - - C
+    - '0xf5ac83e'
+  - - ENBL
+    - 0
+- tm: 958.5*PER
+  vls:
+  - - A
+    - '0x71b62cd'
+  - - B
+    - '0x2341a3a'
+  - - C
+    - '0x8c47cc5'
+  - - ENBL
+    - 1
+- tm: 959.5*PER
+  vls:
+  - - A
+    - '0xa3c8f95'
+  - - B
+    - '0x91d965'
+  - - C
+    - '0xc34bee0'
+  - - ENBL
+    - 1
+- tm: 960.5*PER
+  vls:
+  - - A
+    - '0xa9f9149'
+  - - B
+    - '0xb43e15f'
+  - - C
+    - '0xf4f972a'
+  - - ENBL
+    - 0
+- tm: 961.5*PER
+  vls:
+  - - A
+    - '0xd77c7eb'
+  - - B
+    - '0xccf9735'
+  - - C
+    - '0xf6f269b'
+  - - ENBL
+    - 1
+- tm: 962.5*PER
+  vls:
+  - - A
+    - '0x713ef43'
+  - - B
+    - '0xd35fe7e'
+  - - C
+    - '0x8c2aeac'
+  - - ENBL
+    - 0
+- tm: 963.5*PER
+  vls:
+  - - A
+    - '0x2b00c0b'
+  - - B
+    - '0xf5fe099'
+  - - C
+    - '0x8362bcc'
+  - - ENBL
+    - 1
+- tm: 964.5*PER
+  vls:
+  - - A
+    - '0x8325c9d'
+  - - B
+    - '0x143ca45'
+  - - C
+    - '0x5b15fe4'
+  - - ENBL
+    - 0
+- tm: 965.5*PER
+  vls:
+  - - A
+    - '0xeed3538'
+  - - B
+    - '0x49bd6b7'
+  - - C
+    - '0xe0d0bb1'
+  - - ENBL
+    - 0
+- tm: 966.5*PER
+  vls:
+  - - A
+    - '0xd1fc600'
+  - - B
+    - '0x4c9c106'
+  - - C
+    - '0x4c8a661'
+  - - ENBL
+    - 0
+- tm: 967.5*PER
+  vls:
+  - - A
+    - '0x94ab2cc'
+  - - B
+    - '0xe9adaad'
+  - - C
+    - '0xdb4ae5a'
+  - - ENBL
+    - 1
+- tm: 968.5*PER
+  vls:
+  - - A
+    - '0x6424b59'
+  - - B
+    - '0x8917f6f'
+  - - C
+    - '0x95e4d25'
+  - - ENBL
+    - 0
+- tm: 969.5*PER
+  vls:
+  - - A
+    - '0x312f3cb'
+  - - B
+    - '0xafa5a3e'
+  - - C
+    - '0xf0e38d0'
+  - - ENBL
+    - 0
+- tm: 970.5*PER
+  vls:
+  - - A
+    - '0x929214d'
+  - - B
+    - '0xcd7cf6c'
+  - - C
+    - '0x732f280'
+  - - ENBL
+    - 0
+- tm: 971.5*PER
+  vls:
+  - - A
+    - '0xdbe9d07'
+  - - B
+    - '0xd726587'
+  - - C
+    - '0x455a782'
+  - - ENBL
+    - 1
+- tm: 972.5*PER
+  vls:
+  - - A
+    - '0x880c096'
+  - - B
+    - '0xfb8ceb4'
+  - - C
+    - '0x68dc6da'
+  - - ENBL
+    - 0
+- tm: 973.5*PER
+  vls:
+  - - A
+    - '0xe5b71ce'
+  - - B
+    - '0x20a2911'
+  - - C
+    - '0x80036e5'
+  - - ENBL
+    - 0
+- tm: 974.5*PER
+  vls:
+  - - A
+    - '0xf218b4f'
+  - - B
+    - '0x7e05182'
+  - - C
+    - '0xd26074e'
+  - - ENBL
+    - 0
+- tm: 975.5*PER
+  vls:
+  - - A
+    - '0x1c99db6'
+  - - B
+    - '0x358f381'
+  - - C
+    - '0x9626f2b'
+  - - ENBL
+    - 1
+- tm: 976.5*PER
+  vls:
+  - - A
+    - '0x7db132c'
+  - - B
+    - '0xa570fe5'
+  - - C
+    - '0x270d9f8'
+  - - ENBL
+    - 0
+- tm: 977.5*PER
+  vls:
+  - - A
+    - '0xe054f56'
+  - - B
+    - '0x310b32e'
+  - - C
+    - '0xd1376fd'
+  - - ENBL
+    - 1
+- tm: 978.5*PER
+  vls:
+  - - A
+    - '0xf8881a6'
+  - - B
+    - '0xc799808'
+  - - C
+    - '0x7d04fe2'
+  - - ENBL
+    - 1
+- tm: 979.5*PER
+  vls:
+  - - A
+    - '0x24e6620'
+  - - B
+    - '0x1a703b0'
+  - - C
+    - '0xa79309c'
+  - - ENBL
+    - 1
+- tm: 980.5*PER
+  vls:
+  - - A
+    - '0xd67f715'
+  - - B
+    - '0x9f95a18'
+  - - C
+    - '0x455aadf'
+  - - ENBL
+    - 0
+- tm: 981.5*PER
+  vls:
+  - - A
+    - '0xc2625e0'
+  - - B
+    - '0x34a9c73'
+  - - C
+    - '0x7b71347'
+  - - ENBL
+    - 1
+- tm: 982.5*PER
+  vls:
+  - - A
+    - '0x62f6258'
+  - - B
+    - '0x8d05a37'
+  - - C
+    - '0xfba76bc'
+  - - ENBL
+    - 1
+- tm: 983.5*PER
+  vls:
+  - - A
+    - '0xb2de429'
+  - - B
+    - '0x49e9cba'
+  - - C
+    - '0xf859bb6'
+  - - ENBL
+    - 0
+- tm: 984.5*PER
+  vls:
+  - - A
+    - '0xc662a7d'
+  - - B
+    - '0xe9c0974'
+  - - C
+    - '0xd430274'
+  - - ENBL
+    - 1
+- tm: 985.5*PER
+  vls:
+  - - A
+    - '0x36514ef'
+  - - B
+    - '0x6f0352c'
+  - - C
+    - '0xbecf1f5'
+  - - ENBL
+    - 0
+- tm: 986.5*PER
+  vls:
+  - - A
+    - '0x1968d16'
+  - - B
+    - '0x415d8a5'
+  - - C
+    - '0xc4875ba'
+  - - ENBL
+    - 0
+- tm: 987.5*PER
+  vls:
+  - - A
+    - '0xb034e4b'
+  - - B
+    - '0xd742755'
+  - - C
+    - '0x665e4ed'
+  - - ENBL
+    - 0
+- tm: 988.5*PER
+  vls:
+  - - A
+    - '0x9500a1a'
+  - - B
+    - '0xaa7d570'
+  - - C
+    - '0xf66dc4f'
+  - - ENBL
+    - 1
+- tm: 989.5*PER
+  vls:
+  - - A
+    - '0xaf0fdb6'
+  - - B
+    - '0xd3b1ea7'
+  - - C
+    - '0x4c019e0'
+  - - ENBL
+    - 0
+- tm: 990.5*PER
+  vls:
+  - - A
+    - '0xf6b1b5e'
+  - - B
+    - '0x9f54600'
+  - - C
+    - '0xc8091bd'
+  - - ENBL
+    - 1
+- tm: 991.5*PER
+  vls:
+  - - A
+    - '0x4d60489'
+  - - B
+    - '0xfb215a'
+  - - C
+    - '0x6adb16d'
+  - - ENBL
+    - 1
+- tm: 992.5*PER
+  vls:
+  - - A
+    - '0x5823150'
+  - - B
+    - '0xe89bd19'
+  - - C
+    - '0x7172a00'
+  - - ENBL
+    - 1
+- tm: 993.5*PER
+  vls:
+  - - A
+    - '0xd694f74'
+  - - B
+    - '0xdad7ef'
+  - - C
+    - '0x6155058'
+  - - ENBL
+    - 0
+- tm: 994.5*PER
+  vls:
+  - - A
+    - '0xf166419'
+  - - B
+    - '0xc94d3c0'
+  - - C
+    - '0x4e940bb'
+  - - ENBL
+    - 0
+- tm: 995.5*PER
+  vls:
+  - - A
+    - '0x5ad5d6c'
+  - - B
+    - '0xd21d177'
+  - - C
+    - '0x4b51097'
+  - - ENBL
+    - 1
+- tm: 996.5*PER
+  vls:
+  - - A
+    - '0xc9bbfbd'
+  - - B
+    - '0xc719f56'
+  - - C
+    - '0x1c074d7'
+  - - ENBL
+    - 1
+- tm: 997.5*PER
+  vls:
+  - - A
+    - '0x2852285'
+  - - B
+    - '0x307d9f7'
+  - - C
+    - '0xcf5aa00'
+  - - ENBL
+    - 1
+- tm: 998.5*PER
+  vls:
+  - - A
+    - '0xbe9e5d0'
+  - - B
+    - '0x245f74'
+  - - C
+    - '0x2753ddb'
+  - - ENBL
+    - 1
+- tm: 999.5*PER
+  vls:
+  - - A
+    - '0x6c4fdab'
+  - - B
+    - '0x3957052'
+  - - C
+    - '0xf327bf'
+  - - ENBL
+    - 1
+- tm: 1000.5*PER
+  vls:
+  - - A
+    - '0xd85891e'
+  - - B
+    - '0x349a7a5'
+  - - C
+    - '0xe090c1e'
+  - - ENBL
+    - 0
+- tm: 1001.5*PER
+  vls:
+  - - A
+    - '0xa24c79'
+  - - B
+    - '0x20401e1'
+  - - C
+    - '0xc8df235'
+  - - ENBL
+    - 0
+- tm: 1002.5*PER
+  vls:
+  - - A
+    - '0x3f44a31'
+  - - B
+    - '0xd534686'
+  - - C
+    - '0xfbbddc9'
+  - - ENBL
+    - 1
+- tm: 1003.5*PER
+  vls:
+  - - A
+    - '0x272bc56'
+  - - B
+    - '0xa8b6a0a'
+  - - C
+    - '0xf20bf08'
+  - - ENBL
+    - 0
+- tm: 1004.5*PER
+  vls:
+  - - A
+    - '0x4b977ba'
+  - - B
+    - '0xe53ff5a'
+  - - C
+    - '0x8e09755'
+  - - ENBL
+    - 0
+- tm: 1005.5*PER
+  vls:
+  - - A
+    - '0x8c8c4a9'
+  - - B
+    - '0x8db90c5'
+  - - C
+    - '0xcbbcfa8'
+  - - ENBL
+    - 1
+- tm: 1006.5*PER
+  vls:
+  - - A
+    - '0x5a4e383'
+  - - B
+    - '0xd57fb53'
+  - - C
+    - '0xc8313d3'
+  - - ENBL
+    - 1
+- tm: 1007.5*PER
+  vls:
+  - - A
+    - '0xccd1dbf'
+  - - B
+    - '0x889febd'
+  - - C
+    - '0xa899d37'
+  - - ENBL
+    - 0
+- tm: 1008.5*PER
+  vls:
+  - - A
+    - '0xd3f24b'
+  - - B
+    - '0xc47c55'
+  - - C
+    - '0x734613f'
+  - - ENBL
+    - 1
+- tm: 1009.5*PER
+  vls:
+  - - A
+    - '0x385c110'
+  - - B
+    - '0x49f9768'
+  - - C
+    - '0xfed2a59'
+  - - ENBL
+    - 0
+- tm: 1010.5*PER
+  vls:
+  - - A
+    - '0x6b97058'
+  - - B
+    - '0x2a164b7'
+  - - C
+    - '0xe1e8771'
+  - - ENBL
+    - 1
+- tm: 1011.5*PER
+  vls:
+  - - A
+    - '0x6af407a'
+  - - B
+    - '0x7216f7c'
+  - - C
+    - '0x4256ecf'
+  - - ENBL
+    - 0
+- tm: 1012.5*PER
+  vls:
+  - - A
+    - '0x30c070c'
+  - - B
+    - '0xa366c97'
+  - - C
+    - '0xb7812f6'
+  - - ENBL
+    - 1
+- tm: 1013.5*PER
+  vls:
+  - - A
+    - '0x19defc6'
+  - - B
+    - '0x2f6b1d0'
+  - - C
+    - '0x79940a2'
+  - - ENBL
+    - 0
+- tm: 1014.5*PER
+  vls:
+  - - A
+    - '0x87b2e8a'
+  - - B
+    - '0x9d9391d'
+  - - C
+    - '0xf4557e7'
+  - - ENBL
+    - 1
+- tm: 1015.5*PER
+  vls:
+  - - A
+    - '0xd596635'
+  - - B
+    - '0x116b257'
+  - - C
+    - '0x11d193b'
+  - - ENBL
+    - 0
+- tm: 1016.5*PER
+  vls:
+  - - A
+    - '0x5b9f334'
+  - - B
+    - '0x1ed5fbc'
+  - - C
+    - '0x6db944d'
+  - - ENBL
+    - 1
+- tm: 1017.5*PER
+  vls:
+  - - A
+    - '0xc698eec'
+  - - B
+    - '0x5ac9a31'
+  - - C
+    - '0x1ab5e51'
+  - - ENBL
+    - 1
+- tm: 1018.5*PER
+  vls:
+  - - A
+    - '0xb19dfc5'
+  - - B
+    - '0x3fbe500'
+  - - C
+    - '0x4a7c077'
+  - - ENBL
+    - 0
+- tm: 1019.5*PER
+  vls:
+  - - A
+    - '0x9b19a41'
+  - - B
+    - '0x3d1d07a'
+  - - C
+    - '0x5cd1cbf'
+  - - ENBL
+    - 1
+- tm: 1020.5*PER
+  vls:
+  - - A
+    - '0x2bc81ac'
+  - - B
+    - '0x7c6f662'
+  - - C
+    - '0xda6f0d7'
+  - - ENBL
+    - 0
+- tm: 1021.5*PER
+  vls:
+  - - A
+    - '0xd6dc673'
+  - - B
+    - '0x1120a69'
+  - - C
+    - '0x5bcd3b9'
+  - - ENBL
+    - 0
+- tm: 1022.5*PER
+  vls:
+  - - A
+    - '0x5f28cd5'
+  - - B
+    - '0x72e976'
+  - - C
+    - '0x3609929'
+  - - ENBL
+    - 1
+- tm: 1023.5*PER
+  vls:
+  - - A
+    - '0x598aa7a'
+  - - B
+    - '0x1029b93'
+  - - C
+    - '0x6a1dbe0'
+  - - ENBL
+    - 1
+- tm: 1024.5*PER
+  vls:
+  - - A
+    - '0x1f031fd'
+  - - B
+    - '0x35f4cdd'
+  - - C
+    - '0xeb22ffa'
+  - - ENBL
+    - 0
+- tm: 1025.5*PER
+  vls:
+  - - A
+    - '0x71f358e'
+  - - B
+    - '0x5b7ee3f'
+  - - C
+    - '0x41ccbf7'
+  - - ENBL
+    - 0
+- tm: 1026.5*PER
+  vls:
+  - - A
+    - '0x42b1fd1'
+  - - B
+    - '0xf4033bd'
+  - - C
+    - '0x293cfe4'
+  - - ENBL
+    - 1
+- tm: 1027.5*PER
+  vls:
+  - - A
+    - '0x7953370'
+  - - B
+    - '0x6df0b4b'
+  - - C
+    - '0x69f2ff9'
+  - - ENBL
+    - 0
+- tm: 1028.5*PER
+  vls:
+  - - A
+    - '0xcb1c7cf'
+  - - B
+    - '0xb0b38dc'
+  - - C
+    - '0x5305177'
+  - - ENBL
+    - 1
+- tm: 1029.5*PER
+  vls:
+  - - A
+    - '0x371b56d'
+  - - B
+    - '0xb192bed'
+  - - C
+    - '0x2b42bb6'
+  - - ENBL
+    - 1
+- tm: 1030.5*PER
+  vls:
+  - - A
+    - '0xb5652a6'
+  - - B
+    - '0xc18ad29'
+  - - C
+    - '0x28e0c83'
+  - - ENBL
+    - 1
+- tm: 1031.5*PER
+  vls:
+  - - A
+    - '0x270e4ac'
+  - - B
+    - '0x7745197'
+  - - C
+    - '0x158f200'
+  - - ENBL
+    - 1
+- tm: 1032.5*PER
+  vls:
+  - - A
+    - '0x8b186e4'
+  - - B
+    - '0x69fee5e'
+  - - C
+    - '0x54ed85e'
+  - - ENBL
+    - 1
+- tm: 1033.5*PER
+  vls:
+  - - A
+    - '0xbec046e'
+  - - B
+    - '0xa94ee5c'
+  - - C
+    - '0x5ce044e'
+  - - ENBL
+    - 0
+- tm: 1034.5*PER
+  vls:
+  - - A
+    - '0xd820733'
+  - - B
+    - '0x9bebe7'
+  - - C
+    - '0x3e5eaef'
+  - - ENBL
+    - 1
+- tm: 1035.5*PER
+  vls:
+  - - A
+    - '0x613fc2d'
+  - - B
+    - '0x326286e'
+  - - C
+    - '0xc5b122f'
+  - - ENBL
+    - 1
+- tm: 1036.5*PER
+  vls:
+  - - A
+    - '0xde84a88'
+  - - B
+    - '0xcd12d7d'
+  - - C
+    - '0xcec4cae'
+  - - ENBL
+    - 1
+- tm: 1037.5*PER
+  vls:
+  - - A
+    - '0xae1451f'
+  - - B
+    - '0xe6412e0'
+  - - C
+    - '0x7d89121'
+  - - ENBL
+    - 1
+- tm: 1038.5*PER
+  vls:
+  - - A
+    - '0x6d11127'
+  - - B
+    - '0x10477d'
+  - - C
+    - '0xed61db8'
+  - - ENBL
+    - 1
+- tm: 1039.5*PER
+  vls:
+  - - A
+    - '0x559de02'
+  - - B
+    - '0x7015735'
+  - - C
+    - '0x6993c6a'
+  - - ENBL
+    - 0
+- tm: 1040.5*PER
+  vls:
+  - - A
+    - '0xafa7c10'
+  - - B
+    - '0x18a6c6d'
+  - - C
+    - '0x8b81c22'
+  - - ENBL
+    - 0
+- tm: 1041.5*PER
+  vls:
+  - - A
+    - '0xe834c91'
+  - - B
+    - '0x84f1639'
+  - - C
+    - '0x54c55d4'
+  - - ENBL
+    - 1
+- tm: 1042.5*PER
+  vls:
+  - - A
+    - '0xd39feb0'
+  - - B
+    - '0x5ac1de6'
+  - - C
+    - '0xbf110bf'
+  - - ENBL
+    - 1
+- tm: 1043.5*PER
+  vls:
+  - - A
+    - '0x23079ac'
+  - - B
+    - '0x516a3fb'
+  - - C
+    - '0xea10328'
+  - - ENBL
+    - 1
+- tm: 1044.5*PER
+  vls:
+  - - A
+    - '0xb31316c'
+  - - B
+    - '0x480ef45'
+  - - C
+    - '0xee0a632'
+  - - ENBL
+    - 0
+- tm: 1045.5*PER
+  vls:
+  - - A
+    - '0x865dddf'
+  - - B
+    - '0xcda6ed'
+  - - C
+    - '0xe143494'
+  - - ENBL
+    - 1
+- tm: 1046.5*PER
+  vls:
+  - - A
+    - '0x8925e46'
+  - - B
+    - '0xf2ff3d0'
+  - - C
+    - '0xe61a96f'
+  - - ENBL
+    - 1
+- tm: 1047.5*PER
+  vls:
+  - - A
+    - '0xcd1eef7'
+  - - B
+    - '0x8cb5ed9'
+  - - C
+    - '0x32787e1'
+  - - ENBL
+    - 1
+- tm: 1048.5*PER
+  vls:
+  - - A
+    - '0xe257478'
+  - - B
+    - '0x6205dea'
+  - - C
+    - '0x29a87d0'
+  - - ENBL
+    - 1
+- tm: 1049.5*PER
+  vls:
+  - - A
+    - '0x82541de'
+  - - B
+    - '0x1fb9025'
+  - - C
+    - '0x57edc5b'
+  - - ENBL
+    - 1
+- tm: 1050.5*PER
+  vls:
+  - - A
+    - '0x70c7ed3'
+  - - B
+    - '0x2bba18c'
+  - - C
+    - '0x48d3454'
+  - - ENBL
+    - 1
+- tm: 1051.5*PER
+  vls:
+  - - A
+    - '0x4e07b9c'
+  - - B
+    - '0xbb41fc0'
+  - - C
+    - '0xbd3f76a'
+  - - ENBL
+    - 0
+- tm: 1052.5*PER
+  vls:
+  - - A
+    - '0x662427c'
+  - - B
+    - '0xb9d25b0'
+  - - C
+    - '0x842a3a0'
+  - - ENBL
+    - 0
+- tm: 1053.5*PER
+  vls:
+  - - A
+    - '0x263b642'
+  - - B
+    - '0xa36a0ad'
+  - - C
+    - '0x28f3f21'
+  - - ENBL
+    - 1
+- tm: 1054.5*PER
+  vls:
+  - - A
+    - '0xb0d8028'
+  - - B
+    - '0x14f6f9'
+  - - C
+    - '0x68431b5'
+  - - ENBL
+    - 1
+- tm: 1055.5*PER
+  vls:
+  - - A
+    - '0x913fd62'
+  - - B
+    - '0x6614b8b'
+  - - C
+    - '0xe8e36f8'
+  - - ENBL
+    - 1
+- tm: 1056.5*PER
+  vls:
+  - - A
+    - '0x16d31f8'
+  - - B
+    - '0x52843a2'
+  - - C
+    - '0x425bcc9'
+  - - ENBL
+    - 0
+- tm: 1057.5*PER
+  vls:
+  - - A
+    - '0xd81e4b5'
+  - - B
+    - '0xd14b144'
+  - - C
+    - '0xafe0706'
+  - - ENBL
+    - 0
+- tm: 1058.5*PER
+  vls:
+  - - A
+    - '0xcdbbc5b'
+  - - B
+    - '0x55ca545'
+  - - C
+    - '0x26f6f9d'
+  - - ENBL
+    - 1
+- tm: 1059.5*PER
+  vls:
+  - - A
+    - '0x6df731d'
+  - - B
+    - '0x145f50a'
+  - - C
+    - '0xda2b015'
+  - - ENBL
+    - 0
+- tm: 1060.5*PER
+  vls:
+  - - A
+    - '0xf7ff1a4'
+  - - B
+    - '0x4d26367'
+  - - C
+    - '0xb645777'
+  - - ENBL
+    - 1
+- tm: 1061.5*PER
+  vls:
+  - - A
+    - '0xf8084c6'
+  - - B
+    - '0x16a4b67'
+  - - C
+    - '0x57addfa'
+  - - ENBL
+    - 0
+- tm: 1062.5*PER
+  vls:
+  - - A
+    - '0xaab5848'
+  - - B
+    - '0x565cb7e'
+  - - C
+    - '0xeed6135'
+  - - ENBL
+    - 1
+- tm: 1063.5*PER
+  vls:
+  - - A
+    - '0x29c7d36'
+  - - B
+    - '0x64a0d6e'
+  - - C
+    - '0x9c8350d'
+  - - ENBL
+    - 1
+- tm: 1064.5*PER
+  vls:
+  - - A
+    - '0x50854b5'
+  - - B
+    - '0xf3c68f6'
+  - - C
+    - '0x8622d16'
+  - - ENBL
+    - 0
+- tm: 1065.5*PER
+  vls:
+  - - A
+    - '0xe13b6c2'
+  - - B
+    - '0x3335a6a'
+  - - C
+    - '0x6fec18f'
+  - - ENBL
+    - 0
+- tm: 1066.5*PER
+  vls:
+  - - A
+    - '0x1ef28fc'
+  - - B
+    - '0x1a2854b'
+  - - C
+    - '0x82fa71e'
+  - - ENBL
+    - 0
+- tm: 1067.5*PER
+  vls:
+  - - A
+    - '0x9620f08'
+  - - B
+    - '0xae80a7c'
+  - - C
+    - '0x4692160'
+  - - ENBL
+    - 0
+- tm: 1068.5*PER
+  vls:
+  - - A
+    - '0xcdd058d'
+  - - B
+    - '0x4941e4c'
+  - - C
+    - '0x4c23251'
+  - - ENBL
+    - 1
+- tm: 1069.5*PER
+  vls:
+  - - A
+    - '0x7a3744d'
+  - - B
+    - '0x7c525df'
+  - - C
+    - '0x8ed001d'
+  - - ENBL
+    - 0
+- tm: 1070.5*PER
+  vls:
+  - - A
+    - '0x6f3322'
+  - - B
+    - '0x88dfae8'
+  - - C
+    - '0xe60b45f'
+  - - ENBL
+    - 0
+- tm: 1071.5*PER
+  vls:
+  - - A
+    - '0xa0197ef'
+  - - B
+    - '0xc2e6628'
+  - - C
+    - '0x47e6d4e'
+  - - ENBL
+    - 1
+- tm: 1072.5*PER
+  vls:
+  - - A
+    - '0xea12234'
+  - - B
+    - '0xefe2653'
+  - - C
+    - '0xc45ae34'
+  - - ENBL
+    - 1
+- tm: 1073.5*PER
+  vls:
+  - - A
+    - '0x9880671'
+  - - B
+    - '0x26bd758'
+  - - C
+    - '0x7f86018'
+  - - ENBL
+    - 1
+- tm: 1074.5*PER
+  vls:
+  - - A
+    - '0xb0bb0cc'
+  - - B
+    - '0x37e880f'
+  - - C
+    - '0x39543f0'
+  - - ENBL
+    - 0
+- tm: 1075.5*PER
+  vls:
+  - - A
+    - '0x74db7b9'
+  - - B
+    - '0x8996ef6'
+  - - C
+    - '0x5ff9d9'
+  - - ENBL
+    - 1
+- tm: 1076.5*PER
+  vls:
+  - - A
+    - '0xe015f7'
+  - - B
+    - '0x91a229e'
+  - - C
+    - '0x996bff4'
+  - - ENBL
+    - 0
+- tm: 1077.5*PER
+  vls:
+  - - A
+    - '0x8751693'
+  - - B
+    - '0x99b2b77'
+  - - C
+    - '0xd887c3e'
+  - - ENBL
+    - 0
+- tm: 1078.5*PER
+  vls:
+  - - A
+    - '0xa353c02'
+  - - B
+    - '0x58eefbe'
+  - - C
+    - '0xbd87f2c'
+  - - ENBL
+    - 0
+- tm: 1079.5*PER
+  vls:
+  - - A
+    - '0xaba1d8c'
+  - - B
+    - '0xd8d346c'
+  - - C
+    - '0x654c0bb'
+  - - ENBL
+    - 1
+- tm: 1080.5*PER
+  vls:
+  - - A
+    - '0xba9e8fb'
+  - - B
+    - '0x886a601'
+  - - C
+    - '0x2d0ad8d'
+  - - ENBL
+    - 1
+- tm: 1081.5*PER
+  vls:
+  - - A
+    - '0xf848cae'
+  - - B
+    - '0x95c0f76'
+  - - C
+    - '0x9db13ec'
+  - - ENBL
+    - 0
+- tm: 1082.5*PER
+  vls:
+  - - A
+    - '0x7014984'
+  - - B
+    - '0xdd845df'
+  - - C
+    - '0xad456ba'
+  - - ENBL
+    - 0
+- tm: 1083.5*PER
+  vls:
+  - - A
+    - '0x7118368'
+  - - B
+    - '0xa9a4aa0'
+  - - C
+    - '0x4d149e5'
+  - - ENBL
+    - 1
+- tm: 1084.5*PER
+  vls:
+  - - A
+    - '0xa1a1b4a'
+  - - B
+    - '0x8dbd257'
+  - - C
+    - '0xf73a2f4'
+  - - ENBL
+    - 1
+- tm: 1085.5*PER
+  vls:
+  - - A
+    - '0x96cb296'
+  - - B
+    - '0x9203a23'
+  - - C
+    - '0xe35d86f'
+  - - ENBL
+    - 1
+- tm: 1086.5*PER
+  vls:
+  - - A
+    - '0x6424ead'
+  - - B
+    - '0x8b37398'
+  - - C
+    - '0xf558b72'
+  - - ENBL
+    - 1
+- tm: 1087.5*PER
+  vls:
+  - - A
+    - '0xed7962f'
+  - - B
+    - '0xd159ddb'
+  - - C
+    - '0xc23c4ac'
+  - - ENBL
+    - 0
+- tm: 1088.5*PER
+  vls:
+  - - A
+    - '0x15d1c98'
+  - - B
+    - '0xe733d6a'
+  - - C
+    - '0xe889da5'
+  - - ENBL
+    - 0
+- tm: 1089.5*PER
+  vls:
+  - - A
+    - '0x909ef55'
+  - - B
+    - '0x35f2b90'
+  - - C
+    - '0x75dffdf'
+  - - ENBL
+    - 1
+- tm: 1090.5*PER
+  vls:
+  - - A
+    - '0xd10b407'
+  - - B
+    - '0x27f9753'
+  - - C
+    - '0x94a9eaa'
+  - - ENBL
+    - 1
+- tm: 1091.5*PER
+  vls:
+  - - A
+    - '0xd4b619b'
+  - - B
+    - '0x7858247'
+  - - C
+    - '0x90e97f4'
+  - - ENBL
+    - 1
+- tm: 1092.5*PER
+  vls:
+  - - A
+    - '0x2caddc1'
+  - - B
+    - '0x26bfb1b'
+  - - C
+    - '0xeffd2c2'
+  - - ENBL
+    - 0
+- tm: 1093.5*PER
+  vls:
+  - - A
+    - '0x3847297'
+  - - B
+    - '0x198deb2'
+  - - C
+    - '0x8406248'
+  - - ENBL
+    - 0
+- tm: 1094.5*PER
+  vls:
+  - - A
+    - '0x39fa113'
+  - - B
+    - '0xe76a5a8'
+  - - C
+    - '0x11e8361'
+  - - ENBL
+    - 0
+- tm: 1095.5*PER
+  vls:
+  - - A
+    - '0x7ec57e5'
+  - - B
+    - '0xa1237eb'
+  - - C
+    - '0x6807450'
+  - - ENBL
+    - 0
+- tm: 1096.5*PER
+  vls:
+  - - A
+    - '0x1b45e8e'
+  - - B
+    - '0xe8c42a3'
+  - - C
+    - '0xd586166'
+  - - ENBL
+    - 0
+- tm: 1097.5*PER
+  vls:
+  - - A
+    - '0x8fef995'
+  - - B
+    - '0x9da01b2'
+  - - C
+    - '0x99eaadf'
+  - - ENBL
+    - 1
+- tm: 1098.5*PER
+  vls:
+  - - A
+    - '0x279adae'
+  - - B
+    - '0x6ac3927'
+  - - C
+    - '0x5904af9'
+  - - ENBL
+    - 1
+- tm: 1099.5*PER
+  vls:
+  - - A
+    - '0xbd86524'
+  - - B
+    - '0x6451c4b'
+  - - C
+    - '0x9cae12d'
+  - - ENBL
+    - 0
+- tm: 1100.5*PER
+  vls:
+  - - A
+    - '0x6497ef6'
+  - - B
+    - '0xe91d75c'
+  - - C
+    - '0x562ae65'
+  - - ENBL
+    - 0
+- tm: 1101.5*PER
+  vls:
+  - - A
+    - '0xe77ff5c'
+  - - B
+    - '0xa2f7426'
+  - - C
+    - '0x7aeba7c'
+  - - ENBL
+    - 1
+- tm: 1102.5*PER
+  vls:
+  - - A
+    - '0x35cc4c2'
+  - - B
+    - '0x33da46b'
+  - - C
+    - '0xac3db9f'
+  - - ENBL
+    - 0
+- tm: 1103.5*PER
+  vls:
+  - - A
+    - '0xa3c331f'
+  - - B
+    - '0xb7be1ab'
+  - - C
+    - '0xb56947e'
+  - - ENBL
+    - 1
+- tm: 1104.5*PER
+  vls:
+  - - A
+    - '0x4506ebf'
+  - - B
+    - '0xc4dcbd'
+  - - C
+    - '0x755ce44'
+  - - ENBL
+    - 1
+- tm: 1105.5*PER
+  vls:
+  - - A
+    - '0x58beeba'
+  - - B
+    - '0xe05d824'
+  - - C
+    - '0xae64f0'
+  - - ENBL
+    - 0
+- tm: 1106.5*PER
+  vls:
+  - - A
+    - '0x7a82190'
+  - - B
+    - '0x6694b0e'
+  - - C
+    - '0xa479f4a'
+  - - ENBL
+    - 1
+- tm: 1107.5*PER
+  vls:
+  - - A
+    - '0x7fece5d'
+  - - B
+    - '0x76e1842'
+  - - C
+    - '0xe774320'
+  - - ENBL
+    - 1
+- tm: 1108.5*PER
+  vls:
+  - - A
+    - '0x4d58a0c'
+  - - B
+    - '0x2244c53'
+  - - C
+    - '0xb0f2147'
+  - - ENBL
+    - 1
+- tm: 1109.5*PER
+  vls:
+  - - A
+    - '0xd1b91e8'
+  - - B
+    - '0x7fd06c7'
+  - - C
+    - '0xba2ac06'
+  - - ENBL
+    - 0
+- tm: 1110.5*PER
+  vls:
+  - - A
+    - '0x28776b3'
+  - - B
+    - '0xb65356c'
+  - - C
+    - '0xf84c7ce'
+  - - ENBL
+    - 1
+- tm: 1111.5*PER
+  vls:
+  - - A
+    - '0x2f13ef3'
+  - - B
+    - '0xc848f2f'
+  - - C
+    - '0x8b2139'
+  - - ENBL
+    - 0
+- tm: 1112.5*PER
+  vls:
+  - - A
+    - '0x97b8d67'
+  - - B
+    - '0xa710f30'
+  - - C
+    - '0x4b664ff'
+  - - ENBL
+    - 0
+- tm: 1113.5*PER
+  vls:
+  - - A
+    - '0x55fd906'
+  - - B
+    - '0x25deabb'
+  - - C
+    - '0x26f14cf'
+  - - ENBL
+    - 1
+- tm: 1114.5*PER
+  vls:
+  - - A
+    - '0xce4a6f3'
+  - - B
+    - '0x8d31dff'
+  - - C
+    - '0x945549'
+  - - ENBL
+    - 0
+- tm: 1115.5*PER
+  vls:
+  - - A
+    - '0x52219a2'
+  - - B
+    - '0x9dc52c3'
+  - - C
+    - '0xfd69926'
+  - - ENBL
+    - 0
+- tm: 1116.5*PER
+  vls:
+  - - A
+    - '0x207188d'
+  - - B
+    - '0x9120f19'
+  - - C
+    - '0xb337d1d'
+  - - ENBL
+    - 1
+- tm: 1117.5*PER
+  vls:
+  - - A
+    - '0xa213944'
+  - - B
+    - '0x4bb4424'
+  - - C
+    - '0x5b917c5'
+  - - ENBL
+    - 0
+- tm: 1118.5*PER
+  vls:
+  - - A
+    - '0x9fe6107'
+  - - B
+    - '0x4fd2a1'
+  - - C
+    - '0x29dc92c'
+  - - ENBL
+    - 1
+- tm: 1119.5*PER
+  vls:
+  - - A
+    - '0xd49c402'
+  - - B
+    - '0x450f872'
+  - - C
+    - '0xd86d89b'
+  - - ENBL
+    - 1
+- tm: 1120.5*PER
+  vls:
+  - - A
+    - '0xb15512b'
+  - - B
+    - '0x3cd57c'
+  - - C
+    - '0x98c0ef'
+  - - ENBL
+    - 1
+- tm: 1121.5*PER
+  vls:
+  - - A
+    - '0x53918ab'
+  - - B
+    - '0x7efd338'
+  - - C
+    - '0x28f33e4'
+  - - ENBL
+    - 0
+- tm: 1122.5*PER
+  vls:
+  - - A
+    - '0xfa32c4c'
+  - - B
+    - '0x703d699'
+  - - C
+    - '0x3c8417'
+  - - ENBL
+    - 0
+- tm: 1123.5*PER
+  vls:
+  - - A
+    - '0xc47d523'
+  - - B
+    - '0xc6b3758'
+  - - C
+    - '0xf22207d'
+  - - ENBL
+    - 1
+- tm: 1124.5*PER
+  vls:
+  - - A
+    - '0xed9f511'
+  - - B
+    - '0xe4402d6'
+  - - C
+    - '0x39fbee4'
+  - - ENBL
+    - 0
+- tm: 1125.5*PER
+  vls:
+  - - A
+    - '0xe067de4'
+  - - B
+    - '0x8ea6a1e'
+  - - C
+    - '0x1f0de25'
+  - - ENBL
+    - 1
+- tm: 1126.5*PER
+  vls:
+  - - A
+    - '0x6ee15e9'
+  - - B
+    - '0xa2a6816'
+  - - C
+    - '0xbf0bf1e'
+  - - ENBL
+    - 1
+- tm: 1127.5*PER
+  vls:
+  - - A
+    - '0x71243ea'
+  - - B
+    - '0xe6712cd'
+  - - C
+    - '0x3a6d0b6'
+  - - ENBL
+    - 0
+- tm: 1128.5*PER
+  vls:
+  - - A
+    - '0x9c78573'
+  - - B
+    - '0xb762438'
+  - - C
+    - '0x63ea227'
+  - - ENBL
+    - 1
+- tm: 1129.5*PER
+  vls:
+  - - A
+    - '0xd844498'
+  - - B
+    - '0x9e9d661'
+  - - C
+    - '0xd26212c'
+  - - ENBL
+    - 0
+- tm: 1130.5*PER
+  vls:
+  - - A
+    - '0x1551466'
+  - - B
+    - '0x9ab224b'
+  - - C
+    - '0xd289375'
+  - - ENBL
+    - 0
+- tm: 1131.5*PER
+  vls:
+  - - A
+    - '0x3665b2a'
+  - - B
+    - '0x81bb362'
+  - - C
+    - '0x3692813'
+  - - ENBL
+    - 1
+- tm: 1132.5*PER
+  vls:
+  - - A
+    - '0xfd07f88'
+  - - B
+    - '0xa4d69bf'
+  - - C
+    - '0xf1d7966'
+  - - ENBL
+    - 0
+- tm: 1133.5*PER
+  vls:
+  - - A
+    - '0x92d59ee'
+  - - B
+    - '0xd017255'
+  - - C
+    - '0xe31d671'
+  - - ENBL
+    - 0
+- tm: 1134.5*PER
+  vls:
+  - - A
+    - '0x981f362'
+  - - B
+    - '0x517cc8a'
+  - - C
+    - '0x40b9bf0'
+  - - ENBL
+    - 0
+- tm: 1135.5*PER
+  vls:
+  - - A
+    - '0x833f621'
+  - - B
+    - '0x648f5d1'
+  - - C
+    - '0xa92ec00'
+  - - ENBL
+    - 1
+- tm: 1136.5*PER
+  vls:
+  - - A
+    - '0x1c30adc'
+  - - B
+    - '0x76edad4'
+  - - C
+    - '0x5402064'
+  - - ENBL
+    - 1
+- tm: 1137.5*PER
+  vls:
+  - - A
+    - '0xc318b38'
+  - - B
+    - '0x5fd958f'
+  - - C
+    - '0xa5cbbe8'
+  - - ENBL
+    - 0
+- tm: 1138.5*PER
+  vls:
+  - - A
+    - '0x126f1b9'
+  - - B
+    - '0xab35247'
+  - - C
+    - '0x228db73'
+  - - ENBL
+    - 0
+- tm: 1139.5*PER
+  vls:
+  - - A
+    - '0xf9a818d'
+  - - B
+    - '0x2b55f4d'
+  - - C
+    - '0x2087f9c'
+  - - ENBL
+    - 1
+- tm: 1140.5*PER
+  vls:
+  - - A
+    - '0xe16ba3a'
+  - - B
+    - '0xd78354d'
+  - - C
+    - '0xbd63544'
+  - - ENBL
+    - 1
+- tm: 1141.5*PER
+  vls:
+  - - A
+    - '0x4abfd17'
+  - - B
+    - '0x552a523'
+  - - C
+    - '0x458f0e9'
+  - - ENBL
+    - 1
+- tm: 1142.5*PER
+  vls:
+  - - A
+    - '0x628e521'
+  - - B
+    - '0x8dbd090'
+  - - C
+    - '0x20d514f'
+  - - ENBL
+    - 1
+- tm: 1143.5*PER
+  vls:
+  - - A
+    - '0x3077169'
+  - - B
+    - '0x6ef7ca2'
+  - - C
+    - '0xfd7526a'
+  - - ENBL
+    - 0
+- tm: 1144.5*PER
+  vls:
+  - - A
+    - '0x7f580db'
+  - - B
+    - '0x21f6220'
+  - - C
+    - '0xd6b78a6'
+  - - ENBL
+    - 1
+- tm: 1145.5*PER
+  vls:
+  - - A
+    - '0xcbe516d'
+  - - B
+    - '0xafba6c5'
+  - - C
+    - '0x35dcdd5'
+  - - ENBL
+    - 0
+- tm: 1146.5*PER
+  vls:
+  - - A
+    - '0xbefb392'
+  - - B
+    - '0x9a6ad3f'
+  - - C
+    - '0xcfb9039'
+  - - ENBL
+    - 0
+- tm: 1147.5*PER
+  vls:
+  - - A
+    - '0x152797a'
+  - - B
+    - '0x4280b59'
+  - - C
+    - '0x5aeca83'
+  - - ENBL
+    - 0
+- tm: 1148.5*PER
+  vls:
+  - - A
+    - '0x639aba5'
+  - - B
+    - '0x8678c4c'
+  - - C
+    - '0x8ea85ac'
+  - - ENBL
+    - 1
+- tm: 1149.5*PER
+  vls:
+  - - A
+    - '0x8f4f410'
+  - - B
+    - '0x3631c07'
+  - - C
+    - '0x7532b2c'
+  - - ENBL
+    - 0
+- tm: 1150.5*PER
+  vls:
+  - - A
+    - '0xe56d47b'
+  - - B
+    - '0x225a255'
+  - - C
+    - '0xfa6ea49'
+  - - ENBL
+    - 1
+- tm: 1151.5*PER
+  vls:
+  - - A
+    - '0x7908b02'
+  - - B
+    - '0x6fe5190'
+  - - C
+    - '0xe35fec9'
+  - - ENBL
+    - 1
+- tm: 1152.5*PER
+  vls:
+  - - A
+    - '0x3c70467'
+  - - B
+    - '0xfa82f8d'
+  - - C
+    - '0xe8ef925'
+  - - ENBL
+    - 0
+- tm: 1153.5*PER
+  vls:
+  - - A
+    - '0xbc3a20'
+  - - B
+    - '0xe739d32'
+  - - C
+    - '0xb938a4f'
+  - - ENBL
+    - 0
+- tm: 1154.5*PER
+  vls:
+  - - A
+    - '0x964062b'
+  - - B
+    - '0x6e3584'
+  - - C
+    - '0xb08c5f8'
+  - - ENBL
+    - 1
+- tm: 1155.5*PER
+  vls:
+  - - A
+    - '0x4bef428'
+  - - B
+    - '0x7f95426'
+  - - C
+    - '0xa6bb52a'
+  - - ENBL
+    - 0
+- tm: 1156.5*PER
+  vls:
+  - - A
+    - '0x7506535'
+  - - B
+    - '0x316bc04'
+  - - C
+    - '0x39a0304'
+  - - ENBL
+    - 0
+- tm: 1157.5*PER
+  vls:
+  - - A
+    - '0x6f657f9'
+  - - B
+    - '0x48dc101'
+  - - C
+    - '0xaa4a89d'
+  - - ENBL
+    - 0
+- tm: 1158.5*PER
+  vls:
+  - - A
+    - '0xfd6e125'
+  - - B
+    - '0x5148419'
+  - - C
+    - '0xdf6120b'
+  - - ENBL
+    - 1
+- tm: 1159.5*PER
+  vls:
+  - - A
+    - '0xb21b038'
+  - - B
+    - '0x8293751'
+  - - C
+    - '0x78361a4'
+  - - ENBL
+    - 1
+- tm: 1160.5*PER
+  vls:
+  - - A
+    - '0xb22d31a'
+  - - B
+    - '0xb919fb5'
+  - - C
+    - '0x3c91241'
+  - - ENBL
+    - 1
+- tm: 1161.5*PER
+  vls:
+  - - A
+    - '0x5e00d19'
+  - - B
+    - '0x32675c7'
+  - - C
+    - '0xd2070f7'
+  - - ENBL
+    - 0
+- tm: 1162.5*PER
+  vls:
+  - - A
+    - '0x531a566'
+  - - B
+    - '0xcfe0959'
+  - - C
+    - '0xe4aaa3'
+  - - ENBL
+    - 1
+- tm: 1163.5*PER
+  vls:
+  - - A
+    - '0xd5c33e'
+  - - B
+    - '0x3cdcafe'
+  - - C
+    - '0x83149a'
+  - - ENBL
+    - 1
+- tm: 1164.5*PER
+  vls:
+  - - A
+    - '0xb86365e'
+  - - B
+    - '0x929a956'
+  - - C
+    - '0xe037f6'
+  - - ENBL
+    - 0
+- tm: 1165.5*PER
+  vls:
+  - - A
+    - '0xd1d4772'
+  - - B
+    - '0x61f690a'
+  - - C
+    - '0x71aa05b'
+  - - ENBL
+    - 1
+- tm: 1166.5*PER
+  vls:
+  - - A
+    - '0x83662ee'
+  - - B
+    - '0x23c499a'
+  - - C
+    - '0x5fb7a07'
+  - - ENBL
+    - 0
+- tm: 1167.5*PER
+  vls:
+  - - A
+    - '0xbfb251d'
+  - - B
+    - '0xdd9c122'
+  - - C
+    - '0xbace6d9'
+  - - ENBL
+    - 1
+- tm: 1168.5*PER
+  vls:
+  - - A
+    - '0xa773f1e'
+  - - B
+    - '0x31391f'
+  - - C
+    - '0x8c8e2c2'
+  - - ENBL
+    - 1
+- tm: 1169.5*PER
+  vls:
+  - - A
+    - '0x44d7801'
+  - - B
+    - '0xbcec68b'
+  - - C
+    - '0x8e34edf'
+  - - ENBL
+    - 0
+- tm: 1170.5*PER
+  vls:
+  - - A
+    - '0x719369b'
+  - - B
+    - '0xcd1c5a7'
+  - - C
+    - '0x8227ef6'
+  - - ENBL
+    - 0
+- tm: 1171.5*PER
+  vls:
+  - - A
+    - '0xf85d3bf'
+  - - B
+    - '0xeff5d65'
+  - - C
+    - '0x8d395b9'
+  - - ENBL
+    - 1
+- tm: 1172.5*PER
+  vls:
+  - - A
+    - '0xd0d9ddc'
+  - - B
+    - '0x141d9fe'
+  - - C
+    - '0x79f8dd6'
+  - - ENBL
+    - 0
+- tm: 1173.5*PER
+  vls:
+  - - A
+    - '0x6ddb897'
+  - - B
+    - '0x6db7af6'
+  - - C
+    - '0xdf07799'
+  - - ENBL
+    - 1
+- tm: 1174.5*PER
+  vls:
+  - - A
+    - '0x3e80097'
+  - - B
+    - '0x2a51e65'
+  - - C
+    - '0xc4ddf99'
+  - - ENBL
+    - 0
+- tm: 1175.5*PER
+  vls:
+  - - A
+    - '0xb9864cb'
+  - - B
+    - '0xd8ee502'
+  - - C
+    - '0x3d1480b'
+  - - ENBL
+    - 1
+- tm: 1176.5*PER
+  vls:
+  - - A
+    - '0x2d2998b'
+  - - B
+    - '0xe97eb44'
+  - - C
+    - '0xdf2c81c'
+  - - ENBL
+    - 1
+- tm: 1177.5*PER
+  vls:
+  - - A
+    - '0xe796de7'
+  - - B
+    - '0xaee71c9'
+  - - C
+    - '0x746a172'
+  - - ENBL
+    - 1
+- tm: 1178.5*PER
+  vls:
+  - - A
+    - '0x2fe365d'
+  - - B
+    - '0x50818b1'
+  - - C
+    - '0x358be34'
+  - - ENBL
+    - 0
+- tm: 1179.5*PER
+  vls:
+  - - A
+    - '0x905fe3d'
+  - - B
+    - '0x5740725'
+  - - C
+    - '0x3b7b0b1'
+  - - ENBL
+    - 1
+- tm: 1180.5*PER
+  vls:
+  - - A
+    - '0xe400ee'
+  - - B
+    - '0xf9023ea'
+  - - C
+    - '0xa632c8e'
+  - - ENBL
+    - 1
+- tm: 1181.5*PER
+  vls:
+  - - A
+    - '0xe31e3fe'
+  - - B
+    - '0x18f8040'
+  - - C
+    - '0x1350761'
+  - - ENBL
+    - 1
+- tm: 1182.5*PER
+  vls:
+  - - A
+    - '0xef032ea'
+  - - B
+    - '0x6964704'
+  - - C
+    - '0x96720d'
+  - - ENBL
+    - 0
+- tm: 1183.5*PER
+  vls:
+  - - A
+    - '0x3454a37'
+  - - B
+    - '0xc7b411b'
+  - - C
+    - '0x2260fc8'
+  - - ENBL
+    - 1
+- tm: 1184.5*PER
+  vls:
+  - - A
+    - '0x7726743'
+  - - B
+    - '0x1d043aa'
+  - - C
+    - '0x4d21120'
+  - - ENBL
+    - 1
+- tm: 1185.5*PER
+  vls:
+  - - A
+    - '0x7c27344'
+  - - B
+    - '0x2219f25'
+  - - C
+    - '0x37bbb7f'
+  - - ENBL
+    - 0
+- tm: 1186.5*PER
+  vls:
+  - - A
+    - '0x834bf95'
+  - - B
+    - '0x3cbd9d3'
+  - - C
+    - '0xb5ff6e6'
+  - - ENBL
+    - 0
+- tm: 1187.5*PER
+  vls:
+  - - A
+    - '0x5daf4a2'
+  - - B
+    - '0xc2000d4'
+  - - C
+    - '0x35c864a'
+  - - ENBL
+    - 1
+- tm: 1188.5*PER
+  vls:
+  - - A
+    - '0xb554f49'
+  - - B
+    - '0xd6f1444'
+  - - C
+    - '0xb5688a1'
+  - - ENBL
+    - 0
+- tm: 1189.5*PER
+  vls:
+  - - A
+    - '0xbf614a9'
+  - - B
+    - '0xa6c3dec'
+  - - C
+    - '0xfec0d7d'
+  - - ENBL
+    - 1
+- tm: 1190.5*PER
+  vls:
+  - - A
+    - '0x5a3f7c1'
+  - - B
+    - '0x774d9f7'
+  - - C
+    - '0x978539d'
+  - - ENBL
+    - 0
+- tm: 1191.5*PER
+  vls:
+  - - A
+    - '0x95eaa1b'
+  - - B
+    - '0xa8cabd9'
+  - - C
+    - '0x69de8ab'
+  - - ENBL
+    - 1
+- tm: 1192.5*PER
+  vls:
+  - - A
+    - '0x7354da6'
+  - - B
+    - '0x2a3ac8e'
+  - - C
+    - '0x6f87220'
+  - - ENBL
+    - 0
+- tm: 1193.5*PER
+  vls:
+  - - A
+    - '0x64b9469'
+  - - B
+    - '0x3e1f13b'
+  - - C
+    - '0x700b111'
+  - - ENBL
+    - 1
+- tm: 1194.5*PER
+  vls:
+  - - A
+    - '0xc9a1f66'
+  - - B
+    - '0x8137735'
+  - - C
+    - '0xa112504'
+  - - ENBL
+    - 0
+- tm: 1195.5*PER
+  vls:
+  - - A
+    - '0xe538f51'
+  - - B
+    - '0x998f461'
+  - - C
+    - '0xe5fa636'
+  - - ENBL
+    - 1
+- tm: 1196.5*PER
+  vls:
+  - - A
+    - '0x505d63a'
+  - - B
+    - '0xde91d2e'
+  - - C
+    - '0x3e92ba7'
+  - - ENBL
+    - 1
+- tm: 1197.5*PER
+  vls:
+  - - A
+    - '0x8693c94'
+  - - B
+    - '0xe0d90f9'
+  - - C
+    - '0xe8afd56'
+  - - ENBL
+    - 0
+- tm: 1198.5*PER
+  vls:
+  - - A
+    - '0x225dbec'
+  - - B
+    - '0x698d6f8'
+  - - C
+    - '0x5fb96e7'
+  - - ENBL
+    - 0
+- tm: 1199.5*PER
+  vls:
+  - - A
+    - '0x7e648cc'
+  - - B
+    - '0x91871c6'
+  - - C
+    - '0x18ea804'
+  - - ENBL
+    - 1
+- tm: 1200.5*PER
+  vls:
+  - - A
+    - '0xde45802'
+  - - B
+    - '0xf354d57'
+  - - C
+    - '0xda8a170'
+  - - ENBL
+    - 0
+- tm: 1201.5*PER
+  vls:
+  - - A
+    - '0x526150d'
+  - - B
+    - '0xcedb513'
+  - - C
+    - '0xca4d044'
+  - - ENBL
+    - 0
+- tm: 1202.5*PER
+  vls:
+  - - A
+    - '0x3578a73'
+  - - B
+    - '0xa567d28'
+  - - C
+    - '0x1c99506'
+  - - ENBL
+    - 0
+- tm: 1203.5*PER
+  vls:
+  - - A
+    - '0xa3f9e34'
+  - - B
+    - '0x8ba40ad'
+  - - C
+    - '0x555fe6e'
+  - - ENBL
+    - 1
+- tm: 1204.5*PER
+  vls:
+  - - A
+    - '0x5f7cad7'
+  - - B
+    - '0xc7a618d'
+  - - C
+    - '0xd1227cb'
+  - - ENBL
+    - 1
+- tm: 1205.5*PER
+  vls:
+  - - A
+    - '0xc146ef1'
+  - - B
+    - '0xad7f8b5'
+  - - C
+    - '0xa3aefb4'
+  - - ENBL
+    - 1
+- tm: 1206.5*PER
+  vls:
+  - - A
+    - '0xdea30ec'
+  - - B
+    - '0x4118df'
+  - - C
+    - '0x525232f'
+  - - ENBL
+    - 0
+- tm: 1207.5*PER
+  vls:
+  - - A
+    - '0xd938326'
+  - - B
+    - '0x35d5b78'
+  - - C
+    - '0xd19261c'
+  - - ENBL
+    - 1
+- tm: 1208.5*PER
+  vls:
+  - - A
+    - '0x91c961f'
+  - - B
+    - '0xba57621'
+  - - C
+    - '0x421d2ff'
+  - - ENBL
+    - 1
+- tm: 1209.5*PER
+  vls:
+  - - A
+    - '0x74a6eb1'
+  - - B
+    - '0xeaaabd'
+  - - C
+    - '0xc71242a'
+  - - ENBL
+    - 1
+- tm: 1210.5*PER
+  vls:
+  - - A
+    - '0xeeeac27'
+  - - B
+    - '0x4a4f9c4'
+  - - C
+    - '0x50e1ec9'
+  - - ENBL
+    - 1
+- tm: 1211.5*PER
+  vls:
+  - - A
+    - '0xa703982'
+  - - B
+    - '0xb35999a'
+  - - C
+    - '0xe7ae7bb'
+  - - ENBL
+    - 1
+- tm: 1212.5*PER
+  vls:
+  - - A
+    - '0xf02aa34'
+  - - B
+    - '0x8765b55'
+  - - C
+    - '0x2aefed9'
+  - - ENBL
+    - 0
+- tm: 1213.5*PER
+  vls:
+  - - A
+    - '0x7add93e'
+  - - B
+    - '0x1f2751e'
+  - - C
+    - '0x2e6183d'
+  - - ENBL
+    - 1
+- tm: 1214.5*PER
+  vls:
+  - - A
+    - '0xc6b97b5'
+  - - B
+    - '0x461607b'
+  - - C
+    - '0xc562961'
+  - - ENBL
+    - 1
+- tm: 1215.5*PER
+  vls:
+  - - A
+    - '0xef82a97'
+  - - B
+    - '0xc1d9e9b'
+  - - C
+    - '0x6af1dda'
+  - - ENBL
+    - 0
+- tm: 1216.5*PER
+  vls:
+  - - A
+    - '0xb74ad27'
+  - - B
+    - '0xff268eb'
+  - - C
+    - '0x65bc2a'
+  - - ENBL
+    - 0
+- tm: 1217.5*PER
+  vls:
+  - - A
+    - '0x38c9228'
+  - - B
+    - '0x4c64ec4'
+  - - C
+    - '0x7726795'
+  - - ENBL
+    - 1
+- tm: 1218.5*PER
+  vls:
+  - - A
+    - '0x8a7d1f0'
+  - - B
+    - '0xdd00f40'
+  - - C
+    - '0x81fcb1b'
+  - - ENBL
+    - 0
+- tm: 1219.5*PER
+  vls:
+  - - A
+    - '0x90bb94a'
+  - - B
+    - '0xe2fe772'
+  - - C
+    - '0x90950a6'
+  - - ENBL
+    - 1
+- tm: 1220.5*PER
+  vls:
+  - - A
+    - '0xa9aab67'
+  - - B
+    - '0xb577f34'
+  - - C
+    - '0xbeebf5'
+  - - ENBL
+    - 1
+- tm: 1221.5*PER
+  vls:
+  - - A
+    - '0xcc3b6eb'
+  - - B
+    - '0xf06bd53'
+  - - C
+    - '0xa81fcc'
+  - - ENBL
+    - 0
+- tm: 1222.5*PER
+  vls:
+  - - A
+    - '0x379581'
+  - - B
+    - '0xe09c889'
+  - - C
+    - '0x98fe81a'
+  - - ENBL
+    - 0
+- tm: 1223.5*PER
+  vls:
+  - - A
+    - '0x781bb'
+  - - B
+    - '0xca1ece0'
+  - - C
+    - '0xbe6d92e'
+  - - ENBL
+    - 0
+- tm: 1224.5*PER
+  vls:
+  - - A
+    - '0x6070e29'
+  - - B
+    - '0xee9d130'
+  - - C
+    - '0x8b972a3'
+  - - ENBL
+    - 0
+- tm: 1225.5*PER
+  vls:
+  - - A
+    - '0xe6d2b17'
+  - - B
+    - '0x1dfe210'
+  - - C
+    - '0xa74fa3d'
+  - - ENBL
+    - 0
+- tm: 1226.5*PER
+  vls:
+  - - A
+    - '0xc4cb482'
+  - - B
+    - '0x92709d1'
+  - - C
+    - '0x35cad3c'
+  - - ENBL
+    - 0
+- tm: 1227.5*PER
+  vls:
+  - - A
+    - '0x6bea779'
+  - - B
+    - '0x78fe231'
+  - - C
+    - '0x6300b5d'
+  - - ENBL
+    - 0
+- tm: 1228.5*PER
+  vls:
+  - - A
+    - '0x3878281'
+  - - B
+    - '0x1f7ed6e'
+  - - C
+    - '0x723a653'
+  - - ENBL
+    - 1
+- tm: 1229.5*PER
+  vls:
+  - - A
+    - '0x5c011b3'
+  - - B
+    - '0xfa0f68'
+  - - C
+    - '0x60c001e'
+  - - ENBL
+    - 0
+- tm: 1230.5*PER
+  vls:
+  - - A
+    - '0x521b34'
+  - - B
+    - '0xc83fe4b'
+  - - C
+    - '0x81678e8'
+  - - ENBL
+    - 1
+- tm: 1231.5*PER
+  vls:
+  - - A
+    - '0x5f78fd5'
+  - - B
+    - '0x3627e61'
+  - - C
+    - '0x3e4ecd3'
+  - - ENBL
+    - 1
+- tm: 1232.5*PER
+  vls:
+  - - A
+    - '0xdb43c28'
+  - - B
+    - '0x2c90d95'
+  - - C
+    - '0xaf707f2'
+  - - ENBL
+    - 0
+- tm: 1233.5*PER
+  vls:
+  - - A
+    - '0x3bc578e'
+  - - B
+    - '0xef31d3e'
+  - - C
+    - '0xdec1074'
+  - - ENBL
+    - 1
+- tm: 1234.5*PER
+  vls:
+  - - A
+    - '0xcc88d2a'
+  - - B
+    - '0x8b22af2'
+  - - C
+    - '0xf7fb13'
+  - - ENBL
+    - 0
+- tm: 1235.5*PER
+  vls:
+  - - A
+    - '0x14c3eb7'
+  - - B
+    - '0xc85cecc'
+  - - C
+    - '0x1334956'
+  - - ENBL
+    - 1
+- tm: 1236.5*PER
+  vls:
+  - - A
+    - '0xea3ba8c'
+  - - B
+    - '0xf1ace0a'
+  - - C
+    - '0xb902eec'
+  - - ENBL
+    - 0
+- tm: 1237.5*PER
+  vls:
+  - - A
+    - '0x8d009a6'
+  - - B
+    - '0x2757f96'
+  - - C
+    - '0xa28242c'
+  - - ENBL
+    - 0
+- tm: 1238.5*PER
+  vls:
+  - - A
+    - '0xf91d2c3'
+  - - B
+    - '0xa359336'
+  - - C
+    - '0x83b5519'
+  - - ENBL
+    - 0
+- tm: 1239.5*PER
+  vls:
+  - - A
+    - '0x958c4f'
+  - - B
+    - '0x49d2133'
+  - - C
+    - '0x349e2f9'
+  - - ENBL
+    - 0
+- tm: 1240.5*PER
+  vls:
+  - - A
+    - '0x3ea85c7'
+  - - B
+    - '0x36db04a'
+  - - C
+    - '0x9c32bcc'
+  - - ENBL
+    - 1
+- tm: 1241.5*PER
+  vls:
+  - - A
+    - '0x45c8e20'
+  - - B
+    - '0x1c23255'
+  - - C
+    - '0xa3b1600'
+  - - ENBL
+    - 1
+- tm: 1242.5*PER
+  vls:
+  - - A
+    - '0xd10047'
+  - - B
+    - '0x5271f73'
+  - - C
+    - '0xc24f1c1'
+  - - ENBL
+    - 0
+- tm: 1243.5*PER
+  vls:
+  - - A
+    - '0x214b367'
+  - - B
+    - '0x3a6db4e'
+  - - C
+    - '0x2ad3596'
+  - - ENBL
+    - 1
+- tm: 1244.5*PER
+  vls:
+  - - A
+    - '0xc23a83b'
+  - - B
+    - '0xd2b9b04'
+  - - C
+    - '0x39b035'
+  - - ENBL
+    - 0
+- tm: 1245.5*PER
+  vls:
+  - - A
+    - '0x1af510b'
+  - - B
+    - '0x9006520'
+  - - C
+    - '0x9977fc2'
+  - - ENBL
+    - 1
+- tm: 1246.5*PER
+  vls:
+  - - A
+    - '0xda839bf'
+  - - B
+    - '0x57d67ad'
+  - - C
+    - '0x6e256'
+  - - ENBL
+    - 1
+- tm: 1247.5*PER
+  vls:
+  - - A
+    - '0x23ad7bf'
+  - - B
+    - '0x72a6f0a'
+  - - C
+    - '0x9c45fe8'
+  - - ENBL
+    - 1
+- tm: 1248.5*PER
+  vls:
+  - - A
+    - '0x4be4889'
+  - - B
+    - '0x4eda881'
+  - - C
+    - '0xca8adec'
+  - - ENBL
+    - 0
+- tm: 1249.5*PER
+  vls:
+  - - A
+    - '0x51df51f'
+  - - B
+    - '0x9c255d6'
+  - - C
+    - '0x46432e1'
+  - - ENBL
+    - 1
+- tm: 1250.5*PER
+  vls:
+  - - A
+    - '0xa86f724'
+  - - B
+    - '0x2aef26d'
+  - - C
+    - '0x7251b0'
+  - - ENBL
+    - 1
+generated: true

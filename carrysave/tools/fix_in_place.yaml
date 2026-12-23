@@ -1,0 +1,53 @@
+# Settings and text templates for tools/fix_in_place.py (fixing an existing cell in place:
+# CarrySave docs/procedures/xschem_drawing.md item 12v). Units: 1g = one xschem grid unit.
+
+std28_lib: /home/martin/.xschem/verilogParse/lib/std28_lib
+simlib_tools: /home/martin/IC_Design/Testbenches/NgSpice/SimLib/tools   # place.py, sch_labels.py, dsp_schematic.text_w
+review_dir: docs/sch_review                  # relative to the CarrySave root; one run folder per run under <CELL>/
+python: /home/Dropbox/programming/Python/lib/venv312/bin/python3
+
+title_ref: devices/title.sym
+title_frame: [-160, 1020]                   # title.sym spans x-160 .. x+1020 (docs/procedures/xschem_drawing.md item 10i)
+title_bottom: 20                            # drawn bottom of title.sym below its instance origin (measured on the
+                                            # KM_COEFF_GEN5 render: ink bottom y=60 with origin y=40, designer
+                                            # 2026-12-15); the title-band reserve ends here, not at the port line
+port_types: [ipin, opin, iopin]             # symbol type= of the port symbols
+grid: 10                                    # placed origins are rounded to this
+place:                                      # SimLib tools/place.py place(); as SimLib tools/dsp_schematic.yml struct:
+  target_aspect: 1.5
+  gap: 40
+  stub_tol: 50                              # a stub wire left detached from its pin joins that pin's block
+                                            # within this distance (grid units; KM_COEFF_GEN5's QP stubs: 40g)
+  label_pad: 20                             # added to each side of every measured label span: the recorded
+                                            # text width understates what xschem draws (designer 2026-12-15:
+                                            # label edges must keep at least 30g)
+  name_row: 30                              # ink xschem paints above each symbol box (the instance name),
+                                            # absent from every record-based extent; value from the designer's
+                                            # A3/title measurement 2026-12-15 (visible top 30g above box top);
+                                            # to be replaced by render measurement
+render: [1600, 1000]                        # landscape canvas (docs/procedures/xschem_drawing.md item 15.10v)
+
+templates:
+  run_dir: '${cell}/fix_${stamp}'
+  line: '${step}: ${text}'
+messages:
+  no_sch: 'no such schematic: tried ${tried} and ${lib}; give LIB/sch/CELL.sch'
+  saved: 'originals, renders and netlists saved in ${dir}'
+  pin_phase: 'pin phase (tools/sym_pinnumber.py): ${verdict}'
+  labels: '${n} label(s) compacted (item 16): ${examples}'
+  no_labels: 'no label to compact'
+  skip_pins: 'pin phase skipped (--labels-only)'
+  skip_place: 'placement skipped (--labels-only): nothing moved'
+  placed: '${n} block(s) placed by SimLib tools/place.py, strategy ${strategy}; moved: ${moved}'
+  not_placed: 'placement skipped: ${why}'
+  classified: 'classify-first: ${n} block(s): ${drivers} driver(s), ${periph} peripheral(s), ${inst} instantiation(s) in ${ngrp} group(s): ${groups}'
+  arrayed: 'array-by-class: arrays formed: ${detail}; kept as they are: ${skipped}'
+  rejoined: '${block} pin ${pin}: stub translated ${dx},${dy}, ${lab} now on the pin (was a dangling net)'
+  attach_ok: 'attachment check: ${n} pin attachments unchanged by placement and the rule passes'
+  attach_bad: 'ATTACHMENT BROKEN by placement or a rule pass - do not install: ${detail}'
+  fatal_netlist: 'FATAL: the schematic does not netlist (verilog ${v}, spice ${s}); nothing has been placed or written - fix the connectivity first (designer 2026-12-15)'
+  same: 'Verilog netlist identical to the repaired baseline (taken at the gate, after the stub repair); SPICE ${spice}'
+  reverted: 'REVERTED: the Verilog netlist changed (diff in ${diff}); the .sch is back as it was after the stub repair and label compaction'
+  orig_cmp: 'against the original (before the pin phase): Verilog ${v}, SPICE ${s}'
+  dry: 'dry run: the proposed .sch is ${path}; nothing in std28_lib was written'
+  renders: 'renders: ${before} (before), ${after} (after)'

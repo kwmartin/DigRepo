@@ -1,0 +1,230 @@
+globals:
+  attribs:
+  - !!python/tuple
+    - MODEL
+    - DG_TL_FF
+  - !!python/tuple
+    - LEVEL
+    - CELL
+  - !!python/tuple
+    - PINORDER
+    - L D TN R CLK QP QN VDD,VSS
+  - !!python/tuple
+    - '@NAME'
+    - TL_FF
+  - !!python/tuple
+    - REFDES
+    - TL?
+  - !!python/tuple
+    - Model
+    - DG_TL_FF
+  bounds: !!python/tuple
+  - 0
+  - 0
+  - 80
+  - 140
+  name: TL_FF
+  sheet: CUSTOM
+  type: composite
+graphics:
+- anchor: 2
+  location: !!python/tuple
+  - 70
+  - 60
+  rotation: 0
+  size: 10
+  type: text
+  value: '2'
+- corner1: !!python/tuple
+  - 10
+  - 10
+  corner2: !!python/tuple
+  - 70
+  - 130
+  type: box
+name: tl_ff
+pins:
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 110
+  - !!python/tuple
+    - 10
+    - 110
+  id: P38
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: L
+    position: !!python/tuple
+    - 10
+    - 110
+    rotate: 0
+    size: 12
+    visible: 1
+  name: L
+  pin_num: 1
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 90
+  - !!python/tuple
+    - 10
+    - 90
+  id: P1
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: D
+    position: !!python/tuple
+    - 10
+    - 90
+    rotate: 0
+    size: 12
+    visible: 1
+  name: D
+  pin_num: 2
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 70
+  - !!python/tuple
+    - 10
+    - 70
+  id: P31
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: TN
+    position: !!python/tuple
+    - 10
+    - 70
+    rotate: 0
+    size: 12
+    visible: 1
+  name: TN
+  pin_num: 3
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 50
+  - !!python/tuple
+    - 10
+    - 50
+  id: P39
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: R
+    position: !!python/tuple
+    - 10
+    - 50
+    rotate: 0
+    size: 12
+    visible: 1
+  name: R
+  pin_num: 4
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 30
+  - !!python/tuple
+    - 10
+    - 30
+  id: P34
+  label:
+    anchor: 2
+    global: 0
+    invert: 0
+    name: CLK
+    position: !!python/tuple
+    - 10
+    - 30
+    rotate: 0
+    size: 10
+    visible: 1
+  name: CLK
+  pin_num: 5
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 80
+    - 90
+  - !!python/tuple
+    - 70
+    - 90
+  id: P3
+  label:
+    anchor: 8
+    global: 0
+    invert: 0
+    name: QP
+    position: !!python/tuple
+    - 70
+    - 90
+    rotate: 0
+    size: 12
+    visible: 1
+  name: QP
+  pin_num: 6
+  rotate: 3
+  type: OUT
+- endpoints:
+  - !!python/tuple
+    - 80
+    - 70
+  - !!python/tuple
+    - 70
+    - 70
+  id: P36
+  label:
+    anchor: 8
+    global: 0
+    invert: 0
+    name: QN
+    position: !!python/tuple
+    - 70
+    - 70
+    rotate: 0
+    size: 12
+    visible: 1
+  name: QN
+  pin_num: 7
+  rotate: 3
+  type: OUT
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 10
+  - !!python/tuple
+    - 10
+    - 10
+  id: P30
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: VDD,VSS
+    position: !!python/tuple
+    - 10
+    - 10
+    rotate: 0
+    size: 16
+    visible: 0
+  name: VDD,VSS
+  pin_num: 8
+  rotate: 2
+  type: IN

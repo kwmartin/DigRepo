@@ -1,0 +1,74 @@
+# Characterization-testbench schematics for async cells, in the style of
+# km_tb_lib/sch/TST_FADDR_3X2.sch: one behavioral IDL_INV1 driver per DUT
+# input (stimulus pin <IN>N), and each output into an IDL_INV dummy load
+# driving a 5 fF cap. Read by gen_tst_schematic.py.
+
+author: Kenneth Martin
+sch_dir: ~/.xschem/verilogParse/lib/std28_lib/km_tb_lib/sch
+sym_dir: ~/.xschem/verilogParse/lib/std28_lib/km_tb_lib/sym
+
+tech: std28                 # TechCal/<tech>/tech_constants.yml gives the driver's IR, IF
+
+driver:                     # input driver, one per DUT input
+    sym: diglib28/sym/IDL_INV1.sym
+    # IR, IF of the technology (tech_constants.yml IR_A, IF_A, in uA): input
+    # edges of TR0 / TF0, as the gate table's (docs/StaticAnalysis_101.md 1, 2.3;
+    # designer, 2026-10-23). Was IDL_INV2 at 75 uA, 32 ps edges.
+    params: IR=${IR_uA}u IF=${IF_uA}u k=2
+    first_index: 5          # instance names INV_IDL5, INV_IDL6, ...
+
+# Inverters and buffers of power n > 2 (designer, 2026-11-20). n is the number of arrays in
+# parallel, which must match the digit in the name: INV16_1X1's TARY[0:15], BUF16_1X1's output
+# inverter INV16_1X1. Inverter: input driver k = n/2. Buffer: input driver k = 2 (its input is a
+# smaller inverter). Both: output load k = 2n. Every other cell: driver k = 2, load k = 4.
+inv_buf_power:
+    pattern: '^(INV|BUF)(\d+)_'      # on the cell's name; group 2 is n
+    min_power: 3
+    default_load_k: 4
+
+# Testbench name -> DUT. `inputs` lists the DUT input pins in the order of
+# their rows on the DUT symbol (pin rows are 20 apart starting at y=30, with
+# VDD,VSS on the row after the last input); SUM/COUT sit on rows 30/50 on the
+# right, as on every adder symbol.
+testbenches:
+    TST_HADDRA:
+        dut_sym: diglib28/sym/HADDRA.sym
+        dut_name: HADDR
+        inputs: [CIN, A]
+    TST_HADDRB:
+        dut_sym: diglib28/sym/HADDRB.sym
+        dut_name: HADDR
+        inputs: [CIN, A]
+    TST_HADDRC:
+        dut_sym: diglib28/sym/HADDRC.sym
+        dut_name: HADDR
+        inputs: [CIN, A, ZERO]
+
+# Layout of the generated flip-flop (--ff-cells) and async-cell (--cells)
+# testbenches, measured from the designer's hand-built TST_TLUX_7X2.sch,
+# TST_TDR_6X2.sch (flip-flops) and TST_FADDR_3X2.sch (async cells), 2026-10-21.
+layout:
+  port_ipin_x: 130          # ipin, wire to the label (mirrored, text right)
+  port_label_x: 160
+  out_label_x: 120          # output ports: label, wire to the opin
+  out_opin_x: 140
+  port_y0: 40               # VDD,VSS row
+  pitch: 20                 # row pitch (ports, symbol pins)
+  pin_stub: 20              # wire from a cell pin to its label
+  supply_stub: 10           # VDD,VSS stub on drivers, loads and S1
+  ff_cell: [380, 170]       # flip-flop symbol origin (TST_TLUX_7X2)
+  splitter_offset: [40, -80]  # S1 relative to the cell (TST_TDR_6X2)
+  splitter_pitch: 80          # a further splitter (INIT of LTCHSN_6X1) above it
+  load_near_dx: 90          # second output's load, right of the cell's right edge
+  load_step: 170            # each earlier output's load this much further right
+  turn_dx: 50               # outputs after the first turn down here (+20 per output)
+  turn_step: 20
+  drop: 30                  # ... and go down 30 per output index
+  wire_label_dx: 50         # lab_wire2 on the first output's wire
+  driver_x: 360             # async cells (TST_FADDR_3X2): IDL_INV2 drivers
+  driver_in_wire: 40
+  driver_pitch: 80
+  cell_y: 150
+  driver_turn_x: 460        # driver k turns at driver_turn_x + 20 k
+  dut_x_min: 540
+  title: [700, 100]

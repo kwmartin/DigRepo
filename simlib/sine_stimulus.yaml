@@ -1,0 +1,23 @@
+# sine_stimulus.py: a sampled sine (plus optional noise) as the SIG input of KM_COEFF_MULT3 in
+# TST_COEFF_MLTPLY (designer, 2026-11-20). How to use: docs/Power_Reduction_MULT.md.
+#
+# In TST_COEFF_MLTPLY the multiplier's SIG[19:0] is RG_[23:4] and its INV is RG_[23], where RG_ is
+# an accumulator: at every clock RG_ <- RG_ + IN, and INIT loads RG_ <- D0_. So to make SIG follow
+# the samples s(n), D0_ is set to the first sample and IN(n) to the difference of successive samples.
+
+# The specs file the test bench is built from: the test-bench folder's copy, which Edit Inputs edits
+# and Run Simulation reads (it is copied to SimLib/Testbenches/ at the next run); relative to SimLib
+specs: ../TST_COEFF_MLTPLY/VerilogSpecs/TST_COEFF_MLTPLY.yml
+
+n_clocks: 128          # number of samples, one per clock period
+amplitude: 0.8         # peak, as a fraction of SIG's full scale (SIG is 20-bit two's complement)
+period_clocks: 37.0    # sine period in clock periods (a non-integer ratio avoids short repeats)
+phase_deg: 0.0         # phase of the first sample
+noise_lsb: 0           # peak of uniform random noise added to each sample, in SIG LSBs (often 0)
+seed: 1                # random seed for the noise (same seed, same samples)
+
+# Optional: hold COEF at this value (hex); leave empty to keep the specs file's COEF
+coef: ''
+
+# Buses the waveform viewer also draws as a curve of their signed value
+analog_buses: [SIG, RG_, O]

@@ -1,0 +1,20 @@
+# CORDIC_RECODE: radix-4 Booth recoding of r, digit i = r[2i-1] + r[2i] - 2*r[2i+1] (r[-1] = 0).
+#   ONE, TWO: the digit's size; NEGX: the digit's copy is subtracted in X2 = X1 -/+ r*Y1/2^21 (Y2 uses the complement).
+block: {name: CORDIC_RECODE}
+inputs: [{name: R, width: 14}, {name: REV, width: 1}]
+outputs: [{name: ONE, width: 7}, {name: TWO, width: 7}, {name: NEGX, width: 7}]
+cells:
+  INV1_1X1: {sym: diglib28/sym/INV1_1X1.sym, model: inv}
+  BUF4_1X1: {sym: diglib28/sym/BUF4_1X1.sym, model: buf}
+  AND2_2X1: {sym: diglib28/sym/AND2_2X1.sym, model: lut, inputs: [A, B], table: {OUT: 8}}
+  EXOR1_2X1: {sym: diglib28/sym/EXOR1_2X1.sym, model: xor2}
+  EXNOR1_2X1: {sym: diglib28/sym/EXNOR1_2X1.sym, model: xnor2}
+  BUF2_1X1: {sym: diglib28/sym/BUF2_1X1.sym, model: buf}
+instances:
+  - {name: BRV, cell: BUF4_1X1, pins: {IN: REV, OUT: REVB}}
+  - {name: B0, cell: BUF2_1X1, pins: {IN: "R[0]", OUT: "ONE[0]"}}
+  - {name: "XO[6:1]", cell: EXOR1_2X1, pins: {A: "{R[12], R[10], R[8], R[6], R[4], R[2]}", B: "{R[11], R[9], R[7], R[5], R[3], R[1]}", OUT: "ONE[6:1]"}}
+  - {name: "IO[6:0]", cell: INV1_1X1, pins: {IN: "ONE[6:0]", OUT: "ONEN[6:0]"}}
+  - {name: "XT[6:0]", cell: EXOR1_2X1, pins: {A: "{R[13], R[11], R[9], R[7], R[5], R[3], R[1]}", B: "{R[12], R[10], R[8], R[6], R[4], R[2], R[0]}", OUT: "DIF[6:0]"}}
+  - {name: "AT[6:0]", cell: AND2_2X1, pins: {A: "DIF[6:0]", B: "ONEN[6:0]", OUT: "TWO[6:0]"}}
+  - {name: "XN[6:0]", cell: EXNOR1_2X1, pins: {A: "{R[13], R[11], R[9], R[7], R[5], R[3], R[1]}", B: REVB, OUT: "NEGX[6:0]"}}

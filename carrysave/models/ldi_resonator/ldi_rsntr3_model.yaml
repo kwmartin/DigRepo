@@ -1,0 +1,90 @@
+# Settings, cases and texts of models/ldi_resonator/ldi_rsntr3_model.py: coefficient dither (KM_COEFF_GEN7, docs/designs/signed_coefficient.md 11)
+# in the LDI resonator LDI_RSNTR3, bit-accurate (designer, 2026-12-02). Results in docs/designs/ldi_resonator.md.
+paths:
+  simlib: /home/martin/IC_Design/Testbenches/NgSpice/SimLib
+  cell: dsp/cmplx/ldi_rsntr3.yml          # in SimLib
+  gen7: dsp/cmplx/km_coeff_gen7.yml
+  mult: dsp/km_signed/km_cs_mult3.yml
+  python: /home/Dropbox/programming/Python/lib/venv312/bin/python3
+  out: out/ldi_dither                     # results, not in git
+start: {v1: 262144, w: 0}                 # O0_ST, O1_ST (the bench's start values)
+check_periods: 3000                       # fast model against Struct of the whole (variant) cell; must be 0 differences
+spot_products: 2000                       # random products of the case's tables against Struct of KM_CS_MULT3
+skip: 2                                   # data periods skipped before the records (XR, XQ are one period behind)
+fft_n: 262144                             # samples per spectrum (4112 whole cycles of 257/16384) (the designer's tone-fit method, lib/anal_functs.py)
+long_n: 1048576                           # periods of the long run: frequency, amplitude, DC
+anal_functs: [--freq-search, -l, -60, 130]
+# Cases. F: the wanted tone frequency (cycles per sample), or kcoef: a 20-bit KCOEF (F from it, no dither), or k28: a
+# 28-bit coefficient KCOEF*256 + KFRAC (F = asin(K28/2^28)/pi). k = 2*sin(pi*F) (LDI: sin(theta/2) = k/2), c = sqrt(1 - k^2/4).
+# loop_dither: K28 = round(k*2^27) -> KCOEF = K28 >> 8, KFRAC = K28 & 255 (one KM_COEFF_GEN7 for MLT1 and MLT2);
+#   otherwise KCOEF = round(k*2^19), KFRAC = 0 (KM_COEFF_GEN6 behaviour).
+# gain_dither: the same for c and MLT3 (CCOEF, CFRAC; a second KM_COEFF_GEN7), with k the coefficient actually used.
+# round: the constants in bits [2:0] of ADD1's and ADD2's state input (docs/designs/ldi_resonator.md, "Rounding"), e.g. [6, 5].
+# grid: [M, m]: F = M/2^m, so 2^m periods hold M whole cycles (needs loop_dither for a fine enough coefficient).
+# dc_acc: {m, start}: the outputs summed over 2^m periods from data period start; (sum + 2^(m-1)) >> m is subtracted
+#   from each output from then on (an integer, so up to 0.5 LSB per output remains). The DC column is then measured
+#   after the correction. DC is always from a joint least-squares fit of tone, image and DC at F_meas.
+# corr: exact or nibble: the correction word (docs/designs/ldi_resonator.md, "Correction word"; docs/designs/signed_coefficient.md 11, rejected
+#   for CMPLX_RSNTR1): an extra CSA24_A3 row before CPA1 and CPA2 adds W(X) O LSB to MLT1's and MLT2's product, so
+#   the loop coefficient is KCOEF + KFRAC/256 in every period; the loop table is not dithered (needs loop_dither for
+#   KFRAC). exact: W = floor(X*KFRAC/2^24); nibble: W = floor(X[19:16]*KFRAC/2^8), X[19:16] signed (-8..7). No cell
+#   exists, so no Struct check of the loop (KM_CS_MULT3's spot check still runs).
+# pdither: table or word: per-period dither (designer, 2026-12-02): an 8-bit accumulator ACC <- ACC + KFRAC mod 256 at
+#   every clock; its carry DCI makes both loop products of that period use KCOEF + DCI. table: the product from a
+#   KCOEF + 1 table when DCI = 1 (ideal); word: the KCOEF product + DCI*X[19:16] O LSB in an extra CSA24_A3 row (the
+#   correction word W = CO_c*X[19:16] of docs/designs/signed_coefficient.md 11). Loop table not refill-dithered; no Struct check.
+# Case-name parts (docs/designs/ldi_resonator.md, "Case names"): none = no dither; loop = KCOEF (MLT1, MLT2) dithered by KM_COEFF_GEN7;
+#   half = KFRAC = 128 (half of one KCOEF step); gain = CCOEF (MLT3) dithered too; _257 = reference F = 257/16384;
+#   r65 = rounding constants [6, 5] in ADD1, ADD2; accN = DC accumulator over 2^N periods; fNNN = F on a grid giving
+#   about NNN periods per cycle; corr_exact, corr_nib = correction word, exact or nibble form (corr above);
+#   pd_table, pd_word = per-period dither, table or word form (pdither above).
+cases:
+  - {name: none,       kcoef: 51652, loop_dither: false, gain_dither: false, note: 'the analysed cell (docs/designs/ldi_resonator.md)'}
+  - {name: loop,       F: 0.015686035156250, loop_dither: true,  gain_dither: false, note: 'F = 257/16384'}
+  - {name: loop_gain,  F: 0.015686035156250, loop_dither: true,  gain_dither: true,  note: 'F = 257/16384'}
+  - {name: none_257,   F: 0.015686035156250, loop_dither: false, gain_dither: false, note: 'F = 257/16384, 20-bit KCOEF'}
+  - {name: loop_half,  k28: 13223040, loop_dither: true, gain_dither: false, note: 'K28 = 51652*256 + 128: halfway between two KCOEF steps'}
+  - {name: loop_half_gain, k28: 13223040, loop_dither: true, gain_dither: true, note: 'as loop_half, MLT3 dithered too'}
+  - {name: none_r65,   kcoef: 51652, loop_dither: false, gain_dither: false, round: [6, 5], note: 'the cell with rounding constants r65 (ADD1 +0.75, ADD2 +0.625 Y LSB)'}
+  - {name: half_gain_r65, k28: 13223040, loop_dither: true, gain_dither: true, round: [6, 5], note: 'loop_half_gain with r65'}
+  - {name: r65_acc14,  kcoef: 51652, loop_dither: false, gain_dither: false, round: [6, 5], dc_acc: {m: 14, start: 64}, note: 'none_r65 + DC accumulator over 2^14 periods (257.0 cycles)'}
+  - {name: f400_r65,   grid: [164, 16], loop_dither: true, gain_dither: true, round: [6, 5], note: 'F = 164/65536 (399.6 periods per cycle)'}
+  - {name: f400_acc16, grid: [164, 16], loop_dither: true, gain_dither: true, round: [6, 5], dc_acc: {m: 16, start: 64}, note: 'f400_r65 + DC accumulator over 2^16 periods'}
+  - {name: f160_r65,   grid: [410, 16], loop_dither: true, gain_dither: true, round: [6, 5], note: 'F = 410/65536 (159.8 periods per cycle)'}
+  - {name: f160_acc16, grid: [410, 16], loop_dither: true, gain_dither: true, round: [6, 5], dc_acc: {m: 16, start: 64}, note: 'f160_r65 + DC accumulator over 2^16 periods'}
+  - {name: f20_r65,    grid: [3277, 16], loop_dither: true, gain_dither: true, round: [6, 5], note: 'F = 3277/65536 (20.0 periods per cycle)'}
+  - {name: f20_acc16,  grid: [3277, 16], loop_dither: true, gain_dither: true, round: [6, 5], dc_acc: {m: 16, start: 64}, note: 'f20_r65 + DC accumulator over 2^16 periods'}
+  - {name: corr_exact_half, k28: 13223040, loop_dither: true, gain_dither: true, round: [6, 5], corr: exact, note: 'half_gain_r65 with the correction word (exact) instead of loop dither'}
+  - {name: corr_nib_half,   k28: 13223040, loop_dither: true, gain_dither: true, round: [6, 5], corr: nibble, note: 'half_gain_r65 with the correction word (nibble) instead of loop dither'}
+  - {name: corr_exact_f160, grid: [410, 16], loop_dither: true, gain_dither: true, round: [6, 5], corr: exact, note: 'f160_r65 with the correction word (exact)'}
+  - {name: corr_nib_f160,   grid: [410, 16], loop_dither: true, gain_dither: true, round: [6, 5], corr: nibble, note: 'f160_r65 with the correction word (nibble)'}
+  - {name: corr_nib_f20,    grid: [3277, 16], loop_dither: true, gain_dither: true, round: [6, 5], corr: nibble, note: 'f20_r65 with the correction word (nibble)'}
+  - {name: pd_table_half, k28: 13223040, loop_dither: true, gain_dither: true, round: [6, 5], pdither: table, note: 'half_gain_r65 with per-period dither (table)'}
+  - {name: pd_word_half,  k28: 13223040, loop_dither: true, gain_dither: true, round: [6, 5], pdither: word, note: 'half_gain_r65 with per-period dither (word)'}
+  - {name: pd_table_f160, grid: [410, 16], loop_dither: true, gain_dither: true, round: [6, 5], pdither: table, note: 'f160_r65 with per-period dither (table)'}
+  - {name: pd_word_f160,  grid: [410, 16], loop_dither: true, gain_dither: true, round: [6, 5], pdither: word, note: 'f160_r65 with per-period dither (word)'}
+  - {name: pd_table_f20,  grid: [3277, 16], loop_dither: true, gain_dither: true, round: [6, 5], pdither: table, note: 'f20_r65 with per-period dither (table)'}
+  - {name: pd_word_f20,   grid: [3277, 16], loop_dither: true, gain_dither: true, round: [6, 5], pdither: word, note: 'f20_r65 with per-period dither (word)'}
+text:
+  case: '$name ($note): F wanted $F; KCOEF $KCOEF + KFRAC $KFRAC/256, CCOEF $CCOEF + CFRAC $CFRAC/256; round $round'
+  tables: '  tables: K $nk distinct (sequence period $pk periods), C $nc distinct (period $pc)'
+  nocheck: '  correction word ($corr): no cell, so no Struct check of the loop'
+  check: '  fast model vs Struct of the variant cell, $n periods: $bad differences'
+  first: '  first difference at data period $i: $what model $got, Struct $exp'
+  long: '  long run $n periods: $t s'
+  acc: '  DC accumulator: 2^$m = $N periods from data period $s0: estimate XR $er, XQ $eq LSB, subtracted from then on'
+  spot: '  product formula vs Struct of KM_CS_MULT3, $n random products on this case''s tables: $bad mismatches'
+  report_head: |
+    # LDI_RSNTR3 with coefficient dither (`models/ldi_resonator/ldi_rsntr3_model.py`)
+
+    Bit-accurate: tables from `Struct` of KM_COEFF_GEN7 (`SIMLIB/$gen7`), KM_CS_MULT3's product as integer arithmetic (spot-checked against `Struct`), the
+    loop, ADDZ and CPA3 as in `SIMLIB/$cell`; checked against `Struct` of each variant cell for $check periods.
+    F_meas: the frequency that maximizes the fitted tone over the long run of $long_n periods. Amplitude, DC: over that
+    run. Spectrum: $fft_n samples, lib/anal_functs.py tone fit at F_meas.
+
+    | Case | KCOEF + KFRAC/256 | CCOEF + CFRAC/256 | F wanted | F_meas − F wanted | Amplitude min…max (drift) | DC (XR, XQ) | Image (dBc) | Near-tone max (dB) | SFDR (dB) | SNR (dB) | Struct check |
+    |---|---|---|---|---|---|---|---|---|---|---|---|
+  report_row: '| $name | $KCOEF + $KFRAC/256 | $CCOEF + $CFRAC/256 | $F | $dF ($dFppm ppm) | $amin…$amax ($drift) | $dcr, $dcq | $img | $near | $sfdr | $snr | $bad of $check |'
+  resolution: |
+
+    Frequency step of one coefficient LSB at this F: KCOEF $dk cycles/sample; KFRAC (1/256 of it) $dkf cycles/sample.

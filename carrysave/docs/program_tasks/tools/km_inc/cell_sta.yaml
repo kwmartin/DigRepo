@@ -1,0 +1,96 @@
+program: tools/km_inc/cell_sta.py
+analyzed: '2026-12-22'
+machine: g22
+model: sonnet
+source: 342f4b18d0e0
+complete: true
+overview: |-
+  This program does static timing: it estimates delays from the circuit's structure, without simulating signals over time.
+  It takes a schematic (circuit drawing) file of one combinational cell, a logic block whose outputs depend only on its current inputs.
+  It can also take a number N, which sets how many of the slowest outputs to list. The default is 6.
+  It expands the schematic into gates (basic logic elements). For each gate output it uses the slowest delay from the gate table, at the load that output drives.
+  It adds these delays along the paths to get each output's arrival time, the latest time its signal settles, in ps (picoseconds).
+  It prints the gate count, the slowest outputs, and each stage of the critical path (the path ending at the latest output).
+  Each stage line includes a load ratio: the load divided by a gate input's capacitance (how much charge that input needs).
+overview_check: 686f946f7b72
+lines:
+  1: setup
+  19: load
+  21: worst
+  25: setup#2
+  26: at
+  33: setup#3
+tasks:
+  setup:
+    lines: 1-18
+    hash: 9e45d7a7a9db
+    summary: Loads the cell library, expands the schematic, and records each net's connections.
+    check: 4179eb2dd2e7
+    text: |-
+      The text at the top describes the tool and how to run it.
+      The program imports `sys` for command-line arguments and `defaultdict`, a dictionary that creates missing entries automatically.
+      It adds the `lib` folder to the import path, then imports the project modules `tp_cells` (as `c`) and `tp_expand`.
+      `C` is the cell library object, which looks up the data for each gate type.
+      The first argument, `sym`, names the schematic file. `tp_expand.expand` turns it into ports, gates, flips and tied. Later code here uses only the gates.
+      Each gate has a path (its name in the design), a gate type, and a map from its pins (connection points) to nets (wires).
+      `drv` maps each net to the gate and output pin that drive it (produce its signal).
+      `sinks` maps each net to the gate input pins it feeds. These two tables are used to compute loads and to trace paths.
+      `ext` is 0.915, the assumed load of one inverter input outside the cell.
+  load:
+    lines: 19-20
+    hash: 4b6d29c285da
+    summary: Computes the capacitive load on one net.
+    check: 70866fb838dc
+    text: |-
+      The input is a net name `n`.
+      It collects the input capacitance of every gate pin that the net feeds.
+      If the net feeds no gate pin, it uses the external load `ext` instead.
+      It passes this list to `net_load_fF` and returns the result, a load in fF (femtofarads, a unit of capacitance).
+      According to the file's opening text, the load includes an allowance for wiring.
+  worst:
+    lines: 21-24
+    hash: f059d5bc8090
+    summary: Finds a gate output's slowest delay at a given load.
+    check: dbc6acc07bbd
+    text: |-
+      The inputs are a gate type `s`, an output pin `out` and a load `cl`.
+      It looks up the gate's data and goes through its transitions, the table's cases of signals changing.
+      It keeps only the transitions in which `out` switches (changes value).
+      For each one, `delay_ps` computes the delay of `out` in ps. Every output of the gate is given the same load `cl`.
+      It returns the largest delay, so the estimate is the worst case. If no transition switches `out`, it returns 0.
+  setup#2:
+    lines: 25-25
+    hash: 571826b69967
+    summary: Creates the two tables that the arrival calculation fills.
+    check: 732bf1aca903
+    text: |-
+      `arr` will hold each net's arrival time in ps. It also serves as a cache, so each net is computed only once.
+      `via` will record, for each gate-driven net, how its arrival was reached: the latest input net, the gate's path and type, and the inputs' arrival times.
+      The path printout at the end follows `via` backwards.
+  at:
+    lines: 26-32
+    hash: f1b0944f8a10
+    summary: Computes a net's arrival time by working back through the gates driving it.
+    check: ee43191886c5
+    text: |-
+      The input is a net name `n`. If its arrival is already in `arr`, that value is returned.
+      A net that no gate drives gets arrival 0. It is treated as a starting point.
+      Otherwise the function finds the driving gate in `drv`, then searches the gate list for that gate's pin connections.
+      It calls itself on the net at each gate input, skipping inputs tied to the constants '0' and '1', which never change.
+      It picks the input with the latest arrival, `t0`. With no such inputs, `t0` is 0 and there is no source net.
+      The arrival of `n` is `t0` plus the gate's worst delay at this net's load.
+      It stores the arrival in `arr` and the trace information in `via`, then returns the arrival.
+  setup#3:
+    lines: 33-44
+    hash: da995833e752
+    summary: Computes all output arrivals, then prints the slowest outputs and critical path.
+    check: fa83bc16aae1
+    text: |-
+      `outs` lists the gate-driven nets that feed no gate input.
+      The recursion limit (how deeply a function may call itself) is raised to 10000 for long paths. Then `at` runs on every output.
+      `top` sorts the outputs from latest to earliest. `k` is the second argument, or 6 if none is given.
+      The first printed line shows the file, the gate count and the `k` latest outputs with their arrivals.
+      Starting at the latest output, the loop follows `via` back through each latest input until it reaches a net with no record.
+      The stages are then printed from start to end: arrival, added delay, gate path, gate type, net and load `C_L`.
+      The ratio is the load divided by the gate's smallest input pin capacitance. The program prints it but does not check it against any limit.
+      A gate on this path whose inputs are all constants would cause an error, because `max(ins)` would have nothing to compare.

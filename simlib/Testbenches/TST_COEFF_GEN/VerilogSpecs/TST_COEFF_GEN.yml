@@ -1,0 +1,61 @@
+module: TST_COEFF_GEN
+generated: true
+Constants:
+    PER: 2000
+Clock:
+  - clkNm: CLK
+    per: PER
+    initVal: 0
+FinishTime: 512*PER
+ResetRelease: 0.1*PER
+TimeSpcs:
+  - tm: 0
+    vls:
+      - [CLK, 0]
+      - [VDD, 1]
+      - [VSS, 0]
+      - [INIT, 1]
+      - [COEF, '0x40000']
+      - [D0_, 0]
+      - [IN, 0]
+      - [SIG, 0]
+      - [UPD, 0]
+  - tm: 0.1*PER
+    vls:
+      - [INIT, 0]
+  - tm: 1.1*PER
+    vls:
+      -   - UPD
+          - 1
+  - tm: 2.1*PER
+    vls:
+      -   - UPD
+          - 0
+Signals:
+    CLK: 1
+    INIT: 1
+    COEF: 20
+    D0_: 24
+    IN: 24
+    SIG: 20
+    UPD: 1
+SaveNds:
+  - name: DATA_OUT
+    format: h
+  - name: O
+    format: h
+  - name: RG_
+    format: h
+Classifications:
+    CLK: clocks
+    VDD: power
+    VSS: power
+    INIT: resets
+    COEF: data_inputs
+    D0_: data_inputs
+    IN: data_inputs
+    SIG: data_inputs
+    UPD: data_inputs
+    DATA_OUT: outputs
+    O: outputs
+    RG_: outputs

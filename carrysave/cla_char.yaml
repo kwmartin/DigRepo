@@ -1,0 +1,245 @@
+# Settings of cla_char.py: characterization of the Generate-Propagate Adders CLA1 ... CLA24
+# (docs/designs/adders.md; plan ~/.claude/plans/i-would-like-to-rippling-beaver-of-d086818a-e0e1-4410-aa3d-bd4cbc75fdc8.md).
+
+# xschem SPICE netlists (read only). The first one is the reference; a cell defined in a
+# later one too is compared with it (step 1 reports any difference).
+# CLA24.spice (2026-11-26) holds CLA1 ... CLA24. CLA16.spice (2026-07-20) predates the
+# 2026-08-25 leaf cells (FADDR_3X2 from transistor arrays), so it is not used.
+netlists:
+  - ~/.xschem/simulations/CLA24.spice
+
+# Characterized gates: a cell in this table is a leaf (the hierarchy stops there).
+gate_table: /home/martin/IC_Design/Testbenches/NgSpice/SimLib/TechCal/std28/gate_table.yml
+
+# Results of the steps that pass (merged per step).
+results: out/cla_models.yaml
+
+# Cells the steps report on, smallest first.
+cells: [CLA1, CLA2, CLA4, CLA8, CLA16, CLA24]
+
+# Supply pins (not signals; never timed, never loads).
+supplies: [VDD, VSS, VDDA, VSSA]
+
+# Report text (string.Template).
+report:
+  step1_head: |
+    Step 1 (docs/designs/adders.md): netlists read
+      reference netlist : $ref
+      cells             : $ncells ($nleaf leaves in gate_table, $nhier hierarchical, $ndev device-level)
+  step1_cell: "  $cell: $insts   [.sch: $sch]"
+  step1_diff: "  differs from $other: $cell ($what)"
+  step1_tail: "Step 1 check: $verdict"
+
+# ── step 2: leaf logic and the CLA bit model ──
+verilog:
+  files: [~/.xschem/std28_lib/diglib28_vl.v, ~/.xschem/std28_lib/cstm_diglib28_vl.v]
+  include_dirs: [~/.xschem/std28_lib]          # TECH_DIG.inc
+  wait_ps: 1000                                 # settling time after each input vector
+  tb_template: |
+    `timescale 1ps/1fs
+    module tb;
+      reg  [${nin1}:0] v;
+      wire [${nout1}:0] o;
+      ${model} #(.circuit("async")) dut (${conns});
+      integer i;
+      initial begin
+        for (i = 0; i < ${ncombo}; i = i + 1) begin
+          v = i; #${wait};
+          $$display("TT %b %b", v, o);
+        end
+        $$finish;
+      end
+    endmodule
+step2:
+  workdir: /tmp/claude-1000/-home-Dropbox-programming-Python-CarrySave/d086818a-e0e1-4410-aa3d-bd4cbc75fdc8/scratchpad/step2_iverilog
+  exhaustive_max_inputs: 17      # all 2**(2n+1) vectors up to CLA8; random ones above
+  random_vectors: 100000
+  seed: 20261126
+
+report_step2:
+  head: "Step 2 (docs/designs/adders.md): leaf logic (devices / Verilog / gate_table) and CLA bit model"
+  leaf: "  $cell: $fn   devices $dev, Verilog $ver, gate_table $gt$note"
+  cla: "  $cell: $nvec vectors ($how): S,CO $sco   G $g   P $p"
+  tail: "Step 2 check: $verdict"
+
+# ── step 3: complexity ──
+size_params: {F1: 1}     # SPICE size parameters; widths in units of F1 (as gate_table widths)
+report_step3:
+  head: |
+    Step 3 (docs/designs/adders.md): complexity (devices = transistor instances, units = sum of m,
+    width = sum W*m in F1 units) and logic depth (gates on the longest path)
+  leaf: "  leaf $cell: $devices devices, $units units, width $width; input widths $pins  [gate_table: $gt]"
+  cla: "  $cell: $devices devices, $units units, width $width | $leaves | depth S $ds (to $sbit), CO $dco, G $dg, P $dp; from CI: S $dcs, CO $dcc | flat count $flat"
+  tail: "Step 3 check: $verdict"
+
+# ── step 4: gate delay model ──
+step4:
+  simlib: /home/martin/IC_Design/Testbenches/NgSpice/SimLib   # sta_margin.py (reference; run read-only)
+  dly1_index: 1             # sta_settings.yml delay_index (load width 54)
+  show_load: 54             # load (input width) at which the arcs are listed
+  tol_ps: 1.0e-9
+  ref_script: |
+    import sys, json
+    sys.argv = ['sta_margin']
+    import sta_margin as s
+    g = s._read(s.GATE_TABLE)['gates']
+    print(json.dumps({c: {a + '>' + b: d for (a, b), d in s.gate_arcs(c, g[c], $idx).items()} for c in $cells}))
+report_step4:
+  head: "Step 4 (docs/designs/adders.md): gate arcs from gate_table (delay ps at load $load: in edge->out edge)"
+  leaf: "  $cell: $arcs | DLY1 vs sta_margin: $dly1$mono"
+  tail: "Step 4 check: $verdict"
+
+# ── step 5: flat and hierarchical STA ──
+step5:
+  out_load_width: 54        # load on every CLA output: one INV2_1X1 input (gate_table width)
+  tol_ps: 0.01              # hierarchical = flat within this
+  random_cases: 5           # extra cases with random input arrivals (each pin and edge)
+  random_max_ps: 60.0       #   uniform in [0, random_max_ps]
+  seed: 20261126
+  trace_cells: [CLA8, CLA24]   # cells whose critical path is listed
+report_step5:
+  head: |
+    Step 5 (docs/designs/adders.md): STA, all inputs at 0 ps, every output loaded with width $ext.
+    rise/fall (load-interpolated) and DLY1 (worst edge, load 54); hier = flat checked on 1 + $nrand cases
+  cla: "  $cell: worst $wo $we $wt ps | CO $co | G $g | P $p | DLY1 worst $dw ($dwo) | CI->S max $cis, CI->CO $cic, CI slack $cisl | calibrated $cal | hier=flat: $same ($nm models)"
+  path_head: "  critical path of $cell ($wo $we, $wt ps):"
+  path_row: "    $t  +$d  $gate ($cell) $pin $ie -> $out $oe"
+  tail: "Step 5 check: $verdict"
+
+# ── step 6/7: SPICE check of the STA ──
+spice:
+  # gate_table's own deck for one line: models, .param block, IDL_INV1 drivers and osdi
+  # are copied from it, so the check uses gate_table's conditions.
+  ref_deck: /home/martin/IC_Design/Testbenches/NgSpice/SimLib/TechCal/std28/gates/KM_NAB_C2_3X1_B1_C1_A1.sp
+  header_from: '.include'          # copy the reference deck from this line ...
+  header_to: '* the gate,'         # ... up to (not including) this one
+  workdir: /tmp/claude-1000/-home-Dropbox-programming-Python-CarrySave/d086818a-e0e1-4410-aa3d-bd4cbc75fdc8/scratchpad
+  vdd: 0.8
+  c_w_F_per_width: 1.7058e-17      # gate_table c_w_F_per_width
+  idl_k_ref: 2                     # gate_line.yml: k = idl_k_ref x width / idl_ref_width
+  idl_ref_width: 108
+  edge_ps: 20
+  stop_ps: 300
+  step_ps: 0.1
+  tol_frac: 0.10                   # pass: |STA - SPICE| <= 10 % of SPICE
+  measure: [S_msb, CO]             # outputs measured in every test (S_msb = the top sum bit)
+  # Tests: operands before and after (A, B, CI); exactly one input bit changes.
+  tests:
+    CLA8:
+      - {name: crit_rise, before: [0xFD, 0x01, 0], after: [0xFD, 0x03, 0]}   # step 5 critical path: B[1] r
+      - {name: crit_fall, before: [0xFD, 0x03, 0], after: [0xFD, 0x01, 0]}
+      - {name: ci_rise,   before: [0xFF, 0x00, 0], after: [0xFF, 0x00, 1]}   # carry chain from CI
+      - {name: ci_fall,   before: [0xFF, 0x00, 1], after: [0xFF, 0x00, 0]}
+      - {name: gen0_rise, before: [0xFF, 0x00, 0], after: [0xFF, 0x01, 0]}   # generate at bit 0
+      - {name: gen0_fall, before: [0xFF, 0x01, 0], after: [0xFF, 0x00, 0]}
+    CLA24:                 # step 7: the same kinds of path, not used for the fit
+      - {name: crit_rise, before: [0xFFFFFD, 0x000001, 0], after: [0xFFFFFD, 0x000003, 0]}
+      - {name: crit_fall, before: [0xFFFFFD, 0x000003, 0], after: [0xFFFFFD, 0x000001, 0]}
+      - {name: ci_rise,   before: [0xFFFFFF, 0x000000, 0], after: [0xFFFFFF, 0x000000, 1]}
+      - {name: ci_fall,   before: [0xFFFFFF, 0x000000, 1], after: [0xFFFFFF, 0x000000, 0]}
+      - {name: gen0_rise, before: [0xFFFFFF, 0x000000, 0], after: [0xFFFFFF, 0x000001, 0]}
+      - {name: gen0_fall, before: [0xFFFFFF, 0x000001, 0], after: [0xFFFFFF, 0x000000, 0]}
+      - {name: gen8_rise, before: [0xFFFFFF, 0x000000, 0], after: [0xFFFFFF, 0x000100, 0]}   # enters at the CLA16
+      - {name: gen8_fall, before: [0xFFFFFF, 0x000100, 0], after: [0xFFFFFF, 0x000000, 0]}
+  deck: |
+    * Step 6/7 (docs/designs/adders.md): $cell, test $test, written by cla_char.py.
+    * Header (models, params, IDL_INV1 drivers) copied from $ref
+    .option rseries=0.1m rshunt=1.0e10 noopiter
+    .temp 53
+    $header
+    * the DUT and its cells, from $netlist
+    $subckts
+    XDUT $dutnets $cell
+    $loads
+    $drivers
+    VVDD VDD 0 'VDD'
+    VVDDI VDDI 0 'VDD'
+    VVSS VSS 0 0
+
+    .control
+    $osdi
+    set numdgt=6
+    tran ${step}p ${stop}p
+    meas tran tin WHEN v($inp)=$half CROSS=1
+    $meas
+    .endc
+    .end
+  meas_out: |
+    meas tran tout_$n WHEN v($n)=$half CROSS=LAST
+    meas tran vend_$n FIND v($n) AT=${stop}p
+    let dly_$n = tout_$n - tin
+    print dly_$n vend_$n
+  meas_net: |
+    meas tran tq_$k WHEN v($n)=$half CROSS=LAST
+    let dq_$k = tq_$k - tin
+    print dq_$k
+  # Step 6 fits, step 7 only uses: factor per (gate, output edge) = median over the CLA8
+  # path stages of SPICE stage delay / STA stage delay (designer, 2026-11-26).
+  calibration: out/cla_calibration.yaml
+report_step6:
+  cal: "  calibration $cell $oe: factor $f  (median of $n stages, range $lo .. $hi)"
+  cal_head: "  calibration (step 6 fit on CLA8; SPICE stage / STA stage):"
+  head: "Step $stepno (docs/designs/adders.md): SPICE vs STA (rise/fall, hierarchical model arc), $cell, loads width $ext, pass within $tolpct %"
+  row: "  $test: $inp $ie -> $out $oe  SPICE $sp ps  STA $st ps ($err %)  calibrated $stc ps ($errc %)  $verdict"
+  tail: "Step $stepno check: $verdict ($npass of $n)"
+
+# ── step 8: leakage ──
+step8:
+  random_vectors: 10000
+  seed: 20261126
+report_step8:
+  head: "Step 8 (docs/designs/adders.md): leakage (gate_table leakage_nW: VDD 0.8 V, 53 C), $nvec random operands + carry chains"
+  cla: "  $cell: mean $mean uW ($perbit uW/bit), min $lo, max $hi (sampled), bound $bound (every gate at its worst state) | by cell: $bycell"
+  hand: "  CLA1 hand check (G=A&B, P=A|B, FADDR state from A,B,CI; 8 states): $verdict  [$states]"
+  tail: "Step 8 check: $verdict"
+
+# ── step 9: energy per addition ──
+step9:
+  random_vectors: 2000      # additions per CLA in the Python event simulation
+  seed: 20261126
+  period_ps: 300            # one addition per period; every CLA must settle within it
+  spice_cell: CLA8
+  spice_decks: 4            # closed cycles v0 -> v1 ... -> v5 -> v0, one per deck
+  spice_vectors: 5
+  tol_frac: 0.10
+  deck_meas: |
+    let pvdd = $vdd * -i(vvdd)
+    meas tran e_tot INTEG pvdd FROM=0 TO=${stop}p
+    print e_tot
+report_step9:
+  head: "Step 9 (docs/designs/adders.md): dynamic energy per addition (event-driven, calibrated delays, inertial), $nvec random additions, period $per ps"
+  cla: "  $cell: $edyn fJ/add dynamic ($perbit fJ/bit) + leakage $eleak fJ/add at $per ps | toggles timed/zero-delay $glitch | sums OK: $sums | late: $late | misses $miss | by cell: $bycell"
+  spice_head: "  SPICE check on $cell ($ndeck closed cycles of $nv additions, period $per ps; E from VDD vs Python dynamic + leakage):"
+  spice_row: "    deck $k: SPICE $sp fJ  Python $py fJ (dynamic $dyn + leakage $lk)  $err %  $verdict"
+  tail: "Step 9 check: $verdict"
+
+# ── step 10: generator for any width (lib/cla_gen.py) ──
+step10:
+  # rebuild check: generated GCLAn vs the drawn CLAn (cells above): leaves, devices, width,
+  # STA (rise/fall and DLY1, all-zero + step5 random cases) equal within step5 tol_ps
+  widths: [2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 28, 32]    # default structure, characterized
+  fit_min_width: 4          # the fit uses widths >= this (CLA2/3 are ripple-like)
+  check_vectors: 20000      # random additions per generated cell (function check)
+  leak_vectors: 2000
+  energy_vectors: 500       # event-driven additions per width (step 9 method)
+  # top-level split sweep (sub-blocks keep the default rule) for these widths and arrival profiles
+  sweep_widths: [12, 16, 20, 24, 32]
+  # arrival of bit i (A[i], B[i]) of an n-bit adder; CI arrives with bit 0
+  #   const: ps          ramp: ps_per_bit (LSB first)          hump: peak_ps at bit n/2, 0 at both ends
+  profiles:
+    - {name: flat, kind: const, ps: 0.0}
+    - {name: lsb_first, kind: ramp, ps_per_bit: 4.0}
+    - {name: msb_first, kind: ramp, ps_per_bit: -4.0}
+    - {name: hump, kind: hump, peak_ps: 60.0}
+report_step10:
+  head: |
+    Step 10 (docs/designs/adders.md): generated CLAs (lib/cla_gen.py); delays calibrated (step 6), output loads width $ext,
+    delay = latest S or CO with all inputs at 0 ps
+  rebuild: "  rebuild $gen vs $ref: leaves $lv, devices $dv, width $wd, STA max diff $dt ps ($ncase cases) -> $verdict"
+  width_row: "  $cell: split $split, delay $d ps (uncal $du, CO $co), devices $dev, width $wd, leakage $lk uW, dynamic $e fJ/add | function: $fn"
+  fit_head: "  fit over widths >= $wmin (cost_metrics.yaml form, ceil(log2 w)):"
+  fit_d: "    delay ps = $d0 + $dlog * clog2(w)   residuals ps: $res"
+  fit_a: "    width    = $a0 + $abit * w + $anlog * w * clog2(w)   residuals %: $res"
+  sweep_head: "  split sweep (low block bits; fastest first, delay ps), function checked on every cell: $fn"
+  sweep_row: "    $n bits, $prof: $best  [default split $dflt: $dd ps]"
+  tail: "Step 10 check: $verdict"

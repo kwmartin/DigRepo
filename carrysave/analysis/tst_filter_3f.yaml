@@ -1,0 +1,15 @@
+# Impulse response of FILTER_3F from its gate-level iVerilog bench TST_FILTER_3F (designer, 2026-12-07;
+# docs/procedures/analysis.md). The same stimulus as analysis/filter_3f.yaml (Struct in Swift), from the bench section
+# of SimLib dsp/filters/filter_3f.yml: INITK in period 0, coefficients generated in periods 1-16, INIT in period 17,
+# COEFF = 262144 = c*2^19 with c = 1/2 (k = 1/4); then X = 2^20 = 1048576 for one period and zeros; L = 512 periods;
+# h = OUT / 2^20. OUT is the 24-bit recorder TST_FILTER_3F_0.dat (OUT_BUS24 instance BS24_0).
+# Expected as filter_3f: a transmission zero at F = acos(1 - 2k^2)/(2 pi) = acos(0.875)/(2 pi) = 0.080431 cycles
+# per sample, and unity gain at F = 0.
+# One command: vy tools/analyze.py tst_filter_3f --rerun --check
+bench: TST_FILTER_3F
+yaml: dsp/filters/filter_3f.yml
+dump: CLK
+impulse: {values: {X: 1048576}, length: 512, amplitude: 1048576}
+signals:
+  - {name: OUT, title: 'OUT', files: [TST_FILTER_3F_0.dat], bits: 24, start: 0, length: 512}
+anal_functs: [-l, -50, 5]

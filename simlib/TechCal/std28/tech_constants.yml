@@ -1,0 +1,17 @@
+technology: std28
+date: '2026-12-02'
+source: tech_calibrate.py, TechCal/std28/TST_INVRTR_cal.sp
+conditions:
+  vdd: 0.8
+  temp_c: 53
+  wiring_cap: 2f
+  load_width: 108
+  schematic: ~/.xschem/std28_lib/km_tb_lib/sch/TST_INVRTR.sch
+TR0_s: 8.0874e-12
+TF0_s: 8.8892e-12
+IR_A: 3.6404e-05
+IF_A: 3.3118e-05
+c_w_F_per_width: 1.7058e-17
+check_rise_s: 8.0876e-12
+check_fall_s: 8.8888e-12
+check_error: 4.84e-05

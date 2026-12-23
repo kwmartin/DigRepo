@@ -1,0 +1,24 @@
+# CSA16_A3: 16-bit carry-save row, A + B + C = SUM + CRY. Drawn as CSA20_A3 is: one bus-array
+# instance each of EXOR_3X1 and AB_AC_BC, a TI_LO for CRY[0] and a BUF4_1X1 for SUM[16].
+# SUM[16] is a buffered copy of SUM[15] (the sign, for sign extension in the next row);
+# CRY[16] is the carry out of column 15. Format: CarrySave docs/procedures/flow.md 3.3 (lib/arch_netlist.py).
+block: {name: CSA16_A3, desc: "16-bit carry-save adder row, A + B + C = SUM + CRY"}
+inputs:
+  - {name: A, width: 16}
+  - {name: B, width: 16}
+  - {name: C, width: 16}
+outputs:
+  - {name: SUM, width: 17}
+  - {name: CRY, width: 17}
+cells:
+  EXOR_3X1: {sym: cstmdig28/sym/EXOR_3X1.sym, model: xor3}
+  AB_AC_BC: {sym: cstmdig28/sym/AB_AC_BC.sym, model: maj3}
+  TI_LO:    {sym: diglib28/sym/TI_LO.sym, model: tilo}
+  BUF4_1X1: {sym: diglib28/sym/BUF4_1X1.sym, model: buf}
+instances:
+  - {name: "XOR[15:0]", cell: EXOR_3X1, level: 1, pins: {A: "A[15:0]", B: "B[15:0]", C: "C[15:0]", OUT: "SUM[15:0]"},
+     note: "sum bits"}
+  - {name: "MAJ[15:0]", cell: AB_AC_BC, level: 1, pins: {A: "A[15:0]", B: "B[15:0]", C: "C[15:0]", OUT: "CRY[16:1]"},
+     note: "carry bits, shifted one column left"}
+  - {name: TILO_0, cell: TI_LO, level: 0, pins: {OUT: "CRY[0]"}, note: "CRY[0] = 0"}
+  - {name: BUF_1, cell: BUF4_1X1, level: 2, pins: {IN: "SUM[15]", OUT: "SUM[16]"}, note: "sign copy"}

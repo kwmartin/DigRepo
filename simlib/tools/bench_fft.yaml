@@ -1,0 +1,39 @@
+# Settings and texts of tools/bench_fft.py: the FFT of a test bench's recorded impulse response.
+# How to use it: docs/Bench_FFT.md.
+
+paths:
+  python: /home/Dropbox/programming/Python/lib/venv312/bin/python3
+  anal_functs: /home/Dropbox/programming/Python/CarrySave/lib/anal_functs.py   # CarrySave's FFT plot
+  recorders: ~/.xschem/simulations          # where every Main UI iVerilog run writes the recorder files
+  benches: /home/martin/IC_Design/Testbenches/NgSpice   # <bench>/VerilogSpecs/<bench>.yml: the stimulus
+  out: ~/.xschem/simulations/fft            # <bench>/<signal>.txt, impulse.png, impulse.yml
+
+# A value applied in period p (stimulus time tm with p*PER <= tm < (p+1)*PER) is first written by the recorder
+# on line p + line_after_period (0-based). Checked: TST_FILTER_3E (X at 1.5*PER, sample 0 = line 2, bit-exact
+# with CarrySave dsp_sim.py) and CarrySave tools/analyze.py (vector applied in period P+n+1 on line P+n+2).
+line_after_period: 1
+
+lims: [-80, 10]          # dB range of the plot (anal_functs -l); --lims overrides
+
+# One entry per bench. impulse_pin: the input whose first non-zero value is the impulse; the offset (its period)
+# and the amplitude (its value, so that 0 dB = unity gain) are read from the stimulus. bits: the recorded word
+# width (two's complement). signals: name and recorder files, [real] or [real, imaginary].
+benches:
+  TST_CMPLX_FLTR3E:
+    impulse_pin: XR      # XR = 2^18 at 18.1*PER, after the coefficient registers (UPD at 1.5*PER) and INIT (17.1-18.1*PER)
+    bits: 20             # OUT_BUS24 records {Z,Z,Z,Z, X?R[19:0]}: the low 20 bits
+    signals:
+      - {name: X0, files: [TST_CMPLX_FLTR3E_0.dat, TST_CMPLX_FLTR3E_1.dat]}   # DATA_0 + jDATA_1
+      - {name: X1, files: [TST_CMPLX_FLTR3E_2.dat, TST_CMPLX_FLTR3E_3.dat]}   # DATA_2 + jDATA_3
+      - {name: X2, files: [TST_CMPLX_FLTR3E_4.dat, TST_CMPLX_FLTR3E_5.dat]}   # DATA_4 + jDATA_5
+      - {name: X3, files: [TST_CMPLX_FLTR3E_6.dat, TST_CMPLX_FLTR3E_7.dat]}   # DATA_6 + jDATA_7
+
+texts:
+  no_bench: "bench_fft: no entry for $bench in $yaml (benches:)"
+  offset_spec: "offset: period $offset, where $pin first becomes $amplitude (stimulus $spec, tm = $tm)"
+  offset_arg: "offset: period $offset (--offset); amplitude $amplitude from $pin in $spec"
+  no_impulse: "bench_fft: $pin is never non-zero in $spec; give --offset and --amplitude"
+  bad_word: "bench_fft: $file line $line: '$word' is not a hex word (X/Z: is the offset too early?)"
+  short: "bench_fft: $file has $n lines; sample 0 would be line $line"
+  wrote: "$signal: $n samples from recorder line $line ($files) -> $txt"
+  plot: "plot: $png, figures: $report (0 dB = unity gain; press q to close the window)"

@@ -1,0 +1,33 @@
+v {xschem version=3.4.8RC file_version=1.3}
+G {}
+K {type=subcircuit
+format="@name @pinlist @symname"
+template="name=x1 circuit=sync"
+extra="circuit"
+generic_type="circuit=string"
+}
+V {}
+S {}
+F {}
+E {}
+L 4 -80 40 -60 40 {}
+L 4 -80 -20 -60 -20 {}
+L 4 -80 0 -60 0 {}
+L 4 -80 20 -60 20 {}
+L 4 60 -20 80 -20 {}
+L 4 60 0 80 0 {}
+B 4 -60 -40 60 40 {}
+B 5 -82.5 37.5 -77.5 42.5 {name=VDD,VSS dir=in pinnumber=6}
+B 5 -82.5 -22.5 -77.5 -17.5 {name=T dir=in pinnumber=1}
+B 5 -82.5 -2.5 -77.5 2.5 {name=INIT dir=in pinnumber=2}
+B 5 -82.5 17.5 -77.5 22.5 {name=CLK dir=in pinnumber=3}
+B 5 77.5 -22.5 82.5 -17.5 {name=QP1 dir=out pinnumber=4}
+B 5 77.5 -2.5 82.5 2.5 {name=QN1 dir=out pinnumber=5}
+T {@symname} -27.5 14 0 0 0.25 0.25 {}
+T {@name} -25 -22 0 0 0.25 0.25 {}
+T {VDD,VSS} -57.5 31 0 0 0.15 0.15 {}
+T {T} -55 -24 0 0 0.25 0.25 {}
+T {INIT} -55 -4 0 0 0.25 0.25 {}
+T {CLK} -55 16 0 0 0.25 0.25 {}
+T {QP1} 55 -24 0 1 0.25 0.25 {}
+T {QN1} 55 -4 0 1 0.25 0.25 {}

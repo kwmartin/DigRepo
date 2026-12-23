@@ -1,0 +1,22 @@
+# Job: the FFTs of the four impulse responses of CMPLX_FLTR5B (dsp/cmplx/cmplx_fltr5b.yml) - one per
+# coefficient set of the Swift example /home/Dropbox/programming/Swift/TwosCmplt/Examples/CmplxFilter5B/
+# CmplxFilter5B.swift - on one plot (tools/plot_fft.py).
+# The stored coefficients and quadrant are what CmplxMlt's init (TwosCmplt cmplx_mult.swift) computes
+# from each Swift (rval, qval) pair: (a) (0xec835, 0x61f78) -> RCOEF 968757, QCOEF 401272, QD 0;
+# (b) (0xb504f, 0xb504f) -> 741455, 741455, QD 0; (c) (0x61f78, 0xec835) -> 401272, 968757, QD 0;
+# (d) (0x00000, 0xfffff) -> 1048575, 0, QD 1 (rval <= 0 and qval > 0: pre-rotated by -j).
+# Run (CarrySave root):
+#   vy tools/plot_fft.py dsp/cmplx/cmplx_fltr5b_fft.yaml --engine swift
+title: 5'Th Order Complex Bandpass Filter
+netlist: dsp/cmplx/cmplx_fltr5b.yml
+stim: dsp/cmplx/cmplx_fltr5b_sim.yaml       # impulse XR = 2^18 = 262144 at period 41; 1065 periods
+nets: {real: X5R, imag: X5Q}                # the filter's complex output (register X5)
+normalize: 262144                           # divide by the impulse 2^18: |FFT| = gain, 0 dB = unity
+ylim: [-80, 10]
+png: out/cmplx_fltr5b_fft.png
+data_dir: out                               # also write each response to out/cmplx_fltr5b_fft_<set>.txt
+cases:
+  - {name: a, label: '(a) 0xec835 + j0x61f78', inputs: {RCOEF: 968757,  QCOEF: 401272,  QD: 0}}
+  - {name: b, label: '(b) 0xb504f + j0xb504f', inputs: {RCOEF: 741455,  QCOEF: 741455,  QD: 0}}
+  - {name: c, label: '(c) 0x61f78 + j0xec835', inputs: {RCOEF: 401272,  QCOEF: 968757,  QD: 0}}
+  - {name: d, label: '(d) 0x00000 + j0xfffff', inputs: {RCOEF: 1048575, QCOEF: 0,       QD: 1}}

@@ -1,0 +1,43 @@
+cell: DG_BUF2_1X1
+model: toggle
+inputs:
+  - IN
+vdd_v: 0.8
+per_ps: 100.0
+n_used: 130
+n_skipped: 0
+outputs:
+    OUT:
+        n: 130
+        mean_uw: 6.965068823782237
+        min_uw: 4.0282652722301515
+        max_uw: 9.90073428538429
+        spread_pct: 42.164745616358665
+        mean_energy_j: 6.965068823782236e-16
+        internal_cap_f: 2.1765840074319466e-15
+        by_edge:
+            rise:
+                n: 65
+                mean_uw: 9.89960416088164
+                min_uw: 9.897540352633447
+                max_uw: 9.90073428538429
+                spread_pct: 0.020847381518021086
+                mean_energy_j: 9.89960416088164e-16
+            fall:
+                n: 65
+                mean_uw: 4.030533486682831
+                min_uw: 4.0282652722301515
+                max_uw: 4.031737807177505
+                spread_pct: 0.05627578731632868
+                mean_energy_j: 4.030533486682831e-16
+input_internal:
+    IN:
+        n: 130
+        internal_cap_f: 0.0
+no_toggle_periods: null
+fit_rms_pct: 0.006753065747626697
+input_capacitances:
+    IN:
+        n: 130
+        cap_f: 9.154974845736166e-16
+        spread_pct: 0.028598246755072887

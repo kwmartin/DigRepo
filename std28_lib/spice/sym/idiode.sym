@@ -1,0 +1,27 @@
+v {xschem version=3.4.7 file_version=1.2
+* xschem is copyright 2022 Stefan Frederik Shippers
+* converted from Viewdraw V51
+}
+G {}
+K {type=subcircuit
+format="X@name @@p @@n idiode gd=@gd"
+template="name=diode1 gd=20.0"
+spice_sym_def=".subckt idiode P N gd=20.0
+BD P N I = V(P,N) > 0.0 ? V(P,N)*gd : 0.0
+.ends"
+
+}
+V {}
+S {}
+E {}
+L 4 80 40 80 60 {}
+L 4 80 100 80 120 {}
+L 4 60 100 100 100 {}
+B 5 77.5 37.5 82.5 42.5 {name=p dir=inout pinnumber=0}
+B 5 77.5 117.5 82.5 122.5 {name=n dir=inout pinnumber=1}
+P 4 4 100 60 60 60 80 100 100 60 {}
+T {@#0:net_name} 55 27.5 0 0 0.15 0.15 {layer=15 hide=instance}
+T {@#1:net_name} 55 127.5 0 0 0.15 0.15 {layer=15 hide=instance}
+T {@name} 55 85 2 0 0.2 0.2 {}
+T {gd=@gd} 100 70 0 0 0.2 0.2 {}
+T {@symname} 82.5 145 0 0 0.2 0.2 {}

@@ -1,0 +1,40 @@
+v {xschem version=2.9.7 file_version=1.2
+* xschem is copyright 2022 Stefan Frederik Shippers
+* converted from Viewdraw V51
+}
+S {}
+V {}
+E {}
+K {
+type=primitive
+format="@spiceprefix@name @pinlist @symname"
+verilog_format="@MODEL #(  ) @name ( @pinlist , @VDD , @VSS );"
+template="name=X1 spiceprefix=X   VDD=VDD VSS=VSS MODEL=PFET"
+generic_type=" VDD=string VSS=string MODEL=string"
+verilog_extra="VDD VSS"
+extra="VDD VSS MODEL"
+verilog_netlist=true
+spiceprefix=X
+schematic=../std28_lib/diglib28/sch/PFET.sch
+}
+L 4 40 20 36 18 {}
+L 4 40 20 36 22 {}
+L 4 36 22 36 18 {}
+L 4 40 45 20 45 {}
+L 4 15 15 15 45 {}
+L 4 20 10 20 50 {}
+L 4 40 15 20 15 {}
+L 4 34 19 34 11 {}
+L 4 34 11 25 15 {}
+L 4 40 20 20 20 {}
+L 4 25 15 34 19 {}
+B 5 37.5 57.5 42.5 62.5 {name=D dir=inout sim_pinnumber=1}
+L 4 40 60 40 45 {}
+B 5 -2.5 27.5 2.5 32.5 {name=G dir=inout sim_pinnumber=2}
+L 4 0 30 15 30 {}
+B 5 37.5 -2.5 42.5 2.5 {name=S dir=inout sim_pinnumber=3}
+L 4 40 0 40 15 {}
+B 5 47.5 17.5 52.5 22.5 {name=B dir=inout sim_pinnumber=4}
+L 4 50 20 40 20 {}
+T {@name} -25 -27.5 0 0 0.2 0.2 {}
+T {@symname} 5 70 0 0 0.2 0.2 {}

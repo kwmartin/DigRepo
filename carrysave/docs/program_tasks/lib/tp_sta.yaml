@@ -1,0 +1,103 @@
+program: lib/tp_sta.py
+analyzed: '2026-12-17'
+machine: g22
+model: sonnet
+source: 7b48e3e9534c
+complete: true
+overview: |-
+  The program does static timing analysis (finding signal delays without simulating particular input values).
+  It takes a flat graph, meaning a circuit listed as single elements and the nets (wires) joining them.
+  It also takes the times at which bench inputs (signals driven from outside by the test setup) change.
+  It works on one half of the clock period at a time: A is the first half, B the second.
+  For each net it reaches, it finds the earliest and latest arrival time (when a change can get there).
+  It also records which pin (connection point) the latest change came through.
+  From that record it can list the late path, the chain of steps behind a net's latest arrival.
+  The file's description says every input vector (set of input values) change should fall between these two times.
+overview_check: e6d13afc2fc5
+lines:
+  1: setup
+  14: arcs
+  29: sta
+  30: sta/1
+  61: sta/2
+  80: path
+tasks:
+  setup:
+    lines: 1-11
+    hash: ce52196ee663
+    summary: Describes the method and imports the configuration.
+    check: 334d1145bb03
+    text: |-
+      The opening text is a docstring (a description written inside the file). It states the method and the rules it follows.
+      It defines the arc delay: the delay through a gate (logic element) from one input pin to one output pin.
+      It names the sources of each half: the clock input, bench inputs changing in that half, and triggered flip-flops (one-bit memory elements).
+      The only import is CFG (the configuration table) from the module tp_cells.
+      Later, `sta` reads the name of the clock input from CFG.
+  arcs:
+    lines: 14-26
+    hash: 1f73ba3ea6bd
+    summary: Finds each gate arc's smallest and largest delay.
+    check: e5c93d591c07
+    text: |-
+      Inputs: `g`, a gate, and `cl`, the loads on its outputs (what each output has to drive).
+      It goes through the gate's transition table (the listed input changes) and skips entries where no output switches.
+      For each remaining entry, it notes which inputs change: those whose code is not '0'.
+      For each switching output, it asks the gate for the delay in ps (picoseconds) at that load.
+      It pairs that delay with every changing input.
+      For each (input, output) pair it keeps the smallest delay (early) and the largest (late).
+      Output: a dictionary (lookup table) from (input, output) to (early, late).
+      This gives `sta` both bounds for every arc.
+  sta:
+    lines: 29-77
+    hash: 643bdf6f3130
+    summary: Computes arrival times on all reached nets for one half period.
+    check: 9311625f0b5f
+    text: |-
+      Inputs: `flat`, the circuit graph; `t_in`, the change times of named inputs in ps; `h`, the half (0 or 1); `per`, the clock period.
+      The purpose is to bound when each net can change during that half.
+      Output: a dictionary from net to (early, late, source of the late value).
+      The source is a (leaf, pin) pair, where a leaf is one element of the circuit. It is None for starting inputs.
+      The first section sets the starting times on the inputs.
+      It then begins the walk through the leaves, handling flip-flops and looking up gate delays.
+      The second section carries arrival times through each gate to its outputs.
+  sta/1:
+    lines: 29-60
+    hash: 348ee83d4f5c
+    summary: Sets starting times, handles flip-flops, and fetches gate delays.
+    check: 318b26a51716
+    text: |-
+      `clk` is the clock input's name from CFG. `half` is half the period, or infinity if no period is given.
+      For each circuit input, the name is the text before the '['.
+      The clock starts at time 0 in half 0, and at `half` otherwise.
+      Another input starts at its time in `t_in` if that time is in the requested half: below `half` means half 0. Other inputs are skipped.
+      A starting input gets the same early and late time, and no source. `cache` starts empty, to store gate delays.
+      The leaves are then visited in the order given by `flat.order`. For a flip-flop, it collects the control pins (from `flat.ctl_pins`) that are connected and already have an arrival. With none, the flip-flop is skipped.
+      `e0` is the smallest early time among those pins. `l0` is the largest late time, and `via` is its pin.
+      Each output gets `e0` plus the smaller clock-to-Q delay (from trigger to output change), and `l0` plus the larger one, over rising and falling edges. Its source is (leaf, `via`). The flip-flop is then done.
+      For a gate, a key is built from its type and rounded output loads. The delays from `arcs` are computed only if that key is new, then reused.
+  sta/2:
+    lines: 61-77
+    hash: '841853304323'
+    summary: Carries arrival times through a gate to each output.
+    check: d27b554e2295
+    text: |-
+      This runs for each output `o` of the current gate and its net `n`.
+      It looks at every gate input `p`.
+      An input is skipped if its net has no arrival, or if there is no delay arc from `p` to `o`.
+      Otherwise, early is the input's early time plus the arc's smallest delay.
+      Late is the input's late time plus the arc's largest delay.
+      Across all usable inputs, it keeps the minimum early and the maximum late.
+      It also remembers (leaf, pin) for the input that gave the maximum late. On a tie, the first one stays.
+      If any input was usable, the result is stored for net `n`. After all leaves, `sta` returns the arrivals.
+  path:
+    lines: 80-91
+    hash: 70066e99c4d4
+    summary: Traces the late path to a net back to its source.
+    check: 8e3774dc54eb
+    text: |-
+      Inputs: `flat` (not used in the body), `arr` (the result of `sta`) and `n`, the target net.
+      While `n` has an arrival, it records the net, its late time, and the 'leaf.pin' it came through.
+      A net with no source is labelled 'bench input', and the walk stops there.
+      Otherwise it moves to the net connected to that pin and repeats.
+      It also stops once the list exceeds 10000 entries, which guards against an endless loop.
+      Output: the list reversed, so it runs from the source to the target. It is empty if the target has no arrival.

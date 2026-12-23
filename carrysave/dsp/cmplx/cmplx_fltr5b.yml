@@ -1,0 +1,52 @@
+# CMPLX_FLTR5B: the complex fifth-order filter, the BIT-EXACT hardware counterpart of the Swift example
+# CmplxFilter5B.swift: CMPLX_FLTR_CORE5B (six registers X0..X5, the Swift filter's output is X5) with two
+# KM_COEFF_GEN3 (sequential tables RC = k*RCOEF, QC = k*QCOEF, refilled automatically every 16 clock periods).
+# COEFFICIENTS - stored value + quadrant: this cell takes RCOEF/QCOEF = the STORED (pre-rotated, positive)
+# rcoeff/qcoeff, each < 2^20, and QD = coeffQd (2 bits), exactly as CmplxMlt's init computes them; KM_CMPLX_MULT5
+# uses QD for its output rotation. (KM_COEFF_GEN3's COEFF is unsigned 20-bit, so a stored coefficient >= 2^19 is
+# carried correctly - unlike the signed Q1.19 KM_COEFF_GEN6 of CMPLX_FLTR5.) No UPD pin (KM_COEFF_GEN3 has none).
+# INIT clears the filter, INITK the tables' counter and registers. Swift set (a) (0xec835, 0x61f78) is stored as
+# (968757, 401272), coeffQd 0; set (d) (0, 0xfffff) as (1048575, 0), coeffQd 1. The bench holds set (a).
+block: {name: CMPLX_FLTR5B, desc: "complex fifth-order filter, signed, self-refilling coefficient tables", circuit: sync}
+inputs:
+  - {name: XR, width: 20}
+  - {name: XQ, width: 20}
+  - {name: RCOEF, width: 20}
+  - {name: QCOEF, width: 20}
+  - {name: QD, width: 2}
+  - {name: INITK, width: 1}
+  - {name: INIT, width: 1}
+  - {name: CLK, width: 1}
+outputs:
+  - {name: X0R, width: 20}
+  - {name: X0Q, width: 20}
+  - {name: X1R, width: 20}
+  - {name: X1Q, width: 20}
+  - {name: X2R, width: 20}
+  - {name: X2Q, width: 20}
+  - {name: X3R, width: 20}
+  - {name: X3Q, width: 20}
+  - {name: X4R, width: 20}
+  - {name: X4Q, width: 20}
+  - {name: X5R, width: 20}
+  - {name: X5Q, width: 20}
+cells:
+  KM_COEFF_GEN3: {file: km_coeff_gen3.yml, sym: km_lib/sym/KM_COEFF_GEN3.sym}
+  CMPLX_FLTR_CORE5B: {file: cmplx_fltr_core5b.yml, sym: km_lib/sym/CMPLX_FLTR_CORE5B.sym, state: true}
+  BUF20_1X1:     {sym: diglib28/sym/BUF20_1X1.sym, model: buf}
+instances:
+  - {name: BUF_0, cell: BUF20_1X1, level: 0, pins: {IN: "CLK", OUT: "CLKB"}, note: "clock for the tables and the core"}
+  - {name: GENR, cell: KM_COEFF_GEN3, level: 1, pins: {COEFF: "RCOEF[19:0]", INIT: "INITK", CLK: "CLKB", C: "RC[15:0][23:0]"},
+     note: "RC[k] = k*RCOEF"}
+  - {name: GENQ, cell: KM_COEFF_GEN3, level: 1, pins: {COEFF: "QCOEF[19:0]", INIT: "INITK", CLK: "CLKB", C: "QC[15:0][23:0]"},
+     note: "QC[k] = k*QCOEF"}
+  - {name: FLTR, cell: CMPLX_FLTR_CORE5B, level: 2,
+     pins: {XR: "XR[19:0]", XQ: "XQ[19:0]", RC: "RC[15:0][23:0]", QC: "QC[15:0][23:0]", QD: "QD[1:0]", INIT: "INIT", CLK: "CLKB",
+            X0R: "X0R[19:0]", X0Q: "X0Q[19:0]", X1R: "X1R[19:0]", X1Q: "X1Q[19:0]",
+            X2R: "X2R[19:0]", X2Q: "X2Q[19:0]", X3R: "X3R[19:0]", X3Q: "X3Q[19:0]",
+            X4R: "X4R[19:0]", X4Q: "X4Q[19:0]", X5R: "X5R[19:0]", X5Q: "X5Q[19:0]"}, note: "filter core"}
+# Bench protocol (CarrySave tools/arch_vectors.py): INIT and INITK high over the first edge; the stored
+# coefficient + quadrant held (the first Swift set (a): RCOEF=968757, QCOEF=401272, QD=0); XR, XQ = 0 for 40
+# periods while the tables fill (two 16-period refills), so the filter registers stay 0; then one vector per period.
+bench: {protocol: clocked, init: [INIT, INITK], fixed: {RCOEF: 968757, QCOEF: 401272, QD: 0},
+        preamble: [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}], data: [XR, XQ]}

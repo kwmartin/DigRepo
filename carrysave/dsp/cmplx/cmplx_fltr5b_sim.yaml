@@ -1,0 +1,18 @@
+# Stimulus for CMPLX_FLTR5B: the impulse response of Swift coefficient set (a), 0xec835 + j0x61f78.
+#
+# RCOEF/QCOEF are the STORED (pre-rotated, positive) coefficient values and QD the coefficient quadrant
+# coeffQd, exactly as CmplxMlt's init computes them (for set (a): 968757, 401272, QD 0).
+#
+# Run from the CarrySave root:
+#   vy tools/sim_struct.py dsp/cmplx/cmplx_fltr5b.yml --stim dsp/cmplx/cmplx_fltr5b_sim.yaml
+#   (add CARRYSAVE_SWIFT=1 in front for the fast Swift engine - identical results)
+#
+# Period 0 clears (INIT the filter, INITK the tables); periods 1..40 are quiet while the coefficient
+# tables fill (KM_COEFF_GEN3 refills every 16 periods); period 41 is the impulse (XR = 2^18 = 262144).
+# The output X5R/X5Q (the filter's X5, = the Swift program's Outr/Outq) then matches CmplxFltr5a.dat.
+save: [X5R, X5Q]
+periods: 1065
+fixed: {XR: 0, XQ: 0, RCOEF: 968757, QCOEF: 401272, QD: 0, INIT: 0, INITK: 0, CLK: 0}
+init: {INIT: 1, INITK: 1}
+events:
+  - {at: 41, set: {XR: 262144}}

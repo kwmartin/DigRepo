@@ -1,0 +1,65 @@
+v {xschem version=3.4.8RC file_version=1.3
+* xschem is copyright 2022 Stefan Frederik Shippers
+* converted from Viewdraw V51
+}
+G {}
+K {
+type=subcircuit
+format="@spiceprefix@name @pinlist  @symname  M=@M"
+verilog_format="@MODEL #( .circuit( \\"@circuit\\\\\\" ) ) @name ( @pinlist );"
+template="name=X1 spiceprefix=X circuit=analog MODEL=KM_TRN_2PB M=1 M=1"
+generic_type="VDD=string VSS=string MODEL=string circuit=string"
+extra="MODEL circuit"
+verilog_netlist=true
+schematic=../std28_lib/km_lib/sch/KM_TRN_2PB.sch
+}
+V {}
+S {}
+F {}
+E {}
+L 4 94 68 90 74 {}
+L 4 94 68 98 74 {}
+L 4 98 74 90 74 {}
+L 4 80 14 76 20 {}
+L 4 80 14 84 20 {}
+L 4 84 20 76 20 {}
+L 4 94 74 94 80 {}
+L 4 94 80 80 80 {}
+L 4 80 38 80 62 {}
+L 4 80 74 74 74 {}
+L 4 44 70 72 70 {}
+L 4 76 66 78 68 {}
+L 4 76 66 78 64 {}
+L 4 78 68 78 64 {}
+L 4 80 66 80 62 {}
+L 4 74 76 74 64 {}
+L 4 72 74 72 66 {}
+L 4 80 66 74 66 {}
+L 4 44 30 72 30 {}
+L 4 80 34 74 34 {}
+L 4 72 34 72 26 {}
+L 4 74 36 74 24 {}
+L 4 80 38 80 34 {}
+L 4 78 28 78 24 {}
+L 4 76 26 78 24 {}
+L 4 76 26 78 28 {}
+L 4 94 50 80 50 {}
+L 4 80 26 74 26 {}
+L 4 80 26 80 20 {}
+L 4 80 80 80 74 {}
+B 5 -2.5 27.5 2.5 32.5 {name=GP1 dir=in sim_pinnumber=1}
+L 4 0 30 10 30 {}
+T {GP1} 12 30 0 0 0.2 0.2 {vcenter=true}
+B 5 -2.5 67.5 2.5 72.5 {name=GP2 dir=in sim_pinnumber=2}
+L 4 0 70 10 70 {}
+T {GP2} 12 70 0 0 0.2 0.2 {vcenter=true}
+B 5 137.5 47.5 142.5 52.5 {name=SP2 dir=inout sim_pinnumber=3}
+L 4 140 50 130 50 {}
+T {SP2} 128 50 0 1 0.2 0.2 {vcenter=true}
+B 5 -2.5 7.5 2.5 12.5 {name=VDDA dir=in sim_pinnumber=4}
+L 4 0 10 10 10 {}
+T {15} 50 50 0 0 0.2 0.2 {font=Monospace}
+A 4 80.000000 50.000000 2.000000 0 360 {}
+B 4 10 10 130 90 {fill=false}
+T {@name} 2.5 -17.5 0 0 0.2 0.2 {}
+T {@symname} 5 97.5 0 0 0.2 0.2 {}

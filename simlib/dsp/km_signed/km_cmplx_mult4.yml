@@ -1,0 +1,50 @@
+# KM_CMPLX_MULT4: complex product (XR + jXQ)(c + jd) = (XR*c - XQ*d) + j(XR*d + XQ*c), combinational.
+# RC = table of c, QC = table of d (two KM_COEFF_GEN5 in the parent). c, d are Q1.19 within
+# +-(2^19 - 1); XR, XQ full 20-bit range. OR, OQ = 24-bit O-scale results (product / 2^16); the 20-bit
+# outputs are OR[22:3], OQ[22:3] (wired in the parent); OVFR / OVFQ flag their overflow.
+# Replaces KM_CMPLX_MULT3 (quadrant rotation, unsigned tables): no INIT, CLK, QDK, QD (designer,
+# 2026-11-27). Same as CarrySave doc/km_complex_mult_signed.yml (checked there bit by bit).
+block: {name: KM_CMPLX_MULT4, desc: "signed complex product, four carry-save products combined, two CLA24"}
+inputs:
+  - {name: XR, width: 20}
+  - {name: XQ, width: 20}
+  - {name: RC, width: [16, 24]}
+  - {name: QC, width: [16, 24]}
+outputs:
+  - {name: OR, width: 24}
+  - {name: OQ, width: 24}
+  - {name: OVFR, width: 1}
+  - {name: OVFQ, width: 1}
+cells:
+  KM_CS_MULT3: {file: km_cs_mult3.yml, sym: km_lib/sym/KM_CS_MULT3.sym}
+  CSA24_A2S1:  {sym: km_lib/sym/CSA24_A2S1.sym, model: csa_a2s1}
+  CSA24_A3:    {sym: km_lib/sym/CSA24_A3.sym, model: csa_a3}
+  CLA24:       {sym: km_lib/sym/CLA24.sym, model: cla}
+  TI_LO:       {sym: diglib28/sym/TI_LO.sym, model: tilo}
+  EXOR1_2X1:   {sym: diglib28/sym/EXOR1_2X1.sym, model: xor2}
+instances:
+  - {name: MULT_AC, cell: KM_CS_MULT3, level: 1, pins: {SIG: "XR[19:0]", D: "RC[15:0][23:0]", S: "AC_S[23:0]", C: "AC_C[23:0]"},
+     note: "XR*c"}
+  - {name: MULT_BD, cell: KM_CS_MULT3, level: 1, pins: {SIG: "XQ[19:0]", D: "QC[15:0][23:0]", S: "BD_S[23:0]", C: "BD_C[23:0]"},
+     note: "XQ*d"}
+  - {name: MULT_AD, cell: KM_CS_MULT3, level: 1, pins: {SIG: "XR[19:0]", D: "QC[15:0][23:0]", S: "AD_S[23:0]", C: "AD_C[23:0]"},
+     note: "XR*d"}
+  - {name: MULT_BC, cell: KM_CS_MULT3, level: 1, pins: {SIG: "XQ[19:0]", D: "RC[15:0][23:0]", S: "BC_S[23:0]", C: "BC_C[23:0]"},
+     note: "XQ*c"}
+  - {name: TILO_Z, cell: TI_LO, level: 0, pins: {OUT: "Z"}, note: "CI = 0"}
+  # real part: AC - BD
+  - {name: CSR0, cell: CSA24_A2S1, level: 2,
+     pins: {A: "AC_S[23:0]", B: "AC_C[23:0]", C: "BD_S[23:0]", SUM: "RS0[24:0]", CRY: "RC0[24:0]"}, note: "- BD_S; its +1 is RC0[0]"}
+  - {name: CSR1, cell: CSA24_A2S1, level: 3,
+     pins: {A: "RS0[23:0]", B: "RC0[23:0]", C: "BD_C[23:0]", SUM: "RS1[24:0]", CRY: "RC1[24:0]"}, note: "- BD_C"}
+  - {name: CPAR, cell: CLA24, level: 4,
+     pins: {A: "RS1[23:0]", B: "RC1[23:0]", CI: "Z", S: "OR[23:0]", CO: "COR", G: "GR", P: "PR"}, note: "OR = (XR*c - XQ*d)/2^16 + e, -4 < e < +4"}
+  # imaginary part: AD + BC
+  - {name: CSQ0, cell: CSA24_A3, level: 2,
+     pins: {A: "AD_S[23:0]", B: "AD_C[23:0]", C: "BC_S[23:0]", SUM: "QS0[24:0]", CRY: "QC0[24:0]"}, note: "+ BC_S"}
+  - {name: CSQ1, cell: CSA24_A3, level: 3,
+     pins: {A: "QS0[23:0]", B: "QC0[23:0]", C: "BC_C[23:0]", SUM: "QS1[24:0]", CRY: "QC1[24:0]"}, note: "+ BC_C"}
+  - {name: CPAQ, cell: CLA24, level: 4,
+     pins: {A: "QS1[23:0]", B: "QC1[23:0]", CI: "Z", S: "OQ[23:0]", CO: "COQ", G: "GQ", P: "PQ"}, note: "OQ = (XR*d + XQ*c)/2^16 + e, -8 < e <= 0"}
+  - {name: XOVFR, cell: EXOR1_2X1, level: 5, pins: {A: "OR[23]", B: "OR[22]", OUT: "OVFR"}, note: "overflow of OR[22:3]"}
+  - {name: XOVFQ, cell: EXOR1_2X1, level: 5, pins: {A: "OQ[23]", B: "OQ[22]", OUT: "OVFQ"}, note: "overflow of OQ[22:3]"}

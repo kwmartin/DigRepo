@@ -1,0 +1,42 @@
+# The gain select of Cordic stage 2 in CORDIC4 (CORDIC_RECODEB, dsp/cordic/cordic_recodeb.yml: GS[2], GS[1], GS[0]): the
+# correction g of the length growth r^2/2 of stage 2's rotation, as a table for a paper, drawn by tools/sfg_draw.py
+# (docs/procedures/sfg_figures.md). a = |r| >> 8 (for r < 0: ~r >> 8), 0..17 since |r| <= 4471. growth: (a + 1/2)^2 / 16
+# units of 2^-23 at the middle of each step of a (r^2/2^20 at r = 256 (a + 1/2)).
+# --check proves, for every a = 0..17, that the gate formula of g equals the model's list (models/cordic/radix16b_model.yaml
+# gain) and that the growth left after g lies in 0.02..7.02 units.
+#   vy tools/sfg_draw.py dsp/cordic/cordic_stage2_gain.yml --check
+
+block: {name: CORDIC_STAGE2_GAIN}
+coeffs: {}
+decode:
+  symbols: [a, grp, g, glist, lo, hi, left]
+  over: {a: [0, 17]}
+  define:
+    grp: "3 if a >= 16 else 2 if a >= 12 else 1 if a >= 8 else 0"
+    g: "16*(a >= 16) + 8*(12 <= a <= 15) + 4*(8 <= a <= 11)"          # GS[2], GS[1], GS[0]
+    glist: "[0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 8, 8, 8, 8, 16, 16][a]"  # models/cordic/radix16b_model.yaml gain
+    lo: "([0, 8, 12, 16][grp] + 0.5)**2/16"
+    hi: "([7, 11, 15, 17][grp] + 0.5)**2/16"
+    left: "(a + 0.5)**2/16 - g"
+
+figure:
+  grid: 0.25
+  out: out/figures/cordic_stage2_gain
+  doc_png: docs/figures/cordic_stage2_gain.png
+  nodes: {}
+  branches: []
+  table:
+    at: [0, 0]
+    where: "a in (0, 8, 12, 16)"
+    assert: ["g == glist", "0.01 < left < 7.03"]
+    columns:
+      - {head: "a = |r|>>8", expr: "['0–7', '8–11', '12–15', '16–17'][grp]"}
+      - {head: "|r|, 2^{−21} rad", expr: "['0–2047', '2048–3071', '3072–4095', '4096–4471'][grp]"}
+      - {head: "growth r^{2}/2, 2^{−23}", expr: "str(round(lo, 2)) + '–' + str(round(hi, 2))"}
+      - {head: g, expr: g, shift: true}
+      - {head: "left, 2^{−23}", expr: "str(round(lo - g, 2)) + '–' + str(round(hi - g, 2))"}
+  notes:
+    - at: [0, 15]
+      lines:
+        - "growth at the middle of each step of a, (a + 1/2)^{2}/16 units of 2^{−23}, for a point of length 1"
+        - "what g leaves, 0.02 to 7.02 units, is centred by making the tables 3.52 units small"

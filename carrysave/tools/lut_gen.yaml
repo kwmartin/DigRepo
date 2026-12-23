@@ -1,0 +1,167 @@
+# Settings and texts of tools/lut_gen.py and tools/lut_check.py (look-up table generator; docs/procedures/lut_gen.md).
+std28_lib: /home/martin/.xschem/verilogParse/lib/std28_lib
+verilog_parse: /home/martin/.xschem/verilogParse
+xschemrc: /home/martin/.xschem/xschemrc
+run_dir: out/lut_gen                 # one new folder per run
+template_dir: tools/lut_templates
+widths: [20, 24]                     # bits of a word; a table YAML names its own (bits:)
+import_bits: 20                      # import without --bits
+entries: 16
+tie: {0: TI_LO, 1: TI_HI}            # the diglib28 cell that stores a 0 / a 1
+
+names:                               # string.Template texts; ${hex} = the value, upper case, zero-padded
+  word: {20: 'WRD_${hex}', 24: 'WRD24_${hex}'}
+  word_lib: rom16_lib
+  coeffs_lib: rom16_lib
+  look_up_lib: km_lib
+
+# How the templates were made from the designer's drawings (vy tools/lut_gen.py templates): file at this std28_lib
+# commit, then regex substitutions, then exact edits; each edit must match exactly once.
+templates:
+  commit: 510f9be3
+  word.sch:
+    from: rom16_lib/sch/WRD_0X20.sch
+    count: 20
+    sub: ['\{diglib28/sym/TI_LO\.sym\}( \S+ \S+ \S+ \S+ \{name=TI(\d+) )', '{diglib28/sym/${tie_\2}.sym}\1']
+  word.sym:
+    from: rom16_lib/sym/WRD_0X20.sym
+    count: 2
+    sub: ['WRD_0X20', '${cell}']
+  coeffs.sch:
+    from: rom16_lib/sch/COEFFS_X0.sch
+    count: 16
+    sub: ['\{rom16_lib/sym/WRD_\w+\.sym\}( \S+ \S+ \S+ \S+ )\{name=X(\d+) .*\}', '{rom16_lib/sym/${word_\2}.sym}\1{name=X\2 circuit=async}']
+  coeffs.sym:                        # sim_pinnumber runs 0..16 down the symbol: OUT7_ is 8, OUT6_ is 9
+    from: rom16_lib/sym/COEFFS_X0.sym
+    count: 2
+    sub: ['COEFFS_X0', '${cell}']
+    edits:
+      - ['{name=OUT6_[19:0] dir=out sim_pinnumber=8}', '{name=OUT6_[19:0] dir=out sim_pinnumber=9}']
+      - ['{name=OUT7_[19:0] dir=out sim_pinnumber=9}', '{name=OUT7_[19:0] dir=out sim_pinnumber=8}']
+  look_up.sch:                       # mux output M -> register -> O[19:0] (20 bits: designer, 2026-12-15)
+    from: km_lib/sch/LOOK_UP.sch
+    count: 1
+    sub: ['COEFFS_X0', '${coeffs}']
+    edits:
+      - ['N 990 150 1010 150 {lab=QP[19:0]}', 'N 990 150 1010 150 {lab=O[19:0]}']
+      - ['{name=g3 lab=QP[19:0] ', '{name=g3 lab=O[19:0] ']
+      - ['N 730 150 750 150 {lab=O[19:0]}', 'N 730 150 750 150 {lab=M[19:0]}']
+      - ['{name=g28 lab=O[19:0] ', '{name=g28 lab=M[19:0] ']
+      - ['N 870 150 890 150 {lab=O[19:0]}', 'N 870 150 890 150 {lab=M[19:0]}']
+      - ['{name=g22 lab=O[19:0] ', '{name=g22 lab=M[19:0] ']
+      - ['N 120 240 140 240 {lab=O[21:0]}', 'N 120 240 140 240 {lab=O[19:0]}']
+      - ['{name=g12 lab=O[21:0] ', '{name=g12 lab=O[19:0] ']
+      - ['{name=g17 lab=O[21:0] ', '{name=g17 lab=O[19:0] ']
+  look_up.sym:
+    from: km_lib/sym/LOOK_UP.sym
+    count: 2
+    sub: ['LOOK_UP', '${cell}']
+    edits:
+      - ['{name=O[21:0] ', '{name=O[19:0] ']
+      - ['T {O[21:0]} ', 'T {O[19:0]} ']
+
+# Templates of the other widths, in <template_dir>/<bits>/: the 20-bit template, then replacements [old, new, count], then appended text.
+wide:
+  24:
+    word.sch:                        # four more tie cells, in the pattern of the first 20 (rows 80 apart)
+      replace: [['[19:0]', '[23:0]', 3]]
+      append: |
+        N 880 690 890 690 {lab=VDD,VSS}
+        N 950 670 970 670 {lab=OUT[20]}
+        C {custom_devs/lab_pin2.sym} 880 690 0 0 {name=g50 lab=VDD,VSS pinnumber=1}
+        C {devices/lab_pin.sym} 970 670 0 1 {name=g51 lab=OUT[20] pinnumber=1}
+        C {diglib28/sym/${tie_20}.sym} 890 640 0 0 {name=TI20 spiceprefix=X}
+        N 380 770 390 770 {lab=VDD,VSS}
+        N 450 750 470 750 {lab=OUT[21]}
+        C {custom_devs/lab_pin2.sym} 380 770 0 0 {name=g52 lab=VDD,VSS pinnumber=1}
+        C {devices/lab_pin.sym} 470 750 0 1 {name=g53 lab=OUT[21] pinnumber=1}
+        C {diglib28/sym/${tie_21}.sym} 390 720 0 0 {name=TI21 spiceprefix=X}
+        N 630 770 640 770 {lab=VDD,VSS}
+        N 700 750 720 750 {lab=OUT[22]}
+        C {custom_devs/lab_pin2.sym} 630 770 0 0 {name=g54 lab=VDD,VSS pinnumber=1}
+        C {devices/lab_pin.sym} 720 750 0 1 {name=g55 lab=OUT[22] pinnumber=1}
+        C {diglib28/sym/${tie_22}.sym} 640 720 0 0 {name=TI22 spiceprefix=X}
+        N 880 770 890 770 {lab=VDD,VSS}
+        N 950 750 970 750 {lab=OUT[23]}
+        C {custom_devs/lab_pin2.sym} 880 770 0 0 {name=g56 lab=VDD,VSS pinnumber=1}
+        C {devices/lab_pin.sym} 970 750 0 1 {name=g57 lab=OUT[23] pinnumber=1}
+        C {diglib28/sym/${tie_23}.sym} 890 720 0 0 {name=TI23 spiceprefix=X}
+    word.sym:
+      replace: [['[19:0]', '[23:0]', 2]]
+    coeffs.sch:
+      replace: [['[19:0]', '[23:0]', 80]]
+    coeffs.sym:                      # the longer cell name starts further left, to stay inside the box
+      replace: [['[19:0]', '[23:0]', 32], ['T {@symname} 27.5 337.5', 'T {@symname} 17 337.5', 1]]
+    look_up.sch:                     # KM_MX_16X24 and KM_RGE24 have their pins where the 20-bit cells have them
+      replace: [['[19:0]', '[23:0]', 41], ['KM_MX_16X20', 'KM_MX_16X24', 1], ['KM_RGE20', 'KM_RGE24', 1]]
+    look_up.sym:
+      replace: [['[19:0]', '[23:0]', 2], ['T {@symname} 27.5 75', 'T {@symname} 14 75', 1]]
+
+table_yaml: |
+  # Look-up table $name: $entries words of $bits bits, entry 0 first (docs/procedures/lut_gen.md).
+  # Written by: vy tools/lut_gen.py import $source --name $name$option
+  name: $name
+  coeffs_cell: COEFFS_$name
+  look_up_cell: LOOK_UP_$name
+  bits: $bits
+  entries: $entries
+  source: $source
+  values:
+  $values
+value_line: '  - 0x${hex}   # entry $n'
+
+rcfile: |                            # xschem finds the run folder's cells before the library's
+  source $xschemrc
+  set XSCHEM_LIBRARY_PATH $lib:$$XSCHEM_LIBRARY_PATH
+wrapper: |
+  v {xschem version=3.4.8RC file_version=1.3}
+  G {}
+  K {}
+  V {}
+  S {}
+  F {}
+  E {}
+  C {$sym} 0 0 0 0 {name=x1}
+bench: |                             # inputs change 0.1 period after a falling CLK edge (flow.md 3.7); outputs are
+  `timescale 1ps/1fs
+  module lut_tb;                     // read 0.9 period after the next one
+    reg CLK = 1, INIT = 1;
+    reg [3:0] SL = 0;
+    wire [$msb:0] O;
+    wire [$msb:0] $wires;
+    reg [$msb:0] T [0:15];
+    integer n, k, bad = 0, seen = 0;
+    $look_up dut (SL, INIT, CLK, O, 1'b1, 1'b0);
+    $coeffs tab ($ports, 1'b1, 1'b0);
+    always #($per/2) CLK = ~CLK;
+    task check(input [$msb:0] got, input [$msb:0] want, input integer idx);
+      begin
+        seen = seen + 1;
+        if (got !== want) begin bad = bad + 1; $$display("BAD %0d: got %h want %h", idx, got, want); end
+      end
+    endtask
+    initial begin
+      $fill
+      @(negedge CLK) #($per/10) INIT = 0;
+      $direct
+      for (n = 0; n < 48; n = n + 1) begin
+        k = (n < 16) ? n : (n < 32) ? 31 - n : (n * 7) % 16;
+        SL = k;
+        @(negedge CLK) #($per*9/10) check(O, T[k], k);
+        @(negedge CLK) #($per/10);
+      end
+      $$display("SEEN %0d BAD %0d", seen, bad);
+      $$finish;
+    end
+  endmodule
+bench_period: 2000                   # ps
+
+messages:
+  template: '${name}: ${count} substitution(s) -> ${path}'
+  made: '${table}: ${words} word cells, ${coeffs}, ${look_up} in ${dir}'
+  new: 'new       ${cell}'
+  same: 'unchanged ${cell}'
+  differs: 'DIFFERS   ${cell} (existing cell; --replace overwrites it)'
+  replaced: 'replaced  ${cell}'
+  passed: 'PASS ${what}'
+  failed: 'FAIL ${what}'

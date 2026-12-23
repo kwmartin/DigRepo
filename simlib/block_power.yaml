@@ -1,0 +1,21 @@
+# block_power.py: the estimated power of one block of a design and of the parts inside it, from an
+# iVerilog run (designer, 2026-11-20). How to use: docs/Power_Reduction_MULT.md.
+
+design: TST_COEFF_MLTPLY
+block: MULT              # instance path below the design (MULT.MULT.COEFFMUX for deeper)
+skip_periods: 2          # leave out start-up (INIT) before measuring
+n_periods: 0             # 0: to the end of the run
+depth: 3                 # levels of parts shown below the block
+min_pct: 0.5             # parts below this share of the block are summed into one line
+
+head: |
+  $design, iVerilog, clock periods $start to $end ($n periods)
+  Total power of the design: $total uW
+  Block $block ($cell): $bpower uW = $bpct % of the total (leakage $bleak uW)
+
+  Parts of $block, largest first (uW, % of the block):
+row: "$indent$name ($cell)  $power  $pct %\n"
+own: "$indent(nets of $name not inside a part)  $power  $pct %\n"
+types_head: "\nLeaf cells inside $block, per cell type (uW, % of the block):\n"
+type_row: "  $cell x$count  $power  $pct %\n"
+small: "$indent($count smaller parts, each under $min %)  $power  $pct %\n"

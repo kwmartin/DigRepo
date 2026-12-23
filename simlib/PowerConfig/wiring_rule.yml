@@ -1,0 +1,11 @@
+# The wiring rule: the one place it is set (designer 2026-12-11). Change `fraction` here and nowhere else.
+#
+#   wiring capacitance of a net = fraction x (input-pin capacitance the net drives:
+#                                             every leaf-cell input it reaches through the hierarchy)
+#
+# Read by:
+#   - SimLib init_static_capacitance.py  (iVerilog power: PowerConfig/<bench>/capacitances.yml; rerun it per bench)
+#   - SimLib lib/wiring_caps.py           (Simulation -> Add Wiring Capacitance: capacitors in the SPICE netlist)
+#   - CarrySave lib/tp_cells.py           (tp, the timing and power simulation: each net's load)
+# An explicit (calibrated) value in PowerConfig/<bench>/wiring_capacitances.yml still overrides it for iVerilog.
+fraction: 0.6

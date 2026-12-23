@@ -1,0 +1,70 @@
+# lib/xsch_skip.py: the do_not_check list of schematic and symbol pairs (docs/xsch_skip.md). Texts are string.Template ($name).
+lib_root: /home/martin/.xschem/verilogParse/lib/std28_lib
+libraries: [km_lib, km_tb_lib]          # the libraries whose pairs can be listed; refresh looks for uncommitted files in these
+subfolders: [sch, sym, .]               # where a pair's files are: LIBRARY/sch/NAME.sch, LIBRARY/sym/NAME.sym, or in LIBRARY itself
+list: lib/do_not_check.yaml             # the list itself, from the CarrySave root (committed)
+
+example:
+  key: km_tb_lib/TST_STR                # put on the list by the designer, 2026-12-20
+  stops: [run, files_of, digest, developing]
+  steps:
+    - in: run
+      what: "the pair's state, nothing changed"
+      values: {files: "its files under std28_lib", listed: "on the list", now: "hash of its files now",
+               then: "hash when its check was asked for (None: never)", busy: "being developed (uncommitted)",
+               would_add: "refresh would put it on the list"}
+
+texts:
+  list_head: |
+    # The do_not_check list (written by lib/xsch_skip.py on $date; docs/xsch_skip.md). Change it with
+    #   vy tools/do_not_check_ui.py          (a window: search, tick or untick)
+    #   vy lib/xsch_skip.py --add PAIR / --remove PAIR
+    # do_not_check: pairs the checks of whole libraries skip (LIBRARY/NAME: its .sch and .sym).
+    # checked: pairs whose check was asked for, with the hash of their files then; not put back on the list until those change.
+  why_auto: "being developed (uncommitted in std28_lib)"
+  why_hand: "put on the list by hand"
+  added: "do_not_check: $n pairs being developed put on the list ($list): $keys"
+  removed: "do_not_check: $key taken off the list, since its check was asked for ($list)"
+  listed_on: "do_not_check: $key put on the list"
+  listed_off: "do_not_check: $key taken off the list"
+  nopair: "do_not_check: no .sch or .sym for $key"
+  show_head: "do_not_check: $n pairs on the list ($list)"
+  show_row: "  $key  (since $since: $why)"
+  skipped: "  $n pairs on the do_not_check list skipped (lib/do_not_check.yaml)"
+  example_head: "The do_not_check state of $key, step by step:"
+  example_step: "\n$name (line $line): $what"
+  example_value: "  $var = $val   $meaning"
+  example_end: "\nOn the list: $listed; refresh would add it: $would_add"
+  debug_head: "Python's debugger: c = to the next stop, n = next line, s = into a call, p NAME = print, q = quit."
+
+# tools/do_not_check_ui.py: the window
+ui:
+  title: "do_not_check list (lib/do_not_check.yaml)"
+  search: "search: letters of the name, in order (e.g. cntr8g)"
+  only: "show only pairs on the list"
+  row: "$key   [$files]$since"
+  since: "   on the list since $since: $why"
+  why: "put on the list in the window"
+  status: "$shown of $total pairs shown; $listed on the list. Tick = do not check; Return in the search box goes to the list, Space ticks."
+  saved: "saved: $key $what"
+  put_on: "put on the list"
+  taken_off: "taken off the list"
+  example:
+    query: cntr8g
+    names: [CNTR8G, TST_CNTR8G, KM_CNTR4G]
+    stops: [fuzzy]
+    steps:
+      - in: fuzzy
+        call: 0
+        what: "cntr8g against CNTR8G"
+        values: {n: "the name, in small letters", score: "the score before the length term (less 0.01 per letter of the name)", last: "where the last letter matched"}
+      - in: fuzzy
+        call: 1
+        what: "cntr8g against TST_CNTR8G"
+        values: {n: "the name, in small letters", score: "the score before the length term (less 0.01 per letter of the name)", last: "where the last letter matched"}
+  texts:
+    example_head: "The fuzzy search for $query, step by step:"
+    example_step: "\n$name (line $line): $what"
+    example_value: "  $var = $val   $meaning"
+    example_end: "\nRanked: $ranked"
+    debug_head: "Python's debugger: c = to the next stop, n = next line, s = into a call, p NAME = print, q = quit."

@@ -1,0 +1,30 @@
+# Settings and texts of tools/load_ratio.py (load ratio of a net, ~/.claude/CLAUDE.md "Design decisions and buffering":
+# load capacitance / input capacitance of the inverter driving it, at most 4).
+netlist: docs/sch_review/LDI_RSNTR2/orig_net/LDI_RSNTR2.spice     # xschem -s netlist of the cell (CarrySave root)
+nets: ['O0_[19:0]', 'O0N[19:0]', 'O1_[19:0]', 'WS[22:3]']        # nets of the cell's top level to report
+mos_models: [PMOS, NMOS]
+params: {F1: 1.0, J1: 1.0}       # size parameters, not defined in the netlist; a ratio does not depend on them
+supplies: [VDD, VSS, 'VDD,VSS', VDDA, VSSA, '0']
+# Scale: characterized input capacitance (SimLib PowerConfig/_cell_capacitances.yml, input_capacitances_f) of cells
+# made of MOS only, divided by their gate area W*L*m in the netlist; the first is used, the others are the check.
+cell_caps: /home/martin/IC_Design/Testbenches/NgSpice/SimLib/PowerConfig/_cell_capacitances.yml
+calibrate: [{cell: INV2_1X1, model: DG_INV2_1X1, pin: IN}, {cell: INV4_1X1, model: DG_INV4_1X1, pin: IN},
+            {cell: INV8_1X1, model: DG_INV8_1X1, pin: IN}]
+wiring_f: 3.0e-15        # SimLib PowerConfig/<bench>/wiring_capacitances.yml default per net (a placeholder, not extracted)
+limit: 4.0
+
+text:
+  head: |
+    Load ratio = load capacitance / input capacitance of the driving stage (limit $limit)
+    netlist $netlist
+    scale: $scale fF per unit of gate area W*L*m (F1 = J1 = 1), from $cal_cell pin $cal_pin ($cal_f fF / $cal_units units)
+  cal_check: "  check: $cell pin $pin: characterized $char fF, gate area $units units -> $pred fF ($err %)"
+  table_head: |
+
+    net              load fF  (+wiring)  driver fF  driver stage                         ratio  (+wiring)  diffusion  by top-level instance (fF)
+  row: "$net$load $loadw $drv  $stage$ratio $ratiow $diff  $parts"
+  diff_note: |
+
+    diffusion = MOS drains/sources on the net outside its driving stage (pass gates): their load is not in "load fF".
+  over: "OVER THE LIMIT ($limit): $nets"
+  none_over: "no net over the limit ($limit), gates only; over it with wiring $wiring fF per net: $nets"

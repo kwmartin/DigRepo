@@ -1,0 +1,63 @@
+# Constants are included at beginning of netlist file as for example `define DLY_MTLPY 1.0
+# Note: one of the constants must be PER
+Constants:
+  DLY_MLTPLY: 1.0
+  HLF_PER: 500
+  PER: 1000
+
+# the module name of the module being tested
+Module: FB_BLCK
+
+# the instatiation name of the module being tested
+Name: BLCK0
+
+# The file name that the xschem produced as a netlist containg a single symbol being tested
+Infile: FB_BLCK_TB.v
+
+# The file name of the final test verilog file
+Outfile: fb_blck_tb.v
+
+# The file for writing nodes to be displayed
+Displayfile: dsplyNds.out
+
+# The file for storing value change dumps (VCD's) int
+Vcdfile: ndsSave.vcd
+
+# set names based glbls.baseName which is set by sys.argv[1]
+SetNames: true
+
+# parameter values for the test module
+Params:
+
+# specification of clocks. When per is specifyed as PER, the period is taken
+# as the value of Constants['PER'] specifyed at the beginning of this file
+Clock:
+
+# the time increment for displaying top level nodes. When 0, displaying top level
+# nodes is disabled
+DisplayIncr: 1000
+
+# Finish Time
+FinishTime: 16*PER
+
+# Top level nodes to be displayed and the desired format
+DisplayNds:
+- name: FB
+  format: h
+- name: S
+  format: h
+
+# Specs for top level node values. If time 0 is specified, it supersedes values
+# specified in bus specs
+TimeSpcs:
+- tm: 0
+  vls:
+  - [S, -7]
+
+# CodeLoop is for testing with input "var" looping through range(final)
+CodeLoop:
+  varInit: -7
+  nmbIters: 16
+  var: S
+  varIncr: 1
+  timeIncr: PER

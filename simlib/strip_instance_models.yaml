@@ -1,0 +1,25 @@
+# Text of strip_instance_models.py (designer, 2026-11-25). How-to: docs/Instance_MODEL.md.
+# The library it scans by default, and the folders under it that are left alone
+library: /home/martin/.xschem/verilogParse/lib/std28_lib
+skip_dirs: [archive]
+
+msg:
+  title: |-
+    strip_instance_models: instance MODEL values that only repeat their symbol's default
+    Library: $library ($n_sch schematics scanned)
+  mode_dry: "Dry run: nothing written. Add --apply to delete them."
+  mode_apply: "Applied: the MODEL values below were deleted."
+  file: "  $sch: $n deleted"
+  file_dry: "  $sch: $n to delete"
+  total: "$n_del redundant MODEL value(s) in $n_files schematic(s)."
+  none: "No redundant MODEL values found."
+  skipped_head: "Left alone, file not committed in git (commit or revert it, then run again): $n file(s), $n_del MODEL value(s)"
+  skipped: "  $sch ($n)"
+  wrong_head: "Wrong MODEL on a digital cell with a schematic -- the Verilog netlist calls another module ($n); fix each in xschem:"
+  wrong: "  $sch:$line  $inst places $sym with its own MODEL=$model, but the symbol's default is MODEL=$sym_model: delete MODEL=$model from the instance if the symbol is the cell wanted, else place the right symbol"
+  wrong_template: "  $sch:$line  $inst places $sym, whose template is wrong (MODEL=$sym_model): change it to MODEL=$model in the .sym; the instance's own MODEL=$model is then redundant"
+  variant: "Left alone, a different MODEL on a leaf cell (another size or variant) or an analog cell, normally intended: $n"
+  unquoted_head: "Left alone, MODEL written in a form not recognised (quoted or with spaces): $n"
+  unquoted: "  $sch:$line  $inst"
+  nosym: "Instances whose symbol file was not found (not checked): $n"
+  malformed: "Instances whose attribute braces don't balance, e.g. a title written {{name=... (skipped): $n"

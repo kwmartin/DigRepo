@@ -1,0 +1,171 @@
+globals:
+  attribs:
+  - !!python/tuple
+    - MODEL
+    - DG_NAND2_2X1
+  - !!python/tuple
+    - LEVEL
+    - CELL
+  - !!python/tuple
+    - PINORDER
+    - A B OUT VDD,VSS
+  - !!python/tuple
+    - '@NAME'
+    - NAND2_2X1
+  - !!python/tuple
+    - REFDES
+    - NAND?
+  - !!python/tuple
+    - Model
+    - DG_NAND2_2X1
+  bounds: !!python/tuple
+  - 0
+  - 0
+  - 60
+  - 60
+  name: NAND2_2X1
+  sheet: CUSTOM
+  type: composite
+graphics:
+- center: !!python/tuple
+  - 45.0
+  - 30.0
+  radius: 5.0
+  type: circle
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '10'
+    - '15'
+  - !!python/tuple
+    - '25'
+    - '15'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '10'
+    - '45'
+  - !!python/tuple
+    - '25'
+    - '45'
+  type: polyline
+- angles: !!python/tuple
+  - 270.0
+  - 90.0
+  center: !!python/tuple
+  - 25.0
+  - 30.0
+  radius: 15.0
+  type: arc
+- anchor: 8
+  location: !!python/tuple
+  - 60
+  - 40
+  rotation: 0
+  size: 10
+  type: text
+  value: '2'
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '10'
+    - '15'
+  - !!python/tuple
+    - '10'
+    - '45'
+  type: polyline
+name: nand2_2x1
+pins:
+- endpoints:
+  - !!python/tuple
+    - 60
+    - 30
+  - !!python/tuple
+    - 50
+    - 30
+  id: P30
+  label:
+    anchor: 8
+    global: 0
+    invert: 0
+    name: OUT
+    position: !!python/tuple
+    - 50
+    - 30
+    rotate: 0
+    size: 15
+    visible: 0
+  name: OUT
+  pin_num: 3
+  rotate: 3
+  type: OUT
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 40
+  - !!python/tuple
+    - 10
+    - 40
+  id: P21
+  label:
+    anchor: 9
+    global: 0
+    invert: 0
+    name: A
+    position: !!python/tuple
+    - 0
+    - 40
+    rotate: 0
+    size: 10
+    visible: 0
+  name: A
+  pin_num: 1
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 20
+  - !!python/tuple
+    - 10
+    - 20
+  id: P22
+  label:
+    anchor: 9
+    global: 0
+    invert: 0
+    name: B
+    position: !!python/tuple
+    - 0
+    - 20
+    rotate: 0
+    size: 10
+    visible: 0
+  name: B
+  pin_num: 2
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 0
+  - !!python/tuple
+    - 5
+    - 0
+  id: P28
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: VDD,VSS
+    position: !!python/tuple
+    - 0
+    - 0
+    rotate: 0
+    size: 16
+    visible: 0
+  name: VDD,VSS
+  pin_num: 4
+  rotate: 2
+  type: IN

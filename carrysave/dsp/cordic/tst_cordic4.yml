@@ -1,0 +1,13 @@
+# TST_CORDIC4: the 24-bit sine and cosine generator, CORDIC_24 (ACCUM6 + CORDIC6). Output frequency = FRQ/2^36 of the clock.
+block: {name: TST_CORDIC4}
+inputs:
+  - {name: "FRQ", width: 36}
+  - {name: "CLK", width: 1}
+  - {name: "INIT", width: 1}
+outputs:
+  - {name: "X0_", width: 24}
+  - {name: "Y0_", width: 24}
+cells:
+  CORDIC_24: {file: cordic_24.yml, state: True}
+instances:
+  - {name: X1, cell: CORDIC_24, level: 0, pins: {"FRQ": "FRQ[35:0]", "INIT": "INIT", "CLK": "CLK", "X": "X0_[23:0]", "Y": "Y0_[23:0]"}}

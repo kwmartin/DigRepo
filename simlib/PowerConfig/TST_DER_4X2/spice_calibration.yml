@@ -1,0 +1,56 @@
+top: TST_DER_4X2
+vdd_v: 0.8
+per_ps: 100.0
+generated: true
+windows:
+  - name: quiet
+    start_after:
+        value: 1.0
+        unit: PER
+    n_periods: 4.0
+    measured_power_w: 2.765174563462403e-06
+    transitions:
+        CLK: 8
+        CN: 8
+        CP: 8
+  - name: active
+    start_after:
+        value: 10.0
+        unit: PER
+    n_periods: 4.0
+    measured_power_w: 0.0001532051542318693
+    transitions:
+        CLK: 8
+        CLKB: 8
+        CN: 8
+        CP: 8
+        D: 4
+        QN: 4
+        QP: 4
+        STATE: 4
+known_capacitances_f:
+    D: 0.0
+    R: 0.0
+    QP: 1.8400000000000003e-15
+    QN: 1.8400000000000003e-15
+    CLKB: 0.0
+    CN: 0.0
+    CP: 0.0
+solve_for:
+  - STATE
+overrides:
+    zero_nodes:
+      - QP_L
+      - QN_L
+    regs_total_capac:
+        STATE: auto
+leakage_adjust_known:
+  - CN
+  - CP
+merged_unknowns:
+  - CLKB
+source:
+    cell: DG_DER_4X2
+    model_sha: 75d11a2221477fcc
+    date: '2026-12-20'
+    spice_wiring: false

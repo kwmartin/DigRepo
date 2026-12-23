@@ -1,0 +1,34 @@
+# The decoder of Cordic stage 1 (the block "decoder" of dsp/cordic/cordic_stage1_sfg.yml; in the circuit, the select
+# lines of CORDIC_ANGLE, dsp/cordic/cordic_angle.yml): what it gives for each digit d, as a table for a paper, drawn by
+# tools/sfg_draw.py (docs/procedures/sfg_figures.md). The rows are generated from the decode section of
+# cordic_stage1_sfg.yml (decode_from), whose --check proves them against stage 1's operations, so the table cannot
+# differ from what was checked.
+#   vy tools/sfg_draw.py dsp/cordic/cordic_stage1_decoder.yml
+
+block: {name: CORDIC_STAGE1_DECODER}
+decode_from: dsp/cordic/cordic_stage1_sfg.yml
+coeffs: {}
+
+figure:
+  grid: 0.25
+  out: out/figures/cordic_stage1_decoder
+  doc_png: docs/figures/cordic_stage1_decoder.png
+  nodes: {}
+  branches: []
+  table:
+    at: [0, 0]
+    where: "rev == 0 and d >= 0"
+    columns:
+      - {head: "|d|", expr: d}
+      - {head: a, expr: a, shift: true}
+      - {head: b, expr: b, shift: true}
+      - {head: "sq_{1}", expr: sq1, shift: true}
+      - {head: "sq_{2}", expr: sq2, shift: true}
+      - {head: "sq_{3}", expr: sq3, shift: true}
+      - {head: "sq_{1} + sq_{2} + sq_{3}", expr: "sq1 + sq2 + sq3"}
+  notes:
+    - at: [0, 21]
+      lines:
+        - "a + b = |d|: a and b select shifted copies of OT (1<<k); b = −1 at |d| = 3 (4 − 1)"
+        - "sq_{1} + sq_{2} + sq_{3} = d^{2}: three shifted copies of M"
+        - "a, b take the sign of d, reversed when REV = 1; the half for X_{1} gets −a, −b"

@@ -1,0 +1,53 @@
+program: models/cordic/studies/cordic_24bit/variants_report.py
+analyzed: '2026-12-18'
+machine: g23
+model: sonnet
+source: 696faeea2b7f
+complete: true
+overview: |-
+  The program takes no input. It imports a helper module, variants_model, which supplies run, spec and numpy (as np).
+  It builds 12 phase-accumulator sequences of 65536 samples, one per test frequency.
+  It defines three gain tables, G1, G2 and G3, and a list of 16 named variants (settings for run).
+  For each variant it runs every frequency through run and measures the result with spec.
+  It prints one line per variant: the worst spur, the lowest and highest SNR, the largest and smallest result, and the range r.
+  CORDIC is a shift-and-add method for computing sine and cosine. SNR means signal-to-noise ratio. A spur is an unwanted tone in the spectrum.
+overview_check: cca5de0c3dd0
+lines:
+  1: setup
+  14: G
+  16: setup#2
+tasks:
+  setup:
+    lines: 1-13
+    hash: 226d3cebcbf9
+    summary: Imports helpers, then builds test frequencies, phase sequences, settings W and the array a.
+    check: f3da8b330ced
+    text: |-
+      Lines 4-6 import sys and Path, then put this file's own folder first on the module search path. Line 7 then imports everything from variants_model, which is where np, run and spec come from.
+      N is 65536, the number of samples per run. rng is a numpy random generator with seed 3, so the results repeat.
+      FR is a list of 12 frequency values. Three are fixed numbers. Nine are random integers between 2^26 and 2^35, each made odd by OR with 1.
+      acc holds one array per frequency. Each array is the sample index times the frequency, taken modulo 2^36 (a 36-bit phase accumulator), and then converted to int64. Python objects are used for the multiplication so it cannot overflow.
+      W is a dictionary of shared settings: tab, mid and out are 23 and pb is 24. The variants reuse it.
+      a is an array of 18 values: (index + 0.5) squared, divided by 16. The function G uses it below.
+  G:
+    lines: 14-15
+    hash: a47dfada5f9f
+    summary: Turns a list of 18 integers into a gain table and an offset value.
+    check: f6ec7756284c
+    text: |-
+      G takes k, a sequence of 18 integers, and turns it into a numpy array.
+      It subtracts k from the array a, element by element, and calls the result d.
+      It returns two things. The first is k as 64-bit integers. The second is the midpoint of the largest and smallest values in d, that is (max + min) / 2.
+      That midpoint is the offset that centres the differences between a and k. This is why it is returned beside the table. The code does not say what later code does with it, since run is defined elsewhere.
+  setup#2:
+    lines: 16-36
+    hash: 7b2dfba4c9ea
+    summary: Defines gain tables G1-G3 and 16 variants, then runs and prints each one.
+    check: c46d7a2e52c5
+    text: |-
+      G1, G2 and G3 are each made by calling G on an 18-entry list of values built from 0, 2, 4, 8 and 16. The comment on G2 says it uses three gates.
+      V is a list of 16 pairs of a label and a settings dictionary. Most start from W. Options include pb (phase bits), bf (butterfly), gc (a gain table), coarse, inv='not' and bias. The first variant uses empty settings. The last two use only pb and coarse. What run does with these options is not shown here.
+      The loop goes over each variant. It creates info, an empty dictionary that run fills in, and an empty list res.
+      For each frequency and its phase array it calls run, which returns X and Y. It then appends spec(X, Y, f, N), a pair of spur and SNR.
+      zip(*res) splits the pairs into s, the spurs, and q, the SNRs.
+      It then prints the label, the largest spur, the smallest and largest SNR, and info values mx, mn and r. Output is flushed at once.

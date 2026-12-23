@@ -1,0 +1,112 @@
+# CORDIC4 (CORDIC_R16B) uses the same arithmetic in CORDIC_ROT1B (dsp/cordic/cordic_rot1b.yml), with 23 fraction bits.
+# Stage 1 of the Cordic rotation (CORDIC_R16: instances ROT1X, ROT1Y of CORDIC_ROT1, dsp/cordic/cordic_rot1.yml), drawn
+# as a signal-flow graph by tools/sfg_draw.py (docs/procedures/sfg_figures.md). The mathematical form of
+# docs/radix16_model.md section 3.1, not the gates:
+#   X1 = X0 - (-1)^REV d Y0 / 2^8 - d^2 X0 / 2^17
+#   Y1 = Y0 + (-1)^REV d X0 / 2^8 - d^2 Y0 / 2^17
+# REV = 1: rotation reversed (CORDIC_ANGLE gate XNA: NAX = POS xor REV), only the signs of a, b change.
+# d is a whole number from -6 to 6 (sin theta = d/256, cos theta ~ 1 - d^2/2^17). Combinational: the registers RX1, RY1
+# that follow it are in CORDIC_R16. `operations` here are only for `--check` (no cells; the hardware form, with the two
+# shifted copies of OT, the three d^2 rows and four carry-save adders, is cordic_rot1.yml).
+# Drawn as blocks (2026-12-18): the decoder of CORDIC_ANGLE (dsp/cordic/cordic_angle.yml, lines 54-82) turns d into
+# a, b (the two shifted copies of OT, a + b = d) and the d^2 rows sq1, sq2, sq3; each "half" (CORDIC_ROT1) is
+# S = M + (a + b) OT / 2^8 - (sq1 + sq2 + sq3) M / 2^17, its inside in dsp/cordic/cordic_half_sfg.yml. The X half gets
+# -a, -b (CORDIC_R16 feeds it NAX, NBX; the Y half NAY, NBY, their complements).
+#   vy tools/sfg_draw.py dsp/cordic/cordic_stage1_sfg.yml --check
+
+block: {name: CORDIC_STAGE1_SFG}
+
+# expr: the gain as sympy sees it in --check (d a symbol); label: as drawn (^{...} superscript, _{...} subscript)
+coeffs:
+  ks: {expr: "(1 - 2*rev)*d/256", label: "d·2^{−8}"}
+  kc: {expr: d**2/131072, label: "d^{2}·2^{−17}"}
+
+inputs:
+  - {name: X0, width: 20}
+  - {name: Y0, width: 20}
+outputs:
+  - {name: X1, from: x1_d}
+  - {name: Y1, from: y1_d}
+registers: {}
+
+operations:
+  - {name: y_s, op: coef, coeff: ks, in: Y0, out: y_s}
+  - {name: x_s, op: coef, coeff: ks, in: X0, out: x_s}
+  - {name: x_c, op: coef, coeff: kc, in: X0, out: x_c}
+  - {name: y_c, op: coef, coeff: kc, in: Y0, out: y_c}
+  - {name: csax, op: csa, plus: [X0], minus: [y_s, x_c], out: [sx, cx]}
+  - {name: cpax, op: cpa, in: [sx, cx], out: x1_d}
+  - {name: csay, op: csa, plus: [Y0, x_s], minus: [y_c], out: [sy, cy]}
+  - {name: cpay, op: cpa, in: [sy, cy], out: y1_d}
+
+# --check generates each row: d = -6..6 and REV = 0, 1, then what the decoder gives for them (a, b negated when REV = 1) (CORDIC_ANGLE select lines, header lines 3-5:
+# a = SA1 + 2 SA2 + 4 SA4, b = SB1 + 2 SB2 (subtracted when |d| = 3), sq1 = S1, sq2 = 4 S4 + 8 SB1, sq3 = 16 S16 + 32 SB2)
+decode:
+  symbols: [d, rev, a, b, sq1, sq2, sq3]
+  over: {d: [-6, 6], rev: [0, 1]}
+  define:
+    a: "(1 - 2*rev)*((d > 0) - (d < 0))*[0, 1, 2, 4, 4, 4, 4][abs(d)]"
+    b: "(1 - 2*rev)*((d > 0) - (d < 0))*[0, 0, 0, -1, 0, 1, 2][abs(d)]"
+    sq1: "[0, 1, 0, 1, 0, 1, 0][abs(d)]"
+    sq2: "[0, 0, 4, 8, 0, 8, 4][abs(d)]"
+    sq3: "[0, 0, 0, 0, 16, 16, 32][abs(d)]"
+
+figure:
+  grid: 0.25
+  out: out/figures/cordic_stage1_sfg
+  doc_png: docs/figures/cordic_stage1_sfg.png
+  nodes:
+    X0:  {type: input, at: [2, 3], label: X0, net: X0}
+    PX:  {type: dot, at: [6, 3]}
+    Y0:  {type: input, at: [2, 37], label: Y0, net: Y0}
+    PY:  {type: dot, at: [10, 37]}
+    d:   {type: input, at: [2, 18], label: d, symbol: d}
+    REV: {type: input, at: [2, 22], label: REV, symbol: rev}
+    HX:
+      type: block
+      at: [31, 5]
+      size: [22, 10]
+      label: half
+      ports: {M: [left, 3, M], OT: [left, 7, OT], S: [right, 5, S], a: [bottom, 23], b: [bottom, 27], sq1: [bottom, 31],
+              sq2: [bottom, 35], sq3: [bottom, 39]}
+      expr: {S: "M + (a + b)*OT/256 - (sq1 + sq2 + sq3)*M/131072"}
+    HY:
+      type: block
+      at: [31, 35]
+      size: [22, 10]
+      label: half
+      ports: {OT: [left, 33, OT], M: [left, 37, M], S: [right, 35, S], a: [top, 23], b: [top, 27], sq1: [top, 31],
+              sq2: [top, 35], sq3: [top, 39]}
+      expr: {S: "M + (a + b)*OT/256 - (sq1 + sq2 + sq3)*M/131072"}
+    DEC:
+      type: block
+      at: [31, 20]
+      size: [22, 10]
+      label: decoder
+      ports: {d: [left, 18], rev: [left, 22], a_t: [top, 23, "−a"], b_t: [top, 27, "−b"], sq1_t: [top, 31, "sq_{1}"],
+              sq2_t: [top, 35, "sq_{2}"], sq3_t: [top, 39, "sq_{3}"], a_b: [bottom, 23, a], b_b: [bottom, 27, b],
+              sq1_b: [bottom, 31, "sq_{1}"], sq2_b: [bottom, 35, "sq_{2}"], sq3_b: [bottom, 39, "sq_{3}"]}
+      expr: {a_t: "-a", b_t: "-b", sq1_t: sq1, sq2_t: sq2, sq3_t: sq3, a_b: a, b_b: b, sq1_b: sq1, sq2_b: sq2, sq3_b: sq3}
+    X1:  {type: output, at: [48, 5], label: X1, net: X1}
+    Y1:  {type: output, at: [48, 35], label: Y1, net: Y1}
+  branches:
+    - {from: X0, to: PX}
+    - {from: PX, to: HX.M}
+    - {from: PX, to: HY.OT, via: [[6, 33]]}
+    - {from: Y0, to: PY}
+    - {from: PY, to: HY.M}
+    - {from: PY, to: HX.OT, via: [[10, 7]]}
+    - {from: d, to: DEC.d}
+    - {from: REV, to: DEC.rev}
+    - {from: DEC.a_t, to: HX.a}
+    - {from: DEC.b_t, to: HX.b}
+    - {from: DEC.sq1_t, to: HX.sq1}
+    - {from: DEC.sq2_t, to: HX.sq2}
+    - {from: DEC.sq3_t, to: HX.sq3}
+    - {from: DEC.a_b, to: HY.a}
+    - {from: DEC.b_b, to: HY.b}
+    - {from: DEC.sq1_b, to: HY.sq1}
+    - {from: DEC.sq2_b, to: HY.sq2}
+    - {from: DEC.sq3_b, to: HY.sq3}
+    - {from: HX.S, to: X1}
+    - {from: HY.S, to: Y1}

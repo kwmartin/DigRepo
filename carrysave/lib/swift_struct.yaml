@@ -1,0 +1,18 @@
+# Settings of lib/swift_struct.py: Struct simulated by the Swift port (docs/procedures/swift_sim.md).
+twoscmplt: /home/Dropbox/programming/Swift/TwosCmplt        # the Swift package (ArchSim, ArchStruct)
+binary: .build/release/ArchSim                              # relative to twoscmplt
+build: [/home/martin/.local/share/swiftly/bin/swiftly, run, swift, build, -c, release, --product, ArchSim, '+6.2.1']
+sources:                                                    # rebuilt when any is newer than the binary
+  - Sources/TwosCmplt/ArchStruct.swift
+  - Sources/TwosCmplt/ArchStructCodegen.swift
+  - Sources/TwosCmplt/ArchStructGen.swift
+  - Sources/TwosCmplt/ArchSimRun.swift
+  - Examples/ArchSim/main.swift
+# The part of lib/arch_netlist.py the port follows (SUPPLY ... up to PARALLEL_MODELS: netlist reading, MODELS, SEQ,
+# CLEAR, ALOAD, CLOCK, _split/_join, Struct). Its SHA-256 when the port was last checked equal to Python
+# (`vy lib/swift_struct.py check`, then `vy lib/swift_struct.py accept`); if the file changes, Struct uses Python.
+section: [SUPPLY = , PARALLEL_MODELS = ]
+accepted_hash: da3052a94ccb05cf194fbb5d0537b4c960ff27608f92075959dfec61a8437dd3
+accepted_note: 2026-12-22 10:51 after check passed
+simlib: /home/martin/IC_Design/Testbenches/NgSpice/SimLib  # where `check` looks for structural YAML files (dsp/)
+check_periods: 200                                          # periods of random inputs per netlist in `check`

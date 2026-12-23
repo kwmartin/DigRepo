@@ -1,0 +1,574 @@
+program: tools/sym_pinnumber.py
+analyzed: '2026-12-18'
+machine: g22
+model: sonnet
+source: b2a2fe57d896
+complete: true
+overview: |-
+  The program takes the path of an xschem file (.sch or .sym), plus an optional --check flag. xschem is a schematic editor. The file belongs to a symbol and schematic pair of one cell.
+  It skips cells that are not digital. For digital cells it puts the symbol pins in a fixed group order and renumbers them. It also lays out the schematic port column in that order.
+  It repairs the parent schematics that use a symbol whose pins moved. Each changed schematic is netlisted before and after, and if any pin's nets differ, everything is written back as it was.
+  It gives out the changed files and a log at logs/sym_pinnumber.log. With --check it only reports and writes nothing.
+  The code shown here covers helpers only. The full flow lives in other routines such as main.
+overview_check: e45b01016e87
+lines:
+  1: setup
+  41: it
+  46: fmt
+  54: split_records
+  75: tokens
+  103: attrs
+  107: Doc
+  109: Doc.__init__
+  114: Doc.of
+  117: Doc.text
+  120: Doc.changed
+  126: rot
+  132: on_seg
+  142: setup#2
+  145: sym_info
+  165: snapshot
+  172: Sch
+  174: Sch.__init__
+  177: Sch.wires
+  184: Sch.insts
+  196: Sch.component
+  222: move_component
+  250: pin_order
+  264: fix_symbol
+  265: fix_symbol/1
+  288: fix_symbol/2
+  301: fix_symbol/3
+  326: fix_symbol/4
+  356: fix_symbol/5
+  385: fix_symbol/6
+  403: fix_symbol/7
+  422: same_line
+  430: same
+  448: set_attr
+  457: fix_ports
+  501: fix_parent
+  530: width
+  543: setup#3
+  546: netlist
+  569: normalize
+  586: pinmap
+  597: leave_path
+  601: leave_list
+  607: add_leave
+  616: ask
+  635: explain
+  645: notify
+  652: offset_batch
+  686: main
+  687: main/1
+  711: main/2
+  731: main/3
+  762: main/4
+  786: main/5
+  810: setup#4
+tasks:
+  setup:
+    lines: 1-38
+    hash: 1e1f3e53e4ea
+    summary: Imports modules, loads the YAML config, and defines the template helper and constants.
+    check: 132f7e3b998b
+    text: |-
+      Line 1 is the interpreter line, and the long text is the module description of the rules. Line 26 imports standard modules: argparse (command-line options), datetime, math, os, re (regular expressions), shutil, subprocess, sys, tempfile. Counter, Path and Template are also imported. The third-party yaml module reads YAML files.
+      setTmplt fills a string template, using string.Template with a dictionary of values.
+      ROOT is the folder above the folder holding this script. CFG is the content of tools/sym_pinnumber.yaml. T is its templates part, and SUP is its supply entry.
+      GROUPS lists the pin groups in order: in, inout, out, sup (supply).
+      Later code uses these for config values, text templates and group order.
+  it:
+    lines: 41-43
+    hash: 82ec411f9beb
+    summary: Builds a change description text from the config's items, filled with values.
+    check: 7bcc9006722e
+    text: |-
+      It takes a key and named values. It looks up the template text under that key in the items section of the config. It then fills the template with the values through setTmplt and returns the text.
+      The result is shown in the dialog and written to the log.
+  fmt:
+    lines: 46-49
+    hash: e96d6c5195aa
+    summary: Formats a number as xschem text, dropping .0 from whole numbers.
+    check: beaf8733554d
+    text: |-
+      It takes a value v. It turns it into a float and rounds it to 4 decimals.
+      If the rounded value equals its integer part, it returns the integer as a string, such as 20. Otherwise it returns repr of the float, such as 12.5.
+      This keeps coordinates written back to files in xschem's plain style.
+  split_records:
+    lines: 54-72
+    hash: 03d8a5da120c
+    summary: Splits xschem file text into top-level records, keeping multi-line brace groups together.
+    check: 5957a9bfb326
+    text: |-
+      The input is the whole file text. It goes through the text line by line, keeping line endings. Each line is added to the current record.
+      For each character in the line it tracks depth, the count of open braces. A backslash skips itself and the next character, so an escaped brace is not counted. An open brace adds 1 and a close brace subtracts 1.
+      When depth is 0 or less at the end of a line, the record is complete. The collected lines are joined, the trailing newline is removed, and the record is stored. The current record and depth are then reset.
+      If lines remain at the end, for example with unbalanced braces, they are stored as a last record.
+      It returns the list of records. The braces matter because an attribute block can span several lines.
+  tokens:
+    lines: 75-100
+    hash: eb2e2c2c73e7
+    summary: Splits one record into fields, treating each brace group as a single token.
+    check: 373ccc2bf547
+    text: |-
+      The input is one record string. It walks along it with an index.
+      Whitespace is skipped. If the character is an open brace, it scans forward, skipping escaped characters with a backslash, and counts depth until it returns to 0. The whole group, including braces, becomes one token.
+      Otherwise it reads up to the next whitespace and takes that as a token.
+      It returns the list of tokens. This lets later code read fields such as coordinates and the attribute block.
+  attrs:
+    lines: 103-104
+    hash: c6d224527fbc
+    summary: Reads key=value pairs from a token into a dictionary.
+    check: 745b081ddd6e
+    text: |-
+      The input is a token, normally a brace group of attributes. A regular expression finds each word followed by an equals sign, then a value. The value is either a double-quoted string, which may contain escaped characters, or a run of characters without whitespace or a closing brace.
+      The pairs are turned into a dictionary and returned. Quotes stay on quoted values.
+  Doc:
+    lines: 107-121
+    hash: b80db4617831
+    summary: Represents an xschem file as a list of records that can be edited.
+    check: 2088f028188d
+    text: |-
+      A Doc holds path, orig (the original text) and recs (the list of records). Records are replaced in place, set to None to remove them, or appended.
+      __init__ reads the file and splits it into records. of(tag) returns pairs of index and record for the live records starting with that tag letter and a space. text() joins the live records with newlines and a final newline. changed() says whether that text differs from the original.
+      Other code finds records with of, edits recs, and then checks changed to see if a write is needed.
+  Doc.__init__:
+    lines: 109-112
+    hash: 08bfd86e9e4a
+    summary: Loads a file into a Doc, keeping the original text and its records.
+    check: 7a3e2d47fb44
+    text: It takes a path and stores it as a Path. It reads the file text into orig. It splits that text into records
+      with split_records and stores them in recs.
+  Doc.of:
+    lines: 114-115
+    hash: 316871c7f593
+    summary: Lists the live records that start with a given tag, with their indices.
+    check: 199784fa3b89
+    text: It takes a tag string. It goes over recs with their index. It skips removed records (None). It keeps those
+      that start with the tag followed by a space. It returns a list of (index, record) pairs.
+  Doc.text:
+    lines: 117-118
+    hash: 759417f2ecfc
+    summary: Rebuilds the file text from the records that are still present.
+    check: c9cb7c7d0979
+    text: It joins all records that are not None with newline characters. It adds one newline at the end. It returns
+      this text.
+  Doc.changed:
+    lines: 120-121
+    hash: 2cc9b6eed055
+    summary: Tells whether the current records give text different from the original.
+    check: d570d5a7080e
+    text: It builds the text from the records and compares it with orig. It returns True if they differ.
+  rot:
+    lines: 126-129
+    hash: 4d350dc3d9d1
+    summary: Rotates and mirrors a point about the origin the way xschem does.
+    check: 1490c57b95fb
+    text: |-
+      The inputs are r (number of quarter turns), f (flip flag), and the point x, y.
+      First, if f is set, x changes sign (a mirror). Then it picks from four results by r modulo 4: (x, y), (-y, x), (-x, -y), (y, -x). These are 0, 1, 2 and 3 quarter turns.
+      It returns the chosen point as a pair. It is used to place a pin of a placed instance.
+  on_seg:
+    lines: 132-139
+    hash: d3e3678c6c8f
+    summary: Tests whether point p lies on the line segment from a to b.
+    check: 4f68d531c789
+    text: |-
+      It unpacks the three points. For a vertical segment, the x values must match, and py must lie between the two y values. For a horizontal one, the y values must match, and px must be between the x values.
+      For a slanted one, it computes a cross product. If it is nearly zero (below 1e-6), the point is on the line. It also checks that the point is inside the bounding box of the two ends.
+      It returns True or False.
+  setup#2:
+    lines: 142-142
+    hash: c942569ed22a
+    summary: Creates an empty cache dictionary for symbol information.
+    check: 2e271dfa0b61
+    text: _SYMS is an empty dictionary. sym_info stores each symbol it has read here, keyed by the reference, so
+      a symbol file is read once.
+  sym_info:
+    lines: 145-162
+    hash: bc473709fbe1
+    summary: Finds a symbol file and returns its pin points and type, with caching.
+    check: f7fb210c7914
+    text: |-
+      The inputs are ref, the symbol reference, and near, the path of the file that uses it.
+      If ref is in the cache, it returns that at once. Otherwise it builds the candidate paths. An absolute ref is used as is. Otherwise it tries the folder of near first, then each folder in the config's library_path. This mirrors xschem's library search.
+      It takes the first candidate that is a file. It starts with an info dictionary holding empty pins, type None and the path.
+      If a file was found, it reads it (bad characters replaced) and splits it into records. A record starting with "B 5 " is a pin box. Its name comes from its attributes (token 6), and its point is the middle of the rectangle corners. A record starting with "K " gives the symbol type.
+      It stores the info in the cache and returns it.
+  snapshot:
+    lines: 165-169
+    hash: 8ba91d0788a7
+    summary: Makes a frozen copy of a Doc's records for later connectivity checks.
+    check: 4e8b51b82bd3
+    text: |-
+      It creates a new Doc without calling __init__, using Doc.__new__. It copies the path and orig, and makes a new list from recs. Indices stay the same.
+      The copy is not changed by later edits to the original. This lets connections be judged on the drawing before any change.
+  Sch:
+    lines: 172-219
+    hash: a6f32a800a1b
+    summary: 'Gives a connectivity view of a schematic: wires, instances, and what joins a point.'
+    check: d196a5321e48
+    text: |-
+      Sch holds one attribute, doc, the Doc to read. It does not change the Doc.
+      wires() lists the wires. insts() lists the placed instances with their pin points. component(p, skip_inst) uses both to find what is joined at a point through wires. Both lists are rebuilt on each call.
+  Sch.__init__:
+    lines: 174-175
+    hash: 74480125876c
+    summary: Stores the Doc that the view reads.
+    check: f63436653f6d
+    text: It takes a Doc and keeps it as self.doc.
+  Sch.wires:
+    lines: 177-182
+    hash: 8769072bae91
+    summary: Lists all wires of the schematic with their ends and attribute token.
+    check: 944d3d99eb46
+    text: |-
+      For each record with tag N, it splits the record into tokens. It collects the index, the start point (tokens 1 and 2 as floats), the end point (tokens 3 and 4), and the attribute token if there is a sixth token. Otherwise it uses the text {}.
+      It returns the list.
+  Sch.insts:
+    lines: 184-194
+    hash: ac37ea48c173
+    summary: Lists all placed instances with their pin points in the schematic.
+    check: 8d6c1e977b52
+    text: |-
+      For each record with tag C, it splits it into tokens. The symbol ref is token 1 without its first and last characters, the braces. The position x, y, the rotation and the flip come from tokens 2 to 5.
+      It calls sym_info to get the symbol's pins and type. Each pin is turned into a point in the schematic: the pin's own coordinates are rotated and flipped with rot, then added to x and y.
+      Each entry is a dictionary with the record index, ref, position, rotation, flip, pin points, type, and attributes (from token 6 if present, else empty). It returns the list.
+  Sch.component:
+    lines: 196-219
+    hash: c6f847bf013f
+    summary: Finds all wires joined to a point and the instance pins touching them.
+    check: 1703ea86baa9
+    text: |-
+      The inputs are the point p and skip_inst, an instance index to ignore.
+      It starts with a set of points holding p and an empty set of wire indices. It then loops until nothing is added. A wire is added if any known point lies on it, or if one of its ends lies on a wire already added. When added, its two ends become known points.
+      Next it takes the segments of the added wires. It goes through all instances except skip_inst. A pin counts as touching if it is at p or lies on one of the segments.
+      It returns the wire indices and the list of (instance, pin name) pairs touching.
+  move_component:
+    lines: 222-245
+    hash: '663341268972'
+    summary: Moves a connection from p to p+delta, by rigid move or by added wires.
+    check: 7eaa289f0aad
+    text: |-
+      The inputs are the doc to edit, sch (a snapshot of the original), the point p, delta, an instance to skip, a label, k, a value called outward, and a log function.
+      It finds the wires and touching instance pins at p in the snapshot. If every touching instance is a label, the group is moved rigidly. Each wire in it is rewritten with both ends shifted by delta. Each touching label is rewritten with its position shifted. The log gets a "moved" line with the counts and the old and new points. Then it returns.
+      Otherwise it makes a new point q, which is p plus delta. It sets xo to outward plus k times the route step from the config. The path goes from q to (xo, q.y), then to (xo, p.y), then to p. For each pair of path points that differ, it appends a new wire record built from the wire template. It logs an "added wire" line with p and q.
+      This reconnects the old point to the moved pin without disturbing other parts.
+  pin_order:
+    lines: 250-261
+    hash: 3001968c43fe
+    summary: Orders pins by group, by position in the group, with special last pins.
+    check: e4e21316d836
+    text: |-
+      The input is a list of pin dictionaries with name, grp (group), x and y.
+      It goes through the groups in GROUPS order. For each group it sorts the pins by y, then x, which is top to bottom and, on ties, left to right.
+      For the input group, it finds which names from the config's last_inputs are present. It moves those to the end, in the order of that config list. The other inputs keep their sorted order before them.
+      For the supply group, it sorts so that the name equal to SUP comes first, then VDD, then the rest by name.
+      It adds each group to the output and returns the full ordered list.
+  fix_symbol:
+    lines: 264-419
+    hash: b3ab2980d34e
+    summary: Fixes a digital box symbol's pins, order, numbers, graphics; returns pin order and moves.
+    check: 28659ff10dd3
+    text: |-
+      fix_symbol takes a symbol Doc (the editable record list of the file) and a log function. It edits the Doc in place. It returns None if the cell is not digital or not a simple box symbol. Otherwise it returns the pin names in new order and a dictionary of pin moves (old point, new point).
+      The sections run in this order. First it checks the cell and collects pins and the box. Then it gives each pin a group and orders them. Then it plans the box size and pin positions. Then it rewrites each pin with its stub and label. Then it rewrites the box. Then it fixes the symbol-name and name texts and removes duplicates. Last it warns about graphics outside the box.
+  fix_symbol/1:
+    lines: 264-287
+    hash: fa89a62be678
+    summary: Checks the symbol is digital, collects pins, and finds the single box.
+    check: eb15cad7b776
+    text: |-
+      It joins the text of all K records (the symbol's property block). If it does not contain verilog_netlist=true, it logs a skip note and returns None. This is the digital check.
+      Then it loops over B records (rectangles). Those whose first field after the tag is 5 are pins. For each, it reads the attributes and stores its record index, name (default '?'), direction (default 'in'), the sim_pinnumber value, and the center point of the rectangle.
+      Next it takes the B records of type 4 as boxes. If there is not exactly one box, or any A (arc) or P (polygon) record exists, it logs a skip note and returns None. Otherwise it keeps the box index and record, and reads its corners as sorted x1, x2, y1, y2.
+  fix_symbol/2:
+    lines: 288-300
+    hash: 64981ba0d810
+    summary: Assigns each pin a group and puts the pins in order.
+    check: 9c9d2eaa54cb
+    text: |-
+      For each pin it sets a group name in 'grp'. A pin named SUP, VDD or VSS gets 'sup' (supply). Else, a pin whose direction is inout gets 'inout'. Else, a pin left of the box (x below x1) gets 'in'. A pin right of the box (x above x2) gets 'out'. A pin inside the box range gets 'out' if its direction is out, otherwise 'in'.
+      Then it calls pin_order on the pins to get the new order, and it creates an empty moves dictionary to fill later.
+  fix_symbol/3:
+    lines: 301-325
+    hash: 31ad422afd21
+    summary: Plans the new box size and the wanted position and direction of each pin.
+    check: dfd50d4bcc12
+    text: |-
+      The comment says the layout follows a drawing procedure document. It adds the simlib tools folder to the import path and imports text_w, which measures text width.
+      It builds a left list (in pins, plus supply pins other than SUP), a right list (inout and out pins), and a sup list (the pin named SUP). n is the larger row count, at least 1.
+      For each row k it adds the widths of the left and right names. m is twice the gap between the pin text offset and the stub length. The needed width is the largest of: the minimum width; each row width plus m plus the minimum gap; and the SUP text width plus the cell name width plus m plus the gap. The width is rounded up to a multiple of the width step (the small 1e-9 avoids float error).
+      The box keeps its top-left corner. Its height is pitch times n+1. Left pins sit at xl (box left minus stub), right pins at xr (box right plus stub). Left pins go down the rows. Right pins do likewise. SUP goes at the bottom left, direction 'in'.
+  fix_symbol/4:
+    lines: 326-355
+    hash: da2be9152ee8
+    summary: 'Per pin: builds new pin, stub and label, logs changes, replaces old records.'
+    check: 0f474f579c60
+    text: |-
+      First it lists the L (line) records and T (text) records with their tokens, and makes an empty list of new records.
+      For each pin in order, with index k, it takes the wanted x, y and direction. It builds a new pin record from the template: a 5 by 5 square around the point, with the name, direction and number k. It builds a stub line from the pin point inward by the stub length. It builds a label: for SUP a special small label placed with extra offsets, otherwise a label inside the box, flipped on the right side.
+      It logs a position change (and stores it in moves) if the point changed. It logs a direction change if the direction differs. It logs a number change if sim_pinnumber is not k. If the pin record differs from the new one, it replaces it.
+      Then it finds live lines of type 4 that touch the old pin point. If there is not exactly one such line equal to the new stub (either end order), it deletes them, queues the new stub, and logs a redraw.
+  fix_symbol/5:
+    lines: 356-384
+    hash: ed8fa0935d23
+    summary: Fixes pin labels, then the box record, then the symbol-name text.
+    check: 3d30f52be48f
+    text: |-
+      Label step, still inside the pin loop: it finds live text records whose text is the pin name. For the SUP pin with no such text it skips on, since that label is optional. If SUP has a label, it notes sup_label as True. If there is not exactly one equal label, it deletes the found ones, queues the new label and logs it as redrawn or added.
+      After the loop it builds the new box record and, if it differs, logs old and new corners and replaces it.
+      Then it picks the x of the @symname text: between the SUP label and the right edge if a SUP label exists, else centered under @name. The y is the bottom edge minus a set offset. It builds the new symname record and finds existing @symname texts. A single one counts as near if its x, y and both sizes are within the tolerance. That is a hand-placed text and is kept.
+  fix_symbol/6:
+    lines: 385-402
+    hash: 5b4719df0c48
+    summary: Redraws symname if needed, adds @name, appends new records, removes duplicate lines and texts.
+    check: f4c8baf92e0c
+    text: |-
+      If there is not exactly one @symname text that is equal to the new one or near it, it deletes the old ones, queues the new one and logs it as redrawn or added.
+      If no live text reads @name, it queues a new @name text at the box corner plus an offset and logs it.
+      It then appends all queued records to the document.
+      Last it removes exact duplicates. It walks all records; for each live L or T record, if an equal one was already seen, it sets it to None and logs a duplicate. Otherwise it remembers it. This clears an old stub that sits where a new one went.
+  fix_symbol/7:
+    lines: 403-419
+    hash: e9e92c0cbff4
+    summary: Warns about graphics lying outside the new pin columns, then returns results.
+    check: d24e9088de77
+    text: |-
+      It builds a list out. It walks all live records, skipping pins (B 5), and records starting with v, K, G, V, S, F or E, and the new records just added.
+      For each other record it reads the x values: both x ends for L and B records, the one x for T records, none otherwise. A bad number or short record gives an empty list. T records are read again directly.
+      If any x is left of xl or right of xr (with a tiny tolerance), the record's start is added to out. If out is not empty, it logs a warning that lists them and says to check by eye.
+      It returns the pin names in new order, and the moves dictionary.
+  same_line:
+    lines: 422-427
+    hash: e862d1110fa5
+    summary: Compares two line records, also when end points are swapped.
+    check: f190f92c8565
+    text: It takes two records a and b. It returns True if same(a, b) holds. Otherwise it reads the tokens of b.
+      If b has exactly 7 tokens, it builds a copy of b with the two end points swapped, and compares a with that
+      using same. xschem swaps the ends on save, so this counts as equal. Otherwise it returns False.
+  same:
+    lines: 430-445
+    hash: 0beb35a3dbbc
+    summary: Compares two records field by field, numbers by value.
+    check: 1d06eedb53fb
+    text: |-
+      It takes two record strings and splits both into tokens. If the token counts differ it returns False.
+      Then it goes through the token pairs. Equal text passes. Else it tries to read both as numbers; if they differ by more than 1e-6 it returns False, and if close they pass.
+      If a token is not a number, it passes only when both are brace groups whose attribute dictionaries are equal and not empty. Any other case returns False.
+      If all pairs pass it returns True. The tolerance avoids false differences from number formatting.
+  set_attr:
+    lines: 448-452
+    hash: b9706128f229
+    summary: Sets key=value inside a brace token, replacing or appending.
+    check: 2efd0845d01a
+    text: |-
+      It takes a brace token tok, a key and a value. It removes the outer braces. It builds a pattern that matches key= followed by a quoted string or by text up to a space or closing brace, and not preceded by a word character.
+      If the pattern is found, it replaces that match with key=val. Otherwise it appends key=val at the end and trims the spaces. It then puts the braces back and returns the token.
+  fix_ports:
+    lines: 457-498
+    hash: bbc69280e9ca
+    summary: Reorders the port column of a cell's own schematic to match symbol order.
+    check: e4e2dcd49e87
+    text: |-
+      Inputs are the schematic Doc, the pin order, a group per pin name, and a log function. It returns None on success, or a message text on failure.
+      It takes a snapshot view and lists instances that are port symbols. It counts their lab names. If the set of names differs from the pin order, or a name repeats, it returns a message and changes nothing.
+      The start point is the title symbol position plus offsets. Without a title, it uses the smallest x and y of the ports and logs a note.
+      Then it plans one y per port in order. The y grows by the pitch within a group and by the group gap when the group changes.
+      For each port it picks the wanted symbol by group: ipin, iopin, opin, or ipin for sup. If the type differs, it logs and rewrites the symbol name in the record. If the port is not at its planned spot, it calls move_component to keep wires connected, with a log callback, then rewrites its x and y and logs the move.
+  fix_parent:
+    lines: 501-525
+    hash: f533a8cb562e
+    summary: Reconnects parent schematic instances of a symbol whose pins moved.
+    check: 9acea9844696
+    text: |-
+      Inputs are a parent schematic Doc, the symbol reference ref, the moves dictionary, and a log function. It changes the Doc and returns nothing.
+      It takes a snapshot view and goes through the instances of ref. For each pin of an instance, it finds the wires and parts touching the pin point. For each label found there, it logs a warning if the label's width differs from the pin name's width. This marks a wiring fault.
+      Then for each moved pin it rotates and mirrors the old and new points by the instance's rotation and flip. It adds the instance position to get the old point p, and computes the delta. If the new pin lies right of the instance origin, the route goes outward to the right, 40 past the farthest x; otherwise 40 left. It calls move_component with a log callback, and counts moves with k.
+  width:
+    lines: 530-540
+    hash: 77334393b505
+    summary: Counts how many nets a pin name stands for.
+    check: 9ab494a5c575
+    text: |-
+      It takes a pin name and returns a whole number. It splits the name at commas and sums the parts.
+      For each part, a leading number and star (like 4*) sets a starting multiplier; with none, it is 1. Then every bracket range [a:b] in the part multiplies the width by the absolute difference of a and b, plus 1.
+      Examples from the docstring: A[3:0] is 4, VDD,VSS is 2, and C[15:0][23:0] is 384.
+  setup#3:
+    lines: 543-543
+    hash: 85204a183698
+    summary: Defines SANDBOX as None; a command-line option may set it later.
+    check: c309d74da2f8
+    text: This line only sets the name SANDBOX to None. Nothing is imported or run. The comment says the --sandbox
+      option can set it to a std28_lib-like folder, which is searched first. Later code can check SANDBOX and look
+      there before the usual places.
+  netlist:
+    lines: 546-566
+    hash: 46d4fbb468c1
+    summary: Runs xschem to make a netlist file, returns its lines with continuations joined.
+    check: b7f4c067fd65
+    text: |-
+      Inputs: sch_path (the schematic to netlist), out_dir (a folder for output), tag (a name for the output file).
+      It sets the output file to out_dir/tag.spice. It builds an xschem command with flags for quiet, no GUI, netlist output, the output folder and the file name.
+      If SANDBOX is set, it writes a small xschemrc file (xschem's config file) in out_dir. That file loads the user's own rc file and puts SANDBOX first in the library path. The command then gets --rcfile pointing to it.
+      It runs the command from the std28_lib folder, with a 300-second limit, and captures the output. If no netlist file exists afterwards, it raises RuntimeError.
+      It then reads the file line by line. A line starting with "+" is a continuation, so its text (without the "+", trimmed) is appended to the current line after a space. Other lines start a new entry, and the previous one is saved. The last entry is saved at the end.
+      It returns the list of joined lines. This makes each SPICE statement one line, so later comparison is simple.
+  normalize:
+    lines: 569-583
+    hash: ef2e016e61bc
+    summary: Turns netlist lines into a multiset, with pin-to-net maps for the changed cell.
+    check: 74a328f0419a
+    text: |-
+      Inputs: lines (netlist lines), cell (the cell name), before_order and after_order (pin name lists), which ('before' or 'after').
+      It picks the pin order for the given side. It makes a Counter, which counts how often each item appears.
+      It skips empty lines and lines starting with "** sch_path".
+      If an order exists, a line whose first word starts with X (an instance) and whose last word is the cell name becomes a key of instance name and pin map of its nets. The nets are the words between the first and the last.
+      With an order, a ".subckt" or "**.subckt" header for the cell becomes a key of ".subckt" and a pin map of the words after the cell name.
+      Every other line is counted as it is.
+      Why: the pin order differs before and after, so pin maps by name make the two netlists comparable when only the order moved.
+  pinmap:
+    lines: 586-592
+    hash: 72b87e1c67ed
+    summary: Pairs each pin name with its nets, sorted by name.
+    check: 91f6eeba5c39
+    text: |-
+      Inputs: nets (a list of net names in position order) and order (pin names in that order).
+      For each pin name it asks width() how many nets that name stands for (a bus takes several). It takes that many nets from the current position and stores (name, tuple of nets). Then it moves the position forward.
+      If all nets were used exactly, it returns the pairs sorted, as a tuple. Sorting makes the result independent of pin order.
+      Otherwise it returns ('length mismatch', tuple of nets), so the mismatch shows up as a difference.
+  leave_path:
+    lines: 597-598
+    hash: aa1a9a2a8448
+    summary: Gives the path of the leave-list file.
+    check: 7af4e25c517f
+    text: No inputs. It takes SANDBOX if set, otherwise the std28_lib folder from the config, and joins the configured
+      leave_list file name to it. It returns that Path.
+  leave_list:
+    lines: 601-604
+    hash: d2f7c11958d9
+    summary: Reads the list of cells that must never be changed automatically.
+    check: 226e10b6b596
+    text: |-
+      No inputs. It gets the leave-list path. If the file exists, it parses the YAML and returns the "leave" entry, or an empty list if the file is empty or has no such key. If the file does not exist, it returns an empty list.
+      The cells on it are those the designer chose to Leave.
+  add_leave:
+    lines: 607-613
+    hash: 02ea22aa1556
+    summary: Adds a cell with a date to the leave-list file.
+    check: 83ae553b56c9
+    text: |-
+      Inputs: cell (name) and now (a time text).
+      It gets the leave-list path and reads the YAML if the file exists, otherwise starts with an empty dictionary. It appends {cell, date} to the "leave" list, creating the list if needed. It creates the parent folder if missing. It then writes the file: the configured header text followed by the YAML dump, with keys kept in their order. Output: the file is changed; nothing is returned.
+  ask:
+    lines: 616-632
+    hash: 23a6f00ddf46
+    summary: Shows a zenity dialog listing changes; returns accept, defer or leave.
+    check: 9308b5ccf7ba
+    text: |-
+      Inputs: cell and rows (one row per proposed change).
+      zenity is a tool that shows simple desktop dialogs. If zenity is missing, or there is no display (neither DISPLAY nor WAYLAND_DISPLAY is set), it returns 'defer' at once.
+      Otherwise it builds a zenity list command. The title and text come from templates. Size and timeout come from the config. The OK button is labelled Accept, Cancel is Defer, and an extra button is Leave. It adds the configured column names, then every value of every row as text.
+      It runs the command and reads the result. Return code 0 gives 'accept'. If the output is "Leave", it gives 'leave'. Anything else, including a timeout, gives 'defer'.
+  explain:
+    lines: 635-642
+    hash: 47eb9bc6d855
+    summary: Shows an info dialog explaining why the new pin order matters; waits for OK.
+    check: f4571b18b8a6
+    text: |-
+      Inputs: cell, old (old pin order), new (new pin order), vfile (a Verilog file path).
+      If zenity is unavailable or there is no display, it returns without doing anything.
+      It picks one of two template texts depending on whether vfile exists, and fills it with the file path (vtxt). It then fills the main text with the cell, the old and new orders joined by commas, and vtxt.
+      It runs zenity --info with that text, a title, and the config timeout, and waits. The point, as the docstring says, is that netlists match pins by position.
+  notify:
+    lines: 645-649
+    hash: 44cd434ac77e
+    summary: Shows a warning dialog without waiting, if a display exists.
+    check: 65b84987b9ec
+    text: |-
+      Inputs: title and text.
+      If zenity exists and a display variable is set, it starts zenity --warning with that title and text using Popen, so the program does not wait. Its output is discarded and it starts in a new session, so it is detached from the program. Otherwise it does nothing. Used for warnings and reverted fixes.
+  offset_batch:
+    lines: 652-683
+    hash: 4b33ece4c1ee
+    summary: 'One-off job: renumbers box symbols'' pins from 1..n to 0..n-1.'
+    check: ea767deb3d54
+    text: |-
+      Inputs: root (folder to search), log_p (log file), now (time text), check (report only).
+      It reads the leave list to get the cells to skip. It then walks all .sym files under root in sorted order.
+      It skips files in .git, files whose folder is not named "sym", and cells on the leave list.
+      For each file it loads a Doc. It joins the K records and finds type-4 boxes. It skips the file unless verilog_netlist=true is in K, there is exactly one type-4 box, and there are no A or P records.
+      It collects type-5 boxes (pins) and their sim_pinnumber values. It skips the file unless the numbers sorted as text by length then value are exactly "1".."n".
+      For each pin it lowers sim_pinnumber by one and rewrites the record. It counts the file and adds a log line. Unless check is set, it writes the file.
+      At the end it adds a summary line, appends all lines to the log if not check, prints the summary, and returns 0. The order does not change, so netlists stay the same.
+  main:
+    lines: 686-807
+    hash: cade951101cf
+    summary: 'Entry point: fixes a symbol, its schematic and parents, with checks and revert.'
+    check: 566b63807040
+    text: |-
+      Input: command-line options (file, --check, --yes, --log, --sandbox, --offset-batch). Output: an exit code, a log, and changed files.
+      It first sets up options, the log path and the cell names (part 1). Part 2 defines the logger and the finish helper. Part 3 fixes the symbol, derives pin groups and the old order, and fixes the cell's own schematic. Part 4 finds and repairs parent schematics, then handles check mode, the dialogs and the leave or defer answers. Part 5 netlists before and after, writes files, and reverts on any difference.
+  main/1:
+    lines: 686-709
+    hash: dcd81a1058e8
+    summary: Reads options, sets the sandbox and log, finds the cell's files.
+    check: e5609264b691
+    text: |-
+      It builds an argument parser: an optional file, --check, --yes, --log, --sandbox and --offset-batch.
+      If --sandbox is given, it resolves the path into the global SANDBOX and inserts it first in the config's library_path.
+      The log path is --log if given, otherwise ROOT plus the configured log name. Its folder is created. It takes the current time as ISO text, to the second.
+      With --offset-batch, it returns offset_batch on SANDBOX or std28_lib.
+      Otherwise it resolves the file path. base is the folder above the file's folder. The symbol path is base/sym/stem.sym and the schematic path is base/sch/stem.sch. The cell name is "basefolder/stem". It makes empty lists entries, warns and rows.
+  main/2:
+    lines: 711-729
+    hash: 0d10967fa9ec
+    summary: Defines the logger and the finish helper inside main.
+    check: 11e097ae190f
+    text: |-
+      logger(path) works out a display path, relative to SANDBOX or std28_lib when the path starts with it, else the path as is. It returns a log function taking item, old, new, and flags note and warn.
+      That function fills a template with time, file, item, old and new, using the note template if note, else the log template, and adds the text to entries. If warn is set, it adds a warning line to warns. If it is not a note, it adds a row (path, item, old, new) for the dialog.
+      finish(verdict, code) adds a "result:" note line. Unless --check, it appends all entries to the log file. It prints all entries and returns the code.
+  main/3:
+    lines: 731-761
+    hash: c41a1152a9e1
+    summary: Fixes the symbol, derives pin groups and old order, fixes the cell's schematic.
+    check: dc60c692cc68
+    text: |-
+      If the symbol file is missing, it prints a message and returns 0. If the cell is on the leave list, it finishes as skipped.
+      It loads the symbol and runs fix_symbol. If that returns nothing, it finishes with "no change".
+      Otherwise it keeps the symbol doc, and takes the new order and the moves from the result.
+      It builds groups: for each type-5 pin box, name maps to 'sup' if the name is SUP, VDD or VSS, else to its dir attribute.
+      It tries to read the old order from the original text: type-5 pins sorted by sim_pinnumber (missing counts as 999). If a number is not an integer (ValueError), old_order is None.
+      If the schematic exists, it loads it and runs fix_ports. On an error it adds a warning, shows a notice, and finishes with "NOT CHANGED". Otherwise it adds the doc to docs.
+  main/4:
+    lines: 762-785
+    hash: 807e0bf2a2d8
+    summary: Repairs parent schematics, then handles check mode and the user dialogs.
+    check: 371421bec8dd
+    text: |-
+      It builds ref, the symbol's reference text. It runs rg (ripgrep, a file search tool) for .sch files containing "{ref}" under SANDBOX or std28_lib.
+      For each hit, in sorted order, other than the cell's own schematic, it loads a Doc, runs fix_parent with the moves, and adds it to docs.
+      It keeps the docs that changed. If none, it shows a notice when there are warnings and not --check, then finishes "no change", with the warning count if any.
+      With --check it finishes with "would change N file(s)".
+      Unless --yes, if old_order exists and differs from the new order, it calls explain with the Verilog file path.
+      The answer is 'accept' with --yes, else from ask. 'defer' finishes with the number of unmade changes. 'leave' adds the cell to the leave list and finishes with "left".
+  main/5:
+    lines: 786-807
+    hash: e4d51e8ffe6b
+    summary: Checks netlists before and after writing, reverts on any difference.
+    check: 4d6b1e9d7570
+    text: |-
+      It picks the changed docs that are .sch files. In a temporary folder, it netlists each one before any change (names b0, b1, ...).
+      It writes every changed doc to disk. Then, for each schematic, it netlists again (a0, a1, ...) and compares normalize of the before lines with normalize of the after lines. A difference adds the path to bad. If a netlist raises an exception, that is added to bad as a failure.
+      If bad is not empty, it writes each changed file back from its original text, builds a REVERTED verdict, shows a notice, and finishes with code 1.
+      Otherwise it shows a notice if there are warnings, and finishes with "accepted", the file count and the number of schematics checked.
+  setup#4:
+    lines: 810-811
+    hash: 996c41d794f3
+    summary: Runs main when the file is executed, and uses its result as exit code.
+    check: e56d0b342150
+    text: When the file is run directly (not imported), it calls main() and passes the returned value to sys.exit.
+      So 0 means success and 1 means a revert. sys comes from the imports at the top of the file.

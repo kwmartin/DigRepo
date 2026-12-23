@@ -1,0 +1,69 @@
+# Settings, templates and texts of tools/readme_about.py (explained in docs/readme_about.md).
+# The description itself is in docs/about.yaml.
+
+about: docs/about.yaml        # the description, relative to the DigRepo root
+readme: README.md             # the file it is written into
+begin: <!-- about:begin -->   # README.md's lines that enclose the description
+end: <!-- about:end -->
+
+templates:
+  heading: '## $text'
+  paragraph: $text
+  numbered: '$n. $text'
+  bullet: '- $text'
+  block: "$begin\n\n$body\n\n$end"
+  splice: ${head}${block}${tail}
+
+texts:
+  no_markers: |-
+    $readme has no lines $begin and $end (in that order): add them where the description goes, then run again.
+  up_to_date: '$readme is up to date.'
+  out_of_date: '$readme is out of date: run tools/readme_about.py to copy $about into it.'
+  written: '$readme rewritten from $about.'
+  example_head: |-
+
+    The steps of the example (above: the new README it gives). The names are the program's variables;
+    compare them in the debugger (--example --debug).
+  example_step: |
+
+    $name (line $line): $what
+  example_value: "  $var = $val   $meaning"
+  example_end: ''
+  debug_head: |
+
+    Debugger, on the example of tools/readme_about.yaml.
+    Stops: the start of build, then $stops (line numbers in brackets).
+    n = next line   s = step into a call   c = go on to the next stop   r = run to the end of this function
+    p NAME = print a variable   l = list the code   q = quit
+
+example:
+  value:
+    about:
+      sections:
+        - heading: Goals
+          paragraphs: [It has two goals.]
+          numbered: [teaching, low power]
+          bullets: [fast]
+          after: [More below.]
+    readme: "# Demo\n<!-- about:begin -->\nold text\n<!-- about:end -->\n## Install\n"
+  stops: [section, splice]
+  steps:
+    - in: section
+      what: one section of the description as Markdown
+      values:
+        heading: the heading line
+        paragraphs: the paragraphs before the lists
+        numbered: the numbered list, one item per line
+        bullets: the bulleted list
+        lists: each non-empty list as one block of lines
+        parts: the blocks, in order; joined by blank lines
+    - in: render
+      what: all sections, inside the markers
+      values:
+        sections: one text per section
+    - in: splice
+      what: the old description replaced by the new one
+      values:
+        start: position of the begin marker in the README text
+        stop: position of the end marker
+        tail: first position after the end marker

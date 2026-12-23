@@ -1,0 +1,108 @@
+# Settings of the timing and power simulation (docs/procedures/timing_power.md).
+simlib: /home/martin/IC_Design/Testbenches/NgSpice/SimLib
+gate_table: TechCal/std28/gate_table.yml        # relative to simlib
+ff_sta: PowerConfig/ff_sta.yml
+sync_table: TechCal/std28/sync_table.yml
+out_dir: out/tp                                 # relative to the CarrySave root; out/ is regenerated, not committed
+# leaf models that need no timing or energy data: constants drive nothing that changes, recorders are bench-only
+no_data_models: [tilo, tihi, rec]
+wiring_rule: PowerConfig/wiring_rule.yml          # relative to simlib: `fraction` (wiring = fraction x the input pins a net drives), the one place it is set
+input_arrival_per: 0.1                          # bench inputs change at 0.1 T_PER after the falling CLK edge
+vdd: 0.8
+default_periods: 274                            # tp tools run the first 274 periods of a bench unless --periods N (0 = all); designer, 2026-12-11
+# a top-level output drives, outside the netlist, one INV2_1X1 input (its SPICE-measured IN, 0.915 fF; its wiring,
+# 0.6 x that, is added by the wiring rule as for any input pin) -- the assumed reader of a netlist's outputs
+top_output_sink: [INV2_1X1, IN]
+# the xschem library whose symbols name each cell's Verilog module (MODEL=), the key of its SPICE-measured pin
+# capacitances in SimLib PowerConfig/_cell_capacitances.yml (rule 4)
+std_lib: /home/martin/.xschem/verilogParse/lib/std28_lib
+# flip-flop calibration testbenches (folders beside SimLib) and their DUT subcircuit, whose existing SPICE runs give the
+# flip-flops' input pin capacitances (tools/tp_ff_pin_caps.py -> lib/tp_ff_pin_caps.yaml; rule 4)
+ff_benches:
+  DX_4X2: [TST_DX_4X2, DX_4X2]
+  RG_3X1: [TST_RG_3X1, RG_3X1]
+  DER_4X2: [TST_DER_4X2, DER_4X2]
+  DR_3X2: [TST_DR_3X2, DR_3X2]
+  TER_3X2: [TST_TER_3X2_CAL, TER_3X2]
+  LER_4X2: [TST_LER_4X2, LER_4X2]
+  DEX_4X2: [TST_DEX_4X2, DEX_4X2]
+  JKER_4X2: [TST_JKER_4X2, JKER_4X2]
+  REG_3X1: [TST_REG_3X1, REG_3X1]
+# flip-flops without a calibration testbench: [subcircuit, a SPICE netlist (beside SimLib) that contains it]; their pins
+# are summed from their devices' measured pins (tools/tp_ff_pin_caps.py)
+ff_composed:
+  KM_DX_4X2: [KM_DX_4X2, TST_COEFF_GEN/TST_COEFF_GEN.spice]
+# flip-flops whose pins are another flip-flop's measured pins: {cell measured, pins}. KM_DEX_4X2's CLK and D drive the same
+# devices on the same nets as DEX_4X2 (its device netlist, 2026-12-09); its INIT (two S2D2_1X2) and D0 differ: gate table
+ff_borrowed:
+  KM_DEX_4X2: {from: DEX_4X2, pins: [CLK, D]}
+# printed by tools/tp_run.py (string.Template)
+messages:
+  run: '$cell: $n periods of $per ps from $bench; $leaves gates'
+  timing: '  latest output arrival over the vectors: $t_vec ps ($net, period $period); STA latest $t_sta ps ($sta_net)'
+  no_outputs: "  no timed outputs (the bench outputs go only to recorders): see the setup and hold slack of the registers in registers.yaml"
+  power: '  energy per period (mean): inputs $e_in fJ, gates $e_g fJ, flip-flops $e_ff fJ (+ the nets they drive $e_ffn fJ), leakage $e_leak fJ; total $e_tot fJ = $p_uW uW'
+  tree_head: '$cell: $uw uW ($fj fJ per period at $per ps, mean of $m periods); columns in uW, % of the total'
+  tree_head_window: '$cell: $uw uW ($fj fJ per period at $per ps, mean of $m periods, $window); columns in uW, % of the total'
+  window: 'periods $a to $b'
+  power_window: '  power counted over periods $a to $b only ($n periods); timing checked over the whole run'
+  bad_window: 'power window: start $a, $n periods does not fit in the run (periods 1 to $last; period 0 is the power-up)'
+  tree_cols: '$name   internal  switching    leakage      clock      total      %'
+  tree_row: '$name $internal $switching $leakage $clock $total  $pct  $bar'
+  tree_groups: 'by group:'
+  tree_check: '  power tree: $bad nodes differ from the sum of their children; top - total $d_top fJ, groups - total $d_grp fJ; $file'
+  f3_powerup: '  printed apart (not counted in F3: the power-up period and the periods whose async-load pin rises mid-period, rule 6): Struct differs on $nets'
+  regs: '  registers: $n flip-flops; worst setup slack $setup ps ($s_ff pin $s_pin, period $s_per); worst hold slack $hold ps ($h_ff pin $h_pin, period $h_per)'
+  counts: '  transitions $transitions (grouped $grouped, split by fallback $fallback); glitches not propagated $glitches'
+  checks: '  F3 (values = Struct): $f3 differences; vector arrivals outside [STA early, late]: $outside'
+  reports: '  reports: $dir'
+  reg_activity: '  register activity: $n registers ($ff flip-flops) over $clocks clocks; most active (bit changes per bit per clock): $top'
+  python_time: '  periods simulated in Python: $t s for $n periods'
+  port_time: '  periods simulated in the $port port: $t s for $n periods (export $exp s, port $sw s of which simulation $sim s = $per_ms ms per period, results read $rd s; F3 by Struct.run_cycles)'
+  swift_time: '  periods simulated in Swift ArchTime: $t s for $n periods (export $exp s, ArchTime $sw s of which simulation $sim s = $per_ms ms per period, results read $rd s; F3 by Struct.run_cycles)'
+  swift_check: '  Swift check: $n differences from Python (relative 1e-9); Python $py s, Swift $sw s$first'
+# Flip-flops (plan step 5b; docs/procedures/timing_power.md rule 1). Per symbol:
+#   next: what Q becomes on a falling edge of `clock` (d: D; toggle: Q xor T; load_enable: L ? D : Q; jk: Q ? ~K : J)
+#   clear: pin that forces Q = 0 while high; aload: [pin, value pin], forces Q = value while high
+#   init: Q at power-up (a pin's value, or 0), as Struct (lib/arch_netlist.py step: dx D0, regs SET_, ler D)
+#   ff_sta: entry in SimLib PowerConfig/ff_sta.yml (timing), energy: entry in PowerConfig/_cell_capacitances.yml
+#   hold: the master latch named by its ff_sta.yml entry (`master`), its hold_ps in PowerConfig/block_timing.yml (worst of d_rise / d_fall)
+#   out_buffer: the output buffer after the slave latch, where ff_sta.yml has no clock_to_q_ps (RG_3X1)
+#   gated: internal clock (CLKB) toggles only when Q changes (the self-clock-gated twins, PowerConfig/flip_flops.yml)
+flops:
+  KM_DX_4X2: {next: d, clock: CLK, aload: [INIT, D0], init: D0, ff_sta: KM_DX_4X2, energy: DG_DX_4X2, gated: false}
+  # DX_4X2 (2026-12-10, plan circuit-addition-tst-cmplx-rsntr3: CMPLX_RSNTR1's KM_REGS20 register bank).
+  # The ungated twin of DG_DEX_4X2 - DG_DX_4X2.v: "On the falling edge of CLK: Q <= D; INIT (high) loads
+  # D0", "CLKB, the internal clock, follows CLK on every edge" (so gated: false); all its data was
+  # already characterized: ff_sta DG_DX_4X2, energy/leakage DG_DX_4X2, pin caps from TST_DX_4X2,
+  # hold from its master LTCHSN_6X1.
+  DX_4X2: {next: d, clock: CLK, aload: [INIT, D0], init: D0, ff_sta: DG_DX_4X2, energy: DG_DX_4X2, gated: false}
+  KM_DEX_4X2: {next: d, clock: CLK, aload: [INIT, D0], init: D0, ff_sta: DG_DEX_4X2, energy: DG_DEX_4X2, gated: true}
+  RG_3X1:    {next: d, clock: CLK, clear: R, init: 0, ff_sta: DG_RG_3X1, energy: DG_RG_3X1, out_buffer: BUF6_1X1, gated: false}
+  LER_4X2:   {next: load_enable, clock: CLK, aload: [R, D], init: D, ff_sta: DG_LER_4X2, energy: DG_LER_4X2, gated: true}
+  DER_4X2:   {next: d, clock: CP, clock_n: CN, clear: R, init: 0, ff_sta: DG_DER_4X2, energy: DG_DER_4X2, gated: true}
+  DR_3X2:    {next: d, clock: CLK, clear: R, init: 0, ff_sta: DG_DR_3X2, energy: DG_DR_3X2, gated: false}
+  TER_3X2:   {next: toggle, clock: CLK, clear: R, init: 0, ff_sta: DG_TER_3X2, energy: DG_TER_3X2, gated: true}
+  # JKER_4X2 (added by tools/tp_add_flop.py, 2026-12-11): Verilog DG_JKER_4X2 (diglib28_vl.v), simulated in iVerilog over every state x
+  # input combination: next jk on pins ['J', 'K'], async {'clear': 'R'}, init 0, self-clock-gated. Data: ff_sta DG_JKER_4X2, energy/leakage DG_JKER_4X2, hold from its master LTCHSN_4X1; pin capacitances from TST_JKER_4X2.
+  JKER_4X2: {next: jk, clock: CLK, clear: R, init: 0, ff_sta: DG_JKER_4X2, energy: DG_JKER_4X2, gated: true}
+  # REG_3X1 (added by tools/tp_add_flop.py, 2026-12-11): Verilog DG_REG_3X1 (diglib28_vl.v), simulated in iVerilog over every state x
+  # input combination: next d on pins ['D'], async {'clear': 'R'}, init 0, self-clock-gated. Data: ff_sta DG_REG_3X1, energy/leakage DG_REG_3X1, hold from its master LTCHR_4X1; pin capacitances from TST_REG_3X1.
+  REG_3X1: {next: d, clock: CLK, clear: R, init: 0, ff_sta: DG_REG_3X1, energy: DG_REG_3X1, out_buffer: BUF6_1X1, gated: true}
+ff_reference_per_ps: 100.0     # the period ff_sta.yml's t_latest_ps are for (PowerConfig/verification.yml per_ps)
+clock_input: CLK               # the bench input that falls at t = 0 and rises at PER/2 (both halves of a period)
+# register activity (tools/tp_run.py, on unless --no-reg-activity; lib/tp_reg_activity.py; timing_power.md rule 13)
+reg_activity:
+  default: true
+  results_dir: results                          # reports in results/<cell>/ (designer, 2026-12-13), relative to the CarrySave root
+  title: '$cell: register activity over $clocks clocks of $per_ps ps'
+  note: >-
+    Changes counted per flip-flop: its Q changes over the clocks charged (the periods after power-up), recovered from
+    its internal energy (1/2 VDD^2 C_STATE per Q change). A register is the flip-flops whose first output net is one
+    bus (KCFF[0..19] -> KCFF). Register label: its flip-flops' changes / (flip-flops x clocks), the mean changes of one flip-flop per clock;
+    flip-flop label: its changes / clocks. Bars are scaled to the largest value of each table.
+  reg_head: 'Registers ($n), most active first'
+  ff_head: 'Flip-flops ($n), most active first'
+  reg_extra: '$bits bits, $changes flip-flop changes'
+  ff_extra: '$changes changes'
+  row: '<tr><td class="name">$name</td><td class="extra">$extra</td><td class="bar"><div class="bar"><div class="fill" style="width:$pct%"></div><span class="val">$val</span></div></td></tr>'

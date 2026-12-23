@@ -1,0 +1,8 @@
+# lib/model_check.py: instances whose MODEL doesn't name their own cell (designer, 2026-11-14).
+# Fields: $sch $line $inst $sym $cell $model $sym_model $sym_file
+msg:
+  head: "[model_check] ERROR: $n instance(s) call a Verilog module other than their own cell's schematic:"
+  delete: "$sch:$line  $inst places $sym, but its instantiation has its own MODEL=$model: delete MODEL=$model from the instance's attributes (select it, press q); the symbol's MODEL=$cell is then used"
+  instance: "$sch:$line  $inst places $sym but its own MODEL=$model: change it to MODEL=$cell"
+  symbol: "$sch:$line  $inst places $sym, whose template has MODEL=$model: change the template in $sym_file to MODEL=$cell (instances placed from it keep their own copy)"
+  tail: "  (the netlist calls MODEL, not the symbol's name: a missing module fails the pipeline, an old one is simulated instead of the schematic)"

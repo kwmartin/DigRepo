@@ -1,0 +1,28 @@
+# Settings for characterize_cells.py, per async cell (its Verilog module name).
+
+# Cells --all leaves out, with the reason. Remove an entry once its problem is
+# fixed; --status lists these as "blocked".
+blocked: {}
+
+# Stimulus constraints. one_hot: the cell input bus whose bits must be one-hot
+# at the cell (exactly one select on): random inputs would turn several
+# selects on at once and short the data inputs together -- contention power
+# the cell never draws in use. The testbench drivers invert, so the stimulus
+# itself is one-cold. complements: the cell's differential input pairs
+# [pin, its complement]: each pin has its own driver, and the second pin's
+# stimulus is the first's inverse (designer, 2026-10-26). count: a binary
+# count over the cell's inputs, low bits first (a bus counts A[0] first), seen
+# at the cell as 0, 1, ..., 2^n - 1 (the stimulus is inverted for the
+# drivers), `laps` times, in place of the all-pairs or random sequence.
+# single: every one-input change once per lap (n * 2^n periods), with
+# model: toggle -- the toggle model, fitted on single-input switching; the
+# bus inputs are assumed to match, and a run of multi-input changes checks it
+# (designer, 2026-10-28; a 0..1111 count saw only 15 of PRPB's 240 transitions).
+stimulus:
+  DG_MX_4X1: {one_hot: S}
+  DG_EMX_4X1: {one_hot: S}
+  ENBL_BFRC: {complements: [[DP, DN], [ENP, ENN]]}       # KM_ENBL_BFR2A, KM_ENBL_BFR3A
+  DG_PRPA: {single: 1, model: toggle}                    # 160 periods
+  DG_PRPB: {single: 1, model: toggle}                    # 64 periods
+  DG_PRPF: {single: 1, model: toggle}                    # 160 periods
+  DG_PRGT4: {single: 1, model: toggle}                   # 2048 periods

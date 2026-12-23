@@ -1,0 +1,13 @@
+# Texts and default files of tools/ldi_amplitude.py (docs/procedures/flow.md 3.7).
+cell: /home/martin/IC_Design/Testbenches/NgSpice/SimLib/dsp/cmplx/ldi_rsntr1.yml
+mult: /home/martin/IC_Design/Testbenches/NgSpice/SimLib/dsp/km_signed/km_cs_mult3.yml
+# net names in the cell YAML: coefficient, start values, outputs
+nets: {K: KCOEF, v1_st: O0_ST, w_st: O1_ST, v1: O0_, w: O1_}
+text:
+  start: "K = $K (k = $k), start v1 = $v0, w = $w0; sqrt(Q) at start $q0"
+  check: "step 1: Struct (lib/arch_netlist.py) vs the map with KM_CS_MULT3 products, $n periods, $bad differ"
+  first: "  first difference at period $i: Struct $got, map $exp"
+  progress: "  $n periods, $t s, $np products computed, sqrt(Q) $qlo .. $qhi"
+  closed: "step 2: back to the start state after $n periods (about $cyc cycles of $per periods): the orbit repeats forever"
+  open: "step 2: no return to the start state within $n periods (raise --max)"
+  range: "step 2: max|v1| $mv, max|w| $mw; sqrt(Q) $qlo .. $qhi = $plo % .. +$phi % of the start $q0"

@@ -1,0 +1,49 @@
+# KM_COEFF_MUX4: six table selections for the 24-bit-SIG multiplier KM_CS_MULT4 (designer, 2026-12-03; CarrySave
+# doc/Flow.md 3.9 "LDI_RSNTR4's datapath"). KM_COEFF_MUX3 with SIG 24 bits: V0..V3 as there; V4 now the full nibble
+# SIG[19:16] (16:1); V5 new, SIG[22:20] (8:1, D0..D7; SIG[23] is the sign, handled by KM_CS_MULT4's E row).
+#   V0 = D[SIG[3:0]][23:16]   V1 = D[SIG[7:4]][23:12]   V2 = D[SIG[11:8]][23:8]
+#   V3 = D[SIG[15:12]][23:4]  V4 = D[SIG[19:16]][23:0]  V5 = D[SIG[22:20]][23:0]
+# Load ratio <= 4 (2026-12-03): one BUF20_1X1 per select bit drove 16-24 muxes (SL[22:8], ratio 4.8-7.2); now
+# SIG[22:8] each drive two BUF20_1X1 (SLA, SLB), each feeding half of the row's muxes (V2..V5 split into L, H arrays).
+block: {name: KM_COEFF_MUX4, desc: "six table selections V0..V5 of 8/12/16/20/24/24 bits"}
+inputs:
+  - {name: SIG, width: 24}
+  - {name: D, width: [16, 24]}
+outputs:
+  - {name: V0, width: 8}
+  - {name: V1, width: 12}
+  - {name: V2, width: 16}
+  - {name: V3, width: 20}
+  - {name: V4, width: 24}
+  - {name: V5, width: 24}
+cells:
+  BUF20_1X1:   {sym: diglib28/sym/BUF20_1X1.sym, model: buf}
+  KM_MX_16X1B: {sym: km_lib/sym/KM_MX_16X1B.sym, model: mux}
+  KM_MX_8X1B:  {sym: km_lib/sym/KM_MX_8X1B.sym, model: mux}
+instances:
+  - {name: "BUF[7:0]", cell: BUF20_1X1, level: 1, pins: {IN: "SIG[7:0]", OUT: "SL[7:0]"},
+     note: "select buffers of V0, V1 (8 and 12 muxes per bit)"}
+  - {name: "BUFA[22:8]", cell: BUF20_1X1, level: 1, pins: {IN: "SIG[22:8]", OUT: "SLA[22:8]"},
+     note: "select buffers of the low half of V2..V5 (load ratio <= 4, 2026-12-03)"}
+  - {name: "BUFB[22:8]", cell: BUF20_1X1, level: 1, pins: {IN: "SIG[22:8]", OUT: "SLB[22:8]"},
+     note: "select buffers of the high half of V2..V5"}
+  - {name: "MX0[7:0]", cell: KM_MX_16X1B, level: 2, pins: {S: "SL[3:0]", D: "D[15:0][${i}+16]", OUT: "V0[7:0]"},
+     note: "V0 = D[SIG[3:0]][23:16]"}
+  - {name: "MX1[11:0]", cell: KM_MX_16X1B, level: 2, pins: {S: "SL[7:4]", D: "D[15:0][${i}+12]", OUT: "V1[11:0]"},
+     note: "V1 = D[SIG[7:4]][23:12]"}
+  - {name: "MX2L[7:0]", cell: KM_MX_16X1B, level: 2, pins: {S: "SLA[11:8]", D: "D[15:0][${i}+8]", OUT: "V2[7:0]"},
+     note: "V2[7:0] = D[SIG[11:8]][15:8]"}
+  - {name: "MX2H[7:0]", cell: KM_MX_16X1B, level: 2, pins: {S: "SLB[11:8]", D: "D[15:0][${i}+16]", OUT: "V2[15:8]"},
+     note: "V2[15:8] = D[SIG[11:8]][23:16]"}
+  - {name: "MX3L[9:0]", cell: KM_MX_16X1B, level: 2, pins: {S: "SLA[15:12]", D: "D[15:0][${i}+4]", OUT: "V3[9:0]"},
+     note: "V3[9:0] = D[SIG[15:12]][13:4]"}
+  - {name: "MX3H[9:0]", cell: KM_MX_16X1B, level: 2, pins: {S: "SLB[15:12]", D: "D[15:0][${i}+14]", OUT: "V3[19:10]"},
+     note: "V3[19:10] = D[SIG[15:12]][23:14]"}
+  - {name: "MX4L[11:0]", cell: KM_MX_16X1B, level: 2, pins: {S: "SLA[19:16]", D: "D[15:0][${i}]", OUT: "V4[11:0]"},
+     note: "V4[11:0] = D[SIG[19:16]][11:0], 16:1"}
+  - {name: "MX4H[11:0]", cell: KM_MX_16X1B, level: 2, pins: {S: "SLB[19:16]", D: "D[15:0][${i}+12]", OUT: "V4[23:12]"},
+     note: "V4[23:12] = D[SIG[19:16]][23:12], 16:1"}
+  - {name: "MX5L[11:0]", cell: KM_MX_8X1B, level: 2, pins: {S: "SLA[22:20]", D: "D[7:0][${i}]", OUT: "V5[11:0]"},
+     note: "V5[11:0] = D[SIG[22:20]][11:0], 8:1"}
+  - {name: "MX5H[11:0]", cell: KM_MX_8X1B, level: 2, pins: {S: "SLB[22:20]", D: "D[7:0][${i}+12]", OUT: "V5[23:12]"},
+     note: "V5[23:12] = D[SIG[22:20]][23:12], 8:1"}

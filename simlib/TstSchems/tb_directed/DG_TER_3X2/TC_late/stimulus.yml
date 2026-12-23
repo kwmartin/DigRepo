@@ -1,0 +1,63 @@
+ungated: DG_TR_FF
+gated: DG_TER_3X2
+timing_case: TC_late
+phase_per: 0.56
+seed: 1
+periods: 7
+alias: {}
+pins:
+  clock:
+  - CP
+  comp: []
+  async_high:
+  - R
+  async_low: []
+  static_low: []
+  static_high: []
+  data:
+  - T
+  out:
+  - QP
+  - QN
+per_ps: 100.0
+init_time_ps: 100.0
+criteria_sha1: 89a44ed383d169355ee120dbe0a6c3c7233fc25d
+iverilog_flags:
+- -g2005
+models:
+  DG_TR_FF:
+    file: /home/martin/.xschem/std28_lib/diglib28_vl.v
+    sha1: c414f4eb2eeb6601ee806d4a9fe8e7f0380f175d
+  DG_TER_3X2:
+    file: /home/martin/.xschem/std28_lib/diglib28_vl.v
+    sha1: db0453f428c0b930e4c02a0d3d3449806413ab77
+events_ps:
+  210.0:
+    R: 1
+  234.0:
+    __async_check: 0
+  235.0:
+    R: 0
+  356.0:
+    T: 1
+  456.0:
+    T: 0
+  556.0:
+    T: 1
+  656.0:
+    T: 0
+  756.0:
+    T: 1
+  810.0:
+    R: 1
+  834.0:
+    __async_check: 0
+  835.0:
+    R: 0
+run_end_ps: 950.0
+directed:
+  periods: 7
+  path_cases: 4
+  max_simultaneous: 2
+  path_targets: 4
+  setup_periods: 3

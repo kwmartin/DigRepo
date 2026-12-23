@@ -1,0 +1,217 @@
+# The rules for fixing an existing cell in place with tools/fix_in_place.py
+# (CarrySave docs/procedures/xschem_drawing.md, section 8 "Fixing a cell in place", item 12v).
+# Iterate on the rules here — or in the sandbox copy out/sandbox/<CELL>/rules.yaml, by
+# tools/fix_sandbox.py — the procedure document points at this file and describes the process.
+# How tools/fix_in_place.py uses them: a rule with status: enforced is applied; classify-first tags every
+# block before the placement (start of step 4), and the five layout rules (array-by-class first, then
+# grid-aligned, left-column-snug, drivers-never-bottom, no-empty-band) are post-placement fixes (step 4b)
+# after SimLib tools/place.py has placed the blocks. --try ID applies
+# a rule for one run whatever its status (a sandbox trial without editing the file). status: review rules
+# are checked by the reviewer (Claude, per the document's section 8); status: todo rules with a hook are
+# implemented but not applied until set to enforced. Params are in grid units (1g = one xschem grid
+# unit) unless noted.
+# Fields: id (referenced by the document), rule (what the rule says), status, params (the numbers the
+# script reads), why (the designer's reason, with the date and the cell it came from where known).
+
+meta:
+  doc: docs/procedures/xschem_drawing.md    # section 8 "Fixing a cell in place" (item 12v)
+  tool: tools/fix_in_place.py
+  sandbox: tools/fix_sandbox.py             # the loop that iterates these rules on copies of a cell
+  settings: tools/fix_in_place.yaml         # the script's settings and messages (the script reads this)
+
+rules:
+  - id: when
+    rule: >-
+      Fix in place only when the designer says an existing cell is to be fixed (not replaced);
+      otherwise an improvement makes a new cell with the next number (item 12i).
+    status: review
+    why: designer 2026-11-29, first used on km_lib KM_COEFF_MULT5
+
+  - id: allowed-changes
+    rule: >-
+      Only changes known to keep the netlist identical are made: the pin phase (item 0,
+      tools/sym_pinnumber.py), label compaction (item 16, SimLib tools/sch_labels.py compact_label())
+      and placement (items 10 and 15) — every instance other than the title, the ports and the labels
+      moves as a block together with its stub wires and labels; a block joined directly to another
+      instance stops the placement.
+    status: enforced   # tools/fix_in_place.py steps 2-4
+
+  - id: netlist-identical
+    rule: >-
+      Connectivity is never changed: after the fix the Verilog netlist must be identical to the
+      baseline (the one after the pin phase; the original in a dry run, where the pin phase only
+      reports). On any difference the .sch is reverted (REVERTED) and the diff is kept in
+      verilog.diff. The SPICE netlist is compared and reported too.
+    status: enforced   # tools/fix_in_place.py step 5
+
+  - id: pin-phase-parents
+    rule: >-
+      Pin moves made by the pin phase and the reconnecting of their parents follow item 0 of
+      docs/procedures/xschem_drawing.md (dialog, leave list, ver_lib/<CELL>.v when the pin order
+      changes).
+    status: enforced   # tools/fix_in_place.py step 2 runs tools/sym_pinnumber.py
+
+  - id: one-layout
+    rule: >-
+      One layout is made (not the alternatives of item 15.7) unless the designer asks for more.
+    status: enforced   # tools/fix_in_place.py makes one placement
+    why: designer 2026-11-29
+
+  - id: dry-run-review
+    rule: >-
+      A proposal is reviewed before it is installed: read report.txt, then compare before.png with
+      after.png (both on the landscape 1600x1000 canvas, item 15.10v) against item 13 and against
+      the item 15 guidelines, in particular 6b and the three rules below, which place.py does not do
+      yet. Adequate: run again without --dry-run. Not adequate: do not install it; move the blocks by
+      hand in the proposal (each with its stub wires and labels), or keep the original layout and
+      change only the labels (--labels-only), then repeat.
+    status: review
+
+  - id: grid-aligned
+    rule: >-
+      A grid of like blocks is aligned on the blocks themselves: every column at one x, every row at
+      one y, equal pitch — not placed by its label widths, which leaves the columns ragged (by up to
+      120g in KM_COEFF_GEN5) and looks unplanned.
+    params: {x_tol: 150, y_tol: 60, max_snap: 160, min_count: 3}   # grid units g
+    status: todo       # post-placement fix in tools/fix_in_place.py; not applied until status: enforced
+    why: designer 2026-12-11, hand fix of km_lib KM_COEFF_GEN5 (rule a)
+
+  - id: no-empty-band
+    rule: >-
+      No empty band between groups: a small block fills the gap in a partial row of a band rather
+      than sitting alone between the bands.
+    params: {y_tol: 60, gap: 40, min_count: 2}   # grid units g
+    status: todo       # post-placement fix in tools/fix_in_place.py; not applied until status: enforced
+    why: designer 2026-12-11, KM_COEFF_GEN5 hand fix (rule b)
+
+  - id: left-column-snug
+    rule: >-
+      The left column of small blocks (tie cells, inverters, clock buffers) is kept snug under the
+      ports.
+    params: {margin: 50, gap: 30}           # grid units g; 30g so edges keep the designer's floor
+    status: todo       # post-placement fix in tools/fix_in_place.py; not applied until status: enforced
+    why: designer 2026-12-11, KM_COEFF_GEN5 hand fix (rule c)
+
+  - id: drivers-never-bottom
+    rule: >-
+      Buffers and drivers go near the top or near the left, never at the right or bottom (guideline
+      6b). Always check it in after.png: place.py does not yet keep drivers out of the bottom row.
+    params: {cluster_tol: 60, margin: 50, gap: 30}   # grid units g; 30g edge floor
+    status: todo       # post-placement fix in tools/fix_in_place.py; not applied until status: enforced
+    why: designer 2026-11-28 (KM_COEFF_GEN6 alt3); KM_COEFF_GEN5 2026-12-11 (BUFC[3:0] at the bottom)
+
+  - id: classify-first
+    rule: >-
+      Before anything is placed, every block is classified: driver (its symbol ref starts with one of
+      driver_prefixes), peripheral (the tie cells TI_LO/TI_HI) or instantiation; the instantiations are then
+      grouped by fuzzy comparison into similar instantiations — the same cell, or the same name stem (the
+      bracketed index and the trailing digits dropped, R15 -> R) with the same pin-direction signature (the
+      counts of in/out pins). Every later layout rule works on these classes. The pass tags the blocks at
+      the start of the placement (step 4) and reports the groups; array-by-class runs the classification
+      itself when this rule is not enabled.
+    params: {driver_prefixes: [BUF, INV], min_stem: 2}
+    status: todo       # pre-placement pass in tools/fix_in_place.py (classify_first); not applied until enforced
+    why: designer 2026-12-15 (classify before anything; fuzzy comparison of the instantiations)
+
+  - id: array-by-class
+    rule: >-
+      Each classification is kept together in one array: the symbol boxes align — every member's pin-box
+      left edge on one column line, its top edge on one row line (designer 2026-12-15) — filled in signal
+      order left to right, then down, roughly rectangular and preferring the landscape shape (guideline
+      6c); the column pitch pays for the labels hanging past the boxes on both sides (one member's right
+      overhang + the next member's left overhang + edge_gap), rows by row_gap. The arrays cascade from the
+      top-left of the free area, on the first port's line, each starting group_gap below the previous one,
+      so no corner is left unfilled. A group whose array would come within clearance of another block's
+      box, an earlier array or the port column tries bounded shifts (right, down, diagonal, twice right)
+      and is left as it is only if none is clear (wire ends sharing a coordinate merge into one node in
+      the netlists). It runs after tools/place.py has placed the blocks and before the four finishing
+      fixes (step 4b), so the array is the beginning point they and the designer continue from.
+    params: {group_gap: 50, edge_gap: 30, row_gap: 30, head: 60, min_count: 2, clearance: 30, classes: [inst, driver]}
+    # members are placed per pair, cumulatively: each starts exactly edge_gap past its predecessor's right
+    # edge, each row row_gap plus the name-row allowance below the previous row's tallest box — arrays no
+    # larger than necessary (item 7 / 15.8 compactness, designer 2026-12-15); edge_gap 30 is the floor that
+    # keeps label edges apart once the pads and the name row are accounted
+    # group_gap 50g between similar groups (designer 2026-12-15); the pitches derive from the measured
+    # label overhangs, so nothing overlaps whatever the label lengths
+    status: todo       # post-placement pass in tools/fix_in_place.py (rule_array_by_class); not applied until enforced
+    why: designer 2026-12-15 (like components kept together in arrays, as a beginning point)
+
+  - id: reconnect-stubs
+    rule: >-
+      A pin whose component is empty takes the nearest unclaimed stub wire whose end lies within stub_tol
+      (the drawing left it detached: KM_COEFF_GEN5's registers, the D[n] stub 40g off the QP pin, so the
+      netlist carried a dangling net*_k and the named bus drove nothing); that whole floating component is
+      translated so the stub end sits exactly on the pin and the pin takes the stub's net. Step 2b, the
+      first geometry step, after the pin phase and before any placement, so the baseline and the netlist
+      gate see the repaired connectivity; a schematic that fails to netlist stops the tool (exit 2).
+      Internal nets only: the parents connect by the cell's pin names, which do not move.
+    status: enforced   # step 2b in tools/fix_in_place.py (reconnect_stubs), applied on every run
+    why: >-
+      designer 2026-12-15, screenshot of the KM_COEFF_GEN5 work copy ('disastrous'), then the process rule:
+      check and correct unconnected stubs first, netlist as a gate, placements verified by an unchanged
+      netlist; the attachment check (step 4v) verifies every move as well
+
+  - id: keep-frame-clear
+    rule: >-
+      The process order before any grouping or placement begins (designer 2026-12-15): the title bar is
+      placed first and never moves, the pin phase places the pins next, and then every unit — classification,
+      driver set, peripheral or singleton — whose graphical box touches the title band or the pin column is
+      translated by the least amount that clears both (down first, then right), in sweeps until nothing
+      overlaps; the grouping rules then start from an overlap-free sheet.
+    params: {sep: 30, max_move: 2000}
+    status: enforced   # first pass of step 4b in tools/fix_in_place.py (rule_keep_frame_clear)
+    why: designer 2026-12-15 — "before placing or moving groups, first place the title bar, and then place
+         the pins, and then if necessary move the other groups so they don't overlap ... start with no
+         overlap"
+
+  - id: close-gaps
+    rule: >-
+      The last pass of step 4b (designer 2026-12-15): check for empty space and move groups to minimise it.
+      Every classification AND every singleton stays where place.py put it but slides, as one rigid unit
+      (its internal lattice kept), left and up as far as a margin around every box against all other units
+      and the reserved port column and title band allows; up-and-left is tried first and left-then-up only
+      when that cannot move the unit (designer 2026-12-15), so units migrate toward the top-left and fill
+      the open space instead of freezing behind whatever blocks one ray. Smallest unit first (a lone block
+      claims its hole before the arrays seat against their margins), one pass.
+    params: {margin: 50, max_slide: 1500, fallback_sep: 30}
+    # fallback_sep 30g: even a wedged unit may slide only until its edges are 30g from its neighbour's
+    # (designer 2026-12-15: label edges must keep at least 30g); later units keep the full margin
+    status: todo       # post-placement pass in tools/fix_in_place.py (rule_close_gaps); not applied until enforced
+    why: >-
+      designer 2026-12-15, after.png of KM_COEFF_GEN5 — X2 stranded mid-sheet and the CLA24 array shifted
+      far right while empty space stayed open
+
+  - id: check-spacing
+    rule: >-
+      The last pass of step 4b (designer 2026-12-15): after every group move has been made, every pair of
+      blocks is re-measured with the padded label extents and any pair whose separating edge distance falls
+      below min_gap, or that intersects, is reported — the post-move spacing look the precomputed clash
+      tests cannot give on their own.
+    params: {min_gap: 30}
+    status: enforced   # last pass of step 4b in tools/fix_in_place.py (rule_check_spacing)
+    why: >-
+      designer 2026-12-15 — X2 and CLA24 landed with their labels closer than 30g because nothing
+      re-measured the spacing after the moves
+
+  - id: group-by-kind-chain
+    rule: >-
+      Group by kind and chain first: a single column of a chain is a vertical group (guideline 6c),
+      whatever its aspect score. The carry-save rows CSA0..CSA3 are one group (same kind, one chain)
+      and go as a landscape grid, with the input-side block centred above them.
+    status: review
+    why: designer 2026-12-01, KM_CS_MULT3 hand fix (item 15.10x)
+
+  - id: benches-labels-only
+    rule: >-
+      Benches and hand-drawn layouts are fixed with --labels-only (label compaction and the detached-stub
+      repair of step 2b; no block moves); their recorders stay right of the DUT and top-aligned with it
+      (item 16iii), which place.py does not enforce yet.
+    status: review
+    why: designer 2026-12-10, first used on km_tb_lib TST_CMPLX_FLTR3E
+
+  - id: designer-continues
+    rule: >-
+      After the tool runs, the designer continues by hand from the fixed cell; the tool fixes the
+      cell "mostly ... automatically" and does not claim the layout is final.
+    status: review
+    why: designer 2026-11-29

@@ -1,0 +1,580 @@
+program: lib/xsch_items.py
+analyzed: '2026-12-20'
+machine: g23
+model: sonnet
+source: c50ddd5d7d2a
+complete: true
+overview: |-
+  The program reads schematics (circuit drawings) made with xschem, a schematic drawing program. It takes one `.sch` schematic file or a folder of them.
+  From each file it derives "items": the instances (symbols placed in the drawing), their pins (connection points) and the wires.
+  It checks for faults such as loose wire ends, unconnected labels (tags that name a signal) and ports (the drawing's outside connections), and missing symbol files.
+  It prints what it finds. For a folder it prints totals and writes a report.
+  On request it moves stubs (short detached pieces of wire) back onto their pins, keeps a copy of the old file and writes the new one.
+overview_check: e79182a08259
+lines:
+  1: setup
+  23: find_symbol
+  31: load_symbol
+  52: place
+  61: derive
+  80: on_wire
+  88: dangling
+  102: floating
+  117: bits
+  137: ranges
+  155: sort_floating
+  169: groups
+  184: touches
+  189: detached
+  210: stub_moves
+  254: whole_moves
+  268: clear
+  288: shifted
+  298: apply_moves
+  310: width
+  324: copies
+  329: pin_nets
+  346: width_faults
+  356: stale_labs
+  374: reaching
+  390: dead_ports
+  404: shorts
+  419: duplicates
+  429: zero_wires
+  434: nearest
+  443: check_file
+  444: check_file/1
+  476: check_file/2
+  510: stub_lines
+  516: write_fix
+  541: check_tree
+  542: check_tree/1
+  553: check_tree/2
+  585: check_tree/3
+  610: run
+  618: main
+  653: setup#2
+tasks:
+  setup:
+    lines: 1-20
+    hash: 0bab9f09654c
+    summary: Imports libraries and helper modules, loads settings, and defines a text-filling shortcut.
+    check: 57fe06b6fb55
+    text: |-
+      The opening text says the program derives items from xschem schematics. Xschem is a schematic (circuit drawing) program. The items are the instances (symbols placed in the drawing), their pins (connection points) and the wires.
+      Standard modules are imported for command-line options (argparse), counting tools (collections), text pattern matching (re), system access (sys), timing (time), result caching (cache, which remembers a function's earlier results), file paths (Path) and filling in text templates (Template).
+      `yaml` reads and writes YAML, a plain text format for structured data such as settings.
+      The `lib` folder under the current working folder is added to the places Python searches for modules. This is why the program is run from the project root (its top folder).
+      Three modules are then imported under short names: `sbs` (step_by_step) shows the steps and runs the debugger (a tool for pausing and inspecting a program), `xp` (xsch_parser) reads schematic records, and `xs` (xsch_skip) decides which files to skip.
+      `CFG` (configuration) holds the settings read from the YAML file with the same name as this program. Later code takes message texts, the report path, the library folder and the example from it.
+      `setTmplt` fills the `$` placeholders of a template text with values from a dictionary. It is used to build printed messages.
+  find_symbol:
+    lines: 23-28
+    hash: 2aa078845124
+    summary: Finds a symbol's file in the configured search folders.
+    check: e7f886fe49bc
+    text: |-
+      The input is a symbol name such as `devices/ipin.sym`. A symbol is the reusable drawing of a part, stored in its own file.
+      The routine tries each folder of the `search_path` setting, in order.
+      It joins the folder and the name, and returns the first path that is an existing file.
+      If no folder has the file, it returns `None`.
+  load_symbol:
+    lines: 31-49
+    hash: 7f722cb9c8d6
+    summary: Reads a symbol file's kind and the positions of its pins.
+    check: 4353d3c78092
+    text: |-
+      The input is the path of a symbol file. The result is remembered (cached), so asking again for the same path does not reread the file.
+      If the parser judges the text `foreign`, `unsupported` or `error`, the routine returns the kind `unreadable` and no pins.
+      Otherwise it splits the text into records.
+      It takes the `type=` value of the first K record (the symbol's property block). The `kinds` setting turns this type into a kind, such as port or label. An unlisted or missing type gives `instance`, an ordinary part.
+      Pins are the B records (boxes) on the configured pin layer (drawing layer).
+      For each such box it takes the `name` property and the centre of the box.
+      It returns the kind and the pins as (name, x, y) entries.
+  place:
+    lines: 52-58
+    hash: 6a4a9ae7649f
+    summary: Moves a symbol's point to its place in the schematic.
+    check: 690b939536aa
+    text: |-
+      The inputs are a point (x, y) inside a symbol and the instance record, which holds flip, rotation and position.
+      If flip is set, the point is first mirrored by negating x.
+      It is then rotated by 0 to 3 quarter turns, as `rot` says.
+      Last, the instance's x and y position is added.
+      The result is the point's coordinates in the schematic.
+  derive:
+    lines: 61-77
+    hash: 1e77f3d54b9f
+    summary: Turns a schematic's text into its instances, pins and wires.
+    check: 0d2ed80d2587
+    text: |-
+      The input is the text of a schematic, which the parser splits into records.
+      For each C record (a placed instance), it looks for the symbol file and loads its kind and pins.
+      A symbol that is not found is noted as missing. That instance gets the kind `instance` and no pins. An unreadable symbol is also noted in the missing list.
+      Each pin is moved to its place in the schematic with `place`.
+      For each instance it stores the kind, name, `lab` (the signal name written on a label or port), symbol, pins and record number.
+      From the N records (wires) it collects each wire's two end points, its file line with its text, and its record number.
+      It also counts instances by kind, but does not return these counts.
+      It returns a dictionary with the instances, wires, wire texts, wire record numbers, missing symbols and all records.
+  on_wire:
+    lines: 80-85
+    hash: 8ea67785f355
+    summary: Tells whether a point lies on a wire.
+    check: 7e9b996e2b6c
+    text: |-
+      The inputs are a point and a wire, given by its two end points.
+      It computes the cross product, a number that is zero when the point is in line with the wire.
+      It also checks that the point is within the x and y limits of the two ends.
+      It returns 1 if both tests pass, and 0 if not. The ends count as part of the wire.
+  dangling:
+    lines: 88-99
+    hash: 17110037971a
+    summary: Lists wire ends that touch no pin and no other wire.
+    check: 4cb0923012cb
+    text: |-
+      The input is `found`, the dictionary made by `derive`.
+      It collects all pin positions, rounded to three decimals.
+      It lists both ends of every wire, each with its wire number.
+      An end is connected if, rounded the same way, it is at a pin position. It is also connected if it lies on any other wire.
+      All other ends are returned as (x, y, wire number). These are loose ends, which in a well-drawn schematic should be rare.
+  floating:
+    lines: 102-114
+    hash: 0c70b9627019
+    summary: Lists pins that touch no wire and no other pin.
+    check: f3c272d9ec02
+    text: |-
+      The input is the derived items in `found`.
+      It first counts how many pins sit at each position, rounded to three decimals.
+      Then it looks at every pin of every instance. Labels and ports have pins too.
+      A pin is connected if another pin shares its position, or if it lies on a wire.
+      Each other pin is returned as (kind, instance name, pin name, x, y, lab).
+      The routine also counts the floating labels and ports, but does not use or return that count. Sorting out faults is left to the caller.
+  bits:
+    lines: 117-134
+    hash: 1095c795115d
+    summary: Expands a label's name into the single signals it stands for.
+    check: 1a629f997f46
+    text: |-
+      The input is a name such as `A[2:0],2*CLK`. A net is one electrical signal.
+      The name is split at commas. A leading repeat count such as `2*` is removed, so copies count only once.
+      Each part is cut into plain text and ranges such as `[2:0]`. A range may also give a step, as a third number.
+      Plain text is added to every name built so far.
+      A range makes one new name per index, counting from its first number toward its second. With several ranges, the first one is outermost.
+      The result is a set of all non-empty names.
+  ranges:
+    lines: 137-152
+    hash: 4f342dab7d15
+    summary: Writes a set of single signals back in short range form.
+    check: 0d4fbdd95ceb
+    text: |-
+      This is roughly the reverse of `bits`, used for report lines.
+      The input is a set of net names. Names ending in `[number]` are grouped by the text before it, called the bus name.
+      The bus names are handled in alphabetical order.
+      A name that also occurs without an index is written plain first.
+      The indexes are sorted from high to low, and neighbouring numbers are joined into runs.
+      Each run is written as `name[hi:lo]`, or as `name[n]` for a single number.
+      The output is one text with the pieces separated by commas.
+  sort_floating:
+    lines: 155-166
+    hash: 82dc24de7f51
+    summary: Sorts unconnected pins into faults, joined by name, and open.
+    check: 50d383a5bea8
+    text: |-
+      The inputs are the derived items and the list of floating pins from `floating`.
+      It notes the instance names of the floating labels and ports.
+      It then collects all nets named by the other labels and ports, those whose names are not in that list.
+      A floating pin that is not a label or port goes to the open list.
+      A floating label or port goes to the joined list if all its nets are among those collected. This works because xschem joins equal names.
+      Otherwise it is a fault. The nets named nowhere else are added to its entry in short range form.
+      It returns the three lists: faults, joined and open.
+  groups:
+    lines: 169-181
+    hash: 450a8e5404f9
+    summary: Joins touching wires into groups.
+    check: 0ebbcbe5ffe0
+    text: |-
+      The input is the derived items, of which only the wires are used.
+      At the start each wire is its own group.
+      The groups are tracked with a "union-find": each wire points to another wire of its group, and following the pointers leads to one representative.
+      For every pair of different wires, if an end of the first lies on the second, their two groups are merged.
+      It returns a list of sets of wire numbers, one set per group.
+      A wire that only crosses another, with no end on it, does not join it here.
+  touches:
+    lines: 184-186
+    hash: 6155493be799
+    summary: Tells whether a point lies on any of some wires.
+    check: 8b68eb65ded0
+    text: |-
+      The inputs are a list of wires and a point.
+      It tests each wire with `on_wire`.
+      It returns 1 if any wire holds the point, and 0 if none does.
+  detached:
+    lines: 189-207
+    hash: 1b3f15324cd7
+    summary: Finds short wire groups cut off from all instance pins.
+    check: 753b1648352c
+    text: |-
+      The inputs are the derived items and the loose wire ends from `dangling`.
+      It takes the pins of ordinary instances only (kind `instance`), so label and port pins do not count.
+      It then looks at each group of connected wires from `groups`.
+      The group's length is the sum of the horizontal and vertical extents of its wires.
+      A group is skipped if it touches an instance pin, has no loose end, or is longer than the `max_length` setting for stubs.
+      For each remaining group, called a detached stub, it finds the labels and ports with a pin on its wires.
+      It returns a list of (wire numbers, loose ends, label and port numbers).
+  stub_moves:
+    lines: 210-251
+    hash: 059a099964d3
+    summary: Proposes moves that put accidentally shifted stubs back onto open pins.
+    check: a77d074c56d7
+    text: |-
+      The inputs are the derived items, the loose ends and the floating pins. Open pins are the floating pins that are not labels or ports.
+      Instances with a label whose net count does not fit a pin (from `width_faults`) get no moves.
+      For each other open pin, every detached stub is tried. Its labels' net counts must equal the pin's width (its number of nets), or that width times the instance's number of copies.
+      Each loose end gives a shift (dx, dy) onto the pin. The shift must be within the `max_move` setting, and `clear` must accept it, so that nothing unintended gets connected.
+      `clear` gives a score: 1, plus 1 for each floating label the moved stub would join.
+      For each instance, scores are added up per shift and the highest one is chosen. A tie for first place makes the instance's candidate pins "unsure".
+      With the chosen shift, a pin with several stubs, or a stub with several pins, is unsure. A stub claimed by more than one move, even across instances, is also unsure.
+      It returns the kept moves, as (instance, pin, dx, dy, wire numbers, label numbers), and the sorted unsure (instance, pin) pairs. These pairs include the open pins of the skipped instances.
+  whole_moves:
+    lines: 254-265
+    hash: 2e702ccc0e4e
+    summary: Spots stub moves that really mean one whole instance was moved.
+    check: ea7606f37698
+    text: |-
+      Input is `found` (the data derived from the schematic) and `moves`, the proposed stub moves. An instance is a symbol placed in the drawing. A pin is its connection point. A stub is a short detached piece of wire.
+      The moves are first grouped by instance name, the first field of each move.
+      For each group, the matching instance is looked up, and the different shifts (x and y distances) are collected.
+      It counts as a moved instance if there is one move per pin, there is more than one pin, and all shifts are equal.
+      Then the instance is noted for moving back, by the negated shift, with the position of its record in the file (`at`). Its stub moves are dropped.
+      All other moves are kept unchanged.
+      It returns two lists: the remaining stub moves and the instance moves.
+  clear:
+    lines: 268-285
+    hash: 756e27e3d15d
+    summary: Checks whether a stub can be shifted without making wrong connections.
+    check: 59cf9f3e2476
+    text: |-
+      Inputs are `found` (the derived schematic data), the stub's wire numbers `g`, the shift `dx`, `dy`, the intended `pin` position, the numbers of the stub's own labels `names`, and `floats`, names of unconnected labels. A label is a tag naming a signal. A port is an outside connection of the drawing.
+      It makes shifted copies of the stub's wires and collects all other wires.
+      It then looks at every pin (connection point) that a shifted wire touches.
+      It returns 0 if that pin belongs to an ordinary instance (placed symbol) and is not at the intended position.
+      It also returns 0 for a label or port that is neither the stub's own nor named in `floats`.
+      Each touched label or port that is not its own, but is in `floats`, is counted as a join.
+      It returns 0 if an end of a shifted wire touches another wire, or an end of another wire touches a shifted one.
+      Otherwise it returns 1 plus the number of joins, so a nonzero result means the move is allowed.
+  shifted:
+    lines: 288-295
+    hash: 11dbb74ef4c5
+    summary: Rewrites one file record with its position shifted.
+    check: 945a4263a65d
+    text: |-
+      Inputs are the record's original text `raw`, its type `rec`, the shift `dx`, `dy`, and `item`, the record's read values. A record is one entry in the schematic file.
+      For type `N` (a wire), the shift is added to the x and y of both ends.
+      The four new numbers replace the old ones, using a regular expression (a text search pattern).
+      For any other type, the shift is added to the single x and y position. In the calls shown here this is a `C` record (a placed symbol).
+      The two numbers after the symbol name in braces are replaced.
+      Numbers are written in Python's short `g` format. The rest of the text stays the same.
+      It returns the new text.
+  apply_moves:
+    lines: 298-307
+    hash: 63def7d07f38
+    summary: Builds the schematic's new text with all moves applied.
+    check: e7d37f0cd5c6
+    text: |-
+      Inputs are `found` (the derived schematic data), the stub `moves` and the `whole` instance moves.
+      It first copies the original text of every record (file entry) into a list.
+      For each instance move, it shifts that instance's record. An instance is a symbol placed in the drawing.
+      For each stub move, it finds the records of the stub's wires and of its labels (tags naming a signal).
+      Each of those records is shifted by the move's distances, using `shifted`.
+      It joins all record texts and returns them as one string.
+      It does not write any file here.
+  width:
+    lines: 310-321
+    hash: a326497ab16e
+    summary: Counts how many signals a name stands for, repeats included.
+    check: 99333959e53b
+    text: |-
+      Input is a label name `lab`. A net is one electrically connected signal.
+      The name is split at commas, and spaces around each part are removed.
+      A leading multiplier such as `2*` gives the number of repeats. Without it, the number is 1.
+      Each range in the rest, `[high:low]` or `[high:low:step]`, gives a count: the distance between the limits, divided by the step (1 if absent), rounded down, plus 1.
+      Several ranges in one part multiply. A part without a range counts as 1.
+      Each part adds its repeats times its range count to the total, which is returned.
+      For example, `A[2:0],2*CLK` gives 5, and `D[15:0][7]` gives 16.
+  copies:
+    lines: 324-326
+    hash: d65c84454f72
+    summary: Counts how many copies an instance name stands for.
+    check: 9095a1386c98
+    text: |-
+      Input is the name of an instance (a symbol placed in the drawing).
+      An array instance is one symbol that stands for several copies, named with a range.
+      It passes the name to `width` and returns that count.
+      For example, `BFR[0:3]` gives 4 and `X1` gives 1.
+  pin_nets:
+    lines: 329-343
+    hash: e17e8c0e196c
+    summary: Lists, for each instance pin, the labels and ports connected to it.
+    check: e69c285c974d
+    text: |-
+      Input is `found`, the derived schematic data. A pin is a connection point. A label is a tag naming a signal. A port is an outside connection of the drawing.
+      It first joins touching wires into groups.
+      It then visits every pin of every ordinary instance (placed symbol).
+      For each pin, it collects the wires of any group that touches the pin.
+      It then finds the labels and ports that sit on the pin itself or touch those wires.
+      Each pin gives one entry: instance name, pin name, position, the pin's width (signal count), the instance's copy count, and the found labels.
+      Each found label is given as its number and its signal name.
+      The list of entries is returned.
+  width_faults:
+    lines: 346-353
+    hash: 6617460e3b60
+    summary: Finds labels whose signal count does not fit the connected pin.
+    check: aeca7193e7f6
+    text: |-
+      Input is `found`, the derived schematic data.
+      It takes each instance pin and its connected labels and ports from `pin_nets`. A label is a tag naming a signal, and a port is an outside connection.
+      For each one, it counts the signals in its name with `width`.
+      The count is accepted if it equals the pin's width (its signal count), or that width times the instance's number of copies.
+      Otherwise an entry is added with the instance, pin, position, pin width, copies, label name and label count.
+      It returns these entries. This catches, for example, labels placed one pin off.
+  stale_labs:
+    lines: 356-371
+    hash: 4c5de27e453d
+    summary: Finds wires carrying an outdated note of their signal name.
+    check: bfaa83c65621
+    text: |-
+      Input is `found`, the derived schematic data. A wire's `lab=` entry is a note of its signal name that xschem writes when saving.
+      It goes through each group of touching wires.
+      It collects the names of the labels (signal name tags) and ports (outside connections) on the group.
+      A group with none is skipped.
+      For each wire in the group, it reads the `lab=` note from the wire's properties.
+      If there is a note and it matches none of the names, it records the file line, the wire's text and the group's names.
+      It returns this list. These are only warnings, because xschem ignores the note when it builds the netlist (the list of connections).
+  reaching:
+    lines: 374-387
+    hash: d7e69a674e4d
+    summary: Collects the single signals that reach an instance pin.
+    check: 08caae2229f5
+    text: |-
+      Input is `found`, the derived schematic data. An instance is a placed symbol, and a pin is its connection point.
+      It collects the positions of all pins of ordinary instances.
+      It groups touching wires and keeps only the groups that touch one of those pins.
+      It then checks each label (signal name tag) and port (outside connection).
+      If it sits on an instance pin, or touches a kept group, its name is expanded into single signals with `bits`.
+      Those signals are added to a set, which is returned.
+      A signal counts even if only one of the labels or ports naming it is connected this way.
+  dead_ports:
+    lines: 390-401
+    hash: f9b2b2649216
+    summary: Finds ports with signals that reach no instance pin.
+    check: 32970c3fea16
+    text: |-
+      Input is `found`, the derived schematic data. A port is an outside connection of the drawing.
+      It first gets the set of signals that do reach a pin, using `reaching`.
+      For each port, it expands the name into single signals and removes those in that set.
+      If any remain, it records the port's name, signal name, position and the lost signals written as short ranges.
+      It also records a flag: 1 if all the port's signals are lost, otherwise 0.
+      It returns this list. A fully lost port is a fault. A partly lost one is a warning, since some bits of a bus (several signals under one name) may be unused on purpose.
+  shorts:
+    lines: 404-416
+    hash: de98888afe9d
+    summary: Finds connected wires that carry names of different signals.
+    check: 10faad56c281
+    text: |-
+      Input is `found`, the derived schematic data.
+      It goes through each group of touching wires.
+      It collects the labels (signal name tags) and ports (outside connections) that touch the group.
+      Each of their names is expanded into its set of single signals with `bits`.
+      If the group holds more than one different set, it records the names, sorted and joined, and the position of the first label or port found.
+      It returns this list.
+      These are warnings: xschem merges them into one net (connected signal), which is a short if they were meant to be separate.
+  duplicates:
+    lines: 419-426
+    hash: 8a8e544886e5
+    summary: Finds names that are used more than once.
+    check: e0dc9f8f5ea4
+    text: |-
+      Input is `found`, the derived schematic data.
+      It makes three separate counts: instances (placed symbols) by instance name, ports (outside connections) by signal name, and labels (signal name tags) by instance name.
+      Empty names are skipped.
+      Each name counted more than once is recorded as kind, name and number of uses, sorted by name within each kind.
+      It returns this list.
+      Repeated instances or ports are faults. Repeated labels are only a warning, since the netlist (list of connections) is unaffected.
+  zero_wires:
+    lines: 429-431
+    hash: 262b57b603bb
+    summary: Lists wires whose two ends are the same point.
+    check: 35214b2cdd5b
+    text: |-
+      Input is `found`, the derived schematic data.
+      It compares the start and end point of every wire.
+      For each wire where they are equal, it returns that wire's stored record, which holds its file line and text.
+      Such wires mean nothing, and xschem drops them when it writes the file.
+  nearest:
+    lines: 434-440
+    hash: 95a3f52efbea
+    summary: Describes the closest instance pin to a given point.
+    check: 6147e3e162a7
+    text: |-
+      Inputs are a position `x`, `y` and `found`, the derived schematic data.
+      It lists all pins (connection points) of ordinary instances (placed symbols), leaving out any exactly at that position.
+      The distance to each is the horizontal difference plus the vertical difference.
+      If there are no such pins, it returns the text `none`.
+      Otherwise it picks the smallest distance. Ties are settled by instance name, then pin name, then position.
+      It fills a text template from the settings with the instance, pin, position and distance, and returns it.
+      This suggests in a report where a stub (short detached wire) probably belongs.
+  check_file:
+    lines: 443-507
+    hash: ad7bf7c5110a
+    summary: Checks one schematic, prints its problems, and optionally repairs shifted stubs.
+    check: fbec6dea9ae3
+    text: |-
+      Inputs are `path`, the location of one schematic (circuit drawing) file, and `fix`, a yes/no switch that is off by default.
+      The purpose is a design rule check, which means an automatic search for drawing mistakes.
+      It prints what it finds and normally returns 1 if there are counted faults, or 0 if not.
+      It returns 1 early if the file is missing or cannot be read by the parser (the part that decodes the file).
+      Part 1 loads the file, finds loose ends and unconnected pins, proposes repairs and, if asked, hands over to `write_fix`.
+      Part 2 runs the other checks, builds the messages, counts the faults and prints everything.
+  check_file/1:
+    lines: 443-475
+    hash: '989497160010'
+    summary: Loads the schematic, finds connection problems and proposes or applies repairs.
+    check: 587750aa6b4f
+    text: |-
+      `T` holds the message texts from `CFG`, the program's settings.
+      If `path` is not a file, it is looked for under the folder set as `lib_root`. If it is still not found, a message is printed and 1 is returned.
+      The file is read as text. `surrogateescape` keeps bytes that are not valid text, so they can be written back unchanged.
+      The parser gives a verdict (its judgement of the file). For "foreign", "unsupported" or "error", the reason is printed and 1 is returned.
+      `derive` turns the text into instances (symbols placed in the drawing), their pins (connection points) and wires.
+      `dangling` finds loose wire ends. `floating` finds pins that touch no wire and no other pin.
+      `stub_moves` proposes moving stubs (short detached pieces of wire) back onto pins, and also lists unsure cases.
+      `whole_moves` picks out moves that really mean a whole instance was shifted.
+      If `fix` is on and there is any move, the result of `write_fix` is returned and the rest is skipped.
+  check_file/2:
+    lines: 476-507
+    hash: f97935366bd6
+    summary: Runs the remaining checks, counts faults, prints the results and returns status.
+    check: 94f26e71e8d5
+    text: |-
+      `sort_floating` splits the unconnected pins into faults, pins joined by name, and open instance pins.
+      Further checks look for signal count mismatches and outdated signal notes on wires. They also look for dead ports (ports whose signals reach no instance pin). A port is an outside connection of the drawing.
+      They also find shorts (connected wires naming different signals), repeated names and zero-length wires.
+      One message line is built for each missing symbol file, loose end and finding. A label is a tag that names a signal.
+      The fault count adds missing symbols, loose ends, unconnected-pin faults, count mismatches, fully dead ports and repeated names other than labels.
+      Shorts, zero-length wires, outdated notes, partly dead ports, repeated labels, joined pins and open pins are printed but not counted.
+      A heading with the file, fault count, joined count and open count is printed first, then the message lines.
+      Then come the possible whole-instance moves, the possible stub moves and the unsure cases.
+      It returns 1 if the fault count is above zero, otherwise 0. So a file whose only problem is a short returns 0.
+  stub_lines:
+    lines: 510-513
+    hash: ae0908e0226d
+    summary: Lists the file line numbers belonging to one stub, as text.
+    check: 30cfceb3b105
+    text: |-
+      Inputs are the derived data `found`, the stub's wire numbers `wires` and its attached items `names`, given as instance numbers.
+      For each wire, it takes the file line stored in that wire's record.
+      For each attached instance, it looks up the matching item and takes its line.
+      It sorts all these line numbers and joins them with commas, so a report can show where the stub is in the file.
+  write_fix:
+    lines: 516-538
+    hash: 06c5326fac2b
+    summary: Applies the proposed moves safely, saves a backup and rechecks the file.
+    check: 96043ef0596c
+    text: |-
+      Inputs are the file path, its old text, the derived data, the stub moves and the whole-instance moves.
+      `apply_moves` builds the new text. It is then derived again to see which pins are still unconnected.
+      A stub move is bad if its pin is still unconnected. A whole-instance move is bad if any pin of that instance is still unconnected.
+      If there is a bad move, or the parser rejects the new text, a failure message is printed and 1 is returned. Nothing is written.
+      Otherwise the old text is saved in the `fix_folder` folder, under the file's name plus date and time. The folder is created if needed.
+      The new text then replaces the schematic.
+      It prints each whole-instance move, each stub move and where the backup is.
+      Finally it runs `check_file` again without fixing, and returns that result.
+  check_tree:
+    lines: 541-607
+    hash: 9e69323b3b6a
+    summary: Checks every schematic under a folder, prints totals and writes a report.
+    check: d8e7bc87eb21
+    text: |-
+      The input is `root`, a folder. The purpose is to find faults across all `.sch` (schematic) files in it and its subfolders.
+      First, it lists the files, leaves out the skipped ones and prepares empty counters and lists.
+      Second, it goes through each file, derives its items, runs the checks and adds up the results.
+      Third, it totals the results, prints a summary and writes the report in YAML (a plain text data format).
+      It returns the report's contents as a dictionary.
+  check_tree/1:
+    lines: 541-552
+    hash: 0424b591b5f3
+    summary: Selects the schematics to check and prepares the counters and lists.
+    check: 6efc3262c0e2
+    text: |-
+      The start time `t0` is noted, so the run can be timed later.
+      `every` becomes the sorted list of all files ending in `.sch` under `root`, including subfolders.
+      `xs.refresh()` supplies the skip information, stored in `skip`.
+      `files` keeps only the files that `xs.skipped` does not mark as skipped.
+      `held` collects the keys (identifiers given by `xs.key_of`) of the skipped files. As a set, it holds each key once.
+      A message from the `xsch_skip` settings is printed with the number of those keys.
+      Number counters start at zero: instances, wire ends, open pins, pins joined by name, and stale wire labels (outdated notes of a wire's signal name). `stale_files` starts as an empty list.
+      `more` holds results for dead ports (drawing connections whose signals reach no instance pin), shorts (connected wires naming different signals), duplicate names and zero-length wires.
+      Finally, empty containers are made for missing symbols, files with loose wire ends, files with unconnected labels or ports, and unread files. A label is a tag that names a signal.
+  check_tree/2:
+    lines: 553-584
+    hash: 21a94caabbc3
+    summary: Examines each file and adds its findings to the totals.
+    check: 1435fe9bbee6
+    text: |-
+      Each file is read as text. If the parser's verdict is "foreign", "unsupported" or "error", the file is noted as unread and skipped.
+      `derive` builds its instances, pins and wires. Loose wire ends and unconnected pins are found and the pins are sorted into faults, joined and open.
+      Open pins, joined pins and outdated wire notes are counted. Files with such notes are listed.
+      For dead ports (their signals reach no instance pin), fully dead ones are listed per file. Partly dead ones are only counted.
+      Shorts (connected wires naming different signals) are listed per file.
+      Repeated names other than labels are listed per file. Repeated labels and zero-length wires are only counted.
+      Instances are counted, and wire ends are counted as two per wire.
+      Each missing symbol is tallied. Files with loose ends or unconnected-pin faults are listed with their counts.
+      Unlike `check_file`, this does not check signal counts or propose stub moves.
+  check_tree/3:
+    lines: 585-607
+    hash: 0b680903dbdf
+    summary: Totals the results, prints a summary and saves the report.
+    check: 864e772eab96
+    text: |-
+      It adds up the loose ends and the unconnected label and port faults, and works out the elapsed seconds.
+      It prints a summary text filled with the file count, time and totals.
+      The report path comes from the settings, and its folder is created if needed.
+      It builds "worst files" lists, highest count first, for loose ends and unconnected labels or ports.
+      The report data also holds the counts, unread files, missing symbols and similar lists for outdated notes and dead ports.
+      These worst lists are cut to the `report_files` setting. The lists of shorts and repeated names are complete.
+      The data is written as YAML (a readable text format for data), keeping the order of its entries.
+      It prints where the report is and returns the data.
+  run:
+    lines: 610-615
+    hash: d1402f463b1c
+    summary: Derives one schematic and finds its loose ends and unconnected pins.
+    check: 9fa0e336eaa8
+    text: |-
+      The input is the text of one schematic.
+      `derive` turns it into instances, pins and wires.
+      `dangling` finds loose wire ends, and `floating` finds pins that touch nothing.
+      It returns all three results. `main` uses it as the example chain of steps to show or debug.
+  main:
+    lines: 618-650
+    hash: b8ed57a99f6d
+    summary: Reads the command line and chooses which kind of run to do.
+    check: 5560558f2e2e
+    text: |-
+      The inputs are command-line arguments: an optional path and the options `--check`, `--fix`, `--example`, `--debug` and `--stops`.
+      With `--check` or `--fix`, each named file is first passed to `xs.requested`. Then `check_file` checks each one, with repair of shifted stubs (short detached wire pieces) for `--fix` files.
+      The program then ends with the highest result as its exit status (the number a program hands back when it ends).
+      Otherwise, without `--debug` or `--example`, a missing path or a folder goes to `check_tree`. A missing path means the library folder from the settings. Its result is returned.
+      In all other cases one file is studied: the given path, or else the example file from the settings. Its text is read.
+      The `--stops` names are the functions where the debugger (a tool for pausing a program) should pause. A name not found among this file's functions ends the program with an error.
+      `run` derives the items and finds loose ends and unconnected pins. `sort_floating` sorts those pins, and the totals are collected in `end`.
+      `sbs.show_example` then shows every step. With `--debug`, `sbs.debug` also steps through `run`.
+      The cache (remembered results) of `load_symbol` is cleared before each of these runs, so symbol files are read afresh.
+  setup#2:
+    lines: 653-654
+    hash: abf59c67b9f1
+    summary: Starts the program when the file is run directly.
+    check: bcafa14fb8c0
+    text: |-
+      The test `__name__ == '__main__'` is true only when this file is run as a program.
+      In that case `main` is called, which reads the command line and does the work.
+      If another file imports this one, nothing is started, and its functions can be used on their own.

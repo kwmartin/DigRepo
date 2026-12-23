@@ -1,0 +1,32 @@
+# Texts of tools/bench_list.py (string.Template; a literal dollar sign is $$). Designer 2026-11-30: list every
+# test bench generated from CarrySave / SimLib YAMLs and say how to run it.
+simlib: /home/martin/IC_Design/Testbenches/NgSpice/SimLib
+std28_lib: /home/martin/.xschem/verilogParse/lib/std28_lib
+carrysave: /home/Dropbox/programming/Python/CarrySave
+kinds:
+  cell: cell bench (tools/arch_bench.py)
+  top: top bench (tools/arch_bench.py --top)
+  filter: filter bench (SimLib tools/dsp_schematic.py --testbench)
+fzf_header: 'type to fuzzy-search benches (name <- circuit [YAML]); Enter: print its entry; Esc: quit'
+head: |
+  Test benches generated from YAML ($n listed; SimLib $simlib/dsp/). Run each with:  sim BENCH
+  (alias: cd SimLib; vy run_sim_ui.py BENCH). Do not edit its inputs (docs/procedures/flow.md 3.8).
+entry: |
+
+  $bench   <- $cell   [$kind]
+      YAML:       $yaml
+      schematic:  $sch
+      stimulus:   $spec
+      run:        sim $bench
+      check:      $check
+check_struct: 'cd $carrysave && vy tools/arch_vectors.py compare $yaml $simlib/Testbenches/$bench/VerilogSpecs'
+check_filter: '$simlib/tools/plot_filter.sh $stem'
+present: 'present ($path)'
+absent: 'NOT generated yet ($path): vy tools/arch_bench.py $yaml SCRATCH_DIR'
+spec_verified: 'verified, $date ($path)'
+spec_unverified: 'present, no expected values ($path)'
+spec_absent: 'none ($path)'
+stale: 'YAML OUT OF DATE, the bench cannot be regenerated or checked from it: $err'
+broken: |
+
+  $yaml: cannot be read ($err)

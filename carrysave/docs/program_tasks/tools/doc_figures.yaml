@@ -1,0 +1,156 @@
+program: tools/doc_figures.py
+analyzed: '2026-12-17'
+machine: g23
+model: sonnet
+source: 2fee816f0fb9
+complete: true
+overview: |-
+  The program reads docs/figures.yaml, a YAML file (a plain-text settings format) that lists the figures. You can also give figure names and the options --remake and --show.
+  For each chosen figure, it makes the data file if it is missing or --remake is given.
+  It then plots the spectrum (signal strength at each frequency) of the data around its main tone (the intended sine wave).
+  It can join two figure images side by side.
+  It can also draw "panels" figures, which stack several spectra in one figure.
+  It writes image files and data files, and prints a message for each file it makes.
+overview_check: 67d6eab607b7
+lines:
+  1: setup
+  22: ldi_v2g
+  40: ldi_allwidth
+  51: analysis
+  60: generator
+  75: setup#2
+  78: spectrum
+  95: panels
+  127: main
+  162: pair
+  171: setup#3
+tasks:
+  setup:
+    lines: 1-19
+    hash: ada7c167d102
+    summary: Imports libraries, defines a text helper, and loads the figure settings.
+    check: df7c99b59a21
+    text: |-
+      The top text explains the use: run tools/doc_figures.py from the CarrySave root folder, optionally with figure names, --remake and --show.
+      The imports are math and sys, Path (file paths), Template (text with $name placeholders), numpy (np, number arrays) and yaml (reads YAML).
+      setTmplt(tmpl, dct) fills each $name in the text tmpl with the matching value from the dictionary dct.
+      ROOT is the current working folder. All project paths are built from it.
+      CFG holds the parsed contents of docs/figures.yaml. main uses it to decide what to draw.
+      TXT holds three message templates: "made" a data file, "wrote" an image, and "unknown" name.
+  ldi_v2g:
+    lines: 22-37
+    hash: 85466ee11e15
+    summary: Computes two output signals with a Python model of the LDI_RSNTR4 circuit.
+    check: 255a65c3d961
+    text: |-
+      Inputs are g (the number of guard bits, which are extra precision bits) and either P (samples per cycle) or case (a named setting).
+      It imports the model V from models/ldi_resonator. The model's settings give the sample count, how many start samples to skip, and the start values.
+      A case name starting with "p" means the rest of the name is P.
+      K4 is an integer that sets the tone frequency. With P it is 2 sin(pi/P) times 2^20, rounded. Otherwise it is the model's coefficient for the case at 28 bits, divided by 128 and rounded.
+      With k = K4/2^20, a second constant C is sqrt(1 - k^2/4) times 2^19, rounded.
+      The model V.v2g runs for the sample count plus the skipped samples, with both start values multiplied by 16.
+      Each of its first two outputs is divided by 16 and rounded down, and the start samples are dropped.
+      It returns the two columns, the tone frequency F = asin(k/2)/pi in cycles per sample, and a short description.
+  ldi_allwidth:
+    lines: 40-48
+    hash: f7988201b6a7
+    summary: Runs the reference loop with all arithmetic at one chosen bit width.
+    check: 8b12089f9a70
+    text: |-
+      Inputs are case (a named setting) and B (the number of bits).
+      The reference model ldi_reference_bbit gives the integer coefficient K for this case and width.
+      Its run function then produces two signals, XR and XQ. According to the description text, every add, subtract and multiply uses B-bit two's complement (the usual way to store signed integers), and products are rounded down.
+      The tone frequency is F = asin(K/2^B)/pi, in cycles per sample.
+      It returns the two signals as columns, F, and a short description naming K and B.
+  analysis:
+    lines: 51-57
+    hash: 16d006a3d560
+    summary: Gets a circuit's test output by running the project's analysis tool.
+    check: ae5646aaf7ac
+    text: |-
+      Inputs are the analysis name, the signal name and the tone frequency freq.
+      It runs tools/analyze.py on that name with the options --rerun, --check and --no-show, from the project root. The description text says this uses iVerilog (a circuit simulator) and takes minutes.
+      If the tool reports failure, an error is raised.
+      It then loads out/analysis/<name>/<signal>.txt as a table with at least two dimensions.
+      It returns the table, freq unchanged, and a short description.
+  generator:
+    lines: 60-72
+    hash: 02553cbbcd80
+    summary: Simulates the sine and cosine generator's netlist and collects its outputs.
+    check: cbb9ec890cd5
+    text: |-
+      Inputs are the netlist file (a description of the circuit's parts and wiring), frq (a 36-bit number setting the frequency), n samples, latency (delay in cycles) and bits (output width).
+      It sets the environment variable CARRYSAVE_SWIFT to 1, unless it is already set. It then loads the Struct class, which runs netlists.
+      The circuit runs for n plus latency + 2 cycles. FRQ stays constant, and INIT is 1 only in the first cycle.
+      The first latency + 2 results are dropped as start-up.
+      The outputs X0_ and Y0_ become two integer columns.
+      Values with the top bit set are turned into negative numbers by subtracting 2^bits (two's complement, the usual signed format).
+      It returns the columns, the tone frequency frq/2^36 in cycles per sample, and a short description.
+  setup#2:
+    lines: 75-75
+    hash: 95b8201c23f7
+    summary: Maps maker names to the four functions that produce data.
+    check: 06bc9681ede6
+    text: |-
+      The dictionary makers links the names ldi_v2g, ldi_allwidth, analysis and generator to the functions of the same names.
+      A figure's "make" entry in the settings file has a "maker" name. main and panels use this dictionary to find and call that function.
+  spectrum:
+    lines: 78-92
+    hash: f51627a2213e
+    summary: Splits a signal into its main tone and the remaining error spectrum.
+    check: 2c3bcb420287
+    text: |-
+      Inputs are two columns, X and Y, and the tone frequency F. They are combined into complex numbers X + jY, where j is the imaginary unit.
+      It builds a unit-size rotating wave at F. The average of the signal times the wave's conjugate (reversed rotation) gives a, the best least-squares fit of the tone's size and phase.
+      The fitted tone is subtracted, leaving the remainder. No window (tapering of the data) is applied.
+      Levels are given in dBc: decibels (dB, a logarithmic scale) relative to the tone's size.
+      An FFT (fast Fourier transform, which splits a signal into frequencies) with 4 times more points finds the largest remaining line, called the spur.
+      It returns the frequencies from -0.5 up to 0.5, and the remainder's level at each one. The tone itself is not in these levels.
+      It also returns the spur's level and frequency, the sample count, F, and the SNR (signal-to-noise ratio: tone power over average remainder power, in dB).
+  panels:
+    lines: 95-124
+    hash: 83211f4ae5e4
+    summary: Draws several spectra stacked in one figure and saves it.
+    check: 89be65a4a319
+    text: |-
+      Inputs are p, one "panels" entry of the settings, and plt, the plotting library.
+      For each panel, if the data file is missing or --remake is given, it merges the shared and panel "make" settings, calls the maker, saves the data as integers and prints a message.
+      It then loads the data and computes its spectrum. The tone frequency is always the panel's frq/2^36.
+      It creates one plot per panel, sharing the horizontal axis, with one overall title. The code expects at least two panels.
+      Each plot shows the remainder spectrum, a vertical line up to 0 at the tone, and a dashed line at the spur (largest error line) level.
+      It adds a title and a note with the results, sets limits, ticks and grid, hides the top and right borders, and prints a report line.
+      The note sits at the right edge if the tone is below 0.2, otherwise at the left edge.
+      Finally it labels the bottom axis, saves every file listed in p['files'], and closes the figure.
+  main:
+    lines: 127-159
+    hash: 5a1efa079261
+    summary: Chooses what to build, then draws figures, pairs and panel figures.
+    check: d4c0a47a41e6
+    text: |-
+      Command-line words not starting with "--" are names. With no names, everything is built.
+      It selects the pairs (two images to join). If a named pair lacks one of its source PNG files (PNG is an image format), that figure is added to the work list. Existing ones are not redrawn for the pair.
+      It prints a message for each unknown name.
+      It loads the plotting helper anal_functs and its texts, and tells it to use all samples. Without --show, it draws with no window.
+      For each figure, it calls the maker if --remake is given, the data file is missing, or no frequency "freq" is set.
+      The data file is written only if --remake is given or it is missing. A configured freq takes priority over the maker's value.
+      It then calls fit_plot to draw the spectrum to the figure's PNG, with its title, limits and optional zoom and source.
+      Last, it joins the selected pairs and draws the selected panel figures.
+  pair:
+    lines: 162-168
+    hash: 1b364b80837c
+    summary: Joins two figure images side by side into one PNG.
+    check: 945e13fd6340
+    text: |-
+      Inputs are the paths of the left image, the right image and the output, relative to the project root.
+      It opens both with PIL (an image library).
+      It makes a white image as wide as both together and as tall as the taller one.
+      It pastes the left image at the left and the right image beside it, with tops aligned.
+      It saves the result to the output path.
+  setup#3:
+    lines: 171-172
+    hash: ca1d766e1f08
+    summary: Starts main when the file is run as a script.
+    check: d6c68cc06eb8
+    text: |-
+      The check __name__ == '__main__' is true only when this file is run directly, not when it is imported.
+      In that case it calls main, which does all the work.

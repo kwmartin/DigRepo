@@ -1,0 +1,37 @@
+# KM_MX_2X24: the existing km_lib cell (O = SLCT ? A : B), pin for pin as drawn
+block: {name: KM_MX_2X24}
+inputs:
+  - {name: "SLCT", width: 1}
+  - {name: "B", width: 24}
+  - {name: "A", width: 24}
+outputs:
+  - {name: "O", width: 24}
+cells:
+  INV20_1X1: {sym: diglib28/sym/INV20_1X1.sym, model: inv}
+  KM_MXB4_3X1: {sym: km_lib/sym/KM_MXB4_3X1.sym, model: lut, inputs: ['SN', 'A', 'B'], table: {'OUT': 228}}
+instances:
+  - {name: BUF_0, cell: INV20_1X1, level: 1, pins: {"IN": "SLCT", "OUT": "SLCTN"}}
+  - {name: MUX_19, cell: KM_MXB4_3X1, level: 2, pins: {"SN": "SLCTN", "A": "A[19]", "B": "B[19]", "OUT": "O[19]"}}
+  - {name: MUX_20, cell: KM_MXB4_3X1, level: 2, pins: {"SN": "SLCTN", "A": "A[20]", "B": "B[20]", "OUT": "O[20]"}}
+  - {name: MUX_21, cell: KM_MXB4_3X1, level: 2, pins: {"SN": "SLCTN", "A": "A[21]", "B": "B[21]", "OUT": "O[21]"}}
+  - {name: MUX_22, cell: KM_MXB4_3X1, level: 2, pins: {"SN": "SLCTN", "A": "A[22]", "B": "B[22]", "OUT": "O[22]"}}
+  - {name: MUX_23, cell: KM_MXB4_3X1, level: 2, pins: {"SN": "SLCTN", "A": "A[23]", "B": "B[23]", "OUT": "O[23]"}}
+  - {name: MUX_18, cell: KM_MXB4_3X1, level: 2, pins: {"SN": "SLCTN", "A": "A[18]", "B": "B[18]", "OUT": "O[18]"}}
+  - {name: MUX_17, cell: KM_MXB4_3X1, level: 2, pins: {"SN": "SLCTN", "A": "A[17]", "B": "B[17]", "OUT": "O[17]"}}
+  - {name: MUX_16, cell: KM_MXB4_3X1, level: 2, pins: {"SN": "SLCTN", "A": "A[16]", "B": "B[16]", "OUT": "O[16]"}}
+  - {name: MUX_15, cell: KM_MXB4_3X1, level: 2, pins: {"SN": "SLCTN", "A": "A[15]", "B": "B[15]", "OUT": "O[15]"}}
+  - {name: MUX_14, cell: KM_MXB4_3X1, level: 2, pins: {"SN": "SLCTN", "A": "A[14]", "B": "B[14]", "OUT": "O[14]"}}
+  - {name: MUX_13, cell: KM_MXB4_3X1, level: 2, pins: {"SN": "SLCTN", "A": "A[13]", "B": "B[13]", "OUT": "O[13]"}}
+  - {name: MUX_12, cell: KM_MXB4_3X1, level: 2, pins: {"SN": "SLCTN", "A": "A[12]", "B": "B[12]", "OUT": "O[12]"}}
+  - {name: MUX_11, cell: KM_MXB4_3X1, level: 2, pins: {"SN": "SLCTN", "A": "A[11]", "B": "B[11]", "OUT": "O[11]"}}
+  - {name: MUX_10, cell: KM_MXB4_3X1, level: 2, pins: {"SN": "SLCTN", "A": "A[10]", "B": "B[10]", "OUT": "O[10]"}}
+  - {name: MUX_9, cell: KM_MXB4_3X1, level: 2, pins: {"SN": "SLCTN", "A": "A[9]", "B": "B[9]", "OUT": "O[9]"}}
+  - {name: MUX_8, cell: KM_MXB4_3X1, level: 2, pins: {"SN": "SLCTN", "A": "A[8]", "B": "B[8]", "OUT": "O[8]"}}
+  - {name: MUX_7, cell: KM_MXB4_3X1, level: 2, pins: {"SN": "SLCTN", "A": "A[7]", "B": "B[7]", "OUT": "O[7]"}}
+  - {name: MUX_6, cell: KM_MXB4_3X1, level: 2, pins: {"SN": "SLCTN", "A": "A[6]", "B": "B[6]", "OUT": "O[6]"}}
+  - {name: MUX_5, cell: KM_MXB4_3X1, level: 2, pins: {"SN": "SLCTN", "A": "A[5]", "B": "B[5]", "OUT": "O[5]"}}
+  - {name: MUX_4, cell: KM_MXB4_3X1, level: 2, pins: {"SN": "SLCTN", "A": "A[4]", "B": "B[4]", "OUT": "O[4]"}}
+  - {name: MUX_3, cell: KM_MXB4_3X1, level: 2, pins: {"SN": "SLCTN", "A": "A[3]", "B": "B[3]", "OUT": "O[3]"}}
+  - {name: MUX_2, cell: KM_MXB4_3X1, level: 2, pins: {"SN": "SLCTN", "A": "A[2]", "B": "B[2]", "OUT": "O[2]"}}
+  - {name: MUX_1, cell: KM_MXB4_3X1, level: 2, pins: {"SN": "SLCTN", "A": "A[1]", "B": "B[1]", "OUT": "O[1]"}}
+  - {name: MUX_0, cell: KM_MXB4_3X1, level: 2, pins: {"SN": "SLCTN", "A": "A[0]", "B": "B[0]", "OUT": "O[0]"}}

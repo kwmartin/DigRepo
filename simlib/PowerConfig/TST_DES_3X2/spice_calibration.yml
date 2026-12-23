@@ -1,0 +1,50 @@
+top: TST_DES_3X2
+vdd_v: 0.8
+per_ps: 100.0
+generated: true
+windows:
+  - name: quiet
+    start_after:
+        value: 2.0
+        unit: PER
+    n_periods: 4.0
+    measured_power_w: 3.5385761794884847e-06
+    transitions:
+        CLK: 8
+  - name: active
+    start_after:
+        value: 10.0
+        unit: PER
+    n_periods: 4.0
+    measured_power_w: 0.00013903556061894764
+    transitions:
+        CLK: 8
+        CLKB: 8
+        D: 4
+        QN1: 4
+        QP1: 4
+        STATE: 4
+known_capacitances_f:
+    D: 0.0
+    INIT: 0.0
+    QP1: 1.8400000000000003e-15
+    QN1: 1.8400000000000003e-15
+    CLKB: 0.0
+    CLK: 0.0
+solve_for:
+  - STATE
+overrides:
+    zero_nodes:
+      - QN2
+      - QP2
+    regs_total_capac:
+        STATE: auto
+leakage_adjust_known:
+  - CLK
+merged_unknowns:
+  - CLKB
+source:
+    cell: DG_DES_3X2
+    model_sha: 33fb0653f6ab91a1
+    date: '2026-12-20'
+    spice_wiring: false

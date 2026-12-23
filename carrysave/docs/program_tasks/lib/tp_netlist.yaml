@@ -1,0 +1,276 @@
+program: lib/tp_netlist.py
+analyzed: '2026-12-17'
+machine: g22
+model: sonnet
+source: 322592da5f93
+complete: true
+overview: |-
+  The input is a netlist file in YAML (a plain-text data format). A netlist describes circuit parts and how they are wired. Net names may also be given on the command line.
+  The program reads it through Struct, the netlist reader in lib/arch_netlist.py.
+  It replaces every sub-netlist (a cell described by its own file) with its contents, repeating this at every depth.
+  What remains are leaves: single bits of gates and flip-flops (one-bit storage elements clocked by a signal). Constant sources are recorded as fixed net values.
+  For each net (a one-bit wire) it finds the driver (the pin that sets it), the sinks (the pins that read it) and the load (the capacitance the driver must charge).
+  It puts the leaves in topological order, so each comes after the leaves it depends on. A loop is a fatal error.
+  It prints a summary in YAML, then the driver, sinks and load of each requested net. The stated purpose is timing and power simulation.
+overview_check: f281890412d8
+lines:
+  1: setup
+  25: LoopError
+  29: Leaf
+  33: Leaf.__init__
+  39: Leaf.__repr__
+  43: Flat
+  44: Flat.__init__
+  56: Flat._find
+  62: Flat._union
+  69: Flat._net
+  74: Flat._walk
+  108: Flat._expand
+  136: Flat._resolve
+  167: Flat.out_load
+  171: Flat.pin_cap
+  186: Flat.net_load
+  192: Flat.ctl_pins
+  199: Flat.data_pins
+  205: Flat._order
+  227: Flat.summary
+  236: Flat.describe
+  243: setup#2
+tasks:
+  setup:
+    lines: 1-22
+    hash: c5395ad839f8
+    summary: Documents the program, imports its tools and lists the constant models.
+    check: a73266638e21
+    text: |-
+      The docstring (the opening description text) explains the flat graph, the command line and the error F1 (a loop among logic gates).
+      sys gives the command-line arguments. Path is used to take a file name without folder or extension. yaml prints the results.
+      Struct reads the netlist.
+      Cells supplies data about gates and flip-flops. CFG holds settings; the code comments name lib/tp_sim.yaml as their file. MissingData is the error raised when pin data is missing.
+      net_load_fF turns a list of pin capacitances into a net's load in fF (femtofarads, a very small unit of capacitance).
+      tp_expand breaks a cell's schematic (circuit drawing) into gates and flip-flops.
+      CONST_MODELS maps the model name 'tilo' to the value 0 and 'tihi' to 1. A model is a label for how a cell behaves.
+  LoopError:
+    lines: 25-26
+    hash: 40972da4e456
+    summary: Error type for a combinational loop.
+    check: b8d2b1369d78
+    text: |-
+      LoopError is an exception (Python's error object) with no code of its own.
+      It marks error F1: a combinational loop, which is a circle of logic where a gate depends on its own output without a flip-flop timing it.
+      The ordering step raises it.
+  Leaf:
+    lines: 29-40
+    hash: fdeb112be104
+    summary: One single-bit part of the flattened circuit.
+    check: 8cce8a49f173
+    text: |-
+      A Leaf is one instance bit (one copy of a placed cell) that is not broken down further.
+      name is its full hierarchical path. sym is its cell symbol (type name). model says how it behaves. state says whether it stores a value.
+      ins and outs map each pin name to a net. Bit j of a multi-bit pin (a bus) is named PIN[j].
+      bus groups those nets per pin, with width and direction. cell holds the netlist's cell entry, used for the model lut (lookup table).
+      __slots__ fixes this list of attributes, so no others can be added.
+      The methods only set up the object and give its printed form.
+  Leaf.__init__:
+    lines: 33-37
+    hash: 9849e17106a9
+    summary: Stores a leaf's identity and creates empty connection tables.
+    check: a7132a58de8c
+    text: |-
+      The inputs are name, sym, model and state, which are stored unchanged.
+      cell starts as None. ins, outs and bus start as empty dictionaries.
+      The code that builds the leaf fills in the connections afterwards.
+  Leaf.__repr__:
+    lines: 39-40
+    hash: 52345de2481a
+    summary: Gives the printed form of a leaf.
+    check: 8abb6aa638df
+    text: |-
+      It returns the name followed by the symbol in brackets, as in "name (sym)".
+      This text appears in error messages and net descriptions.
+  Flat:
+    lines: 43-240
+    hash: 3f3ddb0778c2
+    summary: 'The whole flattened circuit: leaves, nets, drivers, sinks, loads and order.'
+    check: 6344d2100335
+    text: |-
+      Flat is built from a netlist file. top is the Struct object, name is its cell name, and cells is the cell data.
+      leaves holds the leaf objects, const maps constant nets to 0 or 1, and inst_cell maps hierarchical instance paths to cell names.
+      Construction runs in three stages. _walk and _expand collect leaves and join net names. _resolve builds drivers, sinks, parallel drivers, top ports, clocks and loads. _order sorts the leaves.
+      _find, _union and _net handle net names. out_load, pin_cap and net_load handle capacitance.
+      ctl_pins and data_pins classify flip-flop pins. summary and describe report results.
+  Flat.__init__:
+    lines: 44-54
+    hash: 6e62954a6035
+    summary: Builds the flat graph from a netlist file.
+    check: b8d17eeb0d3d
+    text: |-
+      The inputs are the netlist file yml and, optionally, a cells object. Without one, a new Cells() is made.
+      The netlist is read with Struct, with use_models=False.
+      It creates empty stores. _up is for union-find, a method for recording which names mean the same net. _exp saves expansions so each symbol file is expanded only once. leaves, const and inst_cell collect results.
+      It then calls _walk from the top with an empty path, followed by _resolve and _order.
+  Flat._find:
+    lines: 56-60
+    hash: 10b5f7a1f619
+    summary: Returns the representative name of a net.
+    check: eebfdb7561cc
+    text: |-
+      The input is a net name n.
+      _up links a name to another name for the same net.
+      The loop follows these links until it reaches a name with no further link.
+      That name is the representative, the one name used for the net, and it is returned.
+  Flat._union:
+    lines: 62-67
+    hash: e2e57216d1ec
+    summary: Records that two names are the same net.
+    check: 7d2a773fa3d7
+    text: |-
+      The inputs are two net names, a and b. It finds the representative of each.
+      If they are already equal, nothing changes.
+      Otherwise it compares them by the number of '/' characters, then alphabetically.
+      The smaller one stays as representative, and the other is linked to it.
+      This keeps the top-most name, the one least deep in the hierarchy.
+  Flat._net:
+    lines: 69-72
+    hash: b0c1ce1b5474
+    summary: Turns a netlist reference into a net name.
+    check: f01ccea3fea9
+    text: |-
+      The inputs are a hierarchy path and a reference ref with two parts.
+      If the first part is the string '1', the reference is a constant. The result is 'const' followed by the second part, with no path.
+      Otherwise the result is the path, then the signal name, then the bit number in square brackets.
+      It is a static method, so it uses no object data.
+  Flat._walk:
+    lines: 74-106
+    hash: d02aef240088
+    summary: Walks the hierarchy, collecting leaves and joining port nets.
+    check: fa2fb478c5c2
+    text: |-
+      The inputs are a Struct s and its path. For each instance entry it looks up the cell, then handles each of its n bits.
+      A bit's name gets an index if there are several bits or the written name has '['.
+      If the cell has a file, it records the path in inst_cell. It joins each connected parent net with the inner port bit, then recurses into the sub-netlist.
+      Otherwise sym is the sym file's name without folder or extension, or else the cell name. It is a flip-flop if sym is in the CFG flops list.
+      A cell with model rec is a recorder that drives nothing, so it is skipped.
+      A cell with a sym that is not a flip-flop, not a constant model and not in cells.raw goes to _expand, and is recorded in inst_cell.
+      Any other bit becomes a Leaf. Its model is 'flop' for flip-flops, else the cell's model or '?'. For lut, the cell entry is kept.
+      Each connected pin bit is stored in ins or outs by direction, and also in bus. A one-bit pin has no index in its name.
+  Flat._expand:
+    lines: 108-134
+    hash: 666bc2e6fbf7
+    summary: Replaces a cell lacking its own data with its schematic's parts.
+    check: a312de811e7b
+    text: |-
+      The inputs are the instance entry, bit number, instance name, symbol file and parent path.
+      The expansion from tp_expand is saved per symbol file. It gives ports, gates, flip-flops and tied ports. The ports value is not used here.
+      pmap maps each connected pin bit to its parent net.
+      An inner name '1' or '0' becomes const1 or const0. A connected port becomes the parent net. Any other name is prefixed with the instance name.
+      Each gate becomes a Leaf with model 'table', with its input and output pins taken from the gate data.
+      A tie cell is a fixed-value source. Each tied port gets a constant Leaf with output OUT: TI_HI and tihi for '1', otherwise TI_LO and tilo.
+      Each flip-flop becomes a stateful Leaf with model 'flop'. Pins that have a capacitance entry are inputs, and the rest are outputs.
+  Flat._resolve:
+    lines: 136-165
+    hash: 17fd97e56711
+    summary: Finalises net names, then records drivers, sinks, constants and loads.
+    check: ca7091efa5fe
+    text: |-
+      Every net in each leaf's ins, outs and bus is replaced by its representative.
+      Constant leaves set their output nets to 0 or 1 in const and are removed from leaves. const0 and const1 are added too.
+      For each output pin, the first leaf seen becomes the net's driver. If there are more, parallel lists all of them, including the first. The comment expects identical buffers (drivers that just copy a signal), but this code does not check that.
+      Each input pin is added to its net's sinks.
+      inputs lists every bit of the top inputs. outputs lists the representatives of the top output bits.
+      An output is kept only if it has a driver, is a top input or is constant. This drops outputs driven only by a skipped recorder.
+      load is computed for every driven net and top input. mainclk and midclk are sets holding bit 0 of each listed clock.
+  Flat.out_load:
+    lines: 167-169
+    hash: 9630f0f5881c
+    summary: Returns the share of a net's load for one driver.
+    check: ecc0c3750ee3
+    text: |-
+      The input is a net name n.
+      It takes the stored load, or 0.0 if there is none.
+      It divides by the number of parallel drivers, or by 1 if the net is not in parallel.
+      This reflects that drivers in parallel share the load.
+  Flat.pin_cap:
+    lines: 171-184
+    hash: 2175d63c795a
+    summary: Returns the input capacitance of one leaf pin, in fF.
+    check: a83476e97ec3
+    text: |-
+      The inputs are a leaf and a pin name.
+      For a flip-flop, the value comes from the flip-flop data. An unknown pin raises MissingData.
+      A leaf that stores state but is not a flip-flop here also raises MissingData, because it is not in the flops list.
+      Otherwise the value comes from the gate data, and an unknown pin again raises MissingData.
+      The docstring says the capacitance is a constant c_w times the width of the transistor gates on the pin.
+  Flat.net_load:
+    lines: 186-190
+    hash: 5086bcf57782
+    summary: Computes the total load of a net.
+    check: 4f49d261886b
+    text: |-
+      The input is a net name n.
+      It collects the pin capacitance of every sink on the net.
+      If the net is a top output, it adds one more: the input pin named by the setting top_output_sink. This stands for what is connected outside.
+      net_load_fF turns the list into the load in fF, which is returned.
+  Flat.ctl_pins:
+    lines: 192-197
+    hash: 019e7b770296
+    summary: Lists flip-flop pins that matter for ordering.
+    check: f73242268724
+    text: |-
+      The input is a flip-flop leaf. Its pin roles are read from the CFG flops entry for its symbol.
+      It gathers the clock, the second clock clock_n, the clear pin and every pin in aload.
+      aload is the asynchronous load (loading without waiting for a clock edge), including its data.
+      Missing entries are dropped, and the list is returned.
+  Flat.data_pins:
+    lines: 199-203
+    hash: dce7b51c95e9
+    summary: Lists flip-flop pins captured at the clock edge.
+    check: 3b8a82e8ca0b
+    text: |-
+      The input is a flip-flop leaf.
+      The excluded pins are clock, clock_n, clear and the first aload entry, which is the asynchronous load enable.
+      It returns all other input pins of the leaf.
+      These are the pins checked for setup and hold (being steady just before and just after the clock edge).
+  Flat._order:
+    lines: 205-225
+    hash: f2f7466748f5
+    summary: Sorts leaves so each follows the leaves it depends on.
+    check: 862d0eb53cbc
+    text: |-
+      A gate depends on the drivers of all its inputs. A flip-flop depends only on the drivers of its ctl_pins, because its data was set earlier.
+      For a net with parallel drivers, only the first driver counts.
+      It records each leaf's dependencies, which leaves use it, and how many dependencies remain.
+      Leaves with none start in a ready list.
+      It repeatedly takes one from that list, appends it to order, and lowers the count of each user. A user reaching zero becomes ready.
+      If some leaves are never placed, it raises LoopError with their number and up to five examples. These can include leaves that only depend on a loop, not just those inside it.
+  Flat.summary:
+    lines: 227-234
+    hash: 48d73ffde881
+    summary: Returns an overview of the flat circuit as a dictionary.
+    check: 3d5b999f85a1
+    text: |-
+      It counts the leaves of each symbol.
+      It returns the cell name, the leaf count and the sorted counts by symbol.
+      It gives the numbers of driven nets, top input bits, kept top output bits and nets with parallel drivers.
+      constants lists constant net names, leaving out those starting with 'const'.
+      It also gives the sorted main and mid clock nets.
+  Flat.describe:
+    lines: 236-240
+    hash: 446c67b70976
+    summary: Returns the details of one net.
+    check: c9e1be32d37b
+    text: |-
+      The input is a net name n. It is used as given, without looking up its representative, so another name for a merged net finds no driver or sinks.
+      The driver is shown as leaf and pin. With no driver it says 'top input' for a top input, and 'constant' for anything else.
+      It also lists the sinks, says whether the net is a top output, and gives the load rounded to four decimals.
+      A net with no stored load shows 0.0.
+  setup#2:
+    lines: 243-247
+    hash: 78e3ff69e83b
+    summary: Runs the program from the command line.
+    check: 63dedd61c378
+    text: |-
+      This runs only when the file is executed directly, not when it is imported.
+      It builds Flat from the first argument, the netlist file.
+      It prints the summary as YAML, keeping the key order.
+      Then, for each further argument, it prints that net's description as a one-item YAML list.

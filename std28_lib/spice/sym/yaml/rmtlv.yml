@@ -1,0 +1,135 @@
+globals:
+  attribs:
+  - !!python/tuple
+    - LEVEL
+    - STD
+  - !!python/tuple
+    - M
+    - '1'
+  - !!python/tuple
+    - ORDER
+    - MODEL1$ "W='F1*"WN1$"' L='F1*"LN1$"'" M=
+  - !!python/tuple
+    - PINORDER
+    - P N
+  - !!python/tuple
+    - PREFIX
+    - X
+  - !!python/tuple
+    - REFDES
+    - R?
+  - !!python/tuple
+    - MODEL1
+    - RMZW
+  - !!python/tuple
+    - LN1
+    - '1'
+  - !!python/tuple
+    - WN1
+    - '2'
+  - !!python/tuple
+    - InstanceParameters
+    - W='F1*' L='F1*' M=#[M]
+  bounds: !!python/tuple
+  - 0
+  - 0
+  - 80
+  - 60
+  sheet: CUSTOM
+  type: module
+graphics:
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '14'
+    - '40'
+  - !!python/tuple
+    - '6'
+    - '40'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '10'
+    - '44'
+  - !!python/tuple
+    - '10'
+    - '36'
+  type: polyline
+- numb_pts: 6
+  points:
+  - !!python/tuple
+    - '60'
+    - '30'
+  - !!python/tuple
+    - '54'
+    - '30'
+  - !!python/tuple
+    - '47'
+    - '20'
+  - !!python/tuple
+    - '39'
+    - '40'
+  - !!python/tuple
+    - '30'
+    - '30'
+  - !!python/tuple
+    - '20'
+    - '30'
+  type: polyline
+- anchor: 2
+  location: !!python/tuple
+  - 10
+  - 15
+  rotation: 0
+  size: 3
+  type: text
+  value: RSH=0.20 Ohm/Square
+name: rmtlv
+pins:
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 30
+  - !!python/tuple
+    - 25
+    - 30
+  id: P3
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: P
+    position: !!python/tuple
+    - 25
+    - 35
+    rotate: 1
+    size: 10
+    visible: 0
+  name: P
+  pin_num: 1
+  rotate: 2
+  type: BIDIR
+- endpoints:
+  - !!python/tuple
+    - 80
+    - 30
+  - !!python/tuple
+    - 60
+    - 30
+  id: P1
+  label:
+    anchor: 1
+    global: 0
+    invert: 0
+    name: N
+    position: !!python/tuple
+    - 64
+    - 36
+    rotate: 1
+    size: 10
+    visible: 0
+  name: N
+  pin_num: 2
+  rotate: 3
+  type: BIDIR

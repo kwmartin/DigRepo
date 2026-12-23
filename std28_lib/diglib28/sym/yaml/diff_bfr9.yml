@@ -1,0 +1,198 @@
+globals:
+  attribs:
+  - !!python/tuple
+    - MODEL
+    - DG_DIFF_BFR
+  - !!python/tuple
+    - '@NAME'
+    - DIFF_BFR9
+  - !!python/tuple
+    - LEVEL
+    - CELL
+  - !!python/tuple
+    - PINORDER
+    - DP,DN OP,ON VDD,VSS
+  - !!python/tuple
+    - REFDES
+    - BUF?
+  - !!python/tuple
+    - Model
+    - DG_DIFF_BFR
+  bounds: !!python/tuple
+  - 0
+  - 0
+  - 60
+  - 60
+  name: DIFF_BFR9
+  sheet: CUSTOM
+  type: composite
+graphics:
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '36'
+    - '28'
+  - !!python/tuple
+    - '32'
+    - '28'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '36'
+    - '32'
+  - !!python/tuple
+    - '32'
+    - '32'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '30'
+    - '30'
+  - !!python/tuple
+    - '28'
+    - '30'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '26'
+    - '30'
+  - !!python/tuple
+    - '24'
+    - '30'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '22'
+    - '30'
+  - !!python/tuple
+    - '20'
+    - '30'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '18'
+    - '28'
+  - !!python/tuple
+    - '14'
+    - '28'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '18'
+    - '32'
+  - !!python/tuple
+    - '14'
+    - '32'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '10'
+    - '50'
+  - !!python/tuple
+    - '50'
+    - '30'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '50'
+    - '30'
+  - !!python/tuple
+    - '10'
+    - '10'
+  type: polyline
+- numb_pts: 2
+  points:
+  - !!python/tuple
+    - '10'
+    - '10'
+  - !!python/tuple
+    - '10'
+    - '50'
+  type: polyline
+- anchor: 2
+  location: !!python/tuple
+  - 50
+  - 40
+  rotation: 0
+  size: 10
+  type: text
+  value: '9'
+name: diff_bfr9
+pins:
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 30
+  - !!python/tuple
+    - 10
+    - 30
+  id: P14
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: DP,DN
+    position: !!python/tuple
+    - 5
+    - 30
+    rotate: 0
+    size: 12
+    visible: 0
+  name: DP,DN
+  pin_num: 1
+  rotate: 2
+  type: IN
+- endpoints:
+  - !!python/tuple
+    - 60
+    - 30
+  - !!python/tuple
+    - 50
+    - 30
+  id: P15
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: OP,ON
+    position: !!python/tuple
+    - 55
+    - 30
+    rotate: 0
+    size: 12
+    visible: 0
+  name: OP,ON
+  pin_num: 2
+  rotate: 3
+  type: OUT
+- endpoints:
+  - !!python/tuple
+    - 0
+    - 10
+  - !!python/tuple
+    - 10
+    - 10
+  id: P28
+  label:
+    anchor: 3
+    global: 0
+    invert: 0
+    name: VDD,VSS
+    position: !!python/tuple
+    - 5
+    - 10
+    rotate: 0
+    size: 12
+    visible: 0
+  name: VDD,VSS
+  pin_num: 3
+  rotate: 2
+  type: IN

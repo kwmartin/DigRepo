@@ -1,0 +1,24 @@
+# CSA28_A3: 28-bit carry-save row, A + B + C = SUM + CRY (designer, 2026-12-03: every carry-save adder inside
+# KM_CS_MULT4 and the LDI_RSNTR4 loop adders is 28 bits, CarrySave doc/Flow.md 3.9 "LDI_RSNTR4's datapath").
+# Drawn as CSA16_A3: one bus-array instance each of EXOR_3X1 and AB_AC_BC, a TI_LO for CRY[0] and a BUF4_1X1 for
+# SUM[28] (buffered copy of SUM[27], the sign). CRY[28] is the carry out of column 27. Name: CarrySave doc/CSA_Naming.md.
+block: {name: CSA28_A3, desc: "28-bit carry-save adder row, A + B + C = SUM + CRY"}
+inputs:
+  - {name: A, width: 28}
+  - {name: B, width: 28}
+  - {name: C, width: 28}
+outputs:
+  - {name: SUM, width: 29}
+  - {name: CRY, width: 29}
+cells:
+  EXOR_3X1: {sym: cstmdig28/sym/EXOR_3X1.sym, model: xor3}
+  AB_AC_BC: {sym: cstmdig28/sym/AB_AC_BC.sym, model: maj3}
+  TI_LO:    {sym: diglib28/sym/TI_LO.sym, model: tilo}
+  BUF4_1X1: {sym: diglib28/sym/BUF4_1X1.sym, model: buf}
+instances:
+  - {name: "XOR[27:0]", cell: EXOR_3X1, level: 1, pins: {A: "A[27:0]", B: "B[27:0]", C: "C[27:0]", OUT: "SUM[27:0]"},
+     note: "sum bits"}
+  - {name: "MAJ[27:0]", cell: AB_AC_BC, level: 1, pins: {A: "A[27:0]", B: "B[27:0]", C: "C[27:0]", OUT: "CRY[28:1]"},
+     note: "carry bits, shifted one column left"}
+  - {name: TILO_0, cell: TI_LO, level: 0, pins: {OUT: "CRY[0]"}, note: "CRY[0] = 0"}
+  - {name: BUF_1, cell: BUF4_1X1, level: 2, pins: {IN: "SUM[27]", OUT: "SUM[28]"}, note: "sign copy"}

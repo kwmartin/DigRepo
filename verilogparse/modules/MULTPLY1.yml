@@ -1,0 +1,90 @@
+# If parameters need to be filled in to this specs file from the command line, list the parameter names under Argv:
+Argv:
+
+# Constants are included at beginning of netlist file as for example `define DLY_MTLPY 1.0
+# Note: one of the constants must be PER
+Constants:
+  PER: 1000
+
+# the module name of the module being tested
+Module: MULTPLY1
+
+# the instatiation name of the module being tested
+Name: mltply1
+
+# The file name that the xschem produced as a netlist containg a single symbol being tested
+Infile: MLTPLY1_TB.v
+
+# ignore many of the file names automatically from glbls.baseName
+SetNames: true
+
+# parameter values for the test module
+Params:
+- nbits: 16
+
+# the time increment for displaying top level nodes. When 0, displaying top level
+# nodes is disabled
+DisplayIncr: 1000
+
+# Finish Time
+FinishTime: 17*PER
+
+# Top level nodes to be displayed and the desired format
+DisplayNds:
+- name: IN
+  format: h
+- name: OUT
+  format: h
+
+# Top level nodes to be displayed and the desired format
+# valid formats are: d,h,o,b,s and uppper case of these formats
+DisplayNds:
+- name: CLK
+  format: b
+- name: INIT
+  format: b
+- name: SINE
+  format: s
+- name: COS
+  format: s
+
+# A simpler version intended for just saving nodes to a file for later analysis
+# Nds are not sent to stout, and no header files
+# Don't define both DisplayNds and SaveNds
+SaveNds:
+- name: IN
+  format: h
+- name: OUT
+  format: h
+
+# Set either DisplayNds or SaveNds (or both) to None
+DisplayNds:
+
+# Specs for top level node values. If time 0 is specified, it supersedes values
+# specified in bus specs
+TimeSpcs:
+- tm: 0
+  vls:
+  - [VDD, 1]
+  - [VSS, 0]
+  - [IN, 16h1000]
+- tm: PER
+  vls:
+  - [IN, 16h2000]
+- tm: 2*PER
+  vls:
+  - [IN, 16h3000]
+- tm: 3*PER
+  vls:
+  - [IN, 16h4000]
+- tm: 4*PER
+  vls:
+  - [IN, 16d32767]
+
+# CodeLoop is for testing with input "var" looping through range(final)
+CodeLoop:
+  varInit: 0
+  nmbIters: 16
+  var: IN
+  varIncr: 16h1000
+  timeIncr: PER

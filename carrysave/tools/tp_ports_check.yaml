@@ -1,0 +1,54 @@
+# tools/tp_ports_check.py: the timing/power ports checked against one Python TimedSim reference, and the messages.
+# A port: how to run it on the request file (archtime_in.json) and where its result goes (out/tp/<cell>/<out>).
+ports:
+  julia:
+    label: Julia TpJulia (archsim/tp_run.jl, TwosCmpltLib)
+    cmd: ['/home/martin/.juliaup/bin/julia', '--startup-file=no', '--project=archsim',
+          '/home/Dropbox/programming/julia/TwosCmpltLib/archsim/tp_run.jl', '$inp', '$out']
+    cwd: /home/Dropbox/programming/julia/TwosCmpltLib
+    env: {JULIA_DEPOT_PATH: /home/martin/.julia}
+    env_drop: [JULIA_BINDIR]
+    out: julia_out.json
+    changes_args: ['--changes', '$changes']     # every net change (tools/arch_run.py timed waveforms)
+    pass: 'TP_JL CHECK PASS: 0 differences at relative 1e-9'
+  rust:
+    label: Rust tpsim (src/bin/tp_rust.rs, TwosCmplt_Lib)
+    cmd: ['$rs_bin', '$inp', '$out']
+    bin_default: /home/Dropbox/programming/Rust/TwosCmplt_Lib/target/release/tp_rust
+    bin_env: TP_RS_BIN
+    bin_missing: 'no Rust binary at $bin; build it with: cd /home/Dropbox/programming/Rust/TwosCmplt_Lib && cargo build --release'
+    out: rust_out.json
+    changes_args: ['--changes', '$changes']     # every net change (tools/arch_run.py timed waveforms)
+    pass: 'TP_RS CHECK PASS: 0 differences at relative 1e-9'
+  swift:
+    label: Swift ArchTime (Examples/ArchTime/main.swift, TwosCmplt)
+    cmd: ['$sw_bin', '$inp', '$out']
+    bin_default: /home/Dropbox/programming/Swift/TwosCmplt/.build/release/ArchTime
+    bin_env: TP_SW_BIN
+    bin_missing: 'no Swift binary at $bin; build it with: cd /home/Dropbox/programming/Swift/TwosCmplt && swift build -c release --product ArchTime'
+    out: swift_out.json
+    changes_args: ['--changes', '$changes']     # every net change (tools/arch_run.py timed waveforms)
+    pass: 'TP_SW CHECK PASS: 0 differences at relative 1e-9'
+msg:
+  stale: >-
+    tp_ports_check: $inp is stale for this netlist+bench (periods $np vs $nv, per $rp vs $per, leaves $rl vs $fl);
+    regenerate it with: vy tools/tp_run.py NETLIST.yml BENCH.yml --swift
+  reference: 'tp_ports_check: $cell $n periods - Python reference (TimedSim) $py s, Struct F3 reference $st s; run once for: $ports'
+  port_time: '$label: wall $wall s (simulation $sim s = $ms ms per period)'
+  port_failed: '$label failed (exit $rc):'
+  differences: '$label: $n differences; first: $first'
+  summary: 'tp_ports_check: $n port(s) checked, $bad with differences; total wall $total s'
+  # The Python reference is reused when no file it read has changed (designer, 2026-12-12).
+  reference_reused: >-
+    tp_ports_check: $cell $n periods - Python reference reused, not run: none of the $nf files it read has changed
+    since $when ($path; it took Python (TimedSim) $py s, Struct F3 $st s); for: $ports
+  reference_saved: 'tp_ports_check: Python reference saved for reuse: $path ($nf files it read, with their SHA-256)'
+  reuse_no: 'tp_ports_check: running the Python reference: $why'
+  reuse_none: no saved reference for this cell and period count
+  reuse_unreadable: 'the saved reference cannot be read ($err)'
+  reuse_key: the saved reference is for another netlist, bench or period count
+  reuse_changed: 'a file it read has changed since: $file'
+  reuse_forced: --rerun-python given
+  reuse_no_changes: the saved reference has no net changes (saved before 2026-12-14)
+  changes: '$label: net changes $n events, $ni nets at power-up, $bad differences from Python ($file)'
+  no_changes: '$label: net changes not checked (the port has no changes_args in tools/tp_ports_check.yaml)'

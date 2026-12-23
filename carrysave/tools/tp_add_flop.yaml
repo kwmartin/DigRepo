@@ -1,0 +1,36 @@
+# Settings and texts of tools/tp_add_flop.py (docs/procedures/timing_power.md rule 1: registering a flip-flop).
+# The Verilog libraries searched for a symbol's MODEL= module (std28_lib, verilogParse)
+verilog_libs:
+  - /home/martin/.xschem/verilogParse/lib/std28_lib/diglib28_vl.v
+  - /home/martin/.xschem/verilogParse/lib/std28_lib/cstm_diglib28_vl.v
+clock_pins: [CLK, CP]          # the symbol pin that clocks the flip-flop (falling edge)
+clock_n_pins: [CN]             # its complement, driven as NOT clock
+supplies: [VDD, VSS, 'VDD,VSS']
+work_dir: out/tp/add_flop      # iVerilog test benches and logs (out/ is regenerated, not committed)
+# iVerilog test bench of a DG_ module (string.Template). $regs, $wires: declarations; $conn: port connections;
+# $steps: the generated stimulus. Lines printed: "I k QP" (power-up, pattern k), "A pin s combo QP" (pin p rises
+# with the clock high, state s, other pins combo), "N s combo CLKB QP" (falling clock edge from state s, pins combo).
+tb: |
+  `include "$lib"
+  module tb;
+  $regs
+  $wires
+    $module dut ($conn);
+    initial begin
+  $steps
+      $$finish;
+    end
+  endmodule
+# the entry added to lib/tp_sim.yaml flops (before `ff_reference_per_ps:`)
+entry: |
+  # $sym (added by tools/tp_add_flop.py, $date): Verilog $module ($vfile), simulated in iVerilog over every state x
+  # input combination: $summary. Data: ff_sta $ff_sta, energy/leakage $energy, hold from its master $master$pins_note.
+  $line
+ff_bench_line: '  $sym: [$tb, $sym]'
+messages:
+  derived: '$sym: $line'
+  same: '$sym: generated entry = lib/tp_sim.yaml entry'
+  differs: '$sym: DIFFERS from lib/tp_sim.yaml: generated $gen, registered $reg'
+  written: '$sym: registered in lib/tp_sim.yaml flops$bench; pin capacitances: tools/tp_ff_pin_caps.py rerun'
+  not_char: '$sym: not characterized for power or timing ($what missing in SimLib PowerConfig); characterize it first (SimLib ff_sta.py / the flip-flop calibration), then rerun'
+  unsupported: "$sym: $what is not a form TimedSim supports (lib/tp_sim.py NEXT: $kinds; clear to 0; async load from a pin). Add it to lib/tp_sim.py and the Swift, Julia and Rust ports (timing_power.md 3.1, 3.3, 3.4), then rerun. Next-state table (state, $pins -> Q): $table"

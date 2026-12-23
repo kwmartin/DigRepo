@@ -1,0 +1,26 @@
+# CX_CSA2M2: complex carry-save add/subtract, SMR = S0R + S1R - S2R, SMQ = S0Q + S1Q - S2Q (20-bit), and the
+# carry-save pairs. Repaired copy of CX_CSA2M (same CR[0] / CQ[0] double driver as CX_CSADD): the carry
+# outs are the unused nets COR / COQ.
+block: {name: CX_CSA2M2, desc: "complex carry-save add/subtract, SMR = S0R + S1R - S2R, SMQ = S0Q + S1"}
+inputs:
+  - {name: S0R, width: 20}
+  - {name: S1R, width: 20}
+  - {name: S2R, width: 20}
+  - {name: S0Q, width: 20}
+  - {name: S1Q, width: 20}
+  - {name: S2Q, width: 20}
+outputs:
+  - {name: SMR, width: 20}
+  - {name: SMQ, width: 20}
+  - {name: SR, width: 20}
+  - {name: CR, width: 20}
+  - {name: SQ, width: 20}
+  - {name: CQ, width: 20}
+cells:
+  CSA20_A2S1: {sym: km_lib/sym/CSA20_A2S1.sym, model: csa_a2s1}
+  CLA20: {sym: km_lib/sym/CLA20.sym, model: cla}
+instances:
+  - {name: CSR, cell: CSA20_A2S1, level: 1, pins: {"A": "S0R[19:0]", "B": "S1R[19:0]", "CRY": "{CR_20, CR[19:0]}", "C": "S2R[19:0]", "SUM": "{SR_20, SR[19:0]}"}}
+  - {name: ADDR, cell: CLA20, level: 2, pins: {"A": "SR[19:0]", "B": "CR[19:0]", "CI": "1'b0", "CO": "COR", "G": "GR", "P": "PR", "S": "SMR[19:0]"}}
+  - {name: CSQ, cell: CSA20_A2S1, level: 1, pins: {"A": "S0Q[19:0]", "B": "S1Q[19:0]", "CRY": "{CQ_20, CQ[19:0]}", "C": "S2Q[19:0]", "SUM": "{SQ_20, SQ[19:0]}"}}
+  - {name: ADDQ, cell: CLA20, level: 2, pins: {"A": "SQ[19:0]", "B": "CQ[19:0]", "CI": "1'b0", "CO": "COQ", "G": "GQ", "P": "PQ", "S": "SMQ[19:0]"}}
