@@ -1,0 +1,13 @@
+# When: every night at 03:11 (designer, 2026-12-24), on g22 only.
+# Installed into ~/.config/systemd/user/ by tools/install_nightly.sh. List: systemctl --user list-timers
+[Unit]
+Description=Nightly DigRepo update, test and GitHub snapshot
+
+[Timer]
+OnCalendar=*-*-* 03:11:00
+AccuracySec=10s
+# if the machine was off or you were logged out at 03:11, run at the next login
+Persistent=true
+
+[Install]
+WantedBy=timers.target

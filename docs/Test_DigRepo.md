@@ -41,7 +41,7 @@ The repository is `kwmartin/DigRepo` on GitHub. It is private: only people given
 **Never push DigRepo's branch `main`.** Its old commits contain `hello.py`, the key to the encrypted transistor models. Deleting the
 file does not help, because git keeps every old version. GitHub therefore gets snapshots, which have only the current files.
 
-The steps, all from the top folder of DigRepo on g22:
+**`tools/nightly.py` does steps 2 to 6 every night on g22** once its timer is installed (`docs/nightly.md`). By hand, from the top folder of DigRepo on g22:
 
 1. **Repair faults in the source repository** and commit there. A repair made in a copied folder is lost at the next update, and a commit
    hook refuses it.
@@ -74,15 +74,17 @@ The steps, all from the top folder of DigRepo on g22:
    git push git@github.com:kwmartin/DigRepo.git refs/snapshots/github:refs/heads/main
    ```
 
-Snapshots so far, all made on 2026-12-23:
+Snapshots so far:
 
-| Snapshot | DigRepo commit | What was new |
-|---|---|---|
-| `06bf6c2` | `2a380e7` | the first one |
-| `9413cb5` | `907dbfe` | `run_watch.py`, which SimLib's programs need to start |
-| `e24ed3a` | `963bc8a` | the Verilog programs work without the designer's folders |
-| `4dcf61d` | `1f01f67` | the simulation window works without the designer's folders |
-| `f1b5470` | `396f407` | `tools/test_clone.py`, one command for all tests, and this document |
+| Snapshot | Made on | DigRepo commit | What was new |
+|---|---|---|---|
+| `06bf6c2` | 2026-12-23 | `2a380e7` | the first one |
+| `9413cb5` | 2026-12-23 | `907dbfe` | `run_watch.py`, which SimLib's programs need to start |
+| `e24ed3a` | 2026-12-23 | `963bc8a` | the Verilog programs work without the designer's folders |
+| `4dcf61d` | 2026-12-23 | `1f01f67` | the simulation window works without the designer's folders |
+| `f1b5470` | 2026-12-23 | `396f407` | `tools/test_clone.py`, one command for all tests, and this document |
+| `d317e8a` | 2026-12-24 | `4cf052b` | every simulation run writes a yml file with everything that matters in it; `TST_CMPLX_FLTR5` tested in under 2 minutes |
+| `65d8993` | 2026-12-24 | `13c9af1` | the simulators in Swift, Julia and Rust, with tests of Arch Sim; the dependency window shows the programs of all repositories and what has changed |
 
 ## 2. Cloning and setting up
 

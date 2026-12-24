@@ -1,0 +1,58 @@
+# Settings and texts of tools/nightly.py (docs/nightly.md).
+
+machine: g22                                          # only here does the program publish; elsewhere --try or --status
+remote: git@github.com:kwmartin/DigRepo.git           # the private repository on GitHub
+remote_branch: main
+snapshot_ref: refs/snapshots/github                   # DigRepo's record of the last snapshot
+folder: work/nightly                                  # runs, logs and result.txt; git ignores work/
+keep: 2                                               # this many run folders (two clones each) are kept; older ones are deleted
+source_branches: [main, master]                       # a source repository on another branch is left out that night
+
+path_add:                                             # Swift, Julia and Rust, which a program started by the timer may not find
+  - ~/.local/share/swiftly/bin
+  - ~/.juliaup/bin
+  - ~/.cargo/bin
+
+limits_s: {sync: 1800, setup: 1800, test: 7200, git: 1800}    # a step that takes longer is stopped and has failed
+
+secret:                                               # a snapshot with one of these is never published
+  names: '(^|/)(hello\.py|masterPw\.yaml|.*\.(pem|key|enc|mdl))$'
+  contents:                                           # extended regular expressions for git grep
+    - 'BEGIN [A-Z ]*PRIVATE KEY'
+    - 'gh[pousr]_[A-Za-z0-9]{30,}'
+    - 'github_pat_[A-Za-z0-9]'
+    - 'sk-ant-[A-Za-z0-9]'
+    - 'AKIA[0-9A-Z]{16}'
+    - 'BWP[0-9]+'
+  history: ['*hello.py', '*masterPw.yaml']            # files that no earlier snapshot may hold either
+
+texts:
+  snapshot: 'DigRepo snapshot $date (main $main)'
+  title: 'DigRepo nightly: $result'
+  result: |
+    $result
+    started $start, took $minutes min on $machine
+    $lines
+    logs: $logs
+  published: 'OK: snapshot $new is on GitHub'
+  published_quick: 'OK (quick, not tested): snapshot $new is on GitHub; the next night tests it. See https://github.com/kwmartin/DigRepo'
+  nothing: 'OK: nothing new, GitHub already has snapshot $new'
+  tried: 'OK (try): snapshot $new passed; nothing was published'
+  tried_quick: 'OK (quick try): snapshot $new holds no secrets; nothing was published'
+  not_committed: 'NOT INCLUDED, because not committed: $files'
+  failed: 'FAILED: $why'
+  synced: 'sync: $last'
+  up_to_date: 'sync: no copied file has changed in the source repositories'
+  held: 'WAITING FOR YOU: std28_lib needs cells that DigRepo does not have yet. They were left out; the other repositories were updated. Press Update in the dependency window (vy sync/sync.py) to approve them.'
+  left_out: 'left out: $name is on branch $branch, not main'
+  no_source: 'no source repository is on its main branch'
+  secret: 'the snapshot holds something that must not be published: $what'
+  tests: 'tests: $last'
+  main_moved: 'DigRepo itself now has the update: main is at $new'
+  main_kept: 'DigRepo itself was not updated ($why); the next night tries again'
+  step: '$step went wrong ($why); see $log'
+  status: 'exit status $status'
+  stopped: 'stopped after $limit s'
+  not_here: 'refused: only $machine publishes. Here: --try, or --status to see the last result.'
+  busy: 'refused: another nightly run is still going'
+  no_result: 'no nightly run yet ($file)'

@@ -1,0 +1,10 @@
+# What the timer runs: update DigRepo, test it, put a new snapshot on GitHub (designer, 2026-12-24).
+# Installed into ~/.config/systemd/user/ by tools/install_nightly.sh. Output: journalctl --user -u digrepo-nightly
+[Unit]
+Description=Nightly DigRepo update, test and GitHub snapshot (tools/nightly.py)
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/Dropbox/IC_Design/DigRepo
+ExecStart=/home/Dropbox/programming/Python/lib/venv312/bin/python3 /home/Dropbox/IC_Design/DigRepo/tools/nightly.py
+Nice=10

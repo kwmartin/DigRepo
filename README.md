@@ -17,6 +17,8 @@ DigRepo assumes that you already know and have installed three open-source tools
 
 The project is developed and run on Ubuntu 24.04, and uses Python 3.12 extensively.
 
+To simulate with Arch Sim (our faster simulator, which calculates every bus once per clock period) in **Swift**, **Julia** or **Rust**, that language must be installed; Arch Sim also runs in Python. How to install them: [Swift, Julia and Rust](docs/Test_DigRepo.md#21-swift-julia-and-rust).
+
 ## Simulation and test benches made easier
 
 A major secondary goal is to hide much of the difficulty of simulating circuits with NgSpice. Much of the work of making test benches, at both the SPICE (transistor) level and the Verilog (digital) level, is done for you.
@@ -34,6 +36,8 @@ To use the viewer well you need to memorize its keyboard shortcuts; pressing **F
 We have also developed a higher-level simulation method, called **Struct**. It is bit-accurate (every bit of every signal is the same as in the gate-level circuit), can optionally estimate power and timing, and runs much faster than Icarus Verilog. Struct simulations can run in Python, Swift, Julia or Rust. We estimate the simulation speed of Struct to be similar to that of Verilator; but, Struct can also estimate power and timing which Verilator can not; and Struct simulations verify the correctness of your schematics which Verilator does not.
 
 Struct reads its netlists (the lists of cells and their connections) in a YAML netlist format. The YAML netlists are generated automatically by parsing Verilog. The Verilog is produced by netlisting your Xschem schematics. The format is intended as a starting point for a general standard for architectural netlists. The flow from Xschem schematics to YAML Struct netlists is automated; the simulations reflect the correctness of the actual schematics not just code as is the case for Verilator.
+
+The round trip from Xschem to Verilog to Struct YAML and back to automatically generating Xschem schematics and symbols is complete; see Xschem below.
 
 ## Two's complement libraries
 
@@ -69,7 +73,7 @@ Our best project to date is a 24-bit, complex-output Direct Digital Frequency Sy
 - needs 5000 gates from our digital library;
 - has a spurious-free dynamic range of 139 dBc (the largest unwanted tone is 139 dB below the wanted one, "dBc" meaning decibels relative to the carrier), and an average noise density of −217 dBc/Hz with a 1 GHz clock.
 
-We challenge students to surpass these numbers, especially the dynamic range. These DDFSs are small enough, in power and in area, for a large number of them to be used in a single IC. DDFSs are critical in applications such as digital communications, phased-array receivers and range finding.
+We challenge students to surpass these numbers, especially the dynamic range. These DDFSs are small enough, in power and in area, for a large number of them to be used in a single IC. DDFSs are critical in applications such as digital communications, phased-array receivers and range finding. We are working on some phased-array applications for the future; we hope our Struct simulator is fast enough to simulate these applications with bit level accuracy.
 
 ## Support, and working with Claude
 
@@ -77,11 +81,19 @@ Support for this project is currently minimal, especially since we want to keep 
 
 We believe that today one cannot do circuit design without using Claude continuously: times have changed! Indeed, we find that our Struct approach with YAML netlists is very amenable to working with AI, for debugging and even for having the AI suggest improvements. We highly recommend this as an area of research for students, and we think this project would be a good starting point.
 
-In support of using AI for digital ciruit design, we have developed tools that go from Xschem schematics to Struct netlists and **round-trip** back to schematics with identical netlists (both spice and verilog). We have also developed a number of **operations** that allow for generating, moving, and transforming Xschem schematic components. Adding these tools to the automatic test-bench generation and timing and power simulation gives a complete suite for using AI to generate digital circuits.
+## Xschem schematic capture
+
+In support of using AI for digital circuit design, we have developed tools that go from Xschem schematics to Struct netlists and **round-trip** back to schematics with identical netlists (both spice and verilog). We have also developed a number of **operations** that allow for generating, moving, and transforming Xschem schematic components. Adding these tools to the automatic test-bench generation and timing and power simulation gives a complete suite for using AI to generate digital circuits.
+
+The author feels that an IC design is captured primarily by its schematics, and has found Xschem to be the only open-source schematic capture program that competes with, and even surpasses, the commercially available alternatives. In addition, Xschem stores symbols and schematics in well-documented ASCII files, which makes it very amenable to being used with AI agents, unlike the commercially available alternatives.
+
+Xschem's home page: [xschem.sourceforge.io](https://xschem.sourceforge.io/stefan/index.html).
 
 ## Suggestions
 
 Please consider making suggestions for improvements.
+
+We have only recently gone live and would like to hear from you: a) if something does not work, with a couple of pointers to why, or b) if it worked, but could be better. Write to martin@granitesemi.com.
 
 <!-- about:end -->
 
