@@ -1,7 +1,7 @@
 # Settings and texts of tools/nightly.py (docs/nightly.md).
 
 machine: g22                                          # only here does the program publish; elsewhere --try or --status
-remote: git@github.com:kwmartin/DigRepo.git           # the private repository on GitHub
+remote: git@github.com:kwmartin/DigRepo.git           # the public repository on GitHub
 remote_branch: main
 snapshot_ref: refs/snapshots/github                   # DigRepo's record of the last snapshot
 folder: work/nightly                                  # runs, logs and result.txt; git ignores work/

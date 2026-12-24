@@ -139,3 +139,16 @@ Decisions by the designer are quoted or summarized with the date they were made.
   (20008 placements). SPICE and Verilog netlists identical for 2695; in the other 3 (tst_invrtr, tst_invrtr2, tst_invrtrs) labels that
   xschem could not find before are now found.
 - custom_devs/lab_wire.sym is no longer excluded from the sync. REUSE.toml and THIRD_PARTY.md list all 16 files.
+
+## 2026-12-24 — DigRepo is public; sign-off (designer, Claude)
+
+- Designer, plan step 11: the pictures in the documents are theirs (`figures_and_docs` done).
+- Designer, plan step 12: **signed off.** GitHub reports kwmartin/DigRepo as public. It holds only the snapshots, not the history of `main`.
+- Designer, licences: everything is Apache-2.0, except std28_lib, which is LPPL-1.3c. This is what LICENSE and REUSE.toml say. Files made by
+  others keep their own licences, as listed there.
+- LICENSE: "six symbols ... until they are redrawn" corrected to the decision of 2026-12-23: Xschem's symbols stay, under the GPL.
+- US export rule (`export_control` done; Claude's reading, not a lawyer's): 15 CFR 742.15(b) asks for a notification only for "non-standard
+  cryptography", that is, proprietary or unpublished methods (15 CFR 772.1). simlib/lib/enc_dec.py and simlib/obfuscation/src/enc_dec.pyx
+  use only Fernet (AES-128 and HMAC-SHA256) of the public package cryptography.
+- licenses/THIRD_PARTY.md written again: the counts of Xschem's symbols were out of date.
+- Still open: the /home/martin and /home/Dropbox paths in the files.

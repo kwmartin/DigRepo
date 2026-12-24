@@ -342,18 +342,23 @@ other:
     what: figures, PDFs and quotations in the docs
     where: carrysave/docs (29 .png, 8 .pdf), carrysave/Figs (1 .pdf), simlib/docs (1 .jpg)
     obligations: each must be our own or used with permission
-    status: to_verify
+    status: done
+    confirmed_2026_12_24: the designer confirms that the pictures are theirs
     checked_2026_12_22: >-
       the 9 PDFs were made by Matplotlib, LibreOffice Draw and pandoc/LaTeX, none by a publisher (file metadata). The PNG and
       JPG pictures carry no such information: the designer confirms they are ours.
-    actions: [designer confirms the pictures]
+    actions: []
 
   - id: export_control
     what: encryption code (simlib/obfuscation/, the cryptography package)
     obligations: >-
       publicly available open-source encryption is generally not subject to US export licensing (EAR); whether a notification
       is still needed depends on the current rules
-    status: to_verify
+    status: done
+    checked_2026_12_24: >-
+      Claude's reading, not a lawyer's: 15 CFR 742.15(b) asks for a notification only for "non-standard cryptography"
+      (15 CFR 772.1: proprietary or unpublished methods). Our code uses only Fernet of the public Python package cryptography
+      (AES-128 and HMAC-SHA256, both published standards) with a SHA-256 key, so no notification is needed.
 
   - id: contributions
     what: future contributions from others

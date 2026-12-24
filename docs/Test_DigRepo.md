@@ -5,7 +5,7 @@ How DigRepo gets to GitHub, how to clone it, how to test the clone, what has bee
 **In short:** clone, set up, and run all tests:
 
 ```sh
-git clone git@github.com:kwmartin/DigRepo.git ~/DigRepo_test
+git clone https://github.com/kwmartin/DigRepo.git ~/DigRepo_test
 cd ~/DigRepo_test
 sh setup.sh
 .venv/bin/python tools/test_clone.py --quick     # 3 minutes in a new clone
@@ -36,7 +36,7 @@ Contents: [1. How DigRepo gets to GitHub](#1-how-digrepo-gets-to-github) · [2. 
 
 ## 1. How DigRepo gets to GitHub
 
-The repository is `kwmartin/DigRepo` on GitHub. It is private: only people given access can clone it.
+The repository is `kwmartin/DigRepo` on GitHub. It has been public since December 2026: anyone can clone it.
 
 **Never push DigRepo's branch `main`.** Its old commits contain `hello.py`, the key to the encrypted transistor models. Deleting the
 file does not help, because git keeps every old version. GitHub therefore gets snapshots, which have only the current files.
@@ -100,10 +100,8 @@ Snapshots so far:
 | `vcd2fst` (makes waveform files smaller; package `gtkwave`) | the one of Ubuntu 24.04 |
 | Swift, Julia and Rust, for Arch Sim | section 2.1 |
 
-The clone also needs access to the private repository: an SSH key registered with a GitHub account that has been given access.
-
 ```sh
-git clone git@github.com:kwmartin/DigRepo.git ~/DigRepo_test
+git clone https://github.com/kwmartin/DigRepo.git ~/DigRepo_test
 cd ~/DigRepo_test
 sh setup.sh
 ```

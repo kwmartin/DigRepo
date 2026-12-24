@@ -79,16 +79,16 @@ Listed in `requirements.txt` and installed from PyPI by each user; none is copie
 
 ## Symbols of Xschem's own library named in our schematics
 
-307 of our schematics place symbols from Xschem's own library (`devices/`). These symbols are not copied into
+140 of our schematics place symbols from Xschem's own library (`devices/`). These symbols are not copied into
 DigRepo: Xschem finds them in each user's own Xschem installation (`xschem/xschemrc.tmpl` adds
 `${XSCHEM_SHAREDIR}/xschem_library/devices` to the library path).
 
 | Symbol | Placements |
 |---|---|
-| `devices/ipin.sym` | 1286 |
-| `devices/opin.sym` | 484 |
-| `devices/title.sym` | 300 |
-| `devices/iopin.sym` | 63 |
+| `devices/ipin.sym` | 559 |
+| `devices/opin.sym` | 180 |
+| `devices/title.sym` | 133 |
+| `devices/iopin.sym` | 36 |
 | `devices/vcvs.sym` | 4 |
 | `devices/vsource.sym` | 3 |
 | `devices/cccs.sym` | 1 |

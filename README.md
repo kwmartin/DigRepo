@@ -167,5 +167,5 @@ Apache-2.0, except `std28_lib/` (LPPL-1.3c, modified files must be renamed) and 
 
 ## Status
 
-Private while the flow is being assembled. The licences and credits are in place; what remains before it goes public is
-listed in `licenses/plan.md` (steps 3, 11 and 12).
+We have just gone public (December 2026). The project is still being developed, so expect rough edges and frequent updates.
+If something does not work, or could be better, please tell us: see [Suggestions](#suggestions).
