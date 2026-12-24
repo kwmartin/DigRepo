@@ -5,6 +5,7 @@ plan ~/.claude/plans/model-rebuild-content-fingerprints.md).
       verilog step stale, and the reason names it;
   V4  a changed contained-cell .mod makes the parent's mod step stale, and only that step;
       _children_first puts every cell before the models that use it;
+  code hash: comments and settings that no step uses do not make a model stale (2026-12-23);
   code list: each step loads exactly the verilogParse files deps.STEP_CODE lists
       (plus STEP_CODE_EXCLUDED), so a new import can't slip past the fingerprint.
 
@@ -110,6 +111,25 @@ def test_children_first():
             assert pos[child] < pos[n], (child, n)
 
 
+def test_code_hash():
+    """2026-12-23: a comment or a setting no step uses leaves every model up to date; code and used settings do not."""
+    src = {f: (ROOT / f).read_text() for f in {f for s in d.STEPS for f in d.STEP_CODE[s]} | {'import_lib.py'}}
+    base = {s: d._behaviour_hash(s) for s in d.STEPS}
+
+    def stale(rel, old, new):
+        text = src[rel].replace(old, new, 1) if old else src[rel] + new
+        assert text != src[rel], (rel, old)
+        return [s for s in d.STEPS if d._behaviour_hash(s, lambda r: text if r == rel else src[r]) != base[s]]
+    g = 'lib/glbls.py'
+    assert stale(g, '', '\n# a comment\nnew_setting = 5\n') == []
+    assert stale(g, 'period = 1000', 'period = 2000') == []
+    assert stale('parse_ast.py', '', '\n# a comment\n') == []
+    assert stale(g, "'BPower:'", "'CPower:'") == list(d.STEPS)            # opr_map, used by lib/utils.py
+    assert stale(g, 'eps = 2.2', 'eps = 3.2') == list(d.STEPS)            # used by parse_ast.py
+    assert stale(g, 'default_flow_style=False, indent=4', 'default_flow_style=False, indent=2') == list(d.STEPS)
+    assert stale('parse_mod.py', 'glbls.add_mod = True', 'glbls.add_mod = False') == ['mod']
+
+
 _DUMP = '''import sys, os, runpy
 script, *argv = sys.argv[1:]
 sys.argv = [script] + argv
@@ -123,15 +143,21 @@ print('MODS=' + ' '.join(sorted(f[len(root):] for f in fs if f.startswith(root))
 
 
 def test_step_code_lists(tmp: Path):
-    """Run each step on KM_CNTR8D (its outputs are rewritten unchanged) and compare the
-    verilogParse modules it loaded with STEP_CODE."""
+    """Run each step on KM_CNTR8D and compare the verilogParse modules it loaded with STEP_CODE. The outputs go to a
+    scratch folder: in the designer's, this test wrote a KM_CNTR8D.yml with other pin names (2026-12-23)."""
     dump = tmp / 'dump.py'
     dump.write_text(_DUMP)
-    f = d.step_files('KM_CNTR8D', ROOT / 'ver_lib' / 'KM_CNTR8D.v')
-    args = {'verilog': 'ver_lib/KM_CNTR8D.v', 'ast': f['ast'], 'mod': f['mod']}
+    work = tmp / 'work'
+    for src, pattern in ((d.glbls.mod_modules, '*.mod'), (d.glbls.ast_modules, 'KM_CNTR8D.*'), (d.glbls.ast_modules, '*.yml')):
+        to = work / Path(src).name
+        to.mkdir(parents=True, exist_ok=True)
+        for x in Path(src).glob(pattern):
+            shutil.copy(x, to / x.name)
+    args = {'verilog': 'ver_lib/KM_CNTR8D.v', 'ast': str(work / 'ast_modules/KM_CNTR8D.ast'),
+            'mod': str(work / 'mod_modules/KM_CNTR8D.mod')}
     for step in d.STEPS:
         r = subprocess.run([sys.executable, str(dump), d._STEP_SCRIPT[step], args[step]],
-                           cwd=ROOT, capture_output=True, text=True)
+                           cwd=ROOT, capture_output=True, text=True, env={**os.environ, 'VERILOGPARSE_WORK': str(work)})
         line = [ln for ln in r.stderr.splitlines() if ln.startswith('MODS=')]
         assert line, r.stderr[-2000:]
         loaded = {m for m in line[0][5:].split()
@@ -151,5 +177,6 @@ if __name__ == '__main__':
         test_cell_change(t / 'b')
         test_pin_entries_only()
         test_children_first()
+        test_code_hash()
         test_step_code_lists(t / 'c')
-    print('5 tests passed')
+    print('6 tests passed')

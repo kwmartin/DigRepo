@@ -374,6 +374,41 @@ def extra_verilog() -> str:
     return ''.join(f + '\n' for f in files if os.path.exists(f))
 
 
+def start_record(module, net_lst, power_models, saved, count):
+    """The yml file of this run, written before the simulator starts (lib/sim_run.py, docs/sim_run.md)."""
+    from lib import sim_run
+    spec = Path(glbls.input_spcs_file)
+    own = os.environ.get('VERILOG_SPECS_DIR')        # <project>/VerilogSpecs, set by SimLib
+    folder = Path(own).resolve().parent if own else Path(glbls.sim_dir)
+    mems = [Path(getattr(glbls, 'mem_dir', glbls.sim_dir)) / m for m in sorted(set(re.findall(r'"([^"/]+\.mem)"', net_lst)))]
+    tools = {'iverilog': sim_run.program(['iverilog', '-V']), 'vvp': sim_run.program(['vvp', '-V']),
+             'compile': 'iverilog -g2012'}
+    return sim_run.start(
+        folder, module, 'iVerilog', inputs=sim_run.inputs(spec),
+        circuit=[{'file': f'TB_{module}.v', 'path': glbls.sim_dir + f'TB_{module}.v', 'checksum': sim_run.verilog_sha(net_lst)}]
+                + [sim_run.file_entry(m) for m in mems if m.is_file()],
+        settings={'power_models': sorted(power_models), 'saved_signals': sorted(saved), 'count_power': count,
+                  'printed_signals': [n.get('name', '') if isinstance(n, dict) else n for n in glbls.input_spcs.get('SaveNds') or []]}, tools=tools)
+
+
+def finish_record(run, module, net_lst, ok):
+    """Complete the run's file with the model files that iverilog read, the times and the recorder files."""
+    from lib import sim_run
+    listed = Path(glbls.sim_dir + module.lower() + '_tb.files')
+    files = sorted(set(listed.read_text().split('\n')) - {''}) if listed.is_file() and listed.stat().st_mtime >= run['since'] else []
+    files = [f for f in files if Path(f).name != module + '_tb.v']
+    texts = {f: Path(f).read_text(errors='replace') for f in files}
+    models = []
+    for f in files:
+        entry = sim_run.file_entry(f, 'verilog')
+        if f in extra_verilog().split():             # always given to iverilog: does anything place one of its modules?
+            names = re.findall(r'^\s*module\s+(\w+)', texts[f], re.M)
+            rest = net_lst + ''.join(t for g, t in texts.items() if g != f)
+            entry['used'] = any(re.search(rf'\b{n}\b', rest) for n in names)
+        models.append(entry)
+    sim_run.finish(run, ok, Path(glbls.sim_dir).glob('*.dat'), models=models)
+
+
 def main(tst_bnch, power_models=(), dump=(), no_run=False, count_dir=None, count_frame=16.0, count_start=0.0):
     if not __name__ == '__main__':
         sys.argv = [os.path.basename(__file__)]
@@ -512,9 +547,12 @@ def main(tst_bnch, power_models=(), dump=(), no_run=False, count_dir=None, count
         assert Path(VCD_COUNT_BIN).exists(), f'makeTB --count-power: no {VCD_COUNT_BIN} (cargo build --release)'
     else:
         runCmd = setTmpl(runTmplt, {"in_files": inCmdFile, "base": glbls.base_name.lower()})
+    run = start_record(module, net_lst_orig, power_models, keep,
+                       {'on': bool(count_dir), **({'frame_periods': count_frame, 'start_period': count_start} if count_dir else {})})
     print(runCmd)
     lggr("Executing: %s", runCmd)
     status = os.system(runCmd)
+    finish_record(run, module, net_lst_orig, status == 0)
     if status != 0:
         # A failed compile or run must fail this process: SimLib's run_sim_ui
         # otherwise reports success and shows the previous VCD (TST_COEFF_MLTPLY,

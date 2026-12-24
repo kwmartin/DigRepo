@@ -134,6 +134,9 @@ def run(tb, no_run=False, count=None):
     if cap.tripped(r.returncode):
         raise mem_cap.CapExceeded(tb, cap.what)
     out = r.stdout + r.stderr
+    for ln in out.splitlines():
+        if ln.startswith('[sim_run]'):         # the run's yml file and its inputs (verilogParse docs/sim_run.md)
+            print(ln, flush=True)
     bad = [ln for ln in out.splitlines() if 'error' in ln.lower() and 'errors: 0' not in ln.lower()]
     if not no_run:
         V.sim_log(proj, f'END iVerilog (tools/iv_run.py) {tb}: exit {r.returncode}, wall {wall:.2f} s, cpu {cp:.2f} s')

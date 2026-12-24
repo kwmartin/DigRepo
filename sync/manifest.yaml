@@ -129,7 +129,9 @@ verilogparse:
             'g23.diff', 'testdisk.log', 'debug.log', 'kenneth.tar.gz', 'transfer.tgz',
             'dig_lib.zip', 'shot.png', 'shot_000.png', 'wv_ed.png', 'code.png', 'xschem_man.pdf',
             'Sine.pdf', 'Screenshot from 2026-04-29 19-56-18.png']
-  files: [CLAUDE.md, DEV_PROCESS.md, GIT_SYNC_HOME_WORK.md, GitPush.md, PIPELINE.md, README,
+  # docs/sim_run.md (designer, 2026-12-24): the document of lib/sim_run.py, the yml file of every simulation run;
+  # the rest of docs/ is not copied.
+  files: [docs/sim_run.md, CLAUDE.md, DEV_PROCESS.md, GIT_SYNC_HOME_WORK.md, GitPush.md, PIPELINE.md, README,
           README.md, README_FLOW, README_re_for_parse_equation, requirements.txt, pyproject.toml,
           uv.lock, parse_verilog.cfg, main.py,
           analog_graph.py, analog_subplot.py, bus_label_check.py,

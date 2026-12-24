@@ -1,0 +1,676 @@
+program: lib/anal_functs.py
+analyzed: '2026-12-23'
+machine: g23
+model: sonnet
+source: a47f9a55ddf6
+complete: true
+overview: |-
+  The program takes text files of numbers. One column is a real signal. Two columns are X and Y, forming the complex signal X + jY (j is the square root of -1).
+  An impulse response is a filter's output for a single one-sample pulse.
+  It can plot the samples, or their FFT (fast Fourier transform), which shows the strength at each frequency.
+  Strength is usually shown in dB (decibels, a logarithmic scale).
+  Other routines fit a perfect tone (a single pure frequency) to a record and analyze what remains, or report on impulse responses.
+  The results are plots, some of which can be saved as image files, plus printed figures and saved reports for some options.
+  The header comment says the script is rough and still contains unused development code.
+overview_check: 3d2902b94e79
+lines:
+  23: setup
+  24: setup/1
+  40: setup/2
+  56: setup/3
+  72: trnc
+  77: applyTmplt
+  84: hermition
+  88: setup#2
+  91: trace_main
+  104: get_file_data
+  121: get_real_data
+  126: _get_real_data
+  143: move_figure
+  158: qtPlt
+  202: drwPlt
+  215: pltArry
+  227: magFFT
+  241: make_base_plot
+  260: add_curve
+  264: on_key
+  269: close_on_key
+  274: datPlt
+  291: fftPlt
+  329: fltrAllPass
+  338: anal_cis
+  363: data_plot
+  364: data_plot/1
+  384: data_plot/2
+  407: data_plot/3
+  411: cmplx_plot
+  447: filter_plot
+  448: filter_plot/1
+  471: filter_plot/2
+  480: filter_plot/3
+  513: filter_plot/4
+  523: setup#3
+  529: finish
+  540: read_record
+  550: tone_fit
+  568: freq_search
+  583: db
+  587: fit_plot
+  588: fit_plot/1
+  612: fit_plot/2
+  632: fit_plot/3
+  663: impulse_report
+  683: setup#4
+  684: setup/1#2
+  699: setup/2#2
+  713: setup/3#2
+  730: setup/4
+  752: setup/5
+  769: setup/6
+tasks:
+  setup:
+    lines: 23-69
+    hash: bf784abe82f7
+    summary: Imports libraries, starts a plotting process, and defines small helper functions.
+    check: 915c6a3b829e
+    text: |-
+      These lines load the libraries the program uses (a library is ready-made code).
+      They configure Matplotlib, a plotting library.
+      They start a separate process (a second running program) for PyQtGraph, another plotting library.
+      They also define short helpers for converting bytes and text, running external commands, and plotting.
+  setup/1:
+    lines: 23-38
+    hash: 3162d62bdf68
+    summary: Imports standard, numeric, signal-processing and file libraries.
+    check: fd7aa2b662e6
+    text: |-
+      `sys` and `os` give system access. NumPy, imported as `np`, provides arrays and the FFT.
+      All names from `cmath` (complex math) and then `math` (real math) are imported. Where both have a name, such as `tan`, the later `math` version wins.
+      All names from `scipy.signal` (signal processing) are imported, including `lfilter`, a digital filter function used by `fltrAllPass`.
+      `Template` fills in text placeholders. `savemat` writes MATLAB data files (MATLAB is a math program). `StringIO` treats a string like a file.
+      More SciPy tools are imported: input/output, integration, linear algebra, signal processing, and the solvers `cg` and `eigs`.
+      `inspect`, `argparse` (command-line options), `textwrap`, `sleep`, `subprocess` (running other programs) and `Path` (file paths) are also imported.
+  setup/2:
+    lines: 40-54
+    hash: 19eda66bac5b
+    summary: Sets up Matplotlib and starts PyQtGraph in a separate process.
+    check: 5416df2d9158
+    text: |-
+      `matplotlib` is imported, and its plotting interface is named `plt`.
+      Path simplification (dropping points to draw lines faster) is turned off. The comment says it can hide narrow peaks in long spectra (frequency plots).
+      PyQtGraph, its `QtCore` module and its multiprocessing tools are imported.
+      `proc` is a new Qt process (Qt is a windowing toolkit). `processRequests=False` is passed to it.
+      `rpg` is PyQtGraph imported inside that process, used through a proxy (a local stand-in).
+      `app` is the Qt application object created there.
+      `win` and `qtplt` start as `None`. `qtPlt` later stores its window in `win`.
+      All of this runs as soon as the file is loaded.
+  setup/3:
+    lines: 56-69
+    hash: aa9dc70b7478
+    summary: Imports `trace` and defines one-line helper functions.
+    check: 1a4f01671687
+    text: |-
+      `trace` records which lines run; `trace_main` uses it.
+      A lambda is a small unnamed function. Here each one is given a name.
+      `hx2byts` turns a hexadecimal (base 16) string into bytes, and `byts2hx` does the reverse.
+      `str2byts` and `byts2str` convert between text and bytes using UTF-8 (a text encoding).
+      `rnPrcs` runs an external command, captures its normal and error output, and limits it to 60 seconds.
+      `rnPrcsOut` is meant to return the command's output as text. However, `timeout=60` is passed to `byts2str` instead of `subprocess.run`, so calling it raises an error after the command finishes.
+      `pltCoid` takes complex data and passes its real and imaginary parts to `drwPlt`.
+  trnc:
+    lines: 72-74
+    hash: dbbf4b4253a8
+    summary: Trims data to a whole number of periods, keeping the end.
+    check: 83aed93e4683
+    text: |-
+      Inputs are the data `dat` and the period length `per` in samples.
+      It counts how many complete periods fit in the data, then multiplies by `per`. This length is stored in a local variable `np`, which here is not NumPy.
+      It returns that many samples from the end, so extra samples at the start are dropped.
+      Whole periods help the FFT avoid broad "skirts" (energy smeared around a peak).
+      If the data is shorter than one period, the length is 0 and all the data is returned.
+  applyTmplt:
+    lines: 77-81
+    hash: a473feb0269b
+    summary: Fills placeholders in a text template.
+    check: eedabe1fc972
+    text: |-
+      Inputs are a template string, a dictionary of values, and a `strip` flag.
+      Each `$name` placeholder is replaced by its value from the dictionary. A missing name raises an error.
+      If `strip` is true, trailing whitespace is removed.
+      It returns the finished string.
+  hermition:
+    lines: 84-85
+    hash: 1e5d30f7e050
+    summary: Returns the conjugate transpose of a matrix.
+    check: e5f6432807f7
+    text: |-
+      It takes a matrix `A` and flips the sign of each imaginary part (the conjugate).
+      It then swaps rows and columns (the transpose) and returns the result.
+      Extra named arguments go to NumPy's `conj`.
+  setup#2:
+    lines: 88-88
+    hash: 6c14a23e08b6
+    summary: Makes `H` a short name for `hermition`.
+    check: 73d5c8533140
+    text: '`H(A)` then does the same as `hermition(A)`: the conjugate transpose.'
+  trace_main:
+    lines: 91-101
+    hash: e0c8a6df334c
+    summary: Runs `main()` while counting how often each line executes.
+    check: 89a8c68ff533
+    text: |-
+      It takes no inputs.
+      It creates a tracer that counts lines, does not print each line, and ignores Python's installation folders.
+      The tracer runs the text `"main()"`.
+      It then writes the counts to report files in the current folder, also marking lines that never ran.
+      No routine named `main` appears among this program's routines, so this looks like leftover development code.
+  get_file_data:
+    lines: 104-118
+    hash: 9fca761bf917
+    summary: Reads named columns of numbers from a text file.
+    check: 3ec1ef04c163
+    text: |-
+      Inputs are the file name, a list of column names, and the number of header lines to skip (`nmb2skip`).
+      It reads the whole file and lets NumPy parse as many leading columns as there are names.
+      It builds a dictionary (name to value lookup).
+      If the result is a table (2 dimensions), each name gets its matching column. Otherwise each name gets the whole array.
+      If storing a column fails, it prints an error message and continues.
+      It returns the dictionary.
+  get_real_data:
+    lines: 121-123
+    hash: 8dc95cc23a5c
+    summary: Reads file columns and keeps only the selected sample range.
+    check: 0e8a8bf2850d
+    text: |-
+      Inputs are the file name, column names, and header lines to skip.
+      It reads the data with `_get_real_data`.
+      It applies `RANGE`, a global setting (visible to the whole file), to every column. `RANGE` comes from the `--start` and `--end` options and by default keeps all samples.
+      It returns a new dictionary of the trimmed columns.
+  _get_real_data:
+    lines: 126-140
+    hash: 1de79fd7dd89
+    summary: Reads all samples of named columns from a text file.
+    check: 7f358107f05a
+    text: |-
+      Inputs are the file name, column names, and header lines to skip.
+      The whole file is read and NumPy parses as many leading columns as there are names.
+      For a table, each name gets its own column. Otherwise each name gets the whole array.
+      A failure while storing prints an error message.
+      It returns a dictionary from name to array. The steps match `get_file_data`; `get_real_data` adds the range selection.
+  move_figure:
+    lines: 143-155
+    hash: d2b0fa4c6c73
+    summary: Moves a plot window to a given screen position.
+    check: 36664c9300f1
+    text: |-
+      Inputs are a figure `f` and pixel coordinates `x` and `y` for its upper left corner.
+      It asks Matplotlib for its backend (the system that draws windows).
+      If the figure has no window, as with `--no-show`, it returns without doing anything.
+      For `TkAgg` and `WXAgg` it uses their own positioning calls.
+      For other backends, such as Qt or GTK, it calls `move`.
+  qtPlt:
+    lines: 158-199
+    hash: cb23ccd7febf
+    summary: Draws a magnitude plot in a PyQtGraph window.
+    check: 90656925a689
+    text: |-
+      Inputs are x values, y values, a title, and optional axis limits.
+      `y` is converted to a NumPy array if needed. An empty list for `x` becomes `None`.
+      It sets a white background and blue foreground. It also creates a pen (line style) that is never used.
+      It opens a 1000 by 800 window with the title, stored in the global `win`, and turns on antialiasing (line smoothing).
+      A one-dimensional `y` is drawn in red. Otherwise each row is drawn in red, blue, green or yellow, so at most four rows work.
+      It labels the axes "Magnitude" and "Freq" and applies any limits.
+      It returns the plot object.
+  drwPlt:
+    lines: 202-212
+    hash: 67be474aca28
+    summary: Plots sine and cosine data in one figure.
+    check: 3461cea54052
+    text: |-
+      Inputs are the cosine values `cs` and the sine values `sn`.
+      It creates an 8 by 6 inch figure and moves its window.
+      The x axis is the sample number, based on the size of `sn`.
+      It plots both signals with labels, a title and a legend (key to the lines).
+      It shows the figure and waits until it is closed. It returns nothing.
+  pltArry:
+    lines: 215-224
+    hash: ca094bb78de4
+    summary: Plots one array against its sample number.
+    check: 954f5d041865
+    text: |-
+      The input is an array.
+      It creates an 8 by 6 inch figure and moves its window.
+      It plots the values against 0, 1, 2 and so on, with a title and a legend.
+      It shows the figure and waits until it is closed. It returns nothing.
+  magFFT:
+    lines: 227-238
+    hash: b903767b3b39
+    summary: Computes FFT magnitude in dB and a frequency axis.
+    check: 4372572ed13f
+    text: |-
+      Inputs are the samples and an optional FFT length `Nlen`.
+      Without `Nlen`, the length is the number of samples. With it, the data is cut off or padded with zeros to that length.
+      The absolute value of each FFT result is divided by the length.
+      This is converted to dB. A tiny number is added first to avoid taking the logarithm of zero.
+      The frequency axis runs from 0 up to just below 1, in cycles per sample.
+      It returns the axis and the dB values.
+  make_base_plot:
+    lines: 241-258
+    hash: b2e9e6755e00
+    summary: Creates a styled frequency-magnitude plot.
+    check: df77605e9476
+    text: |-
+      Inputs are x values, dB values, and optional y limits, title and color.
+      It creates a 10 by 8 inch figure and draws the curve.
+      It labels the axes "Frequency" and "Magnitude (dB)" in large text.
+      It adds the title and y limits if given.
+      It enlarges the tick numbers and limits the number of y-axis ticks.
+      It returns the figure and the axes (the plotting area), so more can be added.
+  add_curve:
+    lines: 260-261
+    hash: 0e29942de151
+    summary: Adds another curve to an existing plot.
+    check: 90b28ab2200a
+    text: |-
+      Inputs are the axes, x values, y values, a color (red by default) and extra plot options.
+      It draws the curve on those axes and returns nothing.
+  on_key:
+    lines: 264-266
+    hash: 870fd038ea63
+    summary: Closes a figure when any key is pressed.
+    check: 8a40bb6b80f1
+    text: It receives a key event and closes the figure where it happened.
+  close_on_key:
+    lines: 269-271
+    hash: cac4b50646f8
+    summary: Closes a figure when the `q` key is pressed.
+    check: 59de0ea11425
+    text: It receives a key event. Only if the key is `q`, it closes that figure.
+  datPlt:
+    lines: 274-288
+    hash: 11d76a1473be
+    summary: Plots samples on a new or existing figure.
+    check: 8f174c3498bb
+    text: |-
+      Inputs are the data, optional y limits and title, optional axes, and a color.
+      Without axes, it creates a 10 by 8 inch figure and plots the data against sample number.
+      It applies the limits and title if given, moves the window, and returns the figure and axes.
+      With axes, it only adds the curve and returns the axes. The limits and title are then ignored.
+      This lets several signals be overlaid.
+  fftPlt:
+    lines: 291-321
+    hash: bb99f06766fe
+    summary: Plots the FFT magnitude of a signal in dB.
+    check: 08da3a8ffa32
+    text: |-
+      Inputs are the samples, y limits (default -80 to 1), FFT length, title, `Offset`, axes, color and `impulse`.
+      If `Offset` is true, the last sample is subtracted from all samples, to remove a dc offset (constant shift).
+      The FFT uses the data length, or `Nlen`, which cuts off or zero-pads the data.
+      For a periodic signal, magnitudes are divided by the length to give each component's amplitude.
+      With `impulse=True` there is no division, so the result is the filter's gain at each frequency.
+      The values become dB, against frequencies from 0 to just below 1 cycle per sample.
+      Without axes, it makes a blue plot with `make_base_plot`, moves the window, and returns figure and axes.
+      With axes, it adds a curve in `color` and returns the axes.
+  fltrAllPass:
+    lines: 329-335
+    hash: d20540d9afea
+    summary: Applies a first-order all-pass filter to data.
+    check: bacda370841d
+    text: |-
+      Inputs are a frequency `fpT`, in cycles per sample, and the data.
+      An all-pass filter keeps every frequency's strength but changes its phase (timing within a cycle).
+      It computes an adjusted angular frequency, `2*tan(pi*fpT)`, and from it the coefficient `K`.
+      The filter uses numerator `[K, 1]` and denominator `[1, K]`.
+      `lfilter` runs the data through it, and the result is returned.
+      The header comment says it can provide a 90 degree phase shift.
+  anal_cis:
+    lines: 338-360
+    hash: e5a4d9112982
+    summary: Analyzes a cosine and sine file as one complex signal.
+    check: 0ffddf90426a
+    text: |-
+      Inputs are a file name and the period `per` in samples.
+      It reads columns "cos" and "sin", skipping 11 header lines, and trims each to whole periods.
+      It combines them as cos + j·sin.
+      It plots the FFT with length `per * 256` and y limits -10 to 130 dB. A longer length than the data adds zeros; a shorter one cuts data off.
+      It computes the FFT again at the data's own length with `magFFT` and plots that with `qtPlt`.
+      It saves the untrimmed columns to `inDat.mat`.
+      It then loops forever, sleeping 0.1 seconds each time. It never returns, and the last line is never reached.
+  data_plot:
+    lines: 363-408
+    hash: 424a82866c4b
+    summary: Plots the samples of one or more files together.
+    check: e3e9c81945df
+    text: |-
+      The input is a list of file names.
+      It overlays each file's one or two columns on one figure, to compare signals.
+      The output is the finished plot, handled by `finish`.
+      First it creates the figure from the first file. Then it adds any other files. Last it finishes the plot.
+  data_plot/1:
+    lines: 363-382
+    hash: c76c3bebefa4
+    summary: Plots the first file and creates the figure.
+    check: 39d0f1ae9bcf
+    text: |-
+      It takes the first file name and reads its first line.
+      The number of space-separated items on that line gives the column count.
+      With two columns, it reads X and Y, plots X in blue on a new figure, and adds Y in red.
+      With one column, it reads X and plots it in blue.
+      `get_real_data` applies the selected sample range, and no header lines are skipped.
+      Any other column count creates no figure, so a later step fails.
+  data_plot/2:
+    lines: 384-405
+    hash: a4cc3f30e2f6
+    summary: Adds the remaining files to the same figure.
+    check: f7e64e524237
+    text: |-
+      This runs only if more than one file was given.
+      For each further file, it counts the columns from the first line.
+      With two columns, X is added in green and Y in magenta. These colors repeat for every such file.
+      With one column, the color is picked by file position from red, green, magenta and cyan. The second file is therefore green.
+      A one-column file in fifth position or later causes an error, because there are only four colors.
+      Other column counts are skipped.
+  data_plot/3:
+    lines: 407-408
+    hash: 1a5f80510288
+    summary: Finishes the figure.
+    check: dddc62b288a6
+    text: |-
+      `finish` saves the plot if `--png` was given. It shows it until `q` is pressed, unless `--no-show` was given.
+      Setting `aa = 0` has no effect.
+  cmplx_plot:
+    lines: 411-444
+    hash: 5ef9d132570b
+    summary: Plots the FFT of one file, complex or real.
+    check: 91648d146711
+    text: |-
+      Inputs are a list of file names (only the first is used), the period `per`, and y limits `lims`.
+      It counts the columns on the first line of the file.
+      With two columns, it reads X and Y within the selected range and forms X + jY.
+      It sets the FFT length to the largest whole number of periods, so samples left over at the end are cut off. If less than one period exists, the length is 0, which counts as `False`, so all samples are used.
+      With one column, it takes the FFT of all the selected samples, with no offset removal.
+      Both cases use `fftPlt` with `lims`, then `finish` saves or shows the plot as the options say.
+      Any other column count leads to an error, since no figure exists.
+  filter_plot:
+    lines: 447-520
+    hash: 90bae14280a9
+    summary: Plots the frequency strength of one or more impulse responses together.
+    check: 9751f6ecc98f
+    text: |-
+      Inputs are a list of file names (`file_nms`) and the vertical plot limits (`lims`).
+      Each file holds an impulse response, which is a filter's output for a one-sample pulse. One column means a real signal. Two columns mean X + jY, where j is the square root of -1.
+      The purpose is to compare the FFT (fast Fourier transform, the strength at each frequency) of these responses on one plot.
+      The output is that plot, which is saved and/or shown according to the run's settings.
+      First it plots the first file. Then it checks whether there are more files and reads each one's column count.
+      It adds each further file as a new curve, and finally hands the figure to `finish`.
+  filter_plot/1:
+    lines: 447-469
+    hash: fdc7ddd16de6
+    summary: Reads the first file and creates the plot with its curve.
+    check: eb92e9047f14
+    text: |-
+      It takes the first name in `file_nms`.
+      It opens that file, reads the first line and counts the items separated by blank space. This count is the number of columns.
+      With two columns, `get_real_data` reads columns X and Y, skipping no lines. The code combines them into the complex signal X + jY.
+      With one column, it reads only X as a real signal.
+      In both cases `fftPlt` plots the FFT magnitude (strength) with limits `lims` and the title "FFT Magnitude". It returns the figure `fig` and the plot area `ax`.
+      It passes `impulse=True` and `Offset=False`. A comment says `Offset=True` would remove an offset equal to the last sample, which may help with an odd value at zero frequency (dc).
+      Any other column count creates no figure, so later lines would fail.
+  filter_plot/2:
+    lines: 471-478
+    hash: fb9915c74e39
+    summary: Starts a loop over any further files and counts their columns.
+    check: 5848be05d595
+    text: |-
+      This runs only if more than one file was given.
+      It makes a list of seven colors.
+      It loops over the files from the second one onward, using the position number `i`.
+      For each file it opens it, reads the first line and counts the columns.
+      The color is later picked as `colors[i]`. So the second file gets green, and the first color in the list is not used here.
+      An eighth file with one or two columns would run past the end of the list and cause an error.
+  filter_plot/3:
+    lines: 480-511
+    hash: 4c98f077a8e0
+    summary: Reads each further file and adds its curve to the same plot.
+    check: 80287f7dd3a3
+    text: |-
+      This is the rest of the loop body.
+      With two columns, it reads X and Y and forms the complex signal X + jY.
+      With one column, it reads X as a real signal.
+      It then calls `fftPlt` with the existing plot area `ax`, so the curve is drawn on the same plot. The color is `colors[i]`.
+      The limits, title, `Offset=False` and `impulse=True` are the same as for the first file.
+      A file with any other column count is skipped.
+  filter_plot/4:
+    lines: 513-520
+    hash: 898142970c79
+    summary: Saves and/or shows the finished plot.
+    check: e70f1c22a40c
+    text: |-
+      `finish(fig)` saves the figure to an image file if one was requested. It then shows it, or closes it if showing is turned off.
+      The next lines are comments only and do nothing.
+      The last line sets `aa = 0`. This value is never used in this routine.
+  setup#3:
+    lines: 523-526
+    hash: daa9bbcf86ab
+    summary: Sets default run settings used by the plotting and reading routines.
+    check: f60e204f4a81
+    text: |-
+      `RANGE` starts as `slice(None)`. A slice is a Python object that selects part of a sequence, and this one selects everything. It stands for the samples to analyze, set by the `--start` and `--end` options.
+      `OUT` is a dictionary (named values) with `png`, the image file to save (none at first), and `show`, whether to display plots (yes at first). The `finish` routine uses it.
+      `TXT` starts empty. It is meant to hold text templates (texts with placeholders) from `lib/anal_functs.yaml`, used for reports and plot labels.
+      The comment says these settings are set from the command-line options in the main part of the script.
+  finish:
+    lines: 529-537
+    hash: d2c66a615920
+    summary: Saves a figure if requested, then shows or closes it.
+    check: 7740cf1fd3fd
+    text: |-
+      The input is a figure `fig`.
+      If `OUT["png"]` names a file, the figure is saved there as an image at 110 dpi (dots per inch).
+      If `OUT["show"]` is true, it connects key presses to `close_on_key`, so that `q` closes the window. It then displays the plot.
+      Otherwise it closes the figure without showing it.
+  read_record:
+    lines: 540-547
+    hash: 948aa790479e
+    summary: Reads one file as a real or complex signal.
+    check: 3baff10af11f
+    text: |-
+      The input is a file name.
+      It reads the first line and counts the columns.
+      With two or more columns, it reads X and Y and returns the complex signal X + jY, where j is the square root of -1.
+      Otherwise it reads X and returns it as a real signal.
+      The reading is done by `get_real_data`, which keeps only the sample range chosen with `--start` and `--end`.
+  tone_fit:
+    lines: 550-565
+    hash: 9475163e1a2b
+    summary: Finds the pure tone of given frequency that best matches a record.
+    check: d29aced61776
+    text: |-
+      Inputs are the samples `x`, the frequency `F` in cycles per sample, and the flag `fit_image`.
+      The fit is "least squares": it makes the sum of the squared errors as small as possible.
+      It first builds `e`, a unit-size complex tone of frequency `F`, one value per sample.
+      For complex `x` without `fit_image`, the tone's complex amplitude `a` (size and phase) is the sum of `x` times the conjugate of `e`, divided by the number of samples. The conjugate flips the sign of the j part.
+      With `fit_image`, it fits two tones together: `a` at frequency `F` and `b` at `-F`, called the image.
+      For real `x`, it fits a cosine amount `c` and a sine amount `s`, and reports them as `a = c - js`. `fit_image` has no effect here.
+      It returns `a`, `b` (or None when no image was fitted) and the fitted waveform.
+  freq_search:
+    lines: 568-580
+    hash: 705dc909e950
+    summary: Refines a tone's frequency by maximizing the fitted amplitude.
+    check: 526a644f2549
+    text: |-
+      Inputs are the samples `x` and a starting frequency `F` in cycles per sample.
+      It searches from `F - 1/N` to `F + 1/N`, where N is the number of samples. 1/N is one bin, the frequency spacing of the FFT (fast Fourier transform).
+      It uses a golden-section search, which shrinks an interval step by step around a maximum.
+      In each of 80 steps it picks two inner points, set by the golden ratio constant of about 0.618.
+      At both points it calls `tone_fit` and takes the size of the tone amplitude.
+      If the lower point gives the smaller amplitude, the lower end moves up to it. Otherwise the upper end moves down to the upper point.
+      It returns the middle of the final interval.
+  db:
+    lines: 583-584
+    hash: 31b4acc35776
+    summary: Converts an amplitude to decibels.
+    check: 950e06fb4c52
+    text: |-
+      The input `v` is a number or an array, real or complex.
+      It returns 20 times the base-10 logarithm of its size, in dB (decibels, a logarithmic scale).
+      A tiny value, 1e-60, is added first so that zero does not cause a logarithm of zero.
+  fit_plot:
+    lines: 587-660
+    hash: 31f17393a0f8
+    summary: Fits a tone, analyzes what remains, then reports and plots it.
+    check: '692606107379'
+    text: |-
+      Inputs are a file name, a tone frequency `F` in cycles per sample, and plot limits `lims`. Options control image fitting, frequency search, a report file, the title, a zoom panel and a source note.
+      The purpose is to separate a pure tone from everything else in the record and measure both.
+      The outputs are printed figures, an optional saved report, a plot, and a returned dictionary (named values) of the figures.
+      First it fits and subtracts the tone and examines the remainder.
+      Then it collects, prints and optionally saves the results, and prepares the plot's axis and title.
+      Last it draws the plot, marks the tone and any fitted image, and saves or shows it.
+  fit_plot/1:
+    lines: 587-611
+    hash: b822487d35ee
+    summary: Removes the fitted tone and measures what is left.
+    check: 4d80f334680b
+    text: |-
+      It reads the record `x`, notes its length `N`, and keeps the given frequency as `F_given`.
+      If `search` is on, `freq_search` refines `F`. Then `tone_fit` gives the tone amplitude `a`, the image amplitude `b` (if fitted) and the waveform `w`. The image is a mirror tone at frequency `-F`.
+      It subtracts `w` from `x` to get the remainder `r`. `R` is the FFT (fast Fourier transform, strength at each frequency) of `r`, divided by `N`.
+      `A` is the size of `a`, in LSB (least significant bit, the sample unit). The tone's power is `A` squared for complex data and half that for real data. The remainder's power is the average of its squared sizes.
+      `kimg` is the FFT bin (frequency slot) nearest to `-F`.
+      The image value `img` is `b` if fitted. Otherwise it is `R` at `kimg` for complex data, and None for real data.
+      `kmax` is the strongest bin of the remainder.
+      `kspur` is the strongest bin after setting bin 0 (zero frequency) to zero, and for complex data also `kimg`. A spur is an unwanted peak.
+  fit_plot/2:
+    lines: 612-631
+    hash: c0fd41eae5f8
+    summary: Collects the results, prints and saves them, and prepares plotting.
+    check: d4be9c02c09c
+    text: |-
+      It builds the dictionary `fig` with the file, length, both frequencies, their difference in bins, cycles in the record and data type.
+      It adds the tone's amplitude, level in dB (decibels, a logarithmic scale) and phase in degrees.
+      It adds the image level, also in dBc (dB relative to the tone), where that value came from, and for complex data the offset of bin `kimg` from `-F`.
+      It adds the levels of the remainder's zero-frequency bin, largest bin and largest spur, with the last two frequencies.
+      `sfdr_dB` (spurious-free dynamic range) is the tone level minus the largest remainder bin. `snr_dB` (signal-to-noise ratio) compares tone power with remainder power.
+      It prints these using the `fit_report` text template. Missing values show as "-", and decimal numbers get 6 significant digits.
+      If `report` is given, it also writes them, in the same order, to that file as YAML (a readable text data format).
+      Finally it makes the frequency axis, from 0 up to just below 1 cycle per sample. It makes the title from `title` or a default, filling in the file name without folders.
+  fit_plot/3:
+    lines: 632-660
+    hash: 92c898058846
+    summary: Plots the remainder, marks the tones, and finishes the figure.
+    check: 15e0baec8498
+    text: |-
+      With `zoom`, it makes two stacked panels. The top one shows the whole remainder spectrum in dB.
+      For the lower one, it shifts the frequencies to lie within half a cycle of `F` and sorts them. It then shows only `F` plus or minus `zoom`, which may include negative frequencies.
+      Both panels then get the y limits, axis labels, label sizes and a faint grid.
+      Without `zoom`, `make_base_plot` makes a single plot.
+      The marker lines start at the lower limit in `lims`, or at the lowest remainder level if there are no limits.
+      On every panel, a red line marks the tone at `F` (wrapped into 0 to 1), up to the tone's level. This puts the removed tone back on the plot.
+      If an image was fitted, a magenta line marks it at `-F`, wrapped the same way. A legend is added.
+      If `source` is given, it is written small and grey in the bottom right corner.
+      It positions the window, calls `finish` to save or show it, and returns the dictionary of results.
+  impulse_report:
+    lines: 663-680
+    hash: 7ce0f00b0edc
+    summary: Saves peak, bandwidth and other figures for each impulse response.
+    check: 94680598c9e0
+    text: |-
+      Inputs are a list of files and a report file name. Each file holds an impulse response `h`, a filter's output for a one-sample pulse.
+      For each one it takes the FFT (fast Fourier transform, strength at each frequency) without dividing by the length, in dB (decibels, a logarithmic scale).
+      It finds the strongest bin (frequency slot).
+      From that peak it steps down, then up, while the next bin is less than 3 dB below the peak. The search wraps around the ends of the spectrum and is limited so it cannot run forever.
+      The two stopping bins are the edges of the band around the peak.
+      It records the file, length, peak level and frequency, level at zero frequency (dc), both band edges, and the level of the last sample (`tail_dB`).
+      Frequencies are in cycles per sample. A band edge can be below 0 or above 1 because of the wrapping.
+      All entries are written to the report file as YAML (a readable text data format).
+  setup#4:
+    lines: 683-781
+    hash: 93fc9338777e
+    summary: Reads the command line, applies settings, and runs the chosen analysis.
+    check: 9313bca6a29c
+    text: |-
+      This block runs only when the file is started directly as a script, not when it is imported.
+      Its inputs are the command-line words: one or more data file names, plus optional settings.
+      It first builds a parser (an object that reads the command line) and declares each argument.
+      It then reads the arguments, loads a text file of settings or wording, and stores the run settings.
+      Last, it picks one path: tone fit, data plot, periodic-data plot, or filter plot with an optional report.
+  setup/1#2:
+    lines: 683-697
+    hash: 3953d685d20a
+    summary: Creates the command-line parser with a description of the program.
+    check: 20a856eab919
+    text: |-
+      The test `__name__ == "__main__"` is true only when the file is run directly.
+      `argparse` is Python's library for reading command-line arguments. `ArgumentParser` creates the parser.
+      Its description says the program analyzes a data signal using an FFT (fast Fourier transform, which shows strength by frequency).
+      The data file should hold a column or columns produced by a simulation.
+      Without `--period`, the data is taken to be an impulse response (a filter's output for a single one-sample pulse).
+      With `--period`, the data is taken to be a whole number of periods (repeat lengths) from an oscillator (a repeating signal source).
+      `textwrap.dedent` removes the common leading spaces from this text.
+      `RawTextHelpFormatter` makes the help screen keep the text's line breaks as written.
+  setup/2#2:
+    lines: 699-711
+    hash: 2d8ff5f176ec
+    summary: Declares the data file names and the period option.
+    check: 34bd0e2737a9
+    text: |-
+      `file_nms` is a positional argument (given without a flag name).
+      `nargs="+"` means one or more names are required, and they are collected in a list.
+      Its help text asks for the name of the data file.
+      `-p` or `--period` is an option (an optional setting named by a flag).
+      It takes a whole number, the period, for data that repeats.
+      If it is not given, its value is `None`, Python's "no value".
+  setup/3#2:
+    lines: 713-728
+    hash: 0dc1919a7b4a
+    summary: Declares the data-comparison switch and the plot limits option.
+    check: 053cd002d2af
+    text: |-
+      `-d` or `--data` is a switch (an option with no value).
+      It is `True` when present and `False` otherwise.
+      Its help text says it plots two data waveforms (signals over time) for comparison.
+      `-l` or `--lims` takes exactly two whole numbers, shown in the help as LOW and HIGH.
+      They are the lower and upper plot limits in dB (decibels, a logarithmic scale of strength).
+      If not given, its value is `None`.
+  setup/4:
+    lines: 730-750
+    hash: 57f20aa7d374
+    summary: Declares options for tone fitting, sample range, reports and plot output.
+    check: 3b7c2a160405
+    text: |-
+      `-np` or `--npers` is a whole number of periods to analyze with the FFT.
+      `--freq` gives an exact tone (single pure frequency) in cycles per sample; negative means it turns clockwise. The tone is fitted and subtracted, the FFT is taken of the remainder, and the tone is plotted back as a spike. Only the first file is used.
+      `--fit-image` fits the tone together with its image (the tone at the opposite frequency, -F).
+      `--freq-search` refines the frequency within one bin (one FFT frequency step) to get the largest fitted tone, and reports the difference.
+      `--start` and `--end` are the first sample to analyze and the end sample, which is itself excluded. The start is counted from after the file's header (opening lines).
+      `--report` names an output file for figures in YAML (a plain-text data format).
+      `--title` sets the plot title, where `$file` stands for the file name. `--zoom` adds a plot panel spanning the frequency plus and minus this amount.
+      `--png` also saves the plot as a PNG image file. `--no-show` is a switch that stops the plot window from opening.
+      The help texts tie `--fit-image`, `--freq-search`, `--report`, `--title` and `--zoom` to use with `--freq`.
+  setup/5:
+    lines: 752-767
+    hash: eef07759a1ee
+    summary: Reads the arguments and stores the settings for this run.
+    check: 314f10a4e8fe
+    text: |-
+      `parse_args` reads the command line into `args`.
+      The `yaml` library is imported. It reads `anal_functs.yaml` from the script's own folder into `TXT`. `safe_load` reads plain data only and does not run code from the file.
+      `RANGE` is a slice (a start-to-end selection) built from `--start` and `--end`, used to pick samples.
+      `OUT` records the PNG file name and whether to show the plot.
+      With `--no-show`, plotting switches to `Agg`, a Matplotlib (plotting library) mode that draws without windows.
+      `lims` is the `--lims` pair if given, otherwise -40 to 60.
+      `npers` is the `--npers` value if given, otherwise 1024. The lines that follow do not pass it to any routine.
+  setup/6:
+    lines: 769-781
+    hash: 393b574345c2
+    summary: Chooses and runs one kind of analysis, based on the options.
+    check: 060fd57d9eee
+    text: |-
+      The tests are made in order, and only the first matching branch runs.
+      If `--freq` was given, `fit_plot` fits that tone in the first file. It also receives the image, search, report, title and zoom settings. Its limits are `--lims`, or -40 to 130 if none were given.
+      Otherwise, if `--data` was given, `data_plot` plots the samples of the files together.
+      Otherwise, if `--period` was given, `cmplx_plot` plots the FFT using the period and `lims`.
+      A comment notes that `anal_cis` might be used there instead, but it is not called.
+      Otherwise the files are treated as impulse responses. If `--report` was given, `impulse_report` first saves their figures to that file.
+      Then `filter_plot` plots their frequency strength together within `lims`.

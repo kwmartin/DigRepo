@@ -1,0 +1,256 @@
+program: tools/cmp_swift_twoscmplt.py
+analyzed: '2026-12-23'
+machine: g23
+model: sonnet
+source: 5cbf27a41ae2
+complete: true
+overview: |-
+  The program takes options: cases per operation, a random seed (the starting number that makes random choices repeatable), an output folder and the Swift repository path.
+  Two's complement is a way of storing signed whole numbers in bits (binary digits, 0 or 1).
+  It makes random test cases for every operation in a table and saves them as JSON (a text data format).
+  It builds and runs a Swift program that computes results for those cases.
+  It computes the same cases with the Python library and compares the two results field by field.
+  It writes a YAML (another text data format) report, prints one line per operation, and exits with status 1 if anything differs.
+overview_check: 05b9d66cd10b
+lines:
+  1: setup
+  37: with_mode
+  46: iadd
+  51: isub
+  56: setup#2
+  57: setup/1
+  134: setup/2
+  137: pattern
+  143: operand
+  148: an_int
+  153: gen_case
+  198: Case
+  200: Case.__init__
+  210: enc
+  219: diff_fields
+  228: main
+  229: main/1
+  242: main/2
+  270: main/3
+  278: setup#3
+tasks:
+  setup:
+    lines: 1-34
+    hash: 05d4b4f3f7e1
+    summary: Documents the script, imports modules and the Python library, and sets the maximum width.
+    check: 087d06a561d2
+    text: |-
+      The docstring (the description text at the top) gives the usage, the steps and what is not covered: `%` and `floorMod` (a remainder method) by 0.
+      Standard modules are imported to read options (`argparse`), handle JSON, make random numbers, run other programs (`subprocess`), exit, and handle file paths.
+      `yaml` is imported to write the report.
+      The `lib` folder under the current working folder is put first on `sys.path` (the list of places Python searches for imports). So the script must be run from the CarrySave root folder.
+      From `TwosCmpltLib` it imports `TwoCmplt` (the number class), `Glbls` (whose attributes the script changes as library settings) and the functions `csA3`, `concatSegs`, `csAddN`, `csAdd2Subt1` and `csAdd3Subt1`.
+      `MAXW = 24` is the largest random width in bits for most operands (the values an operation works on).
+  with_mode:
+    lines: 37-43
+    hash: a3b0cea3a3a3
+    summary: Runs a function with one library setting temporarily changed.
+    check: f7af0e0c325d
+    text: |-
+      The inputs are an attribute name `attr`, a value `val` and a function `fn` that takes no arguments.
+      It saves the current value of that attribute on `Glbls`, then sets the new value.
+      It calls `fn` and returns its result.
+      The `finally` block (code that runs even after an error) restores the old value.
+      This keeps one test case's setting from affecting later cases.
+  iadd:
+    lines: 46-48
+    hash: 44dd78cfc8d5
+    summary: Applies `+=` to `a` and returns `a`.
+    check: 3514578d9074
+    text: |-
+      It takes `a` and `b`, runs `a += b`, and returns the resulting `a`.
+      A function is needed because a lambda (a small unnamed function) cannot contain a `+=` statement.
+      This lets the operation table test `+=`.
+  isub:
+    lines: 51-53
+    hash: b98e511c581f
+    summary: Applies `-=` to `a` and returns `a`.
+    check: a27637898194
+    text: |-
+      It takes `a` and `b`, runs `a -= b`, and returns the resulting `a`.
+      This lets the operation table test `-=` from inside a lambda (a small unnamed function).
+  setup#2:
+    lines: 56-134
+    hash: 77376d62d0b2
+    summary: Defines the table of tested operations and the set of remainder operations.
+    check: c38a74675730
+    text: |-
+      `OPS` maps each operation name to its operand kind and the Python code that computes it.
+      `MOD_OPS` names the remainder operations, which must never get a zero divisor.
+      The first section builds `OPS`; the second defines `MOD_OPS`.
+  setup/1:
+    lines: 56-133
+    hash: 9d554cd4a466
+    summary: 'Builds `OPS`: each operation''s name, operand kind and Python computation.'
+    check: a70e7c9f8b9e
+    text: |-
+      Each entry is a pair: a kind, and a lambda (a small unnamed function) that takes a case `c` and returns the result.
+      Kind `TT` means the operands are `TwoCmplt` numbers. `TI` means a `TwoCmplt` and an int (plain whole number). `T` means one `TwoCmplt`, with extra ints `k`, `k2` or `i` if needed. `L` means a list.
+      The `TT` entries cover arithmetic, bit logic, comparisons, `+=`, `-=`, `joinBts`, `csA3` (which also uses a third number `c3`) and `multN` with a right-shift amount `k`.
+      `multNt`, `mulT`, `addS` and `subS` use `with_mode` to set, in turn, `roundMode` to `'trunc'`, `mltTruncate` to True, and `addMode` to `'saturate'` for both of the last two.
+      The `TI` entries repeat many of these with an int. `raddI`, `rsubI` and `rmulI` put the int on the left.
+      The `T` entries cover negation, inversion, absolute value, shifts, sign changes, resizing, bit selection and setting, bit reductions and conversions.
+      `setNbitsNM` calls `resize` in Python; the comment says it matches Swift's non-mutating (original left unchanged) `setNbits`.
+      The `L` entries call `concatSegs` on a list of segments, or one of the `csAdd` functions on a list of numbers.
+      The comment says the Swift side uses the same names.
+  setup/2:
+    lines: 134-134
+    hash: 354a2513ac87
+    summary: Defines which operations must never get a zero divisor.
+    check: 9acf4ff1e87e
+    text: |-
+      `MOD_OPS` is a set (an unordered collection of unique items) holding `mod`, `fmod`, `modI` and `fmodI`.
+      `gen_case` uses it to redraw a divisor that is zero.
+      The reason given is that Swift stops on a precondition (a required condition) in that case.
+  pattern:
+    lines: 137-140
+    hash: 72fcdf7c737b
+    summary: Picks a random bit pattern of width `n`, favouring edge values.
+    check: 98095b7e322b
+    text: |-
+      The inputs are a random generator `rng` and a width `n`.
+      `m` is the value with all `n` bits set to 1.
+      The edge values are 0, 1, all ones, a single top 1 (100..0), and a top 0 followed by ones (011..1).
+      With probability 0.3 it returns one of these edge values.
+      Otherwise it returns a random number from 0 up to, but not including, 2 to the power `n`.
+      Edge values are mixed in because they are included on purpose as test patterns.
+  operand:
+    lines: 143-145
+    hash: 19c05bf6bbaf
+    summary: 'Makes one random operand: bit pattern, width and signed flag.'
+    check: 46cfd56cb429
+    text: |-
+      The inputs are `rng` and an optional width `n`.
+      If no width is given, it picks one from 1 to `MAXW` (24).
+      It returns a list: a bit pattern from `pattern`, the width, and 0 or 1 for unsigned or signed.
+      A plain list can be written to JSON (a text data format).
+  an_int:
+    lines: 148-150
+    hash: 22767746fbe1
+    summary: Picks a random int operand sized around width `n`.
+    check: b7fc04fef5c0
+    text: |-
+      The inputs are `rng` and a width `n`.
+      The limit `r` is 2 to the power `n+1`, so values can go beyond what `n` bits hold.
+      With probability 0.15 it returns 0, 1 or -1.
+      Otherwise it returns a random whole number from `-r` to `r`, both included.
+  gen_case:
+    lines: 153-195
+    hash: b658d8b7350f
+    summary: Builds one random test case for a given operation.
+    check: eeba79fc79ae
+    text: |-
+      The inputs are `rng` and an operation name. The output is a dictionary (name-to-value table) holding `op` and the operands the operation's kind needs.
+      For `TT`, `csa` gets three operands `a`, `b`, `c3` of one shared width and returns at once. Others get `a` and `b` with independent widths. Remainder operations redraw `b` while its pattern is 0. `multN` and `multNt` also get a shift `k` from 0 to the sum of the widths minus 1.
+      For `TI`, it makes `a` and an int `i`. Remainder operations redraw `i` while its lowest `n` bits are all 0, where `n` is the width of `a`.
+      For `T`, it makes `a`, then any extras. Shifts get `k` from 0 to `n+3`, or 70 with probability 0.05. Resizing operations get `k` from 1 to 24.
+      `slct`, `selBits` and `setBits` get a high bit position `k`, a lower or equal position `k2`, and `i` from -1024 to 1024.
+      `selBit` and `setBit` get a position `k` and a bit value `k2`. `set` gets `i` from `an_int` with width `n+1`.
+      For `L`, `concat` gets 1 to 4 segments, each either an operand of width 1 to 8 (probability 0.6) or an int from -40 to 40.
+      The other list operations get equal-width operands: 3 to 6 for `csAddN`, 3 for `csAdd2Subt1`, 4 for `csAdd3Subt1`.
+  Case:
+    lines: 198-207
+    hash: 9bc635efbc0c
+    summary: Holds one case's operands as Python objects ready for computing.
+    check: 3e79b1a42eb3
+    text: |-
+      A `Case` turns the plain data of a generated case into `TwoCmplt` objects and ints.
+      Its attributes are the numbers `a`, `b`, `c3`, the ints `i`, `k`, `k2`, the concatenation segments `segs` and the number list `lst`.
+      Its only method is the constructor (the setup method `__init__`). The lambdas in `OPS` read these attributes.
+      A new `Case` is made for each computation, because some operations mutate (change in place) their operands.
+  Case.__init__:
+    lines: 200-207
+    hash: dceac20c12d9
+    summary: Converts a case dictionary into the attributes of a `Case`.
+    check: fa4d44074232
+    text: |-
+      The input is the case dictionary `c`.
+      A local helper `t` turns a list of value, width and signed flag into a `TwoCmplt`.
+      `a`, `b` and `c3` are built if present, and are otherwise None (Python's "no value").
+      `i`, `k` and `k2` are copied, with 0 as the default.
+      In `segs`, ints stay as they are and the other items become `TwoCmplt` objects.
+      `lst` is built from the case's `list` entry. Missing `segs` or `list` give empty lists.
+  enc:
+    lines: 210-216
+    hash: 8d7d9a2d3d9a
+    summary: Encodes a Python result as a dictionary comparable with Swift's results.
+    check: 339a69afc747
+    text: |-
+      The input is any result `r`.
+      A `TwoCmplt` becomes its bit pattern `v`, width `n`, signed `s`, overflow `o`, carry `c` and zero `z` flags.
+      A tuple (a fixed group of values) becomes `p`, a list with each item encoded by `enc` itself.
+      Anything else, such as a bool, number or string, is stored under `x`.
+  diff_fields:
+    lines: 219-225
+    hash: b382c9500407
+    summary: Lists the field names where a Python and a Swift result differ.
+    check: 1570ba1e4cad
+    text: |-
+      The inputs are two encoded results, `p` (Python) and `s` (Swift).
+      If both hold a pair under `p`, it compares items 0 and 1 by calling itself. It returns the differing names, prefixed with the item number (such as `0.v`), in sorted order.
+      Otherwise, if the two have different sets of keys, it returns `['kind']`, meaning the result types do not match.
+      Otherwise it returns every key whose values differ.
+      An empty list means the results match.
+  main:
+    lines: 228-275
+    hash: 5ccf240ef12e
+    summary: Generates cases, runs both libraries, compares results and reports differences.
+    check: 278225f4eb22
+    text: |-
+      The inputs are command-line options: `--n`, `--seed`, `--outdir` and `--swift-repo`.
+      The outputs are `cases.json`, `results_swift.json` and `report.yaml` in the output folder, printed lines, and a return value of 0 or 1.
+      The first section reads the options and generates the cases.
+      The second runs the Swift program and compares its results with Python's.
+      The third writes the report, prints the summary and returns the status.
+  main/1:
+    lines: 228-240
+    hash: 6cf330c4aac2
+    summary: Reads the options, then generates and saves all test cases.
+    check: 678527d47998
+    text: |-
+      An argument parser (a reader of command-line options) is created, described by the docstring's first line.
+      The options are `--n` (cases per operation, default 400), `--seed` (default 1), `--outdir` (default `out/cmp_swift`) and `--swift-repo` (default a fixed path).
+      The output folder is created, including missing parent folders; an existing one is fine.
+      A random generator is seeded, so the same settings give the same cases.
+      For every operation in `OPS`, `gen_case` is called `n` times.
+      The list of cases is written to `cases.json` in the output folder.
+  main/2:
+    lines: 242-268
+    hash: 45ffdcdc269f
+    summary: Runs the Swift program, computes Python results, and records every mismatch.
+    check: a035d43ba020
+    text: |-
+      It builds `TwosCmpltCompare` with `swift build` in the Swift repository, hiding normal output. It then asks Swift for the folder holding the built program.
+      It runs that program with the full paths of `cases.json` and `results_swift.json`. `check=True` makes any failed command raise an error.
+      It reads the Swift results and asserts (stops with an error if false) that there is one per case.
+      It starts an empty `report` and a mismatch total of 0, then pairs each case with its Swift result.
+      It computes the Python result on a new `Case` and encodes it with `enc`. A Python exception (run-time error) is stored as `err` with its type and message.
+      It creates the operation's report entry if needed and counts the case.
+      If either side has `err`, the difference is `['error']`, even if both failed. Otherwise `diff_fields` compares them.
+      On a difference, it adds to the operation's and total mismatch counts, and counts this combination of field names.
+      It keeps up to three examples per combination, each with the case and both results.
+  main/3:
+    lines: 270-275
+    hash: 7fdb4bffb810
+    summary: Writes the report, prints a summary and returns the exit status.
+    check: 1c854e536cf6
+    text: |-
+      The report is written to `report.yaml`, keeping its original order, with a line width of 120.
+      It prints the number of cases, operations and mismatches, and the report's path.
+      Then it prints one line per operation with its name and case count.
+      Operations with mismatches also get `MISMATCH`, the count and the differing field combinations.
+      It returns 1 if there was any mismatch, otherwise 0.
+  setup#3:
+    lines: 278-279
+    hash: 996c41d794f3
+    summary: Runs `main` when the file is executed as a script.
+    check: 344449b167fd
+    text: |-
+      The check on `__name__` is true only when the file is run directly, not imported.
+      It calls `main` and passes its return value to `sys.exit`.
+      So the exit status (the number a program reports when it ends) is 1 when anything differs.

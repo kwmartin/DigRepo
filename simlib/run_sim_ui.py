@@ -86,6 +86,7 @@ import lib.swift_tb as swift_tb
 from lib.compact_chngs import CompactChngs
 from lib import count_chngs
 from lib import mem_cap
+from lib import run_yml
 from lib.vcd_progress import VcdProgress
 from lib.status_line import MAX_CHARS
 from lib.count_chngs import CountChngs
@@ -8517,6 +8518,9 @@ class SimMainWindow:
                 sim_label += ' (power counted during the run)'
             dump_bits, dump_periods = bits, periods
 
+        # The run's yml file, <project>/sim_runs/<date>_<time>_Swift.yml (makeTB.py writes the one of an iVerilog run).
+        record = (run_yml.start_swift(self._proj_dir, module_name, specs_path, swift['sim_runner'], save_list, swap)
+                  if simulator == 'Swift' else None)
         # The output still goes to the terminal, and is kept for SimError.md if the run fails.
         mem_cap.limit_self(self._sym_name)          # memory_cap.yaml may have changed since the last run
         cap = mem_cap.wrap(cmd, self._sym_name,
@@ -8524,6 +8528,7 @@ class SimMainWindow:
         proc = subprocess.Popen(cap.cmd, cwd=str(_GEN_VERILOG_TB_DIR), env=env, text=True,
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, bufsize=1)
         proc.cap = cap
+        proc.run_yml = record
         proc.out_lines = []
 
         def _tee(p=proc):
@@ -8583,6 +8588,7 @@ class SimMainWindow:
             return
         timer.stop()
         self._verilog_sim_timer = None
+        run_yml.finish(proc.run_yml, proc.returncode == 0)
         # Polled every 250 ms, so the wall time is good to about 0.25 s.
         _report_sim_wall_time(simulator, module_name,
                               time.perf_counter() - proc.start_time,
@@ -9741,7 +9747,13 @@ class SimMainWindow:
             if est is False:
                 return
             t0, c0 = time.perf_counter(), _children_cpu()
-            stdout, _ = self._run_spice_responsive(tb_text, _timeout)
+            record = run_yml.start_spice(self._proj_dir, self._sym_name, tb_text, self._models)
+            ran = False
+            try:
+                stdout, _ = self._run_spice_responsive(tb_text, _timeout)
+                ran = True
+            finally:
+                run_yml.finish(record, ran)
             _wall, _cpu = time.perf_counter() - t0, _children_cpu() - c0
             _report_sim_wall_time('SPICE', self._sym_name, _wall, cpu=_cpu)
             self._record_spice_run(est, _wall, _cpu)

@@ -259,7 +259,7 @@ sim_params = {'tran': {'tstep': '1p', 'tstop': '1067*PER', 'tstart': 0, 'tmax': 
 # other global's save would also touch it) -- used by SimParamsDialog to
 # decide whether tstop or a module's FinishTime (IVerilogSpcs/<module>.yml)
 # was edited more recently, so the two can be kept in sync.
-tstop_saved_at = 1797961781.7216105
+tstop_saved_at = 1798067744.6807063
 
 tb_params = {
     'GNOISER': '1',

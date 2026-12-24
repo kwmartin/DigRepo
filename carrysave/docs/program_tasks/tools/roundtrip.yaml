@@ -1,0 +1,146 @@
+program: tools/roundtrip.py
+analyzed: '2026-12-23'
+machine: g23
+model: sonnet
+source: f58b8c82908d
+complete: true
+overview: |-
+  The program takes one or more cells, each given by name or schematic file. A cell is one circuit block. A schematic is its circuit drawing.
+  It uses xschem, a schematic editor, to make a Verilog netlist. Verilog is a hardware description language, and a netlist lists parts and their connections.
+  It converts the netlist to a Struct YAML file (YAML is a structured text format), then draws a new schematic from that file.
+  It compares the old and new netlists, runs a design rule check (a test for drawing faults), and compares the pin order of the symbols. A symbol is the cell's box drawing, and pins are its connection points.
+  It also tries to make a picture of each schematic.
+  Results go to a new run folder for each cell. The report is saved there and printed.
+  The exit status (the number returned on ending) reports the worst result: 0 IDENTICAL, 1 DIFFERENT, 2 STOPPED at a step.
+overview_check: 68933f13a698
+lines:
+  1: setup
+  23: locate
+  31: netlist
+  39: instance_lines
+  45: pin_names
+  50: render
+  59: run
+  60: run/1
+  92: run/2
+  114: main
+  128: setup#2
+tasks:
+  setup:
+    lines: 1-20
+    hash: 3887e65302cd
+    summary: Loads libraries, settings and helpers used by the rest of the program.
+    check: 391d5494e945
+    text: |-
+      The module docstring (the opening description text) explains the round trip and how to run it from the CarrySave root folder.
+      Standard modules are imported for command-line arguments (argparse), comparing text (difflib), pattern matching (re), copying files (shutil), running other programs (subprocess), exiting (sys) and timestamps (time).
+      Path handles file paths, Template fills placeholders in text, and yaml reads YAML.
+      The folders `lib` and `tools` under the current folder are put first on the module search path (where Python looks for imports). Then `parse_sym`, a symbol file reader, and `v2struct`, the netlist converter, are imported.
+      `CFG` holds the settings from the YAML file with the same name as the script, next to it.
+      `setTmplt` fills a text's placeholders with values from a dictionary.
+      `T` holds the report texts from the settings. `STD` is the `std28` folder path from the settings, the home of the cell libraries.
+  locate:
+    lines: 23-28
+    hash: 93a385566c2c
+    summary: Turns a cell name or path into a full schematic file path.
+    check: 103979d6e3a8
+    text: |-
+      The input `arg` is either a cell name or a path.
+      If it does not end in `.sch`, it is treated as a cell name. The path becomes `STD/<library>/sch/<arg>.sch`, with the library taken from the settings.
+      If it ends in `.sch` but is not found from the current folder, and it exists under `STD`, the `STD` version is used.
+      Otherwise the path is kept as given.
+      The result is returned as an absolute path (a full path from the file system root). The function does not guarantee that the file exists.
+  netlist:
+    lines: 31-36
+    hash: 5a83c24bae66
+    summary: Runs xschem to write a schematic's Verilog netlist.
+    check: d33b95984399
+    text: |-
+      The inputs are a schematic path `sch` and an output folder `out`.
+      The output folder is made absolute and created if needed, including parent folders.
+      xschem is run with options that ask for a netlist in that folder. It runs from the `STD` folder, so both paths are passed in absolute form.
+      Its printed output is captured and not used. A run longer than 120 seconds raises an error.
+      The function returns the expected `.v` (Verilog) file path, named after the schematic.
+      It does not check that xschem succeeded, so the caller must check that the file exists.
+  instance_lines:
+    lines: 39-42
+    hash: f9985a313d48
+    summary: Cleans and sorts netlist lines so two netlists can be compared.
+    check: d2de210683a1
+    text: |-
+      The input `v` is the path of a Verilog file.
+      Each line has every run of whitespace (spaces, tabs) replaced by one space, and its ends trimmed.
+      Empty lines are dropped. So are lines starting with `//` (comments) and lines starting with `wire ` (wire declarations).
+      The remaining lines are returned sorted. This way differences in spacing or line order do not count.
+  pin_names:
+    lines: 45-47
+    hash: b2f7b31643c4
+    summary: Lists a symbol's pin names in the symbol's own order.
+    check: 9f0bf1c22c7e
+    text: |-
+      The input `sym` is a symbol file path.
+      `parse_sym` reads it into a sequence of pins. The function returns the `name` of each, keeping the order, so that pin order can be compared.
+  render:
+    lines: 50-56
+    hash: 3d04d93dee79
+    summary: Draws a schematic into a PNG picture file.
+    check: d8ffa5106b84
+    text: |-
+      The inputs are a schematic path `sch` and a picture path `png`. PNG is an image file format.
+      The width and height come from the settings, and the picture path is made absolute.
+      A short xschem command script zooms to show the whole drawing, prints it to the PNG file and exits.
+      xschem runs from the `STD` folder under `xvfb-run`, which provides a virtual display (a screen in memory), so no real screen is needed.
+      A run longer than 120 seconds raises an error.
+      The function returns True if the picture file exists afterwards, otherwise False.
+  run:
+    lines: 59-111
+    hash: 4e22bb7b5b21
+    summary: Performs the whole round trip for one cell and builds its report.
+    check: 61be2319cbf5
+    text: |-
+      The input `arg` is a cell name or schematic path. The purpose is to see whether the redrawn schematic matches the original.
+      It returns a verdict (IDENTICAL, DIFFERENT or STOPPED), the list of report lines and the run folder.
+      Part 1 sets up the run folder, copies the originals, makes the netlist, converts it, draws the new schematic and makes its netlist. A failure detected in these steps returns STOPPED early.
+      Part 2 compares netlists, checks design rules, compares pins, renders pictures and decides the verdict.
+  run/1:
+    lines: 59-91
+    hash: 754979de485e
+    summary: Prepares the run, then converts, redraws and netlists the cell.
+    check: 6a973b974e8f
+    text: |-
+      `locate` finds the schematic. The cell name is its file name without `.sch`, and the symbol is expected in the neighboring `sym` folder.
+      A new timestamped run folder is created under the review folder from the settings, and the report gets a heading.
+      Three small helpers are defined: `say` adds a step's result, and `stop` adds a failed step and a "stopped" line.
+      Step 1 copies the schematic, and the symbol if it exists, into `orig`. Step 2 makes the original netlist in `orig_net`.
+      Step 3 has `v2struct.convert` turn the netlist into YAML text, saved as `<cell>.yml`. The report gets the instance count (placed parts) and cell count. A `ValueError` or `SystemExit` stops the run.
+      Step 4 runs `tools/dsp_schematic.py` from the `simlib` folder to draw a schematic into `new`, and logs its output to `draw.log`. If no schematic appears, the run stops with the last error line, or "no schematic". Otherwise the report shows the first output line containing "score" (up to 100 characters), or OK.
+      Step 5 makes the new netlist in `new_net`.
+      A missing netlist at step 2 or 5 also stops the run. Each stop returns STOPPED with the report and folder.
+  run/2:
+    lines: 92-111
+    hash: 6b7b6b0bd672
+    summary: Compares original and new results, renders both, and gives the verdict.
+    check: f997f6a1bc12
+    text: |-
+      Step 6 cleans both netlists and makes a unified diff (a listing of removed and added lines). If there is any difference, it is saved to `verilog.diff`. The added and removed lines are counted without the two file header lines, and reported with the original's line count.
+      Step 7 runs `lib/xsch_items.py --check` on the new schematic and saves its output to `check.txt`. The fault count is read from text like "3 faults". If there is none, it is 0 when the check ended successfully and -1 when it did not.
+      Step 8 compares the pin names and their order. The original list is empty if there was no original symbol. The new symbol is read without checking that it exists.
+      Step 9 renders `before.png` and `after.png`, and reports OK or failure. If the first fails, the second is not attempted.
+      The verdict is IDENTICAL only with no netlist differences, zero faults and equal pin lists. Otherwise it is DIFFERENT. Rendering does not affect it.
+      The verdict is added to the report and returned with the report and run folder.
+  main:
+    lines: 114-125
+    hash: eda516072c5e
+    summary: Runs each requested cell, saves reports and exits with the worst status.
+    check: 3c789ecbfe45
+    text: |-
+      The command line needs one or more cells, each a name or a schematic path.
+      Each is passed to `run`. The report lines are written to `report.txt` in that run folder and also printed.
+      The verdict becomes a number: IDENTICAL is 0, DIFFERENT is 1, and anything else (STOPPED) is 2.
+      The highest number seen is kept and used as the exit status, so one bad cell is not hidden by later good ones.
+  setup#2:
+    lines: 128-129
+    hash: abf59c67b9f1
+    summary: Starts the program when the file is run directly.
+    check: 24d7df5f861d
+    text: '`main` is called only when the file is run as a script, not when another module imports it.'

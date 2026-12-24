@@ -79,6 +79,7 @@ Snapshots so far, all made on 2026-12-23:
 | `9413cb5` | `907dbfe` | `run_watch.py`, which SimLib's programs need to start |
 | `e24ed3a` | `963bc8a` | the Verilog programs work without the designer's folders |
 | `4dcf61d` | `1f01f67` | the simulation window works without the designer's folders |
+| `f1b5470` | `396f407` | `tools/test_clone.py`, one command for all tests, and this document |
 
 ## 2. Cloning and setting up
 
@@ -217,7 +218,7 @@ on another computer yet.**
 | 5 | `vcd_count`, `vcd_filter` (Rust programs) and the Swift simulator are not in DigRepo | Count Power is off; large waveform files are converted slowly; choosing Swift fails |
 | 6 | some CarrySave programs need Python packages that `requirements.txt` does not list (`ply`, PyQt6, cairo) | they do not start |
 | 7 | a simulation rewrites comment lines (`// sch_path: ...`) in some files of `verilogparse/ver_lib` | `git status` lists them as changed |
-| 8 | a new clone saves every signal of a bench, because it has no saved preferences | large benches are slow: `TST_CMPLX_FLTR5` takes about 9 minutes, against 3 on g22 with only the displayed signals saved |
+| 8 | a new clone saves every signal of a bench, because it has no saved preferences | large benches are slow in the window until signals are chosen: `TST_CMPLX_FLTR5` takes about 9 minutes. `tools/test_clone.py` saves only the clock: 107 s once the cell models exist (`docs/test_clone.md`, section 2.1) |
 | 9 | about 30 Verilog files in `/home/martin/IC_Design/Verilog` hold cells that some older schematics use | those benches cannot be simulated in a clone |
 
 ## 6. Testing more completely

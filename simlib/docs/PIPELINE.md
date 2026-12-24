@@ -152,11 +152,11 @@ its `ok`/`fail` status is tracked again.
 | Kind | Source | Detected stale when | Refreshed by |
 |---|---|---|---|
 | Standard cells (`DG_*`) | `lib/std28_lib/diglib28_vl.v` | its content hash changes | re-split (next section) |
-| Schematic cells (symbol has `verilog_netlist=true`: MTCH4, CNTRM8, CLA8, ...) | the cell's own `.sch` | its `.sch` or `.sym` is newer than `ver_lib/<Cell>.v` | batch xschem re-netlist (`lib/ver_lib_refresh.py`) |
+| Schematic cells (symbol has `verilog_netlist=true`: MTCH4, CNTRM8, CLA8, ...) | the cell's own `.sch` | its `.sch` or `.sym` is newer than `ver_lib/<Cell>.v` and its contents changed | batch xschem re-netlist (`lib/ver_lib_refresh.py`) |
 
 **Both happen automatically.** `run_sim_ui.py` calls `module_index.update_aggregate_libraries()` whenever it prepares a Verilog run (startup, Run Simulation, Redo Ntlst). That function:
 
-1. re-netlists every stale schematic cell with `xschem -b -x -q -n` (netlist type verilog) and splits the result back into `ver_lib/` with `write_modules()`, logging `[ver_lib] MTCH4: MTCH4.sch newer than MTCH4.v -- re-netlisting MTCH4.sch`;
+1. re-netlists every stale schematic cell **the current testbench contains**, several at a time, with `xschem -b -x -q -n` (netlist type verilog) and splits the result back into `ver_lib/` with `write_modules()`, logging `[ver_lib] MTCH4: MTCH4.sch newer than MTCH4.v -- re-netlisting MTCH4.sch`;
 2. re-splits `diglib28_vl.v` if its hash changed;
 3. re-runs the pipeline for every not-clean module **the current testbench reaches**. Not-clean modules nothing in this testbench uses are listed on one line as left alone instead of being rebuilt (and failing) on every startup.
 
@@ -181,7 +181,9 @@ xschem writes `// sch_path:` (and, for expanded children, `// sym_path:`) before
 module CNTRM8 #(
 ```
 
-`ver_lib_refresh.scan()` compares those files' mtimes with the `.v` file's. Files written before headers existed are matched to `<Cell>.sym` with `verilog_netlist=true` under `lib/std28_lib/` (symbol-only cells such as CAP and RES have no schematic and are ignored). After their first refresh they carry the header. Cells split from `diglib28_vl.v` get no header.
+`ver_lib_refresh.scan()` compares those files' mtimes with the `.v` file's. A newer file with the contents recorded in `.cache/ver_lib_sources.json`
+(as after a git merge) is not stale. Until 2026-12-23 the date alone decided, for every cell of the library: after a commit that touched every symbol,
+the start of one test bench netlisted 457 cells one by one in 87 s, and no netlist changed. Files written before headers existed are matched to `<Cell>.sym` with `verilog_netlist=true` under `lib/std28_lib/` (symbol-only cells such as CAP and RES have no schematic and are ignored). After their first refresh they carry the header. Cells split from `diglib28_vl.v` get no header.
 
 `stale` also reports `no_sch` when a recorded schematic no longer exists; such a `ver_lib` file is a leftover and can be moved out.
 

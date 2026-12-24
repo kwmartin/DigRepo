@@ -111,10 +111,50 @@ programs:
       concatSegs: Joins a list of bit segments into one number.
       test: Self-test that exercises the library and stops at the first failed check.
       setup#2: Runs a test when the file is executed directly.
+  lib/anal_functs.py:
+    analyzed: '2026-12-23'
+    machine: g23
+    source: a47f9a55ddf6
+    tasks: 53/53
+    routines:
+      setup: Imports libraries, starts a plotting process, and defines small helper functions.
+      trnc: Trims data to a whole number of periods, keeping the end.
+      applyTmplt: Fills placeholders in a text template.
+      hermition: Returns the conjugate transpose of a matrix.
+      setup#2: Makes `H` a short name for `hermition`.
+      trace_main: Runs `main()` while counting how often each line executes.
+      get_file_data: Reads named columns of numbers from a text file.
+      get_real_data: Reads file columns and keeps only the selected sample range.
+      _get_real_data: Reads all samples of named columns from a text file.
+      move_figure: Moves a plot window to a given screen position.
+      qtPlt: Draws a magnitude plot in a PyQtGraph window.
+      drwPlt: Plots sine and cosine data in one figure.
+      pltArry: Plots one array against its sample number.
+      magFFT: Computes FFT magnitude in dB and a frequency axis.
+      make_base_plot: Creates a styled frequency-magnitude plot.
+      add_curve: Adds another curve to an existing plot.
+      on_key: Closes a figure when any key is pressed.
+      close_on_key: Closes a figure when the `q` key is pressed.
+      datPlt: Plots samples on a new or existing figure.
+      fftPlt: Plots the FFT magnitude of a signal in dB.
+      fltrAllPass: Applies a first-order all-pass filter to data.
+      anal_cis: Analyzes a cosine and sine file as one complex signal.
+      data_plot: Plots the samples of one or more files together.
+      cmplx_plot: Plots the FFT of one file, complex or real.
+      filter_plot: Plots the frequency strength of one or more impulse responses together.
+      setup#3: Sets default run settings used by the plotting and reading routines.
+      finish: Saves a figure if requested, then shows or closes it.
+      read_record: Reads one file as a real or complex signal.
+      tone_fit: Finds the pure tone of given frequency that best matches a record.
+      freq_search: Refines a tone's frequency by maximizing the fitted amplitude.
+      db: Converts an amplitude to decibels.
+      fit_plot: Fits a tone, analyzes what remains, then reports and plots it.
+      impulse_report: Saves peak, bandwidth and other figures for each impulse response.
+      setup#4: Reads the command line, applies settings, and runs the chosen analysis.
   lib/arch_netlist.py:
-    analyzed: '2026-12-21'
-    machine: g22
-    source: 907c6022c27d
+    analyzed: '2026-12-23'
+    machine: g23
+    source: 70e0edd7b7a3
     tasks: 51/51
     routines:
       setup: Imports, a template helper, and two regular expressions for reading expressions.
@@ -137,13 +177,13 @@ programs:
       _inc: Built-in model of an incrementer.
       _lut: Computes a logic gate's outputs from its truth table.
       model_out: Picks and runs the model for a cell, returning its outputs.
-      setup#3: 'The MODELS table: cell names mapped to small functions that compute their output pin values.'
+      setup#3: Builds MODELS, a table of built-in functions that compute cell outputs.
       _m: Returns a bit mask as wide as pin k, from width table w.
-      setup#4: 'Tables describing clocked register behaviour: next value, clear, async load and clock pin.'
+      setup#4: Defines how storage cells behave from one clock period to the next.
       _split: Breaks comma-joined pin values into separate single-bit or sub-pin inputs.
       _join: Packs separate sub-cell outputs into comma pins of the symbol.
       Struct: 'Structural cell file: checks it, simulates it, lists connections.'
-      Struct.__init__: Loads a cell YAML file, builds pin tables, instances, clock sets, and checks drivers.
+      Struct.__init__: Loads a structural cell file, connects its instances, and checks every needed bit.
       Struct.cellPins: Gets a cell's pins and their widths and directions, from its symbol or YAML file.
       Struct.sub: Loads a sub-cell's Struct from its file, using the shared cache.
       Struct.declare: Finds widths of nets from output connections, then marks drivers.
@@ -153,11 +193,11 @@ programs:
       Struct.connect: Wires one cell instance's pins to bits, checks widths and drivers, records drivers.
       Struct.run: Runs the netlist once on integer inputs and returns every net's value.
       Struct.step: Simulates one clock period of a clocked netlist, returning all nets and next state.
-      Struct.run_cycles: Runs a list of input dicts as clock periods, optionally through the Swift port.
+      Struct.run_cycles: Simulates a sequence of clock periods, using Swift when possible.
       Struct._run_cycles_py: Plain Python loop that steps through input dicts and collects the nets of each period.
-      Struct.step_many: Steps the netlist once from empty state for each input, optionally in Swift.
+      Struct.step_many: Runs many independent single steps, in one Swift run when possible.
       Struct.signed: Converts a net's unsigned value in a result to a signed value.
-      _swift: Loads lib/swift_struct.py once, on first use, and returns that module.
+      _swift: Loads the Swift helper module on first use and returns it.
       setup#5: Defines PARALLEL_MODELS, the cell models treated as parallel arrays.
       parallel_arrays: Finds identical buffer or inverter instances and names the array each would merge into.
       bench_name: Gives the bench name of a structural cell, from its YAML or a default.
@@ -470,6 +510,13 @@ programs:
       setup: Imports helpers, then builds test frequencies, phase sequences, settings W and the array a.
       G: Turns a list of 18 integers into a gain table and an offset value.
       setup#2: Defines gain tables G1-G3 and 16 variants, then runs and prints each one.
+  models/ldi_resonator/check_ldi_rsntr4.py:
+    analyzed: '2026-12-23'
+    machine: g23
+    source: 14ab2e07162e
+    tasks: 1/1
+    routines:
+      setup: Imports, loads the design, simulates it, runs the model and prints the comparison.
   tools/analyze.py:
     analyzed: '2026-12-23'
     machine: g22
@@ -607,6 +654,27 @@ programs:
       lint: Lints each model with verilator and adds findings to the report.
       main: Runs all checks on one cell, writes the report and exits.
       setup#2: Runs `main` when the file is executed as a script.
+  tools/cmp_swift_twoscmplt.py:
+    analyzed: '2026-12-23'
+    machine: g23
+    source: 5cbf27a41ae2
+    tasks: 20/20
+    routines:
+      setup: Documents the script, imports modules and the Python library, and sets the maximum width.
+      with_mode: Runs a function with one library setting temporarily changed.
+      iadd: Applies `+=` to `a` and returns `a`.
+      isub: Applies `-=` to `a` and returns `a`.
+      setup#2: Defines the table of tested operations and the set of remainder operations.
+      pattern: Picks a random bit pattern of width `n`, favouring edge values.
+      operand: 'Makes one random operand: bit pattern, width and signed flag.'
+      an_int: Picks a random int operand sized around width `n`.
+      gen_case: Builds one random test case for a given operation.
+      Case: Holds one case's operands as Python objects ready for computing.
+      Case.__init__: Converts a case dictionary into the attributes of a `Case`.
+      enc: Encodes a Python result as a dictionary comparable with Swift's results.
+      diff_fields: Lists the field names where a Python and a Swift result differ.
+      main: Generates cases, runs both libraries, compares results and reports differences.
+      setup#3: Runs `main` when the file is executed as a script.
   tools/cordic24_check.py:
     analyzed: '2026-12-18'
     machine: g23
@@ -868,6 +936,21 @@ programs:
     tasks: 3/3
     routines:
       setup: Loads the inputs, builds each circuit's text, then writes the page.
+  tools/roundtrip.py:
+    analyzed: '2026-12-23'
+    machine: g23
+    source: f58b8c82908d
+    tasks: 11/11
+    routines:
+      setup: Loads libraries, settings and helpers used by the rest of the program.
+      locate: Turns a cell name or path into a full schematic file path.
+      netlist: Runs xschem to write a schematic's Verilog netlist.
+      instance_lines: Cleans and sorts netlist lines so two netlists can be compared.
+      pin_names: Lists a symbol's pin names in the symbol's own order.
+      render: Draws a schematic into a PNG picture file.
+      run: Performs the whole round trip for one cell and builds its report.
+      main: Runs each requested cell, saves reports and exits with the worst status.
+      setup#2: Starts the program when the file is run directly.
   tools/sch_review/km_coeff_gen6_layouts.py:
     analyzed: '2026-12-22'
     machine: g23

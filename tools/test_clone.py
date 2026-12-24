@@ -4,6 +4,7 @@
     .venv/bin/python tools/test_clone.py              everything
     .venv/bin/python tools/test_clone.py --quick      the program tests and one test bench (about a minute)
     .venv/bin/python tools/test_clone.py CORDIC       only the tests with CORDIC in their name
+    .venv/bin/python tools/test_clone.py --all-inputs CMPLX_FLTR5     with the slower inputs that change all the time
     .venv/bin/python tools/test_clone.py --list       the names, without running anything
 
 Tests are found by their files: <folder>/tests/test_*.py, and every test bench that has a schematic and expected
@@ -16,6 +17,7 @@ import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from pathlib import Path
 from string import Template
 
@@ -29,6 +31,8 @@ CFG = yaml.safe_load(Path(__file__).with_suffix('.yaml').read_text())
 TEXT = CFG['texts']
 SCHEMATICS = ROOT / 'std28_lib' / 'km_tb_lib' / 'sch'
 BENCHES = ROOT / 'simlib' / 'Testbenches'
+QUICKER = ROOT / 'tools' / 'test_benches'        # inputs and expected values used instead of those in BENCHES
+all_inputs = False                              # --all-inputs: do not use QUICKER
 
 
 def program_tests() -> list[dict]:
@@ -43,8 +47,18 @@ def program_tests() -> list[dict]:
   return tests
 
 
+def bench_folder(bench: str) -> Path:
+  """The folder with the bench's inputs and expected values: the quicker ones if there are any."""
+  quicker = QUICKER / bench
+  return quicker if quicker.is_dir() and not all_inputs else BENCHES / bench / 'VerilogSpecs'
+
+
+def inputs_file(bench: str) -> Path:
+  return bench_folder(bench) / f'{bench}.yml'
+
+
 def expected_file(bench: str) -> Path:
-  return BENCHES / bench / 'VerilogSpecs' / f'{bench}.expected.yml'
+  return bench_folder(bench) / f'{bench}.expected.yml'
 
 
 def bench_tests() -> list[str]:
@@ -116,10 +130,48 @@ def files_outside() -> list[str]:
   return sorted({w for w in words if w.startswith('/') and not Path(w).is_relative_to(ROOT)})
 
 
+def load(file: Path) -> dict:
+  """A YAML file, with the fast loader if there is one."""
+  return yaml.load(file.read_text(), getattr(yaml, 'CSafeLoader', yaml.SafeLoader))
+
+
+@contextmanager
+def replaced(file: Path, text: str):
+  """While in use, file holds text; afterwards it is as before (removed if it did not exist)."""
+  before = file.read_text() if file.is_file() else None
+  file.parent.mkdir(parents=True, exist_ok=True)
+  file.write_text(text)
+  try:
+    yield
+  finally:
+    if before is None:
+      file.unlink(missing_ok=True)
+    else:
+      file.write_text(before)
+
+
+@contextmanager
+def prepared(bench: str):
+  """While the bench is simulated: the test's own inputs, and only the clock in the waveform file.
+  Without a list of displayed nodes the simulator saves every signal, which the comparison never reads. Inputs and
+  signals chosen in the window are put back afterwards."""
+  inputs = inputs_file(bench)
+  if not inputs.is_file():
+    yield
+    return
+  project = WORK / 'testbenches' / bench
+  clock = load(inputs)['Clock'][0]['clkNm']
+  with (replaced(project / 'VerilogSpecs' / f'{bench}.yml', inputs.read_text()),
+        replaced(project / 'verilog_display_nodes.yml', yaml.safe_dump([f'TB_{bench}.{bench}.{clock}']))):
+    yield
+
+
 def test_bench(bench: str, logs: Path) -> tuple[bool, str]:
   """Simulate a bench as the window's Run Simulation does (simlib/tools/iv_run.py), then compare."""
   since = time.time() - 1
-  wrong, _ = run(ROOT / 'simlib', ['tools/iv_run.py', bench], logs / f'{bench}.log', CFG['limits_s']['bench'])
+  with prepared(bench):
+    wrong, output = run(ROOT / 'simlib', ['tools/iv_run.py', bench], logs / f'{bench}.log', CFG['limits_s']['bench'])
+  print('\n'.join('      ' + ln for ln in output.splitlines() if ln.startswith('[sim_run]')), flush=True)      # the run's yml file and inputs
   if wrong:
     return False, wrong
   outside = files_outside()
@@ -127,8 +179,7 @@ def test_bench(bench: str, logs: Path) -> tuple[bool, str]:
     return False, setTmplt(TEXT['outside'], dict(files=', '.join(outside)))
   if not expected_file(bench).is_file():
     return True, TEXT['ran']
-  exp = yaml.load(expected_file(bench).read_text(), getattr(yaml, 'CSafeLoader', yaml.SafeLoader))
-  return compare(bench, exp, WORK / 'simulations', since)
+  return compare(bench, load(expected_file(bench)), WORK / 'simulations', since)
 
 
 def test_program(test: dict, logs: Path) -> tuple[bool, str]:
@@ -185,8 +236,11 @@ def main() -> int:
   ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
   ap.add_argument('names', nargs='*', metavar='NAME', help='only tests with NAME in their name')
   ap.add_argument('--quick', action='store_true', help='the program tests and one test bench')
+  ap.add_argument('--all-inputs', action='store_true', help='not the quicker inputs of tools/test_benches')
   ap.add_argument('--list', action='store_true', help='print the names of the tests and stop')
   args = ap.parse_args()
+  global all_inputs
+  all_inputs = args.all_inputs
   programs, benches, skipped = choose(args)
   if not programs and not benches and not skipped:
     print(setTmplt(TEXT['nothing'], dict(names=' or '.join(args.names))))

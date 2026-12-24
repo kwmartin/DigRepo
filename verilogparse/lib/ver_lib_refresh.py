@@ -25,7 +25,8 @@ header at the top of the file:
 scan()    reads those headers (or, for files written before headers existed,
           looks the cell up as <Module>.sym with verilog_netlist=true under
           lib/std28_lib/) and reports every module whose schematic or symbol
-          is newer than its ver_lib file.
+          is newer than its ver_lib file and has other contents than recorded
+          when that file was current (.cache/ver_lib_sources.json).
 refresh() re-netlists the stale (or named) schematics with batch xschem and
           splits the result back into ver_lib with write_modules().
 
@@ -44,11 +45,14 @@ anything, so run_sim_ui.py picks up schematic edits on its own. By hand:
     vy run_sim_ui.py --refresh-verilog MTCH4  # same, from SimLib
 """
 
+import hashlib
 import importlib.util
+import json
 import os
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from string import Template
 
@@ -185,6 +189,73 @@ def _ver_lib_files(ver_lib: Path) -> dict[str, Path]:
     return out
 
 
+# What each ver_lib file was made from: {module: {'v'|'sch'|'sym': [mtime_ns, sha256]}}. A git merge or an edit undone
+# gives a schematic a newer date with the same contents; such a cell is current (designer, 2026-12-23).
+_SOURCES_FILE = Path(__file__).resolve().parent.parent / '.cache' / 'ver_lib_sources.json'
+
+
+def _read_sources() -> dict:
+    try:
+        data = json.loads(_SOURCES_FILE.read_text())
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _stamp(path: Path | None, old: list | None = None) -> list | None:
+    """[mtime_ns, sha256] of a file; the hash is taken from `old` while the date is the same."""
+    try:
+        t = path.stat().st_mtime_ns
+        return list(old) if old and old[0] == t else [t, hashlib.sha256(path.read_bytes()).hexdigest()]
+    except (OSError, AttributeError):
+        return None
+
+
+def _stamps(e: dict, old: dict | None = None) -> dict:
+    old = old or {}
+    return {k: _stamp(p, old.get(k)) for k, p in (('v', e['vfile']), ('sch', e['sch']), ('sym', e['sym']))}
+
+
+def _same_contents(e: dict, rec: dict | None) -> bool:
+    """True if the ver_lib file, its schematic and its symbol have the contents recorded when it was current."""
+    now = _stamps(e, rec) if rec else {}
+    return bool(rec) and all((now[k] or [0, None])[1] == (rec.get(k) or [0, None])[1] for k in now)
+
+
+def _record_sources(entries) -> None:
+    """Record the contents of cells that are current now."""
+    data, new = _read_sources(), {}
+    for e in entries:
+        key = str(e['vfile'])
+        s = _stamps(e, data.get(key))
+        if s != data.get(key):
+            new[key] = s
+    if new:
+        data.update(new)
+        try:
+            _SOURCES_FILE.parent.mkdir(exist_ok=True)
+            tmp = _SOURCES_FILE.with_suffix(f'.{os.getpid()}.tmp')
+            tmp.write_text(json.dumps(data, indent=0, sort_keys=True))
+            os.replace(tmp, _SOURCES_FILE)
+        except OSError:
+            pass
+
+
+_FIRST_WORD_RE = re.compile(r'^[ \t]*([A-Za-z_][A-Za-z0-9_$]*)', re.MULTILINE)
+
+
+def reached(roots, ver_lib: Path) -> set[str]:
+    """The ver_lib modules that `roots` contain, at any depth, themselves included."""
+    files = _ver_lib_files(ver_lib)
+    seen, todo = set(), [r for r in roots if r in files]
+    while todo:
+        name = todo.pop()
+        if name not in seen:
+            seen.add(name)
+            todo.extend(w for w in set(_FIRST_WORD_RE.findall(glbls.rd_file(str(files[name])))) if w in files)
+    return seen
+
+
 def scan(ver_lib: str | Path | None = None, names=None) -> list[dict]:
     """Check schematic-derived ver_lib modules against their sources.
 
@@ -198,7 +269,7 @@ def scan(ver_lib: str | Path | None = None, names=None) -> list[dict]:
     files = _ver_lib_files(ver_lib)
     skip = aggregate_modules()
     wanted = set(names) if names else None
-    report = []
+    report, sources = [], _read_sources()
     for name, vf in files.items():
         if name in skip or (wanted is not None and name not in wanted):
             continue
@@ -216,7 +287,7 @@ def scan(ver_lib: str | Path | None = None, names=None) -> list[dict]:
             v_mtime = vf.stat().st_mtime
             newer = [p.name for p in (sch, sym)
                      if p is not None and p.exists() and p.stat().st_mtime > v_mtime]
-            if newer:
+            if newer and not _same_contents(entry, sources.get(str(vf))):
                 entry.update(status='stale',
                              reason=f'{", ".join(newer)} newer than {vf.name}')
             else:
@@ -305,16 +376,40 @@ def _split_into_ver_lib(netlist: Path, ver_lib: Path) -> list[str]:
 
 
 def refresh(names=None, ver_lib: str | Path | None = None,
-            quiet_if_none: bool = True) -> dict:
+            quiet_if_none: bool = True, roots=None) -> dict:
     """Re-netlist schematic-derived modules into ver_lib.
 
     names=None -> every module scan() reports as stale.
+    roots=[top, ...] (run_sim_ui) -> of those, only the ones these tops contain, looked for again after each pass
+                   because a new netlist can contain other cells. The others are counted in one line and refreshed when
+                   a test bench uses them: after a commit that touched every symbol, all 457 cells were netlisted one
+                   by one at the start of one test bench (87 s, no netlist changed; 2026-12-23).
     names=[...] -> exactly those modules, stale or not (a name not yet in
                    ver_lib is looked up as <name>.sym with verilog_netlist=true).
     Returns {'ok': [...], 'fail': [...], 'no_sch': [...]}.
     """
     ver_lib = Path(ver_lib or glbls.ver_lib)
     ok, fail, no_sch = [], [], []
+
+    if roots is not None and not names:
+        tried = set()
+        while True:
+            report = scan(ver_lib)
+            wanted = reached(roots, ver_lib)
+            stale = [e['name'] for e in report if e['status'] == 'stale']
+            todo = [n for n in stale if n in wanted and n not in tried]
+            if not todo:
+                break
+            tried |= set(todo)
+            why = {e['name']: e['reason'] for e in report}
+            res = _refresh_cells([(e['name'], e['sch'], why[e['name']]) for e in report if e['name'] in todo], ver_lib)
+            ok += res['ok']
+            fail += res['fail']
+        _record_sources([e for e in report if e['status'] == 'current' and e['name'] in wanted])
+        left = len([n for n in stale if n not in wanted])
+        if left:
+            print(f'[ver_lib] {left} cell(s) with a changed schematic are not used by this test bench -- left alone')
+        return {'ok': ok, 'fail': fail, 'no_sch': no_sch}
 
     if names:
         files = _ver_lib_files(ver_lib)
@@ -341,7 +436,16 @@ def refresh(names=None, ver_lib: str | Path | None = None,
                 print('[ver_lib] All schematic-derived modules are current.')
             return {'ok': ok, 'fail': fail, 'no_sch': no_sch}
 
-    done = {}                                       # one netlist per source
+    res = _refresh_cells(todo, ver_lib)
+    _record_sources([e for e in scan(ver_lib, res['ok']) if e['status'] == 'current'] if res['ok'] else [])
+    return {**res, 'no_sch': no_sch}
+
+
+def _refresh_cells(todo, ver_lib: Path) -> dict:
+    """Netlist the cells of todo = [(name, schematic, reason)], several at a time, then split the netlists into
+    ver_lib one by one in the given order (a netlist also holds the cells it contains)."""
+    ok, fail = [], []
+    netlists, jobs = {}, []                         # one netlist per source
     for name, sch, why in todo:
         # verilog_netlist=true cells: netlist through their symbol, so the
         # port order matches what a parent instantiates. Anything else in
@@ -351,10 +455,15 @@ def refresh(names=None, ver_lib: str | Path | None = None,
         key = sym if sym is not None else sch
         how = f'via {sym.name}' if sym is not None else f'{sch.name} as top level'
         print(f'[ver_lib] {name}: {why} -- re-netlisting {how}')
+        jobs.append((name, sch, key))
+        netlists.setdefault(key, (name, sym, sch))
+    with ThreadPoolExecutor(max_workers=min(8, max(1, (os.cpu_count() or 2) // 2))) as pool:
+        got = dict(zip(netlists, pool.map(lambda j: netlist_as_instance(j[0], j[1]) if j[1] is not None
+                                          else netlist_schematic(j[2]), netlists.values())))
+    done = {}
+    for name, sch, key in jobs:
         if key not in done:
-            netlist = (netlist_as_instance(name, sym) if sym is not None
-                       else netlist_schematic(sch))
-            done[key] = _split_into_ver_lib(netlist, ver_lib) if netlist else None
+            done[key] = _split_into_ver_lib(got[key], ver_lib) if got[key] else None
         written = done[key]
         if written and any(Path(w).stem == name for w in written):
             ok.append(name)
@@ -365,4 +474,4 @@ def refresh(names=None, ver_lib: str | Path | None = None,
 
     if ok:
         print(f'[ver_lib] Refreshed {len(ok)} module(s): {", ".join(ok)}')
-    return {'ok': ok, 'fail': fail, 'no_sch': no_sch}
+    return {'ok': ok, 'fail': fail}

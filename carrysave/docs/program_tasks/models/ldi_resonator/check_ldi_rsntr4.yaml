@@ -1,0 +1,32 @@
+program: models/ldi_resonator/check_ldi_rsntr4.py
+analyzed: '2026-12-23'
+machine: g23
+model: sonnet
+source: 14ab2e07162e
+complete: true
+overview: |-
+  The program takes one number N from the command line.
+  It builds a simulation of the hardware design ldi_rsntr4 from a YML file (a structured text file).
+  It runs that simulation using the stimulus (the input values driven into the design) from the file's bench section.
+  It then computes the same outputs, XR and XQ, with the function v2g from the Python module ldi_rsntr4_model.
+  It prints the number of periods (output steps) compared, how many differ and the first few that do.
+  It also prints the wraps value returned by the model, the run time, and the first four output pairs from each side.
+overview_check: 4f6b1f4f4910
+lines:
+  1: setup
+tasks:
+  setup:
+    lines: 1-15
+    hash: bb533361d25c
+    summary: Imports, loads the design, simulates it, runs the model and prints the comparison.
+    check: 8369ba1bc31b
+    text: |-
+      The docstring (the description text at the top) says the check compares the design with the model's v2g. A run with N = 3000 takes 13 s, run from the CarrySave root folder.
+      The program imports sys and time. It adds models/ldi_resonator and tools to the module search path. Then it imports the model as V and takes its L attribute, a helper for loading designs. It notes the start time.
+      L.Struct loads the file dsp/cmplx/ldi_rsntr4.yml under L.SIM into s. From the file's bench section it takes the fixed input values (fx), the preamble (opening cycles) and the init signal name. n is N from the command line.
+      s.run_cycles simulates one cycle with init set to 1, then the preamble cycles, then n cycles with only the fixed inputs.
+      got holds the pairs (XR, XQ) read as signed numbers. It skips the init cycle and the preamble cycles.
+      V.v2g is called with the KCOEF and CCOEF inputs, the length of got, the O0_ST and O1_ST inputs passed through V.sx with width 24, and 4. It returns XR, XQ and wr.
+      bad lists the positions where the simulated pair differs from the model pair. Position 0 is not compared.
+      The first print shows the length of got, the number of differences, the first five bad positions, wr (labelled wraps) and the elapsed seconds.
+      The last line prints the first four pairs from the simulation and from the model, so they can be compared by eye, including position 0.

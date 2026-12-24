@@ -132,7 +132,7 @@ ${extraVerilog}-y ${cellLib}
 # which SimLib's run_sim_ui.py shows in its warning dialog (designer, 2026-11-14). They are still
 # printed; vvp runs only when the compile succeeded. POSIX sh (os.system).
 runTmplt = \
-'''iverilog -g2012 -pfileline=1 -v -tvvp -c ${in_files} -o${base}_tb.vvp 2>${base}_tb.iverilog.log; st=$$?; cat ${base}_tb.iverilog.log >&2; [ $$st -eq 0 ] && vvp ${base}_tb.vvp && vcd2fst ${base}_tb.vcd ${base}_tb.fst && rm ${base}_tb.vvp'''
+'''iverilog -g2012 -pfileline=1 -v -tvvp -Mall=${base}_tb.files -c ${in_files} -o${base}_tb.vvp 2>${base}_tb.iverilog.log; st=$$?; cat ${base}_tb.iverilog.log >&2; [ $$st -eq 0 ] && vvp ${base}_tb.vvp && vcd2fst ${base}_tb.vcd ${base}_tb.fst && rm ${base}_tb.vvp'''
 # makeTB.py --count-power DIR (plan ~/.claude/plans/i-would-like-to-sorted-cupcake-of-c4c27f9c-0de3-46c5-9434-990d7cc309c7.md):
 # vvp writes the VCD into a FIFO that the Rust vcd_count reads while the simulation runs: it counts every net bit's
 # changes per frame of periods into ${count_dir} (SimLib lib/count_chngs.py) and writes a VCD of only the kept
@@ -140,7 +140,7 @@ runTmplt = \
 # If vvp fails, possibly before opening the dump, the counter is released by opening the FIFO once for writing.
 # The run fails unless both vvp and the counter succeed. POSIX sh (os.system).
 runCountTmplt = \
-'''iverilog -g2012 -pfileline=1 -v -tvvp -c ${in_files} -o${base}_tb.vvp 2>${base}_tb.iverilog.log; st=$$?; cat ${base}_tb.iverilog.log >&2; [ $$st -eq 0 ] || exit $$st
+'''iverilog -g2012 -pfileline=1 -v -tvvp -Mall=${base}_tb.files -c ${in_files} -o${base}_tb.vvp 2>${base}_tb.iverilog.log; st=$$?; cat ${base}_tb.iverilog.log >&2; [ $$st -eq 0 ] || exit $$st
 rm -f ${base}_tb.vcd ${base}_tb.keep.vcd; mkfifo ${base}_tb.vcd || exit 1
 ${vcd_count} ${base}_tb.vcd ${count_dir} --per ${per} --start ${start} --frame ${frame} --keep ${keep_file} --keep-vcd ${base}_tb.keep.vcd & cpid=$$!
 vvp ${base}_tb.vvp; vst=$$?

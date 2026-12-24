@@ -30,6 +30,7 @@ each step reruns only when something it reads changed -- see "step fingerprints"
 below. The timestamps and hashes above are still written but no longer decide.
 """
 
+import ast
 import hashlib
 import importlib.util
 import json
@@ -37,6 +38,7 @@ import os
 import re
 import sys
 import time
+import warnings
 from pathlib import Path
 
 _script_dir = os.path.dirname(os.path.realpath(__file__))
@@ -135,8 +137,10 @@ def save_deps(deps):
     wrt_yml(DEP_FILE, deps)
 
 
-def write_dep_entry(module_name, verilog_file):
-    """Record timestamps and verilog content hash after a successful pipeline run."""
+def write_dep_entry(module_name, verilog_file, deps=None):
+    """Record timestamps and verilog content hash after a successful pipeline run.
+    deps: the caller's copy of the records, changed here and saved by the caller (save_entries), once for all its
+    models: rewriting the file for every model took a third of the time of a rebuild (2026-12-23)."""
     verilog_file = str(Path(verilog_file).resolve())
     ast_stem     = Path(verilog_file).stem
     ast_file     = glbls.ast_modules     + ast_stem + '.ast'
@@ -144,7 +148,9 @@ def write_dep_entry(module_name, verilog_file):
     circlib_file = glbls.twos_cmplt_dir  + module_name + '.yml'
     unl_file     = glbls.libDrctry       + module_name + '.unl'
 
-    deps = read_deps()
+    own = deps is None
+    if own:
+        deps = read_deps()
     deps['modules'][module_name] = {
         'verilog': verilog_file,
         'timestamps': {
@@ -159,8 +165,18 @@ def write_dep_entry(module_name, verilog_file):
             'scripts': _parser_scripts_hash(),
         },
     }
-    save_deps(deps)
+    if own:
+        save_deps(deps)
     print(f'[deps] Updated entry: {module_name}')
+
+
+def save_entries(deps, names):
+    """Save the records of `names` from deps; those of other models stay as they are in the file now."""
+    now = read_deps()
+    for n in names:
+        if n in deps['modules']:
+            now['modules'][n] = deps['modules'][n]
+    save_deps(now)
 
 
 # ── step fingerprints (designer, 2026-11-19) ──────────────────────────────────
@@ -312,12 +328,149 @@ def _pin_digests() -> dict:
     return digests
 
 
-def _code_hash(step: str) -> str:
+def _file_code_hash(step: str) -> str:
+    """Hash of the step's program files as they are, comments included (the recorded one until 2026-12-23)."""
     h = hashlib.sha256()
     for rel in STEP_CODE[step]:
         h.update(f'{rel}={_hash(_SCRIPT_DIR / rel)};'.encode())
     h.update(f'import_lib={_hash(_IMPORT_LIB)}'.encode())
     return h.hexdigest()
+
+
+# What a step's code does, not how its files are written (designer, 2026-12-23): an edit of lib/glbls.py that no
+# step uses had made all 375 models out of date, and 63 were rebuilt, unchanged, in 86 s. The hash covers
+#   - every program file of the step without comments and spacing (docstrings stay: ply reads grammar rules there);
+#   - of lib/glbls.py: its functions, classes and other statements, and the VALUES of the settings that the step's
+#     programs name (a computed setting is judged by its value). `if`/`for` blocks count through those values.
+# _GLBLS_NOT_INPUT: settings that only say where something else is written; the first depends on the test bench.
+_GLBLS = 'lib/glbls.py'
+_GLBLS_NOT_INPUT = {'iverilog_specs_dir', 'iverilog_specs_dir_shared', 'specs_dir', 'spcs_dir', 'vpython'}
+
+
+def _glbls_names(tree) -> set[str]:
+    """The names of lib/glbls.py that a program uses: glbls.X, getattr(glbls, 'X'), from lib.glbls import X."""
+    names = set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id == 'glbls':
+            names.add(n.attr)
+        elif isinstance(n, ast.ImportFrom) and (n.module or '').split('.')[-1] == 'glbls':
+            names |= {a.name for a in n.names}
+        elif (isinstance(n, ast.Call) and getattr(n.func, 'id', '') == 'getattr' and len(n.args) > 1
+              and getattr(n.args[0], 'id', '') == 'glbls' and isinstance(n.args[1], ast.Constant)):
+            names.add(n.args[1].value)
+    return names
+
+
+def _glbls_part(text: str, names: set[str]) -> str:
+    """What the names used from lib/glbls.py (its text given) stand for."""
+    code, used = [], set(names)
+    for n in ast.parse(text).body:
+        if isinstance(n, (ast.If, ast.For)):
+            continue
+        targets = n.targets if isinstance(n, ast.Assign) else [n.target] if isinstance(n, ast.AnnAssign) else []
+        if targets and all(isinstance(t, ast.Name) for t in targets):
+            continue                                   # a setting: by its value, below
+        code.append(ast.dump(n))
+        used |= {m.id for m in ast.walk(n) if isinstance(m, ast.Name)}    # settings its functions use
+    space = {'__name__': 'glbls_values', '__file__': str(_SCRIPT_DIR / _GLBLS)}
+    exec(compile(text, space['__file__'], 'exec'), space)
+    base = str(space.get('XSCHEM_BASE', ''))
+    plain = (str, int, float, bool, type(None), list, tuple, dict, Path)
+    values = [f'{k}={space[k]!r}'.replace(base, '<base>') if base else f'{k}={space[k]!r}'
+              for k in sorted(used - _GLBLS_NOT_INPUT) if isinstance(space.get(k, print), plain) and not k.startswith('__')]
+    if '*' in names:
+        values.append(ast.dump(ast.parse(text)))       # everything may be used
+    return '\n'.join(code + values)
+
+
+def _behaviour_hash(step: str, read=None) -> str:
+    """The hash described above. read(rel): the text of a program file (default: as it is now)."""
+    def as_now(rel):
+        path = Path(_IMPORT_LIB) if rel == 'import_lib.py' else _SCRIPT_DIR / rel
+        return path.read_text() if path.is_file() else ''
+    read = read or as_now
+    h, names = hashlib.sha256(), set()
+    for rel in STEP_CODE[step] + ['import_lib.py']:
+        if rel != _GLBLS:
+            with warnings.catch_warnings():
+                warnings.simplefilter('ignore')        # an old '\\s' in a program's text
+                tree = ast.parse(read(rel))
+            names |= _glbls_names(tree)
+            h.update(f'{rel}={ast.dump(tree)};'.encode())
+    h.update(_glbls_part(read(_GLBLS), names).encode())
+    return h.hexdigest()
+
+
+_CODE_CACHE_FILE = Path(__file__).resolve().parent.parent / '.cache' / 'code_hashes.json'
+_code_mem: dict = {}
+
+
+def _code_hash(step: str) -> str:
+    """_behaviour_hash, kept between processes under everything it is calculated from."""
+    key = hashlib.sha256('|'.join([step, _file_code_hash(step), _file_hash(__file__) or '', str(_SCRIPT_DIR), sys.version,
+                                   os.environ.get('VERILOGPARSE_WORK', '')]).encode()).hexdigest()
+    if key not in _code_mem:
+        try:
+            _code_mem.update(json.loads(_CODE_CACHE_FILE.read_text()))
+        except (OSError, ValueError):
+            pass
+    if key not in _code_mem:
+        _code_mem[key] = _behaviour_hash(step)
+        try:
+            _CODE_CACHE_FILE.parent.mkdir(exist_ok=True)
+            tmp = _CODE_CACHE_FILE.with_suffix(f'.{os.getpid()}.tmp')
+            tmp.write_text(json.dumps(dict(list(_code_mem.items())[-60:])))
+            os.replace(tmp, _CODE_CACHE_FILE)
+        except OSError:
+            pass
+    return _code_mem[key]
+
+
+def convert_code_hashes(write: bool = True) -> dict:
+    """One-time (2026-12-23): records made with _file_code_hash get the new hash, without a rebuild, when the programs
+    that built the model did the same as today's: every version of the programs in git is tried. The others keep their
+    record, and are rebuilt when a test bench uses them. Returns {'converted': n, 'already': n, 'left': n}."""
+    import subprocess
+    git = lambda *a: subprocess.run(['git', *a], cwd=_SCRIPT_DIR, capture_output=True, text=True, check=True).stdout
+    now = {s: _code_hash(s) for s in STEPS}
+    files = sorted({f for s in STEPS for f in STEP_CODE[s]} | {'import_lib.py'})
+    own_import = Path(_IMPORT_LIB).read_text()         # before 2026-12-23 it was not in this repo
+    same: dict = {s: {_file_code_hash(s)} for s in STEPS}
+    for rev in git('log', '--since=2026-11-19', '--format=%H', '--', *files).split():
+        texts = {}
+        def read(rel):
+            if rel not in texts:
+                try:
+                    texts[rel] = git('show', f'{rev}:{rel}')
+                except subprocess.CalledProcessError:
+                    if rel != 'import_lib.py':
+                        raise
+                    texts[rel] = own_import
+            return texts[rel]
+        for s in STEPS:
+            try:
+                if _behaviour_hash(s, read) != now[s]:
+                    continue
+                h = hashlib.sha256()
+                for rel in STEP_CODE[s]:
+                    h.update(f'{rel}={hashlib.sha256(read(rel).encode()).hexdigest()};'.encode())
+                h.update(f'import_lib={hashlib.sha256(read("import_lib.py").encode()).hexdigest()}'.encode())
+                same[s].add(h.hexdigest())
+            except (subprocess.CalledProcessError, SyntaxError):
+                continue
+    data, n = read_steps(), {'converted': 0, 'already': 0, 'left': 0}
+    for rec in data.values():
+        for s in STEPS:
+            parts = (rec.get(s) or {}).get('parts')
+            if not parts:
+                continue
+            kind = 'already' if parts.get('code') == now[s] else 'converted' if parts.get('code') in same[s] else 'left'
+            n[kind] += 1
+            if kind == 'converted':
+                parts['code'] = now[s]
+    if write and n['converted']:
+        save_steps(data)
+    return n
 
 
 def _short(path: str) -> str:

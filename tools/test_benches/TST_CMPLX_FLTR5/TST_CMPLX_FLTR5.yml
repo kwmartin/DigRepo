@@ -1,0 +1,99 @@
+module: TST_CMPLX_FLTR5
+generated: true
+Constants:
+    PER: 1000
+Clock:
+  - clkNm: CLK
+    per: PER
+FinishTime: 1067*PER
+ResetRelease: 1.1*PER
+TimeSpcs:
+  - tm: 0
+    vls:
+      -   - CLK
+          - 0
+      -   - VDD
+          - 1
+      -   - VSS
+          - 0
+      -   - XR
+          - '0x0'
+      -   - XQ
+          - '0x0'
+      -   - RCOEF
+          - '0x7641a'
+      -   - QCOEF
+          - '0x30fbc'
+      -   - INITK
+          - 1
+      -   - INIT
+          - 1
+  - tm: 1.1*PER
+    vls:
+      -   - INIT
+          - 0
+      -   - INITK
+          - 0
+  - tm: 41.1*PER
+    vls:
+      -   - XR
+          - '0x40000'
+  - tm: 42.1*PER
+    vls:
+      -   - XR
+          - '0x0'
+Signals:
+    CLK: 1
+    INIT: 1
+    XR: 20
+    XQ: 20
+    RCOEF: 20
+    QCOEF: 20
+    INITK: 1
+SaveNds:
+  - name: DATA_0
+    format: h
+  - name: DATA_1
+    format: h
+  - name: DATA_2
+    format: h
+  - name: DATA_3
+    format: h
+  - name: DATA_4
+    format: h
+  - name: DATA_5
+    format: h
+  - name: DATA_6
+    format: h
+  - name: DATA_7
+    format: h
+  - name: DATA_8
+    format: h
+  - name: DATA_9
+    format: h
+  - name: DATA_10
+    format: h
+  - name: DATA_11
+    format: h
+Classifications:
+    CLK: clocks
+    VDD: power
+    VSS: power
+    INIT: resets
+    XR: data_inputs
+    XQ: data_inputs
+    RCOEF: data_inputs
+    QCOEF: data_inputs
+    INITK: data_inputs
+    DATA_0: outputs
+    DATA_1: outputs
+    DATA_2: outputs
+    DATA_3: outputs
+    DATA_4: outputs
+    DATA_5: outputs
+    DATA_6: outputs
+    DATA_7: outputs
+    DATA_8: outputs
+    DATA_9: outputs
+    DATA_10: outputs
+    DATA_11: outputs

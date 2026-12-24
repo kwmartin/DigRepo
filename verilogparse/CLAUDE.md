@@ -124,8 +124,8 @@ All shared paths, configuration variables, and state live here. Key utilities:
 - `copy_mod_to_circlib(mod_file, module_name)` — applies `glbls.opr_map` operator renames and `subcirc→sync` substitution, writes `twos_cmplt_dir/<module>.yml`; supersedes the standalone `prepare_yml.py`
 
 ### `lib/ver_lib_refresh.py` — keeps schematic cells in `ver_lib` current
-- `scan()` — every `verilog_netlist=true` cell in `ver_lib` with status `current` / `stale` (`.sch`/`.sym` newer than the `.v`) / `no_sch` (recorded schematic gone)
-- `refresh(names=None)` — batch-xschem re-netlist of the stale (or named) cells through a one-instance wrapper of the symbol (so port order = symbol order), split back with `write_modules()`
+- `scan()` — every `verilog_netlist=true` cell in `ver_lib` with status `current` / `stale` (`.sch`/`.sym` newer than the `.v`, with other contents than recorded in `.cache/ver_lib_sources.json`) / `no_sch` (recorded schematic gone)
+- `refresh(names=None, roots=None)` — batch-xschem re-netlist of the stale (or named) cells, with `roots` only those these tops contain, 8 at a time, through a one-instance wrapper of the symbol (so port order = symbol order), split back with `write_modules()`
 - Never touches `verilog_primitive=true` cells or header-less non-xschem (hand-written) files
 - Called by `module_index.update_aggregate_libraries()`, which `run_sim_ui.py` runs before every Verilog simulation
 
@@ -133,7 +133,7 @@ All shared paths, configuration variables, and state live here. Key utilities:
 Reads/writes `twos_cmplt_dir/pipeline_deps.yml`. Called automatically by `run_pipeline` after every successful run; also used by `update_unl.py --check` / `--update-all`.
 
 - `write_dep_entry(module_name, verilog_file)` — records verilog path, per-stage mtimes, and SHA-256 of the verilog source
-- `is_stale(module_name, entry)` → `(bool, reason)` — fast mtime check; if mtime differs, confirms with SHA-256 to avoid false positives from `git checkout` / `rsync`
+- `is_stale(module_name, entry)` → `(bool, reason)` — by the step fingerprints; program code counts by what it does: comments and `glbls.py` settings that no step uses don't make a model stale (`_behaviour_hash`)
 - `stale_modules(deps)` — returns `[(name, entry, reason)]` for all stale entries
 - **Dep file format**: `directories:` block (stage_1_verilog_sources … stage_5_unl_modules) followed by `modules:` with per-module `verilog`, `timestamps`, and `hashes` keys
 

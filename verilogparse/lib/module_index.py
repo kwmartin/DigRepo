@@ -290,7 +290,7 @@ def _any_verilog_newer_than(mtime: float) -> bool:
     return False
 
 
-def _run_pipeline_steps(verilog_file: str, module_name: str):
+def _run_pipeline_steps(verilog_file: str, module_name: str, deps=None):
     """Run parse_verilog → parse_ast → parse_mod for one module -- only the
     steps whose fingerprint or outputs changed (deps.run_needed_steps).
 
@@ -309,7 +309,7 @@ def _run_pipeline_steps(verilog_file: str, module_name: str):
         print(f'[module_index] {label} OK')
 
     deps_mod.run_needed_steps(module_name, verilog_file, run)
-    write_dep_entry(module_name, verilog_file)
+    write_dep_entry(module_name, verilog_file, deps)
 
 
 def _children_first(names, index: dict) -> list[str]:
@@ -474,10 +474,11 @@ def build_cells_first(name: str, verilog_file, index: dict | None = None) -> Non
             raise RuntimeError(f'{cell}, a cell of {name}, could not be built')
 
 
-def run_pipeline_for_module(name: str, index: dict | None = None) -> str:
+def run_pipeline_for_module(name: str, index: dict | None = None, deps: dict | None = None) -> str:
     """Run the full pipeline for one module.
 
     Returns 'success' or 'fail'.  Rebuilds the index entry on success.
+    deps (with index): the caller builds several models and saves both files itself, once (update_all).
     """
     if index is None:
         index = read_index()
@@ -495,13 +496,15 @@ def run_pipeline_for_module(name: str, index: dict | None = None) -> str:
 
     try:
         build_cells_first(name, verilog_file, index)
-        _run_pipeline_steps(str(verilog_file), name)
+        _run_pipeline_steps(str(verilog_file), name, deps)
     except RuntimeError as exc:
         print(f'[module_index] {name} FAILED: {exc}')
         return 'fail'
 
     # Refresh the index entry so callers see the updated clean status.
-    deps = read_deps()
+    several = deps is not None
+    if not several:
+        deps = read_deps()
     file_stem = Path(info['file_name']).stem
     clean, reason = _is_clean(name, deps, file_stem, verilog_file)
     index['modules'][name]['clean'] = clean
@@ -509,7 +512,8 @@ def run_pipeline_for_module(name: str, index: dict | None = None) -> str:
         index['modules'][name]['stale_reason'] = reason
     else:
         index['modules'][name].pop('stale_reason', None)
-    wrt_yml(INDEX_FILE, index)
+    if not several:
+        wrt_yml(INDEX_FILE, index)
 
     print(f'[module_index] {name} pipeline complete.')
     return 'success'
@@ -609,30 +613,35 @@ def update_all(dry_run: bool = False, roots=None) -> dict:
         walk = _children_first(set(index['modules']) - skip, index)
     deps = read_deps()
     ok, fail, skip = [], [], []
-    for name in walk:
-        entry = index['modules'][name]
-        if name not in stale_now:
-            clean, reason = _is_clean(name, deps, Path(entry['file_name']).stem,
-                                      _verilog_path_for(entry))
-            if clean:
+    try:
+        for name in walk:
+            entry = index['modules'][name]
+            if name not in stale_now:
+                clean, reason = _is_clean(name, deps, Path(entry['file_name']).stem,
+                                          _verilog_path_for(entry))
+                if clean:
+                    continue
+                print(f'[module_index] {name}: {reason}')
+            if name in known_broken:
+                print(f'[module_index] SKIP {name}: known-broken '
+                      f'(see lib/module_index_skip.yml)')
+                skip.append(name)
                 continue
-            print(f'[module_index] {name}: {reason}')
-        if name in known_broken:
-            print(f'[module_index] SKIP {name}: known-broken '
-                  f'(see lib/module_index_skip.yml)')
-            skip.append(name)
-            continue
-        vf = _verilog_path_for(entry)
-        if vf is None or not vf.exists():
-            print(f'[module_index] SKIP {name}: verilog source not found ({vf})')
-            skip.append(name)
-            continue
-        print(f'[module_index] Updating {name}...')
-        result = run_pipeline_for_module(name, index=index)
-        if result == 'success':
-            ok.append(name)
-        else:
-            fail.append(name)
+            vf = _verilog_path_for(entry)
+            if vf is None or not vf.exists():
+                print(f'[module_index] SKIP {name}: verilog source not found ({vf})')
+                skip.append(name)
+                continue
+            print(f'[module_index] Updating {name}...')
+            result = run_pipeline_for_module(name, index=index, deps=deps)
+            if result == 'success':
+                ok.append(name)
+            else:
+                fail.append(name)
+    finally:                                       # also when the window is closed or a model fails
+        if ok:
+            deps_mod.save_entries(deps, ok)
+            wrt_yml(INDEX_FILE, index)
 
     print(f'[module_index] Done — {len(ok)} ok, {len(fail)} failed, {len(skip)} skipped.')
     if fail:
@@ -662,8 +671,8 @@ def update_aggregate_libraries(dry_run: bool = False, roots=None) -> dict:
 
     ver_lib holds two kinds of per-module file, refreshed here in turn:
       1. schematic-derived cells (symbol has verilog_netlist=true): any whose
-         .sch/.sym is newer than ver_lib/<Module>.v is re-netlisted by
-         ver_lib_refresh.refresh();
+         .sch/.sym changed since ver_lib/<Module>.v is re-netlisted by
+         ver_lib_refresh.refresh() (only those reachable from `roots` when given);
       2. cells split from the consolidated file glbls.libFile
          (lib/std28_lib/diglib28_vl.v): re-split when its content hash changes.
     Then update_all(roots=roots) re-runs the pipeline for every not-clean
@@ -686,7 +695,7 @@ def update_aggregate_libraries(dry_run: bool = False, roots=None) -> dict:
             if e['status'] == 'stale':
                 print(f'[module_index] [dry-run] Would re-netlist {e["name"]}: {e["reason"]}')
     else:
-        ver_lib_refresh.refresh(ver_lib=ver_lib)
+        ver_lib_refresh.refresh(ver_lib=ver_lib, roots=roots)
 
     if dry_run:
         print(f'[module_index] [dry-run] Would re-split {aggregate} into {ver_lib}')
@@ -753,6 +762,9 @@ def _cli():
                             help='Run the pipeline for every not-clean module.')
     upd_p.add_argument('--dry-run', action='store_true',
                        help='Show what would run without running it.')
+    sub.add_parser('convert-code-hashes',
+                   help='One-time (2026-12-23): give the records the new code hash where the '
+                        'programs that built the model did the same as today\'s (no rebuild).')
     sub.add_parser('record-steps',
                    help='One-time: record step fingerprints for models built by the '
                         'current scripts (no rebuild).')
@@ -786,6 +798,8 @@ def _cli():
         check_all(verbose=True)
     elif args.cmd == 'update-all':
         update_all(dry_run=getattr(args, 'dry_run', False))
+    elif args.cmd == 'convert-code-hashes':
+        print(f'[module_index] step records: {deps_mod.convert_code_hashes()}')
     elif args.cmd == 'record-steps':
         migrate_steps()
     elif args.cmd == 'run':
