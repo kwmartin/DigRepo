@@ -65,7 +65,7 @@ Either way, replacing our models with any other models compiled by OpenVAF shoul
 
 The project comes with many examples. We are working towards more complex signal-processing examples; today there is a third-order complex band-pass filter with finite zeros, and a couple of complex resonators (that is oscillators having accurate sinusoidal outputs that are 90&deg; out of phase). We have recently finished a fifth-order complex band-pass filter that is equivalent complexity to a 10'th order real filter; predicting the speed and power of such a filter using NgSpice is not possible.
 
-Our best project to date is a 24-bit, complex-output Direct Digital Frequency Synthesizer (DDFS: a circuit that generates the sine and cosine of a programmable frequency from an accumulator). In a 20 nm technology it:
+Our best example to date is a 24-bit, complex-output Direct Digital Frequency Synthesizer (DDFS: a circuit that generates the sine and cosine of a programmable frequency from an accumulator). In a 20 nm technology it:
 
 - clocks at better than 2 GS/s (gigasamples per second);
 - dissipates a little more than 25 mW;
@@ -73,7 +73,7 @@ Our best project to date is a 24-bit, complex-output Direct Digital Frequency Sy
 - needs 5000 gates from our digital library;
 - has a spurious-free dynamic range of 139 dBc (the largest unwanted tone is 139 dB below the wanted one, "dBc" meaning decibels relative to the carrier), and an average noise density of −217 dBc/Hz with a 1 GHz clock.
 
-We challenge students to surpass these numbers, especially the dynamic range. These DDFSs are small enough, in power and in area, for a large number of them to be used in a single IC. DDFSs are critical in applications such as digital communications, phased-array receivers and range finding. We are working on some phased-array applications for the future; we hope our Struct simulator is fast enough to simulate these applications with bit level accuracy.
+We challenge students to surpass these numbers, especially the dynamic range. These DDFSs are small enough, in power and in area, for a large number of them to be used in a single IC. DDFSs are critical in applications such as digital communications, phased-array receivers and range finding. We are working on some phased-array examples for the future; we hope our Struct simulator is fast enough to simulate these applications with bit level accuracy.
 
 ## Support, and working with Claude
 
