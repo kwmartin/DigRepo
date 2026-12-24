@@ -94,9 +94,9 @@ Snapshots so far:
 |---|---|
 | Ubuntu | 24.04 |
 | Python, with its `venv` module (package `python3-venv`) | 3.12 |
-| Xschem (schematic editor) | 3.4.8RC |
-| Icarus Verilog (`iverilog`, digital simulator) | 13.0 |
-| NgSpice (transistor-level simulator) | 46 |
+| Xschem (schematic editor), with DigRepo's corrections | 3.4.8RC; section 2.2 |
+| Icarus Verilog (`iverilog`, digital simulator) | 13.0; section 2.2 |
+| NgSpice (transistor-level simulator) | 46; section 2.2 |
 | `vcd2fst` (makes waveform files smaller; package `gtkwave`) | the one of Ubuntu 24.04 |
 | Swift, Julia and Rust, for Arch Sim | section 2.1 |
 
@@ -180,6 +180,71 @@ cargo --version
 ```
 
 The simulators are built by the first simulation that needs them: Swift in about 1.5 minutes (it downloads its packages first), Rust in about 4 s.
+
+### 2.2 Xschem, NgSpice and Icarus Verilog
+
+These three are built from their source files, because the packages of Ubuntu 24.04 are older than the versions DigRepo is tested with:
+
+| Program | Used for | Tested with | In Ubuntu 24.04 |
+|---|---|---|---|
+| Xschem | drawing schematics, and making netlists from them | 3.4.8RC, commit `e21a076c` | 3.4.4 |
+| NgSpice | transistor-level simulation | 46 | 42 |
+| Icarus Verilog | digital simulation | 13.0 | 12.0 |
+
+They are installed in `/usr/local`, which needs `sudo`. First the Ubuntu packages that the three builds need, and `vcd2fst` (in the package `gtkwave`):
+
+```sh
+sudo apt install build-essential git curl autoconf gperf flex bison gawk gtkwave xterm \
+  libx11-dev libx11-xcb-dev libxrender-dev libxpm-dev libxaw7-dev libxext-dev libxmu-dev libxft-dev \
+  libcairo2-dev libjpeg-dev libreadline-dev tcl8.6-dev tk8.6-dev
+```
+
+**Xschem** (its own instructions: https://xschem.sourceforge.io/stefan/xschem_man/install_xschem.html). If Ubuntu's Xschem is installed, remove
+it first: `sudo apt purge xschem`. Clone DigRepo before this step, because the corrections are in its folder `verilogparse/xschem_patches`; if the
+clone is not `~/DigRepo_test`, change that name in the fourth line:
+
+```sh
+cd /tmp
+git clone https://github.com/StefanSchippers/xschem.git && cd xschem
+git checkout e21a076c
+git apply ~/DigRepo_test/verilogparse/xschem_patches/*.patch
+./configure --prefix=/usr/local
+make && sudo make install
+```
+
+**Do not leave out `git apply`.** The four corrections change how Xschem writes Verilog netlists. Without them, some schematics give netlists that
+Icarus Verilog refuses, for example with `'D' has already been declared`. What each one does: `verilogparse/xschem_patches/README.md`.
+A later update of Xschem needs them again.
+
+**NgSpice** (from https://ngspice.sourceforge.io/download.html):
+
+```sh
+cd /tmp
+curl -fL -o ngspice-46.tar.gz https://sourceforge.net/projects/ngspice/files/ng-spice-rework/old-releases/46/ngspice-46.tar.gz/download
+tar xzf ngspice-46.tar.gz && mkdir ngspice-46/release && cd ngspice-46/release
+../configure --prefix=/usr/local --with-x --enable-xspice --enable-osdi --enable-openmp --enable-cider --enable-predictor --disable-debug
+make -j4 && sudo make install
+```
+
+`--enable-osdi` is necessary: it lets NgSpice load the compiled transistor models in DigRepo's folder `models`.
+
+**Icarus Verilog** (from https://github.com/steveicarus/iverilog):
+
+```sh
+cd /tmp
+git clone --depth 1 --branch v13_0 https://github.com/steveicarus/iverilog.git && cd iverilog
+sh autoconf.sh
+./configure --prefix=/usr/local
+make -j4 && sudo make install
+```
+
+**Check**, in a new terminal. The lines must name 3.4.8RC, 46 and 13.0:
+
+```sh
+xschem --version | head -1
+ngspice --version | sed -n 2p
+iverilog -V | head -1
+```
 
 ## 3. Testing a clone
 

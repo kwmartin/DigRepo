@@ -13,7 +13,7 @@ It has many secondary goals as well; they are described in the sections below.
 
 ## Before you start
 
-DigRepo assumes that you already know and have installed three open-source tools: **Xschem** (the schematic editor), **NgSpice** (the transistor-level circuit simulator) and **Icarus Verilog** (`iverilog`, the digital, Verilog-level simulator). Installing and running these tools is outside the scope of this project.
+DigRepo needs three open-source tools: **Xschem** (the schematic editor), **NgSpice** (the transistor-level circuit simulator) and **Icarus Verilog** (`iverilog`, the digital, Verilog-level simulator). The versions in Ubuntu 24.04 are older than the ones we use, and Xschem needs a few small corrections that come with DigRepo. How to install them: [Xschem, NgSpice and Icarus Verilog](docs/Test_DigRepo.md#22-xschem-ngspice-and-icarus-verilog). We assume that you already know how to use them.
 
 The project is developed and run on Ubuntu 24.04, and uses Python 3.12 extensively.
 
