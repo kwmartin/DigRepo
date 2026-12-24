@@ -7,9 +7,10 @@ SYM_PATH as in a netlist YAML (km_lib/sym/CLA32.sym); netlists are written to ou
 evaluated by their truth tables, taken from the gate table's out_levels (Gate.truth), so the check also tests the
 table's logic against the model.
 """
-import random, re, subprocess, sys
+import random, re, subprocess, sys, tempfile
 from pathlib import Path
 from arch_netlist import STD28, MODELS
+from copy_folders import xschem_rc
 from tp_cells import Cells, CFG, ROOT, MissingData
 
 SUPPLIES = {'VDD': 1, 'VSS': 0, 'VDDA': 1, 'VSSA': 0}
@@ -33,8 +34,13 @@ def netlist(sym_rel):
   odir.mkdir(parents=True, exist_ok=True)
   out = odir / f'{sch.stem}.spice'
   if not out.exists() or out.stat().st_mtime < sch.stat().st_mtime:
-    subprocess.run(['xschem', '-q', '-x', '-n', '-s', '-o', str(odir), sch.name], cwd=sch.parent,
-                   capture_output=True, timeout=120)
+    # made in a folder of its own and moved when complete: tp_run.py and tp_inventory.py run at the same time
+    # (tools/arch_run.py), and one read the file the other was still writing (2026-12-24)
+    with tempfile.TemporaryDirectory(dir=odir) as d:
+      subprocess.run(['xschem', *xschem_rc(), '-q', '-x', '-n', '-s', '-o', d, sch.name], cwd=sch.parent,
+                     capture_output=True, timeout=120)
+      if (Path(d) / out.name).exists():
+        (Path(d) / out.name).replace(out)
   if not out.exists():
     raise MissingData(f'{sym_rel}: xschem wrote no netlist')
   return out.read_text()

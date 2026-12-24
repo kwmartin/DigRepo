@@ -527,7 +527,7 @@ run, waveforms `~/.xschem/simulations/<bench>_arch.vcd`; (4) timing: `tools/tp_i
 (`docs/procedures/timing_power.md` rule 9b); the waveforms are rewritten at each net's own time with every engine
 (Python, Swift, Rust, Julia: `timed_events` in `tools/arch_run.yaml`, Part B item 1, 2026-12-14), and the power tree is
 printed with every block, in name order, to the deepest level that fits in 100 lines (`power_tree` in `tools/arch_run.yaml`). Engine: **Simulation → Arch Sim Engine…** (saved; the timing step runs in the
-chosen engine; the functional step of Julia and Rust uses Swift until Part B item 2). Since 2026-12-17 plain Arch Sim also
+chosen engine, and since 2026-12-24 the functional step too, in all four; when Julia or Rust cannot run, the simulation stops and says why). Since 2026-12-17 plain Arch Sim also
 saves the nets inside instances (e.g. `X1.ACM`): each inner cell is simulated on the values its parent gave its pins
 (`inner_nets`; TST_CORDIC4: 290 inner cells, outputs equal to the parent's, about 7 s), up to `inner_max_periods` (5000,
 `tools/arch_run.yaml`). `--save NODE,...` saves only the named nodes or instances (and the bench's ports); the Sim UI gives

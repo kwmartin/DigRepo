@@ -44,7 +44,7 @@ repos:
     tests:
       - {id: integrity, run: "{py} {tools}/check_std28lib.py {root}", targets: [source, digrepo], deps: [], headless: true, secs: 60, compare: true}
 
-  twoscmplt:                      # source phase only — not yet in DigRepo
+  twoscmplt:                      # source phase only; in DigRepo the simulators are tested by tools/test_clone.py (arch_sim)
     source_root: /home/Dropbox/programming/Swift/TwosCmplt
     tests:
       - {id: swift_test, run: "swift test", targets: [source], deps: [swift], headless: true, secs: 30, compare: false}

@@ -36,11 +36,20 @@ ArchSim are only read, never changed or slowed (designer, 2026-12-08).
      `vy tools/tp_add_flop.py --check` derives every registered flip-flop again (2026-12-11: all 10 equal their entries).
      The `jk` kind (Q ? ~K : J, export kind 3 with pins pJ, pK) is in all three ports (2026-12-11: Swift 31c70b5, Julia
      03f77f4, Rust f24e811; 0 differences at relative 1e-9 on CSA16_A3, LDI_RSNTR4 and 40 periods of CMPLX_FLTR3E).
+     The `load_toggle` kind (L ? D : Q xor T, export kind 4; the load input may be called LI) is in all three ports
+     (2026-12-24, TLDR_6X2 in TST_CNTR8D). A module without CLKB: gated or not is read from SimLib
+     `PowerConfig/flip_flops.yml`. The ff_sta.yml entry must have the symbol's own pin names, else the run stops: cells
+     that share a Verilog module can be other circuits (TLDR_6X2: TLDMXN_5X1, DIFF_BFR1; TDR_6X2: TDMXN_5X1,
+     DIFF_BFR3A), and `vy ff_sta.py SYM` (SimLib) gives each symbol its own entry.
+   - **The symbol is the one the schematic places** (2026-12-24): `tools/v2struct.py` `symbol_of` takes it from the
+     module's schematic (the netlist's `// sch_path:` line), since a Verilog module can have several symbols
+     (DG_SNGL2DIFF_1X2 has seven) with different transistors. Until then the first symbol found was used.
    - **Use the characterization that exists** (designer, 2026-12-08): don't stop to re-run simulations. A gap gets a stated
      approximation, marked in the reports and listed for simulations run independently at night.
    - Sources, all in SimLib:
      - flip-flop energy: `C_STATE` per output change, E = ½·VDD²·C_STATE, and leakage per state in
-       `PowerConfig/_cell_capacitances.yml`, entry `DG_<cell>`;
+       `PowerConfig/_cell_capacitances.yml`, entry `DG_<cell>`, or the symbol's own `variants` entry in it (TLDR_6X2 in
+       DG_TDR_6X2), as SimLib `sta_margin.py` `cell_energy`; C_CLKB there includes CP and CN, which change with the clock;
      - hold time: the master latch's `hold_ps` in `PowerConfig/block_timing.yml` (LTCHSN_6X1: −10.8 ps);
      - flip-flops whose output is a buffer, not an S2DIFF_1X2 (RG_3X1, BUF6_1X1): `clock_to_l1_ps` from `ff_sta.yml` plus the
        buffer's gate-table delay at its load.
@@ -136,6 +145,11 @@ ArchSim are only read, never changed or slowed (designer, 2026-12-08).
    - setup slack = t_edge + (t_latest(D edge) − `ff_reference_per_ps`) − t_last, with t_last the last change of the pin
      within one period before the edge; hold slack = t_first − (t_edge + `hold`), for a pin changing in the capture half.
    - Q changes at t_edge (or the clear / load pin's change) + clock-to-Q at the output's load.
+   - A flip-flop with CP, CN pins (`clock_n`: DER_4X2, TLDR_6X2): `ff_sta.yml` counts from CLK of its bench, before the
+     S2DIFF_1X2 that makes CP and CN; that delay (`block_timing.yml` S2DIFF_1X2 `in_fall_to_outp_fall_ps`, 5.72 ps) is
+     taken off clock-to-Q and t_latest (`tp_cells.Flop`), since the circuit's own S2DIFF_1X2 or buffer is simulated as a
+     gate. Until 2026-12-24 it counted twice: Q of DER_4X2 (KM_COEFF_GEN6 in LDI_RSNTR4) 5.72 ps late, its setup slack
+     5.72 ps too large. Energies are not affected.
    - Energy per flip-flop: ½·VDD²·C_STATE per Q change, ½·VDD²·C_CLKB per clock edge (self-gated cells, `gated: true`:
      2·½·VDD²·C_CLKB per Q change instead), ½·VDD²·C_L of the Q nets; leakage × T_PER/2 per half.
 9) **One-hot multiplexers** (KM_MX_4X1, KM_MX_2X1, `one_hot` in SimLib `TechCal/gate_line.yml`): only states with one
@@ -167,6 +181,7 @@ ArchSim are only read, never changed or slowed (designer, 2026-12-08).
    - internal: gates ½·VDD²·C(0) per transition (all of it when no output switches); flip-flops ½·VDD²·C_STATE per Q change;
    - switching: gates ½·VDD²·(C(L) − C(0)); flip-flops and bench inputs ½·VDD²·C_L of the nets they drive;
    - leakage; clock: flip-flops ½·VDD²·C_CLKB per clock edge (self-gated: 2 × per Q change).
+   The clock network goes back through single-input gates and differential buffers (model `dbuf`).
    Summed up the instance path into a tree, and into four groups: clock network (single-input gates on the way back
    from a flip-flop clock pin to a bench input or flip-flop output), registers, combinational, bench inputs. Each run
    checks that every node equals the sum of its children and that the top and the groups equal `power.yaml`'s total.
@@ -191,6 +206,9 @@ ArchSim are only read, never changed or slowed (designer, 2026-12-08).
 7) **Success** (designer, 2026-12-08): against ngspice (wiring added as in §3.2, *Simulation → Add Wiring Capacitance*),
    the last-arrival time of every register within 10 % and the energy per period within 10 %. Validated on CSA16_A3, then on
    LDI_RSNTR4, before any other circuit is trusted.
+   TST_CNTR8D (2026-12-24, 260 periods, against the ngspice run of 2026-11-21, 150 ps period, no wiring, so with wiring 0 here
+   too): energy per period 68.31 fJ against 67.85 fJ from the supply (+0.7 %); last arrival LD 77.5 ps against 71.5 ps
+   (+8 %). With wiring: 101.3 uW at 1000 ps, LD 92.6 ps.
 
 ## 3. Commands
 
@@ -202,7 +220,7 @@ Run from `/home/Dropbox/programming/Python/CarrySave`; `vy` = `/home/Dropbox/pro
 |---|---|---|
 | `vy tools/tp_inventory.py NETLIST.yml ...` | SimLib netlists | `out/tp/<cell>/inventory.yaml`: every leaf cell `tp_run.py` simulates (`Flat`'s leaves: a cell without data already expanded from its schematic, listed on a line of its own), its count and its data source, looked up as the run does (`Cells.gate`, `Cells.flop`); exit 1 if any lacks data. Before 2026-12-10 it listed cells before expansion and reported expandable cells (CLA24, KM_REGS24, ...) as missing |
 | `vy tools/tp_add_flop.py SYM [--write]`, `--check` | the symbol, its `DG_` Verilog module (iVerilog), SimLib ff_sta.yml and _cell_capacitances.yml | the flip-flop's `lib/tp_sim.yaml` entry printed; `--write` adds it (and `ff_benches`) and reruns `tp_ff_pin_caps.py`; `--check` compares every registered entry; iVerilog files in `out/tp/add_flop/<SYM>/` (rule 1) |
-| `vy tools/tp_ff_pin_caps.py` | the flip-flop testbenches' `.raw` and `.spice` files (`ff_benches`, `ff_composed` in `lib/tp_sim.yaml`), SimLib `_cell_capacitances.yml` | `lib/tp_ff_pin_caps.yaml`: flip-flop input pin capacitances (rule 4); one line per pin printed; rerun after a flip-flop testbench is re-simulated |
+| `vy tools/tp_ff_pin_caps.py [SYM ...]` (SYM: only these `ff_benches` cells, the others keep their saved values) | the flip-flop testbenches' `.raw` and `.spice` files (`ff_benches`, `ff_composed` in `lib/tp_sim.yaml`), SimLib `_cell_capacitances.yml` | `lib/tp_ff_pin_caps.yaml`: flip-flop input pin capacitances (rule 4); one line per pin printed; rerun after a flip-flop testbench is re-simulated |
 | `vy lib/tp_cells.py` | gate_table.yml | check: delay and energy reproduce every measured table value (to 1e-12 relative); run after the table changes |
 | `vy lib/tp_netlist.py NETLIST.yml [NET ...]` | a netlist | the flat graph's summary (gates per cell, nets, constants, clocks); driver, sinks and load C_L of each NET given |
 | `vy tools/tp_run.py NETLIST.yml BENCH_SPEC.yml [--periods N] [--depth N] [--top K]` | netlist, the bench's `VerilogSpecs/TST_<cell>.yml`; `--periods`: the first N periods, default 274 (`lib/tp_sim.yaml` `default_periods`, designer 2026-12-11; the same default in `tp_ports_check.py`), 0 = the whole bench | `out/tp/<cell>/timing.yaml`, `power.yaml` (inputs, gates, flip-flops, their Q nets, leakage), `registers.yaml` (worst setup and hold slack per flip-flop), `periods.npz`; exit 1 if F3 or rule 6 fails. F2: not yet |

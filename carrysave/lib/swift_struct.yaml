@@ -1,7 +1,8 @@
 # Settings of lib/swift_struct.py: Struct simulated by the Swift port (docs/procedures/swift_sim.md).
 twoscmplt: /home/Dropbox/programming/Swift/TwosCmplt        # the Swift package (ArchSim, ArchStruct)
 binary: .build/release/ArchSim                              # relative to twoscmplt
-build: [/home/martin/.local/share/swiftly/bin/swiftly, run, swift, build, -c, release, --product, ArchSim, '+6.2.1']
+tool_dirs: [~/.local/share/swiftly/bin, ~/.juliaup/bin, ~/.cargo/bin]   # where programs are looked for that are not on PATH
+build: [swiftly, run, swift, build, -c, release, --product, ArchSim, '+6.2.1']
 sources:                                                    # rebuilt when any is newer than the binary
   - Sources/TwosCmplt/ArchStruct.swift
   - Sources/TwosCmplt/ArchStructCodegen.swift
@@ -12,7 +13,28 @@ sources:                                                    # rebuilt when any i
 # CLEAR, ALOAD, CLOCK, _split/_join, Struct). Its SHA-256 when the port was last checked equal to Python
 # (`vy lib/swift_struct.py check`, then `vy lib/swift_struct.py accept`); if the file changes, Struct uses Python.
 section: [SUPPLY = , PARALLEL_MODELS = ]
-accepted_hash: 958c4cc11d49fd3a8a385bfab99a54189a9b5856921d57918e280f70a9cf0e1f
-accepted_note: 2026-12-22 21:21 after check passed
+accepted_hash: e7393ce55c58d739cb0b8508921f4846afe1c7bfccc915990a6d3c58bdb58774
+accepted_note: 2026-12-24 10:28 after check passed
+# The Julia and Rust ports, used when asked for by name (Struct(yml, swift='julia'), tools/arch_run.py --engine rust).
+# accepted: as accepted_hash, per port (`vy lib/swift_struct.py check --port julia`, then `accept --port julia`).
+# serve: one process answers every request on stdin (Julia's start is slow); image: used while newer than the sources.
+ports:
+  julia:
+    dir: /home/Dropbox/programming/julia/TwosCmpltLib
+    cmd: [julia, --startup-file=no, --project=archsim, archsim/run.jl, --serve]
+    serve: true
+    env: {ARCHJL_STRICT: '1'}
+    env_drop: [JULIA_BINDIR, JULIA_DEPOT_PATH]              # then Julia uses ~/.julia
+    image: archsim/archstruct_sysimage.so
+    image_make: julia --startup-file=no -t 2 archsim/build_sysimage.jl
+    sources: [archsim/src/*.jl]
+  rust:
+    dir: /home/Dropbox/programming/Rust/TwosCmplt_Lib
+    cmd: [target/release/archsim_run]
+    build: [cargo, build, --release]
+    binaries: [target/release/archsim_run, target/release/tp_rust]    # Arch Sim, and its timing part (lib/tp_swift.py)
+    sources: [Cargo.toml, 'src/**/*.rs']
+accepted_julia: e7393ce55c58d739cb0b8508921f4846afe1c7bfccc915990a6d3c58bdb58774   # 2026-12-24 10:28 after check passed
+accepted_rust: e7393ce55c58d739cb0b8508921f4846afe1c7bfccc915990a6d3c58bdb58774   # 2026-12-24 10:28 after check passed
 simlib: /home/martin/IC_Design/Testbenches/NgSpice/SimLib  # where `check` looks for structural YAML files (dsp/)
 check_periods: 200                                          # periods of random inputs per netlist in `check`

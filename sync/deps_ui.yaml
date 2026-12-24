@@ -5,8 +5,10 @@ xschemrc: ~/.xschem/xschemrc                  # where xschem looks on this machi
 output: sync/updates.yml                      # the marks, written by the Update button
 state: work/deps_ui_state.yml                 # open branches, marks not written yet, window size (not in git)
 
-# One entry per source repo, in the order of the tree. A repo without folders is shown without check boxes:
-# its dependencies are still to be set up.
+# One entry per source repo, in the order of the tree.
+# With folders: a library of schematics; you mark its test benches (sync/dep_graph.py).
+# With look_in: programs; the tree shows what they use (sync/prog_graph.py) and sync/manifest.yaml says what is copied.
+#   look_in: the folders in which its programs find their modules and settings files. More in sync/prog_deps.yaml.
 repos:
   - name: std28_lib
     dest: std28_lib                           # its folder in DigRepo
@@ -14,11 +16,14 @@ repos:
     bench_prefix: TST_
     folders: [km_tb_lib, km_lib, diglib28, cstmdig28, spice, custom_devs, rom_lib, rom8x20_lib, rom16_lib, cnvrt_lib]
     verilog_models: [diglib28_vl.v, cstm_diglib28_vl.v]
-  - name: simlib
-  - name: verilogparse
-  - name: carrysave
+  - {name: simlib, dest: simlib, look_in: [., lib, tools]}
+  - {name: verilogparse, dest: verilogparse, look_in: [., lib, tools]}
+  - {name: carrysave, dest: carrysave, look_in: [., lib, tools]}
+  - {name: twoscmplt_swift, dest: twoscmplt_swift, look_in: [.]}
+  - {name: twoscmplt_julia, dest: twoscmplt_julia, look_in: [., archsim]}
+  - {name: twoscmplt_rust, dest: twoscmplt_rust, look_in: [., tools]}
 
-marks: [include, exclude, partial]            # the three columns, left to right
+marks: [include, exclude, partial]            # the three columns with check boxes, left to right
 colors:
   background: '#0c0f14'
   panel: '#1b2028'
@@ -39,11 +44,12 @@ colors:
   include: '#62ff62'
   exclude: '#ff9090'
   partial: '#ffee00'
+  change: '#ffb040'                          # the column Change
 legend: [bench, circuit, symbol, label, verilog, file, fault]
 
 texts:
   title: DigRepo dependencies
-  columns: [Dependency, Include, Exclude, Partial]
+  columns: [Dependency, Include, Exclude, Partial, Change]
   update: Update
   dry_run: Dry-run
   help: Help
@@ -58,7 +64,7 @@ texts:
     Shows only the test benches that can't be simulated from DigRepo: a file they need is missing or lies outside the source repo.
     Open one to follow the red rows to the fault. Press again to show everything.
   menu: {include: Update all, exclude: Exclude all, ignore: Ignore all}
-  kinds: {bench: Test bench, circuit: Circuit, symbol: Symbol only, label: Label, verilog: Verilog model, file: Other file, fault: Has a fault}
+  kinds: {bench: 'Test bench, program', circuit: 'Circuit, module', symbol: Symbol only, label: Label, verilog: Verilog model, file: Other file, fault: Has a fault}
   filter: 'Filter by name, e.g. CLA'
   tip_filter: >-
     Shows only the test benches, and the files without a mark, whose name contains this text.
@@ -71,6 +77,37 @@ texts:
   filtered: 'Test benches shown: $n of $all'
   filtered_broken: 'Broken test benches shown: $n of $all'
   later: '$name   (not set up yet)'
+  # --- programs ---
+  due_files: 'To update: $n files'
+  tests: 'Tests: $n'
+  unused: 'Not used by a program or test: $n files'
+  tip_due: The files of this repo that are not up to date in DigRepo. The column Change says why; Update copies them.
+  tip_tests: Test programs. What they use is beneath them.
+  tip_unused: >-
+    Files in DigRepo that no program or test leads to, as far as that can be read from the files: documents, licences, modules nothing
+    imports, or a use that is still to be listed in sync/prog_deps.yaml. They are copied all the same.
+  other_repo: '$name   (in $repo)'
+  folder: '$name   ($n files)'
+  tip_file: "$source\nin DigRepo: $copy"
+  tip_unclear: "\nIts text names files that exist more than once, so they are not shown beneath it: $names"
+  states:
+    changed: changed
+    new: new
+    dropped: no longer copied
+    uncommitted: not committed
+    missing: missing in DigRepo
+    not_copied: not copied
+  below: 'beneath: $list'
+  count: '$n $state'
+  tip_states:
+    changed: The source has a newer version than DigRepo. Update copies it.
+    new: DigRepo does not have it yet. Update copies it.
+    dropped: It is in DigRepo, but is no longer copied. Update moves it aside.
+    uncommitted: It was edited in the source and not committed. Update copies the committed version, not this one.
+    missing: A file in DigRepo imports it, but sync/manifest.yaml does not copy it.
+    not_copied: >-
+      A program in DigRepo names it, but sync/manifest.yaml does not copy it. Often this is right: the program writes the file itself, or
+      works without it.
   fault_row: '$name   ($ref is missing)'
   fault_row_outside: '$name   ($ref is outside $repo)'
   tip_same_name: "$repo has another file with this name:\n$files"
@@ -80,9 +117,13 @@ texts:
     include: Ticked - this test bench is in DigRepo, or will be after the next Update, and is updated when its files change.
     exclude: Remove this branch from DigRepo at the next Update. Both ticks, Include and Exclude, go away when that is done.
     partial: Leave this branch to be updated by hand.
+    change: >-
+      What is different in DigRepo: the row's own file or cell, then how many files or cells beneath it. Empty: up to date.
   tip_needed: 'Needed by $users.'
   tip_from: 'Follows from a mark higher in the tree.'
-  status: 'Test benches included: $benches ($files files)$unwritten'
+  status: 'Test benches included: $benches ($files files)$unwritten$due'
+  due: '.  To update: $list'
+  due_repo: '$repo ($list)'
   unwritten: '.  Marks changed: press Update'
   still_there: '$name is in DigRepo. To remove it, tick Exclude and press Update.'
   tip_not_updated: 'In DigRepo, but not updated: it has a fault, or uses a cell that is marked Exclude.'
@@ -115,6 +156,9 @@ texts:
     From:  $repo   (its last commit)
     To:  $dest
   dry_problems: Must be solved first
+  dry_absent: '$file is in sync/manifest.yaml, but the source does not have it'
+  dry_wrong: "\nThese entries of sync/prog_deps.yaml fit no file: $names"
+  dry_same: "\nNothing to do for: $repos"
   dry_commit: |-
     An update copies the last commit of the source, not the files as they are now.
     These files are changed or new since then. Commit them in the source first
@@ -131,6 +175,7 @@ texts:
     remove: Remove
     manual: Partial, different from the source (update by hand)
     uncommitted: Changed, new or deleted in the source but not committed there, so not copied as it is now
+    missing: Used by a file in DigRepo, but not in sync/manifest.yaml
 
 header: |
   # Which dependencies of each source repo DigRepo follows. Written by sync/deps_ui.py (Update button).

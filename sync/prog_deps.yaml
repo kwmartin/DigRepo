@@ -1,0 +1,28 @@
+# What sync/prog_graph.py can't read from the programs themselves (docs/deps_ui.md, section 9).
+# A key is <repo>/<path>; one that ends in / is a folder: all its files that DigRepo copies.
+
+# Folders of modules: a file in them is a program only if nothing imports it.
+libraries: [lib, pyverilog]
+
+# What the programs write. A file name in a program's text never means one of these.
+generated: [carrysave/out/, carrysave/results/]
+
+# Data folders: a program whose text has the folder's name in a path uses all files in it. A folder of the program's own
+# repo comes first.
+folders:
+  ver_lib: [verilogparse/ver_lib/]                  # the generated Verilog netlists
+  modules: [verilogparse/modules/]
+  NativeViewerData: [verilogparse/NativeViewerData/]
+  PowerConfig: [simlib/PowerConfig/]
+  TechCal: [simlib/TechCal/]
+  TstSchems: [simlib/TstSchems/]
+  Testbenches: [simlib/Testbenches/]                # the spec yml files of the test benches
+  dsp: [simlib/dsp/, carrysave/dsp/]
+  analysis: [carrysave/analysis/]
+  lut_templates: [carrysave/tools/lut_templates/]
+  template: [verilogparse/pyverilog/ast_code_generator/template/]
+
+# Uses that no text shows. <user>: [what it uses]
+uses:
+  simlib/run_sim_ui.py: [simlib/Testbenches/]       # the name of the folder is put together while it runs
+  verilogparse/pyverilog/__init__.py: [verilogparse/pyverilog/VERSION]

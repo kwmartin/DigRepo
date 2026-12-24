@@ -148,6 +148,7 @@ def clock_times(bt, inst, master, cell_ins, sym=None):
     by_out = {}
     for name, sub, pins in inst:
         for p_, n in pins.items():
+            p_ = {"QP": "OP", "QN": "ON"}.get(p_, p_) if sub == "DIFF_BFR1" else p_      # its outputs are QP, QN
             if p_ in ("OUTP", "OUTN", "OUT", "OP", "ON"):
                 by_out.setdefault(n, (name, sub, pins, p_))
     s2 = bt["S2DIFF_1X2"]["S1_clock_splitter"]
@@ -168,8 +169,8 @@ def clock_times(bt, inst, master, cell_ins, sym=None):
         if sub in ("SE2DIFFb_1X2", "SE2DIFF_1X2"):
             g = bt[sub]
             return (g["in_fall_to_outp_fall_ps"], None) if port == "OUTP" else (None, g["in_fall_to_outn_rise_ps"])
-        if sub == "DIFF_BFR3A":                              # a buffer (TDR_6X2): OP = DP, ON = DN
-            g = bt["DIFF_BFR3A"]["buffer"]
+        if sub in ("DIFF_BFR3A", "DIFF_BFR1"):               # a buffer (TDR_6X2, TLDR_6X2): OP = DP, ON = DN
+            g = bt[sub]["buffer"]
             if port == "OP":
                 f, _ = fall_rise(pins["DP"])
                 return f + g["in_fall_to_outp_fall_ps"], None

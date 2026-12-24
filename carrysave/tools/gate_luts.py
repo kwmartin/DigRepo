@@ -23,7 +23,8 @@ sys.path.insert(0, str(Path.cwd() / 'tools'))
 from arch_netlist import STD28, SUPPLY, parse_sym, pinkey   # noqa: E402
 
 setTmplt = lambda tmpl, dct: Template(tmpl).substitute(dct)
-CFG = yaml.safe_load((Path(__file__).with_suffix('.yaml')).read_text())
+from copy_folders import load_cfg            # noqa: E402
+CFG = load_cfg(Path(__file__).with_suffix('.yaml'))
 
 
 def module_source(module):

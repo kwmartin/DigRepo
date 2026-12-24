@@ -32,8 +32,11 @@ MODEL_OF = [                       # module name -> built-in model (first match)
   # KM_REXS: DG_DEX_4X2 (clock-gated twin of DG_DX_4X2, same function). Until 2026-12-14 this comment stood at the
   # end of the KM_RE[GX]S line and swallowed the next four entries (KM_RGE24, KM_RG*, DG_DER_4X2, DG_TER_3X2).
   (r'KM_RE[GX]S\d+', 'regs'), (r'KM_RGE\d+', 'reg'), (r'DG_REG_3X1', 'dr'), (r'KM_RG\d+', 'rg'), (r'DG_DER_4X2', 'der'),
-  (r'OUT_BUS\d+F?', 'rec'), (r'DG_TER_3X2', 'ter'), (r'DG_SE2DIFF_1X2', 'se2diff'), (r'DG_NAND\d+_2X\d+', 'nand2'), (r'DG_NOR\d+_2X\d+', 'nor2'),
+  (r'OUT_BUS\d+F?', 'rec'), (r'DG_TER_3X2', 'ter'), (r'DG_SE2DIFF_1X2|DG_SNGL2DIFF_1X2', 'se2diff'), (r'DG_NAND\d+_2X\d+', 'nand2'), (r'DG_NOR\d+_2X\d+', 'nor2'),
+  (r'DG_JKER_4X2', 'jk'), (r'DG_TDR_6X2', 'tdr'), (r'DG_DIFF_BFR', 'dbuf'),       # 2026-12-24
 ]
+# pin names a model accepts for one another (lib/arch_netlist.py dbuf, tdr)
+SAME_PINS = {'dbuf': {'OP': 'QP', 'ON': 'QN'}, 'tdr': {'LI': 'D'}}
 HEAD = '''# $name: structural file converted by CarrySave tools/v2struct.py from
 # $src
 # (the cell's real connections; a model of the cell, checked by tools/arch_vcheck.py and its bench).
@@ -57,6 +60,46 @@ def sym_index():
       if model not in idx or rank > best[model] or rank == best[model] == 2:
         idx[model], best[model] = rel, rank
   return idx
+
+
+@functools.lru_cache(None)
+def pin_names(sym):
+  return [pinkey(p['name'])[0] for p in parse_sym(STD28 / sym)]
+
+
+def placed(text, cell):
+  """{instance: symbol} as drawn in the schematic of module CELL (its `// sch_path:` line in the Verilog TEXT); {} without one."""
+  m = re.search(rf'^// sch_path: (\S+/{re.escape(cell)}\.sch)\s*$', text, re.M)
+  if not m or not Path(m[1]).exists(): return {}
+  return {n: s for s, n in re.findall(r'^C \{([^}]+)\} \S+ \S+ \S+ \S+ \{name=([^\s}\[]+)', Path(m[1]).read_text(errors='replace'), re.M)}
+
+
+def symbol_of(mod, iname, idx, drawn):
+  """The symbol of instance INAME of module MOD: the one its schematic places. Several cells share one Verilog module
+  (DG_SNGL2DIFF_1X2: S2DIFF_1X2, S2D2_1X2, KM_S2D_1X2, ...), with different transistors and so different timing and power
+  (TST_CNTR8D, 2026-12-24). sym_index()'s choice when there is no schematic, or when the symbol drawn is of another module or
+  its pins have other names than the model knows."""
+  guess = idx[mod]
+  sym = drawn.get(iname) or drawn.get(re.sub(r'_\d+$', '', iname))       # INV_0: element 0 of the array INV
+  if not sym or sym == guess or not (STD28 / sym).exists(): return guess
+  m = re.search(r'MODEL=(\w+)', (STD28 / sym).read_text(errors='replace'))
+  if (m[1] if m else Path(sym).stem) != mod: return guess
+  same = SAME_PINS.get(next((mm for pat, mm in MODEL_OF if re.fullmatch(pat, mod)), None), {})
+  names = lambda s: {same.get(k, k) for k in pin_names(s)}
+  return sym if names(sym) == names(guess) else guess
+
+
+def by_pin(order, args):
+  """[bits] per symbol pin of an instance's connections `args`; order: [(pin, width)]. A pin of several nets ('OP,ON',
+  'VDD,VSS') is one pin of the symbol but one connection per net in the Verilog; matched one to one, every pin after
+  it got its neighbour's net (TST_KM_SCRMBLR, TST_CNTR8D, 2026-12-24)."""
+  rest, out = [expand(x) for x in split_top(args)], []
+  for k, _ in order:
+    if not rest: break
+    bits = rest.pop(0)
+    while ',' in k and len(bits) <= k.count(',') and rest: bits = bits + rest.pop(0)
+    out.append(bits)
+  return out
 
 
 def module(text, name):
@@ -114,6 +157,7 @@ def convert(netlist, cell, subs=None, state=(), lut=None, models=None, draw=Fals
   pnames = {n for _, n, _ in ports}
   notes, cells, rows, missing = [], {}, [], []
   src_text, pin_dir = Path(a.netlist).read_text(), {}
+  drawn = placed(src_text, cell)
 
   def bit(b):
     if b in ('VSS', 'VDD'): return "1'b0" if b == 'VSS' else "1'b1"
@@ -127,7 +171,7 @@ def convert(netlist, cell, subs=None, state=(), lut=None, models=None, draw=Fals
     table = lut(mod) if (model is None and mod not in subs and lut) else None
     if table: model = 'lut'
     if model is None and mod not in subs and not draw: missing.append(f'{iname}: {mod} has no model and no --sub file'); continue
-    sym = idx[mod]
+    sym = symbol_of(mod, iname, idx, drawn)
     spins = parse_sym(STD28 / sym)
     order = [pinkey(p['name']) for p in spins]
     cname = Path(sym).stem
@@ -149,7 +193,7 @@ def convert(netlist, cell, subs=None, state=(), lut=None, models=None, draw=Fals
     if table: cd['inputs'] = list(table['inputs']); cd['table'] = dict(table['table'])
     if model in SEQ or mod in a.state or (draw and model is None and mod not in subs): cd['state'] = True   # draw: a black box may hide registers
     cells[cname] = cd
-    av = [expand(x) for x in split_top(args)]
+    av = by_pin(order, args)
     pins, outs, ins = {}, [], []
     for (k, w), bits in zip(order, av):
       if k == SUPPLY: continue

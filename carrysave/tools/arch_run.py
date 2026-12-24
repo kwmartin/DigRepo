@@ -14,7 +14,8 @@ Run from the CarrySave root. Called by the Sim UI (SimLib run_sim_ui.py, Simulat
    tools/tp_run.py (its reports in out/tp/<cell>/) in the engine (a port: tp_run.py --port), and the VCD is rewritten
    with every net's change at its time from that engine's net changes (one change per net per half-period: glitches
    are not simulated, rule 2). An engine not in timed_events (tools/arch_run.yaml) runs this step in the first one
-   listed there. The functional run of step 3 uses the engine if it has a functional mode, else the first listed.
+   listed there. The functional run of step 3 uses the engine itself (all four, 2026-12-24): when Julia or Rust cannot run,
+   the simulation stops and says why (exit 2); another language is never used in its place.
 Steps 1 and 2 are reused when no file they read has changed (ready(); `inputs` in arch_run.yaml; --fresh runs them).
 In timing mode the functional run is made only when the timing step cannot run: tp_run.py checks every value with Struct.
 The waveform file is replaced only when the run ends, so a viewer showing the last run is not told that it is out of
@@ -32,10 +33,11 @@ ROOT = Path.cwd()
 sys.path.insert(0, str(ROOT / 'lib')); sys.path.insert(0, str(ROOT / 'tools'))
 import fast_yaml                         # noqa: E402,F401  (yaml.safe_load with libyaml)
 from arch_netlist import Struct, _split  # noqa: E402
-import port_bench, tp_power_tree, tp_run # noqa: E402
+import port_bench, swift_struct, tp_power_tree, tp_run  # noqa: E402
 
 setTmplt = lambda tmpl, dct: Template(tmpl).substitute(dct)
-CFG = yaml.safe_load((ROOT / 'tools' / 'arch_run.yaml').read_text())
+from copy_folders import load_cfg            # noqa: E402
+CFG = load_cfg(Path(__file__).with_suffix('.yaml'))
 MSG = CFG['msg']
 say = lambda key, **d: print(setTmplt(MSG[key], d), flush=True)
 
@@ -59,10 +61,13 @@ def inputs_now(bench):
           scan(e.path, deep)
       elif e.name.endswith(suf) and e.is_file():
         st = e.stat(); out[e.path] = [st.st_mtime_ns, st.st_size]
-  for d in c['trees']:
-    scan(os.path.abspath(d), True)
+  trees = [os.path.abspath(d) for d in c['trees'] if os.path.isdir(d)]       # a DigRepo copy lacks some of them
+  for d in trees:
+    if not any(d.startswith(t + '/') for t in trees):
+      scan(d, True)
   for d in c['folders']:
-    scan(d, False)
+    if os.path.isdir(d):
+      scan(d, False)
   for f in c['files']:
     f = setTmplt(f, dict(bench=bench))
     out[f] = [os.stat(f).st_mtime_ns, os.stat(f).st_size] if os.path.exists(f) else None
@@ -235,7 +240,7 @@ def inner_nets(s, res, swift, need=None):
 
 
 def functional(bench, spec, top, engine, inner=False, need=None):
-  s = Struct(top, swift=(engine == 'swift'))
+  s = Struct(top, swift={'swift': True, 'python': False}.get(engine, engine))   # 'julia', 'rust': that port, or PortError
   per, vecs = tp_run.read_bench(spec, s.inputs)
   t0 = time.time()
   res = s.run_cycles([v for v, _ in vecs])
@@ -421,4 +426,8 @@ def main():
 
 
 if __name__ == '__main__':
-  sys.exit(main())
+  try:
+    sys.exit(main())
+  except swift_struct.PortError as e:
+    say('port_failed', bench=sys.argv[1], why=e)
+    sys.exit(2)

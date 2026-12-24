@@ -1,6 +1,7 @@
-"""Tests of sync/dep_graph.py and sync/deps_ui.py on a small made-up source repo (no screen needed):
+"""Tests of sync/dep_graph.py, sync/prog_graph.py and sync/deps_ui.py on small made-up source repos (no screen needed):
 the graph and its faults, what the marks mean, the window's check boxes and menus, updates.yml, the state
 kept between starts, the dry run, and the contrast of the colours.
+Programs: what each language's files use, the programs, tests and unused files, what differs from DigRepo's copy.
 TB1 uses A and C; A uses B. TB2 uses B and D. BAD uses E, which places a symbol that does not exist."""
 import os, subprocess, sys, tempfile, unittest
 from pathlib import Path
@@ -10,6 +11,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import dep_graph  # noqa: E402
 import deps_ui  # noqa: E402
+import prog_graph  # noqa: E402
 from PySide6.QtCore import QEvent, QPointF, Qt  # noqa: E402
 from PySide6.QtGui import QMouseEvent  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
@@ -560,6 +562,195 @@ class WindowTest(Base):
     self.window.dry_run()
     self.assertIn('Remove: 2', self.told[-1])
     self.assertEqual(self.runs, [])
+
+
+FILES = {
+  'app/main.py': '"""Starts lib/unused.py? No: this text is documentation."""\nimport os\nfrom lib import tool\nimport shared\n'
+                 "NET = 'netlists/a.v'\nRUN = '.build/release/Fast', 'target/release/quick'\nif __name__ == '__main__':\n  pass\n",
+  'app/again.py': "import main\nif __name__ == '__main__':\n  pass\n",
+  'app/main.yaml': 'a: 1   # not other.yaml\nfile: more.yaml\n', 'app/more.yaml': '', 'app/other.yaml': '',
+  'app/lib/__init__.py': '', 'app/lib/tool.py': "import deep\nif __name__ == '__main__':\n  pass\n", 'app/lib/unused.py': '',
+  'app/models/deep.py': '', 'app/netlists/a.v': '', 'app/netlists/b.v': '', 'app/notes.txt': '',
+  'app/tests/test_main.py': 'import main\n', 'app/private.py': '',
+  'kit/lib/shared.py': "OUT = 'made/report.txt'\nTEXT = 'private.py'\n", 'kit/made/report.txt': '',
+  'kit/Package.swift': '.target(name: "Base"),\n// .target(name: "Old"),\n.executableTarget(name: "Fast", dependencies: '
+                       '[.target(name: "Base"), "Yams"], path: "Examples/Fast"),\n',
+  'kit/Sources/Base/b.swift': '', 'kit/Examples/Fast/main.swift': '',
+  'kit/Cargo.toml': '', 'kit/src/lib.rs': 'pub mod sim;\n', 'kit/src/sim/mod.rs': 'mod step;\n', 'kit/src/sim/step.rs': '',
+  'kit/src/bin/quick.rs': 'use my_lib::sim::Sim;\nfn main() {}\n',
+  'kit/run.jl': 'using Core1\n# include("no.jl")\ninclude("part.jl")\n', 'kit/part.jl': '', 'kit/no.jl': '',
+  'kit/src/Core1.jl': 'module Core1\nend\n'}
+PROGRAMS = [{'name': 'app', 'dest': 'app', 'look_in': ['.', 'lib']}, {'name': 'kit', 'dest': 'kit', 'look_in': ['.', 'lib']}]
+EXTRA = {'libraries': ['lib'], 'generated': ['kit/made/'], 'folders': {'netlists': ['app/netlists/']}, 'uses': {'app/again.py': ['app/notes.txt']}}
+
+
+class ProgramBase(unittest.TestCase):
+
+  def setUp(self):
+    self.top = Path(tempfile.mkdtemp(prefix='depsuitest_'))
+    self.dig = self.top / 'DigRepo'
+    self.put(self.top / 'src', FILES)
+    self.put(self.dig, {f: text for f, text in FILES.items() if f not in ('app/private.py', 'kit/made/report.txt')})
+    for repo in (self.top / 'src/app', self.top / 'src/kit', self.dig):
+      sh(self.top, 'git', 'init', '-q', '-b', 'main', str(repo))
+      commit(repo)
+    self.sources = {'app': self.top / 'src/app', 'kit': self.top / 'src/kit'}
+    self.left_out = {'private.py', 'made/report.txt'}
+    self.programs = prog_graph.Programs(PROGRAMS, self.sources, self.dig, self.select, EXTRA)
+    self.programs.scan()
+
+  def select(self, name, folder):
+    return set(dep_graph.git(folder, 'ls-files').split()) - self.left_out, []
+
+  @staticmethod
+  def put(top, files):
+    for name, text in files.items():
+      (top / name).parent.mkdir(parents=True, exist_ok=True)
+      (top / name).write_text(text)
+
+  def uses(self, key):
+    return self.programs.nodes[key].uses
+
+
+class ProgramTest(ProgramBase):
+
+  def test_python(self):
+    self.assertEqual(set(self.uses('app/main.py')), {'app/lib/__init__.py', 'app/lib/tool.py', 'kit/lib/shared.py', 'app/main.yaml',
+                                                     'app/netlists/', 'app/netlists/a.v', 'kit:Fast', 'kit/src/bin/quick.rs'})
+    self.assertEqual(self.uses('app/lib/tool.py'), ['app/models/deep.py'])     # its folder is added while running
+    self.assertEqual(self.uses('app/main.yaml'), ['app/more.yaml'])
+    self.assertEqual(self.uses('app/again.py'), ['app/main.py', 'app/notes.txt'])
+    self.assertEqual(self.uses('app/netlists/'), ['app/netlists/a.v', 'app/netlists/b.v'])
+
+  def test_swift_rust_julia(self):
+    self.assertEqual(set(self.uses('kit:Fast')), {'kit:Base', 'kit/Examples/Fast/main.swift', 'kit/Package.swift'})
+    self.assertEqual(self.uses('kit:Base'), ['kit/Sources/Base/b.swift'])
+    self.assertNotIn('kit:Old', self.programs.nodes)
+    self.assertEqual(set(self.uses('kit/src/bin/quick.rs')), {'kit/src/lib.rs', 'kit/src/sim/mod.rs', 'kit/Cargo.toml'})
+    self.assertEqual(self.uses('kit/src/sim/mod.rs'), ['kit/src/sim/step.rs'])
+    self.assertEqual(self.uses('kit/run.jl'), ['kit/part.jl', 'kit/src/Core1.jl'])
+
+  def test_programs_tests_and_unused(self):
+    p = self.programs
+    self.assertEqual(p.programs('app'), ['app/again.py', 'app/main.py'])       # main.py is imported, but can be run
+    self.assertEqual(p.tests('app'), ['app/tests/test_main.py'])
+    self.assertEqual(p.unused('app'), {'.': ['app/other.yaml'], 'lib': ['app/lib/unused.py']})
+    self.assertEqual(p.programs('kit'), ['kit/no.jl', 'kit/run.jl', 'kit:Fast', 'kit/src/bin/quick.rs'])
+
+  def test_nothing_to_update(self):
+    self.assertEqual((self.programs.total('app'), self.programs.total('kit')), ({}, {}))
+    self.assertFalse(self.programs.scan())
+    self.assertEqual(self.programs.state, {'app/private.py': ['not_copied']})  # named by shared.py; report.txt is made by it
+
+  def test_changed_file_is_seen_in_everything_above_it(self):
+    p = self.programs
+    (self.sources['kit'] / 'lib/shared.py').write_text('A = 1\n')
+    self.assertTrue(p.scan())
+    self.assertEqual(p.state['kit/lib/shared.py'], ['uncommitted'])            # an update would not copy it yet
+    commit(self.sources['kit'])
+    self.assertTrue(p.scan())
+    self.assertEqual(p.state, {'kit/lib/shared.py': ['changed']})
+    self.assertEqual(p.below['app/main.py'], {'changed': 1})
+    self.assertEqual(p.below['app/again.py'], {'changed': 1})
+    self.assertNotIn('kit/run.jl', p.below)
+    self.assertEqual((p.total('app'), p.total('kit')), ({}, {'changed': 1}))
+    self.assertEqual(p.plan('kit')['change'], ['lib/shared.py'])
+
+  def test_new_missing_and_dropped(self):
+    p = self.programs
+    self.put(self.sources['app'], {'lib/tool.py': 'import deep, extra, private\n', 'lib/extra.py': ''})
+    commit(self.sources['app'])
+    self.left_out.add('notes.txt')
+    p.scan()
+    self.assertEqual({k: v for k, v in p.state.items()},
+                     {'app/lib/tool.py': ['changed'], 'app/lib/extra.py': ['new'], 'app/private.py': ['missing'],
+                      'app/notes.txt': ['dropped']})
+    self.assertEqual(p.below['app/again.py'], {'changed': 1, 'new': 1, 'missing': 1, 'dropped': 1})
+    plan = p.plan('app')
+    self.assertEqual([plan[k] for k in ('add', 'change', 'remove', 'missing')],
+                     [['lib/extra.py'], ['lib/tool.py'], ['notes.txt'], ['private.py']])
+
+  def test_wrong_entry_of_the_settings_file_is_reported(self):
+    p = prog_graph.Programs(PROGRAMS, self.sources, self.dig, self.select, {'uses': {'app/gone.py': [], 'app/main.py': ['kit/gone/']}})
+    p.scan()
+    self.assertEqual(p.wrong, ['app/gone.py', 'kit/gone/'])
+
+  def test_the_real_settings_file_fits(self):
+    """Every repo named in prog_deps.yaml is one of the window's, with the keys the program reads."""
+    extra = deps_ui.load(deps_ui.PROG_DEPS)
+    names = {r['name'] for r in deps_ui.CFG['repos']}
+    self.assertLessEqual(set(extra), {'libraries', 'generated', 'folders', 'uses', 'programs', 'not_used'})
+    keys = [*extra['generated'], *extra['uses'], *sum(extra['uses'].values(), []), *sum(extra['folders'].values(), [])]
+    self.assertEqual([k for k in keys if k.split('/')[0] not in names], [])
+
+
+class ProgramWindowTest(ProgramBase):
+
+  def setUp(self):
+    super().setUp()
+    self.saved = deps_ui.CFG['repos'], deps_ui.ROOT, deps_ui.selection, deps_ui.PROG_DEPS
+    (self.top / 'prog_deps.yaml').write_text(deps_ui.dump(EXTRA))
+    deps_ui.CFG['repos'], deps_ui.ROOT, deps_ui.selection = PROGRAMS, self.dig, self.select
+    deps_ui.PROG_DEPS = self.top / 'prog_deps.yaml'
+    self.told, self.runs = [], []
+    self.window = w = deps_ui.Window(self.sources, self.top / 'updates.yml', self.top / 'state.yml')
+    WINDOWS.append(w)
+    w.tell = lambda title, text, action=None: self.told.append(text) or True
+    w.run_sync = lambda: self.runs.append(w.sync_command())
+
+  def tearDown(self):
+    deps_ui.CFG['repos'], deps_ui.ROOT, deps_ui.selection, deps_ui.PROG_DEPS = self.saved
+
+  def rows(self, *names):
+    """{text: Change} of the rows beneath a branch."""
+    items = [self.window.tree.topLevelItem(i) for i in range(2)]
+    for n in names:
+      item = next(i for i in items if i.text(0) == n)
+      item.setExpanded(True)
+      items = [item.child(i) for i in range(item.childCount())]
+    return {i.text(0): i.text(deps_ui.CHANGE) for i in items if not i.isHidden()}
+
+  def test_tree(self):
+    self.assertEqual(self.rows('app'), {'again.py': '', 'main.py': '', 'Tests: 1': '', 'Not used by a program or test: 2 files': ''})
+    self.assertIn('lib/shared.py   (in kit)', self.rows('app', 'main.py'))
+    self.assertEqual(self.rows('app', 'main.py', 'netlists/   (2 files)'), {'netlists/a.v': '', 'netlists/b.v': ''})
+    self.assertEqual(self.rows('app', 'main.py', 'lib/shared.py   (in kit)'), {'private.py': 'not copied'})
+
+  def test_change_is_shown_and_updated(self):
+    self.rows('app', 'main.py')
+    self.put(self.sources['kit'], {'lib/shared.py': 'A = 1\n'})
+    commit(self.sources['kit'])
+    self.window.refresh()
+    self.assertEqual(self.rows(), {'app': '', 'kit': '1 changed'})
+    self.assertEqual(self.rows('app')['main.py'], 'beneath: 1 changed')
+    self.assertEqual(self.rows('app')['Tests: 1'], 'beneath: 1 changed')
+    self.assertEqual(self.rows('app', 'main.py')['lib/shared.py   (in kit)'], 'changed')
+    self.assertEqual(self.rows('kit', 'To update: 1 files'), {'lib/shared.py': 'changed'})
+    self.assertIn('To update: kit (1 changed)', self.window.status.text())
+    self.window.update_digrepo()
+    self.assertIn('Change: 1\n    lib/shared.py', self.told[-1])
+    self.assertIn('Nothing to do for: app', self.told[-1])
+    self.assertEqual(self.runs, [[str(deps_ui.SYNC / 'sync.py'), '--only', 'app', 'kit', '--accept-new']])
+
+  def test_nothing_to_do(self):
+    self.window.update_digrepo()
+    self.assertEqual((self.told, self.runs), ([], []))
+
+  def test_no_boxes_and_no_marks(self):
+    self.rows('app')
+    row = self.window.tree.topLevelItem(0).child(0)
+    self.assertIsNone(row.data(0, deps_ui.KEY))
+    self.assertEqual(self.window.targets(row), [])
+    self.window.context_menu(self.window.tree.visualItemRect(row).center())    # returns at once: no menu
+
+  def test_filter_and_broken_button(self):
+    self.window.filter.setText('MAIN')
+    self.assertEqual(set(self.rows('app')), {'main.py', 'Tests: 1'})
+    self.window.filter.setText('')
+    self.window.broken.click()
+    self.assertEqual(self.rows(), {})
+    self.window.broken.click()
+    self.assertEqual(set(self.rows()), {'app', 'kit'})
 
 
 class ColorTest(unittest.TestCase):

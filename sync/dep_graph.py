@@ -9,7 +9,7 @@ Choice   the marks set by hand ({key: mark}) and what follows from them for ever
 import fnmatch
 import re
 import subprocess
-from collections import namedtuple
+from collections import Counter, namedtuple
 from functools import lru_cache
 from pathlib import Path
 from string import Template
@@ -402,3 +402,23 @@ def compare(choice, digrepo, dest, barred=()):
   marked = set(files(INCLUDE)) | set(files(EXCLUDE)) | set(files(PARTIAL))
   out['left'] = [f for f in copy if f not in marked]
   return {n: sorted(v) for n, v in out.items()}
+
+
+def changes(choice, digrepo, dest):
+  """What is different in DigRepo's copy, for the column Change of the window: ({cell: its states}, {cell: Counter of
+  the states beneath it}, Counter of the states of all files). The states are those of sync/prog_graph.py."""
+  from prog_graph import CHANGED, DROPPED, NEW, UNCOMMITTED, count_below
+  found = compare(choice, digrepo, dest)
+  parts = ((NEW, 'add'), (CHANGED, 'change'), (CHANGED, 'manual'), (DROPPED, 'remove'), (UNCOMMITTED, 'uncommitted'))
+  cell_of = {f: k for k, c in choice.graph.cells.items() for f in c.files}
+  state, total = {}, Counter()
+  for name, part in parts:
+    for f in found[part]:
+      total[name] += 1
+      if name not in state.setdefault(cell_of[f], []):
+        state[cell_of[f]].append(name)
+  users = {}
+  for key, cell in choice.graph.cells.items():
+    for used in cell.uses:
+      users.setdefault(used, []).append(key)
+  return state, count_below(state, users), total

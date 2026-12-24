@@ -1,0 +1,165 @@
+program: lib/swift_struct.py
+analyzed: '2026-12-24'
+machine: g23
+model: sonnet
+source: 0d9e4629604c
+complete: true
+overview: |-
+  It takes netlist YAML files (YAML is a structured text format) or a Struct object with input values. A netlist describes cells and the wires (nets) between them. Struct is the Python simulator class in lib/arch_netlist.py.
+  It can build the Swift program ArchSim, run a simulation in it, or run both Python and Swift and compare them.
+  It gives out one set of net values per period (one simulated time step), or None when the caller must use Python.
+  It also has commands to show status, check Swift against Python, accept a checked version of the Python code, and generate Swift code for given cells.
+  The environment variable CARRYSAVE_SWIFT (a setting passed in by the shell) or a Struct's swift attribute chooses Python, Swift or check mode. Swift is the default.
+  The top comment says Python is the default until 2026-12-22. The code and its comment in mode make Swift the default.
+overview_check: 49771599cd9f
+lines:
+  1: setup
+  38: say
+  44: mode
+  52: section_hash
+  58: build
+  70: ready
+  90: swift_run
+  110: run
+  129: structural_ymls
+  138: check
+  162: main
+  187: setup#2
+tasks:
+  setup:
+    lines: 1-35
+    hash: 5399c98075ed
+    summary: Imports libraries, loads settings and sets paths and caches.
+    check: 4acf4e90a703
+    text: |-
+      The docstring (the text at the top of the file) explains the modes and commands. main prints it for an unknown command.
+      It imports standard modules for hashing, JSON (a text data format), environment variables, random numbers, running other programs, temporary folders, timing and paths. It also imports yaml to read YAML files.
+      HERE is the folder of this file. CFG_FILE is swift_struct.yaml in that folder, and CFG is its loaded content.
+      PKG is the Swift package folder, taken from the setting twoscmplt. BIN is the built ArchSim program inside it, taken from the setting binary.
+      _said records messages already printed. _ready caches the answer of ready, and starts as None, meaning not yet known.
+  say:
+    lines: 38-41
+    hash: d2f57510deaf
+    summary: Prints a message to the error stream, once per process.
+    check: cc56b6726437
+    text: |-
+      The input is a message string.
+      If the message is not in _said, it is added there and printed to stderr (the error output stream) with the prefix "swift_struct:".
+      The output is flushed, so it appears at once.
+      A repeated message is ignored, which avoids flooding the screen during many simulation calls.
+  mode:
+    lines: 44-49
+    hash: 12baa8200f76
+    summary: Decides between Python, Swift and check mode for a Struct.
+    check: 8d71fa773ac9
+    text: |-
+      The input is a Struct object s.
+      It first reads the object's swift attribute, if there is one.
+      If that is missing or None, it reads the environment variable CARRYSAVE_SWIFT. If that is unset or empty, it uses '1', so Swift is the default.
+      The values False, '0', 'no', 'off' and '' give '', which means Python. The number 0 also counts, because it equals False.
+      The value 'check' gives 'check', which means run both and compare.
+      Anything else gives '1', which means Swift.
+  section_hash:
+    lines: 52-55
+    hash: 73e78e36dcb7
+    summary: Computes a fingerprint of one section of arch_netlist.py.
+    check: 47964b154059
+    text: |-
+      The setting section holds two marker strings, a and b.
+      It reads arch_netlist.py and takes the text from the first occurrence of a up to, but not including, the first occurrence of b.
+      It returns the SHA-256 hash of that text as hexadecimal digits. A hash is a short fingerprint that changes when the text changes.
+      It is used to detect that the Python code changed since the Swift port (the Swift rewrite) was last accepted.
+  build:
+    lines: 58-67
+    hash: e1196b005196
+    summary: Builds ArchSim if it is missing or out of date.
+    check: 86a7a52f5bf8
+    text: |-
+      It takes no inputs. It lists the source files named in the setting sources, inside PKG.
+      If BIN exists and no existing source file is newer than it, it returns True without building. Missing source files are ignored.
+      Otherwise it prints a notice and runs the setting build as a command in PKG, capturing its output.
+      If the command cannot be started, for example because Swift is not installed, it reports this and returns False.
+      If the command fails, or BIN still does not exist, it reports the last line of the error output (or of the normal output), cut to 200 characters, and returns False.
+      Otherwise it returns True.
+  ready:
+    lines: 70-87
+    hash: 6c0a2a8745e2
+    summary: Reports whether Swift can be used, and why not.
+    check: 820cd1943b35
+    text: |-
+      It returns a pair (True, '') or (False, reason). The result is stored in _ready, so the work is done only once per process.
+      It adds HERE to the module search path and imports arch_netlist.
+      First, build must succeed.
+      Next, it runs ArchSim with --models to list the models it knows. A model is a named cell behaviour. Every name in A.MODELS and A.SEQ must be in that list, or the missing names are reported.
+      Last, the setting accepted_hash must equal section_hash(). If not, the Python code changed since the last check, and the reason says to run check and then accept.
+      If all pass, the answer is (True, '').
+  swift_run:
+    lines: 90-107
+    hash: b6a5258804b4
+    summary: Simulates a Struct in ArchSim and returns values per period.
+    check: c8c4b9ad0bfa
+    text: |-
+      Inputs are the Struct s, a list seq of input values per period, how ('cycles' runs run_cycles from the empty state, 'steps' calls step each time) and save, which is passed to ArchSim.
+      For each input net it makes a mask (a bit pattern that keeps only the net's width). Each given input value is masked and written as hexadecimal text, so negative numbers become two's complement bit patterns (the usual binary form of signed numbers).
+      The request holds the full YAML path, use_models, how, save and the inputs. It is written as JSON into a temporary folder.
+      ArchSim is run with "run", the request file and an output file. Error-output lines containing "generated code" are passed on through say.
+      If ArchSim fails, it reports the last error line (or the exit status) and returns None, so Python can be used.
+      Otherwise the output's first line gives the net names. Each later non-empty line gives hexadecimal values, turned into one dictionary (name to number) per period.
+  run:
+    lines: 110-126
+    hash: 4cdf07e85ac4
+    summary: 'Chooses how to run a simulation: Swift, check, or Python.'
+    check: c4b7338de907
+    text: |-
+      Inputs are the Struct s, the input sequence seq, how, save, and python, a function that gives Python's full results.
+      If the mode is Python, it returns None, and the caller runs Python itself.
+      If ready says Swift cannot be used, it prints why and returns None.
+      In Swift mode it returns the result of swift_run, which is None if Swift fails.
+      In check mode it times Python and then Swift, asking Swift for all nets (save is None). If Swift fails, it returns Python's results.
+      Otherwise it lists every period and net where the two differ. A different number of periods also counts as a difference.
+      It prints the counts, both times and the first difference to stderr.
+      It always returns Python's results, cut down to the nets in save if save is given.
+  structural_ymls:
+    lines: 129-135
+    hash: cf4fce7aaf8f
+    summary: Finds the structural netlist files to check by default.
+    check: c3611b586585
+    text: |-
+      It searches the dsp folder under the setting simlib, including subfolders, for .yml files, in sorted order.
+      Each file is loaded as YAML.
+      It keeps a file if it is a dictionary with an instances key (a list of placed cells) and its block entry is not marked top.
+      It returns the list of those paths.
+  check:
+    lines: 138-159
+    hash: c826aca8f0e2
+    summary: Compares Python and Swift on random inputs for several netlists.
+    check: 6fef4a3bed6a
+    text: |-
+      Inputs are a list of files and n, the number of periods. It returns the number of problems found, or 1 if ArchSim cannot be built.
+      It imports Struct and uses a random generator with fixed seed 1, so runs repeat.
+      A file that Struct cannot read is reported and skipped.
+      For each netlist it makes n sets of random input values, one per input net, with that net's width in bits.
+      In the first three periods (or fewer if n is smaller), any input named INIT or R is set to 1, to start with a reset.
+      It tests both ways, 'cycles' and 'steps'. Python runs _run_cycles_py or step, and Swift runs swift_run with all nets.
+      A Swift failure is reported and counted. Otherwise every net of every period is compared.
+      It prints the difference count, the time per period for each and the first difference.
+      The count goes up once per netlist and way that differs, so one netlist can count twice.
+  main:
+    lines: 162-184
+    hash: 2ab48300c712
+    summary: 'Handles the command line: status, check, accept, gen.'
+    check: 728bbcaf1476
+    text: |-
+      With no argument or status, it calls ready and prints whether Swift can be used, the program path, and the accepted and current hashes.
+      With check, it uses the given files, or structural_ymls() if none. It calls check with the setting check_periods, prints a summary, and exits with 1 on differences, else 0.
+      With accept, it computes the current hash. It rewrites the accepted_hash and accepted_note lines in the settings file, the note holding the date and time. It does not run the check itself.
+      With gen, it builds ArchSim, exiting with 1 if that fails. It then runs ArchSim's gen command on the full paths of the given files. If that succeeds, it builds again and reports the rebuild.
+      Any other command prints the docstring and exits with 2.
+  setup#2:
+    lines: 187-188
+    hash: ca1d766e1f08
+    summary: Runs main when the file is executed directly.
+    check: 331094776d2f
+    text: |-
+      If the file is run as a script, it calls main.
+      If it is imported by other code, nothing runs here.

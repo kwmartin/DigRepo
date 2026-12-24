@@ -214,6 +214,24 @@ programs:
       record: Runs a function and collects each called function's local variables at its return.
       show_example: Prints chosen variables of a recorded run, using templates from settings.
       debug: Runs a function in the debugger, stopping at the start of named functions.
+  lib/swift_struct.py:
+    analyzed: '2026-12-24'
+    machine: g23
+    source: 0d9e4629604c
+    tasks: 12/12
+    routines:
+      setup: Imports libraries, loads settings and sets paths and caches.
+      say: Prints a message to the error stream, once per process.
+      mode: Decides between Python, Swift and check mode for a Struct.
+      section_hash: Computes a fingerprint of one section of arch_netlist.py.
+      build: Builds ArchSim if it is missing or out of date.
+      ready: Reports whether Swift can be used, and why not.
+      swift_run: Simulates a Struct in ArchSim and returns values per period.
+      run: 'Chooses how to run a simulation: Swift, check, or Python.'
+      structural_ymls: Finds the structural netlist files to check by default.
+      check: Compares Python and Swift on random inputs for several netlists.
+      main: 'Handles the command line: status, check, accept, gen.'
+      setup#2: Runs main when the file is executed directly.
   lib/tp_cells.py:
     analyzed: '2026-12-19'
     machine: g23
@@ -306,6 +324,22 @@ programs:
       arcs: Finds each gate arc's smallest and largest delay.
       sta: Computes arrival times on all reached nets for one half period.
       path: Traces the late path to a net back to its source.
+  lib/tp_swift.py:
+    analyzed: '2026-12-24'
+    machine: g23
+    source: 20ee81ed95ba
+    tasks: 14/14
+    routines:
+      setup: Imports, file locations, the build command and a not-a-number constant.
+      build: Builds ArchTime only when it is missing or out of date.
+      _state: Packs a list of bits into one whole number.
+      _gate_type: Builds the lookup tables for one type of logic gate.
+      _flop_type: Builds the description of one type of flip-flop.
+      export: Turns the circuit and input vectors into ArchTime's request.
+      port_cmd: Prepares the command, folder and environment for running a port.
+      run: Runs the simulator on the vectors and converts its results.
+      _nonan: Replaces every NaN with None so the data is valid JSON.
+      compare: Lists the differences between two nested results, one from Python and one from Swift.
   lib/xsch_items.py:
     analyzed: '2026-12-20'
     machine: g23
@@ -846,6 +880,15 @@ programs:
     tasks: 1/1
     routines:
       setup: Imports modules, loads the netlist and net changes, and picks the period.
+  tools/ldi_amplitude.py:
+    analyzed: '2026-12-24'
+    machine: g23
+    source: eb6da0a8ef21
+    tasks: 7/7
+    routines:
+      setup: Imports libraries, loads the circuit simulator, and defines small helpers.
+      main: Checks the fast model, follows the orbit, and reports the amplitude range.
+      setup#2: Runs `main` when the file is executed as a program.
   tools/line_doc.py:
     analyzed: '2026-12-18'
     machine: g22
@@ -1021,6 +1064,16 @@ programs:
       overlay: Saves an image of our figure in red over the hand drawing.
       main: Loads the YAML, draws the figure, runs optional checks, and exits with status.
       setup#3: Runs `main` when the file is started directly as a script.
+  tools/sim_struct.py:
+    analyzed: '2026-12-24'
+    machine: g23
+    source: e07c9be4641e
+    tasks: 4/4
+    routines:
+      setup: Imports the needed modules and the netlist simulator.
+      build_seq: Builds the list of input values for each clock period.
+      main: Reads options, runs the simulation and writes the results.
+      setup#2: Runs `main` when the file is executed as a script.
   tools/sym_pinnumber.py:
     analyzed: '2026-12-18'
     machine: g22
@@ -1100,16 +1153,18 @@ programs:
       main: Checks each port's results against Python and Struct references, then returns an exit code.
       setup#4: Runs `main` when the file is started directly, and exits with its code.
   tools/tp_run.py:
-    analyzed: '2026-12-17'
+    analyzed: '2026-12-24'
     machine: g23
-    source: 221c22c1fe0a
-    tasks: 13/13
+    source: 801d2fa6daee
+    tasks: 15/15
     routines:
-      setup: Imports libraries and project modules, and defines small helpers.
+      setup: Loads libraries and defines shared helpers and messages.
       read_bench: Turns a bench spec into per-period input values and change times.
       async_rise_periods: Finds periods where a flip-flop's asynchronous load or clear rises mid-period.
+      power_window: Checks and completes the range of periods used for mean power.
+      energy_between: Computes energies and counts added between two points of a run.
       python_loop: Simulates every period in Python and checks values and arrival times.
-      main: Runs the circuit timing simulation, checks it, writes reports and prints results.
+      main: 'Runs the whole flow: simulate, check, report timing, energy and register activity.'
       setup#2: Runs main when the file is run as a script.
   tools/v2struct.py:
     analyzed: '2026-12-23'

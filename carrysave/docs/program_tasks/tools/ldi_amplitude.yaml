@@ -1,0 +1,107 @@
+program: tools/ldi_amplitude.py
+analyzed: '2026-12-24'
+machine: g23
+model: sonnet
+source: eb6da0a8ef21
+complete: true
+overview: |-
+  The program takes two circuit descriptions in YAML (a structured text format) and optional command-line limits. The first describes the resonator cell (circuit block) LDI_RSNTR1, the second its multiplier. A resonator is a circuit that keeps oscillating; the source does not spell out the abbreviation LDI.
+  The state of the resonator is two signed 20-bit numbers, v1 and w. The program builds a fast software model of how they change in each clock period.
+  It first checks this model against a simulation of the whole cell. It stops if they differ.
+  It then steps the model from the start state until that state returns, or until a step limit is reached. The path of states is called the orbit.
+  It prints the largest absolute v1 and w, and the lowest and highest amplitude (size of the oscillation) found.
+  The exit code (the number returned to the shell) is 0 if the orbit closed and no check failed, and 1 otherwise.
+overview_check: 24d57b6ba313
+lines:
+  1: setup
+  28: main
+  29: main/1
+  47: main/2
+  61: main/3
+  74: main/4
+  96: setup#2
+tasks:
+  setup:
+    lines: 1-25
+    hash: 0f38e1863245
+    summary: Imports libraries, loads the circuit simulator, and defines small helpers.
+    check: 836500d45418
+    text: |-
+      The docstring (the opening description text) explains the method and says to run the program from the CarrySave root folder.
+      Standard modules are imported for command-line arguments, math, exit codes, timing, file paths and text templates. A template is text with named blanks. The `yaml` module reads YAML files.
+      The `lib` folder under the current folder is added to Python's module search path. `Struct` is then imported from `arch_netlist`. `Struct` loads a netlist (a description of a circuit's parts and wiring) and simulates it.
+      `setTmplt` fills the blanks of a template from a dictionary.
+      `M20` and `M24` are bit masks. They keep the lowest 20 or 24 bits of a number.
+      `sx20` reads the lowest 20 bits as a signed number: if bit 19 is set, the value is negative.
+  main:
+    lines: 28-93
+    hash: 7bbea5cd9c94
+    summary: Checks the fast model, follows the orbit, and reports the amplitude range.
+    check: bd75e3b1d8cc
+    text: |-
+      `main` takes no arguments. It reads command-line options, a YAML settings file and the two circuit descriptions.
+      Its purpose is to find the range of the resonator's values along the path from its start state.
+      It prints messages and ends the program with exit code 0 or 1.
+      First it reads the settings and start values. Second it builds the fast model of one clock period. Third it checks that model against the simulated cell. Fourth it follows the orbit and prints the results.
+  main/1:
+    lines: 28-45
+    hash: 51235a2ea01d
+    summary: Reads settings and options, loads the cell, and prints the start values.
+    check: 3ea5cf09f8fc
+    text: |-
+      The settings come from the YAML file with the same path as the script, ending in `.yaml`. `T` holds the message templates. `nm` holds the names of nets (signals in the circuit).
+      The options are `--cell` and `--mult` (the two circuit files, with defaults from the settings). `--check` is the number of clock periods to compare (default 3000). `--max` is the longest orbit to search (default 30,000,000).
+      `s` is the simulator for the cell. Its `bench` entry (test setup) gives `fx`, the fixed input values, and `pre`, the preamble (input settings applied before free running).
+      From the fixed inputs it takes the constant `K` and the start values `V0` for v1 and `W0` for w.
+      `k` is K divided by 2^19.
+      `Q(v, w)` computes v² + w² − k·v·w. Its square root is the amplitude. The exact resonator equations, without rounding, keep `Q` constant.
+      `q0` is the amplitude at the start. The start message shows `K`, `k`, `V0`, `W0` and `q0`.
+  main/2:
+    lines: 47-59
+    hash: 0891478f9e17
+    summary: Builds a fast model of one clock period, using the simulated multiplier.
+    check: a33b462b0b89
+    text: |-
+      `m` is the simulator for the multiplier alone.
+      `D` is a table of the 16 values j·K, for j from 0 to 15, each cut to 24 bits. They are packed side by side into one large integer.
+      `P(x)` feeds the low 20 bits of `x` (input `SIG`) and `D` into one simulation step of the multiplier. The multiplier returns two numbers, `S` and `C`. Their sum, cut to 24 bits, is the product. According to the docstring, it is about K·x/2^16, lower by 0 to 3.
+      Each result is stored in `cache`, a dictionary, so each value of `x` is simulated only once.
+      `step(v, w)` first computes the new w. It adds `P(-v - 1)` to 8·w, keeps 24 bits, drops the lowest 3 bits and reads the result as signed 20-bit. `-v - 1` is v with every bit inverted.
+      It then computes the new v the same way, from `P` of the new w plus 8·v.
+      It returns the new v and w.
+  main/3:
+    lines: 61-72
+    hash: c79788048579
+    summary: Compares the fast model with the whole simulated cell, period by period.
+    check: 7b3b8dccd5e4
+    text: |-
+      The cell simulator runs a list of clock periods. The first has the fixed inputs with the init (initialize) input set to 1. Next come the preamble periods, each combining the fixed inputs with that period's settings. Then come `--check` periods with only the fixed inputs.
+      From each result, v1 and w are read as signed numbers. The init period and the preamble periods are then dropped.
+      The model starts at `V0`, `W0`.
+      For each remaining period, the simulated pair is compared with the model pair. The first mismatch is printed with its period number, the simulated value and the model value. Every mismatch is counted in `bad`.
+      The model then advances one step. It is not reset to the simulated values after a mismatch.
+      The number of periods compared and the number of mismatches are printed at once.
+      If there was any mismatch, the program exits with code 1.
+  main/4:
+    lines: 74-93
+    hash: 2ce51a980f94
+    summary: Follows the orbit until it closes, tracking the ranges, then reports them.
+    check: 0f7f27a94424
+    text: |-
+      It records the current time and restarts the model at `V0`, `W0`. It sets the step count to 0, the largest absolute v and w to those of the start, and the lowest and highest `Q` to the start value.
+      Each loop pass advances one clock period, counts it, and updates these largest and lowest values.
+      Every 500,000 steps it prints progress: step count, seconds elapsed, number of stored multiplier results, and the amplitude range so far.
+      The loop ends when the state equals the start state again, or when the count reaches `--max`. `closed` records whether the start state was reached.
+      According to the docstring, each state has only one predecessor and there are finitely many states. So the path must return to its start, and then the range found holds forever.
+      `per` is the number of clock periods in one oscillation, π / asin(k/2). The count divided by `per` gives the number of oscillations.
+      It prints a "closed" or "open" message with these numbers.
+      It then prints the largest absolute v and w, the lowest and highest amplitude, the start amplitude, and how far each extreme is from it in percent.
+      The exit code is 0 if the orbit closed, otherwise 1.
+  setup#2:
+    lines: 96-97
+    hash: ca1d766e1f08
+    summary: Runs `main` when the file is executed as a program.
+    check: 0557bd96fa9e
+    text: |-
+      The test `__name__ == '__main__'` is true only when this file is run directly, not imported by other code.
+      In that case `main` is called, which does all the work.

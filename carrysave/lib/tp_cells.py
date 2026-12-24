@@ -20,7 +20,8 @@ ROOT = Path(__file__).resolve().parent.parent
 # libyaml's C loader when installed: the same data as yaml.safe_load (checked on every SimLib file read here,
 # 2026-12-08), 4 times faster (gate_table.yml: 0.78 s instead of 2.92 s)
 from fast_yaml import load as load_yaml   # noqa: E402
-CFG = load_yaml((ROOT / 'lib/tp_sim.yaml').read_text())
+from copy_folders import load_cfg            # noqa: E402
+CFG = load_cfg(ROOT / 'lib/tp_sim.yaml')
 SIMLIB = Path(CFG['simlib'])
 gt = import_filename(str(SIMLIB / 'lib/gate_table.py'))
 
@@ -111,18 +112,22 @@ class Flop:
 
   def __init__(self, sym, spec, ff, en, bt, pin_cap, vdd, ref_per):
     self.name, self.spec, self.vdd, self.pin_cap = sym, spec, vdd, pin_cap
-    caps = en.get('capacitances_f') or {}
+    var = (en.get('variants') or {}).get(sym) or {}      # measured on this symbol itself (TLDR_6X2 in DG_TDR_6X2), as SimLib sta_margin.py cell_energy
+    caps = var.get('capacitances_f') or en.get('capacitances_f') or {}
     self.c_state = caps.get('STATE', 0.0) * 1e15
-    self.c_clkb = caps.get('CLKB', 0.0) * 1e15
-    self.leak_nW = en['leakage_w']['mean'] * 1e9
-    self.tcq = ff.get('clock_to_q_ps') or {}
-    self.tl1 = ff.get('clock_to_l1_ps') or {}
+    self.c_clkb = (caps.get('CLKB', 0.0) + caps.get('CP', 0.0) + caps.get('CN', 0.0)) * 1e15   # per clock edge: CP and CN change with it
+    self.leak_nW = (var.get('leakage_w') or en['leakage_w'])['mean'] * 1e9
+    # ff_sta.yml counts from the falling CLK of its bench. A cell with CP, CN pins gets them there through an S2DIFF_1X2
+    # (SimLib ff_sta.py clock_times), which is a gate of its own here: its delay is taken off, or it would count twice.
+    dp = bt['S2DIFF_1X2']['S1_clock_splitter']['in_fall_to_outp_fall_ps'] if spec.get('clock_n') else 0.0
+    self.tcq = {o: {e: x - dp for e, x in d.items()} for o, d in (ff.get('clock_to_q_ps') or {}).items()}
+    self.tl1 = {e: x - dp for e, x in (ff.get('clock_to_l1_ps') or {}).items()}
     # t_latest at period PER = t_latest(ref) + PER - ref (ff_sta.py: PER + t_close - t_su - d); kept as the offset
     self.setup_off = {}
     for pin, rows in (ff.get('inputs') or {}).items():
       for r in rows:
         k = (pin, r['edge'])
-        self.setup_off[k] = min(self.setup_off.get(k, 1e9), r['t_latest_ps'] - ref_per)
+        self.setup_off[k] = min(self.setup_off.get(k, 1e9), r['t_latest_ps'] - ref_per - dp)
     lat = bt[ff['master']]
     self.hold = max(lat[d]['hold_ps'] for d in ('d_rise', 'd_fall') if d in lat)
 

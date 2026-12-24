@@ -6563,3 +6563,13 @@ INV4_1X1@KM_DX_4X2:
     delay_ps: 1.8
   max_out_rise_ps: 1.8
   max_out_fall_ps: 2.23
+DIFF_BFR1:
+  buffer:
+    in_rise_to_outp_rise_ps: 0.37
+    in_fall_to_outp_fall_ps: 2.67
+    in_rise_to_outn_fall_ps: 6.51
+    in_fall_to_outn_rise_ps: 5.86
+    in_slope_rise_ps: 3.16
+    in_slope_fall_ps: 3.23
+    skew_at_in_rise_ps: 6.14
+    skew_at_in_fall_ps: 3.19

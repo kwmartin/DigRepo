@@ -30,7 +30,7 @@ GROUPS = ('clock network', 'registers', 'combinational', 'bench inputs')
 
 def clock_network(flat):
   """Gates on the clock paths: walking back from every flip-flop clock pin through single-input gates (buffers,
-  inverters) up to a bench input or a flip-flop output (a derived clock's register belongs to the registers)."""
+  inverters) and differential buffers (model dbuf: DP and DN are one signal and its complement) up to a bench input or a flip-flop output (a derived clock's register belongs to the registers)."""
   todo, seen, gates = [], set(), set()
   for lf in flat.leaves:
     if lf.model == 'flop':
@@ -43,7 +43,7 @@ def clock_network(flat):
     seen.add(n)
     for d in [flat.driver[n]] + list(flat.parallel.get(n, [])) if n in flat.driver else []:
       g = d[0]
-      if g.model != 'flop' and len(g.ins) == 1:
+      if g.model != 'flop' and (len(g.ins) == 1 or g.model == 'dbuf'):
         gates.add(g.name)
         todo += list(g.ins.values())
   return gates

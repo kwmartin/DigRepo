@@ -17,50 +17,50 @@ V {}
 S {}
 F {}
 E {}
-B 5 -2.5 27.5 2.5 32.5 {name=XR[19:0] dir=in sim_pinnumber=0}
 L 4 0 30 10 30 {}
-T {XR[19:0]} 12 30 0 0 0.2 0.2 {vcenter=true}
-B 5 -2.5 47.5 2.5 52.5 {name=XQ[19:0] dir=in sim_pinnumber=1}
 L 4 0 50 10 50 {}
-T {XQ[19:0]} 12 50 0 0 0.2 0.2 {vcenter=true}
-B 5 -2.5 67.5 2.5 72.5 {name=RC[15:0][23:0] dir=in sim_pinnumber=2}
 L 4 0 70 10 70 {}
-T {RC[15:0][23:0]} 12 70 0 0 0.2 0.2 {vcenter=true}
-B 5 -2.5 87.5 2.5 92.5 {name=QC[15:0][23:0] dir=in sim_pinnumber=3}
 L 4 0 90 10 90 {}
-T {QC[15:0][23:0]} 12 90 0 0 0.2 0.2 {vcenter=true}
-B 5 -2.5 107.5 2.5 112.5 {name=INIT dir=in sim_pinnumber=4}
 L 4 0 110 10 110 {}
-T {INIT} 12 110 0 0 0.2 0.2 {vcenter=true}
-B 5 -2.5 127.5 2.5 132.5 {name=CLK dir=in sim_pinnumber=5}
 L 4 0 130 10 130 {}
-T {CLK} 12 130 0 0 0.2 0.2 {vcenter=true}
+L 4 150 30 160 30 {}
+L 4 150 50 160 50 {}
+L 4 150 70 160 70 {}
+L 4 150 90 160 90 {}
+L 4 150 110 160 110 {}
+L 4 150 130 160 130 {}
+L 4 150 150 160 150 {}
+L 4 150 170 160 170 {}
+L 4 0 190 10 190 {}
+B 4 10 10 150 190 {fill=false}
+B 5 -2.5 27.5 2.5 32.5 {name=XR[19:0] dir=in sim_pinnumber=0}
+B 5 -2.5 47.5 2.5 52.5 {name=XQ[19:0] dir=in sim_pinnumber=1}
+B 5 -2.5 67.5 2.5 72.5 {name=RC[15:0][23:0] dir=in sim_pinnumber=2}
+B 5 -2.5 87.5 2.5 92.5 {name=QC[15:0][23:0] dir=in sim_pinnumber=3}
+B 5 -2.5 107.5 2.5 112.5 {name=INIT dir=in sim_pinnumber=4}
+B 5 -2.5 127.5 2.5 132.5 {name=CLK dir=in sim_pinnumber=5}
 B 5 157.5 27.5 162.5 32.5 {name=X0R[19:0] dir=out sim_pinnumber=6}
-L 4 160 30 150 30 {}
-T {X0R[19:0]} 148 30 0 1 0.2 0.2 {vcenter=true}
 B 5 157.5 47.5 162.5 52.5 {name=X0Q[19:0] dir=out sim_pinnumber=7}
-L 4 160 50 150 50 {}
-T {X0Q[19:0]} 148 50 0 1 0.2 0.2 {vcenter=true}
 B 5 157.5 67.5 162.5 72.5 {name=X1R[19:0] dir=out sim_pinnumber=8}
-L 4 160 70 150 70 {}
-T {X1R[19:0]} 148 70 0 1 0.2 0.2 {vcenter=true}
 B 5 157.5 87.5 162.5 92.5 {name=X1Q[19:0] dir=out sim_pinnumber=9}
-L 4 160 90 150 90 {}
-T {X1Q[19:0]} 148 90 0 1 0.2 0.2 {vcenter=true}
 B 5 157.5 107.5 162.5 112.5 {name=X2R[19:0] dir=out sim_pinnumber=10}
-L 4 160 110 150 110 {}
-T {X2R[19:0]} 148 110 0 1 0.2 0.2 {vcenter=true}
 B 5 157.5 127.5 162.5 132.5 {name=X2Q[19:0] dir=out sim_pinnumber=11}
-L 4 160 130 150 130 {}
-T {X2Q[19:0]} 148 130 0 1 0.2 0.2 {vcenter=true}
 B 5 157.5 147.5 162.5 152.5 {name=X3R[19:0] dir=out sim_pinnumber=12}
-L 4 160 150 150 150 {}
-T {X3R[19:0]} 148 150 0 1 0.2 0.2 {vcenter=true}
 B 5 157.5 167.5 162.5 172.5 {name=X3Q[19:0] dir=out sim_pinnumber=13}
-L 4 160 170 150 170 {}
+B 5 -2.5 187.5 2.5 192.5 {name=VDD,VSS dir=in sim_pinnumber=14}
+T {XR[19:0]} 12 30 0 0 0.2 0.2 {vcenter=true}
+T {XQ[19:0]} 12 50 0 0 0.2 0.2 {vcenter=true}
+T {RC[15:0][23:0]} 12 70 0 0 0.2 0.2 {vcenter=true}
+T {QC[15:0][23:0]} 12 90 0 0 0.2 0.2 {vcenter=true}
+T {INIT} 12 110 0 0 0.2 0.2 {vcenter=true}
+T {CLK} 12 130 0 0 0.2 0.2 {vcenter=true}
+T {X0R[19:0]} 148 30 0 1 0.2 0.2 {vcenter=true}
+T {X0Q[19:0]} 148 50 0 1 0.2 0.2 {vcenter=true}
+T {X1R[19:0]} 148 70 0 1 0.2 0.2 {vcenter=true}
+T {X1Q[19:0]} 148 90 0 1 0.2 0.2 {vcenter=true}
+T {X2R[19:0]} 148 110 0 1 0.2 0.2 {vcenter=true}
+T {X2Q[19:0]} 148 130 0 1 0.2 0.2 {vcenter=true}
+T {X3R[19:0]} 148 150 0 1 0.2 0.2 {vcenter=true}
 T {X3Q[19:0]} 148 170 0 1 0.2 0.2 {vcenter=true}
-B 5 -2.5 147.5 2.5 152.5 {name=VDD,VSS dir=in sim_pinnumber=14}
-L 4 0 150 10 150 {}
-B 4 10 10 150 170 {fill=false}
 T {@name} 50 12.5 0 0 0.2 0.2 {}
-T {@symname} 52.5 157.5 0 0 0.2 0.2 {}
+T {@symname} 52.5 177.5 0 0 0.2 0.2 {}

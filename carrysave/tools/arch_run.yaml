@@ -6,9 +6,10 @@ net_changes: out/arch/${lbench}/net_changes.json                  # the timing e
 check_iverilog: false     # (c): compare with the last iVerilog run before a timing run; off since 2026-12-22 (designer):
                           # Simulation -> Compare Arch Sim with iVerilog does it on request
 inner_max_periods: 5000   # functional mode: nets inside instances are saved up to this many periods (memory; time)
-# engines each mode runs in Part A; the others fall back to the first listed, with a note (Part B adds them)
+# engines each mode runs; any other falls back to the first listed, with a note. Julia and Rust run the functional mode since
+# 2026-12-24 (designer), through lib/swift_struct.py; one that cannot run stops the simulation (msg port_failed)
 engines:
-  functional: [swift, python]
+  functional: [swift, python, julia, rust]
   timing: [swift, python, julia, rust]      # tools/tp_run.py --port (Part B item 1, 2026-12-14)
 # engines whose timing step gives each net's change times (timed waveforms; designer 2026-12-14: changes must show at
 # their times), each added once its changes equal Python's (tools/tp_ports_check.py, 0 differences at relative 1e-9 on
@@ -20,7 +21,8 @@ characterized_s: {MXN1_3X1: 28.5, EXNOR_3X1: 240, AB_ANC_BNC: 240}
 # and the stimulus and the iVerilog run are the ones checked; --fresh runs them again. A folder: every file below it.
 inputs:
   suffixes: [.sch, .sym, .v, .inc, .py, .yaml, .yml]
-  trees: [/home/martin/.xschem/verilogParse/lib, /home/martin/.xschem/verilogParse/ver_lib, /home/martin/.xschem/proj_lib,
+  # A folder that does not exist is left out, and one inside another is read once (std28_lib is not inside lib in a DigRepo copy).
+  trees: [/home/martin/.xschem/verilogParse/lib, /home/martin/.xschem/verilogParse/lib/std28_lib, /home/martin/.xschem/verilogParse/ver_lib, /home/martin/.xschem/proj_lib,
           /home/martin/.xschem/dig_lib, /home/martin/.xschem/std_dig_lib, /home/martin/.xschem/xschem_library,
           /home/martin/IC_Design/Verilog, /home/martin/IC_Design/Testbenches/NgSpice/SimLib/lib,
           /home/martin/IC_Design/Testbenches/NgSpice/SimLib/tools, /home/martin/IC_Design/Testbenches/NgSpice/SimLib/TstSchems,
@@ -48,4 +50,5 @@ msg:
     ${bench}: cells without timing data (docs/procedures/timing_power.md rule 1):
     ${cells}
     characterize each in SimLib:  vy gate_line.py std28 CELL --all   (${estimate})
+  port_failed: "${bench}: stopped, ${why}"
   stopped: "${bench}: stopped at ${step} (exit ${code})"

@@ -31,9 +31,9 @@ To use the viewer well you need to memorize its keyboard shortcuts; pressing **F
 
 ## Struct: fast, bit-accurate simulation
 
-We have also developed a higher-level simulation method, called **Struct**. It is bit-accurate (every bit of every signal is the same as in the gate-level circuit), can optionally estimate power and timing, and runs much faster than Icarus Verilog. Struct simulations can run in Python, Swift, Julia or Rust.
+We have also developed a higher-level simulation method, called **Struct**. It is bit-accurate (every bit of every signal is the same as in the gate-level circuit), can optionally estimate power and timing, and runs much faster than Icarus Verilog. Struct simulations can run in Python, Swift, Julia or Rust. We estimate the simulation speed of Struct to be similar to that of Verilator; but, Struct can also estimate power and timing which Verilator can not; and Struct simulations verify the correctness of your schematics which Verilator does not.
 
-Struct reads its netlists (the lists of cells and their connections) in a YAML netlist format. The YAML netlists are generated automatically by parsing Verilog. The format is intended as a starting point for a general standard for architectural netlists.
+Struct reads its netlists (the lists of cells and their connections) in a YAML netlist format. The YAML netlists are generated automatically by parsing Verilog. The Verilog is produced by netlisting your Xschem schematics. The format is intended as a starting point for a general standard for architectural netlists. The flow from Xschem schematics to YAML Struct netlists is automated; the simulations reflect the correctness of the actual schematics not just code as is the case for Verilator.
 
 ## Two's complement libraries
 

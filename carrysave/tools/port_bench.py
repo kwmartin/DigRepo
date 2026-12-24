@@ -36,7 +36,8 @@ import gate_luts                             # noqa: E402
 import v2struct                              # noqa: E402
 
 setTmplt = lambda tmpl, dct: Template(tmpl).substitute(dct)
-CFG = yaml.safe_load((Path(__file__).with_suffix('.yaml')).read_text())
+from copy_folders import load_cfg            # noqa: E402
+CFG = load_cfg(Path(__file__).with_suffix('.yaml'))
 
 
 @functools.lru_cache(maxsize=None)           # 2,008 calls on TST_CORDIC4, each reading the whole bench source
@@ -68,6 +69,7 @@ def net_check(top, bench_src):
     f, t = module_text(name, bench_src)
     if t is None: continue
     ports, wires, insts = v2struct.module(t, name)
+    drawn = v2struct.placed(t, name)
     drv, read, par = {}, {}, {}           # par: driver -> (model, its inputs) for buf / inv
     for d, n, dims in ports:
       if n == SUPPLY or n in ('VDD', 'VSS'): continue
@@ -79,11 +81,13 @@ def net_check(top, bench_src):
     for mod, iname, args in insts:
       if mod not in idx: continue
       if instances(mod, bench_src): todo.append(mod)
-      order = [(pinkey(q['name'])[0], q['dir']) for q in parse_sym(STD28 / idx[mod])]
-      ins = tuple(b for (k, d), arg in zip(order, split_top(args)) if d == 'in' and k != SUPPLY for b in expand(arg))
-      for (k, d), arg in zip(order, split_top(args)):
+      spins = parse_sym(STD28 / v2struct.symbol_of(mod, iname, idx, drawn))
+      av = v2struct.by_pin([pinkey(q['name']) for q in spins], args)
+      order = [(pinkey(q['name'])[0], q['dir']) for q in spins]
+      ins = tuple(b for (k, d), bits in zip(order, av) if d == 'in' and k != SUPPLY for b in bits)
+      for (k, d), bits in zip(order, av):
         if k == SUPPLY: continue
-        for b in expand(arg):
+        for b in bits:
           if b in ('VDD', 'VSS') or "'b" in b: continue
           (drv if d == 'out' else read).setdefault(b, []).append(f'{iname}.{k}')
           if d == 'out' and builtin(mod) in PARALLEL_MODELS: par[f'{iname}.{k}'] = (builtin(mod), ins)
@@ -153,6 +157,8 @@ def async_inputs(s, memo=None):
       if m in ('buf', 'inv', 'se2diff'):
         if any(r[0] in hot for k, c in it['con'].items() if it['pins'][k][1] == 'out' for x in c for r in x):
           pins.add('IN')
+      if m == 'dbuf':
+        pins |= {i for i, o in (('DP', 'QP'), ('DP', 'OP'), ('DN', 'QN'), ('DN', 'ON')) if any(r[0] in hot for x in it['con'].get(o, []) for r in x)}
       if 'file' in cell and not (s.use_models and m):
         pins |= async_inputs(s.sub(it['b']['cell']), memo)
       for k in pins:

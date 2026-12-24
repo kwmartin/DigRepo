@@ -63,7 +63,7 @@ def test_cell_change(tmp: Path):
     saved = d.glbls.mod_modules
     d.glbls.mod_modules = str(mods) + '/'
     try:
-        assert d.cells(mods / 'KM_CNTR8D.mod') == ['DG_INV4_1X1', 'DG_NAND2_2X1',
+        assert d.cells(mods / 'KM_CNTR8D.mod') == ['DG_INV4_1X1', 'DG_NAND1_2X1',
                                                    'DG_SNGL2DIFF_1X2', 'KM_CNTR4E']
         before = {s: d.step_parts(s, 'KM_CNTR8D', vf) for s in d.STEPS}
         with open(mods / 'KM_CNTR4E.mod', 'a') as fp:

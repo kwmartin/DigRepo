@@ -209,3 +209,34 @@ KM_DEX_4X2:
   pins:
     CLK: *id001
     D: *id002
+TLDR_6X2:
+  testbench: TST_TLDR_6X2
+  pins:
+    L:
+      C_fF: 2.0337
+      rise_fF: 2.03
+      fall_fF: 2.0374
+      n_edges: 8
+    D:
+      C_fF: 0.3119
+      rise_fF: 0.3282
+      fall_fF: 0.2956
+      n_edges: 4
+    T:
+      C_fF: 1.0635
+      rise_fF: 1.0238
+      fall_fF: 1.1033
+      n_edges: 3
+    R:
+      C_fF: 0.9214
+      rise_fF: null
+      fall_fF: 0.9214
+      n_edges: 1
+    CP:
+      C_fF: 0.4592
+      gates: 2
+      from: transistor gates x median C per gate
+    CN:
+      C_fF: 0.4592
+      gates: 2
+      from: transistor gates x median C per gate

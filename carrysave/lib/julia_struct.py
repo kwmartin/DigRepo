@@ -27,8 +27,10 @@ from pathlib import Path
 import yaml
 
 HERE = Path(__file__).resolve().parent
-JULIA_PROJ = Path('/home/Dropbox/programming/julia/TwosCmpltLib')
-SIMLIB = Path('/home/martin/IC_Design/Testbenches/NgSpice/SimLib')
+sys.path.insert(0, str(HERE))
+from copy_folders import local            # noqa: E402
+JULIA_PROJ = local('/home/Dropbox/programming/julia/TwosCmpltLib')
+SIMLIB = local('/home/martin/IC_Design/Testbenches/NgSpice/SimLib')
 JULIA_EXE = 'julia'
 # the PackageCompiler sysimage (archsim/build_sysimage.jl) when built: removes the per-process
 # JIT; absent it, run.jl still works, just slower to start
@@ -37,7 +39,7 @@ JBASE = [JULIA_EXE, '--startup-file=no'] + (['-J', str(SYSSO)] if SYSSO.exists()
 GATE_CELLS = ('CSA16_A3', 'CSA28_A3', 'KM_CS_MULT4', 'LDI_RSNTR4')
 JENV = dict(os.environ)
 JENV.pop('JULIA_BINDIR', None)          # the inherited value may point at a broken install
-JENV['JULIA_DEPOT_PATH'] = '/home/martin/.julia'
+JENV.pop('JULIA_DEPOT_PATH', None)      # then Julia uses ~/.julia
 JENV['ARCHJL_STRICT'] = '1'             # the fast Julia path must not fall back silently:
                                         # runRequest re-throws, so a failure shows as a difference
 

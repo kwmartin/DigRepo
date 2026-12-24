@@ -85,6 +85,28 @@ simlib:
   dirs: [TechCal, PowerConfig, TstSchems, Testbenches, lib, docs, dsp, tests,
          tools, char_lib, obfuscation, systemd]
 
+# The simulators of Arch Sim and Arch Sim + Timing in Swift, Julia and Rust (designer, 2026-12-24). CarrySave's
+# tools/arch_run.py builds and starts them; simlib/lib/folders.yaml names these three folders. Not copied: what they build
+# (.build, target, archsim/*.so: .gitignore), generated documentation, and result files.
+twoscmplt_swift:
+  dest: twoscmplt_swift
+  # Package.swift names every folder of Examples and ExamplesDoc: without them the package does not build.
+  exclude: ['* *', '*.swift_', '*.md_bu']
+  files: [Package.swift, Package.resolved, LICENSE.txt, README.md]
+  dirs: [Sources, Tests, Examples, ExamplesDoc]
+
+twoscmplt_julia:
+  dest: twoscmplt_julia
+  exclude: ['* *']
+  files: [Project.toml, LICENSE.txt, README.md]
+  dirs: [src, archsim]
+
+twoscmplt_rust:
+  dest: twoscmplt_rust
+  exclude: ['* *']
+  files: [Cargo.toml, Cargo.lock, LICENSE.txt, README.md]
+  dirs: [src, tools]
+
 verilogparse:
   dest: verilogparse
   # Step 6 (designer, 2026-12-08): the parser/flow tool code. Excluded, with reasons:

@@ -8,44 +8,44 @@ V {}
 S {}
 F {}
 E {}
+N 180 140 200 140 {lab=DIN}
+N 180 170 200 170 {lab=INIT}
+N 180 200 200 200 {lab=CLK}
+N 180 230 200 230 {lab=VDD,VSS}
+N 160 260 180 260 {lab=DATA_0[23:0]}
+N 400 130 410 130 {lab=DIN}
+N 400 150 410 150 {lab=INIT}
+N 400 170 410 170 {lab=CLK}
+N 530 130 540 130 {lab=OP,ON}
+N 400 190 410 190 {lab=VDD,VSS}
+N 1160 110 1170 110 {lab=Z}
+N 1090 130 1100 130 {lab=VDD,VSS}
+N 890 180 900 180 {lab=Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,ON,OP}
+N 1040 200 1050 200 {lab=DATA_0[23:0]}
+N 890 200 900 200 {lab=CLK}
+N 890 220 900 220 {lab=VDD,VSS}
 C {custom_devs/title.sym} 170 40 0 0 {name=l1 author="Kenneth Martin"}
 C {custom_devs/ipin.sym} 180 140 0 0 {name=p1 lab=DIN pinnumber=0}
-N 180 140 200 140 {lab=DIN}
 C {custom_devs/lab1_pin.sym} 200 140 0 1 {name=g1 lab=DIN pinnumber=1}
 C {custom_devs/ipin.sym} 180 170 0 0 {name=p2 lab=INIT pinnumber=0}
-N 180 170 200 170 {lab=INIT}
 C {custom_devs/lab1_pin.sym} 200 170 0 1 {name=g2 lab=INIT pinnumber=1}
 C {custom_devs/ipin.sym} 180 200 0 0 {name=p3 lab=CLK pinnumber=0}
-N 180 200 200 200 {lab=CLK}
 C {custom_devs/lab1_pin.sym} 200 200 0 1 {name=g3 lab=CLK pinnumber=1}
 C {custom_devs/ipin.sym} 180 230 0 0 {name=p4 lab=VDD,VSS pinnumber=0}
-N 180 230 200 230 {lab=VDD,VSS}
 C {custom_devs/lab_pin2.sym} 200 230 0 1 {name=g4 lab=VDD,VSS pinnumber=1}
 C {custom_devs/opin.sym} 180 260 0 0 {name=p5 lab=DATA_0[23:0] pinnumber=1}
-N 160 260 180 260 {lab=DATA_0[23:0]}
 C {custom_devs/lab1_pin.sym} 160 260 0 0 {name=g5 lab=DATA_0[23:0] pinnumber=1}
-C {km_lib/sym/KM_SCRMBLR.sym} 700 200 0 0 {name=DUT spiceprefix=X}
-N 690 230 700 230 {lab=DIN}
-C {custom_devs/lab1_pin.sym} 690 230 0 0 {name=g6 lab=DIN pinnumber=1}
-N 690 250 700 250 {lab=INIT}
-C {custom_devs/lab1_pin.sym} 690 250 0 0 {name=g7 lab=INIT pinnumber=1}
-N 690 270 700 270 {lab=CLK}
-C {custom_devs/lab1_pin.sym} 690 270 0 0 {name=g8 lab=CLK pinnumber=1}
-N 820 230 830 230 {lab=OP,ON}
-C {custom_devs/lab1_pin.sym} 830 230 0 1 {name=g9 lab=OP,ON pinnumber=1}
-N 690 290 700 290 {lab=VDD,VSS}
-C {custom_devs/lab_pin2.sym} 690 290 0 0 {name=g10 lab=VDD,VSS pinnumber=1}
+C {km_lib/sym/KM_SCRMBLR.sym} 410 100 0 0 {name=DUT spiceprefix=X}
+C {custom_devs/lab1_pin.sym} 400 130 0 0 {name=g6 lab=DIN pinnumber=1}
+C {custom_devs/lab1_pin.sym} 400 150 0 0 {name=g7 lab=INIT pinnumber=1}
+C {custom_devs/lab1_pin.sym} 400 170 0 0 {name=g8 lab=CLK pinnumber=1}
+C {custom_devs/lab1_pin.sym} 540 130 0 1 {name=g9 lab=OP,ON pinnumber=1}
+C {custom_devs/lab_pin2.sym} 400 190 0 0 {name=g10 lab=VDD,VSS pinnumber=1}
 C {diglib28/sym/TI_LO.sym} 1100 80 0 0 {name=TILO_Z spiceprefix=X}
-N 1160 110 1170 110 {lab=Z}
 C {custom_devs/lab1_pin.sym} 1170 110 0 1 {name=g11 lab=Z pinnumber=1}
-N 1090 130 1100 130 {lab=VDD,VSS}
 C {custom_devs/lab_pin2.sym} 1090 130 0 0 {name=g12 lab=VDD,VSS pinnumber=1}
-C {km_lib/sym/OUT_BUS24F.sym} 1100 200 0 0 {name=BS24_0 spiceprefix=X circuit=sync FILENAME=TST_KM_SCRMBLR_0.dat}
-N 1090 230 1100 230 {lab=Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,ON,OP}
-C {custom_devs/lab1_pin.sym} 1090 230 0 0 {name=g13 lab=Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,ON,OP pinnumber=1}
-N 1240 250 1250 250 {lab=DATA_0[23:0]}
-C {custom_devs/lab1_pin.sym} 1250 250 0 1 {name=g14 lab=DATA_0[23:0] pinnumber=1}
-N 1090 250 1100 250 {lab=CLK}
-C {custom_devs/lab1_pin.sym} 1090 250 0 0 {name=g15 lab=CLK pinnumber=1}
-N 1090 270 1100 270 {lab=VDD,VSS}
-C {custom_devs/lab_pin2.sym} 1090 270 0 0 {name=g16 lab=VDD,VSS pinnumber=1}
+C {km_lib/sym/OUT_BUS24F.sym} 900 150 0 0 {name=BS24_0 spiceprefix=X circuit=sync FILENAME=TST_KM_SCRMBLR_0.dat}
+C {custom_devs/lab1_pin.sym} 890 180 0 0 {name=g13 lab=Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,Z,ON,OP pinnumber=1}
+C {custom_devs/lab1_pin.sym} 1050 200 0 1 {name=g14 lab=DATA_0[23:0] pinnumber=1}
+C {custom_devs/lab1_pin.sym} 890 200 0 0 {name=g15 lab=CLK pinnumber=1}
+C {custom_devs/lab_pin2.sym} 890 220 0 0 {name=g16 lab=VDD,VSS pinnumber=1}

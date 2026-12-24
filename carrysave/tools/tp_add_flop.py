@@ -37,7 +37,8 @@ from tp_cells import CFG, MissingData, load_yaml   # noqa: E402
 from tp_sim import NEXT                            # noqa: E402
 
 setTmplt = lambda tmpl, dct: Template(tmpl).substitute(dct)
-AF = yaml.safe_load((ROOT / 'tools/tp_add_flop.yaml').read_text())
+from copy_folders import load_cfg            # noqa: E402
+AF = load_cfg(Path(__file__).with_suffix('.yaml'))
 MSG = AF['messages']
 SIMLIB = Path(CFG['simlib'])
 STEP_SET = '    $assign'
@@ -109,12 +110,13 @@ def simulate(sym, sins, module, lib, vins, outs):
       set_({p: 1}); wait()
       show(f'A {p} {s} {"".join(map(str, combo))} %b', [f'w_{qp}'])
       set_({p: 0}); wait()
+  body = re.search(rf'^module\s+{module}\b.*?^endmodule', Path(lib).read_text(), re.M | re.S).group(0)
+  clkb = 'dut.CLKB' if re.search(r'\bCLKB\b', body) else "1'bx"
   # next state: a falling clock edge from each state and combination of all data pins
   # (one clock pulse first: an ungated cell's CLKB follows CLK only after INIT_TIME, so it starts unknown)
   set_({p: 0 for p in data}); set_(clock(0)); wait(); set_(clock(1)); wait()
   for s, combo in product((0, 1), product((0, 1), repeat=len(data))):
     set_({**dict(zip(data, combo)), **clock(1)}); wait(); state(s); wait()
-    clkb = 'dut.CLKB' if 'CLKB' in Path(lib).read_text() else "1'bx"
     show(f'N {s} {"".join(map(str, combo))} %b %b', [clkb, f'w_{qp}'])
     set_(clock(0)); wait(); show(f'Q {s} {"".join(map(str, combo))} %b', [f'w_{qp}'])
     set_(clock(1)); wait()
@@ -170,6 +172,8 @@ def derive(sym):
   miss = [w for w, k in (('ff_sta.yml', ff_key), ('_cell_capacitances.yml', energy)) if not k]
   if miss:
     raise MissingData(setTmplt(MSG['not_char'], {'sym': sym, 'what': ' and '.join(miss)}))
+  if not set(ffs[ff_key].get('inputs') or {}) <= set(sins):       # e.g. TDR_6X2's LI for TLDR_6X2, another circuit
+    raise MissingData(f'{sym}: ff_sta.yml entry {ff_key} was measured on {ffs[ff_key].get("symbol")}, whose pins have other names; run  vy ff_sta.py {sym}  (SimLib)')
   ck, ckn, data, pats, init, asyn, nxt, clkbs = simulate(sym, sins, module, lib, vins, vouts)
   bad = [ln for ln in list(init.values()) + [a[3] for a in asyn] + list(nxt.values()) if ln not in ('0', '1')]
   if bad:
@@ -225,9 +229,13 @@ def derive(sym):
   # gated: CLKB low (not following the clock) whenever the next state equals the state
   quiet = [clkbs[(s, combo)] for (s, combo), q in nxt.items()
            if int(q) == s and not any(int(combo[data.index(a)]) for a in apins)]
-  if any(c not in ('0', '1') for c in quiet):
-    raise MissingData(f'{sym}: {module} has no CLKB signal to tell gated from ungated')
-  gated = all(c == '0' for c in quiet)
+  if any(c not in ('0', '1') for c in quiet):          # no CLKB in the module: SimLib's list of flip-flops says it
+    pairs = load_yaml((SIMLIB / 'PowerConfig/flip_flops.yml').read_text())['pairs']
+    kinds = {k for p in pairs for k in ('gated', 'ungated') if (p.get(k) or {}).get('cell') == module}
+    if len(kinds) != 1:
+      raise MissingData(f'{sym}: {module} has no CLKB signal to tell gated from ungated, and SimLib PowerConfig/flip_flops.yml does not say')
+    gated = kinds == {'gated'}
+  else: gated = all(c == '0' for c in quiet)
   spec = {'next': kind, 'clock': ck}
   if ckn:
     spec['clock_n'] = ckn[0]
@@ -293,7 +301,7 @@ def write(sym, spec, rep):
   new = yaml.safe_load(txt)
   CFG['flops'] = new['flops']
   CFG['ff_benches'] = new['ff_benches']
-  r = subprocess.run([sys.executable, str(ROOT / 'tools/tp_ff_pin_caps.py')], capture_output=True, text=True, cwd=ROOT)
+  r = subprocess.run([sys.executable, str(ROOT / 'tools/tp_ff_pin_caps.py'), *([sym] if rep['testbench'] else [])], capture_output=True, text=True, cwd=ROOT)
   if r.returncode:
     raise MissingData(f'{sym}: tools/tp_ff_pin_caps.py failed: {r.stderr.strip()[-500:]}')
   print(setTmplt(MSG['written'], {'sym': sym, 'bench': bench}))

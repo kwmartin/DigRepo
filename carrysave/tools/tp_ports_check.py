@@ -27,7 +27,7 @@ tools/tp_ports_check.yaml also writes every net's power-up value and each net ch
 events: [[period, half, net, ps]]} (out/tp/<cell>/<port>_changes.json), the format of `tp_run.py --net-changes`
 (python_loop); they are compared with Python's, events keyed by (period, half, net), times at relative 1e-9.
 """
-import argparse, datetime, hashlib, json, os, pickle, shutil, subprocess, sys, time
+import argparse, datetime, hashlib, json, os, pickle, subprocess, sys, time
 from pathlib import Path
 from string import Template
 import yaml
@@ -35,7 +35,8 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'lib'))
 sys.path.insert(0, str(ROOT / 'tools'))
-import tp_swift                                          # noqa: E402
+import swift_struct, tp_swift                            # noqa: E402
+from copy_folders import load_cfg                        # noqa: E402
 from tp_run import python_loop, read_bench, async_rise_periods  # noqa: E402
 from tp_cells import CFG                                 # noqa: E402
 from tp_netlist import Flat                              # noqa: E402
@@ -43,7 +44,7 @@ from tp_sim import TimedSim, INPUTS_NODE                 # noqa: E402
 from arch_netlist import Struct                          # noqa: E402
 
 setTmplt = lambda tmpl, dct: Template(tmpl).substitute(dct)
-Y = yaml.safe_load((Path(__file__).with_suffix('.yaml')).read_text())
+Y = load_cfg(Path(__file__).with_suffix('.yaml'))
 MSG, PORTS = Y['msg'], Y['ports']
 
 
@@ -158,8 +159,7 @@ def run_port(name, inp, out, changes=None):
     for k in p.get('env_drop', []):
         env.pop(k, None)
     cmd = [setTmplt(c, sub) for c in p['cmd'] + (p.get('changes_args', []) if changes else [])]
-    if os.path.isabs(cmd[0]) and not Path(cmd[0]).exists():     # installed elsewhere on this machine (g22 juliaup,
-      cmd[0] = shutil.which(Path(cmd[0]).name) or cmd[0]         # g23 /usr/local/bin): the same program on PATH
+    cmd[0] = swift_struct.exe(cmd[0])               # on PATH, or in tool_dirs (g22 juliaup, g23 /usr/local/bin)
     r = subprocess.run(cmd, cwd=p.get('cwd'), capture_output=True, text=True, env=env)
     return r.returncode, (r.stdout + r.stderr).strip()[-3000:]
 

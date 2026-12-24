@@ -18,7 +18,19 @@ run_only:              # benches without expected values that are simulated all 
   - TST_CORDIC4
   - TST_CNTR8D
 
-quick: [TST_KM_COEFF_GEN6]             # the benches of --quick
+arch_sim:              # benches with expected values, also simulated by Arch Sim (functional) and Arch Sim + Timing (timing)
+  benches: [TST_KM_COEFF_GEN6]
+  modes: [functional, timing]
+  engines: [swift, python, julia, rust]    # a language that is not installed fails: docs/Test_DigRepo.md, section 2.1
+  reports: [timing.yaml, power.yaml, power_tree.yaml, registers.yaml]    # of carrysave/out/tp/<bench>, equal in all languages
+  period: 'periods of ([\d.]+) ps'         # where the period stands in the output of carrysave/tools/arch_run.py
+  not_this_language:                       # output that says that another language did the simulation
+    swift:  ['swift_struct: using Python', 'using Python (', 'not yet available for', 'timing step in']
+    python: ['swift_struct:', 'not yet available for', 'timing step in']
+    julia:  ['not yet available for', 'timing step in']
+    rust:   ['not yet available for', 'timing step in']
+
+quick: [TST_KM_COEFF_GEN6]             # the benches of --quick, also in Arch Sim
 
 needs:                 # test: the bench that must have been simulated first, because its cell models are used
   simlib/test_run_watch: TST_CORDIC4
@@ -30,12 +42,19 @@ limits_s: {program: 200, bench: 1800}  # a test that takes longer is stopped and
 at_once: 6                             # how many program tests run together at most
 
 texts:
-  head: "Testing $root: $programs program tests, $benches test benches. Output of each test: $logs"
+  head: "Testing $root: $programs program tests, $benches test benches, $arch runs of Arch Sim. Output of each test: $logs"
   line: "$result  $time s  $name$detail"
   end: "$passed passed, $failed failed, $skipped skipped, in $time s"
   values: "$good of $total recorded values right"
   first_wrong: "; first wrong: $file line $line has $got, expected $want"
   ran: "simulated without errors; no expected values"
+  inputs: "      [arch_run] inputs: $file"
+  inputs_changed: "the inputs in $file were changed during the simulation"
+  other_language: "not simulated in $engine: $why"
+  absent: " (not in the waveform file: $nets)"
+  power: "$power uW"
+  reports_equal: ", reports equal to those of $engine"
+  reports_differ: ", but $files in $folder differ from those of $engine"
   no_file: "$file was not written by this run"
   outside: "the simulator read a file outside the clone: $files"
   stopped: "stopped after $limit s"

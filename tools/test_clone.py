@@ -2,20 +2,24 @@
 """Run every test of a DigRepo clone and say what passed.
 
     .venv/bin/python tools/test_clone.py              everything
-    .venv/bin/python tools/test_clone.py --quick      the program tests and one test bench (about a minute)
+    .venv/bin/python tools/test_clone.py --quick      the program tests and one test bench, also in Arch Sim
+    .venv/bin/python tools/test_clone.py arch_sim     only Arch Sim, in Swift, Python, Julia and Rust
     .venv/bin/python tools/test_clone.py CORDIC       only the tests with CORDIC in their name
     .venv/bin/python tools/test_clone.py --all-inputs CMPLX_FLTR5     with the slower inputs that change all the time
     .venv/bin/python tools/test_clone.py --list       the names, without running anything
 
 Tests are found by their files: <folder>/tests/test_*.py, and every test bench that has a schematic and expected
-values (simlib/Testbenches/<bench>/VerilogSpecs/<bench>.expected.yml). Everything runs in the clone's own folders,
+values (simlib/Testbenches/<bench>/VerilogSpecs/<bench>.expected.yml). The benches of arch_sim (tools/test_clone.yaml)
+are also simulated by Arch Sim and Arch Sim + Timing, in each language. Everything runs in the clone's own folders,
 without a screen. Exit status 1 if a test failed. Settings: tools/test_clone.yaml. Document: docs/test_clone.md.
 """
 import argparse
 import os
+import re
 import subprocess
 import sys
 import time
+from bisect import bisect_left
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
@@ -33,6 +37,7 @@ SCHEMATICS = ROOT / 'std28_lib' / 'km_tb_lib' / 'sch'
 BENCHES = ROOT / 'simlib' / 'Testbenches'
 QUICKER = ROOT / 'tools' / 'test_benches'        # inputs and expected values used instead of those in BENCHES
 all_inputs = False                              # --all-inputs: do not use QUICKER
+first_reports = {}                              # bench: (language, reports) of the first timing run, for the others
 
 
 def program_tests() -> list[dict]:
@@ -66,6 +71,13 @@ def bench_tests() -> list[str]:
   names = {f.name.removesuffix('.expected.yml') for f in BENCHES.glob('*/VerilogSpecs/*.expected.yml')}
   names |= set(CFG['run_only'])
   return sorted(n for n in names if (SCHEMATICS / f'{n}.sch').is_file())
+
+
+def arch_tests() -> list[dict]:
+  """One entry for each bench, mode and language of arch_sim."""
+  a = CFG['arch_sim']
+  return [dict(name=f'arch_sim/{b}/{m}/{e}', bench=b, mode=m, engine=e)
+          for b in a['benches'] for m in a['modes'] for e in a['engines']]
 
 
 def environment() -> dict:
@@ -122,6 +134,78 @@ def compare(bench: str, exp: dict, folder: Path, since: float) -> tuple[bool, st
       elif not first:
         first = setTmplt(TEXT['first_wrong'], dict(file=file, line=line, got=got, want=want))
   return total > 0 and good == total, setTmplt(TEXT['values'], dict(good=good, total=total)) + first
+
+
+def waves(vcd: Path, bench: str) -> dict:
+  """{net: ([times in ps], [values, None = unknown])} of a waveform file: the nets of the bench itself, not of its cells."""
+  unit = {'fs': 1e-3, 'ps': 1.0, 'ns': 1e3}
+  wanted = [f'TB_{bench}'], [f'TB_{bench}', bench]
+  scopes, nets, now, scale = [], {}, 0.0, 1.0
+  for line in vcd.read_text().splitlines():
+    w = line.split()
+    if not w:
+      continue
+    if w[0] == '$timescale':
+      number, name = re.fullmatch(r'(\d+)(\w+)', ''.join(w[1:-1])).groups()
+      scale = int(number) * unit[name]
+    elif w[0] == '$scope':
+      scopes.append(w[2])
+    elif w[0] == '$upscope':
+      scopes.pop()
+    elif w[0] == '$var' and scopes in wanted:
+      nets.setdefault(w[3], (set(), [], []))[0].add(w[4])          # one identifier can have several names
+    elif line[0] == '#':
+      now = int(line[1:]) * scale
+    elif line[0] in 'b01xz':
+      bits, ident = w if line[0] == 'b' else (line[0], line[1:])
+      if ident in nets:
+        nets[ident][1].append(now)
+        nets[ident][2].append(int(bits.lstrip('b'), 2) if not set(bits) & set('xz') else None)
+  return {n: (times, values) for names, times, values in nets.values() for n in names}
+
+
+def value_before(wave: tuple, time_ps: float) -> int | None:
+  """The value of a net just before time_ps; None if it has none yet."""
+  times, values = wave
+  i = bisect_left(times, time_ps - 1e-6)
+  return values[i - 1] if i else None
+
+
+def recorder_inputs(netlist: dict) -> dict:
+  """{output net of a recorder: the net it records}, from the circuit file that Arch Sim simulates. A recorder of
+  several nets joined together is left out."""
+  plain = lambda pin: re.fullmatch(r'(\w+)(\[\d+:0\])?', pin)
+  found = {}
+  for i in netlist['instances']:
+    if 'DAT_BS' in i['pins'] and plain(i['pins']['BS']):
+      found[plain(i['pins']['DAT_BS']).group(1)] = plain(i['pins']['BS']).group(1)
+  return found
+
+
+def compare_waves(bench: str, exp: dict, wave: dict, inputs: dict, period: float) -> tuple[bool, str]:
+  """(all right?, text): the waveforms of Arch Sim against the expected values. Line n of a recorder file is what the
+  recorder puts out in period n (counted from 0). A timed waveform file has no recorders: there it is the value of
+  the recorder's input net when period n starts."""
+  good = total = 0
+  first, absent = '', []
+  for file, wanted in recorders(bench, exp):
+    out = 'DATA_' + Path(file).stem.rsplit('_', 1)[1]
+    if out in wave:
+      net, shift = out, 1
+    elif inputs.get(out) in wave:
+      net, shift = inputs[out], 0
+    else:
+      absent.append(out)
+      continue
+    for line, want in wanted:
+      got = value_before(wave[net], (line + shift) * period)
+      total += 1
+      if got == int(str(want), 16):
+        good += 1
+      elif not first:
+        first = setTmplt(TEXT['first_wrong'], dict(file=net, line=line, got='nothing' if got is None else f'{got:x}', want=want))
+  text = setTmplt(TEXT['values'], dict(good=good, total=total)) + first
+  return total > 0 and good == total, text + (setTmplt(TEXT['absent'], dict(nets=', '.join(absent))) if absent else '')
 
 
 def files_outside() -> list[str]:
@@ -182,6 +266,57 @@ def test_bench(bench: str, logs: Path) -> tuple[bool, str]:
   return compare(bench, load(expected_file(bench)), WORK / 'simulations', since)
 
 
+def other_language(engine: str, output: str) -> str:
+  """The line that says that something else than the asked language was used, or ''."""
+  signs = CFG['arch_sim']['not_this_language'][engine]
+  return next((ln.strip() for ln in output.splitlines() if any(s in ln for s in signs)), '')
+
+
+def compare_reports(bench: str, engine: str, folder: Path) -> tuple[bool, str]:
+  """(equal?, text): the timing and power reports in folder against those of the first language run for this bench.
+  The order of registers with the same slack does not matter."""
+  reports = {f: load(folder / f) for f in CFG['arch_sim']['reports']}
+  power = setTmplt(TEXT['power'], dict(power=reports['power.yaml']['mean_power_uW']))
+  if bench not in first_reports:
+    first_reports[bench] = engine, reports
+    return True, power
+  other, wanted = first_reports[bench]
+  wrong = [f for f in reports if reports[f] != wanted[f]]
+  if wrong:
+    return False, power + setTmplt(TEXT['reports_differ'], dict(files=', '.join(wrong), folder=folder, engine=other))
+  return True, power + setTmplt(TEXT['reports_equal'], dict(engine=other))
+
+
+def test_arch(test: dict, logs: Path) -> tuple[bool, str]:
+  """Simulate a bench with Arch Sim (carrysave/tools/arch_run.py) in one language, then compare."""
+  bench, engine, timing = test['bench'], test['engine'], test['mode'] == 'timing'
+  since = time.time() - 1
+  used = WORK / 'testbenches' / bench / 'VerilogSpecs' / f'{bench}.yml'
+  log = logs / (test['name'].replace('/', '.') + '.log')
+  with prepared(bench):
+    wrong, output = run(ROOT / 'carrysave', ['tools/arch_run.py', bench, '--mode', test['mode'], '--engine', engine],
+                        log, CFG['limits_s']['bench'])
+    same_inputs = used.read_text() == inputs_file(bench).read_text()
+  print(setTmplt(TEXT['inputs'], dict(file=inputs_file(bench))), flush=True)
+  if wrong:
+    return False, f"{wrong}: {(output.strip().splitlines() or [''])[-1]}"
+  if not same_inputs:
+    return False, setTmplt(TEXT['inputs_changed'], dict(file=used))
+  other = other_language(engine, output)
+  if other:
+    return False, setTmplt(TEXT['other_language'], dict(engine=engine, why=other))
+  vcd = WORK / 'simulations' / f'{bench.lower()}_arch.vcd'
+  if not vcd.is_file() or vcd.stat().st_mtime < since:
+    return False, setTmplt(TEXT['no_file'], dict(file=vcd))
+  period = float(re.search(CFG['arch_sim']['period'], output).group(1))
+  netlist = ROOT / 'simlib' / 'dsp' / 'ported' / bench.lower() / f'{bench.lower()}.yml'
+  good, text = compare_waves(bench, load(expected_file(bench)), waves(vcd, bench), recorder_inputs(load(netlist)), period)
+  if timing:
+    equal, more = compare_reports(bench, engine, ROOT / 'carrysave' / 'out' / 'tp' / bench.lower())
+    good, text = good and equal, f'{text}; {more}'
+  return good, text
+
+
 def test_program(test: dict, logs: Path) -> tuple[bool, str]:
   """Run a program test; a part that it skipped (a line starting with SKIPPED) is shown."""
   log = logs / (test['name'].replace('/', '.') + '.log')
@@ -211,17 +346,19 @@ class Report:
     self.line('pass' if good else 'FAIL', name, time.monotonic() - start, detail)
 
 
-def choose(args) -> tuple[list[dict], list[str], dict]:
-  """(program tests, benches, {name: reason}) to run and to skip, for the command line."""
-  programs, benches, skipped = program_tests(), bench_tests(), {}
+def choose(args) -> tuple[list[dict], list[str], list[dict], dict]:
+  """(program tests, benches, Arch Sim tests, {name: reason}) to run and to skip, for the command line."""
+  programs, benches, arch, skipped = program_tests(), bench_tests(), arch_tests(), {}
   if args.names:
     wanted = lambda name: any(n.lower() in name.lower() for n in args.names)
     programs = [t for t in programs if wanted(t['name'])]
     needed = {CFG['needs'][t['name']] for t in programs if t['name'] in CFG['needs']}
     benches = [b for b in benches if wanted(b) or b in needed]
+    arch = [t for t in arch if wanted(t['name'])]
   if args.quick:
     benches = [b for b in benches if b in CFG['quick']]
-  for name in [t['name'] for t in programs] + benches:
+    arch = [t for t in arch if t['bench'] in CFG['quick']]
+  for name in [t['name'] for t in programs] + benches + [t['name'] for t in arch]:
     if name in CFG['skip']:
       skipped[name] = CFG['skip'][name]
   benches = [b for b in benches if b not in skipped]
@@ -229,7 +366,8 @@ def choose(args) -> tuple[list[dict], list[str], dict]:
     bench = CFG['needs'].get(t['name'])
     if bench and bench not in benches and not (WORK / 'CircuitLib' / f'{bench}.yml').is_file():
       skipped.setdefault(t['name'], setTmplt(TEXT['needs'], dict(bench=bench)))
-  return [t for t in programs if t['name'] not in skipped], benches, skipped
+  left = lambda tests: [t for t in tests if t['name'] not in skipped]
+  return left(programs), benches, left(arch), skipped
 
 
 def main() -> int:
@@ -241,18 +379,18 @@ def main() -> int:
   args = ap.parse_args()
   global all_inputs
   all_inputs = args.all_inputs
-  programs, benches, skipped = choose(args)
-  if not programs and not benches and not skipped:
+  programs, benches, arch, skipped = choose(args)
+  if not programs and not benches and not arch and not skipped:
     print(setTmplt(TEXT['nothing'], dict(names=' or '.join(args.names))))
     return 1
   if args.list:
-    print('\n'.join([t['name'] for t in programs] + benches + [f'{n} (skipped: {why})' for n, why in skipped.items()]))
+    print('\n'.join([t['name'] for t in programs] + benches + [t['name'] for t in arch] + [f'{n} (skipped: {why})' for n, why in skipped.items()]))
     return 0
 
   logs = WORK / 'tests' / time.strftime('%Y-%m-%d_%H%M%S')
   logs.mkdir(parents=True, exist_ok=True)
   start, report = time.monotonic(), Report()
-  print(setTmplt(TEXT['head'], dict(root=ROOT, programs=len(programs), benches=len(benches), logs=logs)), flush=True)
+  print(setTmplt(TEXT['head'], dict(root=ROOT, programs=len(programs), benches=len(benches), arch=len(arch), logs=logs)), flush=True)
   for name, why in skipped.items():
     report.line('skip', name, 0, why)
 
@@ -266,6 +404,9 @@ def main() -> int:
   for bench in benches:                          # one at a time: they share the files in work/simulations
     print(setTmplt(TEXT['start'], dict(name=bench)), flush=True)
     report.do(bench, test_bench, bench, logs)
+  for t in arch:                                 # one at a time too: the same files, and the first run builds a simulator
+    print(setTmplt(TEXT['start'], dict(name=t['name'])), flush=True)
+    report.do(t['name'], test_arch, t, logs)
   one_by_one(later)
 
   n = report.count

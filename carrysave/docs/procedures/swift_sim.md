@@ -103,6 +103,7 @@ The Swift port follows `lib/arch_netlist.py` by hand. After a change to its simu
 | a change to an existing model's expression (`_csa`, `_cla`, `_mux`, ...) | the same expression in `model(_:_:)` and in `genInst` |
 | `Struct.step` (settling, clock edges, power-up, sub-cells), `_split` / `_join` | `evaluate`, `settle`, `stepCore`, `callSub` in `ArchStruct.swift`; `genSettle` / `genInst` in `ArchStructCodegen.swift` |
 | reading the netlist (`declare`, `connect`, `cellPins`, `parse_sym`, regexes) | the functions of the same names in `ArchStruct.swift` |
+| a new model that passes the clock on (`buf`, `se2diff`, `inv`, `dbuf`) | the tracing of the clock nets, `mainclk` and `midclk`, in `init`; the same in Julia `ArchStruct.jl` (`Struct`) and Rust `reader.rs`; `async_inputs` in CarrySave `tools/port_bench.py` |
 | a comment or a part Swift does not follow | nothing; run `check`, then `accept` |
 
 Then, in order:
@@ -118,7 +119,32 @@ Then, in order:
 Why by hand: the Swift operations must be the Python ones, verified, not translated automatically; `check` is what
 proves them equal.
 
-## 6. Files
+## 6. Julia and Rust
+
+`Struct` has two more ports: Julia (`/home/Dropbox/programming/julia/TwosCmpltLib`, `archsim/src`) and Rust
+(`/home/Dropbox/programming/Rust/TwosCmplt_Lib`, `src/archsim`). They run only when asked for by name (2026-12-24, designer):
+`Struct(yml, swift='julia')`, `CARRYSAVE_SWIFT=rust vy SCRIPT ...`, or `vy tools/arch_run.py BENCH --mode functional --engine rust`.
+Settings: `ports` in `lib/swift_struct.yaml`.
+
+- **No other language is used in their place.** A port that cannot run raises `PortError`; `tools/arch_run.py` prints why and exits 2.
+- **A port is used only if it was checked since `lib/arch_netlist.py` last changed** (its simulation part, as for Swift, section 2
+  rule 3). Without this a port gives wrong values and says nothing: from 2026-12-22 to 24 Julia's recorders gave 0, and only a
+  comparison showed it. After a change of a model, change all three ports, then for each:
+  `vy lib/swift_struct.py check --port julia`, 0 differences, and `vy lib/swift_struct.py accept --port julia` (the same with `rust`).
+  `status --port julia` says whether it can be used now.
+- Rust is built again when a source is newer than the program (about 5 s).
+- Julia starts from a prebuilt image, `archsim/archstruct_sysimage.so` (not in git, one per machine), in about 0.3 s. An image older than
+  the sources is not used: the start then takes about 10 s, and the message gives the command that makes a new one. One Julia
+  process answers every request of a run (`archsim/run.jl --serve`), because Arch Sim simulates each inner cell separately.
+
+Added 2026-12-24 in all four languages: `tdr` (`DG_TDR_6X2`: on the falling edge of CP, Q <= L ? LI : Q xor T; R clears) and `dbuf` (`DG_DIFF_BFR`,
+the differential buffer). A cell with inputs CP and CN and no CLK (`KM_CNTR4E`) takes CP as its clock and CN as the complement.
+The timing part (`lib/tp_swift.py`) passes each input value as hexadecimal text, so a bus may have any width.
+
+Where a new model goes: Julia `ArchStruct.jl` (`MODELS`, `SEQ`, `CLEAR`, `ALOAD`, `CLOCK`), `FastModels.jl` (the same tables and the
+expressions), `FastCompile.jl` (pins that may be absent), `gen_code.jl`; Rust `models.rs`, `reader.rs` (`compile_mkind`, `compile_skind`), `codegen.rs`, `mod.rs`.
+
+## 7. Files
 
 | File | What |
 |---|---|

@@ -1,42 +1,73 @@
 # Help: the DigRepo dependencies window
 
-In this window you choose which test benches of `std28_lib` are in DigRepo, and bring DigRepo up to date. Open it with:
+In this window you see what the programs and test benches in DigRepo depend on, and which of it has changed since DigRepo was last updated.
+You choose which test benches of `std28_lib` are in DigRepo, and bring DigRepo up to date. Open it with:
 
     cd /home/Dropbox/IC_Design/DigRepo
     vy sync/sync.py
 
-`std28_lib` itself is never changed by this window.
+The source repos (`std28_lib`, `simlib`, ...) are never changed by this window.
 
 ## Quick start
 
 | To do this | Do that |
 |---|---|
 | Add a test bench to DigRepo | tick **Include**, press **Update** |
-| Bring everything in DigRepo up to date | commit your changes in `std28_lib`, press **Update** |
+| See if DigRepo must be updated | look at the column **Change**, or at *To update* in the bottom line |
+| Bring everything in DigRepo up to date | commit your changes in the source repos, press **Update** |
 | Remove a test bench from DigRepo | tick **Exclude**, press **Update** |
 | See first what an update would do | press **Dry-run** |
-| Find a test bench | type a part of its name in the filter line (Ctrl-F) |
+| Find a test bench or program | type a part of its name in the filter line (Ctrl-F) |
 | See which test benches are broken | press **Broken TBs** |
 
 Everything a test bench uses comes with it: its circuits, symbols and Verilog models.
 
 ## The tree
 
-Each row is a test bench or something it uses. Click the small arrow of a row to see what is beneath it. The colours:
+Each row is a test bench, a program, or something it uses. Click the small arrow of a row to see what is beneath it. The colours:
 
 | Colour | Meaning |
 |---|---|
-| yellow | test bench |
-| blue | circuit: a symbol with a schematic |
+| yellow | test bench; program or test program |
+| blue | circuit: a symbol with a schematic; module: a file with code that a program uses |
 | green | symbol only, without a schematic |
 | pink | label |
 | orange | Verilog model |
 | white | folder, or another kind of file |
 | light red | has a fault: something it needs is missing (see *Broken test benches*) |
+| grey | a file that a program names, but that is not copied to DigRepo |
 
 Hold the mouse on a row to see its full file names.
 
+## Programs
+
+The repos `simlib`, `verilogparse`, `carrysave` and the simulators in Swift, Julia and Rust open to their programs. Beneath a program are the modules
+and files it uses, and beneath each of those what it uses in turn. *(in verilogparse)* after a name means that the file is in another repo.
+
+- **To update:** the files of this repo that differ from DigRepo. This row is only there when there are some.
+- **Tests:** the test programs.
+- **Not used by a program or test:** files in DigRepo that no program leads to, such as documents.
+
+These rows have no boxes: which files of these repos are copied is written in `sync/manifest.yaml`. In Swift the tree shows modules (folders of
+files), because Swift files do not say which other files they use.
+
+## The column Change
+
+Empty means up to date. Otherwise the row's own state comes first, then what is beneath it: *beneath: 2 changed* means that two files somewhere
+below this row have changed.
+
+| Change | Meaning | What Update does |
+|---|---|---|
+| changed | the source has a newer version than DigRepo | copies it |
+| new | DigRepo does not have it yet | copies it |
+| not committed | it was edited in the source and not committed | copies the committed version: commit first |
+| no longer copied | it is in DigRepo, but was taken out of the manifest | moves it aside |
+| missing in DigRepo | a file in DigRepo imports it, but the manifest does not copy it | nothing: add it to `sync/manifest.yaml` |
+| not copied | a program names it, but it is not copied; often the program writes the file itself | nothing |
+
 ## Include, Exclude and Partial
+
+These boxes are for the test benches of `std28_lib` and what they use.
 
 - **Include:** the test bench is in DigRepo, or will be after the next Update, and is updated when its files change.
   All test benches that are in DigRepo have this tick.
@@ -67,8 +98,10 @@ A circuit that an included test bench needs is never removed, and can't be exclu
 **Update** shows the same list and asks. If you agree, it copies the files, tests the result and commits it in DigRepo. Nothing is sent to GitHub.
 Removed files are moved to `work/removed/`, not deleted.
 
-**Commit in `std28_lib` first.** Update copies the last commit of `std28_lib`, not the files as they are now. If a file must be committed
-first, the window lists it and stops.
+Both cover all repos in the tree.
+
+**Commit in the source repo first.** Update copies the last commit of each repo, not the files as they are now. If a file of `std28_lib` must be
+committed first, the window lists it and stops. DigRepo itself must not have uncommitted changes either.
 
 *Marks changed: press Update* in the bottom line means that you ticked something that has not been used in an update yet. These marks are kept when
 you close the window.
@@ -86,9 +119,9 @@ A test bench is shown in light red when a file it needs is missing, or lies outs
 
 ## Filter and Refresh
 
-- **Filter line:** shows only the test benches whose name contains the text. While it or *Broken TBs* is in use, a mark on a folder counts only for the
+- **Filter line:** shows only the test benches, programs, tests and unused files whose name contains the text. While it or *Broken TBs* is in use, a mark on a folder counts only for the
   test benches shown.
-- **Refresh:** reads all files again. Changes in `std28_lib` are also noticed without it, when you come back to the window.
+- **Refresh:** reads all files again. Changes in the source repos are also noticed without it, when you come back to the window.
 
 ## In DigRepo without a mark
 

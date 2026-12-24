@@ -1,6 +1,6 @@
 # Testing DigRepo from GitHub
 
-How DigRepo gets to GitHub, how to clone it, how to test the clone, what has been tested so far, and how to test more. State: 2026-12-23.
+How DigRepo gets to GitHub, how to clone it, how to test the clone, what has been tested so far, and how to test more. State: 2026-12-24.
 
 **In short:** clone, set up, and run all tests:
 
@@ -8,9 +8,11 @@ How DigRepo gets to GitHub, how to clone it, how to test the clone, what has bee
 git clone git@github.com:kwmartin/DigRepo.git ~/DigRepo_test
 cd ~/DigRepo_test
 sh setup.sh
-.venv/bin/python tools/test_clone.py --quick     # about 40 s
-.venv/bin/python tools/test_clone.py             # everything: about 20 minutes in a new clone
+.venv/bin/python tools/test_clone.py --quick     # 3 minutes in a new clone
+.venv/bin/python tools/test_clone.py             # everything: about 15 minutes in a new clone
 ```
+
+Install the programs of section 2 first, with the languages Swift, Julia and Rust (section 2.1).
 
 Then try the simulation window (section 3.2).
 
@@ -23,7 +25,8 @@ Contents: [1. How DigRepo gets to GitHub](#1-how-digrepo-gets-to-github) · [2. 
 
 | Word | Meaning |
 |---|---|
-| source repository | where the work is done: std28_lib, SimLib, verilogParse and CarrySave. DigRepo only receives copies |
+| source repository | where the work is done: std28_lib, SimLib, verilogParse, CarrySave, and the simulators in Swift (TwosCmplt), Julia (TwosCmpltLib) and Rust (TwosCmplt_Lib). DigRepo only receives copies |
+| Arch Sim | a faster simulator of ours, which calculates the value of every bus once per clock period. It exists in four languages: Swift, Python, Julia and Rust. **Functional**: the values only. **Arch Sim + Timing**: also when each signal changes, how much time is left before each clock edge, and the power |
 | clone | a copy of DigRepo made with `git clone` |
 | test bench | a schematic, `TST_...`, that places a circuit and drives its inputs. They are in `std28_lib/km_tb_lib/sch` |
 | cell models | the files that verilogParse makes from each cell's Verilog before a simulation. A new clone has none; they are built when first needed |
@@ -93,6 +96,7 @@ Snapshots so far, all made on 2026-12-23:
 | Icarus Verilog (`iverilog`, digital simulator) | 13.0 |
 | NgSpice (transistor-level simulator) | 46 |
 | `vcd2fst` (makes waveform files smaller; package `gtkwave`) | the one of Ubuntu 24.04 |
+| Swift, Julia and Rust, for Arch Sim | section 2.1 |
 
 The clone also needs access to the private repository: an SSH key registered with a GitHub account that has been given access.
 
@@ -113,6 +117,68 @@ Everything the simulations write goes into the clone's folder `work`, which git 
 | `work/simulations` | Verilog test benches, waveform files, recorder files |
 | `work/testbenches/<bench>` | the bench's netlists, settings and NgSpice results |
 
+### 2.1 Swift, Julia and Rust
+
+Arch Sim runs in the language that is chosen, so each language must be installed. It is the user's task to install them; `setup.sh` does not. A
+language that is missing fails its tests; it is never replaced by another one without saying so. Python needs nothing more: it is in `.venv`.
+
+| Language | Version it was tested with | Install |
+|---|---|---|
+| Swift | 6.2.1, exactly this one: the build command names it | swiftly, Swift's own installer |
+| Julia | 1.13.4 (1.13 or newer) | juliaup, Julia's own installer |
+| Rust | 1.100.1 (1.85 or newer) | rustup, Rust's own installer |
+
+All three install into your home folder, without `sudo`, and need the internet. Open a new terminal after each installation, so that the
+programs are found.
+
+**Swift** (from https://www.swift.org/install/linux/):
+
+```sh
+cd /tmp
+curl -O https://download.swift.org/swiftly/linux/swiftly-$(uname -m).tar.gz
+tar zxf swiftly-$(uname -m).tar.gz
+./swiftly init
+swiftly install 6.2.1        # in a new terminal
+```
+
+`swiftly init` also installs the newest Swift, which is not used here. If Ubuntu packages are missing, it prints the `apt-get` command that installs them.
+
+**Julia** (from https://julialang.org/install/):
+
+```sh
+curl -fsSL https://install.julialang.org | sh
+juliaup add 1.13 && juliaup default 1.13        # in a new terminal
+```
+
+Then, once, from the clone's top folder, the two packages that the simulator uses (JSON and YAML; 22 s):
+
+```sh
+julia --project=twoscmplt_julia/archsim -e 'using Pkg; Pkg.instantiate()'
+```
+
+Optional: a prepared start file (323 MiB, made in about 2 minutes). Without it each start of Julia takes about 10 s longer:
+
+```sh
+cd twoscmplt_julia && julia --startup-file=no -t 2 archsim/build_sysimage.jl && cd ..
+```
+
+**Rust** (from https://rustup.rs/), with a linker from Ubuntu:
+
+```sh
+sudo apt install build-essential
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+**Check**, in a new terminal. Each line must print a version:
+
+```sh
+swiftly run swift --version +6.2.1
+julia --version
+cargo --version
+```
+
+The simulators are built by the first simulation that needs them: Swift in about 1.5 minutes (it downloads its packages first), Rust in about 4 s.
+
 ## 3. Testing a clone
 
 Start with 3.1 and 3.2. All commands start from the clone's top folder.
@@ -123,7 +189,8 @@ Start with 3.1 and 3.2. All commands start from the clone's top folder.
 .venv/bin/python tools/test_clone.py
 ```
 
-It runs the programs' own tests, simulates every bench that has expected values, compares the results, and ends with the number of tests that
+It runs the programs' own tests, simulates every bench that has expected values, simulates one bench with Arch Sim in all four languages
+(section 3.7), compares the results, and ends with the number of tests that
 passed, failed and were skipped. With `--quick` it simulates only one bench; with a name, such as `CORDIC`, it runs only the tests with that
 name. More: `docs/test_clone.md`.
 
@@ -190,9 +257,39 @@ avoid this, the best first:
 3. **Hide the folders from Python** by a small module that refuses them. The tests of section 4 were done this way. It does not
    cover Xschem, NgSpice or Icarus Verilog, so 2 was used together with it.
 
+### 3.7 Arch Sim in Swift, Python, Julia and Rust
+
+```sh
+.venv/bin/python tools/test_clone.py arch_sim              # 8 runs: functional and timing, in 4 languages
+.venv/bin/python tools/test_clone.py functional/julia      # only this one
+```
+
+`TST_KM_COEFF_GEN6` is simulated with the inputs of the iVerilog test: the path of their file is printed with each run. All languages must give the
+same expected values as iVerilog, and the same timing and power reports as each other. How it is judged: `docs/test_clone.md`, section 2.2.
+
+By hand, for any bench, with the results in `work/simulations/<bench>_arch.vcd` and `carrysave/out/tp/<bench>`:
+
+```sh
+cd carrysave
+../.venv/bin/python tools/arch_run.py TST_KM_COEFF_GEN6 --mode timing --engine rust
+```
+
+In the window (section 3.2) the same is done by choosing **Arch Sim** or **Arch Sim + Timing** in place of iVerilog.
+
 ## 4. What has been tested so far
 
-All on g22, on 2026-12-23, in clones with an empty home folder and the designer's folders hidden from Python. **No test has been made
+**On g23, on 2026-12-24**, in new clones set up with `setup.sh`, with the designer's folders present:
+
+| Test | Result |
+|---|---|
+| `TST_KM_COEFF_GEN6`, Arch Sim, functional, in Swift, Python, Julia and Rust | in each language all 17,085 recorded values right |
+| the same with timing | in each language 16,080 of 16,080 values right (one of the 17 recorders is not in the timed waveforms); timing and power reports equal; power 1276.308 µW |
+| the same without Swift, Julia (its packages) and Rust | the 6 runs in these languages fail and say why; the 2 in Python pass |
+| the 12 benches with expected values, iVerilog | all 71,852 recorded values right |
+| `TST_CORDIC4` and `TST_CNTR8D`, iVerilog | run without errors |
+| all program tests | all pass |
+
+**On g22, on 2026-12-23**, in clones with an empty home folder and the designer's folders hidden from Python. **No test has been made
 on another computer yet.**
 
 | Test | Result |
@@ -215,9 +312,9 @@ on another computer yet.**
 | 2 | `tools/testrun.py digrepo` cannot start the tests in `sync/tests` | use `tools/test_clone.py` |
 | 3 | `carrysave/tools/arch_vectors.py`, which makes and compares expected values, names the designer's folders | it stops in a clone. `tools/test_clone.py` compares; new expected values are made in CarrySave itself |
 | 4 | the transistor-level input settings of the benches are not in DigRepo | they must be entered by hand |
-| 5 | `vcd_count`, `vcd_filter` (Rust programs) and the Swift simulator are not in DigRepo | Count Power is off; large waveform files are converted slowly; choosing Swift fails |
+| 5 | `vcd_count`, `vcd_filter` (Rust programs) and the Swift program that simulates the Verilog of a bench (SimRun) are not in DigRepo | Count Power is off; large waveform files are converted slowly; choosing the simulator Swift in the window fails (Arch Sim in Swift works) |
 | 6 | some CarrySave programs need Python packages that `requirements.txt` does not list (`ply`, PyQt6, cairo) | they do not start |
-| 7 | a simulation rewrites comment lines (`// sch_path: ...`) in some files of `verilogparse/ver_lib` | `git status` lists them as changed |
+| 7 | a simulation rewrites comment lines (`// sch_path: ...`) in some files of `verilogparse/ver_lib` | `git status` lists them as changed. Arch Sim adds new folders in `simlib/dsp/ported` and `carrysave/dsp/ported` |
 | 8 | a new clone saves every signal of a bench, because it has no saved preferences | large benches are slow in the window until signals are chosen: `TST_CMPLX_FLTR5` takes about 9 minutes. `tools/test_clone.py` saves only the clock: 107 s once the cell models exist (`docs/test_clone.md`, section 2.1) |
 | 9 | about 30 Verilog files in `/home/martin/IC_Design/Verilog` hold cells that some older schematics use | those benches cannot be simulated in a clone |
 
@@ -232,8 +329,8 @@ In this order, because each step makes the next one more useful:
    This shows that a clone behaves the same, not that the circuit is right.
 4. **Add transistor-level tests.** Copy the input settings of a few benches into DigRepo and compare delays and voltages with stored values,
    within a stated tolerance, because NgSpice results can differ slightly between versions.
-5. **Test the rest of the window:** Measure Power, Arch Sim, the waveform editor, and the reports.
-6. **Test CarrySave's main programs** (gap 6): the architectural simulator and the generation of schematics from YAML.
+5. **Test the rest of the window:** Measure Power, Arch Sim from the window, the waveform editor, and the reports.
+6. **Test CarrySave's main programs** (gap 6): the generation of schematics from YAML.
 7. **Run it automatically**, for example every night in a new clone under a separate user account.
 
 ## 7. Adding a test

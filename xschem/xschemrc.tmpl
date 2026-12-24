@@ -6,5 +6,7 @@
 # (std28_lib) plus xschem's own devices. Verify and extend it against the
 # dev ~/.xschem/xschemrc (custom devices, ngspice_verilog_cosim, examples) before relying on
 # it inside xschem.
+# Emptied first, so that only the folders below are searched.
+set XSCHEM_LIBRARY_PATH {}
 append XSCHEM_LIBRARY_PATH :@ROOT@/std28_lib
 append XSCHEM_LIBRARY_PATH :${XSCHEM_SHAREDIR}/xschem_library/devices

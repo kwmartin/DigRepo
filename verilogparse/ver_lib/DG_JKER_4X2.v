@@ -1,5 +1,7 @@
 `include "TECH_DIG.inc"
 
+`timescale 1ps/1fs
+
 module DG_JKER_4X2 #( parameter circuit = "sync") (J,K,R,CP,QP,QN,VDD,VSS);
   input J,K,R,CP,VDD,VSS;
   output QP,QN;

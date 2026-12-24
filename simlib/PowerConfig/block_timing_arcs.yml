@@ -360,6 +360,18 @@ DIFF_BFR3A:                    # TDR_6X2: CP/CN -> CPB/CNB to the latches (in DR
   save_extra: [dp, dn]
   per_ps: 100.0
   periods: 20
+DIFF_BFR1:                     # TLDR_6X2: CP/CN -> CLP/CLN to the latches (outputs QP, QN), as DIFF_BFR3A in TDR_6X2 (2026-12-24)
+  netlist_source: [/home/martin/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_timing/sta_netlists/TLDR_6X2.spice, /home/martin/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_equiv/DG_DLEUR_6X2/TC_std/spice/TST_DLUR_6X2.spice]
+  top: |-
+    XS0 CLK DP DN VDD VSS S2DIFF_1X2
+    XB DP DN CP CN VDD VSS DIFF_BFR1
+    XM D SN CP CN L0 VDD VSS LTCHSN_4X1
+    XSL L0 SN CN CP L1 VDD VSS LTCHSN_4X1
+    XS2D L1 OUTP OUTN VDD VSS S2DIFF_1X2
+  contexts: [{name: buffer, in_p: dp, in_n: dn, out_p: cp, out_n: cn, n_inverted: false}]
+  save_extra: [dp, dn]
+  per_ps: 100.0
+  periods: 20
 SE2DIFF_1X2:                   # earlier twins (JKER, TER, JKES): SE2DIFFb_1X2 plus the cross-coupled pair
   netlist_source: [/home/martin/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_timing/sta_netlists/JKER_4X2.spice, /home/martin/IC_Design/Testbenches/NgSpice/SimLib/TstSchems/tb_equiv/DG_DLEUR_6X2/TC_std/spice/TST_DLEUR_6X2.spice]
   top: |-

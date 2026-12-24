@@ -71,6 +71,18 @@ class Flat:
   def _net(path, ref):
     return f'const{ref[1]}' if ref[0] == '1' else f'{path}{ref[0]}[{ref[1]}]'
 
+  @staticmethod
+  def _pin(pin, wd, k):
+    """(name, bit) of bit k of a symbol pin; a pin of several nets 'CP,CN' is its separate pins, first one the highest
+    bit (as arch_netlist._split)."""
+    names = pin.split(',')
+    return (names[len(names) - 1 - k], None) if len(names) > 1 else (pin, None if wd == 1 else k)
+
+  @classmethod
+  def _pin_key(cls, pin, wd, k):
+    n, b = cls._pin(pin, wd, k)
+    return n if b is None else f'{n}[{b}]'
+
   def _walk(self, s, path):
     for it in s.insts:
       cname = it['b']['cell']
@@ -83,7 +95,8 @@ class Flat:
           sub = s.sub(cname)
           for pin, chunks in it['con'].items():
             for k, ref in enumerate(chunks[i]):
-              self._union(self._net(path, ref), f'{iname}/{pin}[{k}]')
+              n, b = self._pin(pin, len(chunks[i]), k)
+              self._union(self._net(path, ref), f'{iname}/{n}[{b or 0}]')
           self._walk(sub, f'{iname}/')
           continue
         sym = Path(cell['sym']).stem if 'sym' in cell else cname
@@ -101,7 +114,7 @@ class Flat:
           wd, d = it['pins'][pin]
           lf.bus[pin] = (wd, d, [])
           for k, ref in enumerate(chunks[i]):
-            (lf.outs if d == 'out' else lf.ins)[pin if wd == 1 else f'{pin}[{k}]'] = self._net(path, ref)
+            (lf.outs if d == 'out' else lf.ins)[self._pin_key(pin, wd, k)] = self._net(path, ref)
             lf.bus[pin][2].append(self._net(path, ref))
         self.leaves.append(lf)
 
@@ -114,7 +127,7 @@ class Flat:
     for pin, chunks in it['con'].items():
       wd = it['pins'][pin][0]
       for k, ref in enumerate(chunks[i]):
-        pmap[pin if wd == 1 else f'{pin}[{k}]'] = self._net(path, ref)
+        pmap[self._pin_key(pin, wd, k)] = self._net(path, ref)
     net = lambda n: {'1': 'const1', '0': 'const0'}.get(n) or pmap.get(n) or f'{iname}/{n}'
     for gpath, sym, pins in gates:
       g = self.cells.gate(sym)

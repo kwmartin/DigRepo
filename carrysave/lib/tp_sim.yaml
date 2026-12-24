@@ -28,6 +28,7 @@ ff_benches:
   DEX_4X2: [TST_DEX_4X2, DEX_4X2]
   JKER_4X2: [TST_JKER_4X2, JKER_4X2]
   REG_3X1: [TST_REG_3X1, REG_3X1]
+  TLDR_6X2: [TST_TLDR_6X2, TLDR_6X2]
 # flip-flops without a calibration testbench: [subcircuit, a SPICE netlist (beside SimLib) that contains it]; their pins
 # are summed from their devices' measured pins (tools/tp_ff_pin_caps.py)
 ff_composed:
@@ -62,7 +63,8 @@ messages:
   swift_time: '  periods simulated in Swift ArchTime: $t s for $n periods (export $exp s, ArchTime $sw s of which simulation $sim s = $per_ms ms per period, results read $rd s; F3 by Struct.run_cycles)'
   swift_check: '  Swift check: $n differences from Python (relative 1e-9); Python $py s, Swift $sw s$first'
 # Flip-flops (plan step 5b; docs/procedures/timing_power.md rule 1). Per symbol:
-#   next: what Q becomes on a falling edge of `clock` (d: D; toggle: Q xor T; load_enable: L ? D : Q; jk: Q ? ~K : J)
+#   next: what Q becomes on a falling edge of `clock` (d: D; toggle: Q xor T; load_enable: L ? D : Q; jk: Q ? ~K : J;
+#         load_toggle: L ? D (or LI) : Q xor T)
 #   clear: pin that forces Q = 0 while high; aload: [pin, value pin], forces Q = value while high
 #   init: Q at power-up (a pin's value, or 0), as Struct (lib/arch_netlist.py step: dx D0, regs SET_, ler D)
 #   ff_sta: entry in SimLib PowerConfig/ff_sta.yml (timing), energy: entry in PowerConfig/_cell_capacitances.yml
@@ -89,6 +91,9 @@ flops:
   # REG_3X1 (added by tools/tp_add_flop.py, 2026-12-11): Verilog DG_REG_3X1 (diglib28_vl.v), simulated in iVerilog over every state x
   # input combination: next d on pins ['D'], async {'clear': 'R'}, init 0, self-clock-gated. Data: ff_sta DG_REG_3X1, energy/leakage DG_REG_3X1, hold from its master LTCHR_4X1; pin capacitances from TST_REG_3X1.
   REG_3X1: {next: d, clock: CLK, clear: R, init: 0, ff_sta: DG_REG_3X1, energy: DG_REG_3X1, out_buffer: BUF6_1X1, gated: true}
+  # TLDR_6X2 (added by tools/tp_add_flop.py, 2026-12-24): Verilog DG_TDR_6X2 (diglib28_vl.v), simulated in iVerilog over every state x
+  # input combination: next load_toggle on pins ['L', 'D', 'T'], async {'clear': 'R'}, init 0, ungated. Data: ff_sta TLDR_6X2, energy/leakage DG_TDR_6X2, hold from its master LTCHSN_4X1; pin capacitances from TST_TLDR_6X2.
+  TLDR_6X2: {next: load_toggle, clock: CP, clock_n: CN, clear: R, init: 0, ff_sta: TLDR_6X2, energy: DG_TDR_6X2, gated: false}
 ff_reference_per_ps: 100.0     # the period ff_sta.yml's t_latest_ps are for (PowerConfig/verification.yml per_ps)
 clock_input: CLK               # the bench input that falls at t = 0 and rises at PER/2 (both halves of a period)
 # register activity (tools/tp_run.py, on unless --no-reg-activity; lib/tp_reg_activity.py; timing_power.md rule 13)

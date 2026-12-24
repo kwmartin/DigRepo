@@ -1,0 +1,193 @@
+** sch_path: /home/martin/.xschem/verilogParse/lib/std28_lib/diglib28/sch/TLDR_6X2.sch
+**.subckt TLDR_6X2 CN CP D L VDD,VSS QP R QN T
+*.ipin CN
+*.ipin CP
+*.ipin D
+*.ipin L
+*.ipin VDD,VSS
+*.opin QP
+*.ipin R
+*.opin QN
+*.ipin T
+XLTCH0 TLDMXN RN CLP CLN L0 VDD VSS LTCHSN_4X1
+XRINV R RN VDD VSS INV2_1X1
+XLTCH1 L0 RN CLN CLP L1 VDD VSS LTCHSN_4X1
+XTMXN L D T QP L1 TLDMXN VDD VSS TLDMXN_5X1
+XCLK_BFR CP CN CLP CLN VDD VSS DIFF_BFR1
+XS2D L1 QN QP VDD VSS S2DIFF_1X2
+**.ends
+
+* expanding   symbol:  diglib28/sym/LTCHSN_4X1.sym # of pins=6
+** sym_path: /home/martin/.xschem/verilogParse/lib/std28_lib/diglib28/sym/LTCHSN_4X1.sym
+** sch_path: /home/martin/.xschem/xschem_library/../std28_lib/diglib28/sch/LTCHSN_4X1.sch
+.subckt LTCHSN_4X1 D SN CP CN QP VDD VSS
+*.ipin D
+*.ipin SN
+*.ipin CP
+*.ipin CN
+*.ipin VDD,VSS
+*.opin QP
+XTARY1 CN QP CP QP VSS N3 VDD N4 NINT VDD VSS KM_TRN_ARRY2B_12
+XTARY0 D CP D CN VSS N1 VDD N2 NINT VDD VSS KM_TRN_ARRY2B_12
+XTARY[3] NINT SN SN NINT SN NINT NINT NINT QP N5 VSS N6 QP VDD QP VDD QP VDD VSS KM_TRN_ARRY4B_12
+XTARY[4] NINT SN SN NINT SN NINT NINT NINT QP N5 VSS N6 QP VDD QP VDD QP VDD VSS KM_TRN_ARRY4B_12
+.ends
+
+
+* expanding   symbol:  diglib28/sym/INV2_1X1.sym # of pins=3
+** sym_path: /home/martin/.xschem/verilogParse/lib/std28_lib/diglib28/sym/INV2_1X1.sym
+** sch_path: /home/martin/.xschem/xschem_library/../std28_lib/diglib28/sch/INV2_1X1.sch
+.subckt INV2_1X1 IN OUT VDD VSS
+*.ipin IN
+*.ipin VDD,VSS
+*.opin OUT
+XTARY[0] IN IN VSS VDD OUT VDD VSS KM_TRN_ARRY1_12
+XTARY[1] IN IN VSS VDD OUT VDD VSS KM_TRN_ARRY1_12
+.ends
+
+
+* expanding   symbol:  diglib28/sym/TLDMXN_5X1.sym # of pins=7
+** sym_path: /home/martin/.xschem/verilogParse/lib/std28_lib/diglib28/sym/TLDMXN_5X1.sym
+** sch_path: /home/martin/.xschem/xschem_library/../std28_lib/diglib28/sch/TLDMXN_5X1.sch
+.subckt TLDMXN_5X1 L D T QP QN OUT VDD VSS
+*.ipin L
+*.ipin VDD,VSS
+*.ipin D
+*.ipin QP
+*.ipin QN
+*.opin OUT
+*.ipin T
+NMN5 OUT T N357 VSS NMOS L='F1*1.0' W='F1*8' NF=1 m=1 AD='F1*J1*8' AS='F1*J1*8' PD='J1*2+F1*8' PS='J1*2+F1*8'
+NMP5 OUT T N355 VDD PMOS L='F1*1.0' W='F1*16' NF=1 m=1 AD='F1*J1*16' AS='F1*J1*16' PD='J1*2+F1*16' PS='J1*2+F1*16'
+NMN4 N357 QN N446 VSS NMOS L='F1*1.0' W='F1*8' NF=1 m=1 AD='F1*J1*8' AS='F1*J1*8' PD='J1*2+F1*8' PS='J1*2+F1*8'
+NMP4 N355 QP N429 VDD PMOS L='F1*1.0' W='F1*16' NF=1 m=1 AD='F1*J1*16' AS='F1*J1*16' PD='J1*2+F1*16' PS='J1*2+F1*16'
+XINV_1 L LN VDD VSS INV2_1X1
+XINV_2 T TN VDD VSS INV2_1X1
+NMN3 N446 LN VSS VSS NMOS L='F1*1.0' W='F1*8' NF=1 m=2 AD='F1*J1*8' AS='F1*J1*8' PD='J1*2+F1*8' PS='J1*2+F1*8'
+NMP3 N429 L VDD VDD PMOS L='F1*1.0' W='F1*16' NF=1 m=2 AD='F1*J1*16' AS='F1*J1*16' PD='J1*2+F1*16' PS='J1*2+F1*16'
+NMP1 N435 LN VDD VDD PMOS L='F1*1.0' W='F1*16' NF=1 m=2 AD='F1*J1*16' AS='F1*J1*16' PD='J1*2+F1*16' PS='J1*2+F1*16'
+NMN1 N434 L VSS VSS NMOS L='F1*1.0' W='F1*8' NF=1 m=2 AD='F1*J1*8' AS='F1*J1*8' PD='J1*2+F1*8' PS='J1*2+F1*8'
+NMP2 OUT D N435 VDD PMOS L='F1*1.0' W='F1*16' NF=1 m=1 AD='F1*J1*16' AS='F1*J1*16' PD='J1*2+F1*16' PS='J1*2+F1*16'
+NMN2 OUT D N434 VSS NMOS L='F1*1.0' W='F1*8' NF=1 m=1 AD='F1*J1*8' AS='F1*J1*8' PD='J1*2+F1*8' PS='J1*2+F1*8'
+NMP6 N472 L VDD VDD PMOS L='F1*1.0' W='F1*16' NF=1 m=2 AD='F1*J1*16' AS='F1*J1*16' PD='J1*2+F1*16' PS='J1*2+F1*16'
+NMN8 OUT TN N485 VSS NMOS L='F1*1.0' W='F1*8' NF=1 m=1 AD='F1*J1*8' AS='F1*J1*8' PD='J1*2+F1*8' PS='J1*2+F1*8'
+NMP8 OUT TN N484 VDD PMOS L='F1*1.0' W='F1*16' NF=1 m=1 AD='F1*J1*16' AS='F1*J1*16' PD='J1*2+F1*16' PS='J1*2+F1*16'
+NMN7 N485 QP N494 VSS NMOS L='F1*1.0' W='F1*8' NF=1 m=1 AD='F1*J1*8' AS='F1*J1*8' PD='J1*2+F1*8' PS='J1*2+F1*8'
+NMP7 N484 QN N472 VDD PMOS L='F1*1.0' W='F1*16' NF=1 m=1 AD='F1*J1*16' AS='F1*J1*16' PD='J1*2+F1*16' PS='J1*2+F1*16'
+NMN6 N494 LN VSS VSS NMOS L='F1*1.0' W='F1*8' NF=1 m=2 AD='F1*J1*8' AS='F1*J1*8' PD='J1*2+F1*8' PS='J1*2+F1*8'
+.ends
+
+
+* expanding   symbol:  diglib28/sym/DIFF_BFR1.sym # of pins=5
+** sym_path: /home/martin/.xschem/verilogParse/lib/std28_lib/diglib28/sym/DIFF_BFR1.sym
+** sch_path: /home/martin/.xschem/xschem_library/../std28_lib/diglib28/sch/DIFF_BFR1.sch
+.subckt DIFF_BFR1 DP DN OP ON VDD VSS
+*.opin OP
+*.opin ON
+*.ipin DP
+*.ipin DN
+*.ipin VDD,VSS
+NMP2 ON OP VDD VDD PMOS L='F1*1.0' W='F1*8' NF=1 m=1 AD='F1*J1*8' AS='F1*J1*8' PD='J1*2+F1*8' PS='J1*2+F1*8'
+NMP3 OP ON VDD VDD PMOS L='F1*1.0' W='F1*8' NF=1 m=1 AD='F1*J1*8' AS='F1*J1*8' PD='J1*2+F1*8' PS='J1*2+F1*8'
+NMP1 ON DP VDD VDD PMOS L='F1*1.0' W='F1*22.5' NF=1 m=1 AD='F1*J1*22.5' AS='F1*J1*22.5' PD='J1*2+F1*22.5' PS='J1*2+F1*22.5'
+NMN1 ON DP VSS VSS NMOS L='F1*1.0' W='F1*12' NF=1 m=1 AD='F1*J1*12' AS='F1*J1*12' PD='J1*2+F1*12' PS='J1*2+F1*12'
+NMN4 OP DN VSS VSS NMOS L='F1*1.0' W='F1*12' NF=1 m=1 AD='F1*J1*12' AS='F1*J1*12' PD='J1*2+F1*12' PS='J1*2+F1*12'
+NMN2 ON OP VSS VSS NMOS L='F1*1.0' W='F1*4' NF=1 m=1 AD='F1*J1*4' AS='F1*J1*4' PD='J1*2+F1*4' PS='J1*2+F1*4'
+NMN3 OP ON VSS VSS NMOS L='F1*1.0' W='F1*4' NF=1 m=1 AD='F1*J1*4' AS='F1*J1*4' PD='J1*2+F1*4' PS='J1*2+F1*4'
+NMP4 OP DN VDD VDD PMOS L='F1*1.0' W='F1*22.5' NF=1 m=1 AD='F1*J1*22.5' AS='F1*J1*22.5' PD='J1*2+F1*22.5' PS='J1*2+F1*22.5'
+NMPBYPS VDD VSS VDD VDD PMOS L='F1*21' W='F1*17/3' NF=1 m=1 AD='F1*J1*17/3' AS='F1*J1*17/3' PD='J1*2+F1*17/3' PS='J1*2+F1*17/3'
+.ends
+
+
+* expanding   symbol:  diglib28/sym/S2DIFF_1X2.sym # of pins=4
+** sym_path: /home/martin/.xschem/verilogParse/lib/std28_lib/diglib28/sym/S2DIFF_1X2.sym
+** sch_path: /home/martin/.xschem/xschem_library/../std28_lib/diglib28/sch/S2DIFF_1X2.sch
+.subckt S2DIFF_1X2 IN OUTP OUTN VDD VSS
+*.ipin IN
+*.opin OUTP
+*.opin OUTN
+*.ipin VDD,VSS
+XTARY[8] IN IN VSS VDD INN VDD VSS KM_TRN_ARRY1_12
+XTARY[9] IN IN VSS VDD INN VDD VSS KM_TRN_ARRY1_12
+XTARY[0] INN INN VSS VDD OUTP VDD VSS KM_TRN_ARRY1_12
+XTARY[1] INN INN VSS VDD OUTP VDD VSS KM_TRN_ARRY1_12
+XTARY[2] INN INN VSS VDD OUTP VDD VSS KM_TRN_ARRY1_12
+XTARY[3] INN INN VSS VDD OUTP VDD VSS KM_TRN_ARRY1_12
+XTARY[10] OUTP OUTP VSS VDD OUTN VDD VSS KM_TRN_ARRY1_12
+XTARY[11] OUTP OUTP VSS VDD OUTN VDD VSS KM_TRN_ARRY1_12
+XTARY[4] IN IN VSS VDD OUTN VDD VSS KM_TRN_ARRY1_12
+XTARY[5] IN IN VSS VDD OUTN VDD VSS KM_TRN_ARRY1_12
+XTARY[6] IN IN VSS VDD OUTN VDD VSS KM_TRN_ARRY1_12
+XTARY[7] IN IN VSS VDD OUTN VDD VSS KM_TRN_ARRY1_12
+.ends
+
+
+* expanding   symbol:  km_lib/sym/KM_TRN_ARRY2B_12.sym # of pins=10
+** sym_path: /home/martin/.xschem/verilogParse/lib/std28_lib/km_lib/sym/KM_TRN_ARRY2B_12.sym
+** sch_path: /home/martin/.xschem/xschem_library/../std28_lib/km_lib/sch/KM_TRN_ARRY2B_12.sch
+.subckt KM_TRN_ARRY2B_12 GN1 GN2 GP1 GP2 SN1 SN2 SP1 SP2 O VDDA VSSA
+*.ipin GN1
+*.ipin GN2
+*.ipin GP1
+*.ipin GP2
+*.ipin VDDA,VSSA
+*.iopin O
+*.iopin SP2
+*.iopin SP1
+*.iopin SN2
+*.iopin SN1
+NMN2 O GN2 SN2 VSSA NMOS L='F1*1.0' W='F1*12' NF=1 m=1 AD='F1*J1*12' AS='F1*J1*12' PD='J1*2+F1*12' PS='J1*2+F1*12'
+NMP2 O GP2 SP2 VDDA PMOS L='F1*1.0' W='F1*15' NF=1 m=1 AD='F1*J1*15' AS='F1*J1*15' PD='J1*2+F1*15' PS='J1*2+F1*15'
+NMP1 SP2 GP1 SP1 VDDA PMOS L='F1*1.0' W='F1*15' NF=1 m=1 AD='F1*J1*15' AS='F1*J1*15' PD='J1*2+F1*15' PS='J1*2+F1*15'
+NMN1 SN2 GN1 SN1 VSSA NMOS L='F1*1.0' W='F1*12' NF=1 m=1 AD='F1*J1*12' AS='F1*J1*12' PD='J1*2+F1*12' PS='J1*2+F1*12'
+.ends
+
+
+* expanding   symbol:  km_lib/sym/KM_TRN_ARRY4B_12.sym # of pins=18
+** sym_path: /home/martin/.xschem/verilogParse/lib/std28_lib/km_lib/sym/KM_TRN_ARRY4B_12.sym
+** sch_path: /home/martin/.xschem/xschem_library/../std28_lib/km_lib/sch/KM_TRN_ARRY4B_12.sch
+.subckt KM_TRN_ARRY4B_12 GN1 GN2 GN3 GN4 GP1 GP2 GP3 GP4 SN1 SN2 SN3 SN4 SP1 SP2 SP3 SP4 O VDDA VSSA
+*.ipin GN1
+*.ipin GN2
+*.ipin GP1
+*.ipin GP2
+*.ipin GP3
+*.ipin GN3
+*.ipin VDDA,VSSA
+*.iopin O
+*.iopin SP3
+*.iopin SP2
+*.iopin SP1
+*.iopin SN3
+*.iopin SN2
+*.iopin SN1
+*.ipin GP4
+*.ipin GN4
+*.iopin SP4
+*.iopin SN4
+NMP3 SP4 GP3 SP3 VDDA PMOS L='F1*1.0' W='F1*15' NF=1 m=1 AD='F1*J1*15' AS='F1*J1*15' PD='J1*2+F1*15' PS='J1*2+F1*15'
+NMP2 SP3 GP2 SP2 VDDA PMOS L='F1*1.0' W='F1*15' NF=1 m=1 AD='F1*J1*15' AS='F1*J1*15' PD='J1*2+F1*15' PS='J1*2+F1*15'
+NMP1 SP2 GP1 SP1 VDDA PMOS L='F1*1.0' W='F1*15' NF=1 m=1 AD='F1*J1*15' AS='F1*J1*15' PD='J1*2+F1*15' PS='J1*2+F1*15'
+NMP4 O GP4 SP4 VDDA PMOS L='F1*1.0' W='F1*15' NF=1 m=1 AD='F1*J1*15' AS='F1*J1*15' PD='J1*2+F1*15' PS='J1*2+F1*15'
+NMN3 SN4 GN3 SN3 VSSA NMOS L='F1*1.0' W='F1*12' NF=1 m=1 AD='F1*J1*12' AS='F1*J1*12' PD='J1*2+F1*12' PS='J1*2+F1*12'
+NMN2 SN3 GN2 SN2 VSSA NMOS L='F1*1.0' W='F1*12' NF=1 m=1 AD='F1*J1*12' AS='F1*J1*12' PD='J1*2+F1*12' PS='J1*2+F1*12'
+NMN1 SN2 GN1 SN1 VSSA NMOS L='F1*1.0' W='F1*12' NF=1 m=1 AD='F1*J1*12' AS='F1*J1*12' PD='J1*2+F1*12' PS='J1*2+F1*12'
+NMN4 O GN4 SN4 VSSA NMOS L='F1*1.0' W='F1*12' NF=1 m=1 AD='F1*J1*12' AS='F1*J1*12' PD='J1*2+F1*12' PS='J1*2+F1*12'
+.ends
+
+
+* expanding   symbol:  km_lib/sym/KM_TRN_ARRY1_12.sym # of pins=6
+** sym_path: /home/martin/.xschem/verilogParse/lib/std28_lib/km_lib/sym/KM_TRN_ARRY1_12.sym
+** sch_path: /home/martin/.xschem/xschem_library/../std28_lib/km_lib/sch/KM_TRN_ARRY1_12.sch
+.subckt KM_TRN_ARRY1_12 GN1 GP1 SN1 SP1 O VDDA VSSA
+*.ipin GN1
+*.ipin GP1
+*.ipin VDDA,VSSA
+*.iopin SP1
+*.iopin SN1
+*.iopin O
+NMP1 O GP1 SP1 VDDA PMOS L='F1*1.0' W='F1*15' NF=1 m=1 AD='F1*J1*15' AS='F1*J1*15' PD='J1*2+F1*15' PS='J1*2+F1*15'
+NMN1 O GN1 SN1 VSSA NMOS L='F1*1.0' W='F1*12' NF=1 m=1 AD='F1*J1*12' AS='F1*J1*12' PD='J1*2+F1*12' PS='J1*2+F1*12'
+.ends
+
+.end

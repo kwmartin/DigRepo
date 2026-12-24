@@ -27,7 +27,9 @@ NW_PS_TO_FJ = 1e-6       # 1 nW x 1 ps = 1e-21 J = 1e-6 fJ
 NEXT = {'d': lambda v, q: v['D'], 'toggle': lambda v, q: q ^ v['T'], 'load_enable': lambda v, q: v['D'] if v['L'] else q,
         # JK (DG_JKER_4X2, diglib28_vl.v: self-clock-gated JK, "Q <= Q ? ~K : J" on the falling edge; the clear R is
         # applied by _flop_q). K is usually wired to Q (the update-pulse generator of KM_COEFF_GEN5).
-        'jk': lambda v, q: ((~v['K']) & 1) if q else v['J']}
+        'jk': lambda v, q: ((~v['K']) & 1) if q else v['J'],
+        # load / toggle (DG_TDR_6X2: TDR_6X2 with its load input called LI, TLDR_6X2 with it called D)
+        'load_toggle': lambda v, q: (v['LI'] if 'LI' in v else v['D']) if v['L'] else q ^ v['T']}
 
 
 class ModelTableMismatch(Exception):

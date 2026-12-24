@@ -1,0 +1,206 @@
+program: lib/tp_swift.py
+analyzed: '2026-12-24'
+machine: g23
+model: sonnet
+source: 20ee81ed95ba
+complete: true
+overview: |-
+  This file lets an executable (a ready-to-run program) written in Swift, called ArchTime, do the simulation that the Python class TimedSim (in lib/tp_sim) describes.
+  It takes a flat graph (the circuit as one list of parts, with no nesting), the Python simulator object, the input vectors (input values for each clock period), the period length and a timing function.
+  Python turns these into plain tables and writes them to a JSON (JavaScript Object Notation, a text data format) file.
+  ArchTime reads that file, simulates the periods and writes a JSON result file.
+  Python reads the result back and returns energy, timing violations, latest arrival times and selected signal values.
+  The file can also build the command for another version of the simulator (a "port"), such as one in Julia or Rust.
+overview_check: 9f8088caa902
+lines:
+  1: setup
+  35: build
+  45: _state
+  49: _gate_type
+  87: _flop_type
+  104: export
+  105: export/1
+  120: export/2
+  152: export/3
+  174: export/4
+  200: port_cmd
+  216: run
+  255: _nonan
+  266: compare
+tasks:
+  setup:
+    lines: 1-32
+    hash: 8cc641ba9edc
+    summary: Imports, file locations, the build command and a not-a-number constant.
+    check: a242950e91b7
+    text: |-
+      The top text explains the split: Python builds the circuit data, and ArchTime does the simulation arithmetic.
+      Standard modules are imported for JSON, maths, environment variables, programs found on the system, running other programs, messages, timing and file paths.
+      `string.Template` fills placeholders in command words. `yaml` reads YAML files (a text format for settings).
+      From the project come CFG (cell settings), the errors MissingData and ModelTableMismatch, and INPUTS_NODE (the name under which results for the circuit inputs are filed).
+      HERE is this file's folder. SCFG holds the settings read from swift_struct.yaml there.
+      PKG is the Swift package folder named in SCFG. BIN is the built ArchTime program, and SRC is its Swift source file.
+      BUILD is the build command from SCFG, with 'ArchTime' inserted before its last word.
+      NAN is "not a number" (NaN), a special decimal value used here for unknown numbers.
+  build:
+    lines: 35-42
+    hash: 478dbf73e09d
+    summary: Builds ArchTime only when it is missing or out of date.
+    check: e6cfda039ca8
+    text: |-
+      It takes no inputs and returns nothing.
+      If the built program exists and is at least as new as its source file, it stops at once.
+      Otherwise it prints a notice to the error output that the build takes about 1 minute.
+      It then runs the BUILD command inside the package folder and captures the command's text output.
+      If the command fails, or the program still does not exist, it raises RuntimeError. The message holds the last 3000 characters of the error text, or of the normal output if there is no error text.
+  _state:
+    lines: 45-46
+    hash: 65ebdd99293e
+    summary: Packs a list of bits into one whole number.
+    check: eba339727e2b
+    text: |-
+      The input is a sequence of bits (0 or 1 values).
+      Bit number i in the sequence is shifted to position i of the result, and all are added.
+      So the first item is the lowest bit. For example, [1, 0, 1] gives 5.
+      This lets a set of pin values be used as a single number.
+  _gate_type:
+    lines: 49-84
+    hash: d00ca5a00dc3
+    summary: Builds the lookup tables for one type of logic gate.
+    check: 23255415e7b5
+    text: |-
+      The inputs are the simulator `sim`, a leaf `lf` (one part in the flat graph) and its gate data `g`. A pin is a named connection point of a part.
+      The leaf's input pins must be the same set as the gate data's inputs, or MissingData is raised. More than 16 inputs also raises it.
+      It builds the truth table: the packed output bits for every input state (combination of input values).
+      For a 'table' model the outputs come from the gate data, and a state that is not listed gets -1. For other models, `sim` computes the outputs on a stand-in copy of the leaf whose nets (wires) are named after its pins.
+      It collects the leakage (power drawn while idle, in nanowatts, nW) for each state, with NaN where none is listed.
+      For each listed transition (change from an old input state to a new one), it packs both states into one number, old << n | new, where n is the input count.
+      Each transition also keeps the switching outputs, delays in picoseconds (ps), per-output delays (None if absent or zero) and capacitance in femtofarads (fF). A switching output that the leaf lacks raises ModelTableMismatch.
+      It also ranks each input by the alphabetical order of its name, which ArchTime needs to order changes that happen at the same time as TimedSim does.
+      It returns one dictionary with the name, pin counts, loads, truth table, leakage, tau (a value copied from the gate data), one-hot pin positions (the pins the gate data lists as `one_hot`), ranks and transitions.
+  _flop_type:
+    lines: 87-101
+    hash: 3cce16ab9f12
+    summary: Builds the description of one type of flip-flop.
+    check: ecc5f05e7248
+    text: |-
+      A flip-flop is a part that stores one bit and updates it on a clock signal. The inputs are the flat graph `f`, the leaf `lf` and the flip-flop's data `fl`.
+      Settings for this cell symbol come from CFG. Each pin is turned into its position among the leaf's inputs, or -1 if absent.
+      The rule for the next stored value becomes a code: 0 for 'd', 1 for 'toggle', 2 for 'load_enable', 3 for 'jk'.
+      Positions are recorded for the pins D, T, L, J, K, the clock, the clear (reset) pin and the two asynchronous load pins (enable and value, which act without the clock).
+      The initial value is either taken from a named pin (the fixed value is then 0) or is a fixed number (the pin position is then -1).
+      It copies the gated flag, two values named c_state and c_clkb, the leakage and the hold data from `fl`. Hold time is how long data must stay steady after the clock edge.
+      For each data pin it lists the position, the name and the setup limits for a rising and a falling change. Setup time is how long data must be steady before the clock edge.
+      The result is one dictionary.
+  export:
+    lines: 104-197
+    hash: '267627298158'
+    summary: Turns the circuit and input vectors into ArchTime's request.
+    check: a8ff823af9d7
+    text: |-
+      The inputs are the flat graph `f`, the simulator `sim`, the structure description `s`, the vectors `vecs`, the period length `per` and the timing function `sta_fn`.
+      The output is one dictionary holding the circuit, cell type tables, periods, timing windows and named signals to report.
+      This lets ArchTime work without reading the netlist (the circuit description) or using any Python model.
+      First it numbers the constant and input nets. Then it describes every leaf and its type.
+      Next it describes the input bits and defines a helper for static timing analysis (STA: working out earliest and latest signal arrival times without simulating values).
+      Last it builds the periods and the list of reported signals, and returns everything.
+  export/1:
+    lines: 104-119
+    hash: d9d757519270
+    summary: Sets up net numbering and numbers the constant and input nets.
+    check: 4cd253729a00
+    text: |-
+      `ids` maps a net name to its number, and `names` lists the names in number order.
+      The inner function `nid` gives a net the next free number the first time it is seen, and always returns that net's number.
+      The constant nets (fixed values) are numbered first, then the input nets.
+      Empty lists are made for gate types, flip-flop types and leaves. Empty dictionaries are made to find a type that was already built.
+      A loop over the leaves in `f.order` then begins.
+  export/2:
+    lines: 120-151
+    hash: 46f869428432
+    summary: Records each leaf and builds each distinct cell type once.
+    check: 8a90138bdfdf
+    text: |-
+      For a flip-flop, its data is taken from `sim.flops`. A type is built once for each combination of cell symbol, input pins and output pins.
+      For each output it finds the clock-to-Q delay (time from the clock edge to the output change) for a rising and a falling edge, at that output's load. NaN is stored if the data is missing.
+      The flip-flop record holds its name, type number, input and output net numbers, these delays and its symbol. `pol` is 1 for an output named QP and 0 otherwise. Its load list is empty and its mean load is 0. The loop then moves to the next leaf.
+      For a gate, its data is taken from `sim.gates`, and the type is also distinguished by the model.
+      The output loads come from `sim.cl`. The mean load is averaged over the gate data's outputs, and is NaN if one is missing there.
+      The gate record lists input nets in the gate data's input order, then output nets, each output's load, the mean load and the symbol.
+  export/3:
+    lines: 152-172
+    hash: 78173795eab8
+    summary: Describes the input bits and prepares the timing window helper.
+    check: 04f0ca24ca6b
+    text: |-
+      `have` is the set of all numbered net names. `buses` lists the top-level inputs (a bus is a named group of bits), and `clk` is the clock input's name.
+      Each input net name, such as name[3], is split into bus name and bit number. It is stored as net number, bus position, bit number and a 1 if it belongs to the clock.
+      Empty stores are made for the periods, the previous period's inputs and the timing results.
+      The helper `sta_key` takes a half-period number `h` and the input change times. It reuses the stored result if this same pair was seen before.
+      Otherwise it calls `sta_fn`, and stores the earliest and latest arrival time of every numbered net, with NaN for nets that get no result.
+      It returns the row number of that result.
+  export/4:
+    lines: 174-197
+    hash: b98b0278cb38
+    summary: Builds each period and reported signal, then returns the request.
+    check: 05242f6ee5dc
+    text: |-
+      Each vector gives input values and change times. Values are listed per bus, with 0 for a missing bus. A value below 0, or 2**53 or more, raises ValueError.
+      The first period uses the same values for both halves, change times of 0 and no timing rows (-1).
+      In later periods, half A takes the new value for the clock and for inputs that change before half the period. Other inputs keep their previous value (or take the new one if there is no previous value).
+      Half B takes all the new values. The period also stores each bus's change time (NaN if none) and the timing row numbers for both halves.
+      Then it lists each signal in `s.width` that is not a main or mid clock and whose bits are all numbered nets, with those net numbers. The source labels this list F3.
+      The returned dictionary holds the period length, half the supply voltage squared (`hv2`, from `sim.vdd`), net count and names, net loads (0 if unknown) and constants.
+      It also holds the inputs, bus count, gate types, flip-flop types, leaves, output nets, periods, timing rows and the F3 list.
+  port_cmd:
+    lines: 200-213
+    hash: b0a83fb01206
+    summary: Prepares the command, folder and environment for running a port.
+    check: 5ea3c187d338
+    text: |-
+      The inputs are the port name, the request file, the result file and an optional path for recording net changes.
+      The port's settings are read from tools/tp_ports_check.yaml.
+      The file paths are prepared to fill placeholders. If the settings name a default program, its path comes from a chosen environment variable (a named setting passed to programs), or else from that default.
+      The environment is the current one, plus the port's extra variables, minus those it says to drop.
+      The command words are filled in, with the extra change-recording words added only when `changes` is given.
+      If the program is given by a full path that does not exist, it is looked up by file name on the system's program search path. If not found, the path stays.
+      It returns the command, the working folder and the environment.
+  run:
+    lines: 216-252
+    hash: 5cafe702b2f8
+    summary: Runs the simulator on the vectors and converts its results.
+    check: fcf6b5fd4ea4
+    text: |-
+      The inputs match `export`, plus an output folder `odir`, an optional `changes` path for recording every net change, and `port` (default 'swift').
+      For Swift it first builds ArchTime if needed. It then creates the request, replaces NaN values and writes archtime_in.json.
+      It runs ArchTime, or the command from `port_cmd` for another port. The result file name includes the port name for other ports.
+      If the run fails, it raises ModelTableMismatch when the output contains that word, and MissingData otherwise.
+      From the result it builds `acc`: energy totals, energy by cell and per leaf (a negative index means the inputs), and event counts. Counts that are zero are dropped, except transitions, grouped, fallback and glitches.
+      `acc` also lists setup and hold results per leaf as slack (timing margin), period and data pin name.
+      It also gives each listed net's latest arrival time and period (None if negative), and the F3 signal values per period, converted from hexadecimal (base 16).
+      It returns `acc`, those arrivals, `tRows` and `outside` as ArchTime gave them, the signal values and the run times. The times cover export, the program run, reading, and the simulation time the program reports.
+  _nonan:
+    lines: 255-263
+    hash: 17fac8eef830
+    summary: Replaces every NaN with None so the data is valid JSON.
+    check: 0f078b0d2dd6
+    text: |-
+      The input is any value, possibly with nested dictionaries, lists or tuples.
+      A decimal number that is NaN becomes None, which is written as null in JSON. Other decimal numbers stay.
+      Dictionaries and lists are processed item by item by calling the function again. Tuples come out as lists.
+      Anything else is returned unchanged.
+      This is needed because JSON has no NaN, and ArchTime reads null as NaN.
+  compare:
+    lines: 266-294
+    hash: a27a43d0147d
+    summary: Lists the differences between two nested results, one from Python and one from Swift.
+    check: 70a50df5bba1
+    text: |-
+      Inputs are `py` and `sw`, two results made of dicts (key-value tables), lists and numbers. A third input is `rel`, the allowed tolerance, 1e-9 by default.
+      The function walks both structures together, building a path string that says where it is.
+      For two dicts, it visits every key found in either one. A key missing on one side is recorded, with None shown for the missing side. Shared keys are compared further.
+      For two lists or tuples (fixed lists), a difference in length is recorded. The items are still compared pairwise, up to the shorter length.
+      Any other pair goes to an equality test. If neither value is a float (decimal number), they must be equal.
+      If one is a float and one is None, they never count as equal. Two NaN ("not a number") values count as equal.
+      Otherwise the gap may be at most `rel` times the larger of 1 and the size of the Python value. This ignores tiny rounding differences.
+      The output is a list of (path, Python value, Swift value) entries, with lengths as the values for a length mismatch. An empty list means no differences were found.

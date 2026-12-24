@@ -3,11 +3,10 @@
 ports:
   julia:
     label: Julia TpJulia (archsim/tp_run.jl, TwosCmpltLib)
-    cmd: ['/home/martin/.juliaup/bin/julia', '--startup-file=no', '--project=archsim',
+    cmd: ['julia', '--startup-file=no', '--project=archsim',
           '/home/Dropbox/programming/julia/TwosCmpltLib/archsim/tp_run.jl', '$inp', '$out']
     cwd: /home/Dropbox/programming/julia/TwosCmpltLib
-    env: {JULIA_DEPOT_PATH: /home/martin/.julia}
-    env_drop: [JULIA_BINDIR]
+    env_drop: [JULIA_BINDIR, JULIA_DEPOT_PATH]    # then Julia uses ~/.julia
     out: julia_out.json
     changes_args: ['--changes', '$changes']     # every net change (tools/arch_run.py timed waveforms)
     pass: 'TP_JL CHECK PASS: 0 differences at relative 1e-9'

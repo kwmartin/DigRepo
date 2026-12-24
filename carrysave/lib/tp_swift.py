@@ -16,15 +16,17 @@ Python still builds the flat graph (lib/tp_netlist.Flat), the cell data (lib/tp_
 ArchTime (TwosCmplt Examples/ArchTime/main.swift) does TimedSim.step's arithmetic in the same order and returns acc
 (new_acc's fields), the latest output arrivals, the vector-vs-STA count and the values of Struct's nets (for F3).
 """
-import json, math, os, shutil, subprocess, sys, time
+import json, math, os, subprocess, sys, time
 from pathlib import Path
 from string import Template
 import yaml
+import swift_struct
+from copy_folders import load_cfg
 from tp_cells import CFG, MissingData
 from tp_sim import INPUTS_NODE, ModelTableMismatch
 
 HERE = Path(__file__).resolve().parent
-SCFG = yaml.safe_load((HERE / 'swift_struct.yaml').read_text())
+SCFG = swift_struct.CFG
 PKG = Path(SCFG['twoscmplt'])
 BIN = PKG / '.build/release/ArchTime'
 SRC = PKG / 'Examples/ArchTime/main.swift'
@@ -37,7 +39,7 @@ def build():
   if BIN.exists() and SRC.stat().st_mtime <= BIN.stat().st_mtime:
     return
   print(f'tp_swift: building ArchTime in {PKG} (about 1 min)', file=sys.stderr, flush=True)
-  r = subprocess.run(BUILD, cwd=PKG, capture_output=True, text=True)
+  r = subprocess.run([swift_struct.exe(BUILD[0]), *BUILD[1:]], cwd=PKG, capture_output=True, text=True)
   if r.returncode != 0 or not BIN.exists():
     raise RuntimeError('ArchTime build failed:\n' + (r.stderr or r.stdout)[-3000:])
 
@@ -91,8 +93,8 @@ def _flop_type(f, lf, fl):
   ini = sp['init']
   al = sp.get('aload') or [None, None]
   dp = f.data_pins(lf)
-  return {'name': lf.sym, 'next': ['d', 'toggle', 'load_enable', 'jk'].index(sp['next']),
-          'pD': ix('D'), 'pT': ix('T'), 'pL': ix('L'), 'pJ': ix('J'), 'pK': ix('K'), 'ck': ix(sp['clock']),
+  return {'name': lf.sym, 'next': ['d', 'toggle', 'load_enable', 'jk', 'load_toggle'].index(sp['next']),
+          'pD': ix('D') if 'D' in ins else ix('LI'), 'pT': ix('T'), 'pL': ix('L'), 'pJ': ix('J'), 'pK': ix('K'), 'ck': ix(sp['clock']),
           'clr': ix(sp['clear']) if sp.get('clear') else -1,
           'alEn': ix(al[0]) if al[0] else -1, 'alVal': ix(al[1]) if al[1] else -1,
           'initPin': ix(ini) if isinstance(ini, str) else -1, 'initVal': 0 if isinstance(ini, str) else int(ini),
@@ -173,8 +175,9 @@ def export(f, sim, s, vecs, per, sta_fn):
 
   for k, (inp, t_in) in enumerate(vecs):
     vb = [inp.get(b, 0) for b in buses]
-    if any(x < 0 or x >= 1 << 53 for x in vb):
-      raise ValueError(f'period {k}: an input value outside 0 .. 2**53')
+    if any(x < 0 for x in vb):
+      raise ValueError(f'period {k}: a negative input value')
+    vb = [f'{x:x}' for x in vb]                      # hex text: a bus may be wider than an integer of the ports (D: 384 bits)
     if k == 0:
       periods.append({'a': vb, 'b': vb, 't': [0.0] * len(buses), 'sa': -1, 'sb': -1})
       prev = inp                                    # period 1's half A holds the power-up inputs (TimedSim._held)
@@ -183,7 +186,7 @@ def export(f, sim, s, vecs, per, sta_fn):
     p = prev if prev is not None else inp
     held = {x: (inp[x] if x in ta or x == clk else p.get(x, inp[x])) for x in inp}
     prev = inp
-    periods.append({'a': [held.get(b, 0) for b in buses], 'b': vb, 't': [float(t_in.get(b, NAN)) for b in buses],
+    periods.append({'a': [f'{held.get(b, 0):x}' for b in buses], 'b': vb, 't': [float(t_in.get(b, NAN)) for b in buses],
                     'sa': sta_key(0, t_in), 'sb': sta_key(1, t_in)})
   clocks = set(s.mainclk) | set(s.midclk)
   f3 = []
@@ -200,7 +203,9 @@ def export(f, sim, s, vecs, per, sta_fn):
 def port_cmd(port, fin, fout, changes=None):
   """(command, cwd, env) of the Julia or Rust port on a request, from tools/tp_ports_check.yaml (the ports' one list),
   with its --changes option when changes is given."""
-  p = yaml.safe_load((HERE.parent / 'tools' / 'tp_ports_check.yaml').read_text())['ports'][port]
+  p = load_cfg(HERE.parent / 'tools' / 'tp_ports_check.yaml')['ports'][port]
+  if 'build' in swift_struct.PORTS[port] and not os.environ.get(p['bin_env']):
+    swift_struct.port_start(port, accepted=False)      # the functional run, started at the same time, may still be building it
   sub = {'inp': str(fin), 'out': str(fout), 'changes': str(changes)}
   if 'bin_default' in p:
     sub['rs_bin'] = sub['sw_bin'] = os.environ.get(p['bin_env']) or p['bin_default']
@@ -208,8 +213,7 @@ def port_cmd(port, fin, fout, changes=None):
   for k in p.get('env_drop', []):
     env.pop(k, None)
   cmd = [Template(c).substitute(sub) for c in p['cmd'] + (p.get('changes_args', []) if changes else [])]
-  if os.path.isabs(cmd[0]) and not Path(cmd[0]).exists():     # installed elsewhere on this machine (as tp_ports_check)
-    cmd[0] = shutil.which(Path(cmd[0]).name) or cmd[0]
+  cmd[0] = swift_struct.exe(cmd[0])
   return cmd, p.get('cwd'), env
 
 

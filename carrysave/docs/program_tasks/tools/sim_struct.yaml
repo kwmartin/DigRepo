@@ -1,0 +1,64 @@
+program: tools/sim_struct.py
+analyzed: '2026-12-24'
+machine: g23
+model: sonnet
+source: e07c9be4641e
+complete: true
+overview: |-
+  The program takes two YAML (a plain-text data format) files. One is a Struct netlist, a description of a circuit built from library cells. The other is a stimulus file, which gives the inputs for each clock period and may list the nets (signals) to save.
+  It builds one set of inputs per period and runs the repo's `Struct` simulator on them.
+  It writes one row per period, holding the period number and the signed value of each saved net. The output goes to a file or to stdout (standard output, normally the screen).
+  With `--net`, it writes only one net's values, one per line. `--normalize` can divide each of these by a number, such as the amplitude of an impulse (a single-pulse input).
+  The `--engine` option picks the Swift or the Python version of the simulator.
+overview_check: 9483f85f212c
+lines:
+  1: setup
+  32: build_seq
+  45: main
+  84: setup#2
+tasks:
+  setup:
+    lines: 1-29
+    hash: 8515b8893249
+    summary: Imports the needed modules and the netlist simulator.
+    check: 49eb518301a5
+    text: |-
+      The first lines name the script as a Python 3 program and hold its docstring (the built-in description text). The docstring explains the file formats and usage, and its first paragraph is later used as the command-line help text.
+      `sys` is used for the module search path and stdout. `argparse` reads command-line options. `Path` reads the stimulus file. `yaml` parses (turns into Python data) that file's text.
+      The line `sys.path[:0] = ['lib']` puts the `lib` folder at the front of the places Python searches for modules. It is a relative path, so the script must be run from the CarrySave root folder.
+      `Struct`, the netlist simulator, is then imported from `arch_netlist`. `main` uses it to load and run the circuit.
+  build_seq:
+    lines: 32-42
+    hash: 36c39d27ef63
+    summary: Builds the list of input values for each clock period.
+    check: 8edb53d7aa6c
+    text: |-
+      Input: `stim`, the dictionary (name-to-value table) read from the stimulus file.
+      If `stim` has a `seq` entry, the function returns a copy of each of its per-period dictionaries. Nothing else in `stim` is then used to build the inputs.
+      Otherwise it makes `periods` dictionaries (default 1). Each starts as a separate copy of the `fixed` values (default none), so changing one period does not affect the others.
+      Next, each `init` value is written into period 0, replacing any fixed value of the same name. The file's comment gives setting INIT high as an example.
+      Then each entry in `events` writes its `set` values into the period numbered by `at`. These replace earlier values in that period only, for example to make an impulse.
+      Output: the list `seq`, one input dictionary per period, which the simulator runs.
+  main:
+    lines: 45-81
+    hash: b497de8755f0
+    summary: Reads options, runs the simulation and writes the results.
+    check: 57f71e649b15
+    text: |-
+      Inputs come from the command line: the netlist path, `--stim` (required), and optional `--engine`, `--out`, `--net` and `--normalize`. Using `--normalize` without `--net` stops with an error.
+      It reads the stimulus YAML. `--engine` becomes True for swift, False for python, or None, which lets the environment decide.
+      It creates the `Struct` simulator from the netlist and builds the input list with `build_seq`.
+      The nets to save are just the `--net` one if given. Otherwise they are the stimulus `save` list, or all the circuit's outputs if that list is missing or empty.
+      `run_cycles` simulates the periods and returns one row for each.
+      Output goes to the `--out` file if given, else to stdout. `struct.signed` reads each net's value from a row as a signed number (one that can be negative).
+      With `--net`, each line is one value, with no header. If `--normalize` is given, the value is divided by it and written with up to 12 significant digits.
+      Without `--net`, a `# period` header naming the nets comes first. Each following line has the period number, counted from 0, and the values, separated by spaces.
+      If writing to a file, it closes the file and prints how many periods were written.
+  setup#2:
+    lines: 84-85
+    hash: abf59c67b9f1
+    summary: Runs `main` when the file is executed as a script.
+    check: b468b862f1ba
+    text: |-
+      The test `__name__ == '__main__'` is true only when this file is run directly. In that case `main()` is called and does all the work.
+      When the file is imported instead, `main` does not run. This lets other code reuse `build_seq`; the item list notes that `tools/plot_fft.py` calls it.

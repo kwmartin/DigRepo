@@ -2,6 +2,7 @@
 """Flip-flop input pin capacitances from the SPICE runs that already exist (docs/procedures/timing_power.md, rule 4).
 
     vy tools/tp_ff_pin_caps.py            # writes lib/tp_ff_pin_caps.yaml
+    vy tools/tp_ff_pin_caps.py TLDR_6X2   # measures only the named ff_benches cells; the others keep their saved values
 
 SimLib PowerConfig/_cell_capacitances.yml has no input_capacitances_f for the flip-flops. Their calibration testbenches
 (`ff_benches` in lib/tp_sim.yaml) drive each input straight from a voltage source, whose current is saved in the
@@ -169,16 +170,24 @@ def gate_count(subs, sub, port):
   return n
 
 
-def main():
-  out = {}
-  for mod, (sub, netlist) in CFG['ff_composed'].items():
+def main(only=()):
+  """Every cell, or only the named ff_benches cells ONLY (the saved values of the rest are kept, the C per gate too)."""
+  path = ROOT / 'lib/tp_ff_pin_caps.yaml'
+  out = yaml.safe_load(path.read_text()) if only else {}
+  unknown = [m for m in only if m not in CFG['ff_benches']]
+  if unknown:
+    sys.exit(f'not in ff_benches (lib/tp_sim.yaml): {", ".join(unknown)}')
+  benches = {m: b for m, b in CFG['ff_benches'].items() if not only or m in only}
+  comp = {} if only else CFG['ff_composed']
+  saved_cg = [r['C_fF'] / r['gates'] for e in out.values() for r in e['pins'].values() if r.get('gates')]
+  for mod, (sub, netlist) in comp.items():
     res, skipped = composed(sub, netlist)
     out[mod] = {'netlist': netlist, 'pins': {p: {'C_fF': c, 'from': u} for p, (c, u) in res.items()}}
     for p, (c, u) in res.items():
       print(setTmplt(COMP, {'mod': mod, 'pin': p, 'c': c, 'u': ', '.join(u)}))
     for p, why in skipped.items():
       print(setTmplt(SKIP, {'mod': mod, 'pin': p, 'why': why}))
-  for mod, (tb, sub) in CFG['ff_benches'].items():
+  for mod, (tb, sub) in benches.items():
     res, skipped = measure(tb, sub, CFG['vdd'])
     out[mod] = {'testbench': tb, 'pins': res}
     for p, r in res.items():
@@ -186,7 +195,7 @@ def main():
                             'n': r['n_edges'], 'tb': tb}))
     for p, why in skipped.items():
       print(setTmplt(SKIP, {'mod': mod, 'pin': p, 'why': why}))
-  for mod, b in CFG.get('ff_borrowed', {}).items():
+  for mod, b in ({} if only else CFG.get('ff_borrowed', {})).items():
     src = out[b['from']]
     out[mod] = {'borrowed_from': b['from'], 'testbench': src['testbench'],
                 'pins': {p: src['pins'][p] for p in b['pins'] if p in src['pins']}}
@@ -195,16 +204,16 @@ def main():
                             'c': src['pins'][p]['C_fF'] if p in src['pins'] else 'not measured'}))
   # pins still without a value: their transistor gates x the median C per gate of the measured pins
   ratios, todo = [], []
-  for mod, (tb, sub) in CFG['ff_benches'].items():
+  for mod, (tb, sub) in benches.items():
     subs = subckts(f'{tb}/{tb}.spice')
     for p, r in out[mod]['pins'].items():
       n = gate_count(subs, sub, p)
       if r.get('n_edges', 0) > 1 and n:
         ratios.append(r['C_fF'] / n)
     todo.append((mod, f'{tb}/{tb}.spice', sub))
-  todo += [(mod, netlist, sub) for mod, (sub, netlist) in CFG['ff_composed'].items()]
-  cg = float(np.median(ratios))
-  print(setTmplt(GCAL, {'cg': round(cg, 4), 'n': len(ratios), 'lo': round(min(ratios), 4), 'hi': round(max(ratios), 4)}))
+  todo += [(mod, netlist, sub) for mod, (sub, netlist) in comp.items()]
+  cg = float(np.median(saved_cg if only else ratios))
+  if not only: print(setTmplt(GCAL, {'cg': round(cg, 4), 'n': len(ratios), 'lo': round(min(ratios), 4), 'hi': round(max(ratios), 4)}))
   for mod, netlist, sub in todo:
     subs = subckts(netlist)
     for p in subs[sub.upper()][0]:
@@ -213,8 +222,8 @@ def main():
       n = gate_count(subs, sub, p)
       out[mod]['pins'][p] = {'C_fF': round(n * cg, 4), 'gates': n, 'from': 'transistor gates x median C per gate'}
       print(setTmplt(GATE, {'mod': mod, 'pin': p, 'c': round(n * cg, 4), 'n': n, 'cg': round(cg, 4)}))
-  (ROOT / 'lib/tp_ff_pin_caps.yaml').write_text(HEAD + yaml.safe_dump(out, sort_keys=False, width=120))
+  path.write_text(HEAD + yaml.safe_dump(out, sort_keys=False, width=120))
 
 
 if __name__ == '__main__':
-  main()
+  main(sys.argv[1:])

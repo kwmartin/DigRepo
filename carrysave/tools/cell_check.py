@@ -27,7 +27,9 @@ from string import Template
 import yaml
 
 setTmplt = lambda tmpl, dct: Template(tmpl).substitute(dct)
-CFG = yaml.safe_load((Path(__file__).resolve().parent / 'cell_check.yaml').read_text())
+sys.path.append(str(Path(__file__).resolve().parent.parent / 'lib'))     # last: verilogParse has modules of the same names
+from copy_folders import load_cfg, xschem_rc  # noqa: E402
+CFG = load_cfg(Path(__file__).with_suffix('.yaml'))
 VP = Path(CFG['verilog_parse'])
 STD = Path(CFG['std28_lib'])
 M = CFG['msg']
@@ -99,11 +101,13 @@ def flow_netlist(text):
 def file_list(netlist, diglib=None):
   """The flow's iverilog -c file (lib/testBenchTmplts.py inCmd, filled as makeTB.py fills it)."""
   import glbls
+  import makeTB
   from lib.testBenchTmplts import inCmd
   tb = netlist.parent / (netlist.stem + '_tb.v')        # inCmd's first line is ${ntLstDir}${base}_tb.v
   tb.write_text(netlist.read_text())
   txt = setTmplt(inCmd, dict(ntLstDir=str(netlist.parent) + '/', projDir=glbls.proj_dir, verLib=glbls.std28_lib,
-                             libDir=glbls.lib_dir, instDir=str(glbls.INSTALL_DIR) + '/', base=netlist.stem))
+                             libDir=glbls.lib_dir, instDir=str(glbls.INSTALL_DIR) + '/', cellLib=glbls.ver_lib,
+                             extraVerilog=makeTB.extra_verilog(), base=netlist.stem))
   if diglib:
     txt = txt.replace('-l ' + glbls.std28_lib + 'diglib28_vl.v', '-l ' + str(Path(diglib).resolve()))
   f = netlist.parent / 'in_files'
@@ -285,7 +289,7 @@ def check_ver_lib(rep, top, text):
 
 
 def git_head(repo, rel):
-  rc, out = run(['git', '-C', str(repo), 'show', f'HEAD:{rel}'])
+  rc, out = run(['git', '-C', str(repo), 'show', f'HEAD:./{rel}'])      # ./ : repo may be a folder inside its repository (a DigRepo copy)
   return out if rc == 0 else ''
 
 
@@ -410,7 +414,7 @@ def main():
   if a.netlist:
     raw = Path(a.netlist).read_text()
   else:
-    rc, txt = run(['xschem', '-q', '-x', '-n', '-w', '-o', str(out), str(sch)], cwd=STD)
+    rc, txt = run(['xschem', *xschem_rc(), '-q', '-x', '-n', '-w', '-o', str(out), str(sch)], cwd=STD)
     f = out / f'{name}.v'
     if not f.exists():
       sys.exit(f'xschem wrote no {f}: {txt[-500:]}')

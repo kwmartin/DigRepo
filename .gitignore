@@ -6,6 +6,12 @@ xschem/xschemrc
 # byproducts the digrepo-copy test runs write inside the copied folders (not part of the mirror)
 carrysave/debug.log
 carrysave/out/
+carrysave/results/
 verilogparse/parselog.txt
 verilogparse/.ply_tables/
 verilogparse/.cache/
+# what the Swift, Julia and Rust simulators build
+twoscmplt_swift/.build/
+twoscmplt_swift/.swiftpm/
+twoscmplt_julia/archsim/*.so
+twoscmplt_rust/target/

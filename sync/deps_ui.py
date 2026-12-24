@@ -1,16 +1,18 @@
 """Window for choosing which dependencies of the source repos DigRepo follows.
 
 usage: sync.py, or deps_ui.py [--sources FILE]
-Left: a tree, repo -> folder -> test bench -> the cells it uses, level by level, read from the schematics
-themselves at every start. Right, on the same row: Include, Exclude, Partial.
+Left: a tree. For std28_lib repo -> folder -> test bench -> the cells it uses, level by level, read from the schematics
+themselves at every start; for the other repos repo -> program -> the modules and files it uses, read from the programs.
+Right, on the same row: Include, Exclude, Partial (std28_lib only), and Change: what is different in DigRepo.
 Dry-run shows what an update of DigRepo would do. Update shows it too, asks, then writes the marks to
 sync/updates.yml and runs sync/sync.py for the repos set up here, which copies the files, tests and commits.
 The source repos are never changed. Settings and texts: sync/deps_ui.yaml.
-What the marks mean: sync/dep_graph.py (Choice). How to use it: docs/Help.md. Explained in docs/deps_ui.md."""
+What the marks mean: sync/dep_graph.py (Choice). The programs: sync/prog_graph.py. How to use it: docs/Help.md. Explained in docs/deps_ui.md."""
 import argparse
 import time
 import signal
 import sys
+from collections import Counter
 from pathlib import Path
 
 import yaml
@@ -23,9 +25,11 @@ from PySide6.QtWidgets import (QAbstractItemView, QApplication, QDialog, QDialog
 SYNC = Path(__file__).resolve().parent
 ROOT = SYNC.parent
 HELP = ROOT / 'docs' / 'Help.md'
+PROG_DEPS = SYNC / 'prog_deps.yaml'                       # uses that can't be read from the programs
 sys.path.insert(0, str(SYNC))
 import dep_graph  # noqa: E402
 import marks  # noqa: E402
+import prog_graph  # noqa: E402
 import sync as sync_tool  # noqa: E402  (sync/sync.py)
 from dep_graph import EXCLUDE, IGNORE, INCLUDE, MARKS, setTmplt  # noqa: E402
 
@@ -35,6 +39,9 @@ KEY = Qt.UserRole            # item data: the cell, folder or repo
 PATH = Qt.UserRole + 1       # item data: its place in the tree, as a list of names
 REPO = Qt.UserRole + 2       # item data: the repo's name
 FILLED = Qt.UserRole + 3     # item data: its children have been made
+NODE = Qt.UserRole + 4       # item data of a row of a program repo: the file, folder or module; DUE, TESTS, UNUSED, UNUSED:folder
+CHANGE = 1 + len(MARKS)      # the column that says what is different in DigRepo
+DUE, TESTS, UNUSED = '?due_files', '?tests', '?unused'
 UNMARKED = '?unmarked'       # KEY of the branch with the files that have no mark; '?group:km_lib' = one folder in it
 GROUP = '?group:'
 
@@ -47,6 +54,15 @@ def load(path):
 def dump(data):
   """Data as YAML text."""
   return yaml.safe_dump(data, sort_keys=False, width=110)
+
+
+def selection(name, folder):
+  """(files sync.py copies of a repo by the rules of the manifest and the extras, files these name that are not there)."""
+  spec = load(SYNC / 'manifest.yaml')[name]
+  chosen, missing = sync_tool.select(folder, spec)
+  extra, extra_missing = sync_tool.extra_files(sync_tool.head_files(folder), load(SYNC / 'extras.yaml').get(name),
+                                               spec.get('exclude', []))
+  return {*chosen, *extra}, missing + extra_missing
 
 
 def dark_palette():
@@ -120,7 +136,7 @@ class Tree(QTreeWidget):
   def mousePressEvent(self, event):
     """A left click in a box column goes to Window.click."""
     index = self.indexAt(event.position().toPoint())
-    if event.button() == Qt.LeftButton and index.isValid() and index.column() > 0:
+    if event.button() == Qt.LeftButton and index.isValid() and 0 < index.column() < CHANGE:
       item = self.itemFromIndex(index)
       if item.data(0, KEY) is not None:
         self.window.click(item, MARKS[index.column() - 1])
@@ -134,7 +150,7 @@ class Tree(QTreeWidget):
 
   def mouseDoubleClickEvent(self, event):
     """Opens or closes a branch, except in a box column."""
-    if self.indexAt(event.position().toPoint()).column() > 0:
+    if 0 < self.indexAt(event.position().toPoint()).column() < CHANGE:
       self.mousePressEvent(event)          # two quick clicks on a box are two clicks
     else:
       super().mouseDoubleClickEvent(event)
@@ -164,7 +180,12 @@ class Window(QMainWindow):
         self.read_copies(cfg['name'])
         marks = drafts.get(cfg['name'], self.written.get(cfg['name'], {}))
         self.choices[cfg['name']] = dep_graph.Choice(graph, marks)
+    programs = [cfg for cfg in CFG['repos'] if 'look_in' in cfg]
+    self.programs = prog_graph.Programs(programs, sources, ROOT, selection, load(PROG_DEPS))
+    self.programs.scan()
     self.include_copies()
+    self.changes = {}                                       # repo with marks -> (states, states beneath, counts of files)
+    self.find_changes()
     self._build()
     self.fill()
     self.open_paths(saved.get('open', [[CFG['repos'][0]['name']]]))
@@ -181,7 +202,7 @@ class Window(QMainWindow):
   def _build(self):
     """Tree, colour legend, Help menu, four buttons and status line."""
     self.tree = tree = Tree(self)
-    tree.setColumnCount(1 + len(MARKS))
+    tree.setColumnCount(1 + CHANGE)
     tree.setHeaderLabels(T['columns'])
     tree.setSelectionMode(QAbstractItemView.ExtendedSelection)
     tree.setUniformRowHeights(True)
@@ -202,6 +223,8 @@ class Window(QMainWindow):
       header.resizeSection(i, metrics.horizontalAdvance(T['columns'][i]) + 28)
       tree.setItemDelegateForColumn(i, self.boxes)
     header.setSectionResizeMode(0, QHeaderView.Fixed)
+    header.setSectionResizeMode(CHANGE, QHeaderView.Fixed)
+    tree.headerItem().setToolTip(CHANGE, T['tip_columns']['change'])
 
     legend = QHBoxLayout()
     legend.setSpacing(16)
@@ -285,14 +308,87 @@ class Window(QMainWindow):
       name = cfg['name']
       if name in self.graphs:
         self.add(self.tree, name, 'repo', name, name, name, True)
+      elif name in self.programs.repos:
+        self.add(self.tree, name, 'repo', name, None, name, True).setData(0, NODE, name)
       else:
         self.add(self.tree, setTmplt(T['later'], {'name': name}), 'later', name, None, name, False)
+    self.show_changes()
 
   def fill_children(self, item):
     """The rows beneath one branch, made the first time it is opened."""
     if item.data(0, FILLED):
       return
     item.setData(0, FILLED, True)
+    if item.data(0, NODE):
+      self.fill_programs(item)
+    else:
+      self.fill_cells(item)
+    self.show_changes(item)
+
+  def fill_programs(self, item):
+    """fill_children for the repos with programs: programs, tests, files nothing leads to, and what each file uses."""
+    programs, repo, node = self.programs, item.data(0, REPO), item.data(0, NODE)
+    if node == repo:
+      self.add_group(item, DUE, 'tip_due')
+      for key in programs.programs(repo):
+        self.add_node(item, key)
+      self.add_group(item, TESTS, 'tip_tests')
+      self.add_group(item, UNUSED, 'tip_unused')
+    elif node == UNUSED:
+      for folder, keys in programs.unused(repo).items():
+        row = self.add(item, T['group_top'] if folder == '.' else folder, 'group', repo, None, folder, True)
+        row.setData(0, NODE, f'{UNUSED}:{folder}')
+    elif node.startswith('?'):
+      for key in self.group(repo, node):
+        self.add_node(item, key)
+    else:
+      for key in programs.nodes[node].uses:
+        self.add_node(item, key)
+    if node == repo or node.startswith('?'):
+      self.apply_filter()
+
+  def group(self, repo, node):
+    """The files in a branch that is not a file itself: to update, tests, not used (all, or those of one folder)."""
+    if node == DUE:
+      return self.programs.due(repo)
+    if node == TESTS:
+      return self.programs.tests(repo)
+    return [k for folder, keys in self.programs.unused(repo).items() for k in keys if node in (UNUSED, f'{UNUSED}:{folder}')]
+
+  def add_group(self, parent, node, tip):
+    """The row of such a branch; none if it is empty."""
+    n = len(self.group(parent.data(0, REPO), node))
+    if n:
+      row = self.add(parent, setTmplt(T[node[1:]], {'n': n}), 'unmarked', parent.data(0, REPO), None, node, True)
+      row.setData(0, NODE, node)
+      row.setToolTip(0, T[tip])
+
+  def add_node(self, parent, key):
+    """One file, folder or Swift module; REPO stays that of the branch, the row says when the file is in another repo."""
+    programs, repo = self.programs, parent.data(0, REPO)
+    node = programs.nodes[key]
+    kind = {'module': 'circuit', 'swift': 'circuit', 'file': 'file', 'folder': 'folder'}[node.kind]
+    state = programs.state.get(key, [])
+    if prog_graph.MISSING in state:
+      kind = 'fault'
+    elif prog_graph.NOT_COPIED in state:
+      kind = 'later'
+    elif parent.data(0, NODE) in (repo, TESTS):
+      kind = 'bench'
+    text = key.split(':')[-1] if node.kind == 'swift' else node.path
+    if node.kind == 'folder':
+      text = setTmplt(T['folder'], {'name': text, 'n': len(node.uses)})
+    if node.repo != repo:
+      text = setTmplt(T['other_repo'], {'name': text, 'repo': node.repo})
+    row = self.add(parent, text, kind, repo, None, key, bool(node.uses))
+    row.setData(0, NODE, key)
+    tip = setTmplt(T['tip_file'], {'source': programs.full(key), 'copy': ROOT / programs.repos[node.repo]['dest'] / node.path})
+    if key in programs.unclear:
+      tip += setTmplt(T['tip_unclear'], {'names': ', '.join(programs.unclear[key])})
+    row.setToolTip(0, tip)
+
+  def fill_cells(self, item):
+    """fill_children for a repo with marks."""
     repo, key = item.data(0, REPO), item.data(0, KEY)
     graph = self.graphs[repo]
     folder = graph.cfg['bench_folder']
@@ -392,6 +488,59 @@ class Window(QMainWindow):
           n = sum(len(files) for cells in groups for files in cells.values())
           row.setText(0, setTmplt(T['unmarked'], {'n': n}))
 
+  # ── what is different in DigRepo ──────────────────────────────────────────
+
+  def find_changes(self):
+    """Compare DigRepo's copy of the repos with marks with their sources; the programs do it in their scan()."""
+    for name, choice in self.choices.items():
+      self.changes[name] = dep_graph.changes(choice, ROOT, choice.graph.cfg['dest'])
+
+  def states(self, item):
+    """(the STATES of the row's own file or cell, Counter of those beneath it)"""
+    repo, node, key = item.data(0, REPO), item.data(0, NODE), item.data(0, KEY)
+    if node:
+      p = self.programs
+      if node == repo:
+        return [], p.total(repo)
+      if node.startswith('?'):
+        return [], Counter() if node == DUE else p.inside(self.group(repo, node))
+      return p.state.get(node, []), p.below.get(node, Counter())
+    if key is None or repo not in self.changes:
+      return [], Counter()
+    state, below, total = self.changes[repo]
+    if key in (repo, self.graphs[repo].cfg['bench_folder']):
+      return [], total
+    if key.startswith(GROUP):
+      return [], Counter()                                  # files without a mark are not compared
+    return state.get(key, []), below.get(key, Counter())
+
+  @staticmethod
+  def counted(counter):
+    """2 changed, 1 new"""
+    return ', '.join(setTmplt(T['count'], {'n': counter[s], 'state': T['states'][s]}) for s in prog_graph.STATES if counter[s])
+
+  def show_changes(self, parent=None):
+    """Fill in the column Change of the rows beneath a branch, or of all rows."""
+    if parent is None:
+      rows = [self.tree.topLevelItem(i) for i in range(self.tree.topLevelItemCount())]
+      todo = list(rows)
+      while todo:
+        item = todo.pop()
+        below = [item.child(i) for i in range(item.childCount())]
+        rows += below
+        todo += below
+    else:
+      rows = [parent.child(i) for i in range(parent.childCount())]
+    for item in rows:
+      own, below = self.states(item)
+      text = [T['states'][s] for s in own]
+      if below:
+        top = item.parent() is None
+        text.append(self.counted(below) if top else setTmplt(T['below'], {'list': self.counted(below)}))
+      item.setText(CHANGE, ', '.join(text))
+      item.setForeground(CHANGE, QColor(COLORS['later' if own == [prog_graph.NOT_COPIED] else 'change']))
+      item.setToolTip(CHANGE, '\n'.join(T['tip_states'][s] for s in own))
+
   # ── filter ────────────────────────────────────────────────────────────────
 
   def matches(self, text):
@@ -431,6 +580,8 @@ class Window(QMainWindow):
         if top.data(0, KEY) is not None:
           top.setExpanded(True)
           top.child(0).setExpanded(True)
+        elif top.data(0, NODE) and not self.broken.isChecked():
+          top.setExpanded(True)
     self.apply_filter()
     self.fit_width()
     self.show_status()
@@ -440,6 +591,10 @@ class Window(QMainWindow):
     With 'Broken TBs' on, also the test benches without a fault and the whole branch without marks."""
     for i in range(self.tree.topLevelItemCount()):
       top = self.tree.topLevelItem(i)
+      if top.data(0, NODE):
+        top.setHidden(self.broken.isChecked())              # that button is about test benches
+        self.filter_programs(top)
+        continue
       for branch in (top.child(j) for j in range(top.childCount())):
         branch.setHidden(self.broken.isChecked() and branch.data(0, KEY) is None)
         for row in (branch.child(j) for j in range(branch.childCount())):
@@ -450,6 +605,16 @@ class Window(QMainWindow):
               cell.setHidden(not self.matches(Path(cell.data(0, KEY)).name))
           else:
             row.setHidden(not self.shown(row.data(0, REPO), row.data(0, KEY)))
+
+  def filter_programs(self, branch):
+    """apply_filter for a repo with programs: a program, test or unused file is shown if its name matches."""
+    repo = branch.data(0, REPO)
+    name = lambda key: key.split(':')[-1].removeprefix(f'{repo}/')
+    for row in (branch.child(i) for i in range(branch.childCount())):
+      node = row.data(0, NODE)
+      row.setHidden(not any(self.matches(name(k)) for k in (self.group(repo, node) if node.startswith('?') else [node])))
+      if node.startswith('?'):
+        self.filter_programs(row)
 
   def members(self, repo, key):
     """The cells a mark on this row is given to: the row itself, but the cells in a folder without marks, and
@@ -480,14 +645,16 @@ class Window(QMainWindow):
     return mark == column, own
 
   def fit_width(self):
-    """The first column as wide as its widest row, and the window wide enough for all columns."""
-    widest = 0
+    """The first and the last column as wide as their widest row, and the window wide enough for all columns."""
+    widest, change = 0, 0
     metrics = self.tree.fontMetrics()
     for item, depth in self.rows():
       width = metrics.horizontalAdvance(item.text(0)) + (depth + 1) * self.tree.indentation()
       widest = max(widest, width)
+      change = max(change, metrics.horizontalAdvance(item.text(CHANGE)))
     header = self.tree.header()
     header.resizeSection(0, widest + 24)
+    header.resizeSection(CHANGE, max(change, metrics.horizontalAdvance(T['columns'][CHANGE])) + 24)
     bar = self.tree.verticalScrollBar().sizeHint().width()
     margins = self.layout_.contentsMargins()
     need = header.length() + bar + margins.left() + margins.right() + 6
@@ -514,7 +681,7 @@ class Window(QMainWindow):
     todo = [self.tree.topLevelItem(i) for i in range(self.tree.topLevelItemCount())]
     while todo:
       item = todo.pop()
-      if tuple(item.data(0, PATH)) in wanted and item.data(0, REPO) in self.graphs:
+      if tuple(item.data(0, PATH)) in wanted and (item.data(0, REPO) in self.graphs or item.data(0, NODE)):
         self.fill_children(item)
         item.setExpanded(True)
         todo += [item.child(i) for i in range(item.childCount())]
@@ -592,6 +759,8 @@ class Window(QMainWindow):
         n = sum(choice.status(k)[0] == INCLUDE for k in choice.graph.reach([key]) if k != key)
         note = setTmplt(T['kept'], {'name': name, 'n': n}) if n else note
     self.include_copies()
+    self.find_changes()
+    self.show_changes()
     self.tree.viewport().update()
     self.save_state()
     self.show_unmarked_count()
@@ -732,8 +901,16 @@ class Window(QMainWindow):
       text = T['filtered_broken' if self.broken.isChecked() else 'filtered']
       note = setTmplt(text, {'n': sum(self.shown(*b) for b in every), 'all': len(every)})
     unwritten = T['unwritten'] if self.unwritten() else ''
-    self.status.setText(note or setTmplt(T['status'], {'benches': benches, 'files': files, 'unwritten': unwritten}))
+    values = {'benches': benches, 'files': files, 'unwritten': unwritten, 'due': self.due()}
+    self.status.setText(note or setTmplt(T['status'], values))
     self.status.setToolTip(self.status.text())
+
+  def due(self):
+    """For the status line: the repos whose copy in DigRepo is not up to date."""
+    totals = {name: total for name, (_, _, total) in self.changes.items()}
+    totals.update({name: self.programs.total(name) for name in self.programs.repos})
+    parts = [setTmplt(T['due_repo'], {'repo': name, 'list': self.counted(total)}) for name, total in totals.items() if total]
+    return setTmplt(T['due'], {'list': ', '.join(parts)}) if parts else ''
 
   def why(self, item):
     """Why a row has its mark."""
@@ -797,7 +974,10 @@ class Window(QMainWindow):
   def refresh(self, everything=False):
     """Read the schematics again if they changed; an included cell that got a fault loses its mark.
     everything: also if none changed, because a file outside the repo may have come or gone."""
-    scanned = [g.scan(everything) for g in self.graphs.values()]
+    scanned = [g.scan(everything) for g in self.graphs.values()] + [self.programs.scan(everything)]
+    before = {n: total for n, (_, _, total) in self.changes.items()}
+    self.find_changes()                                     # a commit changes no file, but what an update would copy
+    scanned.append(before != {n: total for n, (_, _, total) in self.changes.items()})
     if not any([self.read_copies(name) for name in self.graphs] + scanned):
       return
     lost, texts = [], []
@@ -812,6 +992,7 @@ class Window(QMainWindow):
     for choice in self.choices.values():
       choice.refresh()
     self.include_copies()
+    self.find_changes()
     self.rebuild()
     self.show_status()
     self.save_state()
@@ -864,6 +1045,33 @@ class Window(QMainWindow):
       return values['cell'] in graph.cells
     return kind == 'marks_not_committed' and (graph.repo / values['file']).is_file()
 
+  def program_plans(self):
+    """{repo: Programs.plan()} for the repos with programs, with the reasons to refuse as in plans()."""
+    out = {name: self.programs.plan(name) for name in self.programs.repos}
+    for plan in out.values():
+      plan['problems'] = [setTmplt(T['dry_absent'], {'file': f}) for f in plan['absent']]
+    return out
+
+  def program_text(self, plans):
+    """The plans of the repos with programs as text; those with nothing to do share one line."""
+    out, same = [], []
+    for name, plan in plans.items():
+      parts = {T['dry_problems']: plan['problems'], **{title: plan.get(part) for part, title in T['dry_titles'].items()}}
+      if not any(parts.values()):
+        same.append(name)
+        continue
+      out.append('\n' + setTmplt(T['dry_head'], {'repo': self.programs.folders[name],
+                                                 'dest': ROOT / self.programs.repos[name]['dest']}))
+      for title, files in parts.items():
+        if files:
+          lines = ''.join(setTmplt(T['dry_file'], {'file': f}) for f in files)
+          out.append(setTmplt(T['dry_section'], {'title': title, 'n': len(files), 'files': lines}))
+    if same:
+      out.append(setTmplt(T['dry_same'], {'repos': ', '.join(same)}))
+    if self.programs.wrong:
+      out.append(setTmplt(T['dry_wrong'], {'names': ', '.join(self.programs.wrong)}))
+    return '\n'.join(out)
+
   def plan_text(self, plans):
     """The plans as text: reasons to refuse first, then the files."""
     out = []
@@ -878,7 +1086,7 @@ class Window(QMainWindow):
         out.append(setTmplt(T['dry_section'], {'title': T['dry_commit'], 'n': len(lines), 'files': ''.join(lines)}))
         continue                                           # what the old commit would bring is of no use
       for part, title in T['dry_titles'].items():
-        if plan[part] or part in ('add', 'change', 'remove'):
+        if plan.get(part) or part in ('add', 'change', 'remove'):
           files = ''.join(setTmplt(T['dry_file'], {'file': f}) for f in plan[part])
           out.append(setTmplt(T['dry_section'], {'title': title, 'n': len(plan[part]), 'files': files}))
       out.append(setTmplt(T['dry_counts'], {'same': len(plan['same']), 'left': len(plan['left'])}))
@@ -887,17 +1095,17 @@ class Window(QMainWindow):
   def dry_run(self):
     """The Dry-run button."""
     self.refresh()
-    self.tell(T['dry_title'], self.plan_text(self.plans()))
+    self.tell(T['dry_title'], self.plan_text(self.plans()) + '\n' + self.program_text(self.program_plans()))
 
   def update_digrepo(self):
     """The Update button: show what will happen, ask, write the marks and let sync.py do it."""
     self.refresh()
-    plans = self.plans()
-    text = self.plan_text(plans)
-    if any(p['problems'] or p['commit_first'] for p in plans.values()):
+    plans, programs = self.plans(), self.program_plans()
+    text = self.plan_text(plans) + '\n' + self.program_text(programs)
+    if any(p['problems'] or p.get('commit_first') for p in [*plans.values(), *programs.values()]):
       self.tell(T['stopped_title'], T['stopped'] + '\n\n' + text)
       return
-    if not any(p[part] for p in plans.values() for part in ('add', 'change', 'remove')):
+    if not any(p[part] for p in [*plans.values(), *programs.values()] for part in ('add', 'change', 'remove')):
       gone = [(name, key) for name, p in plans.items() for key in p['done']]
       for name, key in gone:
         self.choices[name].set(key, None)
@@ -913,9 +1121,9 @@ class Window(QMainWindow):
     self.run_sync()
 
   def sync_command(self):
-    """The arguments of sync.py: only the repos of this window. New cells were shown and accepted just now."""
+    """The arguments of sync.py: the repos of this window. New cells were shown and accepted just now."""
     sources = ['--sources', str(self.sources_file)] if self.sources_file else []
-    return [str(SYNC / 'sync.py'), *sources, '--only', *self.choices, '--accept-new']
+    return [str(SYNC / 'sync.py'), *sources, '--only', *self.choices, *self.programs.repos, '--accept-new']
 
   def run_sync(self):
     """Start sync.py; the window stays usable to look at, but its buttons and boxes wait."""
@@ -985,7 +1193,7 @@ def main():
   sources = load(sources_file)
   for cfg in CFG['repos']:
     folder = sources.get(cfg['name'], '')
-    if 'folders' in cfg and not Path(folder or '?').is_dir():
+    if ('folders' in cfg or 'look_in' in cfg) and not Path(folder or '?').is_dir():
       values = {'name': cfg['name'], 'path': folder, 'file': sources_file}
       QMessageBox.critical(None, T['error_title'], setTmplt(T['no_source'], values))
       return 1

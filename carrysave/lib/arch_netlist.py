@@ -13,6 +13,7 @@ import re
 from pathlib import Path
 from string import Template
 import yaml
+import copy_folders
 
 setTmplt = lambda tmpl, dct: Template(tmpl).substitute(dct)
 TOK = re.compile(r"\s*(\d+'b[01]+|\d+|[A-Za-z_]\w*|[{}\[\],:])")
@@ -170,7 +171,7 @@ class Arch:
 # count x width bits gives instance NAME[i] chunk i (LSB first); an expression with ${i} is filled in per
 # instance (i = its index; 'k+m' indices are added, e.g. D[15:0][${i}+16]). Output pins drive nets or slices.
 # =====================================================================================================
-STD28 = Path('/home/martin/.xschem/verilogParse/lib/std28_lib')
+STD28 = copy_folders.local('/home/martin/.xschem/verilogParse/lib/std28_lib')
 SUPPLY = 'VDD,VSS'
 ARITH = re.compile(r'(\d+)\+(\d+)')             # 3+16 -> 19, after ${i} is filled in
 PINRE = re.compile(r'([A-Za-z_]\w*?)((?:\[\d+(?::\d+)?\](?:_?\[\d+(?::\d+)?\])*)?)$')   # also ViewDraw's RC[15:0]_[24:0]
@@ -279,8 +280,11 @@ MODELS = {
   'nor2': lambda p, w: {'OUT': ~(p['A'] | p['B']) & 1},
   'se2diff': lambda p, w: {'OUTP': p['IN'] if p.get('ENBL', p.get('E', 1)) else 0,
                            'OUTN': (~p['IN'] & 1) if p.get('ENBL', p.get('E', 1)) else 1},
+  # DG_DIFF_BFR, differential buffer (designer 2026-12-24); its outputs are QP, QN (DIFF_BFR) or OP, ON (DIFF_BFR3A)
+  'dbuf': lambda p, w: {'QP': p['DP'], 'QN': p['DN'], 'OP': p['DP'], 'ON': p['DN']},
   'der': lambda p, w: {'QP': p['D'], 'QN': ~p['D'] & 1},
   'ter': lambda p, w: {'QP': 0, 'QN': 1},
+  'tdr': lambda p, w: {'QP': 0, 'QN': 1},
   'rg': lambda p, w: {'QP': p['D']},
   'rec': lambda p, w: {k: p.get('BS', 0) for k in w if k in ('DAT_BS', 'DATA')},   # a recorder without `state: true`; with it: SEQ below. The timed netlist leaves recorders out (timing_power.md rule 9b)
   'dx': lambda p, w: {'QP': p['D'], 'QN': ~p['D'] & 1},
@@ -314,6 +318,9 @@ SEQ = {
   # DG_TER_3X2 Q <= Q xor T, R clears; DG_RG_3X1 (KM_RG24 / KM_RG20 bits) Q <= D, R (INIT pin) clears.
   'der': (lambda st, w: {'QP': st, 'QN': ~st & 1}, lambda p, st, w: 0 if p['R'] else p['D']),
   'ter': (lambda st, w: {'QP': st, 'QN': ~st & 1}, lambda p, st, w: 0 if p['R'] else st ^ p['T']),
+  # DG_TDR_6X2 (KM_CNTR4E): on the falling edge of CP Q <= L ? LI : Q xor T, R clears (designer 2026-12-24);
+  # LI is called D on TLDR_6X2, the same circuit
+  'tdr': (lambda st, w: {'QP': st, 'QN': ~st & 1}, lambda p, st, w: 0 if p['R'] else p.get('LI', p.get('D')) if p['L'] else st ^ p['T']),
   'rg': (lambda st, w: {'QP': st}, lambda p, st, w: 0 if p['INIT'] else p['D']),
   # LER_4X2 (cstmdig28, model DG_LER_4X2 in std28_lib diglib28_vl.v, designer 2026-11-29): load-enable register;
   # on the falling edge of CLK Q <= L ? D : Q; R high loads D at once (posedge R) and at every edge while high.
@@ -322,10 +329,10 @@ SEQ = {
   # one period late (designer 2026-12-22)
   'rec': (lambda st, w: {k: st for k in w if k in ('DAT_BS', 'DATA')}, lambda p, st, w: p['BS']),
 }
-CLEAR = {'dr': 'R', 'der': 'R', 'ter': 'R', 'rg': 'INIT', 'reg': 'INIT', 'jk': 'R'}   # active-high clear pin
+CLEAR = {'dr': 'R', 'der': 'R', 'ter': 'R', 'tdr': 'R', 'rg': 'INIT', 'reg': 'INIT', 'jk': 'R'}   # active-high clear pin
 ALOAD = {'dx': ('INIT', 'D0'), 'regs': ('INIT', 'SET_'), 'ler': ('R', 'D')}   # active-high async load (diglib28_vl.v DG_DX_4X2:
                                                            # always @(negedge CLK or posedge INIT)): pin, value
-CLOCK = {'ler': 'CLK', 'dx': 'CLK', 'dr': 'CLK', 'regs': 'CLK', 'reg': 'CLK', 'jk': 'CLK', 'der': 'CP', 'ter': 'CP', 'rg': 'CLK', 'rec': 'CLK'}
+CLOCK = {'ler': 'CLK', 'dx': 'CLK', 'dr': 'CLK', 'regs': 'CLK', 'reg': 'CLK', 'jk': 'CLK', 'der': 'CP', 'ter': 'CP', 'tdr': 'CP', 'rg': 'CLK', 'rec': 'CLK'}
 
 
 def _split(p, sub):
@@ -369,16 +376,18 @@ class Struct:
     self.declare()
     self.late, self.bufin = [], {}
     self.insts = [self.connect(b) for b in self.y['instances']]
-    self.mainclk = {'CLK'} if 'CLK' in self.inputs else set()
-    self.midclk = set()
+    # a cell clocked by a differential pair (KM_CNTR4E) has inputs CP, CN and no CLK: CP is its CLK, CN the complement
+    pair = 'CLK' not in self.inputs and 'CP' in self.inputs
+    self.mainclk = {'CP'} if pair else {'CLK'} if 'CLK' in self.inputs else set()
+    self.midclk = {'CN'} if pair and 'CN' in self.inputs else set()
     for _ in range(4):
       for it in self.insts:
         m = self.y['cells'][it['b']['cell']].get('model')
-        src = {'buf': ('IN', 'OUT'), 'se2diff': ('IN', 'OUTP')}.get(m)
+        src = {'buf': ('IN', 'OUT'), 'se2diff': ('IN', 'OUTP'), 'dbuf': ('DP', 'QP' if 'QP' in it['con'] else 'OP')}.get(m)
         if src and src[0] in it['con'] and it['con'][src[0]][0][0][0] in self.mainclk:
           for ch in it['con'][src[1]]:
             self.mainclk.add(ch[0][0])
-        inv = {'se2diff': ('IN', 'OUTN'), 'inv': ('IN', 'OUT')}.get(m)   # complement of CLK: falls mid-period
+        inv = {'se2diff': ('IN', 'OUTN'), 'inv': ('IN', 'OUT'), 'dbuf': ('DP', 'QN' if 'QN' in it['con'] else 'ON')}.get(m)   # complement of CLK: falls mid-period
         if inv and inv[0] in it['con'] and it['con'][inv[0]][0][0][0] in self.mainclk:
           for ch in it['con'][inv[1]]:
             self.midclk.add(ch[0][0])

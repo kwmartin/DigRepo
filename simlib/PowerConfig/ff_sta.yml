@@ -3151,3 +3151,109 @@ KM_DX_4X2:
   verdict:
     TC_std: PASS
     TC_late: PASS
+TLDR_6X2:
+  cell: TLDR_6X2
+  symbol: TLDR_6X2
+  master: LTCHSN_4X1
+  feeder:
+  - DIFF_BFR1
+  t_close_ps: 8.39
+  setup_from_close_ps:
+    rise: 18.75
+    fall: 21.36
+  inputs:
+    D:
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 4.8
+      limit: D
+      t_latest_ps: 82.23
+      slack_TC_std_ps: 57.23
+      slack_TC_late_ps: 26.23
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 3.9
+      limit: D
+      t_latest_ps: 85.74
+      slack_TC_std_ps: 60.74
+      slack_TC_late_ps: 29.74
+    L:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 7.25
+      limit: D
+      t_latest_ps: 82.39
+      slack_TC_std_ps: 57.39
+      slack_TC_late_ps: 26.39
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 5.66
+      limit: D
+      t_latest_ps: 81.37
+      slack_TC_std_ps: 56.37
+      slack_TC_late_ps: 25.37
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 9.82
+      limit: D
+      t_latest_ps: 79.82
+      slack_TC_std_ps: 54.82
+      slack_TC_late_ps: 23.82
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 14.57
+      limit: D
+      t_latest_ps: 72.46
+      slack_TC_std_ps: 47.46
+      slack_TC_late_ps: 16.46
+    T:
+    - edge: rise
+      d_edge: rise
+      delay_to_d_ps: 8.64
+      limit: D
+      t_latest_ps: 81.0
+      slack_TC_std_ps: 56.0
+      slack_TC_late_ps: 25.0
+    - edge: rise
+      d_edge: fall
+      delay_to_d_ps: 9.35
+      limit: D
+      t_latest_ps: 77.68
+      slack_TC_std_ps: 52.68
+      slack_TC_late_ps: 21.68
+    - edge: fall
+      d_edge: rise
+      delay_to_d_ps: 6.4
+      limit: D
+      t_latest_ps: 83.24
+      slack_TC_std_ps: 58.24
+      slack_TC_late_ps: 27.24
+    - edge: fall
+      d_edge: fall
+      delay_to_d_ps: 10.25
+      limit: D
+      t_latest_ps: 76.78
+      slack_TC_std_ps: 51.78
+      slack_TC_late_ps: 20.78
+  clock_to_l1_ps:
+    rise: 24.85
+    fall: 29.98
+  clock_to_q_ps:
+    QN:
+      rise: 33.63
+      fall: 39.08
+    QP:
+      fall: 33.77
+      rise: 38.77
+  feedback:
+    arrival_at_d_ps: 50.3
+    d_edge: fall
+    slack_ps: 36.73
+  worst:
+    TC_std: 47.46
+    TC_late: 16.46
+  margin_ps: 3.0
+  fail_margin_ps: 2.0
+  verdict:
+    TC_std: PASS
+    TC_late: PASS

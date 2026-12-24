@@ -68,7 +68,7 @@ the line numbers are the same as here.
 ## 1. The sync in short
 
 DigRepo is a **mirror**: every folder in it except its own (`sync/`, `tests/`, `tools/`, ...) is a copy of part of another
-repository, a **source**: std28_lib, CarrySave, SimLib, verilogParse. Nobody edits the copies; a fault is fixed in the source and the
+repository, a **source**: std28_lib, CarrySave, SimLib, verilogParse, and the simulators in Swift, Julia and Rust. Nobody edits the copies; a fault is fixed in the source and the
 sync is run again. The program's input is four files in `sync/`, plus the sources; its output is one commit in DigRepo:
 
 | Input | What it says |
@@ -488,7 +488,7 @@ The sources file says where each source repository is on this machine. If it is 
 
 **11: `  --only NAME...: only these sources; the copies of the others stay as they are.`**
 
-Sync some of the sources. The window uses this, so its Update button never brings in changes of SimLib, verilogParse or CarrySave.
+Sync some of the sources. The window uses this with the names of all repos in its tree.
 
 **12: `The selection of a source is: its manifest files/dirs/cells, plus its entries in sync/extras.yaml (files`**
 

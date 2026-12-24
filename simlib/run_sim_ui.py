@@ -3799,7 +3799,7 @@ class SimMainWindow:
     def _on_arch_engine(self):
         """Simulation -> Arch Sim Engine...: which program runs Arch Sim (Struct) and Arch Sim + Timing
         (TimedSim); saved (main/arch_engine). Every engine gives timed waveforms (CarrySave tools/arch_run.yaml
-        timed_events); the functional step of Julia and Rust uses Swift until Part B item 2 of the plan."""
+        timed_events) and runs Arch Sim itself; Julia or Rust, when it cannot run, stops and says why."""
         from PySide6.QtWidgets import QDialog, QVBoxLayout, QRadioButton, QDialogButtonBox, QLabel
         dlg = QDialog(self._win)
         dlg.setWindowTitle('Arch Sim Engine')
@@ -3807,7 +3807,7 @@ class SimMainWindow:
         lay.addWidget(QLabel('Engine for Arch Sim and Arch Sim + Timing\n'
                              '(the same results; only the speed differs).\n'
                              'Timed waveforms (each net at its own time): every engine.\n'
-                             'Functional (Arch Sim): Julia and Rust use Swift until they are added.'))
+                             'Functional (Arch Sim): every engine.'))
         cur = str(self._settings.value('main/arch_engine', 'swift'))
         buttons = {}
         for e in _ARCH_ENGINES:
