@@ -66,17 +66,13 @@ simlib:
   # helper_daemon*.py, decrypt_server.py, demo_load_obfsct.py, mymodel.*, tst_mymodel.py),
   # generated .v (DG_JKES_4X2.v, tmp_original_dr.v), the .deb package, pgit, ngbin/,
   # tmp_gen/, tmp_ver_lib/, tmp_inc/, Claude_Instructions.txt, and top-level dotfiles.
-  # - hello.py (2 copies): its SHA-256 is the key of the .enc model cards (obfuscation/README_OBFUSCATE.md:
+  # - hello.py (2 copies): its SHA-256 is the key of the .enc model cards (SimLib obfuscation/README_OBFUSCATE.md:
   #   never to be published); found by the scan of 2026-12-22.
-  # - obfuscation/src/fifo_transfer/ (four files, marked "CONFIDENTIAL - distribute only the compiled .so"; designer,
-  #   2026-12-25). Programs use lib/fifo_transfer/*.py, which is copied.
-  # - the five files of obfuscation/ marked "CONFIDENTIAL - do not distribute" (designer, 2026-12-25). No program of a
-  #   clone needs them: run_ngspice.py starts the decrypt server only where encrypted model cards (.enc) exist.
+  # - the whole folder obfuscation/ (designer, 2026-12-25): sources marked "CONFIDENTIAL", and README_OBFUSCATE.md, which
+  #   explains them. No program of a clone needs them: run_ngspice.py starts the decrypt server only where encrypted model
+  #   cards (.enc) exist, and the programs use lib/fifo_transfer/*.py, which is copied.
   exclude: ['*.enc', 'TechCal/std28/gates/*', 'TechCal/std28/sync/*', 'TstSchems/archived_verilog/*',
-            'lib/hello.py', 'obfuscation/src/hello.py',
-            'obfuscation/build_obfuscate.sh', 'obfuscation/setup_obfuscate.py', 'obfuscation/src/enc_dec.c',
-            'obfuscation/src/enc_dec.pyx', 'obfuscation/src/obfsc_decrypt_server.py',
-            'obfuscation/src/fifo_transfer/*']
+            'lib/hello.py', 'obfuscation/src/hello.py']
   files: [README.md, CLAUDE.md, AGENTS.md, block_power.py, block_power.yaml,
           cell_inventory.py, characterize_cell_power.py, characterize_cells.py, characterize_cells.yml,
           characterize_divider.py, characterize_ff.py, characterize_latch.py, characterize_leakage.py,
@@ -90,7 +86,7 @@ simlib:
           strip_instance_models.yaml, tech_calibrate.py, timing_slack.py, tst_schematics.yml,
           view_waveforms.py]
   dirs: [TechCal, PowerConfig, TstSchems, Testbenches, lib, docs, dsp, tests,
-         tools, char_lib, obfuscation, systemd]
+         tools, char_lib, systemd]
 
 # The simulators of Arch Sim and Arch Sim + Timing in Swift, Julia and Rust (designer, 2026-12-24). CarrySave's
 # tools/arch_run.py builds and starts them; simlib/lib/folders.yaml names these three folders. Not copied: what they build
