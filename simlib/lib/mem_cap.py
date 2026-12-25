@@ -115,7 +115,8 @@ def wrap(cmd: list, bench: str | None, what: str) -> Capped:
         return Capped(['prlimit', f'--data={cap}:unlimited', '--'] + cmd, bench, what)
     unit = f'simlib-cap-{os.getpid()}-{next(_count)}.scope'
     scope = ['systemd-run', '--user', '--scope', '--quiet', f'--unit={unit}', '-p', f'MemoryMax={cap}',
-             '-p', 'MemorySwapMax=0', '-p', 'OOMPolicy=kill', '--']
+             '-p', 'MemorySwapMax=0', '-p', 'OOMPolicy=kill',
+             '-p', 'KillSignal=SIGKILL', '--']      # else systemd may send SIGTERM first, which tripped() takes for a closed run
     return Capped(scope + lift + cmd, bench, what, unit)
 
 

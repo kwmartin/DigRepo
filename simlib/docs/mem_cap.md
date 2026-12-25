@@ -75,7 +75,7 @@ There are two methods, because stopping the main window would also remove the di
 | | Programs the window starts | The main window itself |
 |---|---|---|
 | Method | the program runs in a systemd *scope*: a group of processes whose memory the kernel adds up | the kernel refuses to give the process more data memory |
-| Set by | `systemd-run --user --scope -p MemoryMax=… -p MemorySwapMax=0 -p OOMPolicy=kill` | `resource.setrlimit(RLIMIT_DATA, …)` |
+| Set by | `systemd-run --user --scope -p MemoryMax=… -p MemorySwapMax=0 -p OOMPolicy=kill -p KillSignal=SIGKILL` | `resource.setrlimit(RLIMIT_DATA, …)` |
 | At the limit | the kernel stops the whole group, and nothing outside it | Python raises `MemoryError` in the step that asked for too much |
 | How the window knows | systemd notes `Result=oom-kill` for the scope | `sys.excepthook` receives the `MemoryError` |
 
@@ -83,6 +83,11 @@ There are two methods, because stopping the main window would also remove the di
 `tp_run.py`. If only one of them were stopped, the others could continue with a half-finished result.
 
 **Why no swap (`MemorySwapMax=0`)?** With swap, a program at its limit would go on, extremely slowly, using the disk.
+
+**Why `KillSignal=SIGKILL`?** At the limit two programs end the group at the same time: the kernel, with signal 9 ("kill"), and
+systemd, which by default sends signal 15 ("please stop"). When systemd was first, a process ended with 15, `tripped` took that for a
+run closed by the window, and no dialog appeared: 7 of 300 tries on g23 (2026-12-24). With this setting systemd sends signal 9
+too: 0 of 300.
 
 **Why not check the memory once a second and stop the program ourselves?** The window is sometimes busy for seconds, and a
 program can take several GB in that time. The kernel checks at every request.
