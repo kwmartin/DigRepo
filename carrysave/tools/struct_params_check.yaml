@@ -1,0 +1,115 @@
+# Settings of tools/struct_params_check.py (docs/struct_params.md).
+periods: 200                                       # periods of random inputs
+seed: 1
+pairs:                                             # with: parameters; fixed: the same circuit with fixed numbers
+  - {name: register of 20 bits, with: dsp/params/km_regs.yml, values: {W: 20}, fixed: dsp/cmplx/km_regs20.yml}
+  - {name: register of 24 bits, with: dsp/params/km_regs.yml, values: {W: 24}, fixed: dsp/params/fixed/km_regs24.yml}
+  - {name: table X0 of TST_CORDIC4, with: dsp/params/coeffs_x0c24.yml, fixed: dsp/ported/tst_cordic4/coeffs_x0c24.yml}
+  - {name: table Y0 of TST_CORDIC4, with: dsp/params/coeffs_y0c24.yml, fixed: dsp/ported/tst_cordic4/coeffs_y0c24.yml}
+mistakes:                                          # files: the first is read; words: must be in the message
+  - name: unknown parameter in an instance
+    files:
+      top.yml: |
+        block: {name: TOP}
+        inputs: [{name: A, width: 4}]
+        outputs: [{name: Q, width: 4}]
+        cells: {SUB: {file: sub.yml}}
+        instances: [{name: U1, cell: SUB, params: {WIDTH: 4}, pins: {A: A, Q: Q}}]
+      sub.yml: &sub |
+        block: {name: SUB}
+        params: {W: 4}
+        inputs: [{name: A, width: "${W}"}]
+        outputs: [{name: Q, width: "${W}"}]
+        cells: {BUF2_1X1: {sym: diglib28/sym/BUF2_1X1.sym, model: buf}}
+        instances: [{name: "B[${W-1}:0]", cell: BUF2_1X1, pins: {IN: A, OUT: Q}}]
+    words: [top.yml, U1, WIDTH, sub.yml]
+  - name: a value that is not a whole number
+    files:
+      top.yml: |
+        block: {name: TOP}
+        inputs: [{name: A, width: 4}]
+        outputs: [{name: Q, width: 4}]
+        cells: {SUB: {file: sub.yml}}
+        instances: [{name: U1, cell: SUB, params: {W: 2.5}, pins: {A: A, Q: Q}}]
+      sub.yml: *sub
+    words: [top.yml, U1, W, '2.5']
+  - name: a misspelt entry in an instance
+    files:
+      top.yml: |
+        block: {name: TOP}
+        inputs: [{name: A, width: 4}]
+        outputs: [{name: Q, width: 4}]
+        cells: {SUB: {file: sub.yml}}
+        instances: [{name: U1, cell: SUB, parms: {W: 4}, pins: {A: A, Q: Q}}]
+      sub.yml: *sub
+    words: [top.yml, U1, parms]
+  - name: a misspelt entry in a circuit without parameters
+    files:
+      top.yml: |
+        block: {name: TOP}
+        parms: {W: 4}
+        inputs: [{name: A, width: 4}]
+        outputs: [{name: Q, width: 4}]
+        cells: {BUF2_1X1: {sym: diglib28/sym/BUF2_1X1.sym, model: buf}}
+        instances: [{name: "B[3:0]", cell: BUF2_1X1, pins: {IN: A, OUT: Q}}]
+    words: [top.yml, top level, parms]
+  - name: a name that is no parameter
+    files:
+      top.yml: |
+        block: {name: TOP}
+        params: {W: 4}
+        inputs: [{name: A, width: "${N}"}]
+        outputs: [{name: Q, width: 4}]
+        cells: {BUF2_1X1: {sym: diglib28/sym/BUF2_1X1.sym, model: buf}}
+        instances: [{name: "B[3:0]", cell: BUF2_1X1, pins: {IN: A, OUT: Q}}]
+    words: [top.yml, N]
+  - name: a width of 0
+    files:
+      top.yml: *sub
+      sub.yml: *sub
+    values: {W: 0}
+    words: [top.yml, port A]
+  - name: 5 / 2
+    files:
+      top.yml: |
+        block: {name: TOP}
+        params: {W: 5}
+        inputs: [{name: A, width: "${W/2}"}]
+        outputs: [{name: Q, width: 4}]
+        cells: {BUF2_1X1: {sym: diglib28/sym/BUF2_1X1.sym, model: buf}}
+        instances: [{name: "B[3:0]", cell: BUF2_1X1, pins: {IN: A, OUT: Q}}]
+    words: [top.yml, 5 / 2, whole number]
+  - name: parameters for a cell without a file
+    files:
+      top.yml: |
+        block: {name: TOP}
+        inputs: [{name: A, width: 4}]
+        outputs: [{name: Q, width: 4}]
+        cells: {BUF2_1X1: {sym: diglib28/sym/BUF2_1X1.sym, model: buf}}
+        instances: [{name: "B[3:0]", cell: BUF2_1X1, params: {W: 4}, pins: {IN: A, OUT: Q}}]
+    words: [top.yml, 'B[3:0]', BUF2_1X1]
+  - name: two instances with one name
+    files:
+      top.yml: |
+        block: {name: TOP}
+        inputs: [{name: A, width: 2}]
+        outputs: [{name: Q, width: 2}]
+        cells: {BUF2_1X1: {sym: diglib28/sym/BUF2_1X1.sym, model: buf}}
+        instances:
+          - {name: B, cell: BUF2_1X1, pins: {IN: "A[0]", OUT: "Q[0]"}}
+          - {name: B, cell: BUF2_1X1, pins: {IN: "A[1]", OUT: "Q[1]"}}
+    words: [top.yml, two instances, "'B'"]
+  - name: a flip-flop without state
+    files:
+      top.yml: |
+        block: {name: TOP}
+        params: {W: 1}
+        inputs: [{name: CLK, width: 1}, {name: INIT, width: 1}, {name: A, width: "${W}"}]
+        outputs: [{name: Q, width: "${W}"}]
+        cells: {DX_4X2: {sym: diglib28/sym/DX_4X2.sym, model: dx}}
+        instances: [{name: "R[${W-1}:0]", cell: DX_4X2, pins: {D: A, INIT: INIT, D0: "1'b0", CLK: CLK, QP: Q, QN: "QN[${W-1}:0]"}}]
+    words: [top.yml, DX_4X2, 'state: true']
+texts:
+  pair: '$name, $engine: $periods periods, $nets nets, $n differences $note'
+  mistake: 'mistake "$name": $result'
+  end: '$n wrong'

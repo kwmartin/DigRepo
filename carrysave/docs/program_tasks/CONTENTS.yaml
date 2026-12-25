@@ -203,6 +203,34 @@ programs:
       bench_name: Gives the bench name of a structural cell, from its YAML or a default.
       recorder_words: Builds the 24-bit words a bench recorder stores for a cell's outputs.
       word_value: Computes the 24-bit integer a recorder sees for one word of a result.
+  lib/glbls.py:
+    analyzed: '2026-12-25'
+    machine: g23
+    source: 62c51393ea09
+    tasks: 25/25
+    routines:
+      setup: Imports the libraries for paths, patterns, YAML and module loading.
+      PrettySafeLoader: A YAML loader that can also build Python tuples.
+      PrettySafeLoader.construct_python_tuple: Turns a YAML sequence marked as a tuple into a tuple.
+      setup#2: Adds tuple support to the loader and narrows what counts as boolean.
+      NoAliasDumper: A YAML writer that never uses anchors or aliases.
+      NoAliasDumper.ignore_aliases: Always says to skip aliases.
+      NonAliasingRTRepresenter: A ruyaml representer that never uses aliases.
+      NonAliasingRTRepresenter.ignore_aliases: Always says to skip aliases.
+      setup#3: Sets directory paths, two lock flags and a password file path.
+      wrt: Meant to set a global variable under locks, but fails.
+      rd: Returns a global variable's value, guarded by two lock flags.
+      imprt_fl: Loads a Python file as a module and returns it.
+      setup#4: Imports the file locking library.
+      wrt_wth_lck: Replaces a file's contents while holding an exclusive file lock.
+      rd_yml: Reads a YAML file into Python objects.
+      wrt_yml: Writes data to a YAML file with a set layout.
+      flow_list: Makes a list that is written inline in YAML.
+      wrt_file: Writes text to a file using the locked writer.
+      rd_file: Reads a whole text file without trailing whitespace.
+      sv2glbls: Saves a global variable's current value into a source file.
+      rfsh_glbls: Reloads saved state files, then this module.
+      setup#5: Lists the names exported by a wildcard import.
   lib/step_by_step.py:
     analyzed: '2026-12-18'
     machine: g23
@@ -945,6 +973,25 @@ programs:
       cmd_make: 'The make command: generates, checks, compares and optionally installs the cells.'
       main: Reads the command line and runs the chosen command.
       setup#2: Runs main when the file is executed directly.
+  tools/plot_fft.py:
+    analyzed: '2026-12-25'
+    machine: g23
+    source: 9cd067f72368
+    tasks: 4/4
+    routines:
+      setup: Imports libraries and simulator tools, and defines the curve colours.
+      simulate: Simulates one case and returns its impulse response as a list.
+      main: Reads the job, simulates every case, and plots the frequency responses.
+      setup#2: Runs `main` when the file is executed as a script.
+  tools/plot_impulse.py:
+    analyzed: '2026-12-25'
+    machine: g23
+    source: ba396db55ac2
+    tasks: 3/3
+    routines:
+      setup: Describes usage and imports standard modules.
+      main: Reads the options, runs the simulation, then plots the result.
+      setup#2: Calls `main` when the file is run as a script.
   tools/port_bench.py:
     analyzed: '2026-12-23'
     machine: g22
@@ -1134,12 +1181,12 @@ programs:
       main: Lists each netlist's leaf cells, checks their data, and writes reports.
       setup#2: Runs main when the file is executed as a script.
   tools/tp_ports_check.py:
-    analyzed: '2026-12-22'
-    machine: g22
-    source: 6f1657e957ee
+    analyzed: '2026-12-25'
+    machine: g23
+    source: d9c4aa0d6336
     tasks: 18/18
     routines:
-      setup: Documents the tool, loads its imports and reads its settings file.
+      setup: Documents the tool, imports helpers and loads its settings.
       port_result: Converts a port's output into the Python result's structure and counts F3 mismatches.
       setup#2: Creates the switch and store for recording which files are read.
       _audit: Records each file opened for reading while recording is on.
@@ -1149,8 +1196,8 @@ programs:
       _key: Builds the identity of a reference run.
       _saved_reference: Loads saved Python results if they are still valid.
       changes_view: Puts net changes into a form that ignores their order.
-      run_port: Runs one port as a separate process and returns its result.
-      main: Checks each port's results against Python and Struct references, then returns an exit code.
+      run_port: Runs one port program and returns its exit code and output.
+      main: Checks every chosen port against one Python reference.
       setup#4: Runs `main` when the file is started directly, and exits with its code.
   tools/tp_run.py:
     analyzed: '2026-12-24'
@@ -1166,6 +1213,18 @@ programs:
       python_loop: Simulates every period in Python and checks values and arrival times.
       main: 'Runs the whole flow: simulate, check, report timing, energy and register activity.'
       setup#2: Runs main when the file is run as a script.
+  tools/tutorial_doc.py:
+    analyzed: '2026-12-25'
+    machine: g23
+    source: fed3539072de
+    tasks: 9/9
+    routines:
+      setup: Imports libraries, finds the project root, and loads the text templates.
+      run: Runs a bash script and returns its output, exit status and duration.
+      excerpt: Shortens long command output and says which lines are shown.
+      table: Turns rows of cells into a Markdown pipe table.
+      main: Checks all tutorial steps, then writes the Markdown and PDF files.
+      setup#2: Starts `main` when the file is run as a script.
   tools/v2struct.py:
     analyzed: '2026-12-23'
     machine: g22

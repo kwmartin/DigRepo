@@ -24,7 +24,10 @@ response from its impulse response, see section 6.
 A **Struct netlist** is a YAML file describing a circuit as a list of library-cell *instances* and how their
 pins are connected by bit expressions. Its sections are `block` (the cell's name), `inputs`, `outputs`,
 `cells` (each library cell used, with its symbol and either a built-in `model` or its own `file`), and
-`instances` (each one, with `pins`). An example is `dsp/cmplx/cmplx_fltr5b.yml`.
+`instances` (each one, with `pins`). An example is `dsp/cmplx/cmplx_fltr5b.yml`. The format is defined in `docs/Struct.md`.
+
+A netlist can also have **parameters**, for example its width (section `params`). `--param W=24` sets one for a run; without it the default in
+the netlist holds: `vy tools/sim_struct.py dsp/params/km_regs.yml --param W=24 --stim STIMULUS.yml`. How to write them: `docs/struct_params.md`.
 
 The simulator is the class **`Struct`** in `lib/arch_netlist.py`. `Struct('file.yml')` reads and checks the
 netlist (every pin connected, every net driven once, widths consistent). Its method `run_cycles(seq, save)`
@@ -65,6 +68,10 @@ events:  [{at: 2, set: {XR: 262144}}]                 # overrides applied in one
 Only the pins a netlist actually has need to be given; a pin left out is `0` for that period, and extra keys
 are ignored. So the same tool drives a filter, a multiplier or a resonator — you change the stimulus, not
 the program.
+
+**The run's yml file.** Every run writes `out/sim_struct/sim_runs/<date>_<time>_ArchSim.yml`: the netlist and every netlist file below it
+with full paths and checksums, the parameter values, the stimulus file, the engine asked for and the result. Two runs are compared with
+`vy lib/sim_run.py A.yml B.yml` in the verilogParse folder.
 
 ## 3. A worked example: CMPLX_FLTR5B
 

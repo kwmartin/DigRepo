@@ -55,6 +55,7 @@ Naming carry-save adder cells: `docs/procedures/csa_naming.md`. Drawing a block'
 | Looking for | Document |
 |---|---|
 | The map of every documentation file, what it holds, and where new knowledge goes | `docs/documents.md` |
+| How to write a circuit as a Struct netlist (the YAML format, defined exactly) | `docs/Struct.md` |
 | Every circuit simulated, its result, and the full path of every plot | `docs/results.md` |
 | The Python simulation programs (models) of the circuits | `models/<circuit family>/` (e.g. `models/ldi_resonator/ldi_rsntr4_model.py`); `results/` holds only their results |
 | Every design choice, its options and what was chosen | `docs/decisions.md` |

@@ -1,0 +1,18 @@
+# XOR_REG: Q is A xor B, one clock period later. The example of docs/Struct.md.
+block: {name: XOR_REG, desc: "register of A xor B, 4 bits"}
+inputs:
+  - {name: CLK, width: 1}
+  - {name: INIT, width: 1}              # 1 clears the register
+  - {name: A, width: 4}
+  - {name: B, width: 4}
+outputs:
+  - {name: Q, width: 4}
+cells:
+  BUF8_1X1: {sym: diglib28/sym/BUF8_1X1.sym, model: buf}
+  EXOR1_2X1: {sym: diglib28/sym/EXOR1_2X1.sym, model: xor2}
+  DX_4X2: {sym: diglib28/sym/DX_4X2.sym, model: dx, state: true}
+instances:
+  - {name: CKBFR, cell: BUF8_1X1, pins: {IN: CLK, OUT: CLKBF}}
+  - {name: "X[3:0]", cell: EXOR1_2X1, pins: {A: "A[3:0]", B: "B[3:0]", OUT: "N[3:0]"}}
+  - {name: "R[3:0]", cell: DX_4X2,
+     pins: {D: "N[3:0]", INIT: INIT, D0: "1'b0", CLK: CLKBF, QP: "Q[3:0]", QN: "QN[3:0]"}}

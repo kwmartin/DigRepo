@@ -1,0 +1,51 @@
+program: tools/plot_impulse.py
+analyzed: '2026-12-25'
+machine: g23
+model: sonnet
+source: ba396db55ac2
+complete: true
+overview: |-
+  This program takes a Struct netlist file (a YAML, a structured text format, description of a circuit), a stimulus file, a net (signal) name and an impulse amplitude.
+  It runs tools/sim_struct.py to simulate the circuit. That tool is asked to write the chosen net's impulse response (its output after a single input pulse), divided by the amplitude, to a text file.
+  It then runs lib/anal_functs.py to plot the size of the FFT (fast Fourier transform, which shows the strength at each frequency) of that file.
+  The result is the data file and whatever plot output lib/anal_functs.py produces.
+  It only chains the two existing tools together, so one command does both steps.
+overview_check: 2bf4be96a484
+lines:
+  1: setup
+  27: main
+  68: setup#2
+tasks:
+  setup:
+    lines: 1-24
+    hash: 39202e88c347
+    summary: Describes usage and imports standard modules.
+    check: 967308ec0c86
+    text: |-
+      The first line lets the file be run directly as a Python 3 script.
+      The docstring (the text at the top that documents the file) explains the purpose, the command line, an example and the default output file.
+      It also says that options after a bare "--" go to lib/anal_functs.py.
+      `main` later reuses the docstring's first paragraph as the help description.
+      `argparse` reads command-line options. `subprocess` runs other programs. `sys` gives the command-line words and the path of the running Python. `Path` handles file names.
+  main:
+    lines: 27-65
+    hash: c71c6d70a028
+    summary: Reads the options, runs the simulation, then plots the result.
+    check: 8f317f721c53
+    text: |-
+      The input is the command line. It is split at the first bare "--". The left part is for this script. The right part is kept unchanged for the plotting tool.
+      `argparse` reads the left part. The netlist, `--stim`, `--net` and `--normalize` (a number) are required. `--engine` (`swift` or `python`) and `--out` are optional.
+      The output file is `--out` if given. Otherwise it is `out/<netlist name without extension>_<net>.txt`.
+      Step 1 runs tools/sim_struct.py with the same Python that runs this script. It passes the netlist, stimulus, net, amplitude and output file, plus `--engine` only if one was given.
+      When that succeeds, the script prints where the impulse response was written.
+      Step 2 runs lib/anal_functs.py on that file, adding the options from after "--".
+      Both runs use `check=True`, so a failing tool raises an error. A failed simulation therefore stops the script before plotting.
+      The tool paths and the default output path are relative, so the script is meant to be run from the CarrySave root folder, as the docstring says.
+  setup#2:
+    lines: 68-69
+    hash: abf59c67b9f1
+    summary: Calls `main` when the file is run as a script.
+    check: 8f3e4be27951
+    text: |-
+      The `__name__ == '__main__'` test is true only when the file is run directly, not when it is imported (loaded by other Python code).
+      In that case `main` does all the work.

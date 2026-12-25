@@ -1,0 +1,139 @@
+program: tools/tutorial_doc.py
+analyzed: '2026-12-25'
+machine: g23
+model: sonnet
+source: fed3539072de
+complete: true
+overview: |-
+  The program takes a tutorial written in YAML (a plain-text format for structured data). It also takes two optional switches, `--no-run` and `--no-pdf`.
+  It runs each step's command in bash (a Linux command shell), or with `--no-run` reuses results saved earlier.
+  It checks each result: the exit status (the number a command returns when it ends), expected text, and regular expressions (text search patterns).
+  Values found by those patterns can be filled into the tutorial's text.
+  If all checks pass, it writes a Markdown file (text with simple formatting marks). Unless `--no-pdf` is given, the tool pandoc (a document converter) then makes a PDF (a fixed-layout document file).
+  On success it returns 0. A failed check or a failed PDF conversion returns 1.
+overview_check: d2b2385051af
+lines:
+  1: setup
+  24: run
+  31: excerpt
+  44: table
+  51: main
+  52: main/1
+  69: main/2
+  101: main/3
+  124: setup#2
+tasks:
+  setup:
+    lines: 1-21
+    hash: a72ee28ce3f0
+    summary: Imports libraries, finds the project root, and loads the text templates.
+    check: 79c567d58fef
+    text: |-
+      The opening text is the docstring (a built-in description of the file). Its first line is later used in the command-line help.
+      The imports are standard Python libraries, plus `yaml` for reading and writing YAML. They serve command-line options, dates, environment settings, the machine name, pattern search, running commands, exiting, timing and file paths.
+      `ROOT` is the folder one level above the folder that holds this script. Later code builds file paths from it and runs commands there.
+      `setTmplt` is a small function that fills a template (text with `$name` placeholders) from a dictionary. A placeholder with no value raises an error.
+      `T` is the content of `tools/tutorial_doc.yaml`. It holds the output templates and some settings, such as the folder for saved results.
+  run:
+    lines: 24-28
+    hash: aa89aaa51d38
+    summary: Runs a bash script and returns its output, exit status and duration.
+    check: 8004818c983e
+    text: |-
+      The input is `script`, a string of bash commands.
+      It copies the environment variables (named settings passed to programs), leaving out those listed in `T['clear_env']`.
+      It notes the start time, then runs the script with `bash -c` in the `ROOT` folder with that environment.
+      Error messages are merged into the normal output, and both are captured as text.
+      It returns a dictionary with `out` (the output without trailing newlines), `exit` (the exit status) and `secs` (elapsed seconds, rounded to one decimal).
+      `main` uses these to check the step and to show it in the tutorial.
+  excerpt:
+    lines: 31-41
+    hash: 2cd9c947658b
+    summary: Shortens long command output and says which lines are shown.
+    check: 4a415003de76
+    text: |-
+      The inputs are `out`, the output text, and `show`, which is either `'all'` or a dictionary with `head` and/or `tail` line counts.
+      The text is split into lines, and `n` is the number of lines. Empty text gives no lines.
+      If `show` is `'all'`, or `n` is at most head plus tail, every line is kept. The description then comes from the `shown_all` template.
+      Otherwise a marker line from the `omitted` template says how many lines were left out.
+      With a nonzero tail, the result is the first `head` lines, the marker, and the last `tail` lines.
+      With no tail, the result is the first `head` lines and the marker.
+      It returns a pair: the text and its description. This keeps the tutorial readable when output is long.
+  table:
+    lines: 44-48
+    hash: 07d6bcd49074
+    summary: Turns rows of cells into a Markdown pipe table.
+    check: af50764b406f
+    text: |-
+      The inputs are `rows` (a list of rows of cells), `vals` (values for placeholders) and optional `widths` (relative column widths).
+      Each cell is converted to a string, and its `$name` placeholders are filled from `vals`.
+      The first row becomes the header line, with cells joined by `|` using the `table_row` template.
+      A separator line follows. Each column gets three dashes times its width, and every width is 1 if none are given.
+      pandoc takes the column widths from the number of dashes.
+      The remaining rows are formatted like the header. The result is all these lines joined into one string.
+  main:
+    lines: 51-121
+    hash: aac71af13c9e
+    summary: Checks all tutorial steps, then writes the Markdown and PDF files.
+    check: 90f0d1b446e8
+    text: |-
+      The input is `argv`, the command-line arguments: the tutorial file, `--no-run` and `--no-pdf`. If `argv` is `None`, the program's own command line is used.
+      The purpose is to produce a tutorial whose shown commands have passed their checks.
+      The outputs are the Markdown file, the PDF, a saved results file after a real run, printed messages, and a return code of 0 or 1.
+      Part 1 reads the options and the tutorial and prepares the saved or new results.
+      Part 2 goes through the tutorial's sections and steps, checks each result and builds the text.
+      Part 3 saves the results, stops on failures, and otherwise writes the documents.
+  main/1:
+    lines: 51-68
+    hash: 157df3fc7973
+    summary: Reads options and the tutorial, and prepares results and values.
+    check: f00317364496
+    text: |-
+      It builds an argument parser (a reader for command-line options), described by the first line of the docstring.
+      The parser accepts the `tutorial` path and the on/off switches `--no-run` and `--no-pdf`.
+      It reads the tutorial YAML into `Y`.
+      `cap_file` is the saved results file: `capture.yaml`, in a folder named after the tutorial file, inside `T['capture_dir']` under `ROOT`.
+      With `--no-run`, `cap` is loaded from that file. This allows text changes without running commands again.
+      Otherwise `cap` starts with today's date, the machine name and an empty set of steps.
+      `vals`, the values for placeholders, starts with that date and machine.
+      The tutorial's `setup` lines are joined into one script, `setup`.
+      `bad` (failure messages), `body` (finished sections) and `n` (step counter) start empty or at zero.
+  main/2:
+    lines: 69-100
+    hash: 56f2ccdf312c
+    summary: Runs or reloads each step, checks it, and builds the section text.
+    check: 0361250ceac8
+    text: |-
+      For each section, the heading and the optional `text` are filled into the `section` template. An optional `table` is added using `table`.
+      For each step, the counter goes up and the step's `id` is read. The shown command includes the setup lines only if the step has a true `setup` field.
+      Without `--no-run`, a progress line is printed and `run` executes setup plus command. The setup is always run, even when not shown. The result is stored in `cap`.
+      The result `r` is then taken from `cap`, so both modes are checked the same way.
+      A wrong exit status (expected `exit`, default 0) is recorded in `bad` with the last 1500 characters of output. So is each missing `expect` string.
+      For each `values` pattern, the first group (first bracketed part) of the match is saved in `vals`. No match is recorded as a failure.
+      The step's duration is saved as `secs`. `excerpt` shortens the output according to `show`, and it goes into the output block. Empty output uses the `no_out_block` text.
+      The title, goal and explanation are filled from `vals`, and the whole step is added using the `step` template. A `KeyError` or `ValueError` here, such as a missing placeholder value, is recorded as a failure.
+      After the steps, optional `after` text is filled and added. The section's parts are joined into `body`.
+  main/3:
+    lines: 101-121
+    hash: 2aefc7a42c70
+    summary: Saves results, reports failures, or writes the Markdown and PDF.
+    check: 4e2d720b0478
+    text: |-
+      After a real run, `cap` is written to `cap_file`, creating folders if needed. This happens even if checks failed.
+      If `bad` has any messages, they are printed and 1 is returned. No Markdown or PDF is written.
+      The output paths come from `out_md` and `out_pdf` in the tutorial, under `ROOT`.
+      A notice is built from the `generated` template. It names the source file, this tool, the machine, the date, the command to regenerate and the PDF path.
+      The Markdown folder is created if needed. The file is written from the `page` template with the title, subtitle, date, notice and all sections.
+      A message gives the number of verified steps.
+      Unless `--no-pdf` is given, pandoc converts the Markdown to PDF using `pdflatex` (a LaTeX program that makes PDFs). It runs in the Markdown file's folder.
+      If pandoc fails, the last 3000 characters of its error text are printed and 1 is returned. The Markdown file remains.
+      Otherwise the PDF path and any warnings are printed. The function returns 0.
+  setup#2:
+    lines: 124-125
+    hash: 996c41d794f3
+    summary: Starts `main` when the file is run as a script.
+    check: 697f3c3f131b
+    text: |-
+      The test `__name__ == '__main__'` is true only when the file is run directly, not imported.
+      It then calls `main` with no arguments, so the options come from the command line.
+      `sys.exit` ends the program with the number `main` returns as its exit status.

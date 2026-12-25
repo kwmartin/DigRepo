@@ -1,0 +1,20 @@
+# KM_REGS: a register of W bits (DX_4X2 flip-flops and their clock buffer), as KM_REGS20 (dsp/cmplx/km_regs20.yml) and
+# KM_REGS24, which have one file per width. INIT high loads SET_. Written 2026-12-25.
+block: {name: KM_REGS, desc: "register of W bits"}
+params: {W: 20}
+inputs:
+  - {name: CLK, width: 1}
+  - {name: INIT, width: 1}
+  - {name: IN_, width: "${W}"}
+  - {name: SET_, width: "${W}"}
+outputs:
+  - {name: QN, width: "${W}"}
+  - {name: QP, width: "${W}"}
+cells:
+  BUF8_1X1: {sym: diglib28/sym/BUF8_1X1.sym, model: buf}
+  DX_4X2: {sym: diglib28/sym/DX_4X2.sym, model: dx, state: true}
+instances:
+  - {name: CKBFR, cell: BUF8_1X1, level: 1, pins: {IN: CLK, OUT: CLKBF}}
+  - {name: "DX[${W-1}:0]", cell: DX_4X2, level: 0,
+     pins: {D: "IN_[${W-1}:0]", INIT: INIT, D0: "SET_[${W-1}:0]", CLK: CLKBF, QP: "QP[${W-1}:0]", QN: "QN[${W-1}:0]"}}
+bench: {protocol: clocked, init: INIT}

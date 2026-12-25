@@ -170,7 +170,8 @@ Both scripts also print the largest fan-out (number of cell inputs one net drive
 `ARCH-TABLE` markers of a page that also holds hand-drawn figures, and that page is a repo copy of the
 private artifact https://claude.ai/artifact/NkQY1i4XZ6NHpfL5W8mkEr. They take minutes: run them in the background.
 
-**Structural cell files** (since 2026-11-27, plan `~/.claude/plans/signed-cmplx-schematic-gen.md`):
+**Structural cell files**, or Struct netlists (since 2026-11-27, plan `~/.claude/plans/signed-cmplx-schematic-gen.md`; **the format is defined in
+`docs/Struct.md`**, with an example, every entry, every built-in model, the grammar and the error messages):
 one YAML per library cell, master in `SIMLIB/dsp/km_signed/`, copy in CarrySave `dsp/km_signed/`. A cell
 is a list of `instances` of library cells (`cells:` gives each one's `.sym` and either a built-in `model`
 or its own `file`), every pin connected by a bit expression (the syntax above, plus 2-D buses
@@ -178,6 +179,11 @@ or its own `file`), every pin connected by a bit expression (the syntax above, p
 `D[15:0][${i}+16]`). Read and simulated by `Struct` in `lib/arch_netlist.py`; the same files drive the
 schematic generator. Files: `csa16_a3.yml`, `km_coeff_mux3.yml`, `km_cs_mult3.yml`, `km_coeff_mult5.yml`,
 `km_coeff_gen5.yml`, `km_cmplx_mult4.yml`.
+
+**Parameters** (since 2026-12-25, `docs/struct_params.md`): a cell file can have `params: {W: 20}` and use `"${W}"`, `"${W-1}"` in its
+widths, names and pins, and each instance can give its own value, `params: {W: 24}`. `lib/struct_params.py` writes such a netlist out
+with fixed numbers (`out/struct_expanded/`) before any program reads it. An entry that no program knows (e.g. `parms:`) stops the
+program, in every netlist. `vy tools/struct_params_check.py` checks it: 0 wrong.
 
 | Command | Checks | Result (2026-11-27) |
 |---|---|---|

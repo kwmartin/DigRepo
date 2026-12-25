@@ -285,7 +285,7 @@ function item(s::Struct, t::Vector{String}, p::Int)
     end
     if occursin("'b", t[p])
         n, v = split(t[p], "'b")
-        v = rpad(v, parse(Int, n), '0')
+        v = lpad(v, parse(Int, n), '0')          # 4'b1 is 0001, as in Python (rjust)
         return [BitRef("1", parse(Int, ch)) for ch in reverse(v)], p + 1
     end
     name = t[p]

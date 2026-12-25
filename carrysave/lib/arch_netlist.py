@@ -14,6 +14,7 @@ from pathlib import Path
 from string import Template
 import yaml
 import copy_folders
+import struct_params
 
 setTmplt = lambda tmpl, dct: Template(tmpl).substitute(dct)
 TOK = re.compile(r"\s*(\d+'b[01]+|\d+|[A-Za-z_]\w*|[{}\[\],:])")
@@ -358,9 +359,10 @@ class Struct:
   """A structural cell file: check it, simulate it, list its connections."""
   cache = {}
 
-  def __init__(self, ymlfile, use_models=True, swift=None):
+  def __init__(self, ymlfile, use_models=True, swift=None, params=None):
     self.swift = swift                         # None: CARRYSAVE_SWIFT, else Swift; True / False / 'check' (lib/swift_struct.py)
-    self.path = Path(ymlfile)
+    self.source, self.params = Path(ymlfile), dict(params or {})
+    self.path = struct_params.resolve(self.source, self.params)   # with parameters: the file written with their values
     self.y = yaml.safe_load(self.path.read_text())
     self.name = self.y['block']['name']
     self.use_models = use_models

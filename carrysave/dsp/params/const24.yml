@@ -1,0 +1,35 @@
+# CONST24: a constant 24-bit word, bit k tied to 1 or 0 by bit k of VALUE (cells TI_HI, TI_LO). One file for every
+# constant; the ported netlists have one file per constant (dsp/ported/tst_cordic4/wrd24_*.yml). Written 2026-12-25.
+block: {name: CONST24, desc: "constant 24-bit word VALUE"}
+params: {VALUE: 0}
+inputs: []
+outputs:
+  - {name: OUT, width: 24}
+cells:
+  TIE0: {sym: diglib28/sym/TI_LO.sym, model: tilo}
+  TIE1: {sym: diglib28/sym/TI_HI.sym, model: tihi}
+instances:
+  - {name: TI0, cell: "TIE${bit(VALUE, 0)}", level: 1, pins: {OUT: "OUT[0]"}}
+  - {name: TI1, cell: "TIE${bit(VALUE, 1)}", level: 1, pins: {OUT: "OUT[1]"}}
+  - {name: TI2, cell: "TIE${bit(VALUE, 2)}", level: 1, pins: {OUT: "OUT[2]"}}
+  - {name: TI3, cell: "TIE${bit(VALUE, 3)}", level: 1, pins: {OUT: "OUT[3]"}}
+  - {name: TI4, cell: "TIE${bit(VALUE, 4)}", level: 1, pins: {OUT: "OUT[4]"}}
+  - {name: TI5, cell: "TIE${bit(VALUE, 5)}", level: 1, pins: {OUT: "OUT[5]"}}
+  - {name: TI6, cell: "TIE${bit(VALUE, 6)}", level: 1, pins: {OUT: "OUT[6]"}}
+  - {name: TI7, cell: "TIE${bit(VALUE, 7)}", level: 1, pins: {OUT: "OUT[7]"}}
+  - {name: TI8, cell: "TIE${bit(VALUE, 8)}", level: 1, pins: {OUT: "OUT[8]"}}
+  - {name: TI9, cell: "TIE${bit(VALUE, 9)}", level: 1, pins: {OUT: "OUT[9]"}}
+  - {name: TI10, cell: "TIE${bit(VALUE, 10)}", level: 1, pins: {OUT: "OUT[10]"}}
+  - {name: TI11, cell: "TIE${bit(VALUE, 11)}", level: 1, pins: {OUT: "OUT[11]"}}
+  - {name: TI12, cell: "TIE${bit(VALUE, 12)}", level: 1, pins: {OUT: "OUT[12]"}}
+  - {name: TI13, cell: "TIE${bit(VALUE, 13)}", level: 1, pins: {OUT: "OUT[13]"}}
+  - {name: TI14, cell: "TIE${bit(VALUE, 14)}", level: 1, pins: {OUT: "OUT[14]"}}
+  - {name: TI15, cell: "TIE${bit(VALUE, 15)}", level: 1, pins: {OUT: "OUT[15]"}}
+  - {name: TI16, cell: "TIE${bit(VALUE, 16)}", level: 1, pins: {OUT: "OUT[16]"}}
+  - {name: TI17, cell: "TIE${bit(VALUE, 17)}", level: 1, pins: {OUT: "OUT[17]"}}
+  - {name: TI18, cell: "TIE${bit(VALUE, 18)}", level: 1, pins: {OUT: "OUT[18]"}}
+  - {name: TI19, cell: "TIE${bit(VALUE, 19)}", level: 1, pins: {OUT: "OUT[19]"}}
+  - {name: TI20, cell: "TIE${bit(VALUE, 20)}", level: 1, pins: {OUT: "OUT[20]"}}
+  - {name: TI21, cell: "TIE${bit(VALUE, 21)}", level: 1, pins: {OUT: "OUT[21]"}}
+  - {name: TI22, cell: "TIE${bit(VALUE, 22)}", level: 1, pins: {OUT: "OUT[22]"}}
+  - {name: TI23, cell: "TIE${bit(VALUE, 23)}", level: 1, pins: {OUT: "OUT[23]"}}

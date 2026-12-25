@@ -1,0 +1,16 @@
+# REGS_20_24: one 20-bit and one 24-bit register from the same file, km_regs.yml. Written 2026-12-25.
+block: {name: REGS_20_24}
+inputs:
+  - {name: CLK, width: 1}
+  - {name: INIT, width: 1}
+  - {name: A, width: 20}
+  - {name: B, width: 24}
+outputs:
+  - {name: QA, width: 20}
+  - {name: QB, width: 24}
+cells:
+  KM_REGS: {file: km_regs.yml, state: true}
+instances:
+  - {name: RA, cell: KM_REGS, level: 0, pins: {CLK: CLK, INIT: INIT, IN_: A, SET_: "20'b00000000000000000000", QP: QA, QN: QAN}}
+  - {name: RB, cell: KM_REGS, params: {W: 24}, level: 0,
+     pins: {CLK: CLK, INIT: INIT, IN_: B, SET_: "24'b000000000000000000000000", QP: QB, QN: QBN}}

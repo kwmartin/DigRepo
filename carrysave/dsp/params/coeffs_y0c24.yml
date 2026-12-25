@@ -1,0 +1,40 @@
+# COEFFS_Y0C24: the same table as dsp/ported/tst_cordic4/coeffs_y0c24.yml, from one parameterized word (const24.yml).
+# Written 2026-12-25.
+block: {name: COEFFS_Y0C24}
+inputs: []
+outputs:
+  - {name: OUT15_, width: 24}
+  - {name: OUT14_, width: 24}
+  - {name: OUT13_, width: 24}
+  - {name: OUT12_, width: 24}
+  - {name: OUT11_, width: 24}
+  - {name: OUT10_, width: 24}
+  - {name: OUT9_, width: 24}
+  - {name: OUT8_, width: 24}
+  - {name: OUT7_, width: 24}
+  - {name: OUT6_, width: 24}
+  - {name: OUT5_, width: 24}
+  - {name: OUT4_, width: 24}
+  - {name: OUT3_, width: 24}
+  - {name: OUT2_, width: 24}
+  - {name: OUT1_, width: 24}
+  - {name: OUT0_, width: 24}
+cells:
+  CONST24: {file: const24.yml, state: true}
+instances:
+  - {name: X0, cell: CONST24, params: {VALUE: 0x03242a}, level: 0, pins: {OUT: "OUT0_[23:0]"}}
+  - {name: X1, cell: CONST24, params: {VALUE: 0x096a8e}, level: 0, pins: {OUT: "OUT1_[23:0]"}}
+  - {name: X2, cell: CONST24, params: {VALUE: 0x0fab23}, level: 0, pins: {OUT: "OUT2_[23:0]"}}
+  - {name: X3, cell: CONST24, params: {VALUE: 0x15e20e}, level: 0, pins: {OUT: "OUT3_[23:0]"}}
+  - {name: X4, cell: CONST24, params: {VALUE: 0x1c0b7b}, level: 0, pins: {OUT: "OUT4_[23:0]"}}
+  - {name: X5, cell: CONST24, params: {VALUE: 0x22239b}, level: 0, pins: {OUT: "OUT5_[23:0]"}}
+  - {name: X6, cell: CONST24, params: {VALUE: 0x2826ae}, level: 0, pins: {OUT: "OUT6_[23:0]"}}
+  - {name: X7, cell: CONST24, params: {VALUE: 0x2e10fe}, level: 0, pins: {OUT: "OUT7_[23:0]"}}
+  - {name: X8, cell: CONST24, params: {VALUE: 0x33dee4}, level: 0, pins: {OUT: "OUT8_[23:0]"}}
+  - {name: X9, cell: CONST24, params: {VALUE: 0x398ccd}, level: 0, pins: {OUT: "OUT9_[23:0]"}}
+  - {name: X10, cell: CONST24, params: {VALUE: 0x3f1738}, level: 0, pins: {OUT: "OUT10_[23:0]"}}
+  - {name: X11, cell: CONST24, params: {VALUE: 0x447aba}, level: 0, pins: {OUT: "OUT11_[23:0]"}}
+  - {name: X12, cell: CONST24, params: {VALUE: 0x49b401}, level: 0, pins: {OUT: "OUT12_[23:0]"}}
+  - {name: X13, cell: CONST24, params: {VALUE: 0x4ebfd3}, level: 0, pins: {OUT: "OUT13_[23:0]"}}
+  - {name: X14, cell: CONST24, params: {VALUE: 0x539b14}, level: 0, pins: {OUT: "OUT14_[23:0]"}}
+  - {name: X15, cell: CONST24, params: {VALUE: 0x5842c5}, level: 0, pins: {OUT: "OUT15_[23:0]"}}

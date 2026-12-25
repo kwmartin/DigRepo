@@ -13,8 +13,8 @@ sources:                                                    # rebuilt when any i
 # CLEAR, ALOAD, CLOCK, _split/_join, Struct). Its SHA-256 when the port was last checked equal to Python
 # (`vy lib/swift_struct.py check`, then `vy lib/swift_struct.py accept`); if the file changes, Struct uses Python.
 section: [SUPPLY = , PARALLEL_MODELS = ]
-accepted_hash: e7393ce55c58d739cb0b8508921f4846afe1c7bfccc915990a6d3c58bdb58774
-accepted_note: 2026-12-24 10:28 after check passed
+accepted_hash: d7d62ac7cfebdbbfaa9b61bb3b8a5218e4d45e1e616d9df01f4e6d7dede5df2e
+accepted_note: 2026-12-25 12:41 after check passed
 # The Julia and Rust ports, used when asked for by name (Struct(yml, swift='julia'), tools/arch_run.py --engine rust).
 # accepted: as accepted_hash, per port (`vy lib/swift_struct.py check --port julia`, then `accept --port julia`).
 # serve: one process answers every request on stdin (Julia's start is slow); image: used while newer than the sources.
@@ -34,7 +34,7 @@ ports:
     build: [cargo, build, --release]
     binaries: [target/release/archsim_run, target/release/tp_rust]    # Arch Sim, and its timing part (lib/tp_swift.py)
     sources: [Cargo.toml, 'src/**/*.rs']
-accepted_julia: e7393ce55c58d739cb0b8508921f4846afe1c7bfccc915990a6d3c58bdb58774   # 2026-12-24 10:28 after check passed
-accepted_rust: e7393ce55c58d739cb0b8508921f4846afe1c7bfccc915990a6d3c58bdb58774   # 2026-12-24 10:28 after check passed
+accepted_julia: d7d62ac7cfebdbbfaa9b61bb3b8a5218e4d45e1e616d9df01f4e6d7dede5df2e   # 2026-12-25 12:41 after check passed
+accepted_rust: d7d62ac7cfebdbbfaa9b61bb3b8a5218e4d45e1e616d9df01f4e6d7dede5df2e   # 2026-12-25 12:41 after check passed
 simlib: /home/martin/IC_Design/Testbenches/NgSpice/SimLib  # where `check` looks for structural YAML files (dsp/)
 check_periods: 200                                          # periods of random inputs per netlist in `check`

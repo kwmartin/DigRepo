@@ -1,0 +1,324 @@
+program: lib/glbls.py
+analyzed: '2026-12-25'
+machine: g23
+model: sonnet
+source: 62c51393ea09
+complete: true
+overview: |-
+  This file is a module (a Python file that other code can import) named lib/glbls.py.
+  It takes in file paths, data, Python file names and names of its global variables (module-level variables).
+  It reads and writes plain text and YAML (a text format for structured data) files.
+  It can load a Python file as a module, and read or set a global variable through simple lock flags. The setting function, wrt, fails as written.
+  It can save a variable's current value back into a source file, and reload the module.
+  It gives out file contents, loaded data, modules, variable values and updated files.
+overview_check: c23b1457283e
+lines:
+  1: setup
+  12: PrettySafeLoader
+  15: PrettySafeLoader.construct_python_tuple
+  18: setup#2
+  36: NoAliasDumper
+  37: NoAliasDumper.ignore_aliases
+  40: NonAliasingRTRepresenter
+  41: NonAliasingRTRepresenter.ignore_aliases
+  44: setup#3
+  53: wrt
+  67: rd
+  81: imprt_fl
+  90: setup#4
+  92: wrt_wth_lck
+  107: rd_yml
+  112: wrt_yml
+  124: flow_list
+  132: wrt_file
+  136: rd_file
+  143: sv2glbls
+  144: sv2glbls/1
+  151: sv2glbls/2
+  179: sv2glbls/3
+  209: rfsh_glbls
+  225: setup#5
+tasks:
+  setup:
+    lines: 1-10
+    hash: a534431c0d1d
+    summary: Imports the libraries for paths, patterns, YAML and module loading.
+    check: 4d9abaf52c3e
+    text: |-
+      The code imports os and sys (operating system and interpreter tools) and importlib (tools for importing modules; it is imported twice).
+      Path represents file paths. re handles regular expressions (text patterns).
+      yaml is the PyYAML library for YAML, a text format for structured data. It is used for the custom loader and dumper.
+      ruyaml is a second YAML library. Its YAML class and RoundTripRepresenter (the part that turns Python objects into YAML items) are used for writing YAML.
+      Enum is a base class for named constants.
+      os, the bare name ruyaml and Enum are not used directly in the code shown.
+  PrettySafeLoader:
+    lines: 12-16
+    hash: 5aa5865e8f58
+    summary: A YAML loader that can also build Python tuples.
+    check: ddb4c3c99733
+    text: |-
+      A loader is an object that reads YAML text and builds Python objects.
+      PrettySafeLoader is a subclass (a specialised version) of CSafeLoader, the faster reader written in the C language, when PyYAML has it. Otherwise it is based on SafeLoader. "Safe" loaders build only a limited set of object types.
+      According to the comment, both give the same results on the project's files, and the C one is about 6 times faster.
+      It has one method, construct_python_tuple. Later setup code registers that method and changes how true and false words are recognised.
+      rd_yml uses this class.
+  PrettySafeLoader.construct_python_tuple:
+    lines: 15-16
+    hash: 56b3591b186f
+    summary: Turns a YAML sequence marked as a tuple into a tuple.
+    check: 22775f05fd00
+    text: |-
+      The input is node, the parsed form of one YAML item.
+      The method reads the node as a sequence (an ordered list of items) using construct_sequence.
+      It converts that result to a tuple (a list that cannot be changed) and returns it.
+      This lets the loader keep tuples as tuples.
+  setup#2:
+    lines: 18-34
+    hash: 6a2673dcbd1a
+    summary: Adds tuple support to the loader and narrows what counts as boolean.
+    check: efe2d467f204
+    text: |-
+      The first statement registers construct_python_tuple for the tag python/tuple. A tag is a label in YAML that states an item's type.
+      By default, the loader follows YAML version 1.1. There, words such as on, off, yes and no become booleans (True or False).
+      The comment says this silently changed real pin or net names (names of circuit connections) such as "ON" and "OFF".
+      An implicit resolver is a rule that guesses the type of an untagged value from its text.
+      The code builds a new rule table for PrettySafeLoader without any boolean rules.
+      It then adds one boolean rule that matches only true, True, TRUE, false, False and FALSE. The rule is checked for values starting with t, T, f or F.
+      rd_yml gets this behaviour.
+  NoAliasDumper:
+    lines: 36-38
+    hash: 5fe443733e68
+    summary: A YAML writer that never uses anchors or aliases.
+    check: c3932e6505d7
+    text: |-
+      A dumper is an object that writes Python objects as YAML text.
+      An anchor is a YAML label on an item. An alias is a later reference back to that label.
+      NoAliasDumper is a subclass (a specialised version) of PyYAML's SafeDumper.
+      It overrides one method, ignore_aliases, so that repeated objects are written out in full each time.
+      No other code shown here uses this class.
+  NoAliasDumper.ignore_aliases:
+    lines: 37-38
+    hash: 60285e8abac1
+    summary: Always says to skip aliases.
+    check: 6817db1fcf50
+    text: |-
+      The input is data, the object being represented.
+      The method returns True for every object.
+      So ruyaml writes repeated objects out in full instead of referring back to them.
+  NonAliasingRTRepresenter:
+    lines: 40-42
+    hash: a749550daa22
+    summary: A ruyaml representer that never uses aliases.
+    check: a728a99240b4
+    text: |-
+      A representer turns Python objects into YAML items before they are written.
+      An alias is a YAML reference back to an item written earlier.
+      NonAliasingRTRepresenter is a subclass (a specialised version) of RoundTripRepresenter. "Round trip" is ruyaml's mode that keeps layout details.
+      Its one method, ignore_aliases, makes repeated objects appear in full.
+      wrt_yml uses this class.
+  NonAliasingRTRepresenter.ignore_aliases:
+    lines: 41-42
+    hash: 60285e8abac1
+    summary: Always says to skip aliases.
+    check: 6817db1fcf50
+    text: |-
+      The input is data, the object being represented.
+      The method returns True for every object.
+      So ruyaml writes repeated objects out in full instead of referring back to them.
+  setup#3:
+    lines: 44-51
+    hash: 60884b9b301d
+    summary: Sets directory paths, two lock flags and a password file path.
+    check: b22f7cf75d00
+    text: |-
+      INSTALL_DIR is the folder two levels up from this file, after resolve() turns the file path into a full, real path.
+      PROJECT_ROOT is the same folder.
+      XSCHEM_BASE is the .xschem folder in the user's home directory. expanduser() replaces the ~ sign with that home directory.
+      lck1 and lck2 start at 0. They are flags used as locks (markers meaning "busy") by wrt and rd.
+      mstrPwFile is a fixed path, as text, to a file named masterPw.yaml.
+      The other code shown does not use these paths.
+  wrt:
+    lines: 53-65
+    hash: 5cbcc31d17de
+    summary: Meant to set a global variable under locks, but fails.
+    check: 5f08406bfbe7
+    text: |-
+      The inputs are var, the name of a global variable, and val, its new value.
+      The intent is to wait for the locks, take them, store val under that name, and release them.
+      The first loop tests lck1 or ky. The function assigns ky later and does not declare it global, so Python treats ky as local (private to this call).
+      If lck1 is 0, Python goes on to read ky, which has no value yet. This raises UnboundLocalError (an error for using a local variable too early).
+      If lck1 is not 0, the loop keeps running while it stays that way, without reading ky. Once lck1 becomes 0, the same error occurs.
+      So the assignment to the global variable is never reached.
+      There is no return value.
+  rd:
+    lines: 67-79
+    hash: 06862dcaf044
+    summary: Returns a global variable's value, guarded by two lock flags.
+    check: 333dd5e6a929
+    text: |-
+      The input is var, the name of a global variable.
+      The function waits in a loop while lck1 is set, then sets it to 1.
+      It does the same with lck2.
+      It looks up the name in globals() (the dictionary of module-level variables) and keeps the value.
+      It sets both flags back to 0 and returns the value.
+      An unknown name raises KeyError (a missing-key error), and the flags then stay set.
+      These flags are plain variables. Two threads (parallel flows of execution) could both pass the test before either sets the flag.
+  imprt_fl:
+    lines: 81-88
+    hash: 2d0a7e277956
+    summary: Loads a Python file as a module and returns it.
+    check: 20f7d2e9eb75
+    text: |-
+      The inputs are flnm, the path of a Python file, and nm, a name to register it under.
+      The module's own name is taken from the file name without its extension.
+      The function builds a spec (a description of how to load the module) from that name and path.
+      It creates an empty module object from the spec.
+      It stores the object in sys.modules (Python's table of loaded modules) under nm.
+      It then runs the file's code inside the module and returns the module.
+  setup#4:
+    lines: 90-90
+    hash: 6dbeb5ec82f5
+    summary: Imports the file locking library.
+    check: 6dbb2cf52c86
+    text: |-
+      fcntl is a standard library module for low-level file control on Unix-like systems such as Linux.
+      wrt_wth_lck uses it to lock a file while writing.
+  wrt_wth_lck:
+    lines: 92-105
+    hash: ce24c842ed18
+    summary: Replaces a file's contents while holding an exclusive file lock.
+    check: 773578d012d9
+    text: |-
+      The inputs are flnm, a file path, and data, the text to write.
+      The file is opened in append mode, which creates it if needed and does not empty it on opening.
+      The function waits for an exclusive lock (only one holder at a time) using flock.
+      It moves to the start, empties the file and writes data.
+      It then releases the lock, and the file closes. The final aa=0 has no effect.
+      The lock only holds back programs that also ask for it.
+      The written text may still be in Python's buffer (temporary memory) at unlock time. It can then reach the file after the lock is released.
+  rd_yml:
+    lines: 107-110
+    hash: c4a1f5b0129d
+    summary: Reads a YAML file into Python objects.
+    check: 716bca1354e5
+    text: |-
+      The input is flnm, the path of a YAML file.
+      The file is opened for reading.
+      yaml.load parses it with PrettySafeLoader, so tuples are supported and only true or false words become booleans.
+      The resulting object is returned, often a dictionary.
+  wrt_yml:
+    lines: 112-121
+    hash: 6c619533db53
+    summary: Writes data to a YAML file with a set layout.
+    check: e00e71b9fa2b
+    text: |-
+      The inputs are flnm, a file path, and data, the object to save.
+      A ruyaml YAML writer is created. Its local name, yaml, hides the PyYAML library inside this function.
+      It is set to block style (one item per line, shown by indentation).
+      Indentation is set to 4 for mappings (key and value pairs) and sequences (lists), with an offset of 2 for the list dash.
+      The comment says this layout is tuned to what "nyml" accepts; the code shown does not define nyml.
+      NonAliasingRTRepresenter is set so repeated objects are written in full.
+      The opening document marker (---) is turned off.
+      The file is overwritten with the YAML text, without a file lock.
+  flow_list:
+    lines: 124-129
+    hash: 94e102fbb309
+    summary: Makes a list that is written inline in YAML.
+    check: 41ebb56dd515
+    text: |-
+      The input is lst, a list or other sequence.
+      The function copies it into a CommentedSeq, ruyaml's list type that can carry layout settings.
+      It sets flow style, which means the inline form [a, b, ...].
+      It returns the new sequence, so ruyaml writes it on one line style even when the rest uses block style (one item per line).
+  wrt_file:
+    lines: 132-134
+    hash: 1e259c33cf3e
+    summary: Writes text to a file using the locked writer.
+    check: 9ec7d383c3f6
+    text: |-
+      The inputs are flnm, a file path, and data, the text.
+      It passes both to wrt_wth_lck, which replaces the file's contents under a file lock.
+      The final aa=0 has no effect. Nothing is returned.
+  rd_file:
+    lines: 136-141
+    hash: a5f55d239aa1
+    summary: Reads a whole text file without trailing whitespace.
+    check: 4dbcdb128a2a
+    text: |-
+      The input is flnm, a file path.
+      The file is opened for reading, and the position is set to the start.
+      The whole content is read.
+      rstrip() removes spaces and blank lines from the end.
+      The resulting text is returned.
+  sv2glbls:
+    lines: 143-207
+    hash: 0c98f2884a79
+    summary: Saves a global variable's current value into a source file.
+    check: f955925c0b09
+    text: |-
+      The input is var_name, a global variable name, optionally with a prefix such as glbls.
+      The purpose is to keep the value after the program ends.
+      The output is a rewritten runtime_state.py or glbls.py, and nothing is returned.
+      Part 1 cleans the name and fetches the value.
+      Part 2 handles two runtime variables, saved in runtime_state.py, and then returns.
+      Part 3 handles all other variables, saved in glbls.py itself.
+  sv2glbls/1:
+    lines: 143-149
+    hash: e0bedda555f4
+    summary: Cleans the variable name and gets its current value.
+    check: 6e4ae31d5bb1
+    text: |-
+      The function takes var_name. Its docstring (built-in description) says it saves the in-memory value into lib/glbls.py, though part 2 uses another file for some names.
+      It imports ast under the name _ast. ast reads Python source into an AST (abstract syntax tree), a structured form of the code.
+      If var_name contains a dot, only the text after the last dot is kept.
+      It reads the value from this module's globals() (the dictionary of module-level variables) into val.
+      An unknown name raises KeyError (a missing-key error).
+  sv2glbls/2:
+    lines: 151-177
+    hash: d6f6714c62ae
+    summary: Saves the two runtime variables into runtime_state.py.
+    check: ea6e5fbccbfe
+    text: |-
+      This applies only to supply_meas_results and supply_meas_window. The comment says an untracked file keeps "gupf" clean; the code does not define gupf.
+      The file is runtime_state.py, in the same folder as this file. It is read if it exists; otherwise the text is empty.
+      The text is split into lines, giving an empty list for empty text. It is also parsed into a syntax tree (using pass, a do-nothing statement, if empty).
+      The code checks top-level statements for the first plain or annotated (type-labelled) assignment to var_name. It records that statement's first and last lines, counting from 0, and stops.
+      It builds the text "name = value", using repr (the code-like text form of the value).
+      If an assignment was found, all its lines are replaced by this one line. Otherwise the line is added at the end.
+      The lines are joined, written with wrt_file, and the function returns.
+  sv2glbls/3:
+    lines: 179-207
+    hash: 57ccb3eb9aaf
+    summary: Saves any other variable into glbls.py itself.
+    check: b78f058ad70b
+    text: |-
+      The full path of this file is found, and the file is read, split into lines and parsed into a syntax tree (a structured form of the code).
+      The top-level statements are searched for the first plain or annotated (type-labelled) assignment to var_name.
+      Its first and last line numbers, counted from 0, are recorded, and the search stops.
+      A new line "name = value" is built using repr (the code-like text form of the value).
+      If an assignment was found, all its lines are replaced by the new line.
+      If not, the new line is inserted before the first line that starts with __all__, ignoring surrounding spaces.
+      If there is no such line, it is added at the end.
+      The lines are joined and written back with wrt_file.
+  rfsh_glbls:
+    lines: 209-223
+    hash: 3a6a781a688f
+    summary: Reloads saved state files, then this module.
+    check: 0b0770c000a9
+    text: |-
+      There are no inputs and no return value. The aim is to make values in memory match the files.
+      To reload a module means to run its file again.
+      First, lib.node_states_persist and lib.runtime_state are reloaded, but only if they are already in sys.modules (the table of loaded modules).
+      Then this module itself is reloaded, which also resets lck1 and lck2 to 0.
+      The docstring (built-in description) says this order matters because this module imports values from those files. Otherwise it would pick up their old values.
+      No such import line appears in the source shown.
+  setup#5:
+    lines: 225-225
+    hash: 1a7c638a387a
+    summary: Lists the names exported by a wildcard import.
+    check: 5f51f0b7b045
+    text: |-
+      __all__ is the list of names that "from module import *" brings in.
+      It names imprt_fl, rd_yml, wrt_yml, wrt_wth_lck, wrt_file and rd_file.
+      Other functions, such as sv2glbls and rfsh_glbls, are left out of that kind of import.
+      sv2glbls also uses this line as the place before which it inserts new variables.

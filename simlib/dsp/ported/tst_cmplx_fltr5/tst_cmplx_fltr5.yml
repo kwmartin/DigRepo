@@ -25,19 +25,19 @@ outputs:
 cells:
   CMPLX_FLTR5: {sym: km_lib/sym/CMPLX_FLTR5.sym, file: cmplx_fltr5.yml, state: True}
   TI_LO: {sym: diglib28/sym/TI_LO.sym, model: tilo}
-  OUT_BUS24: {sym: km_lib/sym/OUT_BUS24.sym, model: rec, state: True}
+  OUT_BUS24F: {sym: km_lib/sym/OUT_BUS24F.sym, model: rec, state: True}
 instances:
   - {name: DUT, cell: CMPLX_FLTR5, level: 0, pins: {"XR": "XR[19:0]", "XQ": "XQ[19:0]", "RCOEF": "RCOEF[19:0]", "QCOEF": "QCOEF[19:0]", "INITK": "INITK", "INIT": "INIT", "CLK": "CLK", "X0R": "X0R[19:0]", "X0Q": "X0Q[19:0]", "X1R": "X1R[19:0]", "X1Q": "X1Q[19:0]", "X2R": "X2R[19:0]", "X2Q": "X2Q[19:0]", "X3R": "X3R[19:0]", "X3Q": "X3Q[19:0]", "X4R": "X4R[19:0]", "X4Q": "X4Q[19:0]", "X5R": "X5R[19:0]", "X5Q": "X5Q[19:0]"}}
   - {name: TILO_Z, cell: TI_LO, level: 1, pins: {"OUT": "Z"}}
-  - {name: BS24_0, cell: OUT_BUS24, level: 0, pins: {"BS": "{Z, Z, Z, Z, X0R[19:0]}", "DAT_BS": "DATA_0[23:0]", "CLK": "CLK"}}
-  - {name: BS24_1, cell: OUT_BUS24, level: 0, pins: {"BS": "{Z, Z, Z, Z, X0Q[19:0]}", "DAT_BS": "DATA_1[23:0]", "CLK": "CLK"}}
-  - {name: BS24_2, cell: OUT_BUS24, level: 0, pins: {"BS": "{Z, Z, Z, Z, X1R[19:0]}", "DAT_BS": "DATA_2[23:0]", "CLK": "CLK"}}
-  - {name: BS24_3, cell: OUT_BUS24, level: 0, pins: {"BS": "{Z, Z, Z, Z, X1Q[19:0]}", "DAT_BS": "DATA_3[23:0]", "CLK": "CLK"}}
-  - {name: BS24_4, cell: OUT_BUS24, level: 0, pins: {"BS": "{Z, Z, Z, Z, X2R[19:0]}", "DAT_BS": "DATA_4[23:0]", "CLK": "CLK"}}
-  - {name: BS24_5, cell: OUT_BUS24, level: 0, pins: {"BS": "{Z, Z, Z, Z, X2Q[19:0]}", "DAT_BS": "DATA_5[23:0]", "CLK": "CLK"}}
-  - {name: BS24_6, cell: OUT_BUS24, level: 0, pins: {"BS": "{Z, Z, Z, Z, X3R[19:0]}", "DAT_BS": "DATA_6[23:0]", "CLK": "CLK"}}
-  - {name: BS24_7, cell: OUT_BUS24, level: 0, pins: {"BS": "{Z, Z, Z, Z, X3Q[19:0]}", "DAT_BS": "DATA_7[23:0]", "CLK": "CLK"}}
-  - {name: BS24_8, cell: OUT_BUS24, level: 0, pins: {"BS": "{Z, Z, Z, Z, X4R[19:0]}", "DAT_BS": "DATA_8[23:0]", "CLK": "CLK"}}
-  - {name: BS24_9, cell: OUT_BUS24, level: 0, pins: {"BS": "{Z, Z, Z, Z, X4Q[19:0]}", "DAT_BS": "DATA_9[23:0]", "CLK": "CLK"}}
-  - {name: BS24_10, cell: OUT_BUS24, level: 0, pins: {"BS": "{Z, Z, Z, Z, X5R[19:0]}", "DAT_BS": "DATA_10[23:0]", "CLK": "CLK"}}
-  - {name: BS24_11, cell: OUT_BUS24, level: 0, pins: {"BS": "{Z, Z, Z, Z, X5Q[19:0]}", "DAT_BS": "DATA_11[23:0]", "CLK": "CLK"}}
+  - {name: BS24_0, cell: OUT_BUS24F, level: 0, pins: {"BS": "{Z, Z, Z, Z, X0R[19:0]}", "DAT_BS": "DATA_0[23:0]", "CLK": "CLK"}}
+  - {name: BS24_1, cell: OUT_BUS24F, level: 0, pins: {"BS": "{Z, Z, Z, Z, X0Q[19:0]}", "DAT_BS": "DATA_1[23:0]", "CLK": "CLK"}}
+  - {name: BS24_2, cell: OUT_BUS24F, level: 0, pins: {"BS": "{Z, Z, Z, Z, X1R[19:0]}", "DAT_BS": "DATA_2[23:0]", "CLK": "CLK"}}
+  - {name: BS24_3, cell: OUT_BUS24F, level: 0, pins: {"BS": "{Z, Z, Z, Z, X1Q[19:0]}", "DAT_BS": "DATA_3[23:0]", "CLK": "CLK"}}
+  - {name: BS24_4, cell: OUT_BUS24F, level: 0, pins: {"BS": "{Z, Z, Z, Z, X2R[19:0]}", "DAT_BS": "DATA_4[23:0]", "CLK": "CLK"}}
+  - {name: BS24_5, cell: OUT_BUS24F, level: 0, pins: {"BS": "{Z, Z, Z, Z, X2Q[19:0]}", "DAT_BS": "DATA_5[23:0]", "CLK": "CLK"}}
+  - {name: BS24_6, cell: OUT_BUS24F, level: 0, pins: {"BS": "{Z, Z, Z, Z, X3R[19:0]}", "DAT_BS": "DATA_6[23:0]", "CLK": "CLK"}}
+  - {name: BS24_7, cell: OUT_BUS24F, level: 0, pins: {"BS": "{Z, Z, Z, Z, X3Q[19:0]}", "DAT_BS": "DATA_7[23:0]", "CLK": "CLK"}}
+  - {name: BS24_8, cell: OUT_BUS24F, level: 0, pins: {"BS": "{Z, Z, Z, Z, X4R[19:0]}", "DAT_BS": "DATA_8[23:0]", "CLK": "CLK"}}
+  - {name: BS24_9, cell: OUT_BUS24F, level: 0, pins: {"BS": "{Z, Z, Z, Z, X4Q[19:0]}", "DAT_BS": "DATA_9[23:0]", "CLK": "CLK"}}
+  - {name: BS24_10, cell: OUT_BUS24F, level: 0, pins: {"BS": "{Z, Z, Z, Z, X5R[19:0]}", "DAT_BS": "DATA_10[23:0]", "CLK": "CLK"}}
+  - {name: BS24_11, cell: OUT_BUS24F, level: 0, pins: {"BS": "{Z, Z, Z, Z, X5Q[19:0]}", "DAT_BS": "DATA_11[23:0]", "CLK": "CLK"}}

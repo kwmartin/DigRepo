@@ -157,9 +157,10 @@ Decisions by the designer are quoted or summarized with the date they were made.
 
 - Five files of simlib/obfuscation/ begin with "CONFIDENTIAL — do not distribute this file": build_obfuscate.sh, setup_obfuscate.py,
   src/enc_dec.c, src/enc_dec.pyx and src/obfsc_decrypt_server.py. They are now excluded in sync/manifest.yaml; they stay in SimLib.
-- The snapshots published on GitHub before this date still hold them.
+- The snapshots first published on GitHub, before this date, held them; they are gone from GitHub (last point below).
 - simlib/obfuscation/src/fifo_transfer/ (consumer and provider, .pyx and .c, marked "CONFIDENTIAL — distribute only the compiled .so")
   is excluded too; it stays in SimLib.
 - README_OBFUSCATE.md, the description of that folder, is taken out as well, so nothing of simlib/obfuscation/ is copied any more.
-- The published snapshots were replaced on 2026-12-25 by ones without the nine files. A second replacement, also without
-  README_OBFUSCATE.md, is prepared: refs/snapshots/replacement2 on g23.
+- The published snapshots were replaced twice on 2026-12-25: first by ones without the nine files, then by ones also without
+  README_OBFUSCATE.md (last snapshot acfe4fd). The GitHub repository was deleted and created again the same day, so the old
+  snapshots can no longer be reached there; clones made before that still hold the files.

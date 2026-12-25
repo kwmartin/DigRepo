@@ -1,0 +1,71 @@
+program: tools/plot_fft.py
+analyzed: '2026-12-25'
+machine: g23
+model: sonnet
+source: 9cd067f72368
+complete: true
+overview: |-
+  The program takes a job file in YAML (a plain-text format for structured settings). The job lists simulation cases and the settings of one shared plot.
+  Each case uses a netlist (a description of a circuit's parts and connections) and a stimulus (the input values applied over time).
+  The program simulates each case and records the output nets (named signals in the circuit). The recorded sequence is treated as the impulse response (the output after a brief input pulse).
+  It computes the FFT (Fast Fourier Transform, which splits a signal into frequencies) of each response.
+  It draws all the curves on one plot, in dB (decibels, a logarithmic scale of size), and prints each curve's peak.
+  It can also save the plot as a PNG image file and each response as a text file.
+overview_check: edb735f80db8
+lines:
+  1: setup
+  35: simulate
+  56: main
+  98: setup#2
+tasks:
+  setup:
+    lines: 1-32
+    hash: 4389e0ed7d51
+    summary: Imports libraries and simulator tools, and defines the curve colours.
+    check: 9f399f94a75f
+    text: |-
+      The text at the top of the file is its docstring (built-in documentation). It describes the job file and the command line. `main` uses its first paragraph as the help description.
+      `argparse` reads command-line options, `sys` sets the module search path, and `Path` handles files.
+      `numpy` (numerical arrays) computes the FFT and dB values. `yaml` reads YAML files. `matplotlib.pyplot` draws the plot.
+      The folders `lib` and `tools` are put at the front of the module search path. These are relative paths, so the program should be run from the repository root (the project's top folder).
+      `Struct`, the netlist simulator, and `build_seq`, which builds the stimulus sequence, are then imported for `simulate`.
+      `COLORS` lists eight colour codes. `main` uses them for cases that name no colour.
+  simulate:
+    lines: 35-53
+    hash: eeb6e9560aca
+    summary: Simulates one case and returns its impulse response as a list.
+    check: effb63e4f174
+    text: |-
+      Inputs are one `case`, the whole `job` (for defaults) and `engine`, the choice of simulator version.
+      If the case or job names a `stim` file, that YAML file is read. The case's entry takes priority. Otherwise the stimulus is built from the case's own `periods`, `fixed`, `init` and `events` keys.
+      If the case has `inputs` (input-pin values), they are merged into the stimulus `fixed` values and override matching pins.
+      The `nets` and `netlist` come from the case if present, else from the job.
+      A `Struct` simulator is created, with `engine` passed as its `swift` setting.
+      It runs the sequence made by `build_seq` and saves the `real` net, plus the `imag` (imaginary) net if one is listed.
+      Each saved row is read as a signed number (it can be negative) and converted to a float. This gives the list `h`.
+      With an `imag` net, each value becomes a complex number: real part plus `j` (the square root of -1) times the imaginary part.
+      If `normalize` (from the case, else the job) is set and not zero, every value is divided by it. This lets the plot show gain relative to the input pulse size. The list is returned.
+  main:
+    lines: 56-95
+    hash: 0d5df434994b
+    summary: Reads the job, simulates every case, and plots the frequency responses.
+    check: 303821042fbf
+    text: |-
+      The command line gives the job file and the options `--engine`, `--png` and `--no-show`.
+      The job YAML is loaded. `swift` becomes True and `python` becomes False. With no `--engine`, the value is None, leaving the choice to the simulator.
+      One figure is created. For each case, `simulate` returns the response `h`, and the case gets its `name` or a default such as `case0`.
+      The FFT size of `h` is converted to dB as 20 times log10. A tiny added value, 1e-60, avoids taking the log of zero. The FFT is not divided by the length N.
+      The curve is plotted against frequency in cycles per sample, from 0 up to just below 1. Its colour and label come from the case, else from `COLORS` (repeating) and the name.
+      The length, peak level and peak frequency are printed.
+      If the job has `data_dir`, the response is written to a text file named from the job file and case name. Complex values get two columns (real, imaginary) and real values get one.
+      The title, axis labels, optional `ylim` (vertical limits), grid and legend are then set.
+      The figure is saved if `--png` or the job's `png` gives a file name; `--png` takes priority.
+      Finally the plot window is shown, or with `--no-show` the figure is just closed.
+  setup#2:
+    lines: 98-99
+    hash: abf59c67b9f1
+    summary: Runs `main` when the file is executed as a script.
+    check: da19f7ded9ee
+    text: |-
+      The check `__name__ == '__main__'` is true only when the file is run directly, not imported.
+      In that case `main` is called, which does all the work of the program.

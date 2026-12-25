@@ -1,31 +1,30 @@
 program: tools/tp_ports_check.py
-analyzed: '2026-12-22'
-machine: g22
+analyzed: '2026-12-25'
+machine: g23
 model: sonnet
-source: 6f1657e957ee
+source: d9c4aa0d6336
 complete: true
 overview: |-
-  The program takes a netlist file (a description of a circuit's parts and wiring) and a bench file (the test setup). Options choose the ports, the request file and the number of periods (clock cycles).
-  A port is a rewrite of the simulator in another language, here Julia or Rust. Each port runs as a separate process.
-  Its timing and power results are compared with one Python reference (the trusted result). Its F3 values (the code does not expand "F3") are compared with one run of Struct, a second reference model.
-  Numbers are compared with a relative tolerance of 1e-9, meaning a difference of about one part in a billion is allowed. Ports with change output also have their net (wire) value changes compared.
-  Saved Python results are reused unless the settings or a recorded input file changed, or a rerun is forced.
-  The program reports differences. It exits with code 1 on any difference, and 2 on an outdated request file or a missing binary (compiled program).
-overview_check: bf3e1f9e683c
+  The program takes a netlist (a circuit's parts and connections) and a bench file (the test setup). It also takes a saved request file, which is the input for the ports.
+  A port is a version of the simulator written in another language, here Julia or Rust.
+  It gets one Python reference, either saved from an earlier run or computed now. The reference includes results from Struct, a second Python model, for a value called F3.
+  It runs each chosen port as a separate program and compares the port's results with the reference. Net changes (changes of signal values) are compared too, for ports set up to write them.
+  It prints timings, differences and a summary. It returns exit code (the number a program hands back when it ends) 0 if all ports pass, 1 for a failure or difference, and 2 for a stale (out-of-date) request or a port ending with code 2, such as a missing program file.
+overview_check: e62932d15377
 lines:
   1: setup
   2: setup/1
   35: setup/2
-  50: port_result
-  75: setup#2
-  78: _audit
-  93: setup#3
-  101: _sha
-  109: _manifest
-  122: _key
-  126: _saved_reference
-  142: changes_view
-  148: run_port
+  51: port_result
+  76: setup#2
+  79: _audit
+  94: setup#3
+  102: _sha
+  110: _manifest
+  123: _key
+  127: _saved_reference
+  143: changes_view
+  149: run_port
   167: main
   168: main/1
   199: main/2
@@ -33,42 +32,41 @@ lines:
   259: setup#4
 tasks:
   setup:
-    lines: 1-47
-    hash: 588fcb7d7829
-    summary: Documents the tool, loads its imports and reads its settings file.
-    check: 9321d51d6423
+    lines: 1-48
+    hash: fdc6696fd238
+    summary: Documents the tool, imports helpers and loads its settings.
+    check: 442b959df9e7
     text: |-
-      This top part takes no function inputs. It uses the script's own location and a YAML file (a text format for settings) with the same name.
-      Its purpose is to explain the tool and prepare what the later code needs.
-      It produces the imported modules, the project root path, a text-filling helper, and the settings for messages and ports.
-      The first section holds the description and the standard imports. The second section sets the search paths, imports the project modules and loads the settings.
+      The opening docstring (a description string at the top of a file) explains the purpose, command line and exit codes.
+      The script imports standard Python modules and the `yaml` library. YAML is a text format for settings.
+      It adds the project's `lib` and `tools` folders to the import search path. It then imports the project's simulator, netlist and comparison code.
+      Finally it loads its own YAML file. That file supplies the message templates (`MSG`) and port definitions (`PORTS`) used by `run_port` and `main`.
   setup/1:
     lines: 1-33
-    hash: 4565de3071ca
-    summary: Describes the tool's use and imports general-purpose modules.
-    check: 952f1cd38a32
+    hash: 9b006b9c865b
+    summary: Describes the tool and imports general-purpose modules.
+    check: 860acb7d898a
     text: |-
-      Line 1 is a shebang (a first line naming the program that runs the script). It selects `python3`.
-      Lines 2-29 are the docstring (a built-in description). It says the tool replaces two separate checkers, so that one Python reference serves all ports.
-      It gives the command line. `--periods N` limits the run to the first N periods. The default is 274, and 0 means all.
-      The request file (the input the ports read) must match the netlist, bench and period count.
-      It explains that Python runs again only when needed, using SHA-256 fingerprints (short values that change when a file's content changes).
-      It also describes the net change files and the exit codes.
-      Lines 30-33 import standard modules for options, dates, hashing, JSON (a text data format), files, saved objects, processes and time. They also import `Path`, `Template` and `yaml`.
+      The first line lets the system run the file with `python3`.
+      The docstring says the tool compares the Julia and Rust ports with one Python reference and one Struct F3 reference. Numbers are compared at relative tolerance 1e-9, meaning a difference of about one part in a billion is allowed.
+      It gives the command line. `--ports` picks ports, `--in` names the request file, and `--periods` limits how many periods (time steps of the bench) are checked.
+      It explains that the Python results are saved and reused while the files they depend on stay unchanged. It checks this with SHA-256 fingerprints (short codes computed from file contents). `--rerun-python` forces a new run.
+      It also describes the net-change files and exit codes.
+      The imports cover command-line parsing, dates, fingerprints, JSON (a text data format), environment access, pickle (Python's format for saving objects), running programs, timing, file paths, text templates and YAML.
   setup/2:
-    lines: 35-47
-    hash: 05fb12809809
-    summary: Imports project modules and loads the message and port settings.
-    check: 573393c85007
+    lines: 35-48
+    hash: 53ccbbd86fac
+    summary: Sets the import path, imports project code and loads settings.
+    check: 6c330ed55193
     text: |-
       `ROOT` is the folder two levels above this file's full path.
-      The `lib` and `tools` folders under it are put at the front of Python's module search path. This lets the project modules be imported.
-      The imports bring in `tp_swift`, functions from `tp_run`, `CFG`, `Flat`, `TimedSim`, `INPUTS_NODE` and `Struct`.
-      `setTmplt` is a small function. It fills the `$name` placeholders in a text with values from a dictionary, and fails if a value is missing.
-      `Y` holds the contents of the YAML file that has the script's name with a `.yaml` ending.
-      `MSG` is its message texts. `PORTS` is its settings for each port.
+      Its `lib` and `tools` folders are put at the front of the module search path, so the project modules can be imported.
+      The imports bring in `swift_struct`, `tp_swift`, `load_cfg`, `python_loop`, `read_bench`, `async_rise_periods`, `CFG`, `Flat`, `TimedSim`, `INPUTS_NODE` and `Struct`.
+      `setTmplt` is a small function that fills the `$` placeholders in a text template from a dictionary.
+      `Y` holds the settings loaded from the file with this script's name and the ending `.yaml`.
+      `MSG` is its set of messages. `PORTS` is its set of port definitions.
   port_result:
-    lines: 50-72
+    lines: 51-73
     hash: cd6698712e46
     summary: Converts a port's output into the Python result's structure and counts F3 mismatches.
     check: 2e014b84f74e
@@ -83,7 +81,7 @@ tasks:
       It returns a dictionary with the rebuilt results, late entries, `t_rows`, `outside`, the mismatch count and the separate list.
       This puts the port's results in the same shape as the Python ones, so they can be compared.
   setup#2:
-    lines: 75-75
+    lines: 76-76
     hash: 8062220b7ab4
     summary: Creates the switch and store for recording which files are read.
     check: e3763f2d6193
@@ -91,7 +89,7 @@ tasks:
       `_READS` starts as `None`, which means nothing is being recorded.
       When it is a set (a collection without duplicates), `_audit` adds to it the path of each file opened for reading.
   _audit:
-    lines: 78-90
+    lines: 79-91
     hash: 5abd91c79d6a
     summary: Records each file opened for reading while recording is on.
     check: 7510a70943ae
@@ -103,7 +101,7 @@ tasks:
       If there is no text mode, the low-level flags are checked, and write or read-write opens are skipped.
       Otherwise the full path is added to `_READS`. This gives the list of files the Python reference depends on.
   setup#3:
-    lines: 93-98
+    lines: 94-99
     hash: 6362c83b324e
     summary: Turns on file-open watching and lists the checker's own files.
     check: a92e77e40c5f
@@ -112,7 +110,7 @@ tasks:
       `_SELF` holds the full paths of this script and its `.yaml` settings file.
       Later code leaves these two out of the saved file list and the change check. They are not part of the reference, so editing them should not force Python to run again.
   _sha:
-    lines: 101-106
+    lines: 102-107
     hash: 3e16f461ae83
     summary: Returns a file's SHA-256 fingerprint, or None if unreadable.
     check: 120a99d23b4d
@@ -121,7 +119,7 @@ tasks:
       If reading raises an operating system error, such as for a missing file, it returns `None`.
       The fingerprints show later whether a file has changed.
   _manifest:
-    lines: 109-119
+    lines: 110-120
     hash: 2d17c7ee98e6
     summary: Lists the reference's input files with their fingerprints.
     check: a9c98ab56892
@@ -133,7 +131,7 @@ tasks:
       It returns a dictionary, in sorted path order, from each path to its `_sha` value.
       Outputs and caches are left out because they are results, not inputs.
   _key:
-    lines: 122-123
+    lines: 123-124
     hash: 6293ffc4dd2e
     summary: Builds the identity of a reference run.
     check: 7a6a7a8eb046
@@ -142,7 +140,7 @@ tasks:
       It returns a dictionary with the full netlist path, the full bench path and the period count.
       A saved result is reused only if this key matches.
   _saved_reference:
-    lines: 126-139
+    lines: 127-140
     hash: 68cab71cba70
     summary: Loads saved Python results if they are still valid.
     check: 54492b5c01d2
@@ -154,7 +152,7 @@ tasks:
       Third, its stored key must equal the current key.
       Fourth, each recorded file, except the checker's own, must still have the same fingerprint. The message names the first one that differs.
   changes_view:
-    lines: 142-145
+    lines: 143-146
     hash: 7fe1b7157068
     summary: Puts net changes into a form that ignores their order.
     check: 13e79180421e
@@ -164,46 +162,45 @@ tasks:
       It turns the events into a dictionary. The key is period, half (of the period) and net, and the value is the time in ps (picoseconds).
       Ports may list the changes within a half period in different orders, and a dictionary comparison ignores that order.
   run_port:
-    lines: 148-164
-    hash: 842d6aa733c7
-    summary: Runs one port as a separate process and returns its result.
-    check: f478213b3b42
+    lines: 149-164
+    hash: 87321a53ba1c
+    summary: Runs one port program and returns its exit code and output.
+    check: b39442149f93
     text: |-
-      Inputs are the port `name`, input file `inp`, output file `out` and an optional `changes` file.
-      It reads the port's settings and prepares the values that fill the command's placeholders.
-      If the port has a default binary, an environment variable (a named setting from the shell) can override its path. If that file is missing, it returns code 2 and a message.
-      It copies the environment, adds the port's variables and removes those listed in `env_drop`.
-      It fills in the command, adding the change-output arguments when `changes` is given.
-      If the program's full path does not exist, it looks for the same program name on `PATH` (the folders searched for programs). If none is found, the original path stays.
-      It runs the command in the port's working folder, if one is set.
-      It returns the exit code and the last 3000 characters of the normal output followed by the error output, trimmed of outer blank space.
+      It takes the port `name`, the input path `inp`, the output path `out` and an optional net-change path `changes`. It looks up the port's settings and prepares these paths as values for the command's placeholders.
+      If the settings have `bin_default`, the binary (compiled program file) path comes from the environment variable named by `bin_env`, or else from that default. An environment variable is a named setting passed to programs.
+      If that file does not exist, it returns code 2 and a "missing binary" message without running anything.
+      It copies the current environment, adds the port's `env` entries and removes those listed in `env_drop`.
+      It builds the command by filling the templates in `cmd`. When `changes` is given, it also adds `changes_args`.
+      `swift_struct.exe` then resolves the program name, the first word of the command, to the program to run.
+      The command runs in the port's `cwd` (working folder), if one is set, and its output is captured.
+      It returns the exit code and the last 3000 characters of the normal output followed by the error output, after trimming outer whitespace.
   main:
     lines: 167-256
-    hash: 1ac652b21520
-    summary: Checks each port's results against Python and Struct references, then returns an exit code.
-    check: fb78689c5def
+    hash: addd39aecd35
+    summary: Checks every chosen port against one Python reference.
+    check: 6dad5450fba2
     text: |-
-      Inputs are command-line arguments (`argv`) and an optional list of port names (`ports`). The arguments name a netlist file (circuit parts and wiring) and a bench file (test setup).
-      The purpose is to check that each port (a rewrite of the simulator in another language) agrees with the references (trusted results).
-      Outputs are printed messages, saved reference results when recomputed, and an exit code (a number reporting success or failure).
-      Part 1 reads the arguments and input files and rejects an outdated request file (the ports' input).
-      Part 2 reuses or recomputes the reference results.
-      Part 3 runs each port, compares its results, prints a summary and returns the code.
+      It takes optional command-line arguments `argv` and an optional list `ports`, which overrides the `--ports` option.
+      First it reads the arguments, netlist, bench and request, rejects a stale request, and looks for a saved reference.
+      Next it either reuses that reference or runs Python and Struct and saves the results.
+      Then it runs each port in turn, compares its results and net changes, and prints any differences.
+      Last it prints a summary and returns the exit code: 0, 1 or 2.
   main/1:
     lines: 167-198
-    hash: b828f5a7d939
-    summary: Reads the options and inputs, then rejects a request file that does not match.
-    check: b8c2278974b9
+    hash: 753caa7d34f4
+    summary: Reads the inputs, validates the request and looks for saved results.
+    check: bec05b7c59e2
     text: |-
-      An argument parser (a reader of command-line options) takes the netlist, the bench, `--ports`, `--in`, `--periods` and `--rerun-python`.
-      `--periods` is the number of clock cycles to check. Its default comes from the settings, and 0 means the whole bench.
-      Port names come from `ports` if given. Otherwise the `--ports` text is split at commas, dropping empty names. A total timer starts.
-      Recording of opened files begins, so the reference's inputs can be tracked.
-      The netlist is loaded into two models, `Flat` and `Struct` (the second reference model). `read_bench` gives the period value `per` and the input vectors `vecs` (input values, one entry per period). A nonzero period count shortens `vecs`.
-      The output folder is named after the circuit in lower case. The request file is the `--in` path, or `archtime_in.json` in that folder.
-      Recording pauses and the files seen so far are kept in `reads`. This is because the request is input for the ports, not for Python.
-      The request is read as JSON (a text data format).
-      Its period count, `per` value and number of leaves (the `leaves` list of the `Flat` model) must match. If any differs, a "stale" (outdated) message goes to the error output and the function returns 2.
+      It defines the command-line options and parses `argv`. The port names come from `ports` if given, otherwise from the comma-separated `--ports` text, skipping empty entries. It notes the start time.
+      It sets the global `_READS` to an empty set, which starts recording the files read.
+      It builds `f`, a `Flat` view of the netlist, and `s`, a `Struct` model with `swift=False` so the reference stays in Python.
+      `read_bench` returns `per` (the bench's period value) and `vecs` (the list of per-period inputs). A nonzero `--periods` keeps only that many from the start.
+      It sets the cell's output folder `odir`, named after the netlist in lower case. The request path is `--in`, or `archtime_in.json` in that folder.
+      Recording then stops and the set is kept in `reads`, because the request is input for the ports, not for Python.
+      It loads the request. If its period count, `per` or number of leaves (entries in `f.leaves`) differs, it prints a "stale" message to the error output and returns 2.
+      It names the saved-results file by period count and builds `key`, which identifies this reference run.
+      With `--rerun-python`, nothing is loaded and the reason is recorded. Otherwise `_saved_reference` returns the saved record or a reason it cannot be used. A record without net changes is also rejected.
   main/2:
     lines: 199-224
     hash: a2db960de0fb

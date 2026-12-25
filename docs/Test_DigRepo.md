@@ -78,13 +78,13 @@ Snapshots so far:
 
 | Snapshot | Made on | DigRepo commit | What was new |
 |---|---|---|---|
-| `06bf6c2` | 2026-12-23 | `2a380e7` | the first one |
-| `9413cb5` | 2026-12-23 | `907dbfe` | `run_watch.py`, which SimLib's programs need to start |
-| `e24ed3a` | 2026-12-23 | `963bc8a` | the Verilog programs work without the designer's folders |
-| `4dcf61d` | 2026-12-23 | `1f01f67` | the simulation window works without the designer's folders |
-| `f1b5470` | 2026-12-23 | `396f407` | `tools/test_clone.py`, one command for all tests, and this document |
-| `d317e8a` | 2026-12-24 | `4cf052b` | every simulation run writes a yml file with everything that matters in it; `TST_CMPLX_FLTR5` tested in under 2 minutes |
-| `65d8993` | 2026-12-24 | `13c9af1` | the simulators in Swift, Julia and Rust, with tests of Arch Sim; the dependency window shows the programs of all repositories and what has changed |
+| `7ec736d` | 2026-12-23 | `2a380e7` | the first one |
+| `6e987e8` | 2026-12-23 | `907dbfe` | `run_watch.py`, which SimLib's programs need to start |
+| `90781ff` | 2026-12-23 | `963bc8a` | the Verilog programs work without the designer's folders |
+| `33a3337` | 2026-12-23 | `1f01f67` | the simulation window works without the designer's folders |
+| `b88c4d3` | 2026-12-23 | `396f407` | `tools/test_clone.py`, one command for all tests, and this document |
+| `1d6699c` | 2026-12-24 | `4cf052b` | every simulation run writes a yml file with everything that matters in it; `TST_CMPLX_FLTR5` tested in under 2 minutes |
+| `ea89b63` | 2026-12-24 | `13c9af1` | the simulators in Swift, Julia and Rust, with tests of Arch Sim; the dependency window shows the programs of all repositories and what has changed |
 
 ## 2. Cloning and setting up
 
