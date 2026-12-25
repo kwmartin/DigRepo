@@ -14,7 +14,7 @@ numbers. Before a circuit is drawn at transistor level, we want to know two thin
    energy the changes cost.
 
 Both simulations were first written in Python, in the CarrySave project
-(`/home/Dropbox/programming/Python/CarrySave`). Python is easy to read and to change, so it is the
+(the CarrySave folder). Python is easy to read and to change, so it is the
 **reference**: it defines what the right answer is. But it is slow: one clock period of the largest
 circuit, CMPLX_FLTR3E (30,969 gates), takes 36 ms functionally and 214 ms with timing and power. A
 test of a million periods would take 10 hours or 2.5 days.
@@ -56,7 +56,7 @@ two's-complement arithmetic with a stated width and sign (add, multiply, shift, 
 and gives bit-for-bit the same result in every language. The simulators use it, or the same rules.
 
 **Netlist.** A description of a circuit as instances of cells and the wires (nets) between them.
-Here the netlists are YAML files in SimLib, `/home/martin/IC_Design/Testbenches/NgSpice/SimLib/dsp/**.yml`.
+Here the netlists are YAML files in SimLib, `dsp/**.yml`.
 
 **Cell, sub-cell, leaf.** A cell is a named circuit block (an adder, a register, a whole filter). A
 cell can contain instances of other cells, its sub-cells, so a netlist is a tree. A leaf is a cell at
@@ -131,14 +131,13 @@ about 20 % slower than g22 on these runs (section 7), so each time says where it
 
 ## How to use
 
-Run the CarrySave commands from `/home/Dropbox/programming/Python/CarrySave`. `vy` is the project's
-Python, `/home/Dropbox/programming/Python/lib/venv312/bin/python3`.
+Run the CarrySave commands from the CarrySave folder. `vy` is the project's Python; `README.md` says how to get it.
 
 **1. Functional simulation in Python** (the reference):
 
 ```
 from arch_netlist import Struct            # CarrySave lib/
-s = Struct('/home/martin/IC_Design/Testbenches/NgSpice/SimLib/dsp/cmplx/ldi_rsntr4.yml')
+s = Struct('SIMLIB/dsp/cmplx/ldi_rsntr4.yml')   # SIMLIB: the SimLib folder, written in full
 values = s.run_cycles(inputs)              # inputs: one {input name: integer} per period
 ```
 
@@ -164,9 +163,9 @@ same answer (the net names, then one line of hexadecimal values per period):
 
 | Language | Command |
 |---|---|
-| Swift | `/home/Dropbox/programming/Swift/TwosCmplt/.build/release/ArchSim run REQ.json OUT.txt` |
-| Julia | `julia --project=archsim archsim/run.jl REQ.json OUT.txt` (in `/home/Dropbox/programming/julia/TwosCmpltLib`) |
-| Rust | `/home/Dropbox/programming/Rust/TwosCmplt_Lib/target/release/archsim_run REQ.json OUT.txt` |
+| Swift | TwosCmplt `.build/release/ArchSim run REQ.json OUT.txt` |
+| Julia | `julia --project=archsim archsim/run.jl REQ.json OUT.txt` (in the TwosCmpltLib folder) |
+| Rust | TwosCmplt_Lib `target/release/archsim_run REQ.json OUT.txt` |
 
 **4. Timing and power.** Python does the preparation (the netlist flattened to gates, the delay and
 energy tables, the bench's input vectors) and writes it as one request file,
@@ -347,7 +346,7 @@ one gap, Julia's table cache in Swift and Rust, is bounded under 10 % by the mea
 (55.5 - 50.2) / 55.5 = 9.5 % fewer sub-cell steps on CMPLX_FLTR3E (44.5 % of steps answered by Swift's
 4 slots, 49.8 % by Julia's table, section 4.5), before the cost of hashing; not done.
 
-### 3. Swift (TwosCmplt, /home/Dropbox/programming/Swift/TwosCmplt)
+### 3. Swift (TwosCmplt)
 
 Swift was the first port, and the others copied its design.
 
@@ -419,7 +418,7 @@ Both changes were kept. Checks: CarrySave `tools/cmp_swift_twoscmplt.py --n 400`
 fixed first: once `TwoCmplt` was plain data the optimizer computed a constant `A + B` once, outside
 the loop, and reported 0 ns; its operands now pass through a call the optimizer cannot see into.
 
-### 4. Julia (TwosCmpltLib, /home/Dropbox/programming/julia/TwosCmpltLib)
+### 4. Julia (TwosCmpltLib)
 
 **4.1 The first port: correct but slow** (2026-12-09, 70feb7c). `archsim/src/ArchStruct.jl` (793
 lines) followed the Python closely: values as `BigInt` (Julia's arbitrary-size integer, an object
@@ -601,7 +600,7 @@ The lesson (TwosCmplt `procedures/long_runs.md` rule 9): before a new port is ca
 its design technique by technique with the fastest existing port (section 2.10), with work counters
 and a like-with-like timing (start-up excluded, the same periods).
 
-### 5. Rust (TwosCmplt_Lib, /home/Dropbox/programming/Rust/TwosCmplt_Lib)
+### 5. Rust (TwosCmplt_Lib)
 
 Rust was ported last (2026-12-11) and its changes are the clearest example of section 2, because
 each idea was added separately and measured.

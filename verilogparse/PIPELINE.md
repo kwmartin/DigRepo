@@ -4,9 +4,9 @@ This document describes how the Verilog netlists produced by xschem are converte
 
 The pipeline is used by both the iVerilog-first digital simulation flow and the Swift `TwosCmplt` simulator. It spans three projects:
 
-- `/home/martin/.xschem/verilogParse/` — parsers, xschem helpers, and `vcd2swift.py`.
-- `/home/martin/IC_Design/Testbenches/NgSpice/SimLib/` — SPICE characterization and standard-cell testbenches.
-- `/home/Dropbox/programming/Swift/TwosCmplt/` — `Resources/CircuitLib/*.yml` consumed by the Swift simulator.
+- verilogParse — parsers, xschem helpers, and `vcd2swift.py`.
+- SimLib — SPICE characterization and standard-cell testbenches.
+- TwosCmplt — `Resources/CircuitLib/*.yml` consumed by the Swift simulator.
 
 ## Pipeline stages
 
@@ -568,7 +568,8 @@ vy update_unl.py /path/to/MODULE.v
 If `--check-circlib` reports `.yml` files with `no matching .mod file`, they are orphaned. You can delete them manually after confirming they are no longer needed:
 
 ```bash
-rm /home/Dropbox/programming/Swift/TwosCmplt/Resources/CircuitLib/ORPHAN.yml
+# in the TwosCmplt folder
+rm Resources/CircuitLib/ORPHAN.yml
 ```
 
 Orphaned files that remain will continue to be flagged on every consistency check.
@@ -580,13 +581,13 @@ Orphaned files that remain will continue to be flagged on every consistency chec
 If you suspect widespread staleness or corruption, you can remove intermediate files and rebuild from scratch. Be careful — this destroys all generated outputs and the dependency tracker:
 
 ```bash
-# Stop and think before running this.
+# Stop and think before running this. Run it in the TwosCmplt folder.
 rm -rf ~/.xschem/ast_modules/*
 rm -rf ~/.xschem/mod_modules/*
 rm -rf ~/.xschem/unl_modules/*
-rm -f  /home/Dropbox/programming/Swift/TwosCmplt/Resources/CircuitLib/*.yml
-rm -f  /home/Dropbox/programming/Swift/TwosCmplt/Resources/CircuitLib/pipeline_deps.yml
-rm -f  /home/Dropbox/programming/Swift/TwosCmplt/Resources/CircuitLib/module_index.yml
+rm -f  Resources/CircuitLib/*.yml
+rm -f  Resources/CircuitLib/pipeline_deps.yml
+rm -f  Resources/CircuitLib/module_index.yml
 ```
 
 After a full clean, you must re-run the pipeline for every module you want to restore. There is currently no "rebuild everything" command because the mapping from module names to primary Verilog files is not globally recorded; use `lib/module_index.py update-all` to rebuild whatever is indexed, then handle missing modules individually.

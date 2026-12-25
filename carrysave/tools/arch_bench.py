@@ -22,14 +22,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'lib'))
 from arch_netlist import Struct, bench_name   # noqa: E402
+from copy_folders import local                # noqa: E402
 
-PY = '/home/Dropbox/programming/Python/lib/venv312/bin/python3'
+PY = str(local('/home/Dropbox/programming/Python/lib/venv312/bin/python3'))
 CS = Path(__file__).resolve().parent.parent
-SIMLIB = Path('/home/martin/IC_Design/Testbenches/NgSpice/SimLib')
-VP = Path('/home/martin/.xschem/verilogParse')
-STD = VP / 'lib' / 'std28_lib'
-SIM = Path('~/.xschem/simulations').expanduser()
-RC = Path('~/.xschem/xschemrc').expanduser()
+SIMLIB = local('/home/martin/IC_Design/Testbenches/NgSpice/SimLib')
+VP = local('/home/martin/.xschem/verilogParse')
+STD = local('/home/martin/.xschem/verilogParse/lib/std28_lib')
+SIM = local('~/.xschem/simulations')
+RC = local('~/.xschem/xschemrc')
 
 
 def step(n, what, cmd, cwd, log, env=None, made=None):

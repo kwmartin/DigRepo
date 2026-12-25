@@ -11,7 +11,7 @@ Contents: [How to run it](#how-to-run-it) · [1. The round trip in short](#1-the
 
 ## How to run it
 
-Start from the CarrySave root (`/home/Dropbox/programming/Python/CarrySave`); the tool inserts `lib/` and `tools/`
+Start from the CarrySave root; the tool inserts `lib/` and `tools/`
 from the current directory, so it must be run from there.
 
     vy tools/roundtrip.py CELL            # CELL in km_lib, e.g. vy tools/roundtrip.py CMPLX_FLTR5
@@ -63,23 +63,23 @@ needs checked.
 
 ## 2. What every subroutine does
 
-- `locate` (line 23): the argument to a .sch path. A bare CELL becomes `<std28>/<library>/sch/CELL.sch`
+- `locate` (line 22): the argument to a .sch path. A bare CELL becomes `<std28>/<library>/sch/CELL.sch`
   (`library` = `km_lib` in `tools/roundtrip.yaml`); a path is used as given, or relative to std28_lib if it is not
   found from the current directory. Returns the resolved path. Used by `run`.
-- `netlist` (line 31): xschem's Verilog netlist of a schematic into folder `out`
+- `netlist` (line 30): xschem's Verilog netlist of a schematic into folder `out`
   (`xschem -q -x -n -w -o out sch`, run in std28_lib so its `xschemrc` symbol search path applies); returns
   `out/<stem>.v`. Used for both the original (step 2) and the re-drawn schematic (step 5).
-- `instance_lines` (line 39): a netlist's connection statements — comments and `wire` declarations removed, runs of
+- `instance_lines` (line 38): a netlist's connection statements — comments and `wire` declarations removed, runs of
   spaces normalised, then sorted — so two netlists compare by what they connect, not by order or layout. Used by the
   compare (step 6).
-- `pin_names` (line 45): a symbol's pin names in its own order, via `arch_netlist.parse_sym`. Used by the pin-order
+- `pin_names` (line 44): a symbol's pin names in its own order, via `arch_netlist.parse_sym`. Used by the pin-order
   check (step 8).
-- `render` (line 50): a picture of a schematic on the landscape canvas (`render` = [1600, 1000] in the YAML), drawn
+- `render` (line 49): a picture of a schematic on the landscape canvas (`render` = [1600, 1000] in the YAML), drawn
   by xschem on a virtual display (`xvfb-run`). Returns whether the png exists. Used for `before.png` / `after.png`.
-- `run` (line 59): the whole round trip of one cell; returns `(verdict, report lines, run folder)`. It makes the run
+- `run` (line 58): the whole round trip of one cell; returns `(verdict, report lines, run folder)`. It makes the run
   folder, copies the original, then the nine steps above, filling `report.txt` lines from the YAML `texts`. A step
   that cannot complete (no netlist, convert error, no re-drawn schematic) stops with verdict STOPPED.
-- `main` (line 114): one cell per argument; writes and prints each run's `report.txt`; exits with the worst verdict
+- `main` (line 113): one cell per argument; writes and prints each run's `report.txt`; exits with the worst verdict
   (IDENTICAL 0, DIFFERENT 1, else 2).
 
 ## 3. The checks and the verdict

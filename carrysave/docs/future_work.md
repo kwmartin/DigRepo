@@ -100,7 +100,7 @@ circuits re-run).
 
 Symptom: `vy lib/julia_struct.py check` gave differences on the ported LDI_RSNTR4 (SimLib
 `dsp/ported/tst_ldi_rsntr4/`) in `cycles` mode only (`ldi_rsntr4.yml` 616 differences in 200 periods).
-Cause: in `/home/Dropbox/programming/julia/TwosCmpltLib/archsim/src/FastTypes.jl`, `scatterbits_seg!` (a parent's
+Cause: in TwosCmpltLib `archsim/src/FastTypes.jl`, `scatterbits_seg!` (a parent's
 nets packed into a sub-cell's input words) and `copysg_seg!` (a sub-cell's outputs copied into the parent's nets),
 when a field of `len` bits starting at bit `sh` of a word runs into the next word (sh + len > 64), wrote its low
 64 - sh bits at bits 0.. of the word, unshifted, instead of at bits sh..63 - overwriting the field below. Here the
@@ -124,7 +124,7 @@ The rest of this section is history; steps 1 to 5 belong to the butterfly versio
 Cells (std28_lib): bench km_tb_lib `TST_CORDIC3` = phase accumulator `ACCUM5` + `CORDIC5` (the table stage: sector and slice
 from ACM, tables `LOOK_UP_X0`/`LOOK_UP_Y0`, swap multiplexers). All buses are 20 bits until 22 are needed (designer).
 Reference: `models/cordic/butterfly_model.py` and
-`/home/Dropbox/programming/Swift/TwosCmplt/Examples/Cordic3/Cordic3.swift`. Check record: `docs/sch_review/CORDIC5/check.md`.
+TwosCmplt `Examples/Cordic3/Cordic3.swift`. Check record: `docs/sch_review/CORDIC5/check.md`.
 The table stage is drawn and checks clean (2026-12-15: `tools/cell_check.py` 0 findings, net check 0). Left to correct:
 
 1. `TST_CORDIC3.sym`: the output pins X0_ and Y0_ (and their texts) are still `[21:0]`: make them `[19:0]`, as in the schematic.

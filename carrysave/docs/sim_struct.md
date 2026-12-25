@@ -8,7 +8,7 @@ Contents: how to run it · what a Struct netlist and its simulator are · the st
 
 ## How to run it
 
-From the CarrySave root (`/home/Dropbox/programming/Python/CarrySave`; `vy` is the project python):
+From the CarrySave root (`vy` is the project's Python):
 
 ```
 vy tools/sim_struct.py dsp/cmplx/cmplx_fltr5b.yml --stim dsp/cmplx/cmplx_fltr5b_sim.yaml
@@ -37,7 +37,7 @@ outputs, then the registers load (on the falling edge of CLK). The clock itself 
 the value `0` every period; registers on the main clock load at every period boundary.
 
 There are two engines for the same simulation. **Python** (`lib/arch_netlist.py`) is the default. The **Swift**
-port (`ArchSim`, in `/home/Dropbox/programming/Swift/TwosCmplt`) is 60–680 times faster and gives the same
+port (`ArchSim`, in the TwosCmplt folder) is 60–680 times faster and gives the same
 value on every net; `docs/procedures/swift_sim.md` documents it and how it is kept in step. `tools/sim_struct.py`
 picks the engine with `--engine`, or the environment variable `CARRYSAVE_SWIFT`.
 

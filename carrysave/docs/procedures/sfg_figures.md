@@ -4,9 +4,9 @@ How to draw a block's signal-flow graph (SFG) for a paper, in the style of the d
 (`/home/Dropbox/doc/Papers/IEEE/CMPLX_MLTPLY/Figs/Filter_3E.odg`, LibreOffice Draw), from the block's YAML. Written
 2026-12-06 (plan `~/.claude/plans/binary-knitting-firefly-of-c487c3d4-15cc-4ed1-8ad7-ff652f466b9f.md`).
 
-Run from the project root, `/home/Dropbox/programming/Python/CarrySave`; `vy` is
-`/home/Dropbox/programming/Python/lib/venv312/bin/python3`. On g23 (2026-12-18) that venv has pycairo 1.29.2 and
-sympy 1.14.0; on g22 it has no pycairo, so use `/usr/bin/python3` (pycairo 1.25.1, sympy 1.12) there.
+Run from the CarrySave folder; `vy` is the project's Python; `docs/README.md` says how to get it. The programs need pycairo, and some of them
+sympy. DigRepo's `setup.sh` installs pycairo if it can be compiled, and not sympy (`vy -m pip install sympy`). On the designer's computers
+(2026-12-18): g23 has both; g22 has no pycairo in `vy`, so use `/usr/bin/python3` (pycairo 1.25.1, sympy 1.12) there.
 
 ## 1. Notation
 

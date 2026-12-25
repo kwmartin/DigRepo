@@ -37,8 +37,8 @@ and the full detail are in the documents it links to; this manual doesn't repeat
 
 **Every session.** Run `devsync` at the start and at the end, on either machine (g22 or g23);
 it makes the two identical and pushes to GitHub from g22
-(`/home/martin/.xschem/verilogParse/DEV_PROCESS.md`). Run Python as `vy` (the venv at
-`/home/Dropbox/programming/Python/lib/venv312/`), never `python3`.
+(verilogParse `DEV_PROCESS.md`). Run Python as `vy`, never `python3`;
+`README.md` says how to get it, and where each folder below is in DigRepo.
 
 **Where things are.**
 
@@ -58,7 +58,7 @@ it makes the two identical and pushes to GitHub from g22
 
 **Open it.**
 ```bash
-cd ~/IC_Design/Testbenches/NgSpice/SimLib
+# in the SimLib folder
 vy run_sim_ui.py TST_FADDR_3X2     # a test bench by its symbol name
 vy run_sim_ui.py                   # no name: a dialog to choose one
 ```
@@ -181,7 +181,7 @@ Detail: `docs/Async_Cell_Characterization.md` (combinational cells), `docs/Libra
 `~/.xschem/simulations/<TB>_tb.v` from the spec, then compiles, runs, and converts the VCD to
 FST:
 ```bash
-cd ~/.xschem/verilogParse
+# in the verilogParse folder
 VERILOG_SPECS_DIR=~/IC_Design/Testbenches/NgSpice/<TB>/VerilogSpecs \
 PYTHONPATH=~/.xschem/verilogParse \
 vy makeTB.py <TB> [--power-models FADDR_3X2,HADDR_2X2]

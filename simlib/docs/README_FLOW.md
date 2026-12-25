@@ -118,7 +118,7 @@ Opens a file dialog if no argument is given.
 | `lib/py_config.py` | `py_config()` — load `<caller>.cfg` YAML, optionally show edit dialog |
 | `lib/enc_dec.py` | Encryption / decryption primitives for model files |
 | `lib/encrypt_models.py` | Utility to encrypt model files into `.enc` packages |
-| `obfuscation/` | FIFO-based model delivery server (`obfsc_decrypt_server.py`) |
+| `obfuscation/` | FIFO-based model delivery server (`obfsc_decrypt_server.py`; not in DigRepo, which has no encrypted models) |
 | `~/bin/simui` | Shell wrapper — invoke `run_sim_ui.py` from any testbench directory |
 | `../NgSpice/<sym>/` | Per-symbol project directory: `params.yml`, `options.yml`, `set.yml`, `sources.yml`, `<sym>.spice`, `<sym>_tb.sp`, `<sym>.raw` |
 
@@ -519,7 +519,7 @@ load_models()              decrypt → Python RAM dict {name: plaintext}
 ```
 
 The decryption server is `obfuscation/src/obfsc_decrypt_server.py`, invoked as a
-subprocess by `load_models()` via `FifoConsumer`.
+subprocess by `load_models()` via `FifoConsumer`. DigRepo has neither the server nor encrypted models.
 
 ---
 
@@ -661,6 +661,6 @@ vy /path/to/SimLib/run_sim_ui.py INV12_1X1/INV12_1X1_tb.sp
 | OSDI BSIM-IMG model | `/home/martin/IC_Design/Testbenches/NgSpice/osdi_libs/bsimimg.osdi` |
 | SPICE model files (encrypted) | `.enc` files in SimLib root |
 | xschem | Must be on `PATH` (symbol mode only) |
-| PySide6 | venv312 |
-| ruyaml | venv312 |
-| Python venv | `/home/Dropbox/programming/Python/lib/venv312/bin/python3` (alias: `vy`) |
+| PySide6 | a package of `vy` |
+| ruyaml | a package of `vy` |
+| Python | `vy`; `README.md` says how to get it |

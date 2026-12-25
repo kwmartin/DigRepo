@@ -1,12 +1,35 @@
 # CarrySave documentation: start here
 
-CarrySave (`/home/Dropbox/programming/Python/CarrySave`) holds bit-accurate Python models of fixed-point DSP circuits
-(multipliers, carry-save adders, filters, resonators), their exact architecture netlists and the checks that take each
-one to a verified cell of the xschem library std28_lib. The schematics, benches and iVerilog runs are in SimLib
-(`/home/martin/IC_Design/Testbenches/NgSpice/SimLib`, written `SIMLIB`); the cells are in std28_lib
-(`/home/martin/.xschem/verilogParse/lib/std28_lib`, written `STD`).
+CarrySave holds bit-accurate Python models of fixed-point DSP circuits (multipliers, carry-save adders, filters, resonators), their
+exact architecture netlists and the checks that take each one to a verified cell of the xschem library std28_lib. The schematics, benches
+and iVerilog runs are in SimLib (written `SIMLIB`); the cells are in std28_lib (written `STD`).
 
-Every command runs from the CarrySave root with `vy` = `/home/Dropbox/programming/Python/lib/venv312/bin/python3`.
+## Folders, and the Python `vy`
+
+Every command runs from the CarrySave folder, and `vy` is the project's Python. In DigRepo, the public repository that holds all of these
+folders, first run `sh setup.sh` once in its top folder. Then, once in each new terminal:
+
+```sh
+. .venv/bin/activate      # in DigRepo's top folder; vy then works in every folder
+cd carrysave
+```
+
+The documents call each folder by its name:
+
+| Name | In DigRepo | On the designer's computers |
+|---|---|---|
+| CarrySave | `carrysave/` | `/home/Dropbox/programming/Python/CarrySave` |
+| SimLib, `SIMLIB` | `simlib/` | `/home/martin/IC_Design/Testbenches/NgSpice/SimLib` |
+| std28_lib, `STD` | `std28_lib/` | `/home/martin/.xschem/verilogParse/lib/std28_lib` |
+| verilogParse | `verilogparse/` | `/home/martin/.xschem/verilogParse` |
+| TwosCmplt (Swift) | `twoscmplt_swift/` | `/home/Dropbox/programming/Swift/TwosCmplt` |
+| TwosCmpltLib (Julia) | `twoscmplt_julia/` | `/home/Dropbox/programming/julia/TwosCmpltLib` |
+| TwosCmplt_Lib (Rust) | `twoscmplt_rust/` | `/home/Dropbox/programming/Rust/TwosCmplt_Lib` |
+| simulation results | `work/simulations/` | `~/.xschem/simulations` |
+| a bench's run folder | `work/testbenches/<bench>/` | `~/IC_Design/Testbenches/NgSpice/<bench>` |
+| `vy` | `.venv/bin/python` | `/home/Dropbox/programming/Python/lib/venv312/bin/python3` |
+
+A settings file that names one of the designer's folders is read as the DigRepo folder in DigRepo (`docs/copy_folders.md`).
 
 ## The flow, step by step
 

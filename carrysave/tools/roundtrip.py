@@ -7,14 +7,13 @@ import argparse, difflib, re, shutil, subprocess, sys, time
 from pathlib import Path
 from string import Template
 
-import yaml
-
 sys.path.insert(0, str(Path.cwd() / 'lib'))
 sys.path.insert(0, str(Path.cwd() / 'tools'))
 from arch_netlist import parse_sym   # noqa: E402
 import v2struct                       # noqa: E402
+from copy_folders import load_cfg, xschem_rc   # noqa: E402
 
-CFG = yaml.safe_load(Path(__file__).with_suffix('.yaml').read_text())
+CFG = load_cfg(Path(__file__).with_suffix('.yaml'))
 setTmplt = lambda tmpl, dct: Template(tmpl).substitute(dct)
 T = CFG['texts']
 STD = Path(CFG['std28'])
@@ -32,7 +31,7 @@ def netlist(sch, out):
     """xschem's Verilog netlist of sch into the folder out; returns the .v file."""
     out = out.resolve()
     out.mkdir(parents=True, exist_ok=True)
-    subprocess.run(['xschem', '-q', '-x', '-n', '-w', '-o', str(out), str(Path(sch).resolve())], cwd=STD, capture_output=True, timeout=120)
+    subprocess.run(['xschem', *xschem_rc(), '-q', '-x', '-n', '-w', '-o', str(out), str(Path(sch).resolve())], cwd=STD, capture_output=True, timeout=120)
     return out / f'{sch.stem}.v'
 
 
@@ -52,7 +51,7 @@ def render(sch, png):
     w, h = CFG['render']
     png = Path(png).resolve()
     cmd = f'xschem zoom_full; xschem print png {png} {w} {h}; exit'
-    subprocess.run(['xvfb-run', '-a', 'xschem', '-q', '-r', '--command', cmd, str(Path(sch).resolve())], cwd=STD, capture_output=True, timeout=120)
+    subprocess.run(['xvfb-run', '-a', 'xschem', *xschem_rc(), '-q', '-r', '--command', cmd, str(Path(sch).resolve())], cwd=STD, capture_output=True, timeout=120)
     return png.exists()
 
 

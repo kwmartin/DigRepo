@@ -511,8 +511,8 @@ happens by then running `tools/fix_in_place.py` on the real cells, with the dry-
 - TST_CMPLX_FLTR3E (2026-12-10, `--labels-only`): the eight recorder inputs of
   km_tb_lib/sch/TST_CMPLX_FLTR3E.sch were bit-blasted (`Z,Z,Z,Z,X0R[19],X0R[18],...,X0R[0]`, likewise
   X0Q..X3Q) and ran over the DUT and the port column.
-    vy tools/fix_in_place.py ~/.xschem/verilogParse/lib/std28_lib/km_tb_lib/sch/TST_CMPLX_FLTR3E.sch --labels-only --dry-run
-    vy tools/fix_in_place.py ~/.xschem/verilogParse/lib/std28_lib/km_tb_lib/sch/TST_CMPLX_FLTR3E.sch --labels-only
+    vy tools/fix_in_place.py STD/km_tb_lib/sch/TST_CMPLX_FLTR3E.sch --labels-only --dry-run
+    vy tools/fix_in_place.py STD/km_tb_lib/sch/TST_CMPLX_FLTR3E.sch --labels-only
   The first writes only the proposal (run folder new/); after looking at after.png, the second writes the
   .sch. Result: 8 labels compacted (`4*Z,X0R[19:0]` ... `4*Z,X3Q[19:0]`; 16 lines of the .sch, the 8 labels
   and the lab= of their 8 wires), nothing moved, Verilog and SPICE netlists identical to the original's.

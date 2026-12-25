@@ -69,7 +69,7 @@ It needs only ngspice: no Python, no xschem. It reads, besides itself,
   `tech.yml`.
 
 ```bash
-cd ~/IC_Design/Testbenches/NgSpice/SimLib/TechCal/std28
+cd TechCal/std28           # from the SimLib folder
 ngspice -b TST_INVRTR_cal.sp                       # all the output
 ngspice -b TST_INVRTR_cal.sp | grep -E "^sim|^   |RESULT"   # just the results
 ```
@@ -317,7 +317,7 @@ Each gate also has one leakage deck, `<cell>_leakage.sp`.
 NAND2_2X1 (diglib28; inputs A, B, output OUT):
 
 ```bash
-cd ~/IC_Design/Testbenches/NgSpice/SimLib
+# in the SimLib folder
 vy gate_line.py std28 NAND2_2X1 A=1             # transition 1 0 (A rising, B unchanged)
 vy gate_line.py std28 NAND2_2X1 A=2 B=2         # transition 2 2, both falling
 vy gate_line.py std28 NAND2_2X1 --all           # all 8 transitions (3^2 - 1), about 4 s
@@ -349,7 +349,7 @@ What it does (`A=1`):
 Every testbench runs with ngspice alone, just like the calibration deck:
 
 ```bash
-cd ~/IC_Design/Testbenches/NgSpice/SimLib/TechCal/std28/gates
+cd TechCal/std28/gates     # from the SimLib folder
 ngspice -b NAND2_2X1_leakage.sp | grep "^state"
 ngspice -b NAND2_2X1_A1_Bh1.sp | grep "^sim"
 ```
@@ -592,7 +592,7 @@ HADDRC, HADDRC_3X2 of diglib28; KM_HADDRC of km_lib) are in
 `TechCal/gate_line.yml`. To rebuild and check the whole table (about 25 min):
 
 ```bash
-cd ~/IC_Design/Testbenches/NgSpice/SimLib
+# in the SimLib folder
 vy gate_line.py std28 --table        # --all for every cell; prints "failed: none"
 vy check_gate_table.py std28         # the checks of section 2.4, as a markdown table
 ```
@@ -850,7 +850,7 @@ Other findings:
   alone:
 
   ```bash
-  cd ~/IC_Design/Testbenches/NgSpice/SimLib/TechCal/std28/gates
+  cd TechCal/std28/gates     # from the SimLib folder
   ngspice -b SE2DIFFb_1X2_IN1_Eh1.sp | grep "^sim"
   ```
 

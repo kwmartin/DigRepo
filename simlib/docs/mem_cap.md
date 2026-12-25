@@ -11,7 +11,7 @@ Contents: [Waive a test bench](#1-waive-a-test-bench) · [Change the limit](#2-c
 
 ## 1. Waive a test bench
 
-1. Open `/home/martin/IC_Design/Testbenches/NgSpice/SimLib/lib/memory_cap.yaml` in an editor.
+1. Open `lib/memory_cap.yaml` in an editor.
 2. Under the line `waived:`, add the name of the test bench. The line starts with two spaces:
 
    ```yaml
@@ -99,7 +99,7 @@ on its own by `prlimit --data`; it fails with its own memory error, without the 
 
 ## 7. Commands, and an example
 
-From `/home/martin/IC_Design/Testbenches/NgSpice/SimLib`:
+From the SimLib folder:
 
 | Command | Effect |
 |---|---|

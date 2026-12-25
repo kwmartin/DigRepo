@@ -275,8 +275,12 @@ FIXPINS = True
 pin_order_fl = ''
 eps = 2.22044604925e-16
 vpython = '/home/Dropbox/programming/Python/lib/venv312/bin/python3'
-if not os.path.exists(vpython):
+if own_work or not os.path.exists(vpython):
     vpython = sys.executable               # the Python running now, e.g. DigRepo's .venv
+# xschem's settings: DigRepo's own in a clone (written by its setup.sh), else the user's
+xschemrc = INSTALL_DIR.parent / 'xschem' / 'xschemrc'
+if not xschemrc.is_file():
+    xschemrc = Path('~/.xschem/xschemrc').expanduser()
 compile_files = False
 
 clck_start = 0

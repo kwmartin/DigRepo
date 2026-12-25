@@ -135,7 +135,7 @@ trusting a window's transition count.
 ## Step 3 — Build the capacitance-table skeleton
 
 ```bash
-cd /home/martin/IC_Design/Testbenches/NgSpice/SimLib
+# in the SimLib folder
 vy generate_default_input_capacitances.py --top <TopModule>   # input_capacitances.yml, 2 fF/pin default
 vy init_static_capacitance.py --top <TopModule>                # writes PowerConfig/<TopModule>/capacitances.yml
 ```

@@ -1,8 +1,7 @@
 # Simulation timing: why node writes arrive out of time order
 
-**Where:** `/home/martin/IC_Design/Testbenches/NgSpice/SimLib/docs/SWIFT_TIMING_REPORT.md`.
-It describes the Swift simulator's code, in TwosCmplt
-(`/home/Dropbox/programming/Swift/TwosCmplt`, branch
+**Where:** `docs/SWIFT_TIMING_REPORT.md`.
+It describes the Swift simulator's code, in TwosCmplt (branch
 `swift-compat-input-times`); file paths such as `Sources/TwosCmplt/Circuit.swift`
 and `Tools/ooo/` are relative to that directory. The opt-in log (§8), the
 `Tools/ooo/` scripts and the line numbers marked "on `ooo-trace`" are on
@@ -618,7 +617,7 @@ of `ooo-trace` or of `swift-compat-input-times` before `0db46e9`.
 ### Build (TwosCmplt directory)
 
 ```
-cd /home/Dropbox/programming/Swift/TwosCmplt
+# in the TwosCmplt folder
 git switch ooo-trace
 swift build --product SimRun                 # .build/debug/SimRun (for lldb)
 swift build -c release --product SimRun      # .build/release/SimRun (Config.yaml's simRunner: the UI and sim_compare use this)

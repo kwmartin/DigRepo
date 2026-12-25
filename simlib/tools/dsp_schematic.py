@@ -507,7 +507,9 @@ def main():
   ap.add_argument('--spec-out', help='directory for the bench VerilogSpecs file (default: SimLib '
                   'Testbenches/<TB>/VerilogSpecs; give a scratch directory for trial runs)')
   a = ap.parse_args()
-  lay = yaml.safe_load(Path(a.layout).read_text())
+  sys.path.insert(0, str(HERE.parent))
+  from lib.folders import local_text              # the folders of a DigRepo clone, if this is one
+  lay = yaml.safe_load(local_text(Path(a.layout).read_text()))
   if 'instances' in yaml.safe_load(Path(a.arch).read_text()):   # structural cell file (struct_schematic.py)
     sys.path.insert(0, str(HERE))
     import struct_schematic

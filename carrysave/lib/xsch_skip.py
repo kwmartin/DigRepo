@@ -10,9 +10,10 @@ from string import Template
 import yaml
 
 sys.path.insert(0, str(Path.cwd() / 'lib'))
+from copy_folders import load_cfg
 import step_by_step as sbs
 
-CFG = yaml.safe_load(Path(__file__).with_suffix('.yaml').read_text())
+CFG = load_cfg(Path(__file__).with_suffix('.yaml'))
 setTmplt = lambda tmpl, dct: Template(tmpl).substitute(dct)
 LIB_ROOT = Path(CFG['lib_root'])
 

@@ -20,7 +20,7 @@ constants, rounded butterfly shifts"). Cordic2b and `butterFly` were left unchan
 
 **Where every number here comes from:** `models/cordic/butterfly_model.py` (CarrySave), a Python copy of both datapaths
 with each of the three changes switchable on its own. Its new-butterfly datapath reproduces the Swift program's own
-output file `/home/Dropbox/programming/Swift/TwosCmplt/tools/Cordic3.dat` bit for bit (71,715 output samples, X and
+output file (TwosCmplt `tools/Cordic3.dat`) bit for bit (71,715 output samples, X and
 Y, 0 differences). The old datapath could not be checked the same way: the file `tools/Cordic2b.dat` was written
 before two later changes to Cordic2b (commit 225bbe8, the odd-sector rule; commit d64312c, the 20-bit phase), so the
 old model is checked only by its constants, which equal the Swift formulas exactly (section 6.2).
@@ -545,7 +545,7 @@ The residual angle is now the largest. Ways to reduce it (not tried; each needs 
 
 ## 12. Reproducing the numbers
 
-From the CarrySave root (`vy` = `/home/Dropbox/programming/Python/lib/venv312/bin/python3`):
+From the CarrySave root (`vy` is the project's Python; `docs/README.md` says how to get it):
 
 ```
 vy models/cordic/butterfly_model.py
@@ -554,5 +554,5 @@ vy models/cordic/butterfly_model.py
 prints the "all phases" rows of section 10 (about 2 s). The functions `run(P, zbits, per_stage, rnd, trace)`,
 `consts(zbits, per_stage)` and `ideal(P)` give the traces of sections 8 and 9 and the constant table of section 7.2;
 `run(P, trace=[])` fills the list with one dict per stage (X, Y, Z, Xsh, Ysh, direction, constant). The Swift
-program itself: `swift run Cordic3 [FREQ N [PATH]]` in `/home/Dropbox/programming/Swift/TwosCmplt` writes X and Y
+program itself: `swift run Cordic3 [FREQ N [PATH]]` in the TwosCmplt folder writes X and Y
 per sample to PATH (default `tools/Cordic3.dat`).

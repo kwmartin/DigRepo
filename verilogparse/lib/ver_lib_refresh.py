@@ -74,8 +74,8 @@ try:
 except ModuleNotFoundError:
     from utils import write_modules, read_provenance
 
-XSCHEMRC     = Path('~/.xschem/xschemrc').expanduser()
-NETLIST_DIR  = Path('~/.xschem/simulations/ver_lib_refresh').expanduser()
+XSCHEMRC     = glbls.xschemrc
+NETLIST_DIR  = Path(glbls.sim_dir) / 'ver_lib_refresh'
 _SYM_ROOTS   = [Path(glbls.std28_lib)]          # fallback search for header-less files
 _MOD_NAME_RE = re.compile(r'\bmodule\s+([A-Za-z_][A-Za-z0-9_$]*)\b')
 _VNETLIST_RE = re.compile(r'^\s*verilog_netlist\s*=\s*true\b', re.MULTILINE)

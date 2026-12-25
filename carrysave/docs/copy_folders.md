@@ -17,6 +17,7 @@ folder replaces which is SimLib's `lib/folders.yaml`, the only one; a new folder
 | `/home/martin/.xschem/verilogParse/lib/std28_lib` | `${root}/std28_lib` |
 | `/home/martin/.xschem/simulations` | `${root}/work/simulations` |
 | `/home/Dropbox/programming/Rust/TwosCmplt_Lib` | `${root}/twoscmplt_rust` |
+| `/home/Dropbox/programming/Python/lib/venv312/bin/python3` | the Python that runs the program: the clone's `.venv/bin/python` |
 
 ## The subroutines
 
@@ -32,5 +33,8 @@ In a copy it also sets the environment variable `TWOSCMLTPLIB_STD28`, from which
 ## Used by
 
 `lib/arch_netlist.py`, `lib/tp_cells.py`, `lib/tp_swift.py`, `lib/tp_expand.py`, `lib/swift_struct.py`, `lib/julia_struct.py`, and in `tools/`: `arch_run.py`,
-`port_bench.py`, `cell_check.py`, `gate_luts.py`, `tp_add_flop.py`, `tp_ports_check.py`: everything Arch Sim and Arch Sim + Timing need. Other CarrySave tools still
-use your folders.
+`port_bench.py`, `cell_check.py`, `gate_luts.py`, `tp_add_flop.py`, `tp_ports_check.py`: everything Arch Sim and Arch Sim + Timing need. Since
+2026-12-25 also `analyze.py`, `arch_bench.py`, `arch_vectors.py`, `bench_list.py`, `fix_in_place.py`, `fix_sandbox.py`, `roundtrip.py`, `sym_pinnumber.py`
+and `timing_path.py`, and `models/ldi_resonator/ldi_rsntr3_model.py` (every CarrySave program that starts Python by its full path), and the schematic checkers
+`lib/xsch_items.py`, `lib/xsch_parser.py`, `lib/xsch_rate.py` and `lib/xsch_skip.py`. Other
+CarrySave tools still use your folders.

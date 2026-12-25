@@ -24,9 +24,10 @@ sys.path.insert(0, str(ROOT / 'lib'))
 sys.path.insert(0, str(ROOT / 'tools'))
 from arch_netlist import Struct, bench_name          # noqa: E402
 import arch_vectors                                 # noqa: E402
+from copy_folders import load_cfg                   # noqa: E402
 
 setTmplt = lambda tmpl, dct: Template(tmpl).substitute(dct)
-CFG = yaml.safe_load((ROOT / 'tools/analyze.yaml').read_text())
+CFG = load_cfg(ROOT / 'tools/analyze.yaml')
 MATH = {k: getattr(math, k) for k in dir(math) if not k.startswith('_')} | {'round': round, 'abs': abs}
 
 
@@ -151,7 +152,7 @@ def main():
   ap.add_argument('--ylim', nargs=2, type=int, metavar=('LOW', 'HIGH'),
                   help='y-axis limits in dB, in place of -l in NAME.yaml anal_functs (designer 2026-12-06)')
   a = ap.parse_args()
-  an = yaml.safe_load((ROOT / CFG['paths']['analysis'] / f'{a.name}.yaml').read_text())
+  an = load_cfg(ROOT / CFG['paths']['analysis'] / f'{a.name}.yaml')
   out = ROOT / CFG['paths']['out'] / a.name
   d, run_dir = out / 'VerilogSpecs', out / 'run'
   s = bench_struct(an)

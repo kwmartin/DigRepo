@@ -20,15 +20,14 @@ This generator is "version C", chosen on 2026-12-17. It is the 24-bit successor 
 
 ## How to run it, and how to step through it in the debugger
 
-In a terminal, go to the project folder first; the program is always started from there:
-
-    cd /home/Dropbox/programming/Python/CarrySave
+In a terminal, go to the CarrySave folder first; the program is always started from there. `docs/README.md` says where that folder is, and
+how to get `vy`, the project's Python.
 
 **To step through the example in the debugger:**
 
     vy models/cordic/radix16b_model.py 1693607 --debug
 
-`vy` is your alias for the project's Python, 1693607 is the phase (the input angle), and `--debug` starts the debugger. The program first
+`vy` is the project's Python, 1693607 is the phase (the input angle), and `--debug` starts the debugger. The program first
 prints every step of the calculation with its numbers. Then it stops before the first line of `run` and shows `(Pdb)`, which
 means that the debugger is waiting for you to type a command:
 
@@ -337,7 +336,7 @@ In the debugger `gain_row` is shown as a positive number, 3 and 2; line 84 subtr
 
 ## 5. Stepping through the example in the debugger
 
-Run these from `/home/Dropbox/programming/Python/CarrySave`. Put the printed steps (section 5.3) in one window and the debugger in another.
+Run these from the CarrySave folder. Put the printed steps (section 5.3) in one window and the debugger in another.
 
 ### 5.1 Debugger commands
 
@@ -580,7 +579,7 @@ Loads the module that reads YAML files, the text format of the settings file.
 
 **19: `HERE = Path(__file__).resolve().parent`**
 
-The folder of this file: `/home/Dropbox/programming/Python/CarrySave/models/cordic`.
+The folder of this file: `models/cordic`.
 
 **20: `sys.path[:0] = [str(HERE), str(HERE.parents[1] / 'lib')]`**
 

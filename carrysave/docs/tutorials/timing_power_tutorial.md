@@ -104,6 +104,7 @@ Steps 1 to 5 check the computer. Do them once each time you open a new terminal 
 **Why:** Every command must be run from the CarrySave folder (the programs find their libraries from the current
 folder, and fail elsewhere). `PY` names the Python program that has all the libraries the tools need;
 `SIMLIB` names the SimLib folder. After this step, `$PY` and `$SIMLIB` in a command stand for these paths.
+In a clone of DigRepo, type instead, in its top folder: `cd carrysave`, `PY=$PWD/../.venv/bin/python`, `SIMLIB=$PWD/../simlib`.
 
 **Type** (in the terminal; in a new terminal; these four lines can be pasted together):
 
@@ -119,7 +120,7 @@ pwd
 /home/Dropbox/programming/Python/CarrySave
 ```
 **What it means:** `pwd` ("print working directory") prints the current folder: it must be
-`/home/Dropbox/programming/Python/CarrySave`. If you open a new terminal later, type these lines again: the
+`/home/Dropbox/programming/Python/CarrySave` (in DigRepo, its `carrysave` folder). If you open a new terminal later, type these lines again: the
 shortcuts are forgotten when a terminal closes.
 
 ### Step 2. Check Python and its libraries
@@ -746,6 +747,8 @@ arithmetic as ArchTime, written from `lib/tp_sim.py` - and it reads the very sam
 ### Step 17. Run the CSA16_A3 periods in Julia
 
 **Why:** The same periods as step 9, in Julia, without Swift. It needs step 9's request file.
+In a clone of DigRepo, type `CS=$PWD; cd ../twoscmplt_julia` first, start the command at `julia`, and write `$CS` in place of
+`/home/Dropbox/programming/Python/CarrySave`.
 
 **Type** (in the terminal; from any folder, after step 1):
 

@@ -674,7 +674,7 @@ def specs_values_hash(specs_path) -> str | None:
 
 
 _SCH_PATH_RE = re.compile(r'^//\s*sch_path:\s*(\S+)', re.M)
-_XSCHEMRC = Path('~/.xschem/xschemrc').expanduser()
+_XSCHEMRC = glbls.xschemrc
 
 
 def netlist_fingerprint(top_sch) -> tuple[str, dict] | None:

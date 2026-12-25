@@ -6,7 +6,7 @@ Plan: `~/.claude/plans/we-are-now-going-hazy-lovelace-of-447ca568-b7f9-45d3-bd0b
 
 ## 1. Purpose
 
-Timing and power of a structural SimLib netlist (`/home/martin/IC_Design/Testbenches/NgSpice/SimLib/dsp/**.yml`), period by
+Timing and power of a structural SimLib netlist (SimLib `dsp/**.yml`), period by
 period, at gate level, for the vectors of a bench:
 
 - **Vector timing**: for every register bit and every active clock edge, the new value of its D input, the time of its last
@@ -82,7 +82,7 @@ ArchSim are only read, never changed or slowed (designer, 2026-12-08).
 3) **Fatal errors** (designer, 2026-12-08), the run stops and the designer corrects the design: (F1) a combinational loop;
    (F2) a register's clock or async clear/load pin driven by datapath logic that changes within the period; (F3) a net whose
    settled value differs from `Struct`'s in that period.
-4) **Delay and energy of a gate** (`/home/martin/IC_Design/Testbenches/NgSpice/SimLib/docs/StaticAnalysis_101.md` §2-3, `/home/martin/IC_Design/Testbenches/NgSpice/SimLib/docs/Power_Estimation.md` §7):
+4) **Delay and energy of a gate** (SimLib `docs/StaticAnalysis_101.md` §2-3, SimLib `docs/Power_Estimation.md` §7):
    - load of a net C_L = wiring + Σ input pin capacitances on it, wiring = 0.6 × Σ input pin capacitances
      (designer 2026-12-11; until then 2 fF + 1 fF × the number of input pins). The 0.6 is set in ONE place, SimLib
      `PowerConfig/wiring_rule.yml` (`fraction`; `wiring_rule` in `lib/tp_sim.yaml` points to it), shared with the
@@ -214,7 +214,7 @@ ArchSim are only read, never changed or slowed (designer, 2026-12-08).
 
 Simulation times of every circuit and simulator: one table, section 3.5.
 
-Run from `/home/Dropbox/programming/Python/CarrySave`; `vy` = `/home/Dropbox/programming/Python/lib/venv312/bin/python3`.
+Run from the CarrySave folder; `vy` is the project's Python; `docs/README.md` says how to get it.
 
 | Command | Inputs | Output |
 |---|---|---|
@@ -274,7 +274,7 @@ an option or a printed line of `tools/tp_run.py` or `tools/tp_inventory.py`, and
 ### 3.3 Julia: TpJulia (plan `~/.claude/plans/julia-tp-sim.md`, 2026-12-10)
 
 A hand-written Julia port of the `TimedSim.step` arithmetic that reads the same exported request as ArchTime
-(`out/tp/<cell>/archtime_in.json`): in the TwosCmpltLib repo, `/home/Dropbox/programming/julia/TwosCmpltLib/archsim/src/TpJulia.jl`
+(`out/tp/<cell>/archtime_in.json`): in the TwosCmpltLib repo, `archsim/src/TpJulia.jl`
 (loader, period loop, result writers) with the driver `archsim/tp_run.jl` - the ArchTime interface, `REQUEST.json RESULT.json`,
 plus `--summary SUM.yaml` (a compact YAML summary: mean energies by kind and mean power, uW = mean fJ / T_PER * 1e3 as
 `power.yaml`; counts; worst setup/hold; latest output arrival; no critical path - the export carries no via/path data,
@@ -396,7 +396,7 @@ Notes:
   step times from `<proj>/status_times.yml`: g22 2026-12-11 16:44: VCD conversion 119.9 s, capacitance table 212.4 s,
   power (16 periods) 197.2 s; g23 2026-12-11 20:41: models 121.6 s, iVerilog 94.8 s, VCD conversion 212.4 s,
   power (16 periods) 204.2 s. Since 2026-12-18 iVerilog counts the changes during the run by default
-  (`/home/martin/IC_Design/Testbenches/NgSpice/SimLib/docs/Power_Estimation.md` §2.6): no VCD conversion, and the whole power tree in 15.3 s on g22; against this
+  (SimLib `docs/Power_Estimation.md` §2.6): no VCD conversion, and the whole power tree in 15.3 s on g22; against this
   table's Arch Sim + Timing: 0.91 of its dynamic power without glitches, glitches 26 % of iVerilog's (§2.6).
 - (f) The bench TST_CMPLX_RSNTR3 of the cell CMPLX_RSNTR1 (dsp/cmplx/cmplx_rsntr1.yml), whole bench:
   `tools/tp_run.py ... --periods 0 --swift` (Swift ArchTime 0.648 s for 1,048 periods) and `tools/tp_ports_check.py

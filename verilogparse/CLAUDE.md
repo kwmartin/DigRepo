@@ -79,6 +79,7 @@ vy lib/module_index.py stale               # report only
 vy lib/module_index.py refresh [CELL ...]  # all stale cells, or the named ones
 
 # vy is an alias for /home/Dropbox/programming/Python/lib/venv312/bin/python3
+# (in a clone of DigRepo: the clone's .venv/bin/python)
 
 # Check / rebuild stale modules
 vy update_unl.py --check                   # list stale modules

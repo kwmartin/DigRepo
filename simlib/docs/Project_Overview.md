@@ -1,8 +1,7 @@
 # SimLib — Project Overview
 
 **Owner:** Granite Semi  
-**Repo:** `/home/martin/IC_Design/Testbenches/NgSpice/SimLib`  
-**Python:** `vy` (alias for `/home/Dropbox/programming/Python/lib/venv312/bin/python3`)
+**Folders and Python (`vy`):** the table in `README.md`
 
 ---
 
@@ -145,6 +144,6 @@ The proprietary source library lives at `~/.xschem/std28_lib` (internal names us
 |---|---|
 | ngspice | Must be on PATH |
 | xschem | Must be on PATH (symbol mode only) |
-| PySide6, ruyaml | From `venv312`; use `vy` to invoke Python |
+| PySide6, ruyaml | Packages of the project's Python; use `vy` to invoke Python |
 | OSDI BSIM-IMG model | `/home/martin/IC_Design/Testbenches/NgSpice/osdi_libs/bsimimg.osdi` |
 | Encrypted SPICE models | `.enc` files in SimLib root; never decrypted to disk |

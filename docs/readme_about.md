@@ -1,8 +1,7 @@
 # tools/readme_about.py: the description of DigRepo, from YAML into README.md
 
 `tools/readme_about.py` copies the description of DigRepo, kept in `docs/about.yaml`, into `README.md`, between the lines
-`<!-- about:begin -->` and `<!-- about:end -->`. All paths here are relative to the DigRepo root,
-`/home/Dropbox/IC_Design/DigRepo`.
+`<!-- about:begin -->` and `<!-- about:end -->`. All paths here are relative to DigRepo's top folder.
 
 The example used throughout: a made-up README of five lines with an old description, and a description of one section, both in
 `tools/readme_about.yaml` under `example:`.

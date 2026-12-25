@@ -22,11 +22,12 @@ from collections import defaultdict
 from pathlib import Path
 from string import Template
 import os
-import yaml
 
 setTmplt = lambda tmpl, dct: Template(tmpl).substitute(dct)
 ROOT = Path(__file__).resolve().parent.parent
-CFG = yaml.safe_load((Path(__file__).with_suffix('.yaml')).read_text())
+sys.path.append(str(ROOT / 'lib'))
+from copy_folders import load_cfg         # noqa: E402
+CFG = load_cfg(Path(__file__).with_suffix('.yaml'))
 FS = 1000          # VCD times are kept as integer fs; ps = fs / FS
 
 

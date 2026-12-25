@@ -14,6 +14,7 @@ This venv (the same on g22 and g23) is also the source of `ruyaml`, `PySide6`
 and other non-standard packages used throughout the project. Site-packages:
 `/home/Dropbox/programming/Python/lib/venv312/lib/python3.12/site-packages`
 (an older `venv/` sits beside it; it isn't the one `vy` uses).
+In a clone of DigRepo, `vy` is the clone's `.venv/bin/python`.
 
 ## Running Simulations and the Viewer
 

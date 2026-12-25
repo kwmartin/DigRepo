@@ -13,9 +13,10 @@ import ply.yacc as yacc
 
 lib_dir = Path.cwd() / 'lib'
 sys.path.insert(0, str(lib_dir))
+from copy_folders import load_cfg
 import step_by_step as sbs
 
-CFG = yaml.safe_load(Path(__file__).with_suffix('.yaml').read_text())
+CFG = load_cfg(Path(__file__).with_suffix('.yaml'))
 setTmplt = lambda tmpl, dct: Template(tmpl).substitute(dct)
 RECORDS = {rec: dict(spec, fields=re.findall(r'\$(\w+)', spec['template'])) for rec, spec in CFG['records'].items()}
 TYPE_OF = {rec: spec['item'].upper() for rec, spec in RECORDS.items()}       # 'N' -> 'WIRE'

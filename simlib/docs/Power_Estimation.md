@@ -494,7 +494,7 @@ comes out as before: Measure → Power per instance, and the Power Hierarchy rep
    --count-frame F --count-start S`.
 2. `makeTB.py` (template `runCountTmplt`, verilogParse `lib/testBenchTmplts.py`) dumps the whole testbench into a
    FIFO, `~/.xschem/simulations/<tb>_tb.vcd`, read while vvp runs by the Rust program **vcd_count**
-   (`/home/Dropbox/programming/Rust/TwosCmplt_Lib/src/bin/vcd_count.rs`, built by `cargo build --release`; test
+   (TwosCmplt_Lib `src/bin/vcd_count.rs`, built by `cargo build --release`; test
    `tests/vcd_count.rs`). It writes the counts to `DIR` = `DumpDir/TB_<TB>Counts/` and a VCD of only the displayed
    nodes (the `--dump` list; the top schematic's own nodes when none is displayed; all with *Save All Nodes*), which takes
    the VCD's place for the viewer. Probed instances are not in it since 2026-12-22: their power comes from the counts.

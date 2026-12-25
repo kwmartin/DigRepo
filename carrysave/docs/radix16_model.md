@@ -17,15 +17,14 @@ in the program.
 
 ## How to run it, and how to step through it in the debugger
 
-In a terminal, go to the project folder first; the program is always started from there:
-
-    cd /home/Dropbox/programming/Python/CarrySave
+In a terminal, go to the CarrySave folder first; the program is always started from there. `docs/README.md` says where that folder is, and
+how to get `vy`, the project's Python.
 
 **To step through the example in the debugger:**
 
     vy models/cordic/radix16_model.py 105850 --debug
 
-`vy` is your alias for the project's Python, 105850 is the phase (the input angle), and `--debug` starts the debugger. The program first
+`vy` is the project's Python, 105850 is the phase (the input angle), and `--debug` starts the debugger. The program first
 prints every step of the calculation with its numbers. Then it stops before the first line of `run` and shows `(Pdb)`, which
 means that the debugger is waiting for you to type a command:
 
@@ -348,7 +347,7 @@ In the X column a positive digit is subtracted, because the formula has a minus 
 
 ## 5. Stepping through the example in the debugger
 
-Run these from `/home/Dropbox/programming/Python/CarrySave`. `vy` is your alias for the project's Python.
+Run these from the CarrySave folder. `vy` is the project's Python.
 
 | Command | What it does |
 |---|---|
@@ -575,8 +574,7 @@ That +1 goes into an unused bit of an adder. Carry-save adders (line 36) reduce 
 **9: `radix16_model.yaml beside this file. Explained, with a worked example: docs/radix16_model.md. Run from the CarrySave root:`**
 
 Says that the settings, bit widths and printed texts are in `radix16_model.yaml` in the same folder, and that this document explains
-the program. The next three lines give the commands, to be typed in the CarrySave folder; `vy` is your alias for the project's
-Python.
+the program. The next three lines give the commands, to be typed in the CarrySave folder; `vy` is the project's Python.
 
 **10: `  vy models/cordic/radix16_model.py                    the checks and the accuracy table`**
 
@@ -622,7 +620,7 @@ Loads the module that reads YAML files, the text format of the settings file.
 **20: `HERE = Path(__file__).resolve().parent`**
 
 Input: `__file__`, the name of this Python file. `.resolve()` turns it into a full path and `.parent` takes its folder. Output:
-`HERE`, which is `/home/Dropbox/programming/Python/CarrySave/models/cordic`.
+`HERE`, which is `models/cordic`.
 
 **21: `sys.path[:0] = [str(HERE), str(HERE.parents[1] / 'lib')]`**
 

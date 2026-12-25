@@ -5,8 +5,7 @@
 performs the same two's complement operations, expression for expression, and gives the same value on every net in
 every period; it is 60-680 times faster. Written 2026-12-05 (plan `~/.claude/plans/carrysave-swift-struct-2026-12-05.md`).
 
-Run every command from the project root, `/home/Dropbox/programming/Python/CarrySave`. `vy` is the shared venv's
-python, `/home/Dropbox/programming/Python/lib/venv312/bin/python3`.
+Run every command from the CarrySave folder. `vy` is the project's Python; `docs/README.md` says how to get it.
 
 ## 1. Using it
 
@@ -94,7 +93,7 @@ changes, ArchSim says so and interprets it until `gen` is run again.
 
 The Swift port follows `lib/arch_netlist.py` by hand. After a change to its simulation part, `Struct` uses Python
 (section 2, rules 2 and 3) until the Swift side matches. What to change, all in
-`/home/Dropbox/programming/Swift/TwosCmplt/Sources/TwosCmplt/`:
+TwosCmplt `Sources/TwosCmplt/`:
 
 | Python change (`lib/arch_netlist.py`) | Swift change |
 |---|---|

@@ -2,11 +2,38 @@
 
 This repository contains the EDA toolchain that takes Verilog netlists produced by xschem, converts them through a pipeline into hierarchical YAML circuit descriptions ("unified netlist" format), and generates + runs simulation testbenches.
 
-The toolchain is shared across three co-located projects:
+The toolchain is shared across three projects:
 
-- `/home/martin/.xschem/verilogParse/` — this repo: parsers, xschem helpers, waveform editors, VCD-to-Swift conversion.
-- `/home/martin/IC_Design/Testbenches/NgSpice/SimLib/` — SPICE characterization and standard-cell testbenches.
-- `/home/Dropbox/programming/Swift/TwosCmplt/` — the Swift simulator and `Resources/CircuitLib/*.yml` consumed by it.
+- verilogParse — this repo: parsers, xschem helpers, waveform editors, VCD-to-Swift conversion.
+- SimLib — SPICE characterization and standard-cell testbenches.
+- TwosCmplt — the Swift simulator and `Resources/CircuitLib/*.yml` consumed by it.
+
+## Folders, and the Python `vy`
+
+Commands run from the verilogParse folder unless a document says otherwise, and `vy` is the project's Python. In DigRepo, the public repository
+that holds all of these folders, first run `sh setup.sh` once in its top folder. Then, once in each new terminal:
+
+```sh
+. .venv/bin/activate      # in DigRepo's top folder; vy then works in every folder
+cd verilogparse
+```
+
+The documents call each folder by its name:
+
+| Name | In DigRepo | On the designer's computers |
+|---|---|---|
+| SimLib | `simlib/` | `/home/martin/IC_Design/Testbenches/NgSpice/SimLib` |
+| CarrySave | `carrysave/` | `/home/Dropbox/programming/Python/CarrySave` |
+| std28_lib | `std28_lib/` | `/home/martin/.xschem/verilogParse/lib/std28_lib` |
+| verilogParse | `verilogparse/` | `/home/martin/.xschem/verilogParse` |
+| TwosCmplt (Swift) | `twoscmplt_swift/` | `/home/Dropbox/programming/Swift/TwosCmplt` |
+| TwosCmpltLib (Julia) | `twoscmplt_julia/` | `/home/Dropbox/programming/julia/TwosCmpltLib` |
+| TwosCmplt_Lib (Rust) | `twoscmplt_rust/` | `/home/Dropbox/programming/Rust/TwosCmplt_Lib` |
+| simulation results | `work/simulations/` | `~/.xschem/simulations` |
+| a bench's project folder | `work/testbenches/<bench>/` | `~/IC_Design/Testbenches/NgSpice/<bench>` |
+| `vy` | `.venv/bin/python` | `/home/Dropbox/programming/Python/lib/venv312/bin/python3` |
+
+A document that names one of the designer's folders means the DigRepo folder in the same row.
 
 ## Repository layout
 
@@ -35,7 +62,7 @@ The toolchain is shared across three co-located projects:
 
 ## Important conventions
 
-- **Use the `vy` alias** for the project Python interpreter: `vy` expands to `/home/Dropbox/programming/Python/lib/venv312/bin/python3`.
+- **Run Python as `vy`**, the project's Python (see "Folders, and the Python `vy`" above).
 - **All file I/O** goes through `lib/glbls.py` (`rd_file`, `wrt_file`, `rd_yml`, `wrt_yml`); never raw `open()`.
 - Every Verilog module that passes through the pipeline must declare `parameter circuit = "async"|"sync"|"subcirc"`.
 - The canonical Verilog source for most shared standard cells is the split files in `ver_lib/`, generated from `lib/std28_lib/diglib28_vl.v`.
@@ -125,7 +152,7 @@ vy makeTB.py TST_DR_3X2
 
 - `PIPELINE.md` — maintaining the Verilog → `.unl` → CircuitLib pipeline.
 - `Power_Minimize.md` / `Power_Minimize_Remaining.md` — RTL power-minimization flow. The current reference is
-  `/home/martin/IC_Design/Testbenches/NgSpice/SimLib/docs/Power_Estimation.md`.
+  SimLib `docs/Power_Estimation.md`.
 - `CLAUDE.md` — architecture, key directories, and coding conventions.
 - `XSCHEM_SYMBOL_ATTRIBUTES.md` — symbol K-block mechanics.
 - `SPICE_SUBCKT_PARAMS_PLAN.md` — how SPICE/Verilog parameters are injected into symbols.

@@ -1,10 +1,10 @@
 # Look-up table generator: 16 words of 20 or 24 bits (procedure lut-gen)
 
 Makes the xschem cells of a fixed look-up table from a YAML file. First used 2026-12-15 for the X0 and Y0 start values of
-the Cordic (`/home/Dropbox/programming/Swift/TwosCmplt/Examples/Cordic3/Cordic3.swift`; Python model
+the Cordic (TwosCmplt `Examples/Cordic3/Cordic3.swift`; Python model
 `models/cordic/butterfly_model.py`). Plan:
 `~/.claude/plans/i-m-working-on-implementing-joyful-pie-of-254f9d1c-cd2e-4e5f-9b46-917e6af05d29.md`.
-Run from the CarrySave root; `vy` is `/home/Dropbox/programming/Python/lib/venv312/bin/python3`.
+Run from the CarrySave root; `vy` is the project's Python; `docs/README.md` says how to get it.
 
 ## 1. Rules
 
@@ -32,7 +32,7 @@ Tables made so far:
 
 | Tables | `.dat` files | Use |
 |---|---|---|
-| X0, Y0 | `/home/Dropbox/programming/Swift/TwosCmplt/Examples/Resources/Xtable.dat`, `Ytable.dat` | Cordic with 14 butterflies: cos, sin at the start of each slice |
+| X0, Y0 | TwosCmplt `Examples/Resources/Xtable.dat`, `Ytable.dat` | Cordic with 14 butterflies: cos, sin at the start of each slice |
 | X0C, Y0C (C = centre; 2026-12-16) | `luts/cordic_r16_x0.dat`, `luts/cordic_r16_y0.dat` | two-stage rotation (`docs/radix16_model.md`): cos, sin at the middle of each slice, amplitude as in `tables()` of `models/cordic/radix16_model.py` |
 | X0C24, Y0C24 (2026-12-17) | `luts/cordic_r16b_x0.dat`, `luts/cordic_r16b_y0.dat` | the same for the 24-bit generator (`docs/radix16b_model.md`), 23 fraction bits: `tables()` of `models/cordic/radix16b_model.py` |
 

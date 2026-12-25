@@ -23,7 +23,7 @@ calibration solve described there.
 
 ## Static analysis
 
-Some of the functionality we will be using has already been implemented in /home/martin/.xschem/verilogParse/vcd2swift.py. For example, the build_map() can be used when doing static anlysis to build the hierarchical circuit tree. Also, all of the circuits should have have yaml files in /home/Dropbox/programming/Swift/TwosCmplt/Resources/CircuitLib/. Before starting this project, look in martin/.xschem/verilogParse/ for what current functionality has already been developed that might be used.
+Some of the functionality we will be using has already been implemented in verilogParse `vcd2swift.py`. For example, the build_map() can be used when doing static anlysis to build the hierarchical circuit tree. Also, all of the circuits should have have yaml files in /home/Dropbox/programming/Swift/TwosCmplt/Resources/CircuitLib/. Before starting this project, look in martin/.xschem/verilogParse/ for what current functionality has already been developed that might be used.
 
 First the circuits of all circuits in the tree of the circuit to be power minimized are identified. Each leaf is identified by the circuit indexes leading to the leaf. The indexes are used as the key in the dictionary. The value of the dictionary will include: module for the module type, name for the name of the leaf, nodes, for a list of internal nodes or each circuit, and level for the total number of circuits in the branch.
 
@@ -131,7 +131,7 @@ The table is recomputed whenever `input_capacitances.yml` or `wiring_capacitance
 Until the SPICE input-capacitance extraction flow is complete, a default `input_capacitances.yml` can be generated from the per-module Verilog files in `~/.xschem/verilogParse/ver_lib/`. The helper script assigns a default capacitance to every input pin of every module.
 
 ```bash
-cd /home/martin/IC_Design/Testbenches/NgSpice/SimLib
+# in the SimLib folder
 vy generate_default_input_capacitances.py --top DVDR4
 ```
 
@@ -157,7 +157,7 @@ vy init_static_capacitance.py --top DVDR4
 
 - `PowerConfig/<Top>/input_capacitances.yml`
 - `PowerConfig/<Top>/wiring_capacitances.yml` (creates a 5 fF default per node if missing)
-- `/home/Dropbox/programming/Swift/TwosCmplt/Resources/CircuitLib/*.yml` for the `nodeSinks` fan-out data
+- TwosCmplt `Resources/CircuitLib/*.yml` for the `nodeSinks` fan-out data
 
 and writes:
 

@@ -132,7 +132,15 @@ sh setup.sh
 ```
 
 creates `.venv/`, installs the pinned `requirements.txt`, writes `xschem/xschemrc` from
-`xschem/xschemrc.tmpl`, and installs the commit hook. Activate with `. .venv/bin/activate`.
+`xschem/xschemrc.tmpl`, and installs the commit hook. In each new terminal, type this in DigRepo's top folder:
+
+```sh
+. .venv/bin/activate
+```
+
+Many documents in the copied folders give commands that start with `vy`, for example `vy tools/analyze.py cmplx_fltr5`. `vy` is the
+project's Python: after the line above it is `.venv/bin/python`, in every folder. Some of these documents also name the designer's own
+folders; in DigRepo they are `carrysave/`, `simlib/`, `verilogparse/` and `std28_lib/`.
 
 ## Keeping it in sync
 

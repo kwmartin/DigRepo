@@ -69,13 +69,15 @@ exact shifted value in Int128, so far shifts (the vectors include k up to 70) ar
 
 ## Running
 
-Julia environment on this machine: the inherited `JULIA_BINDIR` is broken (see
+Every command runs from this folder. (DigRepo's copy, `twoscmplt_julia/`, holds the sources without `test/` and `bench/`.)
+
+Julia environment on the designer's computers: the inherited `JULIA_BINDIR` is broken (see
 JULIAFILES_ANALYSIS.md section 1) — prefix commands with `env -u JULIA_BINDIR`, and use
-`JULIA_DEPOT_PATH=/home/martin/.julia` (the inherited depot path points at odd places).
+`JULIA_DEPOT_PATH=/home/martin/.julia` (the inherited depot path points at odd places). On another
+computer leave out `env -u JULIA_BINDIR JULIA_DEPOT_PATH=/home/martin/.julia` from the commands below.
 
 One-time test-environment setup:
 
-    cd /home/Dropbox/programming/julia/TwosCmpltLib
     env -u JULIA_BINDIR JULIA_DEPOT_PATH=/home/martin/.julia \
       julia --project=test -e 'using Pkg; Pkg.develop(path = pwd()); \
         Pkg.add(["YAML", "BenchmarkTools"]); Pkg.instantiate()'

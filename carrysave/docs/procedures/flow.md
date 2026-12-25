@@ -13,14 +13,14 @@ the design choices are in `docs/decisions.md`; the design reasoning is in `docs/
 
 The flow spans two repositories:
 
-- **CarrySave** (`/home/Dropbox/programming/Python/CarrySave`, this repo): bit-accurate Python models,
+- **CarrySave** (this repo): bit-accurate Python models,
   architecture netlists in YAML, their checks, cost estimates, DSP block simulation.
-- **SimLib** (`/home/martin/IC_Design/Testbenches/NgSpice/SimLib`, written below as `SIMLIB`): schematic and symbol generation, test benches,
+- **SimLib** (written below as `SIMLIB`): schematic and symbol generation, test benches,
   iVerilog and ngspice runs.
 
-The cells themselves live in std28_lib, written below as `STD`:
-`/home/martin/.xschem/verilogParse/lib/std28_lib` (`km_lib`: cells, `km_tb_lib`: test benches). Their
-Verilog modules are in `/home/martin/.xschem/verilogParse/ver_lib/`.
+The cells themselves live in std28_lib, written below as `STD`
+(`km_lib`: cells, `km_tb_lib`: test benches). Their
+Verilog modules are in verilogParse `ver_lib/`.
 
 ## Contents
 
@@ -54,8 +54,7 @@ defines the units in which arithmetic errors are quoted throughout the document.
   and switch the Simulator between iVerilog, Swift, Arch Sim and Arch Sim + Timing without restarting it; the UI runs
   each CarrySave tool as a separate process in the CarrySave root with `vy` (SimLib `run_sim_ui.py` `_on_arch_sim`:
   `setWorkingDirectory(_CARRYSAVE_DIR)`, `_VENV_PYTHON`), so its own folder stays SimLib (designer's question, 2026-12-14).
-- `vy` = the shared venv's python, `/home/Dropbox/programming/Python/lib/venv312/bin/python3`
-  (alias in `~/.bash_aliases`; `vdb` = the same with `-m pdb`). The system `python3` lacks `dill`,
+- `vy` is the project's Python; `docs/README.md` says how to get it (`vdb` = `vy -m pdb`). The system `python3` lacks `dill`,
   `ruyaml` and `pyqtgraph`.
 - **Changed cells are new cells** (designer, 2026-11-27): an existing cell is never edited. A changed
   cell gets the next free number (KM_COEFF_MUX2 stays; KM_COEFF_MUX3 is made) and is swapped into its
@@ -98,7 +97,7 @@ throughout the document.
 | 4 | Check the architecture bit by bit | CarrySave | `arch/<name>.yml` | `tools/km_signed_arch.py`, `tools/km_complex_arch.py` (3.3) | console; HTML block table | 0 cases outside the error bounds; all pin widths agree |
 | 5 | One-off checks of a single question | CarrySave | — | `tools/signed_c/*.py` (3.4) | console | as stated in each script |
 | 6 | Draw schematic and symbol | SimLib / std28_lib | architecture YAML | `SIMLIB/tools/dsp_schematic.py` (DSP blocks only, 3.5) or by hand in xschem | `STD/km_lib/{sch,sym}/<CELL>.{sch,sym}` | `--dry-run`: 0 "endpoints on another net" |
-| 7 | Make the cell's Verilog module | verilogParse | the schematic | `vy /home/martin/.xschem/verilogParse/lib/module_index.py refresh <CELL>` | `ver_lib/<CELL>.v` | module written, ports in `sim_pinnumber` order |
+| 7 | Make the cell's Verilog module | verilogParse | the schematic | in the verilogParse folder: `vy lib/module_index.py refresh <CELL>` | `ver_lib/<CELL>.v` | module written, ports in `sim_pinnumber` order |
 | 8 | Simulate the test bench (iVerilog) | SimLib | `TST_<CELL>` bench and its VerilogSpecs YAML | `vy run_sim_ui.py` (Main UI), or `vy tools/arch_bench.py` for structural cells and benches (3.7) | `~/.xschem/simulations/OUT_BUS24.dat` (or the bench's own dump) | bit-exact against the Python model of stage 4 (or `dsp_sim.py`) |
 | 9 | Optional transistor-level check | SimLib | the bench | ngspice from the Main UI | waveforms | agrees with iVerilog |
 | 10 | Swap the cell in | std28_lib | new cell | xschem: replace the symbol in the (new) parent | new parent cell | parent's bench bit-exact again |
@@ -468,7 +467,7 @@ expected values from the command line, and ends with a known weakness of the res
 
 `tools/arch_bench.py` (3.7) has already simulated and checked the bench; this is only to look at it.
 
-1. `sim TST_CMPLX_RSNTR4` (alias in `~/.bash_aliases`: `cd SIMLIB; vy run_sim_ui.py`). Give the bench
+1. `vy run_sim_ui.py TST_CMPLX_RSNTR4` in the SimLib folder (on the designer's computers `sim TST_CMPLX_RSNTR4` does both). Give the bench
    name only; `X.sch` is also accepted since 2026-11-27 (before that it made a folder `X.sch` with an empty
    stimulus). run_sim_ui finds every file from its own location (`_SCRIPT_DIR`, `run_sim_ui.py` line 31), not
    from the current directory: `vy SIMLIB/run_sim_ui.py BENCH` (full path) works from anywhere; `vy run_sim_ui.py`

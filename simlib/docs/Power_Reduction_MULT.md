@@ -5,7 +5,7 @@ multiplier's parts dissipate the power. Written 2026-11-20. The procedure behind
 designer's: decide the block, choose inputs as the application uses it, run short, check the
 inputs and the estimate, then work on the largest parts first, and repeat.
 
-All commands are run in `~/IC_Design/Testbenches/NgSpice/SimLib`; `vy` is the project's Python.
+All commands are run in the SimLib folder; `vy` is the project's Python; `README.md` says how to get it.
 
 ## Quick start
 

@@ -3,8 +3,7 @@
 In this window you see what the programs and test benches in DigRepo depend on, and which of it has changed since DigRepo was last updated.
 You choose which test benches of `std28_lib` are in DigRepo, and bring DigRepo up to date. Open it with:
 
-    cd /home/Dropbox/IC_Design/DigRepo
-    vy sync/sync.py
+    vy sync/sync.py        # in DigRepo's top folder
 
 The source repos (`std28_lib`, `simlib`, ...) are never changed by this window.
 

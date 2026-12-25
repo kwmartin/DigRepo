@@ -12,13 +12,13 @@ output (real and imaginary recorder files) is one signal, so its positive and ne
 frequencies are told apart: F = 0.889 is the same as F = -0.111.
 
 The plot itself is made by CarrySave's lib/anal_functs.py
-(/home/Dropbox/programming/Python/CarrySave/lib/anal_functs.py); its options are described in
-/home/Dropbox/programming/Python/CarrySave/docs/procedures/analysis.md, section 2.
+(in the CarrySave folder); its options are described in
+CarrySave docs/procedures/analysis.md, section 2.
 
 ## How to use
 
 1. Run the bench in the Main UI with iVerilog or Swift (Run), so its recorder files are new.
-2. From the SimLib folder (/home/martin/IC_Design/Testbenches/NgSpice/SimLib):
+2. From the SimLib folder (README.md says where it is, and how to get vy):
 
        vy tools/bench_fft.py TST_CMPLX_FLTR3E
 
@@ -52,7 +52,7 @@ change it if wrong, or "(none)" for a real signal), the offset (5) and the ampli
 entries last plotted are remembered for each test bench, in <bench>/fft_prefs.yml; **Plot** opens the frequency response with its figures and a
 toolbar to zoom or save it (PNG, JPEG, PDF or SVG, by the file name's extension). The viewer finds the impulse itself: the earliest data input
 (wider than 1 bit) that becomes non-zero and returns to 0. Details: the viewer's help (F1),
-/home/martin/.xschem/verilogParse/wave_view.md, "FFT of a bus"; code: wave_fft.py there.
+verilogParse wave_view.md, "FFT of a bus"; code: wave_fft.py there.
 
 ## Reference
 

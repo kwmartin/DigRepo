@@ -10,10 +10,10 @@ under an existing one) and asks for them to be checked ("look at the changes", "
 Read `docs/procedures/xschem_drawing.md` too (procedure xschem-drawing) before changing any .sch or .sym.
 
 Terms used below:
-- **std28_lib**: `/home/martin/.xschem/std28_lib` (a git repo; `km_lib/`, `cstmdig28/`, `diglib28/`, ...).
-- **ver_lib**: `/home/martin/.xschem/verilogParse/ver_lib/`, one Verilog module per file (`DG_<CELL>.v` for
+- **std28_lib** (a git repo; `km_lib/`, `cstmdig28/`, `diglib28/`, ...).
+- **ver_lib**: verilogParse `ver_lib/`, one Verilog module per file (`DG_<CELL>.v` for
   leaf cells, `<CELL>.v` for hierarchical ones); `std28_lib/diglib28_vl.v` holds the leaf-cell models and is
-  split into ver_lib by `vy /home/martin/.xschem/verilogParse/lib/module_index.py refresh <CELL>`.
+  split into ver_lib by `vy lib/module_index.py refresh <CELL>` in the verilogParse folder.
 - **pin offset**: a symbol pin's position relative to the instance origin, from the `B 5 x1 y1 x2 y2
   {name=...}` line (centre = ((x1+x2)/2, (y1+y2)/2)); absolute pin position = instance (x, y) + offset
   (rotation 0, no flip; otherwise rotate/flip the offset first).

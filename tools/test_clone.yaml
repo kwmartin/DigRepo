@@ -12,6 +12,8 @@ programs:              # other checks: name, folder to run in, arguments for Pyt
   - {name: carrysave/carry_save,   run_in: carrysave, args: [carry_save.py]}
   - {name: carrysave/TwosCmpltLib, run_in: carrysave, args: [lib/TwosCmpltLib.py]}
   - {name: carrysave/cost_eval,    run_in: carrysave, args: [cost_eval.py]}
+  - {name: carrysave/xsch_items,   run_in: carrysave, args: [lib/xsch_items.py, --check, ../std28_lib/km_lib/sch/CMPLX_REG2.sch]}   # needs ply
+  - {name: carrysave/roundtrip,    run_in: carrysave, args: [tools/roundtrip.py, BSEL2]}                # starts Python and Xschem
   - {name: std28_lib/integrity,    run_in: std28_lib, args: [../tools/check_std28lib.py, .]}
 
 run_only:              # benches without expected values that are simulated all the same: pass = it ran without errors

@@ -18,9 +18,7 @@ variable of that name in the program.
 
 ## How to run it, and how to step through it in the debugger
 
-In a terminal, go to DigRepo's top folder first; the program is always started from there:
-
-    cd /home/Dropbox/IC_Design/DigRepo
+In a terminal, go to DigRepo's top folder first; the program is always started from there.
 
 **To step through the example in the debugger:**
 
@@ -300,7 +298,7 @@ The source commit (8959a7b...) is the same on every run, because `example` fixes
 
 ## 5. Stepping through the example in the debugger
 
-Run these from `/home/Dropbox/IC_Design/DigRepo`.
+Run these from DigRepo's top folder.
 
 | Command | What it does |
 |---|---|

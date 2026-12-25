@@ -23,8 +23,9 @@ plan is `~/.claude/plans/dsp-filter3e-schematic.md`.
 
 ## How to use
 
-All commands run from `SimLib/` (`/home/martin/IC_Design/Testbenches/NgSpice/SimLib`). Below,
-`STD` stands for `/home/martin/.xschem/verilogParse/lib/std28_lib`.
+All commands run from `SimLib/`. Below,
+`STD` stands for the std28_lib folder and `CARRYSAVE` for the CarrySave folder;
+`README.md` says where they are, and how to get `vy`.
 
 1. **Check the placement first (writes nothing):**
    `vy tools/dsp_schematic.py dsp/filter_3e.yml --dry-run`. It prints the blocks placed, the
@@ -35,8 +36,8 @@ All commands run from `SimLib/` (`/home/martin/IC_Design/Testbenches/NgSpice/Sim
    (write `STD` out in full). It writes `km_lib/sch/FILTER_3E.sch`, `km_lib/sym/FILTER_3E.sym`,
    `km_tb_lib/sch/TST_FILTER_3E.sch`, `km_tb_lib/sym/TST_FILTER_3E.sym` and the VerilogSpecs
    file. Existing files of the same name are overwritten; commit or keep a copy first.
-3. **Make the block's Verilog module:** `vy /home/martin/.xschem/verilogParse/lib/module_index.py refresh FILTER_3E`
-   writes `/home/martin/.xschem/verilogParse/ver_lib/FILTER_3E.v`, ports X, CLK, INIT, OUT,
+3. **Make the block's Verilog module:** in the verilogParse folder, `vy lib/module_index.py refresh FILTER_3E`
+   writes verilogParse `ver_lib/FILTER_3E.v`, ports X, CLK, INIT, OUT,
    VDD, VSS (the symbol's `sim_pinnumber` order).
 4. **Look at the result in xschem:** `cd STD`, then
    `xschem km_lib/sch/FILTER_3E.sch` (the filter), `xschem km_lib/sym/FILTER_3E.sym` (its
@@ -45,9 +46,8 @@ All commands run from `SimLib/` (`/home/martin/IC_Design/Testbenches/NgSpice/Sim
 5. **Run the test bench:** `vy run_sim_ui.py`; in the Main UI select TST_FILTER_3E and click
    Run. It simulates in iVerilog with the stimulus of
    `Testbenches/TST_FILTER_3E/VerilogSpecs/TST_FILTER_3E.yml`.
-6. **Check and plot the result in one command** (from any directory):
-   `tools/plot_filter.sh filter_3e` (SimLib path:
-   `/home/martin/IC_Design/Testbenches/NgSpice/SimLib/tools/plot_filter.sh`). It prints the
+6. **Check and plot the result in one command** (from the SimLib folder):
+   `tools/plot_filter.sh filter_3e`. It prints the
    time the recorder file was written, then **bit-exact** or **DIFFERENT** (circuit against
    the Python model), and opens the frequency-response plot: blue = Python model, green =
    circuit; a bit-exact circuit's green curve hides the blue one. Press q to close the plot.
@@ -62,7 +62,7 @@ All commands run from `SimLib/` (`/home/martin/IC_Design/Testbenches/NgSpice/Sim
    bench with an OUT_BUS24 writes the same file, so the last run overwrites it.
 8. **Compare with the Python simulation:** CarrySave's `dsp_sim.py` simulates the same
    architecture YAML bit-accurately with `lib/TwosCmpltLib.py`. From
-   `/home/Dropbox/programming/Python/CarrySave` run `vy dsp_sim.py dsp/filter_3e.yml`; it
+   the CarrySave folder run `vy dsp_sim.py dsp/filter_3e.yml`; it
    writes `out/filter_3e_impulse.txt`, one h[n] per line, normalized to a unit impulse (and
    `out/filter_3e_impulse_float.txt`, the floating-point model). Line n + 2 of
    `OUT_BUS24.dat`, as a signed 24-bit number divided by 2^20, must equal line n of
@@ -74,9 +74,9 @@ All commands run from `SimLib/` (`/home/martin/IC_Design/Testbenches/NgSpice/Sim
    (`block.width` and `sim.impulse` from the YAML), `sim.cycles` (512) values. Without `-o` it
    writes `OUT_BUS24.txt` beside the input; without `--arch`: `--bits`, `--scale`, `--skip`,
    `--count`. The result has the format of `dsp_sim.py`'s file, so for a bit-exact circuit
-   `cmp ~/.xschem/simulations/filter_3e_circuit.txt /home/Dropbox/programming/Python/CarrySave/out/filter_3e_impulse.txt`
+   `cmp ~/.xschem/simulations/filter_3e_circuit.txt CARRYSAVE/out/filter_3e_impulse.txt`
    prints nothing. The plot (from any directory; blue = first file, green = second):
-   `vy /home/Dropbox/programming/Python/CarrySave/lib/anal_functs.py -l -60 5 /home/Dropbox/programming/Python/CarrySave/out/filter_3e_impulse.txt ~/.xschem/simulations/filter_3e_circuit.txt`.
+   `vy CARRYSAVE/lib/anal_functs.py -l -60 5 CARRYSAVE/out/filter_3e_impulse.txt ~/.xschem/simulations/filter_3e_circuit.txt`.
    `-l LOW HIGH` sets the dB range; the frequency axis is in units of the sample rate.
 10. **The variant FILTER_3E_K8** (k1–k4 = 1/8, `dsp/filter_3e_k8.yml`): the same steps with
    `filter_3e_k8` in place of `filter_3e`; bench TST_FILTER_3E_K8, reference

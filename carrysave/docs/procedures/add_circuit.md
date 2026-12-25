@@ -66,15 +66,15 @@ sibling entries (DX_4X2 from `DG_DX_4X2.v`, mirroring KM_DX_4X2, 2026-12-10).
    `julia_struct.julia_run` (a comparison peer - Struct keeps running in Python, no hand-over):
    0 differences vs Python net by net, and the packed words vs the phase-1 expected values. ArchStruct
    runs its interpreter path unless the netlist is in the codegen gen-set
-   (`/home/Dropbox/programming/julia/TwosCmpltLib/archsim/gen_set.txt`).
+   (TwosCmpltLib `archsim/gen_set.txt`).
 5. **Rust** (added 2026-12-11, when the Rust port joined): the bench vectors through the release binary
-   `/home/Dropbox/programming/Rust/TwosCmplt_Lib/target/release/archsim_run REQ.json OUT.txt` (the request
+   TwosCmplt_Lib `target/release/archsim_run REQ.json OUT.txt` (the request
    of `tools/tc_arch_parity.py rust_run`: `yml`, `use_models`, `mode: cycles`, `inputs` in hex; build it
    first with `cargo build --release` in that crate) - a comparison peer like Julia: 0 differences vs
    Python net by net, and the packed words vs the phase-1 expected values. `vy tools/tc_arch_parity.py`
    (every structural netlist, random inputs) is the port's general check, not this phase. Like Swift's
    ArchSim (generated set `Resources/archsim_gen.txt`), archsim_run runs generated code for the cells of the
-   netlists in `/home/Dropbox/programming/Rust/TwosCmplt_Lib/archsim_gen.txt` (2026-12-11: about half the
+   netlists in TwosCmplt_Lib `archsim_gen.txt` (2026-12-11: about half the
    time); a circuit whose simulation time matters is added to both sets (Swift: `ArchSim gen YML`, then
    rebuild; Rust: `cargo run --release --bin archsim_gen YML`, then `cargo build --release`) and checked with
    tc_arch_parity.py, once as is and once with `ARCH_NOGEN=1`.

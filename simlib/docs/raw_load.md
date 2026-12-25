@@ -2,8 +2,7 @@
 
 `lib/raw_load.py` reads the result file of an ngspice simulation (a "raw" file) into numpy arrays: one array per saved variable
 (time, node voltages, source currents). It replaced the outside library spicelib on 2026-12-18, because spicelib is under the
-GPL-3.0 licence (DigRepo licences plan, `licenses/plan.md` in DigRepo). Paths here are relative to SimLib's root,
-`/home/martin/IC_Design/Testbenches/NgSpice/SimLib`.
+GPL-3.0 licence (DigRepo licences plan, `licenses/plan.md` in DigRepo). Paths here are relative to the SimLib folder.
 
 The example used throughout: a transient result of 3 time points and 3 variables (time, v(a), i(vdd)), written from
 `lib/raw_load.yaml` (`example:`).
@@ -23,7 +22,7 @@ The reader has one simple step, so there are no separate sections per step.
 
 ## How to run it
 
-From SimLib's root (`vy` is the designer's alias for the project's Python):
+From SimLib's root (`vy` is the project's Python; `README.md` says how to get it):
 
 | Command | What it does |
 |---|---|

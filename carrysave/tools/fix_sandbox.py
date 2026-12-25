@@ -27,7 +27,9 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-CFG = yaml.safe_load((ROOT / 'tools' / 'fix_in_place.yaml').read_text())
+sys.path.append(str(ROOT / 'lib'))
+from copy_folders import load_cfg, xschem_rc                  # noqa: E402
+CFG = load_cfg(ROOT / 'tools' / 'fix_in_place.yaml')
 PY, STD = CFG['python'], Path(CFG['std28_lib'])
 SANDBOX = ROOT / 'out' / 'sandbox'
 
@@ -143,7 +145,7 @@ def main():
   if not args.no_view:
     kill_opened(st)
     env = {**os.environ, 'DISPLAY': ':1'}
-    p = subprocess.Popen(['xschem', str(work / 'sch' / sch0.name)], cwd=str(work),
+    p = subprocess.Popen(['xschem', *xschem_rc(), str(work / 'sch' / sch0.name)], cwd=str(work),
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
     st['opened'].append(p.pid)
     save_state(sb, st)

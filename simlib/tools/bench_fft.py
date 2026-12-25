@@ -23,6 +23,8 @@ import yaml
 
 setTmplt = lambda tmpl, dct: Template(tmpl).substitute(dct)
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from lib.folders import local_text  # noqa: E402
 CFG_PATH = HERE / 'bench_fft.yaml'
 
 
@@ -65,7 +67,7 @@ def read_words(path: Path, first: int, bits: int, scale: float, T: dict) -> list
 
 
 def main():
-  cfg = yaml.safe_load(CFG_PATH.read_text())
+  cfg = yaml.safe_load(local_text(CFG_PATH.read_text()))
   T, P = cfg['texts'], cfg['paths']
   ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
   ap.add_argument('bench', help='test bench name, e.g. TST_CMPLX_FLTR3E (an entry of tools/bench_fft.yaml)')

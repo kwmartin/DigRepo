@@ -10,7 +10,7 @@ Contents: [See the findings](#1-see-the-findings) · [What is reported](#2-what-
 
 ## 1. See the findings
 
-From `/home/martin/IC_Design/Testbenches/NgSpice/SimLib`:
+From the SimLib folder:
 
 | Command | What it does |
 |---|---|
@@ -37,7 +37,7 @@ A simulation in the main window is not reported as slow: its time is the simulat
 waiting for a program they started is not counted.
 
 **A finding is a place to look, not a proof of waste.** What to do with one: rule 11 of
-`/home/Dropbox/programming/Swift/TwosCmplt/procedures/long_runs.md`.
+TwosCmplt `procedures/long_runs.md`.
 
 ## 3. What it cannot see
 

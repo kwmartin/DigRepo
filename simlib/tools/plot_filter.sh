@@ -17,6 +17,12 @@ VY=/home/Dropbox/programming/Python/lib/venv312/bin/python3
 SIMLIB=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 CARRY=/home/Dropbox/programming/Python/CarrySave
 SIMDIR=$HOME/.xschem/simulations
+TOP=$(dirname "$SIMLIB")
+if [[ -f $TOP/verilogparse/lib/glbls.py ]]; then      # a clone of DigRepo: its own folders (as lib/folders.py)
+  VY=$TOP/.venv/bin/python
+  CARRY=$TOP/carrysave
+  SIMDIR=$TOP/work/simulations
+fi
 
 if [[ $# -lt 1 || $# -gt 2 ]]; then
   echo "usage: $0 NAME [RECORDER_FILE]   (NAME: one of: $(cd "$SIMLIB/dsp" && ls *.yml | sed 's/\.yml$//' | tr '\n' ' '))" >&2

@@ -32,7 +32,9 @@ import yaml
 
 setTmplt = lambda tmpl, dct: Template(tmpl).substitute(dct)
 ROOT = Path(__file__).resolve().parent.parent
-CFG = yaml.safe_load((ROOT / 'tools' / 'sym_pinnumber.yaml').read_text())
+sys.path.append(str(ROOT / 'lib'))
+from copy_folders import load_cfg, local, xschem_rc           # noqa: E402
+CFG = load_cfg(ROOT / 'tools' / 'sym_pinnumber.yaml')
 T = CFG['templates']
 SUP = CFG['supply']
 GROUPS = ['in', 'inout', 'out', 'sup']
@@ -545,10 +547,10 @@ SANDBOX = None                                    # --sandbox: a std28_lib-like 
 
 def netlist(sch_path, out_dir, tag):
   out = Path(out_dir) / f'{tag}.spice'
-  cmd = ['xschem', '-q', '-x', '-n', '-s', '-o', str(out_dir), '-N', out.name]
+  cmd = ['xschem', *([] if SANDBOX else xschem_rc()), '-q', '-x', '-n', '-s', '-o', str(out_dir), '-N', out.name]
   if SANDBOX:
     rc = Path(out_dir) / 'xschemrc'
-    rc.write_text(f'source {Path.home()}/.xschem/xschemrc\nset XSCHEM_LIBRARY_PATH "{SANDBOX}:$XSCHEM_LIBRARY_PATH"\n')
+    rc.write_text(f'source {local("~/.xschem/xschemrc")}\nset XSCHEM_LIBRARY_PATH "{SANDBOX}:$XSCHEM_LIBRARY_PATH"\n')
     cmd += ['--rcfile', str(rc)]
   subprocess.run(cmd + [str(sch_path)], cwd=CFG['std28_lib'], capture_output=True, text=True, timeout=300)
   if not out.exists():

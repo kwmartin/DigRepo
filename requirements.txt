@@ -21,11 +21,14 @@ pbkdf2==1.3
 python-dateutil==2.9.0.post0
 # Verilog parser — verilogparse imports pyparsing directly:
 pyparsing==3.3.2
+# Schematic parser — carrysave lib/xsch_parser.py (verilogparse has its own copy of ply):
+ply==3.11
 # GUI tools — simlib run_sim_ui / wave_view, verilogparse wave dialogs:
 PySide6==6.11.1
 # Build step — simlib:
 Cython==3.2.5
 #
-# Imported by selection code but NOT installed in venv312, so treated as dead/optional and
-# left out: sympy, pycairo (imported as cairo), keyring, pygraphviz. The dev-only debugger
+# pycairo (imported as cairo; carrysave tools/sfg_draw.py) must be compiled, so setup.sh installs it by itself and
+# goes on without it if that fails. Imported by selection code but left out, as optional: sympy, keyring,
+# pygraphviz. The dev-only debugger
 # debugpy is also left out. Add any of these back if a job you run needs them.

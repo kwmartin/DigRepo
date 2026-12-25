@@ -110,6 +110,11 @@ The files take about 350 MB. `setup.sh` makes the Python environment `.venv`, in
 the internet) and writes `xschem/xschemrc`, which tells Xschem where the clone's libraries are. If the clone is moved to
 another folder, delete `.venv` and run `setup.sh` again.
 
+Many documents of the copied folders write commands with `vy`, the project's Python. Type `. .venv/bin/activate` in the clone's top folder,
+once in each new terminal; then `vy` is the clone's `.venv/bin/python` in every folder. (If you have an alias `vy` of your own, the alias is
+used instead: `unalias vy` turns it off in that terminal.) `setup.sh` also tries to install `pycairo`, needed only to draw signal-flow graphs
+with `carrysave/tools/sfg_draw.py`. It must be compiled; if that fails, `setup.sh` says what to install, and everything else works.
+
 Everything the simulations write goes into the clone's folder `work`, which git ignores. The most useful places:
 
 | Folder | Contents |

@@ -22,7 +22,9 @@ from string import Template
 import yaml
 
 setTmplt = lambda tmpl, dct: Template(tmpl).substitute(dct)
-T = yaml.safe_load((Path(__file__).with_suffix('.yaml')).read_text())
+sys.path.append(str(Path(__file__).resolve().parent.parent / 'lib'))
+from copy_folders import load_cfg         # noqa: E402
+T = load_cfg(Path(__file__).with_suffix('.yaml'))
 SIM, STD, CS = Path(T['simlib']), Path(T['std28_lib']), T['carrysave']
 
 

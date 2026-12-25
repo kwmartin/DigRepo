@@ -8,7 +8,7 @@ Quick-ramp context for AI agents. Every item here is something an agent would li
 
 **Always use the `vy` interpreter, never the system `python3` or `python`.** `vy` is an alias for
 `/home/Dropbox/programming/Python/lib/venv312/bin/python3`. Aliases are not defined in
-non-interactive shells, so tools run the full path.
+non-interactive shells, so tools run the full path. In a clone of DigRepo, use the clone's `.venv/bin/python` instead.
 
 ```bash
 vy run_sim_ui.py          # GUI (primary entry point)
@@ -17,7 +17,8 @@ vy run_ngspice.py         # only if imported as a library; no useful __main__
 ngspice sch/testbench.sp  # interactive ngspice (opens plot windows)
 ```
 
-`run_sim_ui.py` and `view_waveforms.py` add this venv's site-packages (`venv312`) themselves at load.
+`run_sim_ui.py` and `view_waveforms.py` add this venv's site-packages (`venv312`; in a clone of DigRepo, those of its `.venv`)
+themselves at load.
 
 ---
 

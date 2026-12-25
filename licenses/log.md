@@ -152,3 +152,12 @@ Decisions by the designer are quoted or summarized with the date they were made.
   use only Fernet (AES-128 and HMAC-SHA256) of the public package cryptography.
 - licenses/THIRD_PARTY.md written again: the counts of Xschem's symbols were out of date.
 - Still open: the /home/martin and /home/Dropbox paths in the files.
+
+## 2026-12-25 — files marked "do not distribute" taken out (designer, Claude)
+
+- Five files of simlib/obfuscation/ begin with "CONFIDENTIAL — do not distribute this file": build_obfuscate.sh, setup_obfuscate.py,
+  src/enc_dec.c, src/enc_dec.pyx and src/obfsc_decrypt_server.py. They are now excluded in sync/manifest.yaml; they stay in SimLib.
+- The snapshots published on GitHub before this date still hold them.
+- simlib/obfuscation/src/fifo_transfer/ (consumer and provider, .pyx and .c, marked "CONFIDENTIAL — distribute only the compiled .so")
+  is excluded too; it stays in SimLib.
+- A replacement for the published snapshots without these nine files is prepared, not pushed: refs/snapshots/replacement on g23.

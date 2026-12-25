@@ -12,11 +12,12 @@ import yaml
 
 lib_dir = Path.cwd() / 'lib'
 sys.path.insert(0, str(lib_dir))
+from copy_folders import load_cfg
 import step_by_step as sbs
 import xsch_parser as xp
 import xsch_skip as xs
 
-CFG = yaml.safe_load(Path(__file__).with_suffix('.yaml').read_text())
+CFG = load_cfg(Path(__file__).with_suffix('.yaml'))
 setTmplt = lambda tmpl, dct: Template(tmpl).substitute(dct)
 
 

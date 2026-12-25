@@ -11,10 +11,9 @@ Contents: [How to run it](#how-to-run-it) · [1. The idea](#1-the-idea) · [2. T
 
 ## How to run it
 
-    cd /home/Dropbox/IC_Design/DigRepo
-    vy sync/sync.py
+    vy sync/sync.py        # in DigRepo's top folder
 
-Without arguments, `sync/sync.py` opens this window. `vy` is the alias for `/home/Dropbox/programming/Python/lib/venv312/bin/python3`. 
+Without arguments, `sync/sync.py` opens this window. `vy` is the project's Python (`README.md`, "Install"). 
 Ctrl-Q closes the window. The folders of the source repos come from the file named by `sources_file:` in `sync/deps_ui.yaml`;
 `vy sync/deps_ui.py --sources FILE` uses another one. (`vy sync/sync.py` *with* arguments opens no window: it does a sync at once.)
 

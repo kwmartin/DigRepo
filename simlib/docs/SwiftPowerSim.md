@@ -167,9 +167,9 @@ The resulting `Chngs.json` will now contain:
 The existing SimLib UI (`run_sim_ui.py`) already knows how to parse $E\_*$ nodes, so the power reports will be generated automatically.
 
 #### Critical Files to Modify
-- `/home/Dropbox/programming/Swift/TwosCmplt/Sources/TwosCmplt/Circuit.swift`: Implement the intercept logic in `setNode` and its variants.
-- `/home/Dropbox/programming/Swift/TwosCmplt/Sources/TwosCmplt/WaveDisplay.swift`: (Verify) Ensure `saveNodeChngs` remains transparent to virtual nodes.
-- **New File**: `/home/Dropbox/programming/Swift/TwosCmplt/Sources/TwosCmplt/PowerEvaluator.swift`: Handle YAML parsing and predicate evaluation.
+- TwosCmplt `Sources/TwosCmplt/Circuit.swift`: Implement the intercept logic in `setNode` and its variants.
+- TwosCmplt `Sources/TwosCmplt/WaveDisplay.swift`: (Verify) Ensure `saveNodeChngs` remains transparent to virtual nodes.
+- **New File**: TwosCmplt `Sources/TwosCmplt/PowerEvaluator.swift`: Handle YAML parsing and predicate evaluation.
 
 #### Verification Plan
 1. **Activity Dump Verification**: Run a Swift simulation and inspect `Chngs.json`. Confirm that it now contains entries for nodes starting with `E_`.

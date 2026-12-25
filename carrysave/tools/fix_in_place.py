@@ -54,7 +54,9 @@ import yaml
 
 setTmplt = lambda tmpl, dct: Template(tmpl).substitute(dct)
 ROOT = Path(__file__).resolve().parent.parent
-CFG = yaml.safe_load((ROOT / 'tools' / 'fix_in_place.yaml').read_text())
+sys.path.append(str(ROOT / 'lib'))
+from copy_folders import load_cfg, xschem_rc                  # noqa: E402
+CFG = load_cfg(ROOT / 'tools' / 'fix_in_place.yaml')
 M = CFG['messages']
 sys.path.insert(0, CFG['simlib_tools'])
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -68,7 +70,7 @@ def xnet(sch, out_dir, kind):
   """Netlist sch with xschem into out_dir (kind 'v' Verilog, 'spice' SPICE); the lines, comments dropped, sorted."""
   out_dir.mkdir(parents=True, exist_ok=True)
   name = f'{sch.stem}.{kind}'
-  pp = subprocess.run(['xschem', '-q', '-x', '-n', '-w' if kind == 'v' else '-s', '-o', str(out_dir),
+  pp = subprocess.run(['xschem', *xschem_rc(), '-q', '-x', '-n', '-w' if kind == 'v' else '-s', '-o', str(out_dir),
                        '-N', name, str(sch)], cwd=CFG['std28_lib'], capture_output=True, text=True,
                       timeout=300)
   f = out_dir / name
@@ -81,7 +83,7 @@ def xnet(sch, out_dir, kind):
 
 def render(path, png):
   w, h = CFG['render']
-  subprocess.run(['xschem', '-q', '--command', f'xschem zoom_full; xschem print png {png} {w} {h}; exit',
+  subprocess.run(['xschem', *xschem_rc(), '-q', '--command', f'xschem zoom_full; xschem print png {png} {w} {h}; exit',
                   str(path)], cwd=CFG['std28_lib'], capture_output=True, text=True, timeout=120)
 
 

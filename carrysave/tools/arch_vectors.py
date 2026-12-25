@@ -20,6 +20,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'lib'))
 from arch_netlist import Struct, bench_name, recorder_words, word_value   # noqa: E402
+from copy_folders import local            # noqa: E402
 
 setTmplt = lambda tmpl, dct: Template(tmpl).substitute(dct)
 PER = 2500                       # ps, as tools/dsp_schematic.yml testbench.per
@@ -219,7 +220,7 @@ def main():
   ap.add_argument('mode', choices=['write', 'compare'])
   ap.add_argument('cell'); ap.add_argument('spec_dir')
   ap.add_argument('--random', type=int, default=1000)
-  ap.add_argument('--dat-dir', default=str(Path('~/.xschem/simulations').expanduser()))
+  ap.add_argument('--dat-dir', default=str(local('~/.xschem/simulations')))
   a = ap.parse_args()
   s = Struct(a.cell)
   tb = s.name if s.y['block'].get('top') else bench_name(s)

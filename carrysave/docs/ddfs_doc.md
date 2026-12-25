@@ -19,13 +19,13 @@ names starting with `e1_`.
 
 ## How to run it
 
-In a terminal, from the project folder:
+In a terminal, from the CarrySave folder:
 
-    cd /home/Dropbox/programming/Python/CarrySave
     vy tools/ddfs_doc.py              # everything: the model and the gate-level runs, about 30 s
     vy tools/ddfs_doc.py --fast       # the model only, about 3 s; the gate-level numbers of the last full run
 
-`vy` is the designer's alias for the project's Python, `/home/Dropbox/programming/Python/lib/venv312/bin/python3`. A full run prints:
+`vy` is the project's Python; `docs/README.md` says how to get it.
+A full run prints:
 
 ```
 ddfs_doc: model numbers, then the gate-level runs

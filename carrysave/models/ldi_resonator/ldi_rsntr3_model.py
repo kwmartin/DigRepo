@@ -24,9 +24,10 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent.parent   # models/ldi_resonator/ -> CarrySave root
 sys.path.insert(0, str(ROOT / 'lib'))
 from arch_netlist import Struct   # noqa: E402
+from copy_folders import load_cfg  # noqa: E402
 
 setTmplt = lambda tmpl, dct: Template(tmpl).substitute(dct)
-CFG = yaml.safe_load((Path(__file__).with_suffix('.yaml')).read_text())
+CFG = load_cfg(Path(__file__).with_suffix('.yaml'))
 T = CFG['text']
 SIM = Path(CFG['paths']['simlib'])
 M20, M23, M24 = (1 << 20) - 1, (1 << 23) - 1, (1 << 24) - 1

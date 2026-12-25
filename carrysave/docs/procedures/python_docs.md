@@ -138,7 +138,7 @@ clear: that is what checks 2 to 5 are for.
 
 ## 5. Commands
 
-Run from `/home/Dropbox/programming/Python/CarrySave`; `vy` is the designer's alias for the project's Python. For a program in another
+Run from the CarrySave folder; `vy` is the project's Python; `docs/README.md` says how to get it. For a program in another
 repository, give full paths.
 
 | Command | What it does |

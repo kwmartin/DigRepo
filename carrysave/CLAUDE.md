@@ -27,7 +27,7 @@ Run from the project root: every module computes `lib_dir` from `Path.cwd()`, no
 
 Use the shared venv, `/home/Dropbox/programming/Python/lib/venv312/bin/python3` (the designer's
 aliases in `~/.bash_aliases`: `vy` = that python, `vdb` = that python `-m pdb`); the system
-`python3` lacks `dill`, `ruyaml` and `pyqtgraph`. Aliases don't expand in Claude's Bash tool, so
+`python3` lacks `dill`, `ruyaml` and `pyqtgraph`. In a clone of DigRepo, use the clone's `.venv/bin/python` instead. Aliases don't expand in Claude's Bash tool, so
 write the full path there.
 
 ```

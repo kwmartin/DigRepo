@@ -11,7 +11,7 @@ Contents: [How to run it](#how-to-run-it-and-how-to-step-through-it-in-the-debug
 
 ## How to run it, and how to step through it in the debugger
 
-From `/home/Dropbox/programming/Python/CarrySave` (`vy` = the project's Python, `/home/Dropbox/programming/Python/lib/venv312/bin/python3`):
+From the CarrySave folder (`vy` is the project's Python; `docs/README.md` says how to get it):
 
 | Command | What it does |
 |---|---|

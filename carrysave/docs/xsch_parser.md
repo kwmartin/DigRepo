@@ -2,7 +2,7 @@
 
 The program reads xschem schematics (`.sch`) and symbols (`.sym`) into records, writes them back, and checks that nothing was lost.
 It is the first part of the language of rules and transforms planned in `docs/schem_transforms.md` (section 5 there). Its settings and
-texts are in `lib/xsch_parser.yaml`. All paths here are from the project root, `/home/Dropbox/programming/Python/CarrySave`.
+texts are in `lib/xsch_parser.yaml`. All paths here are from the CarrySave folder.
 
 Contents: [How to run it](#how-to-run-it-and-how-to-step-through-it-in-the-debugger) ·
 [1. The reading in short](#1-the-reading-in-short) · [2. What every subroutine does](#2-what-every-subroutine-does) ·
@@ -28,8 +28,7 @@ files converted from Viewdraw, section 3.3), and the `T` line has two spaces bef
 
 ## How to run it, and how to step through it in the debugger
 
-From `/home/Dropbox/programming/Python/CarrySave` (`vy` is the designer's alias for the project's Python,
-`/home/Dropbox/programming/Python/lib/venv312/bin/python3`):
+From the CarrySave folder (`vy` is the project's Python; `docs/README.md` says how to get it):
 
 | Command | What it does |
 |---|---|
@@ -93,27 +92,27 @@ In the order of the file. The `t_` and `p_` functions are not called by the prog
 
 | Function (line) | In | Out | What it does, and why |
 |---|---|---|---|
-| `t_PROP` (line 38) | the lexer at a `{` | a `PROP` token | a property string up to the first `}` not escaped by a backslash; keeps the text between the braces; counts its newlines |
-| `t_NUM` (line 45) | the lexer at a digit, sign or point | a `NUM` token | a number, kept as the text written |
-| `t_NL` (line 50) | the lexer at the end of a record | an `NL` token | the newline(s), with any junk ending in `}` before them (section 3.3) |
-| `t_VERSION` (line 56) | the lexer at a letter | a record token | turns the letter into its type (`N` -> `WIRE`); stops at letters not read yet (`[`, `]`) (`Unsupported`) or unknown (`ParseError`) |
-| `t_error` (line 64) | a character no rule matches | — | stops with `ParseError` naming the line |
-| `p_file` (line 69) | the list of records | the same list | the start rule: a file is a list of records |
-| `p_records_more` (line 74), `p_records_one` (line 80) | records | a growing list | build the list one record at a time |
-| `p_record` (line 85) | the tokens of one record | its dictionary | the nine forms of a record (section 4.1) |
-| `p_numbers_more` (line 98), `p_numbers_one` (line 104) | numbers | a growing list | a polygon's coordinates, any number of them |
-| `p_error` (line 109) | the token that does not fit | — | stops with `ParseError` naming the line and the token |
-| `make_item` (line 114) | PLY's matched tokens `p` | one record's dictionary | names the fields from the record's template in the YAML; checks a polygon's number of coordinates; adds the line and the exact text (`raw`) |
-| `tokens_of` (line 134) | a text | its tokens | only for showing the lexer in the example |
-| `parse` (line 146) | a file's text | its records | runs the parser (adding a missing final newline first); used by every other part |
-| `attrs` (line 158) | a property string | `{key: value}` | splits `name=p1 lab=XR[19:0]` into pairs; the rules will read these |
-| `write` (line 164) | records | text | fills each record's template (a polygon's list joined by spaces); the standard spacing |
-| `fields` (line 173) | records | records without `line`, `raw` | what must stay the same through writing and reading again |
-| `round_trip` (line 178) | text and its records | three checks (1/0) | section 1.2 |
-| `verdict` (line 189) | a file's text | one verdict and a detail | the first verdict of section 5.1 that applies |
-| `check_tree` (line 204) | a folder | the files per verdict | reads every `.sch` and `.sym` under it; prints the counts; writes the report |
-| `run` (line 226) | a text | the three checks | the chain of the example: tokens, records, properties, checks |
-| `main` (line 236) | the command line | — | the three ways to run it |
+| `t_PROP` (line 39) | the lexer at a `{` | a `PROP` token | a property string up to the first `}` not escaped by a backslash; keeps the text between the braces; counts its newlines |
+| `t_NUM` (line 46) | the lexer at a digit, sign or point | a `NUM` token | a number, kept as the text written |
+| `t_NL` (line 51) | the lexer at the end of a record | an `NL` token | the newline(s), with any junk ending in `}` before them (section 3.3) |
+| `t_VERSION` (line 57) | the lexer at a letter | a record token | turns the letter into its type (`N` -> `WIRE`); stops at letters not read yet (`[`, `]`) (`Unsupported`) or unknown (`ParseError`) |
+| `t_error` (line 65) | a character no rule matches | — | stops with `ParseError` naming the line |
+| `p_file` (line 70) | the list of records | the same list | the start rule: a file is a list of records |
+| `p_records_more` (line 75), `p_records_one` (line 81) | records | a growing list | build the list one record at a time |
+| `p_record` (line 86) | the tokens of one record | its dictionary | the nine forms of a record (section 4.1) |
+| `p_numbers_more` (line 99), `p_numbers_one` (line 105) | numbers | a growing list | a polygon's coordinates, any number of them |
+| `p_error` (line 110) | the token that does not fit | — | stops with `ParseError` naming the line and the token |
+| `make_item` (line 115) | PLY's matched tokens `p` | one record's dictionary | names the fields from the record's template in the YAML; checks a polygon's number of coordinates; adds the line and the exact text (`raw`) |
+| `tokens_of` (line 135) | a text | its tokens | only for showing the lexer in the example |
+| `parse` (line 147) | a file's text | its records | runs the parser (adding a missing final newline first); used by every other part |
+| `attrs` (line 159) | a property string | `{key: value}` | splits `name=p1 lab=XR[19:0]` into pairs; the rules will read these |
+| `write` (line 165) | records | text | fills each record's template (a polygon's list joined by spaces); the standard spacing |
+| `fields` (line 174) | records | records without `line`, `raw` | what must stay the same through writing and reading again |
+| `round_trip` (line 179) | text and its records | three checks (1/0) | section 1.2 |
+| `verdict` (line 190) | a file's text | one verdict and a detail | the first verdict of section 5.1 that applies |
+| `check_tree` (line 205) | a folder | the files per verdict | reads every `.sch` and `.sym` under it; prints the counts; writes the report |
+| `run` (line 227) | a text | the three checks | the chain of the example: tokens, records, properties, checks |
+| `main` (line 237) | the command line | — | the three ways to run it |
 
 ## 3. The lexer: text to tokens
 
@@ -238,7 +237,7 @@ The example: checks 1 and 2 pass, check 3 fails (the junk `}` and the double spa
 
 ### 5.2 The library, 2026-12-19
 
-`vy lib/xsch_parser.py` on `/home/martin/.xschem/verilogParse/lib/std28_lib` (numbers from its printout and
+`vy lib/xsch_parser.py` on std28_lib (numbers from its printout and
 `out/xsch_parser/report.yaml`), after `L`, `P` and `A` were added:
 
 | Verdict | Files | What it means here |
@@ -280,16 +279,16 @@ Start with `vy lib/xsch_parser.py --debug`. It prints the example's steps (secti
 
 | Where you are | Type | You should see |
 |---|---|---|
-| `run`, line 228 | `c` | stops in `parse`, line 148 (the first breakpoint) |
-| `parse`, line 148 | `unt 154` | line 154: the parser has run (line 151) and counted the records (line 153) |
-| `parse`, line 154 | `p n` | `10` |
+| `run`, line 229 | `c` | stops in `parse`, line 149 (the first breakpoint) |
+| `parse`, line 149 | `unt 154` | line 155: the parser has run (line 152) and counted the records (line 154) |
+| `parse`, line 155 | `p n` | `10` |
 | | `p items[4]` | the `C` record: `'prop': '{name=p1 lab=XR[19:0]'`, `'raw': 'C {devices/ipin.sym} 200 170 0 0 {{name=p1 lab=XR[19:0]}}\n'` |
-| | `c` | stops in `round_trip`, line 180 |
-| `round_trip`, line 180 | `unt 183` | line 183: the canonical text is written and check 1 done |
-| `round_trip`, line 183 | `p tiles` | `1` |
+| | `c` | stops in `round_trip`, line 181 |
+| `round_trip`, line 181 | `unt 183` | line 184: the canonical text is written and check 1 done |
+| `round_trip`, line 184 | `p tiles` | `1` |
 | | `p canon` | the written text: its `C` line ends `{{name=p1 lab=XR[19:0]}` (one `}` fewer), its `T` line has one space before `300` |
-| | `c` | stops in `parse` again: line 183 reads the written text |
-| `parse`, line 148 | `w` | the chain: `run`, then `round_trip` at line 183, then `parse` |
+| | `c` | stops in `parse` again: line 184 reads the written text |
+| `parse`, line 149 | `w` | the chain: `run`, then `round_trip` at line 184, then `parse` |
 | | `c` | the end |
 
 ### 6.3 What the program prints for the example
@@ -298,18 +297,18 @@ Start with `vy lib/xsch_parser.py --debug`. It prints the example's steps (secti
 ```
 One xschem file read step by step (322 characters). The names are the program's variables; compare them in the debugger.
 
-tokens_of (line 134): cut the text into tokens (the lexer)
+tokens_of (line 135): cut the text into tokens (the lexer)
          n =           72   number of tokens
      first = ['VERSION:v', 'PROP:xschem version=3.4.8RC file_version=1.3']   the first record's tokens
-parse (line 146): group the tokens into records (the grammar)
+parse (line 147): group the tokens into records (the grammar)
          n =           10   number of records
      kinds =   vGKNCTBLPA   their first letters, in file order
-attrs (line 158): the property string of the instance (C) as key=value pairs
+attrs (line 159): the property string of the instance (C) as key=value pairs
       prop = {name=p1 lab=XR[19:0]   the text between the braces
      pairs = {'name': 'p1', 'lab': 'XR[19:0]'}   its keys and values
-write (line 164): write the records back, one space between fields
+write (line 165): write the records back, one space between fields
          n =           10   number of lines written
-round_trip (line 178): the three verdicts
+round_trip (line 179): the three verdicts
      tiles =            1   1 = the records' raw texts put together give back the file exactly
       same =            1   1 = reading the written text gives the same records
   identical =            0   1 = the written text equals the file, byte for byte
@@ -396,808 +395,812 @@ The project's `lib/` folder, from the folder the program is started in (the proj
 
 Puts `lib/` first on Python's import path, so that the next line finds `step_by_step.py` there.
 
-**16: `import step_by_step as sbs`**
+**16: `from copy_folders import load_cfg`**
+
+`load_cfg` reads a settings file; in a clone of DigRepo it also replaces the designer's folders by the clone's (`docs/copy_folders.md`).
+
+**17: `import step_by_step as sbs`**
 
 The project's helpers that print the example step by step and start the debugger (`lib/step_by_step.py`, explained in `docs/step_by_step.md`); called `sbs` here.
 
-**18: `CFG = yaml.safe_load(Path(__file__).with_suffix('.yaml').read_text())`**
+**19: `CFG = load_cfg(Path(__file__).with_suffix('.yaml'))`**
 
 Reads `lib/xsch_parser.yaml` (the program's own name with `.yaml` in place of `.py`) into the dictionary `CFG`.
 
-**19: `setTmplt = lambda tmpl, dct: Template(tmpl).substitute(dct)`**
+**20: `setTmplt = lambda tmpl, dct: Template(tmpl).substitute(dct)`**
 
 The project's helper that fills a template: `setTmplt('N $x1', {'x1': '200'})` gives `'N 200'`.
 
-**20: `RECORDS = {rec: dict(spec, fields=re.findall(r'\$(\w+)', spec['template'])) for rec, spec in CFG['records'].items()}`**
+**21: `RECORDS = {rec: dict(spec, fields=re.findall(r'\$(\w+)', spec['template'])) for rec, spec in CFG['records'].items()}`**
 
-For every record letter of `CFG['records']`, a copy of its settings with one more entry, `fields`: the `$names` of its template, in order. For `N` the template `N $x1 $y1 $x2 $y2 {$prop}` gives `['x1', 'y1', 'x2', 'y2', 'prop']`. So the field names are written once, in the YAML, and both the grammar (line 121) and the writer (line 167) use them.
+For every record letter of `CFG['records']`, a copy of its settings with one more entry, `fields`: the `$names` of its template, in order. For `N` the template `N $x1 $y1 $x2 $y2 {$prop}` gives `['x1', 'y1', 'x2', 'y2', 'prop']`. So the field names are written once, in the YAML, and both the grammar (line 122) and the writer (line 168) use them.
 
-**21: `TYPE_OF = {rec: spec['item'].upper() for rec, spec in RECORDS.items()}       # 'N' -> 'WIRE'`**
+**22: `TYPE_OF = {rec: spec['item'].upper() for rec, spec in RECORDS.items()}       # 'N' -> 'WIRE'`**
 
 The token type of each record letter: the item name in capitals, `'N'` -> `'WIRE'`, `'C'` -> `'INSTANCE'`, the global blocks G, K, V, S, F, E all -> `'GLOBAL'`.
 
-**22: `ATTR = re.compile(r'(\w+)\s*=\s*("(?:\\.|[^"\\])*"|\S*)')                    # key=value, the value quoted or up to a space`**
+**23: `ATTR = re.compile(r'(\w+)\s*=\s*("(?:\\.|[^"\\])*"|\S*)')                    # key=value, the value quoted or up to a space`**
 
 The pattern of one `key=value` pair in a property string: a key of letters, digits and `_`; an `=` with optional spaces around it; then a value that is either a quoted text (a backslash may escape a quote inside) or everything up to the next space.
 
 ### 8.3 The two kinds of error
 
-#### `ParseError` (line 25)
+#### `ParseError` (line 26)
 
-**25: `class ParseError(Exception):`**
+**26: `class ParseError(Exception):`**
 
 The error raised for a file that cannot be read. A class that only names a kind of error needs no code: its docstring is its body.
 
-**26: `    """A file that the lexer or the grammar cannot read; the message names the line."""`**
+**27: `    """A file that the lexer or the grammar cannot read; the message names the line."""`**
 
 Its description. The message always names the line of the file where reading stopped.
 
-#### `Unsupported` (line 29)
+#### `Unsupported` (line 30)
 
-**29: `class Unsupported(ParseError):`**
+**30: `class Unsupported(ParseError):`**
 
-A narrower kind of `ParseError`: the file uses a record the parser does not read yet. Being a kind of `ParseError`, it is also caught where any `ParseError` is caught, but `verdict` (line 189) catches it first to give it its own verdict.
+A narrower kind of `ParseError`: the file uses a record the parser does not read yet. Being a kind of `ParseError`, it is also caught where any `ParseError` is caught, but `verdict` (line 190) catches it first to give it its own verdict.
 
-**30: `    """A file with a record the parser does not read yet (CFG later:)."""`**
+**31: `    """A file with a record the parser does not read yet (CFG later:)."""`**
 
 Its description; the letters are those listed under `later:` in the YAML.
 
 ### 8.4 The lexer
 
-**33: `# ---- the lexer: text -> tokens ----`**
+**34: `# ---- the lexer: text -> tokens ----`**
 
 A comment that starts the lexer's part of the file.
 
-**34: `tokens = ('PROP', 'NUM', 'NL') + tuple(sorted(set(TYPE_OF.values())))`**
+**35: `tokens = ('PROP', 'NUM', 'NL') + tuple(sorted(set(TYPE_OF.values())))`**
 
-The names of all token types. PLY requires this list to be called `tokens`. Three are fixed: `PROP` (a property string in braces), `NUM` (a number), `NL` (the end of a record); the others are the record types of line 21: `ARC`, `BOX`, `GLOBAL`, `INSTANCE`, `LINE`, `POLYGON`, `TEXT`, `VERSION`, `WIRE`.
+The names of all token types. PLY requires this list to be called `tokens`. Three are fixed: `PROP` (a property string in braces), `NUM` (a number), `NL` (the end of a record); the others are the record types of line 22: `ARC`, `BOX`, `GLOBAL`, `INSTANCE`, `LINE`, `POLYGON`, `TEXT`, `VERSION`, `WIRE`.
 
-**35: `t_ignore = ' \t'`**
+**36: `t_ignore = ' \t'`**
 
 Characters skipped between tokens: spaces and tabs. PLY reads the name `t_ignore`. Newlines are not skipped: they end records.
 
-#### `t_PROP` (line 38)
+#### `t_PROP` (line 39)
 
-**38: `def t_PROP(t):`**
+**39: `def t_PROP(t):`**
 
 The rule for a property string. In PLY, a function whose name begins with `t_` is a token rule; its docstring is the pattern, and the rest of the name is the token type.
 
-**39: `    r'\{(?:\\[\s\S]|[^\\}])*\}'`**
+**40: `    r'\{(?:\\[\s\S]|[^\\}])*\}'`**
 
 The pattern: an opening brace; then any number of either a backslash with any one character after it (an escape such as `\}`) or any character that is neither a backslash nor a closing brace; then the closing brace. So the string ends at the first `}` that is not escaped, and a `{` inside is plain text. This is how xschem reads it (section 3.3).
 
-**40: `    t.lexer.lineno += t.value.count('\n')`**
+**41: `    t.lexer.lineno += t.value.count('\n')`**
 
 A property string can run over several lines (the K block of a symbol does); count them, so that later error messages give the right line.
 
-**41: `    t.value = t.value[1:-1]`**
+**42: `    t.value = t.value[1:-1]`**
 
 Keep only the text between the braces as the token's value.
 
-**42: `    return t`**
+**43: `    return t`**
 
 Hand the token to the parser.
 
-#### `t_NUM` (line 45)
+#### `t_NUM` (line 46)
 
-**45: `def t_NUM(t):`**
+**46: `def t_NUM(t):`**
 
 The rule for a number.
 
-**46: `    r'[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?'`**
+**47: `    r'[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?'`**
 
 An optional sign; then digits with an optional point and more digits, or a point and digits (`.5`); then an optional exponent (`1e-05`). The value stays text: `'45.000000'` is kept as written, so that writing it back changes nothing.
 
-**47: `    return t`**
+**48: `    return t`**
 
 Hand it on.
 
-#### `t_NL` (line 50)
+#### `t_NL` (line 51)
 
-**50: `def t_NL(t):`**
+**51: `def t_NL(t):`**
 
 The rule for the end of a record.
 
-**51: `    r'(?:[^\n{]*\})?[ \t]*\n+'`**
+**52: `    r'(?:[^\n{]*\})?[ \t]*\n+'`**
 
 Optional junk ending in `}` (xschem skips anything left on a record's line; old files converted from Viewdraw end lines with an extra `}`, section 3.3), then optional spaces, then one or more newlines (so blank lines belong to the record before them).
 
-**52: `    t.lexer.lineno += t.value.count('\n')`**
+**53: `    t.lexer.lineno += t.value.count('\n')`**
 
 Count the newlines, for the line numbers in messages.
 
-**53: `    return t`**
+**54: `    return t`**
 
 Hand it on.
 
-#### `t_VERSION` (line 56)
+#### `t_VERSION` (line 57)
 
-**56: `def t_VERSION(t):`**
+**57: `def t_VERSION(t):`**
 
-The rule for a record's first letter. It is named `t_VERSION` because PLY only accepts a rule named for one of the token types; line 60 then sets the real type, so this one rule gives all nine record types.
+The rule for a record's first letter. It is named `t_VERSION` because PLY only accepts a rule named for one of the token types; line 61 then sets the real type, so this one rule gives all nine record types.
 
-**57: `    r'[A-Za-z\[\]]'`**
+**58: `    r'[A-Za-z\[\]]'`**
 
 One letter, or `[` or `]` (the brackets that enclose a symbol embedded in a schematic, not read yet).
 
-**58: `    if t.value in CFG['later']: raise Unsupported(f'line {t.lineno}: record {t.value} is not read yet')`**
+**59: `    if t.value in CFG['later']: raise Unsupported(f'line {t.lineno}: record {t.value} is not read yet')`**
 
 A letter of a record not read yet (`[`, `]`, an embedded symbol): stop with `Unsupported`.
 
-**59: `    if t.value not in TYPE_OF: raise ParseError(f'line {t.lineno}: unknown record {t.value}')`**
+**60: `    if t.value not in TYPE_OF: raise ParseError(f'line {t.lineno}: unknown record {t.value}')`**
 
 Any other letter is not an xschem record: stop with `ParseError`.
 
-**60: `    t.type = TYPE_OF[t.value]`**
+**61: `    t.type = TYPE_OF[t.value]`**
 
-The token type for this letter, from line 21: `N` becomes `WIRE`.
+The token type for this letter, from line 22: `N` becomes `WIRE`.
 
-**61: `    return t`**
+**62: `    return t`**
 
 Hand it on.
 
-#### `t_error` (line 64)
+#### `t_error` (line 65)
 
-**64: `def t_error(t):`**
+**65: `def t_error(t):`**
 
 PLY calls `t_error` when no rule matches the next character.
 
-**65: `    raise ParseError(f'line {t.lineno}: unexpected character {t.value[0]!r}')`**
+**66: `    raise ParseError(f'line {t.lineno}: unexpected character {t.value[0]!r}')`**
 
 Stop with a message naming the line and the character.
 
 ### 8.5 The grammar
 
-**68: `# ---- the grammar: tokens -> records ----`**
+**69: `# ---- the grammar: tokens -> records ----`**
 
 A comment that starts the grammar's part.
 
-#### `p_file` (line 69)
+#### `p_file` (line 70)
 
-**69: `def p_file(p):`**
+**70: `def p_file(p):`**
 
 The first grammar rule. In PLY a function whose name begins with `p_` is a grammar rule, and its docstring is the rule.
 
-**70: `    'file : records'`**
+**71: `    'file : records'`**
 
 A file is a list of records. The first rule in the file is the start: the whole text must be one `file`.
 
-**71: `    p[0] = p[1]`**
+**72: `    p[0] = p[1]`**
 
 `p[0]` is the value of the left side (`file`), `p[1]` the value of the first thing on the right (`records`): the file's value is the list of records.
 
-#### `p_records_more` (line 74)
+#### `p_records_more` (line 75)
 
-**74: `def p_records_more(p):`**
+**75: `def p_records_more(p):`**
 
 How the list grows.
 
-**75: `    'records : records record'`**
+**76: `    'records : records record'`**
 
 A list of records followed by one more record is again a list of records. Written with the list first (left recursion), which an LALR parser such as PLY's handles without using more memory for a longer file.
 
-**76: `    p[1].append(p[2])`**
+**77: `    p[1].append(p[2])`**
 
 Add the new record to the list built so far.
 
-**77: `    p[0] = p[1]`**
+**78: `    p[0] = p[1]`**
 
 That list is the value of the longer list.
 
-#### `p_records_one` (line 80)
+#### `p_records_one` (line 81)
 
-**80: `def p_records_one(p):`**
+**81: `def p_records_one(p):`**
 
 How the list starts.
 
-**81: `    'records : record'`**
+**82: `    'records : record'`**
 
 One record alone is a list of records.
 
-**82: `    p[0] = [p[1]]`**
+**83: `    p[0] = [p[1]]`**
 
 A Python list with that one record.
 
-#### `p_record` (line 85)
+#### `p_record` (line 86)
 
-**85: `def p_record(p):`**
+**86: `def p_record(p):`**
 
 The rule for one record: nine forms, one per record type. Each form is the record's letter, its fields in file order, and the end of the line.
 
-**86: `    '''record : VERSION PROP NL`**
+**87: `    '''record : VERSION PROP NL`**
 
 `v` and a property string: the version record.
 
-**87: `              | GLOBAL PROP NL`**
+**88: `              | GLOBAL PROP NL`**
 
 `G`, `K`, `V`, `S`, `F` or `E` and a property string: a global property block.
 
-**88: `              | WIRE NUM NUM NUM NUM PROP NL`**
+**89: `              | WIRE NUM NUM NUM NUM PROP NL`**
 
 `N`, four numbers (the two ends of the wire), a property string: a wire.
 
-**89: `              | INSTANCE PROP NUM NUM NUM NUM PROP NL`**
+**90: `              | INSTANCE PROP NUM NUM NUM NUM PROP NL`**
 
 `C`, the symbol's name in braces, x, y, rotation, flip, a property string: an instance of a symbol.
 
-**90: `              | TEXT PROP NUM NUM NUM NUM NUM NUM PROP NL`**
+**91: `              | TEXT PROP NUM NUM NUM NUM NUM NUM PROP NL`**
 
 `T`, the text in braces, x, y, rotation, flip, two text sizes, a property string: a text.
 
-**91: `              | BOX NUM NUM NUM NUM NUM PROP NL`**
+**92: `              | BOX NUM NUM NUM NUM NUM PROP NL`**
 
 `B`, the layer, the two corners, a property string: a box (on layer 5, a symbol's pin).
 
-**92: `              | LINE NUM NUM NUM NUM NUM PROP NL`**
+**93: `              | LINE NUM NUM NUM NUM NUM PROP NL`**
 
 `L`, the layer, the two ends, a property string: a line.
 
-**93: `              | ARC NUM NUM NUM NUM NUM NUM PROP NL`**
+**94: `              | ARC NUM NUM NUM NUM NUM NUM PROP NL`**
 
 `A`, the layer, the centre x and y, the radius, the start angle and the sweep (in degrees), a property string: an arc. `A 4 45.000000 30.000000 5.000000 0 360 {}` is a full circle of radius 5 at (45, 30), the bubble of an inverter.
 
-**94: `              | POLYGON NUM NUM numbers PROP NL'''`**
+**95: `              | POLYGON NUM NUM numbers PROP NL'''`**
 
-`P`, the layer, the number of points, then the points' coordinates as one list (`numbers`, lines 98 to 106), a property string: a polygon. The list is needed because the number of coordinates differs from polygon to polygon.
+`P`, the layer, the number of points, then the points' coordinates as one list (`numbers`, lines 99 to 107), a property string: a polygon. The list is needed because the number of coordinates differs from polygon to polygon.
 
-**95: `    p[0] = make_item(p)`**
+**96: `    p[0] = make_item(p)`**
 
 All nine forms are turned into a dictionary by the same function, `make_item`.
 
-#### `p_numbers_more` (line 98)
+#### `p_numbers_more` (line 99)
 
-**98: `def p_numbers_more(p):`**
+**99: `def p_numbers_more(p):`**
 
-How the list of a polygon's coordinates grows: the same pattern as the list of records (lines 74 to 77).
+How the list of a polygon's coordinates grows: the same pattern as the list of records (lines 75 to 78).
 
-**99: `    'numbers : numbers NUM'`**
+**100: `    'numbers : numbers NUM'`**
 
 A list of numbers followed by one more number is again a list of numbers.
 
-**100: `    p[1].append(p[2])`**
+**101: `    p[1].append(p[2])`**
 
 Add the number to the list.
 
-**101: `    p[0] = p[1]`**
+**102: `    p[0] = p[1]`**
 
 That list is the value.
 
-#### `p_numbers_one` (line 104)
+#### `p_numbers_one` (line 105)
 
-**104: `def p_numbers_one(p):`**
+**105: `def p_numbers_one(p):`**
 
 How it starts.
 
-**105: `    'numbers : NUM'`**
+**106: `    'numbers : NUM'`**
 
 One number alone is a list of numbers.
 
-**106: `    p[0] = [p[1]]`**
+**107: `    p[0] = [p[1]]`**
 
 A Python list with that one number. For the example's polygon the finished list is `['10', '10', '40', '30', '10', '50', '10', '10']`.
 
-#### `p_error` (line 109)
+#### `p_error` (line 110)
 
-**109: `def p_error(tok):`**
+**110: `def p_error(tok):`**
 
 PLY calls `p_error` when the tokens do not fit the grammar. `tok` is the token that does not fit.
 
-**110: `    if tok is None: raise ParseError('unexpected end of file')`**
+**111: `    if tok is None: raise ParseError('unexpected end of file')`**
 
 No token at all: the text ended in the middle of a record (or was empty).
 
-**111: `    raise ParseError(f'line {tok.lineno}: unexpected {tok.type} {tok.value!r}')`**
+**112: `    raise ParseError(f'line {tok.lineno}: unexpected {tok.type} {tok.value!r}')`**
 
 Otherwise name the line, the token's type and its value.
 
-#### `make_item` (line 114)
+#### `make_item` (line 115)
 
-**114: `def make_item(p):`**
+**115: `def make_item(p):`**
 
 Builds one record's dictionary from the tokens the grammar matched.
 
-**115: `    """One record as a dict: its letter, item name, fields named by its template, line, and raw text."""`**
+**116: `    """One record as a dict: its letter, item name, fields named by its template, line, and raw text."""`**
 
 Its description.
 
-**116: `    rec = p[1]`**
+**117: `    rec = p[1]`**
 
 `p[1]` is the record's letter (the value of the first token).
 
-**117: `    last = len(p) - 1`**
+**118: `    last = len(p) - 1`**
 
 The position of the last token, always `NL`.
 
-**118: `    values = [p[k] for k in range(2, last)]`**
+**119: `    values = [p[k] for k in range(2, last)]`**
 
 The values between the letter and the `NL`: the fields, in file order (for `P`, the third is the list of coordinates).
 
-**119: `    if rec == 'P' and len(values[2]) != 2 * int(values[1]): raise ParseError(f'line {p.lineno(1)}: polygon of {values[1]} points has {len(values[2])} numbers')`**
+**120: `    if rec == 'P' and len(values[2]) != 2 * int(values[1]): raise ParseError(f'line {p.lineno(1)}: polygon of {values[1]} points has {len(values[2])} numbers')`**
 
 A polygon must have two coordinates per point. The grammar cannot count, so it is checked here: `P 0 0 0 0 0 0 0 0 0` (layer 0, 0 points, 7 numbers) stops with `ParseError`.
 
-**120: `    item = dict(rec=rec, item=RECORDS[rec]['item'])`**
+**121: `    item = dict(rec=rec, item=RECORDS[rec]['item'])`**
 
 The dictionary starts with the letter (`rec`) and the item's name (`item`, from the YAML).
 
-**121: `    item.update(zip(RECORDS[rec]['fields'], values))`**
+**122: `    item.update(zip(RECORDS[rec]['fields'], values))`**
 
-Then each field name of the template (line 20) with its value: for `N`, `x1='200'`, `y1='170'`, ...
+Then each field name of the template (line 21) with its value: for `N`, `x1='200'`, `y1='170'`, ...
 
-**122: `    start = p.lexpos(1)`**
+**123: `    start = p.lexpos(1)`**
 
 Where in the text the record begins (the letter's position).
 
-**123: `    end = p.lexpos(last) + len(p[last])`**
+**124: `    end = p.lexpos(last) + len(p[last])`**
 
 Where it ends: the `NL` token's position plus its length.
 
-**124: `    item['line'] = p.lineno(1)`**
+**125: `    item['line'] = p.lineno(1)`**
 
 The line of the file where the record begins.
 
-**125: `    item['raw'] = p.lexer.lexdata[start:end]`**
+**126: `    item['raw'] = p.lexer.lexdata[start:end]`**
 
 The record's exact text, as in the file: `raw`. The checks of `round_trip` use it.
 
-**126: `    return item`**
+**127: `    return item`**
 
-The dictionary is the value of the `record` rule (line 95).
+The dictionary is the value of the `record` rule (line 96).
 
 ### 8.6 Building the lexer and the parser
 
-**129: `LEXER = lex.lex()`**
+**130: `LEXER = lex.lex()`**
 
 PLY builds the lexer from the `t_` rules and `tokens` of this module.
 
-**130: `PARSER = yacc.yacc(write_tables=False, debug=False)`**
+**131: `PARSER = yacc.yacc(write_tables=False, debug=False)`**
 
 PLY builds the parser's tables from the `p_` rules. `write_tables=False` and `debug=False` stop it from writing the files `parsetab.py` and `parser.out` into the folder it is run from.
 
 ### 8.7 Reading, writing, checking
 
-**133: `# ---- reading, writing, checking ----`**
+**134: `# ---- reading, writing, checking ----`**
 
 A comment that starts the part used by the rest of the program.
 
-#### `tokens_of` (line 134)
+#### `tokens_of` (line 135)
 
-**134: `def tokens_of(text):`**
+**135: `def tokens_of(text):`**
 
 Shows the lexer at work for the example; `parse` does not need it.
 
-**135: `    """The tokens of a text, for showing the lexer at work (parse() does not need it)."""`**
+**136: `    """The tokens of a text, for showing the lexer at work (parse() does not need it)."""`**
 
 Its description.
 
-**136: `    lx = LEXER.clone()`**
+**137: `    lx = LEXER.clone()`**
 
 A copy of the lexer, so that the one `parse` uses is not disturbed.
 
-**137: `    lx.lineno = 1`**
+**138: `    lx.lineno = 1`**
 
 Line numbers start at 1.
 
-**138: `    lx.input(text)`**
+**139: `    lx.input(text)`**
 
 Give it the text.
 
-**139: `    toks = list(iter(lx.token, None))`**
+**140: `    toks = list(iter(lx.token, None))`**
 
 All its tokens: `iter(lx.token, None)` calls `lx.token()` until it returns `None` (the end).
 
-**140: `    n = len(toks)`**
+**141: `    n = len(toks)`**
 
 How many tokens: 72 in the example.
 
-**141: `    end = next(k for k, t in enumerate(toks) if t.type == 'NL')`**
+**142: `    end = next(k for k, t in enumerate(toks) if t.type == 'NL')`**
 
 The position of the first `NL` token: where the first record ends.
 
-**142: `    first = [f'{t.type}:{t.value}' for t in toks[:end]]`**
+**143: `    first = [f'{t.type}:{t.value}' for t in toks[:end]]`**
 
 The first record's tokens as `TYPE:value` texts, for the printed example.
 
-**143: `    return toks`**
+**144: `    return toks`**
 
 The list of tokens.
 
-#### `parse` (line 146)
+#### `parse` (line 147)
 
-**146: `def parse(text):`**
+**147: `def parse(text):`**
 
 Reads one file's text into its records.
 
-**147: `    """Read one file's text; return its records, a list of dicts in file order. Raises ParseError."""`**
+**148: `    """Read one file's text; return its records, a list of dicts in file order. Raises ParseError."""`**
 
 Its description.
 
-**148: `    LEXER.lineno = 1`**
+**149: `    LEXER.lineno = 1`**
 
 Line numbers start at 1 (the lexer is used again for every file).
 
-**149: `    missing = not text.endswith('\n')`**
+**150: `    missing = not text.endswith('\n')`**
 
 Does the text lack a newline after its last record? Two old symbols do (archive/diglib_tsmc_hvt `sym/AND2_2X1.sym`, `sym/CKAND4_2X1.sym`); xschem reads them, so this parser must too.
 
-**150: `    padded = text + '\n' if missing else text`**
+**151: `    padded = text + '\n' if missing else text`**
 
 If so, read the text with a newline added, so that the last record ends like every other.
 
-**151: `    items = PARSER.parse(padded, lexer=LEXER)`**
+**152: `    items = PARSER.parse(padded, lexer=LEXER)`**
 
 Runs the parser: it asks the lexer for tokens one at a time and applies the grammar; the result is the value of `file`, the list of records.
 
-**152: `    if missing: items[-1]['raw'] = items[-1]['raw'][:-1]`**
+**153: `    if missing: items[-1]['raw'] = items[-1]['raw'][:-1]`**
 
 Take the added newline off the last record's exact text again, so that the records still put together the file as it is (check 1 of `round_trip`). Writing it back adds the newline, so such a file gets the verdict `spacing`.
 
-**153: `    n = len(items)`**
+**154: `    n = len(items)`**
 
 How many records: 10 in the example.
 
-**154: `    kinds = ''.join([i['rec'] for i in items])`**
+**155: `    kinds = ''.join([i['rec'] for i in items])`**
 
 Their letters in one text, `vGKNCTBLPA` in the example, for the printed example.
 
-**155: `    return items`**
+**156: `    return items`**
 
 The list of records.
 
-#### `attrs` (line 158)
+#### `attrs` (line 159)
 
-**158: `def attrs(prop):`**
+**159: `def attrs(prop):`**
 
 Splits a property string into its `key=value` pairs.
 
-**159: `    """The key=value pairs of a property string, as a dict; quotes around a value are kept."""`**
+**160: `    """The key=value pairs of a property string, as a dict; quotes around a value are kept."""`**
 
 Its description.
 
-**160: `    pairs = dict(ATTR.findall(prop))`**
+**161: `    pairs = dict(ATTR.findall(prop))`**
 
-All matches of the pattern of line 22, as `(key, value)` pairs, made into a dictionary. In the example's `C` record, `{name=p1 lab=XR[19:0]` gives `{'name': 'p1', 'lab': 'XR[19:0]'}` (the stray `{` is not part of any key).
+All matches of the pattern of line 23, as `(key, value)` pairs, made into a dictionary. In the example's `C` record, `{name=p1 lab=XR[19:0]` gives `{'name': 'p1', 'lab': 'XR[19:0]'}` (the stray `{` is not part of any key).
 
-**161: `    return pairs`**
+**162: `    return pairs`**
 
 The dictionary.
 
-#### `write` (line 164)
+#### `write` (line 165)
 
-**164: `def write(items):`**
+**165: `def write(items):`**
 
 Writes records back as text.
 
-**165: `    """The canonical text of the records: each record's template filled from its fields, one record per line."""`**
+**166: `    """The canonical text of the records: each record's template filled from its fields, one record per line."""`**
 
 Its description. Canonical means: written the one standard way, one space between fields, one record per line.
 
-**166: `    flat = [{k: ' '.join(v) if isinstance(v, list) else v for k, v in i.items()} for i in items]`**
+**167: `    flat = [{k: ' '.join(v) if isinstance(v, list) else v for k, v in i.items()} for i in items]`**
 
 A copy of every record in which a list (the polygon's coordinates) is turned into one text, its numbers joined by single spaces, so that the template can take it.
 
-**167: `    lines = [setTmplt(RECORDS[i['rec']]['template'], i) for i in flat]`**
+**168: `    lines = [setTmplt(RECORDS[i['rec']]['template'], i) for i in flat]`**
 
 For every record, its template (from the YAML) filled from its dictionary: `N $x1 $y1 $x2 $y2 {$prop}` gives `N 200 170 220 170 {lab=XR[19:0]}`. Extra entries of the dictionary (`rec`, `line`, ...) are not used by the template.
 
-**168: `    n = len(lines)`**
+**169: `    n = len(lines)`**
 
 How many lines: 10 in the example.
 
-**169: `    text = '\n'.join(lines) + '\n'`**
+**170: `    text = '\n'.join(lines) + '\n'`**
 
 The lines joined with newlines, and a newline at the end.
 
-**170: `    return text`**
+**171: `    return text`**
 
 The text.
 
-#### `fields` (line 173)
+#### `fields` (line 174)
 
-**173: `def fields(items):`**
+**174: `def fields(items):`**
 
 The records without what is allowed to differ after writing and reading again.
 
-**174: `    """The records without line and raw text: what must stay the same when a file is written and read again."""`**
+**175: `    """The records without line and raw text: what must stay the same when a file is written and read again."""`**
 
 Its description.
 
-**175: `    return [{k: v for k, v in i.items() if k not in ('line', 'raw')} for i in items]`**
+**176: `    return [{k: v for k, v in i.items() if k not in ('line', 'raw')} for i in items]`**
 
 Each record's dictionary without `line` (blank lines change it) and `raw` (spacing changes it).
 
-#### `round_trip` (line 178)
+#### `round_trip` (line 179)
 
-**178: `def round_trip(text, items):`**
+**179: `def round_trip(text, items):`**
 
 The three checks of one file (section 5.1).
 
-**179: `    """Three checks of one file: the raw texts tile it; reading the written text gives the same records; byte-identical."""`**
+**180: `    """Three checks of one file: the raw texts tile it; reading the written text gives the same records; byte-identical."""`**
 
 Its description.
 
-**180: `    canon = write(items)`**
+**181: `    canon = write(items)`**
 
-The canonical text of the records (line 164).
+The canonical text of the records (line 165).
 
-**181: `    raws = [i['raw'] for i in items]`**
+**182: `    raws = [i['raw'] for i in items]`**
 
 Each record's exact text from the file.
 
-**182: `    tiles = int(''.join(raws) == text)`**
+**183: `    tiles = int(''.join(raws) == text)`**
 
 Check 1: put together, the exact texts give back the whole file. If not, some text was skipped (1 = yes, 0 = no).
 
-**183: `    again = parse(canon)`**
+**184: `    again = parse(canon)`**
 
 Read the canonical text again.
 
-**184: `    same = int(fields(again) == fields(items))`**
+**185: `    same = int(fields(again) == fields(items))`**
 
 Check 2: those records equal the first ones, field by field.
 
-**185: `    identical = int(canon == text)`**
+**186: `    identical = int(canon == text)`**
 
 Check 3: the canonical text equals the file, byte for byte. 0 here is not a fault: it means the file's spacing differs from the standard one.
 
-**186: `    return dict(tiles=tiles, same=same, identical=identical)`**
+**187: `    return dict(tiles=tiles, same=same, identical=identical)`**
 
 The three results.
 
-#### `verdict` (line 189)
+#### `verdict` (line 190)
 
-**189: `def verdict(text):`**
+**190: `def verdict(text):`**
 
 The one verdict on a file, and a detail (the error message, or nothing).
 
-**190: `    """The verdict on one file's text (the first of CFG verdicts: that applies) and a detail, e.g. the error message."""`**
+**191: `    """The verdict on one file's text (the first of CFG verdicts: that applies) and a detail, e.g. the error message."""`**
 
 Its description. The verdicts and their meanings are in the YAML, under `verdicts:`, in the order tried.
 
-**191: `    if not text.startswith('v '): return 'foreign', text[:20].split('\n')[0]`**
+**192: `    if not text.startswith('v '): return 'foreign', text[:20].split('\n')[0]`**
 
 A file that does not begin with `v ` is not an xschem file (the library holds some files of an older editor beginning `VERSION 6`): verdict `foreign`, with its first 20 characters' first line as detail.
 
-**192: `    try:`**
+**193: `    try:`**
 
 Try to read it.
 
-**193: `        items = parse(text)`**
+**194: `        items = parse(text)`**
 
 Read the records.
 
-**194: `    except Unsupported as err:`**
+**195: `    except Unsupported as err:`**
 
 A record not read yet:
 
-**195: `        return 'unsupported', str(err)`**
+**196: `        return 'unsupported', str(err)`**
 
 verdict `unsupported`, with the message.
 
-**196: `    except ParseError as err:`**
+**197: `    except ParseError as err:`**
 
 Any other error of the lexer or grammar:
 
-**197: `        return 'error', str(err)`**
+**198: `        return 'error', str(err)`**
 
 verdict `error`, with the message.
 
-**198: `    checks = round_trip(text, items)`**
+**199: `    checks = round_trip(text, items)`**
 
 Read: run the three checks.
 
-**199: `    if not checks['tiles']: return 'gaps', ''`**
+**200: `    if not checks['tiles']: return 'gaps', ''`**
 
 Some text not covered by any record: `gaps`.
 
-**200: `    if not checks['same']: return 'changed', ''`**
+**201: `    if not checks['same']: return 'changed', ''`**
 
 Writing and reading again changes the records: `changed`.
 
-**201: `    return ('canonical' if checks['identical'] else 'spacing'), ''`**
+**202: `    return ('canonical' if checks['identical'] else 'spacing'), ''`**
 
 Otherwise `canonical` if written back byte for byte the same, else `spacing`.
 
-#### `check_tree` (line 204)
+#### `check_tree` (line 205)
 
-**204: `def check_tree(root):`**
+**205: `def check_tree(root):`**
 
 Checks every file in a folder and its sub-folders.
 
-**205: `    """Read every .sch and .sym under root; print how many files get each verdict; write the report YAML."""`**
+**206: `    """Read every .sch and .sym under root; print how many files get each verdict; write the report YAML."""`**
 
 Its description.
 
-**206: `    t0 = time.time()`**
+**207: `    t0 = time.time()`**
 
 The start time.
 
-**207: `    files = sorted(p for p in root.rglob('*') if p.suffix in ('.sch', '.sym') and p.is_file())`**
+**208: `    files = sorted(p for p in root.rglob('*') if p.suffix in ('.sch', '.sym') and p.is_file())`**
 
 Every file under the folder whose name ends in `.sch` or `.sym`, sorted. `rglob('*')` looks in all sub-folders.
 
-**208: `    found = {name: [] for name in CFG['verdicts']}`**
+**209: `    found = {name: [] for name in CFG['verdicts']}`**
 
 An empty list of files for each verdict, in the YAML's order.
 
-**209: `    for path in files:`**
+**210: `    for path in files:`**
 
 For each file:
 
-**210: `        text = path.read_text(errors='surrogateescape')`**
+**211: `        text = path.read_text(errors='surrogateescape')`**
 
 read it. `surrogateescape` keeps a byte that is not valid UTF-8 instead of stopping.
 
-**211: `        name, detail = verdict(text)`**
+**212: `        name, detail = verdict(text)`**
 
 Its verdict and detail.
 
-**212: `        found[name].append(f'{path.relative_to(root)}  {detail}'.strip())`**
+**213: `        found[name].append(f'{path.relative_to(root)}  {detail}'.strip())`**
 
 Add the file's name (from the folder down) and the detail to its verdict's list.
 
-**213: `    secs = f'{time.time() - t0:.1f}'`**
+**214: `    secs = f'{time.time() - t0:.1f}'`**
 
 The time taken, in seconds, one decimal.
 
-**214: `    print(setTmplt(CFG['texts']['summary_head'], dict(files=len(files), root=root, secs=secs)))`**
+**215: `    print(setTmplt(CFG['texts']['summary_head'], dict(files=len(files), root=root, secs=secs)))`**
 
 Print the first line of the summary (template `summary_head`).
 
-**215: `    for name, meaning in CFG['verdicts'].items():`**
+**216: `    for name, meaning in CFG['verdicts'].items():`**
 
 For each verdict, in the YAML's order:
 
-**216: `        print(setTmplt(CFG['texts']['summary_row'], dict(count=f'{len(found[name]):6d}', verdict=f'{name}: {meaning}')))`**
+**217: `        print(setTmplt(CFG['texts']['summary_row'], dict(count=f'{len(found[name]):6d}', verdict=f'{name}: {meaning}')))`**
 
 print how many files got it, with its meaning.
 
-**217: `    report = Path(CFG['report'])`**
+**218: `    report = Path(CFG['report'])`**
 
 The report file, `out/xsch_parser/report.yaml` (from the YAML).
 
-**218: `    report.parent.mkdir(parents=True, exist_ok=True)`**
+**219: `    report.parent.mkdir(parents=True, exist_ok=True)`**
 
 Make its folder if it does not exist.
 
-**219: `    keep = CFG['report_files']`**
+**220: `    keep = CFG['report_files']`**
 
 How many file names to list per verdict (20, `report_files` in the YAML).
 
-**220: `    summary = {name: dict(count=len(paths), meaning=CFG['verdicts'][name], files=paths[:keep]) for name, paths in found.items()}`**
+**221: `    summary = {name: dict(count=len(paths), meaning=CFG['verdicts'][name], files=paths[:keep]) for name, paths in found.items()}`**
 
 For each verdict: its count, its meaning and the first 20 file names.
 
-**221: `    report.write_text(yaml.safe_dump(dict(root=str(root), files=len(files), seconds=float(secs), verdicts=summary), sort_keys=False))`**
+**222: `    report.write_text(yaml.safe_dump(dict(root=str(root), files=len(files), seconds=float(secs), verdicts=summary), sort_keys=False))`**
 
 Write the report as YAML. (Written by `yaml.safe_dump`, not a template: it is data for programs, not text for people.)
 
-**222: `    print(setTmplt(CFG['texts']['summary_end'], dict(report=report)))`**
+**223: `    print(setTmplt(CFG['texts']['summary_end'], dict(report=report)))`**
 
 Print where the report is.
 
-**223: `    return found`**
+**224: `    return found`**
 
 Return the full lists, for a program that wants them.
 
-#### `run` (line 226)
+#### `run` (line 227)
 
-**226: `def run(text):`**
+**227: `def run(text):`**
 
 The example's chain of steps, used by the printed example and the debugger.
 
-**227: `    """The example chain for one text: its tokens, its records, every record's key=value pairs, the round-trip checks."""`**
+**228: `    """The example chain for one text: its tokens, its records, every record's key=value pairs, the round-trip checks."""`**
 
 Its description.
 
-**228: `    toks = tokens_of(text)`**
+**229: `    toks = tokens_of(text)`**
 
-The tokens (line 134).
+The tokens (line 135).
 
-**229: `    items = parse(text)`**
+**230: `    items = parse(text)`**
 
-The records (line 146).
+The records (line 147).
 
-**230: `    pairs = [attrs(i['prop']) for i in items]`**
+**231: `    pairs = [attrs(i['prop']) for i in items]`**
 
-Each record's `key=value` pairs (line 158); call 4 is the `C` record's.
+Each record's `key=value` pairs (line 159); call 4 is the `C` record's.
 
-**231: `    checks = round_trip(text, items)`**
+**232: `    checks = round_trip(text, items)`**
 
-The three checks (line 178).
+The three checks (line 179).
 
-**232: `    return checks`**
+**233: `    return checks`**
 
 Their results.
 
 ### 8.8 The program
 
-**235: `# ---- the program ----`**
+**236: `# ---- the program ----`**
 
 A comment that starts the program part.
 
-#### `main` (line 236)
+#### `main` (line 237)
 
-**236: `def main():`**
+**237: `def main():`**
 
 What runs when the file is started as a program.
 
-**237: `    """No path or a folder: check every file. A file (or --example, or --debug alone: the example): every step of reading it."""`**
+**238: `    """No path or a folder: check every file. A file (or --example, or --debug alone: the example): every step of reading it."""`**
 
 Its description.
 
-**238: `    ap = argparse.ArgumentParser(description='Reads xschem .sch and .sym files with PLY: docs/xsch_parser.md')`**
+**239: `    ap = argparse.ArgumentParser(description='Reads xschem .sch and .sym files with PLY: docs/xsch_parser.md')`**
 
 The command-line reader, with the program's one-line description.
 
-**239: `    ap.add_argument('path', nargs='?', help='a .sch or .sym file: print every step of reading it; a folder: check every file in it '`**
+**240: `    ap.add_argument('path', nargs='?', help='a .sch or .sym file: print every step of reading it; a folder: check every file in it '`**
 
 The optional argument `path`: a file or a folder.
 
-**240: `                                            '(default: the library of xsch_parser.yaml)')`**
+**241: `                                            '(default: the library of xsch_parser.yaml)')`**
 
 The rest of its help text.
 
-**241: `    ap.add_argument('--example', action='store_true', help="print every step of reading the YAML's example")`**
+**242: `    ap.add_argument('--example', action='store_true', help="print every step of reading the YAML's example")`**
 
 `--example`: print every step of reading the example of the YAML, without the debugger (used for section 6.3).
 
-**242: `    ap.add_argument('--debug', action='store_true', help='then step through it in the debugger (without a file: the example)')`**
+**243: `    ap.add_argument('--debug', action='store_true', help='then step through it in the debugger (without a file: the example)')`**
 
 `--debug`: also step through it in the debugger.
 
-**243: `    ap.add_argument('--stops', default=','.join(CFG['example']['stops']), help='functions to stop in, separated by commas')`**
+**244: `    ap.add_argument('--stops', default=','.join(CFG['example']['stops']), help='functions to stop in, separated by commas')`**
 
 `--stops`: the functions the debugger stops in, by default those of the YAML (`parse`, `round_trip`).
 
-**244: `    a = ap.parse_args()`**
+**245: `    a = ap.parse_args()`**
 
 Read the command line.
 
-**245: `    path = Path(a.path) if a.path else None`**
+**246: `    path = Path(a.path) if a.path else None`**
 
 The path as a `Path`, or `None` without one.
 
-**246: `    if not (a.debug or a.example) and (path is None or path.is_dir()): return check_tree(path or Path(CFG['library']))`**
+**247: `    if not (a.debug or a.example) and (path is None or path.is_dir()): return check_tree(path or Path(CFG['library']))`**
 
 No path, or a folder, and neither `--example` nor `--debug`: check every file (the library of the YAML when no path is given). The program ends there.
 
-**247: `    text = path.read_text(errors='surrogateescape') if path else CFG['example']['text']`**
+**248: `    text = path.read_text(errors='surrogateescape') if path else CFG['example']['text']`**
 
 Otherwise the text: of the file given, or the YAML's example.
 
-**248: `    stops = [s for s in a.stops.split(',') if s]`**
+**249: `    stops = [s for s in a.stops.split(',') if s]`**
 
 The names given to `--stops`, as a list.
 
-**249: `    unknown = [s for s in stops if s not in sbs.def_lines(__file__)]`**
+**250: `    unknown = [s for s in stops if s not in sbs.def_lines(__file__)]`**
 
 Those that are not functions of this program.
 
-**250: `    if unknown: ap.error(f'no function {", ".join(unknown)}; there are: {", ".join(sbs.def_lines(__file__))}')`**
+**251: `    if unknown: ap.error(f'no function {", ".join(unknown)}; there are: {", ".join(sbs.def_lines(__file__))}')`**
 
 If there are any, stop with a message listing the functions there are.
 
-**251: `    found = verdict(text)`**
+**252: `    found = verdict(text)`**
 
 The file's verdict.
 
-**252: `    if found[0] in ('foreign', 'unsupported', 'error'): ap.exit(1, f'{found[0]}: {found[1]}\n')`**
+**253: `    if found[0] in ('foreign', 'unsupported', 'error'): ap.exit(1, f'{found[0]}: {found[1]}\n')`**
 
 A file that cannot be read cannot be shown step by step: print its verdict and detail, and stop (exit status 1).
 
-**253: `    sbs.show_example(__file__, run, text, CFG, dict(chars=len(text)), dict(verdict=found[0]))`**
+**254: `    sbs.show_example(__file__, run, text, CFG, dict(chars=len(text)), dict(verdict=found[0]))`**
 
 Print the example step by step (section 6.3); the head names the number of characters, the end the verdict.
 
-**254: `    if a.debug: sbs.debug(__file__, run, text, stops, CFG['texts']['debug_head'])`**
+**255: `    if a.debug: sbs.debug(__file__, run, text, stops, CFG['texts']['debug_head'])`**
 
 With `--debug`, then run it again in the debugger.
 
-**257: `if __name__ == '__main__':`**
+**258: `if __name__ == '__main__':`**
 
 Python sets `__name__` to `'__main__'` when the file is run as a program, not when it is imported.
 
-**258: `    main()`**
+**259: `    main()`**
 
 Then run `main`.

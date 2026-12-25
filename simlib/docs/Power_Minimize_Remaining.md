@@ -8,9 +8,9 @@ This file tracks the work that still has to be implemented for the RTL-level pow
 
 The flow spans three projects:
 
-- `/home/martin/.xschem/verilogParse/` — Verilog parsing, unified-netlist generation, xschem symbol/schematic handling, and `vcd2swift.py`.
-- `/home/martin/IC_Design/Testbenches/NgSpice/SimLib/` — SPICE characterization testbenches, ngspice batch execution, and the input-capacitance extraction method.
-- `/home/Dropbox/programming/Swift/TwosCmplt/` — the Swift simulator and `Resources/CircuitLib/*.yml`, which supply the hierarchical `nodeSinks` data used for capacitance and power accounting.
+- verilogParse — Verilog parsing, unified-netlist generation, xschem symbol/schematic handling, and `vcd2swift.py`.
+- SimLib — SPICE characterization testbenches, ngspice batch execution, and the input-capacitance extraction method.
+- TwosCmplt — the Swift simulator and `Resources/CircuitLib/*.yml`, which supply the hierarchical `nodeSinks` data used for capacitance and power accounting.
 
 Both this file and `docs/Power_Minimize.md` are kept in the `verilogParse` repository and are copied into `SimLib` so the SPICE-side scripts can refer to the same plan.
 

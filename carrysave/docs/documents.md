@@ -81,6 +81,6 @@ described somewhere).
 | Tool | What it is | Documented in |
 |---|---|---|
 | `lib/julia_struct.py` (CarrySave) | runs `Struct` in its Julia port ArchStruct and checks it against Python net by net | `docs/future_work.md` item 1: it still waits to be described in `docs/procedures/swift_sim.md` or `flow.md` |
-| `archsim/` in TwosCmpltLib (`/home/Dropbox/programming/julia/TwosCmpltLib`) | ArchStruct: the Julia port of `Struct` (the functional simulation) and its generated fast evaluators | the plan records `~/.claude/plans/julia-archsim-codegen.md` (and the handoff memory); no project document yet |
+| `archsim/` in TwosCmpltLib | ArchStruct: the Julia port of `Struct` (the functional simulation) and its generated fast evaluators | the plan records `~/.claude/plans/julia-archsim-codegen.md` (and the handoff memory); no project document yet |
 | `archsim/src/TpJulia.jl`, `archsim/tp_run.jl` (TwosCmpltLib) | TpJulia: the Julia timing/power period loop, from the Python-produced ArchTime export | `docs/procedures/timing_power.md` §3.3 (commands, prep, discipline, verification, speed); the full decision record: plan `~/.claude/plans/julia-tp-sim.md` |
 | `tools/tp_jl_check.py` (CarrySave) | the A/B harness: Python's `TimedSim` against the Julia driver, every quantity at relative 1e-9 | `docs/procedures/timing_power.md` §3 (command table) and §3.3; the tutorial's section 7 |

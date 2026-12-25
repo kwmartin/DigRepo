@@ -53,7 +53,8 @@ violation. Three uses, in order of priority (designer, 2026-12-19):
 **Parser decision** (designer, 2026-12-19): our own parser, written with PLY (Python Lex-Yacc, the
 `ply` package: a lexer and an LALR parser generator in pure Python). It starts with the minimum items
 needed to read simple xschem files and grows from there (section 5). `ply` 3.11 is installed in the shared
-venv `/home/Dropbox/programming/Python/lib/venv312` (2026-12-19, `pip install ply`). The third-party
+venv `/home/Dropbox/programming/Python/lib/venv312` (2026-12-19, `pip install ply`) and in the
+`.venv` of a DigRepo clone (its `requirements.txt`). The third-party
 `pyxschem` (PyPI, version 0.1.0) was considered and not chosen.
 
 **Prior art** (searched 2026-12-19; no xschem rule checker was found):

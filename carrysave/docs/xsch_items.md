@@ -3,7 +3,7 @@
 The program finds, in an xschem schematic, what each instance is (a port, a label, the title, or a real circuit instance) and where its
 pins are, and checks that every wire end meets a pin or another wire, and that every pin meets a wire or another pin. It works on the records read by `lib/xsch_parser.py`
 (`docs/xsch_parser.md`) and builds the first derived items of `docs/schem_transforms.md` section 4, the items the rules will select.
-Settings and texts: `lib/xsch_items.yaml`. All paths are from the project root, `/home/Dropbox/programming/Python/CarrySave`.
+Settings and texts: `lib/xsch_items.yaml`. All paths are from the CarrySave folder.
 
 Contents: [How to run it](#how-to-run-it-and-how-to-step-through-it-in-the-debugger) · [1. In short](#1-in-short) ·
 [2. What every subroutine does](#2-what-every-subroutine-does) · [3. Symbols and pins](#3-symbols-and-pins) ·
@@ -11,7 +11,7 @@ Contents: [How to run it](#how-to-run-it-and-how-to-step-through-it-in-the-debug
 [6. Stepping through the example](#6-stepping-through-the-example-in-the-debugger) · [7. Words](#7-words-and-symbols) ·
 [8. Line by line](#8-line-by-line)
 
-**The example used throughout** is km_lib `sch/KM_S2DB_1X2.sch` (`/home/martin/.xschem/verilogParse/lib/std28_lib/km_lib/sch/KM_S2DB_1X2.sch`,
+**The example used throughout** is km_lib `sch/KM_S2DB_1X2.sch` (std28_lib `km_lib/sch/KM_S2DB_1X2.sch`,
 `example: file:` in the YAML), a single-ended to differential buffer of four inverters. It is small (21 instances, 21 wires) and
 has one inverter that is turned and mirrored, INV_3:
 
@@ -21,7 +21,7 @@ has one inverter that is turned and mirrored, INV_3:
 
 ## How to run it, and how to step through it in the debugger
 
-From `/home/Dropbox/programming/Python/CarrySave` (`vy` = `/home/Dropbox/programming/Python/lib/venv312/bin/python3`):
+From the CarrySave folder (`vy` is the project's Python; `docs/README.md` says how to get it):
 
 | Command | What it does |
 |---|---|
@@ -73,42 +73,42 @@ shows that the check tells the two apart.
 
 | Function (line) | In | Out | What it does, and why |
 |---|---|---|---|
-| `find_symbol` (line 23) | a symbol name | its file, or `None` | tries each folder of the search path in order, as xschem does |
-| `load_symbol` (line 32) | a symbol file | kind, pins | reads the symbol with the parser; kind from `type=`; pins = centres of the `B` boxes on layer 5. Cached: each file is read once |
-| `place` (line 52) | a point of a symbol, an instance | the point in the schematic | mirror, turn, shift (section 3.2) |
-| `derive` (line 61) | a schematic's text | instances, wires, missing symbols | the derived items |
-| `on_wire` (line 80) | a point, a wire | 1 or 0 | is the point on the wire, ends included |
-| `dangling` (line 88) | the derived items | the loose wire ends | the check of section 1.2 |
-| `floating` (line 102) | the derived items | the pins that touch nothing | the check of section 4.3 |
-| `bits` (line 117) | a label's net name | the set of single nets it stands for | comparing net names bit by bit (section 4.3) |
-| `ranges` (line 137) | a set of single nets | the same written as ranges | short report lines |
-| `sort_floating` (line 155) | the derived items, the pins that touch nothing | faults, joined by name, open | section 4.3 |
-| `groups` (line 169) | the derived items | the wires joined into groups | finding stubs |
-| `groups.top` (line 173) | a wire number | the head of its group | `groups` |
-| `touches` (line 184) | wires, a point | 1 if the point lies on one of them | the stub checks |
-| `detached` (line 189) | the derived items, the loose ends | the detached stubs | `stub_moves` |
-| `stub_moves` (line 210) | the derived items, loose ends, floating pins | the stub moves, the undecided pins | section 4.5 |
-| `whole_moves` (line 254) | the derived items, the stub moves | stub moves left, instances to move back | section 4.5 |
-| `clear` (line 268) | a stub and a shift | 0 if the move would touch something connected, else its score | `stub_moves` |
-| `shifted` (line 288) | one record's text and a shift | the text with its place shifted | `apply_moves` |
-| `apply_moves` (line 298) | the derived items, the moves | the new text of the file | `write_fix` |
-| `width` (line 310) | a net name | how many nets it stands for, copies counted | section 4.6 |
-| `copies` (line 324) | an instance name | how many copies an array instance stands for | section 4.6 |
-| `pin_nets` (line 329) | the derived items | for each instance pin, the labels joined to it | section 4.6 |
-| `width_faults` (line 346) | the derived items | the labels of the wrong net count | section 4.6; also stops `stub_moves` on a changed symbol |
-| `stale_labs` (line 356) | the derived items | the wires whose `lab=` names none of the labels on them | section 4.7 (a warning) |
-| `reaching` (line 374) | the derived items | the single nets that reach an instance pin | `dead_ports` |
-| `dead_ports` (line 390) | the derived items | the ports whose nets reach no instance pin | section 4.8 (a fault; some bits only, a warning) |
-| `shorts` (line 404) | the derived items | the groups of wires with two net names | section 4.8 (a warning) |
-| `duplicates` (line 419) | the derived items | the names used more than once | section 4.8 (instances and ports a fault, labels a warning) |
-| `zero_wires` (line 429) | the derived items | the wires of zero length | section 4.8 (a warning) |
-| `nearest` (line 434) | a point, the derived items | a text | the instance pin nearest to the point: where a stub probably belongs |
-| `check_file` (line 443) | a schematic file | 1 if it has a fault, else 0 | the design rule check of section 4.4; prints every fault |
-| `stub_lines` (line 510) | a stub | its file lines, as text | report lines |
-| `write_fix` (line 516) | the file, its text, the moves | 1 if a fault is left, else 0 | `--fix`: makes the moves, keeps the old file, writes the new one, checks it again |
-| `check_tree` (line 541) | a folder | totals | checks every schematic; writes the report |
-| `run` (line 610) | a schematic's text | items, loose ends, floating pins | the example's chain |
-| `main` (line 619) | the command line | — | the ways to run it |
+| `find_symbol` (line 24) | a symbol name | its file, or `None` | tries each folder of the search path in order, as xschem does |
+| `load_symbol` (line 33) | a symbol file | kind, pins | reads the symbol with the parser; kind from `type=`; pins = centres of the `B` boxes on layer 5. Cached: each file is read once |
+| `place` (line 53) | a point of a symbol, an instance | the point in the schematic | mirror, turn, shift (section 3.2) |
+| `derive` (line 62) | a schematic's text | instances, wires, missing symbols | the derived items |
+| `on_wire` (line 81) | a point, a wire | 1 or 0 | is the point on the wire, ends included |
+| `dangling` (line 89) | the derived items | the loose wire ends | the check of section 1.2 |
+| `floating` (line 103) | the derived items | the pins that touch nothing | the check of section 4.3 |
+| `bits` (line 118) | a label's net name | the set of single nets it stands for | comparing net names bit by bit (section 4.3) |
+| `ranges` (line 138) | a set of single nets | the same written as ranges | short report lines |
+| `sort_floating` (line 156) | the derived items, the pins that touch nothing | faults, joined by name, open | section 4.3 |
+| `groups` (line 170) | the derived items | the wires joined into groups | finding stubs |
+| `groups.top` (line 174) | a wire number | the head of its group | `groups` |
+| `touches` (line 185) | wires, a point | 1 if the point lies on one of them | the stub checks |
+| `detached` (line 190) | the derived items, the loose ends | the detached stubs | `stub_moves` |
+| `stub_moves` (line 211) | the derived items, loose ends, floating pins | the stub moves, the undecided pins | section 4.5 |
+| `whole_moves` (line 255) | the derived items, the stub moves | stub moves left, instances to move back | section 4.5 |
+| `clear` (line 269) | a stub and a shift | 0 if the move would touch something connected, else its score | `stub_moves` |
+| `shifted` (line 289) | one record's text and a shift | the text with its place shifted | `apply_moves` |
+| `apply_moves` (line 299) | the derived items, the moves | the new text of the file | `write_fix` |
+| `width` (line 311) | a net name | how many nets it stands for, copies counted | section 4.6 |
+| `copies` (line 325) | an instance name | how many copies an array instance stands for | section 4.6 |
+| `pin_nets` (line 330) | the derived items | for each instance pin, the labels joined to it | section 4.6 |
+| `width_faults` (line 347) | the derived items | the labels of the wrong net count | section 4.6; also stops `stub_moves` on a changed symbol |
+| `stale_labs` (line 357) | the derived items | the wires whose `lab=` names none of the labels on them | section 4.7 (a warning) |
+| `reaching` (line 375) | the derived items | the single nets that reach an instance pin | `dead_ports` |
+| `dead_ports` (line 391) | the derived items | the ports whose nets reach no instance pin | section 4.8 (a fault; some bits only, a warning) |
+| `shorts` (line 405) | the derived items | the groups of wires with two net names | section 4.8 (a warning) |
+| `duplicates` (line 420) | the derived items | the names used more than once | section 4.8 (instances and ports a fault, labels a warning) |
+| `zero_wires` (line 430) | the derived items | the wires of zero length | section 4.8 (a warning) |
+| `nearest` (line 435) | a point, the derived items | a text | the instance pin nearest to the point: where a stub probably belongs |
+| `check_file` (line 444) | a schematic file | 1 if it has a fault, else 0 | the design rule check of section 4.4; prints every fault |
+| `stub_lines` (line 511) | a stub | its file lines, as text | report lines |
+| `write_fix` (line 517) | the file, its text, the moves | 1 if a fault is left, else 0 | `--fix`: makes the moves, keeps the old file, writes the new one, checks it again |
+| `check_tree` (line 542) | a folder | totals | checks every schematic; writes the report |
+| `run` (line 611) | a schematic's text | items, loose ends, floating pins | the example's chain |
+| `main` (line 620) | the command line | — | the ways to run it |
 
 ## 3. Symbols and pins
 
@@ -118,8 +118,8 @@ The search path is the `XSCHEM_LIBRARY_PATH` of `/home/martin/.xschem/xschemrc`,
 
 1. `/home/martin/.xschem/xschem_library` (it has `devices/`: `ipin.sym`, `opin.sym`, `title.sym`, ...)
 2. `/usr/local/share/xschem/xschem_library/devices`
-3. `/home/martin/.xschem/verilogParse/lib/std28_lib` (`custom_devs/`, `diglib28/`, `km_lib/`, ...)
-4. `/home/martin/IC_Design/Testbenches/NgSpice/SimLib/std_dig_lib`
+3. std28_lib (`custom_devs/`, `diglib28/`, `km_lib/`, ...)
+4. SimLib `std_dig_lib`
 5. `/home/martin/.xschem/std_dig_lib`
 
 The kinds (`kinds:` in the YAML):
@@ -179,10 +179,10 @@ instance's pin). A pin that meets neither is **floating**.
 
 - A floating **label or port** is **joined by name** if every one of its nets is also named by a label or port that does touch a wire
   or a pin: xschem joins every item carrying the same net name, wherever it is drawn. Not a fault (designer, 2026-12-19); listed.
-  Names are compared bit by bit (`bits`, line 117): `A[15:8]` is joined if `A[15]` to `A[8]` are each named somewhere, in any form
+  Names are compared bit by bit (`bits`, line 118): `A[15:8]` is joined if `A[15]` to `A[8]` are each named somewhere, in any form
   (`A[15:0]`, a list such as `A[15:8],CLK`, or `4*VSS`-style copies).
 - A floating label or port with a net named nowhere else is a **fault**: that net reaches nothing. The report lists those nets, as
-  ranges (`ranges`, line 137).
+  ranges (`ranges`, line 138).
 - A floating **instance pin** may be left open on purpose (an unused output; item 10v of `docs/procedures/xschem_drawing.md` allows pins
   that look unconnected), so it is counted separately as an *open* pin, not as a fault.
 
@@ -193,7 +193,7 @@ That file: 13 loose wire ends, 3 floating labels, 10 open instance pins.
 
 Joined by name: `km_lib/sch/TST_2CMPL_INVRT.sch` draws its 23 ports as one column at x = 160 with no wire, and names their nets on
 labels at the instances (e.g. `CLK` on label g9; `C_[11:0]` through `C_[7:0]` on g24 and `VSS,VSS,VSS,VSS,C_[11:8]` on g27, file
-line 85): 0 faults, 23 joined by name.
+line 86): 0 faults, 23 joined by name.
 
 ### 4.4 The design rule check, `--check` (added 2026-12-19)
 
@@ -215,7 +215,7 @@ its labels joined by name and its open instance pins), then one line per finding
 The exit status is 1 if any file has a fault, else 0, so a script or hook can stop on it. The nearest instance pin is measured along x
 plus along y (as a wire would run); it is a hint where the stub or label probably belongs, not a certainty.
 
-Two results of 2026-12-19 (full paths `/home/martin/.xschem/verilogParse/lib/std28_lib/km_lib/sch/...`):
+Two results of 2026-12-19 (files in std28_lib `km_lib/sch/`):
 
     KM_OSC_STG_GF2.sch: 1 faults, 0 labels or ports joined by name only, 0 open instance pins
       FAULT  floating label g101 (OUT) at (1230, 430): OUT named nowhere else; nearest instance pin: O of TARY2[18:21] at (1270, 480), 90 away
@@ -236,13 +236,13 @@ behind. That leaves a pattern which is easy to see: a short group of wires touch
 instance pin that touches nothing; and shifting the stub by one amount puts its loose end exactly on that pin. Putting it back is then
 only that shift.
 
-How a move is chosen (`stub_moves`, line 210):
+How a move is chosen (`stub_moves`, line 211):
 
-1. **Detached stubs** (`detached`, line 189): groups of connected wires that touch no instance pin, have a loose end, and are no longer
+1. **Detached stubs** (`detached`, line 190): groups of connected wires that touch no instance pin, have a loose end, and are no longer
    than 100 in all (`stub: max_length` in the YAML: a long net drawn with wires is never moved). Labels on the stub move with it.
 2. **Fits**: for each open instance pin, each detached stub within 100 of it (`stub: max_move`, along x plus along y), and each of the
    stub's loose ends: the shift that puts that end on the pin. A fit is kept only if the shifted stub touches that pin and nothing
-   else that is connected: no other instance pin, no other wire, no connected label (`clear`, line 261). Each fit scores 1, plus 1
+   else that is connected: no other instance pin, no other wire, no connected label (`clear`, line 262). Each fit scores 1, plus 1
    for each floating label the shifted stub would join (a stub moved away from its label as well as from its pin).
 3. **One shift per instance**: a stub moved by the editor usually moves with its neighbours, so for each instance the shift with the
    highest total score over its pins is taken. A tie leaves the instance's pins undecided.
@@ -251,10 +251,10 @@ How a move is chosen (`stub_moves`, line 210):
    symbol has probably changed since the schematic was drawn, and a stub that merely fits is then no evidence.
 5. **Unique**: a move is made only if it is the only one for its pin and its stub is wanted by no other pin. Anything else is listed
    as undecided (`?`), never guessed.
-6. **An instance moved off all its stubs** (`whole_moves`, line 247): if every pin of an instance has a move, all with one shift, it is
+6. **An instance moved off all its stubs** (`whole_moves`, line 248): if every pin of an instance has a move, all with one shift, it is
    the instance that moved: the instance is moved back instead, and its stubs stay.
 
-`--check` lists each move it would make as `FIX?`; `--fix FILE.sch` makes them (`write_fix`, line 414): it changes only the coordinates
+`--check` lists each move it would make as `FIX?`; `--fix FILE.sch` makes them (`write_fix`, line 415): it changes only the coordinates
 in the lines of the moved wires, labels and instances (every other line stays byte for byte), checks that each pin it fixed now touches
 its stub, keeps the old file as `out/xsch_items/fix/NAME.YYYYMMDD-HHMMSS.sch`, writes the new one, lists every move (`FIXED`, with the
 file lines), and checks the file again.
@@ -282,9 +282,9 @@ labels of the wrong net count on its left side, so step 4 would now refuse any m
 
 ### 4.6 Net counts (added 2026-12-19)
 
-A label on a pin must name as many nets as the pin takes: the pin's width (`width`, line 310: `DCAL[7:0]` is 8, `UP,UN` 2, `4*VSS` 4), or,
-on an array instance of k copies (`copies`, line 324: `BFR[0:3]` is 4), k times that. `width_faults` (line 346) lists every label joined
-to an instance pin (`pin_nets`, line 329: on the pin itself, or on the wires that touch it) whose net count is neither. Ranges anywhere
+A label on a pin must name as many nets as the pin takes: the pin's width (`width`, line 311: `DCAL[7:0]` is 8, `UP,UN` 2, `4*VSS` 4), or,
+on an array instance of k copies (`copies`, line 325: `BFR[0:3]` is 4), k times that. `width_faults` (line 347) lists every label joined
+to an instance pin (`pin_nets`, line 330: on the pin itself, or on the wires that touch it) whose net count is neither. Ranges anywhere
 in a name count, and two ranges multiply: `IN_[7:0]_0` is 8 nets, `D[15:0][7]` 16.
 
 It catches what touching cannot: labels drawn one pin off, after a symbol's pins changed. In `RD_DCO5_AMS.sch` every label on DCO_BEN's
@@ -301,9 +301,9 @@ designer to judge.
 Each wire in a schematic file carries a `lab=`: the net name xschem worked out for it when it last wrote the file. xschem does not draw
 it and does not use it when it netlists (it works the names out again from the labels), but it is written in the file. After a label is
 renamed or replaced it keeps the old name until xschem next really writes the file. In `km_lib/sch/RD_DCO5_AMS.sch` (2026-12-19) the
-stub at y = 500 kept `lab=TDOSC[7:1]` (file line 71) after the designer put label g86 DA[7:0] on it.
+stub at y = 500 kept `lab=TDOSC[7:1]` (file line 72) after the designer put label g86 DA[7:0] on it.
 
-`stale_labs` (line 356) lists every wire whose `lab=` is none of the net names of the labels and ports on its group of connected wires;
+`stale_labs` (line 357) lists every wire whose `lab=` is none of the net names of the labels and ports on its group of connected wires;
 a group without labels (a net xschem names itself, such as `#net12`) is not checked. It is printed as a warning (`warn`), not counted as
 a fault.
 
@@ -318,7 +318,7 @@ not open in xschem:
 
     xschem -q -x --command "xschem rebuild_connectivity; xschem saveas LIB/sch/CELL.sch schematic; exit" LIB/sch/CELL.sch
 
-On a copy of `RD_DCO5_AMS.sch` this changed only file line 71. On other files xschem also puts the records into its own order (on
+On a copy of `RD_DCO5_AMS.sch` this changed only file line 72. On other files xschem also puts the records into its own order (on
 `KM_DEC_3X8.sch` 87 lines changed), so the change is larger than the names alone.
 
 Done for km_lib on 2026-12-19 (std28_lib commit 5b6c88c7): all 251 schematics with warnings were re-saved by that command, each kept
@@ -332,14 +332,14 @@ Four further checks (designer 2026-12-19), each from the derived items alone:
 
 | Check | Function | Fault or warning | Why |
 |---|---|---|---|
-| A port whose nets reach no instance pin: an input that drives nothing, an output nothing drives | `dead_ports` (line 390) | fault if none of its nets reaches an instance; warning if only some of its bits do not (a bus whose low bits are left unused on purpose) | `docs/procedures/cell_check.md` A2 names an input port reaching nothing as the symptom to look for; `RD_DCO5_AMS.sch` had DOSC[4:0] and TDOSC[7:1] |
-| One group of connected wires carrying labels or ports of two different nets | `shorts` (line 404) | warning | xschem joins them into one net under one of the names. Mostly an alias (`KM_DVDR4.sch`: label T_1 on port QN[0]'s wires); a short if the two names were meant apart. Only the designer can tell |
-| A name used twice | `duplicates` (line 419) | fault for instances (two subcircuits of one name in the netlist) and ports (the cell's pin twice); warning for labels' `name=` (xschem warns, the netlist is unaffected) | `docs/procedures/cell_check.md` A5 |
-| A wire of zero length (both ends at one point) | `zero_wires` (line 429) | warning | meaningless; xschem drops it on its next real write |
+| A port whose nets reach no instance pin: an input that drives nothing, an output nothing drives | `dead_ports` (line 391) | fault if none of its nets reaches an instance; warning if only some of its bits do not (a bus whose low bits are left unused on purpose) | `docs/procedures/cell_check.md` A2 names an input port reaching nothing as the symptom to look for; `RD_DCO5_AMS.sch` had DOSC[4:0] and TDOSC[7:1] |
+| One group of connected wires carrying labels or ports of two different nets | `shorts` (line 405) | warning | xschem joins them into one net under one of the names. Mostly an alias (`KM_DVDR4.sch`: label T_1 on port QN[0]'s wires); a short if the two names were meant apart. Only the designer can tell |
+| A name used twice | `duplicates` (line 420) | fault for instances (two subcircuits of one name in the netlist) and ports (the cell's pin twice); warning for labels' `name=` (xschem warns, the netlist is unaffected) | `docs/procedures/cell_check.md` A5 |
+| A wire of zero length (both ends at one point) | `zero_wires` (line 430) | warning | meaningless; xschem drops it on its next real write |
 
-**A net reaches an instance pin** (`reaching`, line 374) if one of its labels or ports sits on an instance pin, or on a group of
+**A net reaches an instance pin** (`reaching`, line 375) if one of its labels or ports sits on an instance pin, or on a group of
 connected wires that touches one; since xschem joins every label of one name, every other label of that name then reaches it too. Names are
-compared bit by bit (`bits`, line 117), and every range in a name is expanded as xschem does, the first one outermost:
+compared bit by bit (`bits`, line 118), and every range in a name is expanded as xschem does, the first one outermost:
 `D[15][15:0]` is D[15][15] ... D[15][0], and `RG[31:0]_0` is RG[31]_0 ... RG[0]_0. (Before this, `bits` expanded only a range at the end of a
 name, so `KM_MX_16X16C.sch` showed 16 false faults.)
 
@@ -398,16 +398,16 @@ Start with `vy lib/xsch_items.py --debug`.
 
 | Where you are | Type | You should see |
 |---|---|---|
-| `run`, line 612 | `c` | stops in `derive`, line 63 |
-| `derive`, line 63 | `unt 76` | line 76: every instance has been derived |
-| `derive`, line 76 | `p len(insts)` | `21` |
+| `run`, line 613 | `c` | stops in `derive`, line 64 |
+| `derive`, line 64 | `unt 76` | line 77: every instance has been derived |
+| `derive`, line 77 | `p len(insts)` | `21` |
 | | `p insts[18]` | INV_3: `'kind': 'instance'`, `'pins': [('IN', 1200.0, 680.0), ('OUT', 1200.0, 740.0), ('VDD,VSS', 1220.0, 680.0)]` |
-| | `c` | stops in `dangling`, line 90 |
-| `dangling`, line 90 | `unt 98` | line 99: every end checked |
-| `dangling`, line 99 | `p n_ends, loose` | `(42, [])` |
-| | `c` | stops in `floating`, line 105 |
-| `floating`, line 105 | `unt 113` | line 114: every pin checked |
-| `floating`, line 114 | `p alone, faults` | `([], 0)` |
+| | `c` | stops in `dangling`, line 91 |
+| `dangling`, line 91 | `unt 98` | line 100: every end checked |
+| `dangling`, line 100 | `p n_ends, loose` | `(42, [])` |
+| | `c` | stops in `floating`, line 106 |
+| `floating`, line 106 | `unt 113` | line 115: every pin checked |
+| `floating`, line 115 | `p alone, faults` | `([], 0)` |
 | | `c` | the end |
 
 ### 6.3 What the program prints for the example
@@ -416,11 +416,11 @@ Start with `vy lib/xsch_items.py --debug`.
 ```
 The derived items of /home/martin/.xschem/verilogParse/lib/std28_lib/km_lib/sch/KM_S2DB_1X2.sch, step by step. The names are the program's variables; compare them in the debugger.
 
-load_symbol (line 32): a symbol: its type and its pins (the eighth symbol read, diglib28/sym/INV1_1X1.sym, of INV_3)
+load_symbol (line 33): a symbol: its type and its pins (the eighth symbol read, diglib28/sym/INV1_1X1.sym, of INV_3)
       kind =     instance   what its instances are
      names = ['IN', 'OUT', 'VDD,VSS']   its pins
      first = ['IN', 0, 30]   the first pin: name, x, y in the symbol
-place (line 52): pin OUT of INV_3 (at 1170 680, 3 quarter turns, mirrored) moved to the schematic: flip, rotate, then shift
+place (line 53): pin OUT of INV_3 (at 1170 680, 3 quarter turns, mirrored) moved to the schematic: flip, rotate, then shift
          x =           60   x in the symbol
          y =           30   y in the symbol
        rot =            3   quarter turns
@@ -428,13 +428,13 @@ place (line 52): pin OUT of INV_3 (at 1170 680, 3 quarter turns, mirrored) moved
         sx =          -60   x after the flip
         rx =           30   x after the rotation
         ry =           60   y after the rotation
-derive (line 61): the derived items of the schematic
+derive (line 62): the derived items of the schematic
     counts = {'port': 4, 'label': 12, 'title': 1, 'instance': 4}   how many instances of each kind
    missing =           []   symbols not found on the search path
-dangling (line 88): wire ends that touch no pin and no other wire (a sign of a wrong placement)
+dangling (line 89): wire ends that touch no pin and no other wire (a sign of a wrong placement)
     n_ends =           42   wire ends checked
      loose =           []   wire ends touching nothing
-floating (line 102): pins that touch no wire and no other pin (a label or port: a fault; an instance pin: perhaps left open on purpose)
+floating (line 103): pins that touch no wire and no other pin (a label or port: a fault; an instance pin: perhaps left open on purpose)
      alone =           []   (kind, instance, pin, x, y) of each
     faults =            0   of them labels or ports
 
@@ -518,2370 +518,2374 @@ The project's `lib/` folder, from the folder the program is started in.
 
 Puts `lib/` first on Python's import path.
 
-**15: `import step_by_step as sbs`**
+**15: `from copy_folders import load_cfg`**
+
+`load_cfg` reads a settings file; in a clone of DigRepo it also replaces the designer's folders by the clone's (`docs/copy_folders.md`).
+
+**16: `import step_by_step as sbs`**
 
 The helpers that print the example and start the debugger (`lib/step_by_step.py`).
 
-**16: `import xsch_parser as xp`**
+**17: `import xsch_parser as xp`**
 
 The parser of `docs/xsch_parser.md`: `xp.parse` gives a file's records, `xp.attrs` splits a property string.
 
-**17: `import xsch_skip as xs`**
+**18: `import xsch_skip as xs`**
 
 The do_not_check list: pairs not to be checked yet (`lib/xsch_skip.py`, `docs/xsch_skip.md`).
 
-**19: `CFG = yaml.safe_load(Path(__file__).with_suffix('.yaml').read_text())`**
+**20: `CFG = load_cfg(Path(__file__).with_suffix('.yaml'))`**
 
 Reads `lib/xsch_items.yaml` into `CFG`.
 
-**20: `setTmplt = lambda tmpl, dct: Template(tmpl).substitute(dct)`**
+**21: `setTmplt = lambda tmpl, dct: Template(tmpl).substitute(dct)`**
 
 The project's helper that fills a template.
 
 ### 8.3 Symbols
 
-#### `find_symbol` (line 23)
+#### `find_symbol` (line 24)
 
-**23: `def find_symbol(name):`**
+**24: `def find_symbol(name):`**
 
 Finds the file of a symbol name.
 
-**24: `    """The file of a symbol name such as devices/ipin.sym: the first folder of the search path that has it; None if none has."""`**
+**25: `    """The file of a symbol name such as devices/ipin.sym: the first folder of the search path that has it; None if none has."""`**
 
 Its description.
 
-**25: `    for folder in CFG['search_path']:`**
+**26: `    for folder in CFG['search_path']:`**
 
 For each folder of the search path, in order (the folders of `XSCHEM_LIBRARY_PATH` in `/home/martin/.xschem/xschemrc`, so this program finds the same file xschem does):
 
-**26: `        path = Path(folder) / name`**
+**27: `        path = Path(folder) / name`**
 
-the name joined to the folder: `custom_devs/lab1_pin.sym` in std28_lib gives `/home/martin/.xschem/verilogParse/lib/std28_lib/custom_devs/lab1_pin.sym`.
+the name joined to the folder: `custom_devs/lab1_pin.sym` gives the file `custom_devs/lab1_pin.sym` of std28_lib.
 
-**27: `        if path.is_file(): return path`**
+**28: `        if path.is_file(): return path`**
 
 The first that exists is the one.
 
-**28: `    return None`**
+**29: `    return None`**
 
 None of them: the symbol is missing. The caller lists it.
 
-**31: `@cache`**
+**32: `@cache`**
 
 Remember the result for each file (line 7).
 
-#### `load_symbol` (line 32)
+#### `load_symbol` (line 33)
 
-**32: `def load_symbol(path):`**
+**33: `def load_symbol(path):`**
 
 Reads a symbol: its kind and its pins.
 
-**33: `    """A symbol file's kind (from type= in its K block) and its pins: [(name, x, y)], each the centre of a pin box."""`**
+**34: `    """A symbol file's kind (from type= in its K block) and its pins: [(name, x, y)], each the centre of a pin box."""`**
 
 Its description. A pin's place is the centre of its little box.
 
-**34: `    text = Path(path).read_text(errors='surrogateescape')`**
+**35: `    text = Path(path).read_text(errors='surrogateescape')`**
 
 The symbol file's text.
 
-**35: `    if xp.verdict(text)[0] in ('foreign', 'unsupported', 'error'): return 'unreadable', ()`**
+**36: `    if xp.verdict(text)[0] in ('foreign', 'unsupported', 'error'): return 'unreadable', ()`**
 
 A symbol the parser cannot read (an older editor's file, such as spice `sym/cap.sym`, or a faulty one) gets the kind `unreadable` and no pins, instead of stopping the whole check.
 
-**36: `    items = xp.parse(text)`**
+**37: `    items = xp.parse(text)`**
 
 The symbol's records, read by the parser.
 
-**37: `    k_blocks = [xp.attrs(i['prop']) for i in items if i['rec'] == 'K']`**
+**38: `    k_blocks = [xp.attrs(i['prop']) for i in items if i['rec'] == 'K']`**
 
 The property strings of its `K` records (the symbol's own properties), as dictionaries. There is one `K` record in a symbol.
 
-**38: `    sym_type = k_blocks[0].get('type', '') if k_blocks else ''`**
+**39: `    sym_type = k_blocks[0].get('type', '') if k_blocks else ''`**
 
 Its `type=`, e.g. `label`; empty if the symbol has none.
 
-**39: `    kind = CFG['kinds'].get(sym_type, 'instance')`**
+**40: `    kind = CFG['kinds'].get(sym_type, 'instance')`**
 
 The kind, from `kinds:` in the YAML (`ipin`, `opin`, `iopin` -> port, `label` -> label, `logo` -> title); any other type, such as `primitive` or `subcircuit`, -> `instance`.
 
-**40: `    boxes = [i for i in items if i['rec'] == 'B' and i['layer'] == str(CFG['pin_layer'])]`**
+**41: `    boxes = [i for i in items if i['rec'] == 'B' and i['layer'] == str(CFG['pin_layer'])]`**
 
 The pin boxes: `B` records on layer 5 (`pin_layer:` in the YAML).
 
-**41: `    pins = []`**
+**42: `    pins = []`**
 
 The list of pins, empty to begin with.
 
-**42: `    for box in boxes:`**
+**43: `    for box in boxes:`**
 
 For each pin box:
 
-**43: `        name = xp.attrs(box['prop']).get('name', '')`**
+**44: `        name = xp.attrs(box['prop']).get('name', '')`**
 
 its `name=`, e.g. `OUT`;
 
-**44: `        x = (float(box['x1']) + float(box['x2'])) / 2`**
+**45: `        x = (float(box['x1']) + float(box['x2'])) / 2`**
 
 the middle of its two x values;
 
-**45: `        y = (float(box['y1']) + float(box['y2'])) / 2`**
+**46: `        y = (float(box['y1']) + float(box['y2'])) / 2`**
 
 the middle of its two y values. INV1_1X1's OUT box runs from 57.5 to 62.5 and 27.5 to 32.5: its centre is (60, 30).
 
-**46: `        pins.append((name, x, y))`**
+**47: `        pins.append((name, x, y))`**
 
 Add the pin.
 
-**47: `    names = [p[0] for p in pins]`**
+**48: `    names = [p[0] for p in pins]`**
 
 The pin names alone, for the printed example: `['IN', 'OUT', 'VDD,VSS']` for INV1_1X1.
 
-**48: `    first = pins[0] if pins else None`**
+**49: `    first = pins[0] if pins else None`**
 
 The first pin, for the printed example: `('IN', 0, 30)`.
 
-**49: `    return kind, tuple(pins)`**
+**50: `    return kind, tuple(pins)`**
 
 The kind and the pins. The pins are a tuple (a list that cannot be changed), because the cached result is shared by every caller.
 
 ### 8.4 Placing a pin
 
-#### `place` (line 52)
+#### `place` (line 53)
 
-**52: `def place(x, y, inst):`**
+**53: `def place(x, y, inst):`**
 
 Moves a point of a symbol to its place in the schematic.
 
-**53: `    """A point (x, y) of a symbol, moved to the schematic by the instance's flip, rotation (quarter turns) and position."""`**
+**54: `    """A point (x, y) of a symbol, moved to the schematic by the instance's flip, rotation (quarter turns) and position."""`**
 
 Its description.
 
-**54: `    rot = int(inst['rot'])`**
+**55: `    rot = int(inst['rot'])`**
 
 The instance's rotation: 0 to 3 quarter turns.
 
-**55: `    flip = int(inst['flip'])`**
+**56: `    flip = int(inst['flip'])`**
 
 Its flip: 1 = mirrored left to right.
 
-**56: `    sx = -x if flip else x`**
+**57: `    sx = -x if flip else x`**
 
 First the mirror: x changes sign. For INV_3's OUT pin, 60 becomes -60.
 
-**57: `    rx, ry = [(sx, y), (-y, sx), (-sx, -y), (y, -sx)][rot]`**
+**58: `    rx, ry = [(sx, y), (-y, sx), (-sx, -y), (y, -sx)][rot]`**
 
 Then the rotation, one of four cases picked by `rot` (section 3.2). For rot = 3, (x, y) becomes (y, -x): (-60, 30) becomes (30, 60).
 
-**58: `    return rx + float(inst['x']), ry + float(inst['y'])`**
+**59: `    return rx + float(inst['x']), ry + float(inst['y'])`**
 
 Then the shift by the instance's position: (30 + 1170, 60 + 680) = (1200, 740).
 
 ### 8.5 The derived items
 
-#### `derive` (line 61)
+#### `derive` (line 62)
 
-**61: `def derive(text):`**
+**62: `def derive(text):`**
 
 Builds the derived items of one schematic.
 
-**62: `    """The derived items of a schematic's text: instances (kind, name, symbol, pins in the schematic) and wires; symbols not found."""`**
+**63: `    """The derived items of a schematic's text: instances (kind, name, symbol, pins in the schematic) and wires; symbols not found."""`**
 
 Its description.
 
-**63: `    items = xp.parse(text)`**
+**64: `    items = xp.parse(text)`**
 
 The symbol's records, read by the parser.
 
-**64: `    insts, missing = [], []`**
+**65: `    insts, missing = [], []`**
 
 The instances found, and the symbols that could not be found.
 
-**65: `    for at, rec in [(n, i) for n, i in enumerate(items) if i['rec'] == 'C']:`**
+**66: `    for at, rec in [(n, i) for n, i in enumerate(items) if i['rec'] == 'C']:`**
 
 For each instance record (`C`), with its place `at` in the list of records (needed to change its line in the file, `--fix`):
 
-**66: `        path = find_symbol(rec['symbol'])`**
+**67: `        path = find_symbol(rec['symbol'])`**
 
 find its symbol's file;
 
-**67: `        if path is None: missing.append(rec['symbol'])`**
+**68: `        if path is None: missing.append(rec['symbol'])`**
 
 if there is none, note the name;
 
-**68: `        kind, pins = load_symbol(path) if path else ('instance', ())`**
+**69: `        kind, pins = load_symbol(path) if path else ('instance', ())`**
 
 read the symbol's kind and pins (from the cache after the first time); a missing symbol counts as an instance without pins.
 
-**69: `        if kind == 'unreadable': missing.append(f"{rec['symbol']} (cannot be read)")`**
+**70: `        if kind == 'unreadable': missing.append(f"{rec['symbol']} (cannot be read)")`**
 
 An unreadable symbol is listed with the missing ones, marked `(cannot be read)`.
 
-**70: `        props = xp.attrs(rec['prop'])`**
+**71: `        props = xp.attrs(rec['prop'])`**
 
 The instance's properties, e.g. `name=INV_3`.
 
-**71: `        moved = [(name, *place(x, y, rec)) for name, x, y in pins]`**
+**72: `        moved = [(name, *place(x, y, rec)) for name, x, y in pins]`**
 
-Each pin moved to the schematic (line 52), as (name, x, y).
+Each pin moved to the schematic (line 53), as (name, x, y).
 
-**72: `        insts.append(dict(kind=kind, name=props.get('name', ''), lab=props.get('lab', ''), symbol=rec['symbol'], pins=moved, at=at))`**
+**73: `        insts.append(dict(kind=kind, name=props.get('name', ''), lab=props.get('lab', ''), symbol=rec['symbol'], pins=moved, at=at))`**
 
 Note its kind, name, net name (`lab=`, for labels and ports), symbol, pins in the schematic, and its place in the list of records.
 
-**73: `    wires = [tuple(float(w[k]) for k in ('x1', 'y1', 'x2', 'y2')) for w in items if w['rec'] == 'N']`**
+**74: `    wires = [tuple(float(w[k]) for k in ('x1', 'y1', 'x2', 'y2')) for w in items if w['rec'] == 'N']`**
 
 Every wire as four numbers (x1, y1, x2, y2).
 
-**74: `    wire_recs = [(w['line'], w['raw'].strip()) for w in items if w['rec'] == 'N']`**
+**75: `    wire_recs = [(w['line'], w['raw'].strip()) for w in items if w['rec'] == 'N']`**
 
-Each wire's line in the file and its text, for the design rule report (line 171).
+Each wire's line in the file and its text, for the design rule report (line 172).
 
-**75: `    wire_at = [n for n, w in enumerate(items) if w['rec'] == 'N']`**
+**76: `    wire_at = [n for n, w in enumerate(items) if w['rec'] == 'N']`**
 
 Each wire's place in the list of records (for `--fix`).
 
-**76: `    counts = {kind: sum(1 for i in insts if i['kind'] == kind) for kind in ('port', 'label', 'title', 'instance')}`**
+**77: `    counts = {kind: sum(1 for i in insts if i['kind'] == kind) for kind in ('port', 'label', 'title', 'instance')}`**
 
 How many instances of each kind, for the printed example: 4 ports, 12 labels, 1 title, 4 instances in the example.
 
-**77: `    return dict(insts=insts, wires=wires, wire_recs=wire_recs, wire_at=wire_at, missing=missing, items=items)`**
+**78: `    return dict(insts=insts, wires=wires, wire_recs=wire_recs, wire_at=wire_at, missing=missing, items=items)`**
 
 The derived items, and the records themselves (for `--fix`).
 
 ### 8.6 Loose wire ends and floating pins
 
-#### `on_wire` (line 80)
+#### `on_wire` (line 81)
 
-**80: `def on_wire(px, py, wire):`**
+**81: `def on_wire(px, py, wire):`**
 
 Does a point lie on a wire?
 
-**81: `    """1 if the point lies on the wire (its ends included); wires are straight segments, usually horizontal or vertical."""`**
+**82: `    """1 if the point lies on the wire (its ends included); wires are straight segments, usually horizontal or vertical."""`**
 
 Its description.
 
-**82: `    x1, y1, x2, y2 = wire`**
+**83: `    x1, y1, x2, y2 = wire`**
 
 The wire's two ends.
 
-**83: `    cross = (x2 - x1) * (py - y1) - (y2 - y1) * (px - x1)`**
+**84: `    cross = (x2 - x1) * (py - y1) - (y2 - y1) * (px - x1)`**
 
 The cross product of the wire's direction and the direction to the point: 0 when the point is on the wire's line.
 
-**84: `    inside = min(x1, x2) <= px <= max(x1, x2) and min(y1, y2) <= py <= max(y1, y2)`**
+**85: `    inside = min(x1, x2) <= px <= max(x1, x2) and min(y1, y2) <= py <= max(y1, y2)`**
 
 The point is within the wire's box (between its ends).
 
-**85: `    return int(abs(cross) < 1e-6 and inside)`**
+**86: `    return int(abs(cross) < 1e-6 and inside)`**
 
 Both: the point is on the wire (1), else 0. The 1e-6 allows for rounding.
 
-#### `dangling` (line 88)
+#### `dangling` (line 89)
 
-**88: `def dangling(found):`**
+**89: `def dangling(found):`**
 
 Finds the wire ends that touch nothing.
 
-**89: `    """The wire ends that touch no pin and no other wire. In a schematic drawn on the grid there should be none (or a few detached stubs)."""`**
+**90: `    """The wire ends that touch no pin and no other wire. In a schematic drawn on the grid there should be none (or a few detached stubs)."""`**
 
 Its description. A wire end must meet a pin or another wire; a loose end shows a stub left behind when a symbol changed, or a pin placed in the wrong spot.
 
-**90: `    wires = found['wires']`**
+**91: `    wires = found['wires']`**
 
 The wires.
 
-**91: `    pins = {(round(x, 3), round(y, 3)) for inst in found['insts'] for _, x, y in inst['pins']}`**
+**92: `    pins = {(round(x, 3), round(y, 3)) for inst in found['insts'] for _, x, y in inst['pins']}`**
 
 Every pin's place, rounded to 0.001 so that 1200.0000001 and 1200 count as the same place.
 
-**92: `    ends = [(w[0], w[1], k) for k, w in enumerate(wires)] + [(w[2], w[3], k) for k, w in enumerate(wires)]`**
+**93: `    ends = [(w[0], w[1], k) for k, w in enumerate(wires)] + [(w[2], w[3], k) for k, w in enumerate(wires)]`**
 
 Both ends of every wire, each with the number of its wire (so that a wire does not count as touching itself).
 
-**93: `    n_ends = len(ends)`**
+**94: `    n_ends = len(ends)`**
 
 How many ends: 42 in the example (21 wires).
 
-**94: `    loose = []`**
+**95: `    loose = []`**
 
 The loose ends found, none to begin with.
 
-**95: `    for x, y, k in ends:`**
+**96: `    for x, y, k in ends:`**
 
 For each end:
 
-**96: `        at_pin = (round(x, 3), round(y, 3)) in pins`**
+**97: `        at_pin = (round(x, 3), round(y, 3)) in pins`**
 
 does it sit on a pin?
 
-**97: `        at_wire = any(on_wire(x, y, w) for j, w in enumerate(wires) if j != k)`**
+**98: `        at_wire = any(on_wire(x, y, w) for j, w in enumerate(wires) if j != k)`**
 
-does it lie on any other wire (at its end or in its middle, line 80)?
+does it lie on any other wire (at its end or in its middle, line 81)?
 
-**98: `        if not (at_pin or at_wire): loose.append((x, y, k))`**
+**99: `        if not (at_pin or at_wire): loose.append((x, y, k))`**
 
 neither: it is loose; keep its place and the number of its wire (for the report's file line).
 
-**99: `    return loose`**
+**100: `    return loose`**
 
 The loose ends.
 
-#### `floating` (line 102)
+#### `floating` (line 103)
 
-**102: `def floating(found):`**
+**103: `def floating(found):`**
 
 Finds the pins that touch nothing.
 
-**103: `    """The pins that touch no wire and no other pin: (kind, instance, pin, x, y, lab). A label or port must never float; an instance`**
+**104: `    """The pins that touch no wire and no other pin: (kind, instance, pin, x, y, lab). A label or port must never float; an instance`**
 
 Its description. A label or port that touches nothing names no net: always a fault. An instance pin may be left open on purpose
 
-**104: `    pin may be left open on purpose (an unused output, xschem_drawing.md item 10v), so it is reported but not counted as a fault."""`**
+**105: `    pin may be left open on purpose (an unused output, xschem_drawing.md item 10v), so it is reported but not counted as a fault."""`**
 
 (an unused output; item 10v of `docs/procedures/xschem_drawing.md` allows pins that look unconnected), so it is listed but not counted as a fault.
 
-**105: `    wires = found['wires']`**
+**106: `    wires = found['wires']`**
 
 The wires.
 
-**106: `    places = collections.Counter((round(x, 3), round(y, 3)) for inst in found['insts'] for _, x, y in inst['pins'])`**
+**107: `    places = collections.Counter((round(x, 3), round(y, 3)) for inst in found['insts'] for _, x, y in inst['pins'])`**
 
 How many pins sit at each place (rounded to 0.001). A pin shares its place with another pin if the count there is 2 or more.
 
-**107: `    alone = []`**
+**108: `    alone = []`**
 
 The pins found alone, none to begin with.
 
-**108: `    for inst in found['insts']:`**
+**109: `    for inst in found['insts']:`**
 
 For each instance (port, label, title, instance):
 
-**109: `        for name, x, y in inst['pins']:`**
+**110: `        for name, x, y in inst['pins']:`**
 
 for each of its pins:
 
-**110: `            shared = places[(round(x, 3), round(y, 3))] > 1`**
+**111: `            shared = places[(round(x, 3), round(y, 3))] > 1`**
 
 does another pin sit at the same place (e.g. a label placed directly on an instance's pin)?
 
-**111: `            on_any = any(on_wire(x, y, w) for w in wires)`**
+**112: `            on_any = any(on_wire(x, y, w) for w in wires)`**
 
-does it lie on any wire, at its end or along it (line 80)?
+does it lie on any wire, at its end or along it (line 81)?
 
-**112: `            if not (shared or on_any): alone.append((inst['kind'], inst['name'], name, x, y, inst['lab']))`**
+**113: `            if not (shared or on_any): alone.append((inst['kind'], inst['name'], name, x, y, inst['lab']))`**
 
 neither: the pin touches nothing; note its kind, instance, pin name, place and net name (`lab=`, for labels and ports).
 
-**113: `    faults = sum(1 for a in alone if a[0] in ('label', 'port'))`**
+**114: `    faults = sum(1 for a in alone if a[0] in ('label', 'port'))`**
 
 How many of them are labels or ports, for the printed example.
 
-**114: `    return alone`**
+**115: `    return alone`**
 
 The pins alone.
 
 ### 8.7 Net names: joined by name
 
-#### `bits` (line 117)
+#### `bits` (line 118)
 
-**117: `def bits(lab):`**
+**118: `def bits(lab):`**
 
 Finds the single nets a label's name stands for.
 
-**118: `    """The single nets a label's name stands for, as xschem expands them: 'A[2:0],2*CLK' -> {'A[2]', 'A[1]', 'A[0]', 'CLK'}; every range`**
+**119: `    """The single nets a label's name stands for, as xschem expands them: 'A[2:0],2*CLK' -> {'A[2]', 'A[1]', 'A[0]', 'CLK'}; every range`**
 
 Its description: every range in a name is expanded, as xschem does when it netlists,
 
-**119: `    in a name is expanded, the first one outermost: 'D[1:0][7]' -> {'D[1][7]', 'D[0][7]'}, 'RG[1:0]_0' -> {'RG[1]_0', 'RG[0]_0'}."""`**
+**120: `    in a name is expanded, the first one outermost: 'D[1:0][7]' -> {'D[1][7]', 'D[0][7]'}, 'RG[1:0]_0' -> {'RG[1]_0', 'RG[0]_0'}."""`**
 
 the first range outermost (`D[1:0][7]` gives `D[1][7]`, `D[0][7]`; checked against xschem's netlist of `KM_MX_16X16C.sch`, whose ports are `D[15][15:0]`).
 
-**120: `    out = set()`**
+**121: `    out = set()`**
 
 The nets found so far: a set, so a net named twice counts once.
 
-**121: `    for part in lab.split(','):`**
+**122: `    for part in lab.split(','):`**
 
 Each part of the list, between commas:
 
-**122: `        part = re.sub(r'^\d+\*', '', part.strip())`**
+**123: `        part = re.sub(r'^\d+\*', '', part.strip())`**
 
 without spaces and without a leading `k*` (copies of one net are still that one net);
 
-**123: `        pieces = re.split(r'(\[\d+:\d+(?::\d+)?\])', part)`**
+**124: `        pieces = re.split(r'(\[\d+:\d+(?::\d+)?\])', part)`**
 
 The part cut at its ranges, keeping them (the brackets in the pattern keep what `re.split` cuts at): `RG[1:0]_0` gives `['RG', '[1:0]', '_0']`.
 
-**124: `        names = ['']`**
+**125: `        names = ['']`**
 
 The names built so far: one, empty.
 
-**125: `        for piece in pieces:`**
+**126: `        for piece in pieces:`**
 
 For each piece:
 
-**126: `            m = re.fullmatch(r'\[(\d+):(\d+)(?::(\d+))?\]', piece)`**
+**127: `            m = re.fullmatch(r'\[(\d+):(\d+)(?::(\d+))?\]', piece)`**
 
 is it a range `[hi:lo]` or `[hi:lo:step]`?
 
-**127: `            if not m:`**
+**128: `            if not m:`**
 
 If not, plain text:
 
-**128: `                names = [n + piece for n in names]`**
+**129: `                names = [n + piece for n in names]`**
 
 added to every name so far.
 
-**129: `                continue`**
+**130: `                continue`**
 
 nothing is moved for it.
 
-**130: `            hi, lo, step = int(m[1]), int(m[2]), int(m[3] or 1)`**
+**131: `            hi, lo, step = int(m[1]), int(m[2]), int(m[3] or 1)`**
 
 A range: its ends and step (1 if none).
 
-**131: `            way = -1 if hi >= lo else 1`**
+**132: `            way = -1 if hi >= lo else 1`**
 
 counting down (hi above lo) or up;
 
-**132: `            names = [n + f'[{b}]' for n in names for b in range(hi, lo + way, way * step)]`**
+**133: `            names = [n + f'[{b}]' for n in names for b in range(hi, lo + way, way * step)]`**
 
 Every name so far, once for each bit of the range, first bit first.
 
-**133: `        out |= {n for n in names if n}`**
+**134: `        out |= {n for n in names if n}`**
 
 The names, without the empty one of an empty part.
 
-**134: `    return out`**
+**135: `    return out`**
 
 The set of nets.
 
-#### `ranges` (line 137)
+#### `ranges` (line 138)
 
-**137: `def ranges(nets):`**
+**138: `def ranges(nets):`**
 
 Writes single nets short again, as ranges: the opposite of `bits`, for a report line.
 
-**138: `    """Single nets written short again: {'A[3]', 'A[2]', 'A[0]', 'CLK'} -> 'A[3:2],A[0],CLK' (for a report line)."""`**
+**139: `    """Single nets written short again: {'A[3]', 'A[2]', 'A[0]', 'CLK'} -> 'A[3:2],A[0],CLK' (for a report line)."""`**
 
 Its description.
 
-**139: `    buses = collections.defaultdict(list)`**
+**140: `    buses = collections.defaultdict(list)`**
 
 For each bus name, the list of its bit numbers.
 
-**140: `    for net in nets:`**
+**141: `    for net in nets:`**
 
 For each net:
 
-**141: `        m = re.fullmatch(r'(.*)\[(\d+)\]', net)`**
+**142: `        m = re.fullmatch(r'(.*)\[(\d+)\]', net)`**
 
 is it one bit of a bus, `NAME[n]`?
 
-**142: `        buses[m[1] if m else net].append(int(m[2]) if m else None)`**
+**143: `        buses[m[1] if m else net].append(int(m[2]) if m else None)`**
 
 file its bit number under the bus name; a net without a bit number is filed under its own name, with the mark `None`.
 
-**143: `    out = []`**
+**144: `    out = []`**
 
 The parts of the text.
 
-**144: `    for name in sorted(buses):`**
+**145: `    for name in sorted(buses):`**
 
 For each name, in alphabetical order:
 
-**145: `        idx = sorted((i for i in buses[name] if i is not None), reverse=True)`**
+**146: `        idx = sorted((i for i in buses[name] if i is not None), reverse=True)`**
 
 its bit numbers, highest first;
 
-**146: `        if None in buses[name]: out.append(name)`**
+**147: `        if None in buses[name]: out.append(name)`**
 
 a net without a bit number is written as it is.
 
-**147: `        runs = []`**
+**148: `        runs = []`**
 
 The runs of consecutive bits, each as [highest, lowest].
 
-**148: `        for i in idx:`**
+**149: `        for i in idx:`**
 
 For each bit number, highest first:
 
-**149: `            if runs and runs[-1][1] == i + 1: runs[-1][1] = i`**
+**150: `            if runs and runs[-1][1] == i + 1: runs[-1][1] = i`**
 
 one below the end of the last run: that run grows down to it;
 
-**150: `            else: runs.append([i, i])`**
+**151: `            else: runs.append([i, i])`**
 
 otherwise it starts a new run.
 
-**151: `        out += [name + (f'[{hi}]' if hi == lo else f'[{hi}:{lo}]') for hi, lo in runs]`**
+**152: `        out += [name + (f'[{hi}]' if hi == lo else f'[{hi}:{lo}]') for hi, lo in runs]`**
 
 Each run as `NAME[hi:lo]`, or `NAME[n]` for a run of one bit.
 
-**152: `    return ','.join(out)`**
+**153: `    return ','.join(out)`**
 
 The parts, joined by commas: e.g. `A[3]`, `A[2]`, `A[0]`, `CLK` gives `A[3:2],A[0],CLK`.
 
-#### `sort_floating` (line 155)
+#### `sort_floating` (line 156)
 
-**155: `def sort_floating(found, alone):`**
+**156: `def sort_floating(found, alone):`**
 
 Sorts the pins that touch nothing into three lists: faults, labels and ports joined by name, open instance pins.
 
-**156: `    """Sort the pins that touch nothing into (faults, joined, open). A floating label or port every one of whose nets is also named`**
+**157: `    """Sort the pins that touch nothing into (faults, joined, open). A floating label or port every one of whose nets is also named`**
 
 Its description. xschem joins every item that carries the same net name, wherever it is drawn; so a port drawn alone in a column
 
-**157: `    by a label or port that does touch something is joined to it by name (xschem joins equal names): not a fault. A fault carries`**
+**158: `    by a label or port that does touch something is joined to it by name (xschem joins equal names): not a fault. A fault carries`**
 
 (as in `km_lib/sch/TST_2CMPL_INVRT.sch`) is connected if each of its nets is also named by a label that touches a wire or a pin.
 
-**158: `    the nets named nowhere else."""`**
+**159: `    the nets named nowhere else."""`**
 
 (continued)
 
-**159: `    floats = {a[1] for a in alone if a[0] in ('label', 'port')}`**
+**160: `    floats = {a[1] for a in alone if a[0] in ('label', 'port')}`**
 
 The names of the floating labels and ports.
 
-**160: `    named = set().union(*[bits(i['lab']) for i in found['insts'] if i['kind'] in ('label', 'port') and i['name'] not in floats])`**
+**161: `    named = set().union(*[bits(i['lab']) for i in found['insts'] if i['kind'] in ('label', 'port') and i['name'] not in floats])`**
 
 Every single net named by a label or port that does touch something (`set().union` of the sets of `bits`).
 
-**161: `    faults, joined, open_pins = [], [], []`**
+**162: `    faults, joined, open_pins = [], [], []`**
 
 The three lists.
 
-**162: `    for a in alone:`**
+**163: `    for a in alone:`**
 
 For each pin that touches nothing:
 
-**163: `        if a[0] not in ('label', 'port'): open_pins.append(a)`**
+**164: `        if a[0] not in ('label', 'port'): open_pins.append(a)`**
 
 an instance pin: open (perhaps on purpose);
 
-**164: `        elif bits(a[5]) <= named: joined.append(a)`**
+**165: `        elif bits(a[5]) <= named: joined.append(a)`**
 
 a label or port all of whose nets (`bits`) are among the named ones (`<=` between sets: is a subset of): joined by name;
 
-**165: `        else: faults.append(a + (ranges(bits(a[5]) - named),))`**
+**166: `        else: faults.append(a + (ranges(bits(a[5]) - named),))`**
 
 otherwise a fault, with the nets named nowhere else written as ranges.
 
-**166: `    return faults, joined, open_pins`**
+**167: `    return faults, joined, open_pins`**
 
 The three lists.
 
 ### 8.8 Stubs moved off their pins
 
-#### `groups` (line 169)
+#### `groups` (line 170)
 
-**169: `def groups(found):`**
+**170: `def groups(found):`**
 
 Joins the wires into groups: the wires of one group are connected to each other, as one stub or one net drawn with wires.
 
-**170: `    """The wires joined into groups: two wires are in one group if an end of one lies on the other. A list of sets of wire numbers."""`**
+**171: `    """The wires joined into groups: two wires are in one group if an end of one lies on the other. A list of sets of wire numbers."""`**
 
 Its description.
 
-**171: `    wires = found['wires']`**
+**172: `    wires = found['wires']`**
 
 The wires.
 
-**172: `    group = list(range(len(wires)))`**
+**173: `    group = list(range(len(wires)))`**
 
 Each wire starts as its own group: `group[k]` points to a wire of the same group; a wire pointing to itself heads its group.
 
-#### `groups.top` (line 173)
+#### `groups.top` (line 174)
 
-**173: `    def top(k):`**
+**174: `    def top(k):`**
 
 Finds the head of wire k's group:
 
-**174: `        while group[k] != k: k = group[k]`**
+**175: `        while group[k] != k: k = group[k]`**
 
 follow the pointers until a wire points to itself;
 
-**175: `        return k`**
+**176: `        return k`**
 
 that wire is the head.
 
-**176: `    for k, w in enumerate(wires):`**
+**177: `    for k, w in enumerate(wires):`**
 
 For each pair of wires:
 
-**177: `        for j, v in enumerate(wires):`**
+**178: `        for j, v in enumerate(wires):`**
 
 (the inner loop)
 
-**178: `            if j != k and (on_wire(w[0], w[1], v) or on_wire(w[2], w[3], v)): group[top(k)] = top(j)`**
+**179: `            if j != k and (on_wire(w[0], w[1], v) or on_wire(w[2], w[3], v)): group[top(k)] = top(j)`**
 
 if an end of one lies on the other, join their groups: the head of one now points to the head of the other.
 
-**179: `    sets = collections.defaultdict(set)`**
+**180: `    sets = collections.defaultdict(set)`**
 
 For each head, the set of its wires.
 
-**180: `    for k in range(len(wires)): sets[top(k)].add(k)`**
+**181: `    for k in range(len(wires)): sets[top(k)].add(k)`**
 
 Collect each wire under its head.
 
-**181: `    return list(sets.values())`**
+**182: `    return list(sets.values())`**
 
 The groups.
 
-#### `touches` (line 184)
+#### `touches` (line 185)
 
-**184: `def touches(wires, x, y):`**
+**185: `def touches(wires, x, y):`**
 
 1 if a point lies on any of a list of wires.
 
-**185: `    """1 if the point lies on any of the wires."""`**
+**186: `    """1 if the point lies on any of the wires."""`**
 
 Its description.
 
-**186: `    return int(any(on_wire(x, y, w) for w in wires))`**
+**187: `    return int(any(on_wire(x, y, w) for w in wires))`**
 
-Asks `on_wire` (line 80) of each wire.
+Asks `on_wire` (line 81) of each wire.
 
-#### `detached` (line 189)
+#### `detached` (line 190)
 
-**189: `def detached(found, loose):`**
+**190: `def detached(found, loose):`**
 
 Finds the detached stubs: groups of wires that look like a stub that came off its pin.
 
-**190: `    """The detached stubs: groups of wires that touch no instance pin, have a loose end and are short (stub max_length in the YAML).`**
+**191: `    """The detached stubs: groups of wires that touch no instance pin, have a loose end and are short (stub max_length in the YAML).`**
 
-Its description. Three conditions: no instance pin touches the group, it has a loose wire end (line 88), and its wires together
+Its description. Three conditions: no instance pin touches the group, it has a loose wire end (line 89), and its wires together
 
-**191: `    Each is (wire numbers, loose ends, numbers of the labels and ports on it)."""`**
+**192: `    Each is (wire numbers, loose ends, numbers of the labels and ports on it)."""`**
 
 are no longer than `stub: max_length` in the YAML (100), so a long net drawn with wires is never taken for a stub.
 
-**192: `    wires = found['wires']`**
+**193: `    wires = found['wires']`**
 
 The wires.
 
-**193: `    insts = found['insts']`**
+**194: `    insts = found['insts']`**
 
 The instances.
 
-**194: `    inst_pins = [(x, y) for inst in insts if inst['kind'] == 'instance' for _, x, y in inst['pins']]`**
+**195: `    inst_pins = [(x, y) for inst in insts if inst['kind'] == 'instance' for _, x, y in inst['pins']]`**
 
 Every pin of every real instance (not labels, ports or the title).
 
-**195: `    loose_at = collections.defaultdict(list)`**
+**196: `    loose_at = collections.defaultdict(list)`**
 
 For each wire, its loose ends:
 
-**196: `    for x, y, k in loose: loose_at[k].append((x, y))`**
+**197: `    for x, y, k in loose: loose_at[k].append((x, y))`**
 
 from the list of loose ends (x, y, wire number).
 
-**197: `    stubs = []`**
+**198: `    stubs = []`**
 
 The stubs found.
 
-**198: `    for g in groups(found):`**
+**199: `    for g in groups(found):`**
 
-For each group of wires (line 169):
+For each group of wires (line 170):
 
-**199: `        mine = [wires[k] for k in g]`**
+**200: `        mine = [wires[k] for k in g]`**
 
 its wires;
 
-**200: `        length = sum(abs(w[2] - w[0]) + abs(w[3] - w[1]) for w in mine)`**
+**201: `        length = sum(abs(w[2] - w[0]) + abs(w[3] - w[1]) for w in mine)`**
 
 their total length, along x plus along y;
 
-**201: `        attached = any(touches(mine, x, y) for x, y in inst_pins)`**
+**202: `        attached = any(touches(mine, x, y) for x, y in inst_pins)`**
 
 does any instance pin touch them?
 
-**202: `        ends = [e for k in sorted(g) for e in loose_at[k]]`**
+**203: `        ends = [e for k in sorted(g) for e in loose_at[k]]`**
 
 its loose ends;
 
-**203: `        if attached or not ends or length > CFG['stub']['max_length']: continue`**
+**204: `        if attached or not ends or length > CFG['stub']['max_length']: continue`**
 
 attached, no loose end, or too long: not a detached stub.
 
-**204: `        names = [n for n, inst in enumerate(insts) if inst['kind'] in ('label', 'port')`**
+**205: `        names = [n for n, inst in enumerate(insts) if inst['kind'] in ('label', 'port')`**
 
 The labels and ports on it (they move with it): numbers in the list of instances,
 
-**205: `                 for _, x, y in inst['pins'] if touches(mine, x, y)]`**
+**206: `                 for _, x, y in inst['pins'] if touches(mine, x, y)]`**
 
 for every label or port pin that lies on one of its wires.
 
-**206: `        stubs.append((g, ends, names))`**
+**207: `        stubs.append((g, ends, names))`**
 
 Keep it.
 
-**207: `    return stubs`**
+**208: `    return stubs`**
 
 The detached stubs.
 
-#### `stub_moves` (line 210)
+#### `stub_moves` (line 211)
 
-**210: `def stub_moves(found, loose, alone):`**
+**211: `def stub_moves(found, loose, alone):`**
 
 Finds the stubs moved off their pins by accident, and where each belongs: the idea of section 4.5.
 
-**211: `    """Stubs moved off their pins by accident (designer 2026-12-19): a detached stub that, shifted, puts a loose end exactly on an open`**
+**212: `    """Stubs moved off their pins by accident (designer 2026-12-19): a detached stub that, shifted, puts a loose end exactly on an open`**
 
 Its description.
 
-**212: `    instance pin and touches nothing else that is connected (clear). For each instance the shift with the highest score summed over`**
+**213: `    instance pin and touches nothing else that is connected (clear). For each instance the shift with the highest score summed over`**
 
 (continued)
 
-**213: `    its open pins is taken (score: 1 for a fit, plus 1 for each floating label the moved stub joins); a move is kept only if it is the`**
+**214: `    its open pins is taken (score: 1 for a fit, plus 1 for each floating label the moved stub joins); a move is kept only if it is the`**
 
 (continued)
 
-**214: `    one choice for its pin and for its stub. A stub's labels must have the pin's net count (width), and an instance that already has a`**
+**215: `    one choice for its pin and for its stub. A stub's labels must have the pin's net count (width), and an instance that already has a`**
 
 (continued)
 
-**215: `    label of the wrong net count on a pin (its symbol has probably changed) gets no moves.`**
+**216: `    label of the wrong net count on a pin (its symbol has probably changed) gets no moves.`**
 
 (continued)
 
-**216: `    Returns (moves, unsure): a move is (instance, pin, dx, dy, wire numbers, label numbers)."""`**
+**217: `    Returns (moves, unsure): a move is (instance, pin, dx, dy, wire numbers, label numbers)."""`**
 
 (continued)
 
-**217: `    floats = {a[1] for a in alone if a[0] in ('label', 'port')}`**
+**218: `    floats = {a[1] for a in alone if a[0] in ('label', 'port')}`**
 
 The names of the floating labels and ports.
 
-**218: `    changed = {bad[0] for bad in width_faults(found)}`**
+**219: `    changed = {bad[0] for bad in width_faults(found)}`**
 
-The instances that already have a label of the wrong net count on a pin (line 339): their symbol has probably changed since the drawing, so a stub that merely fits is no evidence; they get no moves.
+The instances that already have a label of the wrong net count on a pin (line 340): their symbol has probably changed since the drawing, so a stub that merely fits is no evidence; they get no moves.
 
-**219: `    open_pins = [a[1:5] for a in alone if a[0] not in ('label', 'port')]`**
+**220: `    open_pins = [a[1:5] for a in alone if a[0] not in ('label', 'port')]`**
 
 The open instance pins: (instance, pin, x, y).
 
-**220: `    stubs = detached(found, loose)`**
+**221: `    stubs = detached(found, loose)`**
 
-The detached stubs (line 189).
+The detached stubs (line 190).
 
-**221: `    cands = collections.defaultdict(list)`**
+**222: `    cands = collections.defaultdict(list)`**
 
 For each instance, the moves that fit: (pin, stub, dx, dy, score).
 
-**222: `    for inst, pin, px, py in open_pins:`**
+**223: `    for inst, pin, px, py in open_pins:`**
 
 For each open pin:
 
-**223: `        if inst in changed: continue`**
+**224: `        if inst in changed: continue`**
 
 such an instance: no moves for it;
 
-**224: `        fit = (width(pin), width(pin) * copies(inst))`**
+**225: `        fit = (width(pin), width(pin) * copies(inst))`**
 
-the net counts a label on this pin may have: the pin's width, or that times the instance's copies (line 303, 317);
+the net counts a label on this pin may have: the pin's width, or that times the instance's copies (line 304, 318);
 
-**225: `        for s, (g, ends, names) in enumerate(stubs):`**
+**226: `        for s, (g, ends, names) in enumerate(stubs):`**
 
 for each detached stub,
 
-**226: `            if any(width(found['insts'][n]['lab']) not in fit for n in names): continue`**
+**227: `            if any(width(found['insts'][n]['lab']) not in fit for n in names): continue`**
 
 a stub whose label has another net count cannot belong to this pin (it would join, say, 7 nets to a 2-net pin).
 
-**227: `            for ex, ey in ends:`**
+**228: `            for ex, ey in ends:`**
 
 for each of its loose ends:
 
-**228: `                dx, dy = px - ex, py - ey`**
+**229: `                dx, dy = px - ex, py - ey`**
 
 the shift that puts that end exactly on the pin;
 
-**229: `                if abs(dx) + abs(dy) > CFG['stub']['max_move']: continue`**
+**230: `                if abs(dx) + abs(dy) > CFG['stub']['max_move']: continue`**
 
 too far (more than `stub: max_move` in the YAML, 100, along x plus along y): not this one;
 
-**230: `                score = clear(found, g, names, dx, dy, (px, py), floats)`**
+**231: `                score = clear(found, g, names, dx, dy, (px, py), floats)`**
 
-would the shifted stub touch only this pin and nothing else that is connected? (line 261; 0 if not, else its score)
+would the shifted stub touch only this pin and nothing else that is connected? (line 262; 0 if not, else its score)
 
-**231: `                if score: cands[inst].append((pin, s, dx, dy, score))`**
+**232: `                if score: cands[inst].append((pin, s, dx, dy, score))`**
 
 if so, it is a fit.
 
-**232: `    moves, unsure = [], set()`**
+**233: `    moves, unsure = [], set()`**
 
 The moves kept, and the pins left undecided.
 
-**233: `    for inst, fits in cands.items():`**
+**234: `    for inst, fits in cands.items():`**
 
 For each instance with fits:
 
-**234: `        shifts = collections.Counter()`**
+**235: `        shifts = collections.Counter()`**
 
 the score of each shift,
 
-**235: `        for _, _, dx, dy, score in fits: shifts[(dx, dy)] += score`**
+**236: `        for _, _, dx, dy, score in fits: shifts[(dx, dy)] += score`**
 
 summed over the instance's pins: the shift that fits most pins (and joins most floating labels) wins;
 
-**236: `        ranked = shifts.most_common()`**
+**237: `        ranked = shifts.most_common()`**
 
 the shifts, best first.
 
-**237: `        if len(ranked) > 1 and ranked[0][1] == ranked[1][1]:`**
+**238: `        if len(ranked) > 1 and ranked[0][1] == ranked[1][1]:`**
 
 Two shifts with the same best score:
 
-**238: `            unsure |= {(inst, pin) for pin, *_ in fits}`**
+**239: `            unsure |= {(inst, pin) for pin, *_ in fits}`**
 
 the instance's pins are undecided;
 
-**239: `            continue`**
+**240: `            continue`**
 
 nothing is moved for it.
 
-**240: `        dx, dy = ranked[0][0]`**
+**241: `        dx, dy = ranked[0][0]`**
 
 Otherwise the best shift.
 
-**241: `        chosen = [(pin, s) for pin, s, x, y, _ in fits if (x, y) == (dx, dy)]`**
+**242: `        chosen = [(pin, s) for pin, s, x, y, _ in fits if (x, y) == (dx, dy)]`**
 
 The pin and stub of each fit with that shift.
 
-**242: `        per_pin = collections.Counter(pin for pin, _ in chosen)`**
+**243: `        per_pin = collections.Counter(pin for pin, _ in chosen)`**
 
 How many stubs fit each pin,
 
-**243: `        per_stub = collections.Counter(s for _, s in chosen)`**
+**244: `        per_stub = collections.Counter(s for _, s in chosen)`**
 
 and how many pins each stub fits.
 
-**244: `        for pin, s in chosen:`**
+**245: `        for pin, s in chosen:`**
 
 For each fit:
 
-**245: `            if per_pin[pin] > 1 or per_stub[s] > 1: unsure.add((inst, pin))`**
+**246: `            if per_pin[pin] > 1 or per_stub[s] > 1: unsure.add((inst, pin))`**
 
 more than one stub for the pin, or more than one pin for the stub: undecided;
 
-**246: `            else: moves.append((inst, pin, dx, dy, s))`**
+**247: `            else: moves.append((inst, pin, dx, dy, s))`**
 
 otherwise a move.
 
-**247: `    used = collections.Counter(m[4] for m in moves)`**
+**248: `    used = collections.Counter(m[4] for m in moves)`**
 
 How many moves use each stub (over all instances).
 
-**248: `    kept = [(inst, pin, dx, dy, sorted(stubs[s][0]), stubs[s][2]) for inst, pin, dx, dy, s in moves if used[s] == 1]`**
+**249: `    kept = [(inst, pin, dx, dy, sorted(stubs[s][0]), stubs[s][2]) for inst, pin, dx, dy, s in moves if used[s] == 1]`**
 
 The moves whose stub no other move uses, with the stub's wire numbers and label numbers.
 
-**249: `    unsure |= {(inst, pin) for inst, pin, dx, dy, s in moves if used[s] > 1}`**
+**250: `    unsure |= {(inst, pin) for inst, pin, dx, dy, s in moves if used[s] > 1}`**
 
 A stub wanted by two instances: both pins undecided.
 
-**250: `    unsure |= {(inst, pin) for inst, pin, *_ in open_pins if inst in changed}`**
+**251: `    unsure |= {(inst, pin) for inst, pin, *_ in open_pins if inst in changed}`**
 
 The open pins of such instances are listed as undecided.
 
-**251: `    return kept, sorted(unsure)`**
+**252: `    return kept, sorted(unsure)`**
 
 The moves, and the undecided pins.
 
-#### `whole_moves` (line 254)
+#### `whole_moves` (line 255)
 
-**254: `def whole_moves(found, moves):`**
+**255: `def whole_moves(found, moves):`**
 
 Finds the instances that moved off all their stubs: then the instance goes back, not the stubs.
 
-**255: `    """Moves that are really one instance moved off its stubs: every pin of the instance open and every stub shifted the same way.`**
+**256: `    """Moves that are really one instance moved off its stubs: every pin of the instance open and every stub shifted the same way.`**
 
 Its description.
 
-**256: `    Then the instance is moved back (by minus the shift) and its stubs stay. Returns (stub moves left, instance moves)."""`**
+**257: `    Then the instance is moved back (by minus the shift) and its stubs stay. Returns (stub moves left, instance moves)."""`**
 
 (continued)
 
-**257: `    by_inst = collections.defaultdict(list)`**
+**258: `    by_inst = collections.defaultdict(list)`**
 
 The moves, collected by instance.
 
-**258: `    for m in moves: by_inst[m[0]].append(m)`**
+**259: `    for m in moves: by_inst[m[0]].append(m)`**
 
 (collecting)
 
-**259: `    left, whole = [], []`**
+**260: `    left, whole = [], []`**
 
 The stub moves left, and the instance moves.
 
-**260: `    for name, ms in by_inst.items():`**
+**261: `    for name, ms in by_inst.items():`**
 
 For each instance with moves:
 
-**261: `        inst = next(i for i in found['insts'] if i['name'] == name and i['kind'] == 'instance')`**
+**262: `        inst = next(i for i in found['insts'] if i['name'] == name and i['kind'] == 'instance')`**
 
 the instance itself;
 
-**262: `        shifts = {(m[2], m[3]) for m in ms}`**
+**263: `        shifts = {(m[2], m[3]) for m in ms}`**
 
 the shifts of its moves;
 
-**263: `        if len(ms) == len(inst['pins']) > 1 and len(shifts) == 1: whole.append((name, 0.0 - ms[0][2], 0.0 - ms[0][3], inst['at']))`**
+**264: `        if len(ms) == len(inst['pins']) > 1 and len(shifts) == 1: whole.append((name, 0.0 - ms[0][2], 0.0 - ms[0][3], inst['at']))`**
 
 a move for every one of its pins (more than one pin), all with one shift: move the instance back by minus that shift.
 
-**264: `        else: left += ms`**
+**265: `        else: left += ms`**
 
 Otherwise keep its stub moves.
 
-**265: `    return left, whole`**
+**266: `    return left, whole`**
 
 Both lists.
 
-#### `clear` (line 268)
+#### `clear` (line 269)
 
-**268: `def clear(found, g, names, dx, dy, pin, floats):`**
+**269: `def clear(found, g, names, dx, dy, pin, floats):`**
 
 Checks one possible move: would the shifted stub touch the pin it is meant for and nothing else that is connected?
 
-**269: `    """0 unless the stub g with its labels, shifted by (dx, dy), touches no instance pin but the one it is meant for, no other wire,`**
+**270: `    """0 unless the stub g with its labels, shifted by (dx, dy), touches no instance pin but the one it is meant for, no other wire,`**
 
 Its description.
 
-**270: `    and no label or port other than its own and the floating ones; else 1 + the number of floating labels it then joins."""`**
+**271: `    and no label or port other than its own and the floating ones; else 1 + the number of floating labels it then joins."""`**
 
 (continued)
 
-**271: `    moved = [(w[0] + dx, w[1] + dy, w[2] + dx, w[3] + dy) for k, w in enumerate(found['wires']) if k in g]`**
+**272: `    moved = [(w[0] + dx, w[1] + dy, w[2] + dx, w[3] + dy) for k, w in enumerate(found['wires']) if k in g]`**
 
 The stub's wires, shifted.
 
-**272: `    others = [w for k, w in enumerate(found['wires']) if k not in g]`**
+**273: `    others = [w for k, w in enumerate(found['wires']) if k not in g]`**
 
 All other wires.
 
-**273: `    joins = 0`**
+**274: `    joins = 0`**
 
 How many floating labels the shifted stub would join.
 
-**274: `    for n, inst in enumerate(found['insts']):`**
+**275: `    for n, inst in enumerate(found['insts']):`**
 
 For every instance, label and port,
 
-**275: `        for _, x, y in inst['pins']:`**
+**276: `        for _, x, y in inst['pins']:`**
 
 and each of its pins:
 
-**276: `            if not touches(moved, x, y): continue`**
+**277: `            if not touches(moved, x, y): continue`**
 
 a pin the shifted stub does not touch does not matter;
 
-**277: `            mine = n in names`**
+**278: `            mine = n in names`**
 
 is it one of the stub's own labels (they move with it)?
 
-**278: `            if inst['kind'] == 'instance' and (x, y) != pin: return 0`**
+**279: `            if inst['kind'] == 'instance' and (x, y) != pin: return 0`**
 
 another instance pin than the one meant: it would join two nets, so not this move;
 
-**279: `            if inst['kind'] in ('label', 'port') and not mine and inst['name'] not in floats: return 0`**
+**280: `            if inst['kind'] in ('label', 'port') and not mine and inst['name'] not in floats: return 0`**
 
 a label or port that is not the stub's own and is connected already: it would join two nets, so not this move;
 
-**280: `            if inst['kind'] in ('label', 'port') and not mine: joins += 1`**
+**281: `            if inst['kind'] in ('label', 'port') and not mine: joins += 1`**
 
 a floating label or port: the shifted stub joins it, which counts for this move.
 
-**281: `    for w in moved:`**
+**282: `    for w in moved:`**
 
 For each shifted wire:
 
-**282: `        if touches(others, w[0], w[1]) or touches(others, w[2], w[3]): return 0`**
+**283: `        if touches(others, w[0], w[1]) or touches(others, w[2], w[3]): return 0`**
 
 an end on another wire: it would join two nets, so not this move;
 
-**283: `    for w in others:`**
+**284: `    for w in others:`**
 
 for each other wire:
 
-**284: `        if touches(moved, w[0], w[1]) or touches(moved, w[2], w[3]): return 0`**
+**285: `        if touches(moved, w[0], w[1]) or touches(moved, w[2], w[3]): return 0`**
 
 an end on a shifted wire: likewise.
 
-**285: `    return 1 + joins`**
+**286: `    return 1 + joins`**
 
 Otherwise a fit: 1, plus the floating labels joined.
 
-#### `shifted` (line 288)
+#### `shifted` (line 289)
 
-**288: `def shifted(raw, rec, dx, dy, item):`**
+**289: `def shifted(raw, rec, dx, dy, item):`**
 
 Gives one record's text with its place shifted, leaving the rest of its text as it was.
 
-**289: `    """One record's text with its place shifted: a wire's four numbers, or an instance's x and y; the rest of the text unchanged."""`**
+**290: `    """One record's text with its place shifted: a wire's four numbers, or an instance's x and y; the rest of the text unchanged."""`**
 
 Its description.
 
-**290: `    if rec == 'N':`**
+**291: `    if rec == 'N':`**
 
 A wire (`N x1 y1 x2 y2 {...}`):
 
-**291: `        ends = [float(item[k]) + d for k, d in (('x1', dx), ('y1', dy), ('x2', dx), ('y2', dy))]`**
+**292: `        ends = [float(item[k]) + d for k, d in (('x1', dx), ('y1', dy), ('x2', dx), ('y2', dy))]`**
 
 its four numbers shifted;
 
-**292: `        new = ' '.join(f'{v:g}' for v in ends)`**
+**293: `        new = ' '.join(f'{v:g}' for v in ends)`**
 
 written as text (`:g` drops a needless `.0`);
 
-**293: `        return re.sub(r'^N\s+\S+\s+\S+\s+\S+\s+\S+', 'N ' + new, raw)`**
+**294: `        return re.sub(r'^N\s+\S+\s+\S+\s+\S+\s+\S+', 'N ' + new, raw)`**
 
 put in place of the first four numbers after `N` (a regular expression: `\s+` is spaces, `\S+` a number).
 
-**294: `    new = f"{float(item['x']) + dx:g} {float(item['y']) + dy:g}"`**
+**295: `    new = f"{float(item['x']) + dx:g} {float(item['y']) + dy:g}"`**
 
 An instance (`C {symbol} x y rot flip {...}`): its x and y shifted,
 
-**295: `    return re.sub(r'^(C\s+\{[^}]*\}\s+)\S+\s+\S+', lambda m: m[1] + new, raw)`**
+**296: `    return re.sub(r'^(C\s+\{[^}]*\}\s+)\S+\s+\S+', lambda m: m[1] + new, raw)`**
 
 put in place of the two numbers after the symbol's name.
 
-#### `apply_moves` (line 298)
+#### `apply_moves` (line 299)
 
-**298: `def apply_moves(found, moves, whole):`**
+**299: `def apply_moves(found, moves, whole):`**
 
 Gives the schematic's text with the moves made.
 
-**299: `    """The schematic's text with each move made: the stubs' wires and labels shifted, each instance moved back; nothing else changed."""`**
+**300: `    """The schematic's text with each move made: the stubs' wires and labels shifted, each instance moved back; nothing else changed."""`**
 
 Its description.
 
-**300: `    items = found['items']`**
+**301: `    items = found['items']`**
 
 The records.
 
-**301: `    raws = [i['raw'] for i in items]`**
+**302: `    raws = [i['raw'] for i in items]`**
 
 The text of each record, as read (the texts joined give the file back exactly, `docs/xsch_parser.md`).
 
-**302: `    for name, dx, dy, n in whole:`**
+**303: `    for name, dx, dy, n in whole:`**
 
 For each instance that moved off its stubs:
 
-**303: `        raws[n] = shifted(raws[n], 'C', dx, dy, items[n])`**
+**304: `        raws[n] = shifted(raws[n], 'C', dx, dy, items[n])`**
 
 its line, shifted back.
 
-**304: `    for inst, pin, dx, dy, wires, names in moves:`**
+**305: `    for inst, pin, dx, dy, wires, names in moves:`**
 
 For each stub move:
 
-**305: `        at = [found['wire_at'][k] for k in wires] + [found['insts'][k]['at'] for k in names]`**
+**306: `        at = [found['wire_at'][k] for k in wires] + [found['insts'][k]['at'] for k in names]`**
 
 the records of its wires and its labels,
 
-**306: `        for n in at: raws[n] = shifted(raws[n], items[n]['rec'], dx, dy, items[n])`**
+**307: `        for n in at: raws[n] = shifted(raws[n], items[n]['rec'], dx, dy, items[n])`**
 
 each shifted.
 
-**307: `    return ''.join(raws)`**
+**308: `    return ''.join(raws)`**
 
 The texts joined: the new file. Every other line is unchanged, byte for byte.
 
 ### 8.9 Net counts
 
-#### `width` (line 310)
+#### `width` (line 311)
 
-**310: `def width(lab):`**
+**311: `def width(lab):`**
 
 Counts the nets a name stands for, copies included.
 
-**311: `    """How many nets a name stands for, copies counted: 'A[2:0],2*CLK' -> 5; a range anywhere in a name counts, and two multiply:`**
+**312: `    """How many nets a name stands for, copies counted: 'A[2:0],2*CLK' -> 5; a range anywhere in a name counts, and two multiply:`**
 
-Its description. Unlike `bits` (line 117), copies count: a pin joins the nets of a label in order, one per bit, so `4*VSS` is 4 nets.
+Its description. Unlike `bits` (line 118), copies count: a pin joins the nets of a label in order, one per bit, so `4*VSS` is 4 nets.
 
-**312: `    'IN_[7:0]_0' -> 8, 'D[15:0][7]' -> 16 (bits counts 'CLK' once; a pin joins nets in order, so copies count here)."""`**
+**313: `    'IN_[7:0]_0' -> 8, 'D[15:0][7]' -> 16 (bits counts 'CLK' once; a pin joins nets in order, so copies count here)."""`**
 
 (continued)
 
-**313: `    n = 0`**
+**314: `    n = 0`**
 
 The count so far.
 
-**314: `    for part in lab.split(','):`**
+**315: `    for part in lab.split(','):`**
 
 Each part of the list, between commas:
 
-**315: `        m = re.fullmatch(r'(\d+)\*(.*)', part.strip())`**
+**316: `        m = re.fullmatch(r'(\d+)\*(.*)', part.strip())`**
 
 does it start with `k*` (k copies)?
 
-**316: `        times, rest = (int(m[1]), m[2]) if m else (1, part.strip())`**
+**317: `        times, rest = (int(m[1]), m[2]) if m else (1, part.strip())`**
 
 the number of copies (1 if none), and the name;
 
-**317: `        each = 1`**
+**318: `        each = 1`**
 
 nets in one copy, starting at 1;
 
-**318: `        for hi, lo, step in re.findall(r'\[(\d+):(\d+)(?::(\d+))?\]', rest):`**
+**319: `        for hi, lo, step in re.findall(r'\[(\d+):(\d+)(?::(\d+))?\]', rest):`**
 
 for each range anywhere in the name (`[hi:lo]` or `[hi:lo:step]`):
 
-**319: `            each *= abs(int(hi) - int(lo)) // int(step or 1) + 1`**
+**320: `            each *= abs(int(hi) - int(lo)) // int(step or 1) + 1`**
 
 multiply by its number of bits (two ranges, as in `D[15:0][7:0]`, multiply);
 
-**320: `        n += times * each`**
+**321: `        n += times * each`**
 
 add copies times nets.
 
-**321: `    return n`**
+**322: `    return n`**
 
 The count.
 
-#### `copies` (line 324)
+#### `copies` (line 325)
 
-**324: `def copies(name):`**
+**325: `def copies(name):`**
 
 Counts the copies an instance name stands for: an array instance such as `BFR[0:3]` is 4 copies of its symbol.
 
-**325: `    """How many copies an instance name stands for: 'BFR[0:3]' -> 4, 'MX[0:6]5' -> 7, 'X1' -> 1 (an array instance)."""`**
+**326: `    """How many copies an instance name stands for: 'BFR[0:3]' -> 4, 'MX[0:6]5' -> 7, 'X1' -> 1 (an array instance)."""`**
 
 Its description.
 
-**326: `    return width(name)`**
+**327: `    return width(name)`**
 
 The same count as for a net name.
 
-#### `pin_nets` (line 329)
+#### `pin_nets` (line 330)
 
-**329: `def pin_nets(found):`**
+**330: `def pin_nets(found):`**
 
 Finds, for each instance pin, the labels and ports joined to it.
 
-**330: `    """For each instance pin, the labels and ports joined to it through wires (or put on it): (instance, pin, x, y, pin width, copies,`**
+**331: `    """For each instance pin, the labels and ports joined to it through wires (or put on it): (instance, pin, x, y, pin width, copies,`**
 
 Its description.
 
-**331: `    [(label number, its net name)])."""`**
+**332: `    [(label number, its net name)])."""`**
 
 (continued)
 
-**332: `    insts = found['insts']`**
+**333: `    insts = found['insts']`**
 
 The instances.
 
-**333: `    wires = found['wires']`**
+**334: `    wires = found['wires']`**
 
 The wires.
 
-**334: `    groups_at = groups(found)`**
+**335: `    groups_at = groups(found)`**
 
-The wires joined into groups (line 169).
+The wires joined into groups (line 170).
 
-**335: `    out = []`**
+**336: `    out = []`**
 
 The parts of the text.
 
-**336: `    for inst in insts:`**
+**337: `    for inst in insts:`**
 
 For each instance,
 
-**337: `        if inst['kind'] != 'instance': continue`**
+**338: `        if inst['kind'] != 'instance': continue`**
 
 real instances only (not labels, ports, the title);
 
-**338: `        for name, x, y in inst['pins']:`**
+**339: `        for name, x, y in inst['pins']:`**
 
 for each of its pins:
 
-**339: `            mine = [wires[k] for g in groups_at for k in g if touches([wires[j] for j in g], x, y)]`**
+**340: `            mine = [wires[k] for g in groups_at for k in g if touches([wires[j] for j in g], x, y)]`**
 
 the wires of every group the pin touches;
 
-**340: `            labs = [(n, i['lab']) for n, i in enumerate(insts) if i['kind'] in ('label', 'port')`**
+**341: `            labs = [(n, i['lab']) for n, i in enumerate(insts) if i['kind'] in ('label', 'port')`**
 
 the labels and ports on the pin itself or on those wires,
 
-**341: `                    for _, lx, ly in i['pins'] if (lx, ly) == (x, y) or touches(mine, lx, ly)]`**
+**342: `                    for _, lx, ly in i['pins'] if (lx, ly) == (x, y) or touches(mine, lx, ly)]`**
 
 (their pins checked one by one);
 
-**342: `            out.append((inst['name'], name, x, y, width(name), copies(inst['name']), labs))`**
+**343: `            out.append((inst['name'], name, x, y, width(name), copies(inst['name']), labs))`**
 
 note the instance, pin, place, the pin's width, the instance's copies, and the labels.
 
-**343: `    return out`**
+**344: `    return out`**
 
 The set of nets.
 
-#### `width_faults` (line 346)
+#### `width_faults` (line 347)
 
-**346: `def width_faults(found):`**
+**347: `def width_faults(found):`**
 
 Finds the labels whose net count does not fit the pin they are on: the check of section 4.6.
 
-**347: `    """The labels whose net count fits neither the pin's width nor the pin's width times the instance's copies (designer 2026-12-19,`**
+**348: `    """The labels whose net count fits neither the pin's width nor the pin's width times the instance's copies (designer 2026-12-19,`**
 
 Its description.
 
-**348: `    RD_DCO5_AMS: labels one pin off). Each is (instance, pin, x, y, pin width, copies, label's net name, label's net count)."""`**
+**349: `    RD_DCO5_AMS: labels one pin off). Each is (instance, pin, x, y, pin width, copies, label's net name, label's net count)."""`**
 
 (continued)
 
-**349: `    bad = []`**
+**350: `    bad = []`**
 
 The faults.
 
-**350: `    for inst, pin, x, y, w, n, labs in pin_nets(found):`**
+**351: `    for inst, pin, x, y, w, n, labs in pin_nets(found):`**
 
-For each instance pin (line 321)
+For each instance pin (line 322)
 
-**351: `        for _, lab in labs:`**
+**352: `        for _, lab in labs:`**
 
 and each label on it:
 
-**352: `            if width(lab) not in (w, w * n): bad.append((inst, pin, x, y, w, n, lab, width(lab)))`**
+**353: `            if width(lab) not in (w, w * n): bad.append((inst, pin, x, y, w, n, lab, width(lab)))`**
 
 its net count is neither the pin's width nor that times the copies: a fault.
 
-**353: `    return bad`**
+**354: `    return bad`**
 
 The faults.
 
 ### 8.10 Out-of-date wire names
 
-#### `stale_labs` (line 356)
+#### `stale_labs` (line 357)
 
-**356: `def stale_labs(found):`**
+**357: `def stale_labs(found):`**
 
 Finds the wires whose `lab=` is out of date: the check of section 4.7.
 
-**357: `    """Wires whose lab= (xschem's note of the net name, written when it saves) names none of the labels and ports on their group of`**
+**358: `    """Wires whose lab= (xschem's note of the net name, written when it saves) names none of the labels and ports on their group of`**
 
 Its description. xschem writes on every wire, as `lab=`, the net name it has worked out for it, each time it really writes the file;
 
-**358: `    wires: left over from an earlier label (designer 2026-12-19, RD_DCO5_AMS line 70). A warning, not a fault: xschem ignores the note`**
+**359: `    wires: left over from an earlier label (designer 2026-12-19, RD_DCO5_AMS line 70). A warning, not a fault: xschem ignores the note`**
 
 after a label is renamed or replaced the old name stays until the next real save. The netlist does not use it, so only a warning.
 
-**359: `    when it netlists. Each is (file line, the wire's text, the names of the labels on its group)."""`**
+**360: `    when it netlists. Each is (file line, the wire's text, the names of the labels on its group)."""`**
 
 (continued)
 
-**360: `    insts = found['insts']`**
+**361: `    insts = found['insts']`**
 
 The instances.
 
-**361: `    wires = found['wires']`**
+**362: `    wires = found['wires']`**
 
 The wires.
 
-**362: `    out = []`**
+**363: `    out = []`**
 
 The parts of the text.
 
-**363: `    for g in groups(found):`**
+**364: `    for g in groups(found):`**
 
-For each group of wires (line 169):
+For each group of wires (line 170):
 
-**364: `        mine = [wires[k] for k in g]`**
+**365: `        mine = [wires[k] for k in g]`**
 
 its wires;
 
-**365: `        names = {i['lab'] for i in insts if i['kind'] in ('label', 'port') for _, x, y in i['pins'] if touches(mine, x, y)}`**
+**366: `        names = {i['lab'] for i in insts if i['kind'] in ('label', 'port') for _, x, y in i['pins'] if touches(mine, x, y)}`**
 
 the net names of the labels and ports on them;
 
-**366: `        if not names: continue`**
+**367: `        if not names: continue`**
 
 a group without labels (a net named by xschem itself, `#net12`) is not checked;
 
-**367: `        for k in sorted(g):`**
+**368: `        for k in sorted(g):`**
 
 for each of its wires, in file order:
 
-**368: `            item = found['items'][found['wire_at'][k]]`**
+**369: `            item = found['items'][found['wire_at'][k]]`**
 
 its record;
 
-**369: `            lab = xp.attrs(item['prop']).get('lab')`**
+**370: `            lab = xp.attrs(item['prop']).get('lab')`**
 
 the `lab=` written on it;
 
-**370: `            if lab and lab not in names: out.append((item['line'], item['raw'].strip(), ', '.join(sorted(names))))`**
+**371: `            if lab and lab not in names: out.append((item['line'], item['raw'].strip(), ', '.join(sorted(names))))`**
 
 a name that none of the group's labels has: out of date; note the file line, the wire's text and the labels' names.
 
-**371: `    return out`**
+**372: `    return out`**
 
 The set of nets.
 
 ### 8.11 Ports reaching nothing, two-name groups, duplicate names, zero-length wires
 
-#### `reaching` (line 374)
+#### `reaching` (line 375)
 
-**374: `def reaching(found):`**
+**375: `def reaching(found):`**
 
-The single nets that reach an instance pin, used by `dead_ports` (line 390).
+The single nets that reach an instance pin, used by `dead_ports` (line 391).
 
-**375: `    """The single nets that reach an instance pin: named by a label or port that sits on an instance pin, or on a group of wires that`**
+**376: `    """The single nets that reach an instance pin: named by a label or port that sits on an instance pin, or on a group of wires that`**
 
 Its description: a net reaches an instance pin if one of its labels or ports sits on an instance pin, or on a group of wires that touches one;
 
-**376: `    touches one (xschem then joins every label of that name)."""`**
+**377: `    touches one (xschem then joins every label of that name)."""`**
 
 xschem joins every label of one name into one net, so then every label of that name reaches it.
 
-**377: `    insts = found['insts']`**
+**378: `    insts = found['insts']`**
 
 The instances.
 
-**378: `    wires = found['wires']`**
+**379: `    wires = found['wires']`**
 
 The wires.
 
-**379: `    inst_pins = {(x, y) for i in insts if i['kind'] == 'instance' for _, x, y in i['pins']}`**
+**380: `    inst_pins = {(x, y) for i in insts if i['kind'] == 'instance' for _, x, y in i['pins']}`**
 
 Every instance pin's place (labels, ports and titles left out).
 
-**380: `    live = [[wires[k] for k in g] for g in groups(found)]`**
+**381: `    live = [[wires[k] for k in g] for g in groups(found)]`**
 
-Every group of connected wires (line 169), as its wires;
+Every group of connected wires (line 170), as its wires;
 
-**381: `    live = [g for g in live if any(touches(g, x, y) for x, y in inst_pins)]`**
+**382: `    live = [g for g in live if any(touches(g, x, y) for x, y in inst_pins)]`**
 
 kept if it touches an instance pin.
 
-**382: `    nets = set()`**
+**383: `    nets = set()`**
 
 The nets found.
 
-**383: `    for i in insts:`**
+**384: `    for i in insts:`**
 
 For each instance:
 
-**384: `        if i['kind'] not in ('label', 'port'): continue`**
+**385: `        if i['kind'] not in ('label', 'port'): continue`**
 
 only labels and ports;
 
-**385: `        x, y = i['pins'][0][1:]`**
+**386: `        x, y = i['pins'][0][1:]`**
 
 the place of its one pin;
 
-**386: `        if (x, y) in inst_pins or any(touches(g, x, y) for g in live): nets |= bits(i['lab'])`**
+**387: `        if (x, y) in inst_pins or any(touches(g, x, y) for g in live): nets |= bits(i['lab'])`**
 
-on an instance pin, or on a group that touches one: all the single nets its name stands for (line 117) reach an instance.
+on an instance pin, or on a group that touches one: all the single nets its name stands for (line 118) reach an instance.
 
-**387: `    return nets`**
+**388: `    return nets`**
 
 The nets.
 
-#### `dead_ports` (line 390)
+#### `dead_ports` (line 391)
 
-**390: `def dead_ports(found):`**
+**391: `def dead_ports(found):`**
 
 Finds the ports whose nets reach no instance pin: an input that drives nothing, an output nothing drives.
 
-**391: `    """Ports whose nets reach no instance pin (designer 2026-12-19, RD_DCO5_AMS inputs DOSC, TDOSC): (port, net name, x, y, the nets`**
+**392: `    """Ports whose nets reach no instance pin (designer 2026-12-19, RD_DCO5_AMS inputs DOSC, TDOSC): (port, net name, x, y, the nets`**
 
 Its description: each is (port name, its net name, x, y, the nets that reach nothing as ranges, 1 if that is all of the port's nets).
 
-**392: `    that reach nothing, as ranges, 1 if that is all of them). A whole port reaching nothing is a fault; some of its bits only (bits of`**
+**393: `    that reach nothing, as ranges, 1 if that is all of them). A whole port reaching nothing is a fault; some of its bits only (bits of`**
 
 (continued) A port none of whose nets reaches an instance is a fault;
 
-**393: `    a bus left unused on purpose, such as dropped LSBs) a warning."""`**
+**394: `    a bus left unused on purpose, such as dropped LSBs) a warning."""`**
 
 a port only some of whose bits reach nothing (bits of a bus left unused on purpose, such as dropped low bits) only a warning.
 
-**394: `    nets = reaching(found)`**
+**395: `    nets = reaching(found)`**
 
-The nets that reach an instance pin (line 374).
+The nets that reach an instance pin (line 375).
 
-**395: `    out = []`**
+**396: `    out = []`**
 
 The parts of the text.
 
-**396: `    for i in found['insts']:`**
+**397: `    for i in found['insts']:`**
 
 For each instance:
 
-**397: `        if i['kind'] != 'port': continue`**
+**398: `        if i['kind'] != 'port': continue`**
 
 only ports;
 
-**398: `        lost = bits(i['lab']) - nets`**
+**399: `        lost = bits(i['lab']) - nets`**
 
 its single nets that reach nothing;
 
-**399: `        whole = int(lost == bits(i['lab']))`**
+**400: `        whole = int(lost == bits(i['lab']))`**
 
 1 if that is all of them, otherwise 0;
 
-**400: `        if lost: out.append((i['name'], i['lab'], *i['pins'][0][1:], ranges(lost), whole))`**
+**401: `        if lost: out.append((i['name'], i['lab'], *i['pins'][0][1:], ranges(lost), whole))`**
 
-if any: noted, with the nets as ranges (line 137).
+if any: noted, with the nets as ranges (line 138).
 
-**401: `    return out`**
+**402: `    return out`**
 
 The set of nets.
 
-#### `shorts` (line 404)
+#### `shorts` (line 405)
 
-**404: `def shorts(found):`**
+**405: `def shorts(found):`**
 
 Finds the groups of connected wires that carry two different net names.
 
-**405: `    """Groups of connected wires that carry labels or ports of different nets: xschem joins them into one net under one of the names`**
+**406: `    """Groups of connected wires that carry labels or ports of different nets: xschem joins them into one net under one of the names`**
 
 Its description: xschem joins them into one net under one of the names: an alias (`KM_DVDR4.sch`: label T_1 on the net of port QN[0]),
 
-**406: `    (an alias, KM_DVDR4: T_1 on QN[0]); a short if both names were meant as different signals. A warning. Each is (the names, the`**
+**407: `    (an alias, KM_DVDR4: T_1 on QN[0]); a short if both names were meant as different signals. A warning. Each is (the names, the`**
 
 or a short between two signals if they were meant apart. So a warning, for the designer to judge.
 
-**407: `    place of the first label). Two names are different if their single nets differ (bits)."""`**
+**408: `    place of the first label). Two names are different if their single nets differ (bits)."""`**
 
 (continued) Each is (the names, the place of the first label); two names differ if their single nets differ (`A[0]` and `A[0:0]` do not).
 
-**408: `    out = []`**
+**409: `    out = []`**
 
 The parts of the text.
 
-**409: `    insts = found['insts']`**
+**410: `    insts = found['insts']`**
 
 The instances.
 
-**410: `    wires = found['wires']`**
+**411: `    wires = found['wires']`**
 
 The wires.
 
-**411: `    for g in groups(found):`**
+**412: `    for g in groups(found):`**
 
-For each group of wires (line 169):
+For each group of wires (line 170):
 
-**412: `        mine = [wires[k] for k in g]`**
+**413: `        mine = [wires[k] for k in g]`**
 
 its wires;
 
-**413: `        on = [i for i in insts if i['kind'] in ('label', 'port') for _, x, y in i['pins'] if touches(mine, x, y)]`**
+**414: `        on = [i for i in insts if i['kind'] in ('label', 'port') for _, x, y in i['pins'] if touches(mine, x, y)]`**
 
 The labels and ports on this group's wires;
 
-**414: `        kinds = {frozenset(bits(i['lab'])) for i in on}`**
+**415: `        kinds = {frozenset(bits(i['lab'])) for i in on}`**
 
 the different sets of single nets they stand for;
 
-**415: `        if len(kinds) > 1: out.append((', '.join(sorted({i['lab'] for i in on})), *on[0]['pins'][0][1:]))`**
+**416: `        if len(kinds) > 1: out.append((', '.join(sorted({i['lab'] for i in on})), *on[0]['pins'][0][1:]))`**
 
 more than one: noted, with the names in order and the first label's place.
 
-**416: `    return out`**
+**417: `    return out`**
 
 The set of nets.
 
-#### `duplicates` (line 419)
+#### `duplicates` (line 420)
 
-**419: `def duplicates(found):`**
+**420: `def duplicates(found):`**
 
 Finds names used more than once.
 
-**420: `    """Names used twice: instances (a fault: two subcircuits of one name in the netlist), ports of one net name (a fault: the cell's`**
+**421: `    """Names used twice: instances (a fault: two subcircuits of one name in the netlist), ports of one net name (a fault: the cell's`**
 
 Its description: two instances of one name are a fault (two subcircuits of one name in the netlist); two ports of one net name a fault (the cell's pin listed twice);
 
-**421: `    pin listed twice), labels (a warning: xschem warns, the netlist is unaffected). Each is (kind, name, how many)."""`**
+**422: `    pin listed twice), labels (a warning: xschem warns, the netlist is unaffected). Each is (kind, name, how many)."""`**
 
 two labels of one instance name (`name=g21`) a warning: xschem warns and the netlist is unaffected. Each is (kind, name, how many).
 
-**422: `    out = []`**
+**423: `    out = []`**
 
 The parts of the text.
 
-**423: `    for kind, key in (('instance', 'name'), ('port', 'lab'), ('label', 'name')):`**
+**424: `    for kind, key in (('instance', 'name'), ('port', 'lab'), ('label', 'name')):`**
 
 For instances by their `name=`, ports by their net name, labels by their `name=`:
 
-**424: `        seen = collections.Counter(i[key] for i in found['insts'] if i['kind'] == kind and i[key])`**
+**425: `        seen = collections.Counter(i[key] for i in found['insts'] if i['kind'] == kind and i[key])`**
 
 how many times each name is used, among items of that kind that have one;
 
-**425: `        out += [(kind, name, n) for name, n in sorted(seen.items()) if n > 1]`**
+**426: `        out += [(kind, name, n) for name, n in sorted(seen.items()) if n > 1]`**
 
 every name used more than once, in name order.
 
-**426: `    return out`**
+**427: `    return out`**
 
 The set of nets.
 
-#### `zero_wires` (line 429)
+#### `zero_wires` (line 430)
 
-**429: `def zero_wires(found):`**
+**430: `def zero_wires(found):`**
 
 Finds the wires of zero length.
 
-**430: `    """Wires of zero length (both ends at one point): meaningless; xschem drops them when it writes the file. (file line, text)."""`**
+**431: `    """Wires of zero length (both ends at one point): meaningless; xschem drops them when it writes the file. (file line, text)."""`**
 
 Its description: both ends at one point; meaningless, and xschem drops them when it really writes the file. Each is (file line, the wire's text).
 
-**431: `    return [found['wire_recs'][k] for k, w in enumerate(found['wires']) if (w[0], w[1]) == (w[2], w[3])]`**
+**432: `    return [found['wire_recs'][k] for k, w in enumerate(found['wires']) if (w[0], w[1]) == (w[2], w[3])]`**
 
 The record of every wire whose two ends are the same point.
 
 ### 8.12 The design rule check
 
-#### `nearest` (line 434)
+#### `nearest` (line 435)
 
-**434: `def nearest(x, y, found):`**
+**435: `def nearest(x, y, found):`**
 
 Finds the instance pin nearest to a point: in a report, where a loose stub or floating label probably belongs.
 
-**435: `    """The instance pin nearest to (x, y), other than one at (x, y) itself, as a text for a report: where the stub probably belongs."""`**
+**436: `    """The instance pin nearest to (x, y), other than one at (x, y) itself, as a text for a report: where the stub probably belongs."""`**
 
 Its description.
 
-**436: `    pins = [(abs(px - x) + abs(py - y), inst['name'], name, px, py) for inst in found['insts'] if inst['kind'] == 'instance'`**
+**437: `    pins = [(abs(px - x) + abs(py - y), inst['name'], name, px, py) for inst in found['insts'] if inst['kind'] == 'instance'`**
 
 For every pin of every real instance (not ports, labels or the title), its distance from the point (along x plus along y, as a
 
-**437: `            for name, px, py in inst['pins'] if (px, py) != (x, y)]`**
+**438: `            for name, px, py in inst['pins'] if (px, py) != (x, y)]`**
 
 wire would run), its instance, name and place; a pin at the point itself is left out.
 
-**438: `    if not pins: return 'none'`**
+**439: `    if not pins: return 'none'`**
 
 No instance pins at all: say so.
 
-**439: `    dist, inst, name, px, py = min(pins)`**
+**440: `    dist, inst, name, px, py = min(pins)`**
 
 The nearest one: `min` compares the distance first.
 
-**440: `    return setTmplt(CFG['texts']['near'], dict(inst=inst, pin=name, x=f'{px:g}', y=f'{py:g}', dist=f'{dist:g}'))`**
+**441: `    return setTmplt(CFG['texts']['near'], dict(inst=inst, pin=name, x=f'{px:g}', y=f'{py:g}', dist=f'{dist:g}'))`**
 
 As a text, e.g. `QP of LTCH1 at (690, 480), 40 away` (template `near` in the YAML).
 
-#### `check_file` (line 443)
+#### `check_file` (line 444)
 
-**443: `def check_file(path, fix=False):`**
+**444: `def check_file(path, fix=False):`**
 
 The design rule check of one schematic (`--check`), required by item 13v of `docs/procedures/xschem_drawing.md`; with `fix` (`--fix`) it also puts back stubs moved off their pins.
 
-**444: `    """Design rule check of one schematic (a relative path not found is looked for under the library root, CFG lib_root):`**
+**445: `    """Design rule check of one schematic (a relative path not found is looked for under the library root, CFG lib_root):`**
 
 Its description: a relative path not found from the current folder is looked for under `lib_root` of the YAML
 (std28_lib), so `--check km_tb_lib/sch/CELL.sch` works from the CarrySave root.
 
-**445: `    print every fault, one per line; return 1 if it has any (open instance pins and labels joined by name are listed,`**
+**446: `    print every fault, one per line; return 1 if it has any (open instance pins and labels joined by name are listed,`**
 
 print every fault, one per line; return 1 if it has any (open instance pins and labels joined by name are only listed).
 
-**446: `    not counted). Faults: loose wire ends, floating labels and ports with a net named nowhere else, symbols not found, a file the`**
+**447: `    not counted). Faults: loose wire ends, floating labels and ports with a net named nowhere else, symbols not found, a file the`**
 
 (continued)
 
-**447: `    parser cannot read. Stubs moved off their pins by accident (stub_moves) are listed as FIX?; with fix they are put back and the`**
+**448: `    parser cannot read. Stubs moved off their pins by accident (stub_moves) are listed as FIX?; with fix they are put back and the`**
 
 (continued)
 
-**448: `    file is written (write_fix)."""`**
+**449: `    file is written (write_fix)."""`**
 
 (continued)
 
-**449: `    T = CFG['texts']`**
+**450: `    T = CFG['texts']`**
 
 The report's templates, from the YAML.
 
-**450: `    if not path.is_file(): path = Path(CFG['lib_root']) / path`**
+**451: `    if not path.is_file(): path = Path(CFG['lib_root']) / path`**
 
 A path not found as given: look for it under the library root (`lib_root` in the YAML).
 
-**451: `    if not path.is_file():`**
+**452: `    if not path.is_file():`**
 
 Still not found:
 
-**452: `        print(setTmplt(T['check_nofile'], dict(file=path)))`**
+**453: `        print(setTmplt(T['check_nofile'], dict(file=path)))`**
 
 say so (template `check_nofile`),
 
-**453: `        return 1`**
+**454: `        return 1`**
 
 and count it as one fault.
 
-**454: `    text = path.read_text(errors='surrogateescape')`**
+**455: `    text = path.read_text(errors='surrogateescape')`**
 
 The schematic's text.
 
-**455: `    verdict, detail = xp.verdict(text)`**
+**456: `    verdict, detail = xp.verdict(text)`**
 
 The parser's verdict on it (`docs/xsch_parser.md` 5.1).
 
-**456: `    if verdict in ('foreign', 'unsupported', 'error'):`**
+**457: `    if verdict in ('foreign', 'unsupported', 'error'):`**
 
 A file the parser cannot read
 
-**457: `        print(setTmplt(T['check_unread'], dict(file=path, verdict=verdict, detail=detail)))`**
+**458: `        print(setTmplt(T['check_unread'], dict(file=path, verdict=verdict, detail=detail)))`**
 
 is reported
 
-**458: `        return 1`**
+**459: `        return 1`**
 
 and count it as one fault.
 
-**459: `    found = derive(text)`**
+**460: `    found = derive(text)`**
 
-The derived items (line 61).
+The derived items (line 62).
 
-**460: `    loose = dangling(found)`**
+**461: `    loose = dangling(found)`**
 
-The loose wire ends (line 88).
+The loose wire ends (line 89).
 
-**461: `    alone = floating(found)`**
+**462: `    alone = floating(found)`**
 
-The pins that touch nothing (line 102).
+The pins that touch nothing (line 103).
 
-**462: `    moves, unsure = stub_moves(found, loose, alone)`**
+**463: `    moves, unsure = stub_moves(found, loose, alone)`**
 
-The stubs moved off their pins (line 210),
+The stubs moved off their pins (line 211),
 
-**463: `    moves, whole = whole_moves(found, moves)`**
+**464: `    moves, whole = whole_moves(found, moves)`**
 
-less those that are really an instance moved off all its stubs (line 247).
+less those that are really an instance moved off all its stubs (line 248).
 
-**464: `    if fix and (moves or whole): return write_fix(path, text, found, moves, whole)`**
+**465: `    if fix and (moves or whole): return write_fix(path, text, found, moves, whole)`**
 
-With `--fix` and something to fix: make the moves and write the file (line 414), which checks it again.
+With `--fix` and something to fix: make the moves and write the file (line 415), which checks it again.
 
-**465: `    faults, joined, open_pins = sort_floating(found, alone)`**
+**466: `    faults, joined, open_pins = sort_floating(found, alone)`**
 
-Sort them: faults, joined by name, open (line 155).
+Sort them: faults, joined by name, open (line 156).
 
-**466: `    widths = width_faults(found)`**
+**467: `    widths = width_faults(found)`**
 
-The labels of the wrong net count (line 339).
+The labels of the wrong net count (line 340).
 
-**467: `    stale = stale_labs(found)`**
+**468: `    stale = stale_labs(found)`**
 
-The wires with an out-of-date `lab=` (line 356).
+The wires with an out-of-date `lab=` (line 357).
 
-**468: `    dead = dead_ports(found)`**
+**469: `    dead = dead_ports(found)`**
 
-Ports reaching no instance pin (line 390);
+Ports reaching no instance pin (line 391);
 
-**469: `    short = shorts(found)`**
+**470: `    short = shorts(found)`**
 
-groups of wires with two net names (line 404);
+groups of wires with two net names (line 405);
 
-**470: `    dups = duplicates(found)`**
+**471: `    dups = duplicates(found)`**
 
-names used more than once (line 419);
+names used more than once (line 420);
 
-**471: `    zeros = zero_wires(found)`**
+**472: `    zeros = zero_wires(found)`**
 
-wires of zero length (line 429).
+wires of zero length (line 430).
 
-**472: `    lines = [setTmplt(T['check_missing'], dict(symbol=name)) for name in found['missing']]`**
+**473: `    lines = [setTmplt(T['check_missing'], dict(symbol=name)) for name in found['missing']]`**
 
 The report lines: first one for each symbol not found or not readable.
 
-**473: `    for x, y, k in loose:`**
+**474: `    for x, y, k in loose:`**
 
 Then for each loose wire end:
 
-**474: `        line, wire = found['wire_recs'][k]`**
+**475: `        line, wire = found['wire_recs'][k]`**
 
 the file line and text of its wire;
 
-**475: `        lines.append(setTmplt(T['check_loose'], dict(x=f'{x:g}', y=f'{y:g}', line=line, wire=wire, near=nearest(x, y, found))))`**
+**476: `        lines.append(setTmplt(T['check_loose'], dict(x=f'{x:g}', y=f'{y:g}', line=line, wire=wire, near=nearest(x, y, found))))`**
 
 a line with its place, that wire and the nearest instance pin.
 
-**476: `    for kind, inst, pin, x, y, lab, nowhere in faults:`**
+**477: `    for kind, inst, pin, x, y, lab, nowhere in faults:`**
 
 For each floating label or port that is a fault:
 
-**477: `        lines.append(setTmplt(T['check_floating'], dict(kind=kind, inst=inst, lab=lab, nowhere=nowhere, x=f'{x:g}', y=f'{y:g}',`**
+**478: `        lines.append(setTmplt(T['check_floating'], dict(kind=kind, inst=inst, lab=lab, nowhere=nowhere, x=f'{x:g}', y=f'{y:g}',`**
 
 a line with its name, net, place, the nets named nowhere else
 
-**478: `                                                       near=nearest(x, y, found))))`**
+**479: `                                                       near=nearest(x, y, found))))`**
 
 and the nearest instance pin.
 
-**479: `    for kind, inst, pin, x, y, lab in joined:`**
+**480: `    for kind, inst, pin, x, y, lab in joined:`**
 
 For each label or port joined by name:
 
-**480: `        lines.append(setTmplt(T['check_joined'], dict(kind=kind, inst=inst, lab=lab, x=f'{x:g}', y=f'{y:g}')))`**
+**481: `        lines.append(setTmplt(T['check_joined'], dict(kind=kind, inst=inst, lab=lab, x=f'{x:g}', y=f'{y:g}')))`**
 
 a line saying so (not a fault).
 
-**481: `    for kind, inst, pin, x, y, lab in open_pins:`**
+**482: `    for kind, inst, pin, x, y, lab in open_pins:`**
 
 For each open instance pin:
 
-**482: `        lines.append(setTmplt(T['check_open'], dict(inst=inst, pin=pin, x=f'{x:g}', y=f'{y:g}')))`**
+**483: `        lines.append(setTmplt(T['check_open'], dict(inst=inst, pin=pin, x=f'{x:g}', y=f'{y:g}')))`**
 
 a line with its pin, instance and place.
 
-**483: `    for name, lab, x, y, lost, all_bits in dead:`**
+**484: `    for name, lab, x, y, lost, all_bits in dead:`**
 
 For each port reaching nothing:
 
-**484: `        lines.append(setTmplt(T['check_dead' if all_bits else 'check_dead_bits'], dict(name=name, lab=lab, x=f'{x:g}', y=f'{y:g}', lost=lost)))`**
+**485: `        lines.append(setTmplt(T['check_dead' if all_bits else 'check_dead_bits'], dict(name=name, lab=lab, x=f'{x:g}', y=f'{y:g}', lost=lost)))`**
 
 a fault line if none of its nets reaches an instance (template `check_dead`), else a warning line (`check_dead_bits`).
 
-**485: `    for names, x, y in short:`**
+**486: `    for names, x, y in short:`**
 
 For each group with two net names:
 
-**486: `        lines.append(setTmplt(T['check_short'], dict(names=names, x=f'{x:g}', y=f'{y:g}')))`**
+**487: `        lines.append(setTmplt(T['check_short'], dict(names=names, x=f'{x:g}', y=f'{y:g}')))`**
 
 a warning line (template `check_short`).
 
-**487: `    for kind, name, n in dups:`**
+**488: `    for kind, name, n in dups:`**
 
 For each name used more than once:
 
-**488: `        lines.append(setTmplt(T['check_dup_label' if kind == 'label' else 'check_dup'], dict(kind=kind, name=name, n=n)))`**
+**489: `        lines.append(setTmplt(T['check_dup_label' if kind == 'label' else 'check_dup'], dict(kind=kind, name=name, n=n)))`**
 
 a warning line for labels (`check_dup_label`), else a fault line (`check_dup`).
 
-**489: `    for line, wire in zeros:`**
+**490: `    for line, wire in zeros:`**
 
 For each wire of zero length:
 
-**490: `        lines.append(setTmplt(T['check_zero'], dict(line=line, wire=wire)))`**
+**491: `        lines.append(setTmplt(T['check_zero'], dict(line=line, wire=wire)))`**
 
 a warning line (template `check_zero`).
 
-**491: `    for line, wire, names in stale:`**
+**492: `    for line, wire, names in stale:`**
 
 For each:
 
-**492: `        lines.append(setTmplt(T['check_stale'], dict(line=line, wire=wire, names=names)))`**
+**493: `        lines.append(setTmplt(T['check_stale'], dict(line=line, wire=wire, names=names)))`**
 
 a warning line (template `check_stale`); warnings are not counted as faults.
 
-**493: `    for inst, pin, x, y, w, n, lab, lw in widths:`**
+**494: `    for inst, pin, x, y, w, n, lab, lw in widths:`**
 
 For each:
 
-**494: `        lines.append(setTmplt(T['check_width'], dict(inst=inst, pin=pin, x=f'{x:g}', y=f'{y:g}', w=w, n=n, lab=lab, lw=lw)))`**
+**495: `        lines.append(setTmplt(T['check_width'], dict(inst=inst, pin=pin, x=f'{x:g}', y=f'{y:g}', w=w, n=n, lab=lab, lw=lw)))`**
 
 a line with the label, its net count, the pin, its instance, place and width (template `check_width`).
 
-**495: `    n_dups = sum(1 for d in dups if d[0] != 'label')`**
+**496: `    n_dups = sum(1 for d in dups if d[0] != 'label')`**
 
 The duplicate names that are faults: instances and ports, not labels;
 
-**496: `    n_dead = sum(d[5] for d in dead)`**
+**497: `    n_dead = sum(d[5] for d in dead)`**
 
 the ports none of whose nets reaches an instance;
 
-**497: `    n_faults = len(found['missing']) + len(loose) + len(faults) + len(widths) + n_dead + n_dups`**
+**498: `    n_faults = len(found['missing']) + len(loose) + len(faults) + len(widths) + n_dead + n_dups`**
 
 the faults: symbols not found, loose wire ends, floating labels and ports, wrong net counts, ports reaching nothing, duplicate instance and port names.
 
-**498: `    print(setTmplt(T['check_head'], dict(file=path, faults=n_faults, joined=len(joined), open=len(open_pins))))`**
+**499: `    print(setTmplt(T['check_head'], dict(file=path, faults=n_faults, joined=len(joined), open=len(open_pins))))`**
 
 The head line: the file, its faults, its labels joined by name and its open instance pins.
 
-**499: `    for line in lines: print(line)`**
+**500: `    for line in lines: print(line)`**
 
 Then the report lines.
 
-**500: `    for name, dx, dy, n in whole:`**
+**501: `    for name, dx, dy, n in whole:`**
 
 For each instance that moved off its stubs:
 
-**501: `        line = found['items'][n]['line']`**
+**502: `        line = found['items'][n]['line']`**
 
 its line in the file;
 
-**502: `        print(setTmplt(T['check_fixable_inst'], dict(inst=name, dx=f'{dx:g}', dy=f'{dy:g}', line=line)))`**
+**503: `        print(setTmplt(T['check_fixable_inst'], dict(inst=name, dx=f'{dx:g}', dy=f'{dy:g}', line=line)))`**
 
 a line saying `--fix` would move it back (`FIX?`).
 
-**503: `    for inst, pin, dx, dy, wires, names in moves:`**
+**504: `    for inst, pin, dx, dy, wires, names in moves:`**
 
 For each stub move:
 
-**504: `        lines = stub_lines(found, wires, names)`**
+**505: `        lines = stub_lines(found, wires, names)`**
 
 the file lines of its wires and labels;
 
-**505: `        print(setTmplt(T['check_fixable'], dict(inst=inst, pin=pin, dx=f'{dx:g}', dy=f'{dy:g}', lines=lines)))`**
+**506: `        print(setTmplt(T['check_fixable'], dict(inst=inst, pin=pin, dx=f'{dx:g}', dy=f'{dy:g}', lines=lines)))`**
 
 a line saying `--fix` would move it (`FIX?`).
 
-**506: `    for inst, pin in unsure: print(setTmplt(T['check_unsure'], dict(inst=inst, pin=pin)))`**
+**507: `    for inst, pin in unsure: print(setTmplt(T['check_unsure'], dict(inst=inst, pin=pin)))`**
 
 For each undecided pin: a line saying so (`?`); nothing is moved for it.
 
-**507: `    return int(n_faults > 0)`**
+**508: `    return int(n_faults > 0)`**
 
 1 if there is any fault, else 0: `main` uses it as the exit status.
 
-#### `stub_lines` (line 510)
+#### `stub_lines` (line 511)
 
-**510: `def stub_lines(found, wires, names):`**
+**511: `def stub_lines(found, wires, names):`**
 
 Gives the file lines of a stub's wires and labels, for a report line.
 
-**511: `    """The file lines of a stub's wires and labels, as a text for a report."""`**
+**512: `    """The file lines of a stub's wires and labels, as a text for a report."""`**
 
 Its description.
 
-**512: `    nums = [found['wire_recs'][k][0] for k in wires] + [found['items'][found['insts'][k]['at']]['line'] for k in names]`**
+**513: `    nums = [found['wire_recs'][k][0] for k in wires] + [found['items'][found['insts'][k]['at']]['line'] for k in names]`**
 
 Each wire's file line, and each label's.
 
-**513: `    return ', '.join(str(n) for n in sorted(nums))`**
+**514: `    return ', '.join(str(n) for n in sorted(nums))`**
 
 In order, as text.
 
-#### `write_fix` (line 516)
+#### `write_fix` (line 517)
 
-**516: `def write_fix(path, text, found, moves, whole):`**
+**517: `def write_fix(path, text, found, moves, whole):`**
 
 Makes the moves and writes the file (`--fix`).
 
-**517: `    """Make the moves; check that the new text reads and that each pin is now connected; keep a copy of the old file (stub fix_folder`**
+**518: `    """Make the moves; check that the new text reads and that each pin is now connected; keep a copy of the old file (stub fix_folder`**
 
 Its description.
 
-**518: `    in the YAML); write the new one; list the moves; check the file again."""`**
+**519: `    in the YAML); write the new one; list the moves; check the file again."""`**
 
 (continued)
 
-**519: `    T = CFG['texts']`**
+**520: `    T = CFG['texts']`**
 
 The report's templates, from the YAML.
 
-**520: `    new = apply_moves(found, moves, whole)`**
+**521: `    new = apply_moves(found, moves, whole)`**
 
-The new text (line 291).
+The new text (line 292).
 
-**521: `    still = {(a[1], a[2]) for a in floating(derive(new))}`**
+**522: `    still = {(a[1], a[2]) for a in floating(derive(new))}`**
 
 The pins that would still touch nothing in the new text: (instance, pin).
 
-**522: `    bad = [(inst, pin) for inst, pin, *_ in moves if (inst, pin) in still]`**
+**523: `    bad = [(inst, pin) for inst, pin, *_ in moves if (inst, pin) in still]`**
 
 A stub moved for a pin that still touches nothing: something went wrong;
 
-**523: `    bad += [(name, 'all') for name, *_ in whole if name in {inst for inst, _ in still}]`**
+**524: `    bad += [(name, 'all') for name, *_ in whole if name in {inst for inst, _ in still}]`**
 
 likewise for an instance moved back.
 
-**524: `    if bad or xp.verdict(new)[0] in ('foreign', 'unsupported', 'error'):`**
+**525: `    if bad or xp.verdict(new)[0] in ('foreign', 'unsupported', 'error'):`**
 
 Anything wrong, or a new text the parser cannot read:
 
-**525: `        print(setTmplt(T['fix_failed'], dict(file=path, pins=bad)))`**
+**526: `        print(setTmplt(T['fix_failed'], dict(file=path, pins=bad)))`**
 
 say so
 
-**526: `        return 1`**
+**527: `        return 1`**
 
 and count it as one fault.
 
-**527: `    keep = Path(CFG['stub']['fix_folder']) / f"{path.stem}.{time.strftime('%Y%m%d-%H%M%S')}.sch"`**
+**528: `    keep = Path(CFG['stub']['fix_folder']) / f"{path.stem}.{time.strftime('%Y%m%d-%H%M%S')}.sch"`**
 
 Where the old file is kept: `out/xsch_items/fix/NAME.YYYYMMDD-HHMMSS.sch` (`stub: fix_folder` in the YAML).
 
-**528: `    keep.parent.mkdir(parents=True, exist_ok=True)`**
+**529: `    keep.parent.mkdir(parents=True, exist_ok=True)`**
 
 Make that folder if needed.
 
-**529: `    keep.write_text(text, errors='surrogateescape')`**
+**530: `    keep.write_text(text, errors='surrogateescape')`**
 
 Keep the old file there.
 
-**530: `    path.write_text(new, errors='surrogateescape')`**
+**531: `    path.write_text(new, errors='surrogateescape')`**
 
 Write the new file in place of the old.
 
-**531: `    for name, dx, dy, n in whole:`**
+**532: `    for name, dx, dy, n in whole:`**
 
 For each instance that moved off its stubs:
 
-**532: `        line = found['items'][n]['line']`**
+**533: `        line = found['items'][n]['line']`**
 
 its line in the file;
 
-**533: `        print(setTmplt(T['fixed_inst'], dict(file=path.name, inst=name, dx=f'{dx:g}', dy=f'{dy:g}', line=line)))`**
+**534: `        print(setTmplt(T['fixed_inst'], dict(file=path.name, inst=name, dx=f'{dx:g}', dy=f'{dy:g}', line=line)))`**
 
 a line saying so (`FIXED`).
 
-**534: `    for inst, pin, dx, dy, wires, names in moves:`**
+**535: `    for inst, pin, dx, dy, wires, names in moves:`**
 
 For each stub move:
 
-**535: `        lines = stub_lines(found, wires, names)`**
+**536: `        lines = stub_lines(found, wires, names)`**
 
 the file lines of its wires and labels;
 
-**536: `        print(setTmplt(T['fixed'], dict(file=path.name, inst=inst, pin=pin, dx=f'{dx:g}', dy=f'{dy:g}', lines=lines)))`**
+**537: `        print(setTmplt(T['fixed'], dict(file=path.name, inst=inst, pin=pin, dx=f'{dx:g}', dy=f'{dy:g}', lines=lines)))`**
 
 a line saying so (`FIXED`).
 
-**537: `    print(setTmplt(T['fix_kept'], dict(keep=keep)))`**
+**538: `    print(setTmplt(T['fix_kept'], dict(keep=keep)))`**
 
 Where the old file is kept.
 
-**538: `    return check_file(path)`**
+**539: `    return check_file(path)`**
 
-Check the new file (line 358), and give its result.
+Check the new file (line 359), and give its result.
 
 ### 8.13 Checking a folder
 
-#### `check_tree` (line 541)
+#### `check_tree` (line 542)
 
-**541: `def check_tree(root):`**
+**542: `def check_tree(root):`**
 
 Checks every schematic of a folder.
 
-**542: `    """Derive the items of every .sch under root; print the totals; write the report: missing symbols, files with loose wire ends."""`**
+**543: `    """Derive the items of every .sch under root; print the totals; write the report: missing symbols, files with loose wire ends."""`**
 
 Its description.
 
-**543: `    t0 = time.time()`**
+**544: `    t0 = time.time()`**
 
 The start time.
 
-**544: `    every = sorted(p for p in root.rglob('*.sch') if p.is_file())`**
+**545: `    every = sorted(p for p in root.rglob('*.sch') if p.is_file())`**
 
 Every schematic under the folder, sorted;
 
-**545: `    skip = xs.refresh()`**
+**546: `    skip = xs.refresh()`**
 
 the do_not_check list, first brought up to date: pairs being developed (uncommitted in std28_lib) are added (`docs/xsch_skip.md` section 3);
 
-**546: `    files = [p for p in every if not xs.skipped(p, skip)]`**
+**547: `    files = [p for p in every if not xs.skipped(p, skip)]`**
 
 those whose pair is not on the list are checked;
 
-**547: `    held = {xs.key_of(p) for p in every if xs.skipped(p, skip)}`**
+**548: `    held = {xs.key_of(p) for p in every if xs.skipped(p, skip)}`**
 
 the pairs skipped,
 
-**548: `    print(setTmplt(xs.CFG['texts']['skipped'], dict(n=len(held))))`**
+**549: `    print(setTmplt(xs.CFG['texts']['skipped'], dict(n=len(held))))`**
 
 and how many, on the screen.
 
-**549: `    insts = ends = open_pins = n_joined = n_stale = 0`**
+**550: `    insts = ends = open_pins = n_joined = n_stale = 0`**
 
 Counters for the whole folder: instances, wire ends, open instance pins, labels and ports joined by name, out-of-date wire `lab=`;
 
-**550: `    stale_files = []`**
+**551: `    stale_files = []`**
 
 and the files with out-of-date wire `lab=`.
 
-**551: `    more = dict(dead=[], dead_bits=0, short=[], dup=[], dup_labels=0, zero=0)`**
+**552: `    more = dict(dead=[], dead_bits=0, short=[], dup=[], dup_labels=0, zero=0)`**
 
 Counters for the four further checks: files with ports reaching nothing, ports with some bits only reaching nothing, files with two-name groups, files with duplicate names, duplicate label names, zero-length wires.
 
-**552: `    missing, loose_files, float_files, unread = {}, [], [], []`**
+**553: `    missing, loose_files, float_files, unread = {}, [], [], []`**
 
 Missing symbols (name -> how often), files with loose ends, files with floating label or port pins, files the parser cannot read.
 
-**553: `    for path in files:`**
+**554: `    for path in files:`**
 
 For each schematic:
 
-**554: `        text = path.read_text(errors='surrogateescape')`**
+**555: `        text = path.read_text(errors='surrogateescape')`**
 
 The schematic's text.
 
-**555: `        if xp.verdict(text)[0] in ('foreign', 'unsupported', 'error'):`**
+**556: `        if xp.verdict(text)[0] in ('foreign', 'unsupported', 'error'):`**
 
 if the parser gives it no records (not xschem, a record not read yet, or an error, `docs/xsch_parser.md` 5.1),
 
-**556: `            unread.append(str(path.relative_to(root)))`**
+**557: `            unread.append(str(path.relative_to(root)))`**
 
 note it
 
-**557: `            continue`**
+**558: `            continue`**
 
 nothing is moved for it.
 
-**558: `        found = derive(text)`**
+**559: `        found = derive(text)`**
 
-The derived items (line 61).
+The derived items (line 62).
 
-**559: `        loose = dangling(found)`**
+**560: `        loose = dangling(found)`**
 
-The loose wire ends (line 88).
+The loose wire ends (line 89).
 
-**560: `        alone = floating(found)`**
+**561: `        alone = floating(found)`**
 
-The pins that touch nothing (line 102).
+The pins that touch nothing (line 103).
 
-**561: `        faults, joined, opens = sort_floating(found, alone)`**
+**562: `        faults, joined, opens = sort_floating(found, alone)`**
 
-Sort the floating pins (line 155).
+Sort the floating pins (line 156).
 
-**562: `        open_pins += len(opens)`**
+**563: `        open_pins += len(opens)`**
 
 Count the open instance pins
 
-**563: `        n_joined += len(joined)`**
+**564: `        n_joined += len(joined)`**
 
 and the labels and ports joined by name.
 
-**564: `        stale = stale_labs(found)`**
+**565: `        stale = stale_labs(found)`**
 
-The wires with an out-of-date `lab=` (line 356).
+The wires with an out-of-date `lab=` (line 357).
 
-**565: `        n_stale += len(stale)`**
+**566: `        n_stale += len(stale)`**
 
 counted,
 
-**566: `        if stale: stale_files.append((len(stale), str(path.relative_to(root))))`**
+**567: `        if stale: stale_files.append((len(stale), str(path.relative_to(root))))`**
 
 and the file noted if it has any.
 
-**567: `        name = str(path.relative_to(root))`**
+**568: `        name = str(path.relative_to(root))`**
 
 The file's name under the folder.
 
-**568: `        dead = dead_ports(found)`**
+**569: `        dead = dead_ports(found)`**
 
 Ports reaching no instance pin:
 
-**569: `        whole = sum(d[5] for d in dead)`**
+**570: `        whole = sum(d[5] for d in dead)`**
 
 those none of whose nets reaches one,
 
-**570: `        more['dead_bits'] += len(dead) - whole`**
+**571: `        more['dead_bits'] += len(dead) - whole`**
 
 the others counted apart,
 
-**571: `        if whole: more['dead'].append((whole, name))`**
+**572: `        if whole: more['dead'].append((whole, name))`**
 
 and the file noted with its count.
 
-**572: `        short = shorts(found)`**
+**573: `        short = shorts(found)`**
 
 Groups with two net names:
 
-**573: `        if short: more['short'].append((len(short), name))`**
+**574: `        if short: more['short'].append((len(short), name))`**
 
 the file noted if it has any.
 
-**574: `        dups = duplicates(found)`**
+**575: `        dups = duplicates(found)`**
 
 Names used more than once:
 
-**575: `        n_dup = sum(1 for d in dups if d[0] != 'label')`**
+**576: `        n_dup = sum(1 for d in dups if d[0] != 'label')`**
 
 the faults (instances, ports);
 
-**576: `        more['dup_labels'] += len(dups) - n_dup`**
+**577: `        more['dup_labels'] += len(dups) - n_dup`**
 
 the labels counted apart;
 
-**577: `        if n_dup: more['dup'].append((n_dup, name))`**
+**578: `        if n_dup: more['dup'].append((n_dup, name))`**
 
 the file noted if it has faults.
 
-**578: `        more['zero'] += len(zero_wires(found))`**
+**579: `        more['zero'] += len(zero_wires(found))`**
 
 Wires of zero length, counted.
 
-**579: `        insts += len(found['insts'])`**
+**580: `        insts += len(found['insts'])`**
 
 add its instances
 
-**580: `        ends += 2 * len(found['wires'])`**
+**581: `        ends += 2 * len(found['wires'])`**
 
 and its wire ends (two per wire) to the totals;
 
-**581: `        for name in found['missing']: missing[name] = missing.get(name, 0) + 1`**
+**582: `        for name in found['missing']: missing[name] = missing.get(name, 0) + 1`**
 
 count its missing symbols;
 
-**582: `        if loose: loose_files.append((len(loose), str(path.relative_to(root))))`**
+**583: `        if loose: loose_files.append((len(loose), str(path.relative_to(root))))`**
 
 and note it if it has loose ends.
 
-**583: `        if faults: float_files.append((len(faults), str(path.relative_to(root))))`**
+**584: `        if faults: float_files.append((len(faults), str(path.relative_to(root))))`**
 
 and note it if it has floating labels or ports.
 
-**584: `    n_loose = sum(n for n, _ in loose_files)`**
+**585: `    n_loose = sum(n for n, _ in loose_files)`**
 
 All loose ends together.
 
-**585: `    n_float = sum(n for n, _ in float_files)`**
+**586: `    n_float = sum(n for n, _ in float_files)`**
 
 All floating label and port pins together.
 
-**586: `    secs = f'{time.time() - t0:.1f}'`**
+**587: `    secs = f'{time.time() - t0:.1f}'`**
 
 The time taken.
 
-**587: `    print(setTmplt(CFG['texts']['summary'], dict(files=len(files), root=root, secs=secs, insts=insts, missing=sum(missing.values()),`**
+**588: `    print(setTmplt(CFG['texts']['summary'], dict(files=len(files), root=root, secs=secs, insts=insts, missing=sum(missing.values()),`**
 
 Print the totals (template `summary`).
 
-**588: `                                                 ends=ends, loose=n_loose, floating=n_float, joined=n_joined, open_pins=open_pins, stale=n_stale, stale_files=len(stale_files),`**
+**589: `                                                 ends=ends, loose=n_loose, floating=n_float, joined=n_joined, open_pins=open_pins, stale=n_stale, stale_files=len(stale_files),`**
 
 (continued) the wire ends and the counts of the earlier checks;
 
-**589: `                                                 dead=sum(n for n, _ in more['dead']), dead_files=len(more['dead']), dead_bits=more['dead_bits'],`**
+**590: `                                                 dead=sum(n for n, _ in more['dead']), dead_files=len(more['dead']), dead_bits=more['dead_bits'],`**
 
 (continued) the ports reaching nothing, their files, and the ports with some bits only;
 
-**590: `                                                 shorts=sum(n for n, _ in more['short']), dups=sum(n for n, _ in more['dup']),`**
+**591: `                                                 shorts=sum(n for n, _ in more['short']), dups=sum(n for n, _ in more['dup']),`**
 
 (continued) the two-name groups and the duplicate instance or port names;
 
-**591: `                                                 dup_labels=more['dup_labels'], zero=more['zero'])))`**
+**592: `                                                 dup_labels=more['dup_labels'], zero=more['zero'])))`**
 
 (continued) the duplicate label names and the zero-length wires.
 
-**592: `    report = Path(CFG['report'])`**
+**593: `    report = Path(CFG['report'])`**
 
 The report file, `out/xsch_items/report.yaml`.
 
-**593: `    report.parent.mkdir(parents=True, exist_ok=True)`**
+**594: `    report.parent.mkdir(parents=True, exist_ok=True)`**
 
 Make its folder.
 
-**594: `    worst = [f'{n:5d}  {name}' for n, name in sorted(loose_files, reverse=True)[:CFG['report_files']]]`**
+**595: `    worst = [f'{n:5d}  {name}' for n, name in sorted(loose_files, reverse=True)[:CFG['report_files']]]`**
 
 The 20 files with the most loose ends (`report_files:`), most first.
 
-**595: `    worst_float = [f'{n:5d}  {name}' for n, name in sorted(float_files, reverse=True)[:CFG['report_files']]]`**
+**596: `    worst_float = [f'{n:5d}  {name}' for n, name in sorted(float_files, reverse=True)[:CFG['report_files']]]`**
 
 The 20 files with the most floating label and port pins, most first.
 
-**596: `    out = dict(root=str(root), schematics=len(files), not_read=unread, seconds=float(secs), instances=insts, missing_symbols=missing,`**
+**597: `    out = dict(root=str(root), schematics=len(files), not_read=unread, seconds=float(secs), instances=insts, missing_symbols=missing,`**
 
 Everything the report holds:
 
-**597: `               wire_ends=ends, loose_ends=n_loose, files_with_loose_ends=len(loose_files), most_loose_ends=worst,`**
+**598: `               wire_ends=ends, loose_ends=n_loose, files_with_loose_ends=len(loose_files), most_loose_ends=worst,`**
 
 (continued)
 
-**598: `               floating_labels_ports=n_float, files_with_floating=len(float_files), most_floating=worst_float,`**
+**599: `               floating_labels_ports=n_float, files_with_floating=len(float_files), most_floating=worst_float,`**
 
 the floating labels and ports that are faults, in how many files, the worst files,
 
-**599: `               joined_by_name=n_joined, open_instance_pins=open_pins, stale_wire_labs=n_stale,`**
+**600: `               joined_by_name=n_joined, open_instance_pins=open_pins, stale_wire_labs=n_stale,`**
 
 the labels and ports joined by name, the open instance pins, the wires with an out-of-date `lab=`,
 
-**600: `               most_stale=[f'{n:5d}  {name}' for n, name in sorted(stale_files, reverse=True)[:CFG['report_files']]],`**
+**601: `               most_stale=[f'{n:5d}  {name}' for n, name in sorted(stale_files, reverse=True)[:CFG['report_files']]],`**
 
 the files with the most out-of-date wire `lab=`,
 
-**601: `               dead_ports=sum(n for n, _ in more['dead']), most_dead_ports=[f'{n:5d}  {name}' for n, name in sorted(more['dead'], reverse=True)[:CFG['report_files']]],`**
+**602: `               dead_ports=sum(n for n, _ in more['dead']), most_dead_ports=[f'{n:5d}  {name}' for n, name in sorted(more['dead'], reverse=True)[:CFG['report_files']]],`**
 
 the ports reaching nothing and the files with the most of them,
 
-**602: `               ports_with_dead_bits=more['dead_bits'], shorts=[f'{n:5d}  {name}' for n, name in sorted(more['short'], reverse=True)],`**
+**603: `               ports_with_dead_bits=more['dead_bits'], shorts=[f'{n:5d}  {name}' for n, name in sorted(more['short'], reverse=True)],`**
 
 the ports with some bits only reaching nothing, and every file with two-name groups,
 
-**603: `               duplicate_names=[f'{n:5d}  {name}' for n, name in sorted(more['dup'], reverse=True)], duplicate_labels=more['dup_labels'],`**
+**604: `               duplicate_names=[f'{n:5d}  {name}' for n, name in sorted(more['dup'], reverse=True)], duplicate_labels=more['dup_labels'],`**
 
 every file with duplicate instance or port names, the duplicate label names,
 
-**604: `               zero_length_wires=more['zero'])`**
+**605: `               zero_length_wires=more['zero'])`**
 
 and the zero-length wires.
 
-**605: `    report.write_text(yaml.safe_dump(out, sort_keys=False))`**
+**606: `    report.write_text(yaml.safe_dump(out, sort_keys=False))`**
 
 write it as YAML.
 
-**606: `    print(setTmplt(CFG['texts']['summary_end'], dict(report=report)))`**
+**607: `    print(setTmplt(CFG['texts']['summary_end'], dict(report=report)))`**
 
 Print where it is.
 
-**607: `    return out`**
+**608: `    return out`**
 
 The set of nets.
 
 ### 8.14 The example chain
 
-#### `run` (line 610)
+#### `run` (line 611)
 
-**610: `def run(text):`**
+**611: `def run(text):`**
 
 The example's chain.
 
-**611: `    """The example chain for one schematic's text: its derived items, its loose wire ends, its pins that touch nothing."""`**
+**612: `    """The example chain for one schematic's text: its derived items, its loose wire ends, its pins that touch nothing."""`**
 
 Its description.
 
-**612: `    found = derive(text)`**
+**613: `    found = derive(text)`**
 
-The derived items (line 61).
+The derived items (line 62).
 
-**613: `    loose = dangling(found)`**
+**614: `    loose = dangling(found)`**
 
-The loose wire ends (line 88).
+The loose wire ends (line 89).
 
-**614: `    alone = floating(found)`**
+**615: `    alone = floating(found)`**
 
-The pins that touch nothing (line 102).
+The pins that touch nothing (line 103).
 
-**615: `    return found, loose, alone`**
+**616: `    return found, loose, alone`**
 
 All three.
 
 ### 8.15 The program
 
-**618: `# ---- the program ----`**
+**619: `# ---- the program ----`**
 
 A comment that starts the program part.
 
-#### `main` (line 619)
+#### `main` (line 620)
 
-**619: `def main():`**
+**620: `def main():`**
 
 What runs when the file is started as a program.
 
-**620: `    """No path or a folder: check every schematic. A file (or --example, or --debug alone: the example): every step."""`**
+**621: `    """No path or a folder: check every schematic. A file (or --example, or --debug alone: the example): every step."""`**
 
 Its description.
 
-**621: `    ap = argparse.ArgumentParser(description='The derived items of xschem schematics: docs/xsch_items.md')`**
+**622: `    ap = argparse.ArgumentParser(description='The derived items of xschem schematics: docs/xsch_items.md')`**
 
 The command-line reader.
 
-**622: `    ap.add_argument('path', nargs='?', help='a .sch file: print every step of deriving its items; a folder: check every schematic in it '`**
+**623: `    ap.add_argument('path', nargs='?', help='a .sch file: print every step of deriving its items; a folder: check every schematic in it '`**
 
 `path`: a schematic or a folder.
 
-**623: `                                            '(default: the library of xsch_items.yaml)')`**
+**624: `                                            '(default: the library of xsch_items.yaml)')`**
 
 The rest of its help text.
 
-**624: `    ap.add_argument('--check', nargs='+', metavar='SCH', help='design rule check of these schematics: every fault listed; exit status 1 if any')`**
+**625: `    ap.add_argument('--check', nargs='+', metavar='SCH', help='design rule check of these schematics: every fault listed; exit status 1 if any')`**
 
 `--check SCH ...`: the design rule check of these schematics.
 
-**625: `    ap.add_argument('--fix', nargs='+', metavar='SCH', help='--check, and first put back stubs moved off their pins (each move listed)')`**
+**626: `    ap.add_argument('--fix', nargs='+', metavar='SCH', help='--check, and first put back stubs moved off their pins (each move listed)')`**
 
 `--fix SCH ...`: the same check, after putting back the stubs moved off their pins.
 
-**626: `    ap.add_argument('--example', action='store_true', help="print every step for the YAML's example schematic")`**
+**627: `    ap.add_argument('--example', action='store_true', help="print every step for the YAML's example schematic")`**
 
 `--example`: the steps of the YAML's example schematic.
 
-**627: `    ap.add_argument('--debug', action='store_true', help='then step through it in the debugger (without a file: the example)')`**
+**628: `    ap.add_argument('--debug', action='store_true', help='then step through it in the debugger (without a file: the example)')`**
 
 `--debug`: then the debugger.
 
-**628: `    ap.add_argument('--stops', default=','.join(CFG['example']['stops']), help='functions to stop in, separated by commas')`**
+**629: `    ap.add_argument('--stops', default=','.join(CFG['example']['stops']), help='functions to stop in, separated by commas')`**
 
 `--stops`: the functions to stop in (by default `derive`, `dangling`).
 
-**629: `    a = ap.parse_args()`**
+**630: `    a = ap.parse_args()`**
 
 Read the command line.
 
-**630: `    files = [(f, False) for f in a.check or []] + [(f, True) for f in a.fix or []]`**
+**631: `    files = [(f, False) for f in a.check or []] + [(f, True) for f in a.fix or []]`**
 
 The files to check, each with whether to fix it:
 
-**631: `    for f, _ in files: xs.requested(Path(f))`**
+**632: `    for f, _ in files: xs.requested(Path(f))`**
 
 A check of these files was asked for: their pairs come off the do_not_check list (`xs.requested`, `docs/xsch_skip.md` section 3).
 
-**632: `    if files: sys.exit(max(check_file(Path(f), fix) for f, fix in files))`**
+**633: `    if files: sys.exit(max(check_file(Path(f), fix) for f, fix in files))`**
 
 check each; end with exit status 1 if any has a fault left, else 0.
 
-**633: `    path = Path(a.path) if a.path else None`**
+**634: `    path = Path(a.path) if a.path else None`**
 
 The path, or `None`.
 
-**634: `    if not (a.debug or a.example) and (path is None or path.is_dir()): return check_tree(path or Path(CFG['library']))`**
+**635: `    if not (a.debug or a.example) and (path is None or path.is_dir()): return check_tree(path or Path(CFG['library']))`**
 
 No path or a folder, and neither `--example` nor `--debug`: check the folder (km_lib by default) and end.
 
-**635: `    path = path or Path(CFG['example']['file'])`**
+**636: `    path = path or Path(CFG['example']['file'])`**
 
 Otherwise the file given, or the example's.
 
-**636: `    text = path.read_text(errors='surrogateescape')`**
+**637: `    text = path.read_text(errors='surrogateescape')`**
 
 The schematic's text.
 
-**637: `    stops = [s for s in a.stops.split(',') if s]`**
+**638: `    stops = [s for s in a.stops.split(',') if s]`**
 
 The names given to `--stops`.
 
-**638: `    unknown = [s for s in stops if s not in sbs.def_lines(__file__)]`**
+**639: `    unknown = [s for s in stops if s not in sbs.def_lines(__file__)]`**
 
 Those that are not functions here.
 
-**639: `    if unknown: ap.error(f'no function {", ".join(unknown)}; there are: {", ".join(sbs.def_lines(__file__))}')`**
+**640: `    if unknown: ap.error(f'no function {", ".join(unknown)}; there are: {", ".join(sbs.def_lines(__file__))}')`**
 
 If any, stop with a list of the functions there are.
 
-**640: `    load_symbol.cache_clear()`**
+**641: `    load_symbol.cache_clear()`**
 
 Empty the symbol cache, so that the steps below read the symbols again and `load_symbol` is seen at work.
 
-**641: `    found, loose, alone = run(text)`**
+**642: `    found, loose, alone = run(text)`**
 
 Derive the items once, for the summary line.
 
-**642: `    kinds = [i['kind'] for i in found['insts']]`**
+**643: `    kinds = [i['kind'] for i in found['insts']]`**
 
 The kinds of all instances.
 
-**643: `    faults, joined, opens = sort_floating(found, alone)`**
+**644: `    faults, joined, opens = sort_floating(found, alone)`**
 
-Sort the floating pins (line 155).
+Sort the floating pins (line 156).
 
-**644: `    end = dict(ports=kinds.count('port'), labels=kinds.count('label'), instances=kinds.count('instance'), loose=len(loose),`**
+**645: `    end = dict(ports=kinds.count('port'), labels=kinds.count('label'), instances=kinds.count('instance'), loose=len(loose),`**
 
 The numbers of the summary line (template `example_end`).
 
-**645: `               ends=2 * len(found['wires']), floating=len(faults), joined=len(joined), open_pins=len(opens))`**
+**646: `               ends=2 * len(found['wires']), floating=len(faults), joined=len(joined), open_pins=len(opens))`**
 
 the wire ends, floating labels and ports that are faults, those joined by name, open instance pins.
 
-**646: `    load_symbol.cache_clear()`**
+**647: `    load_symbol.cache_clear()`**
 
 Empty the symbol cache, so that the steps below read the symbols again and `load_symbol` is seen at work.
 
-**647: `    sbs.show_example(__file__, run, text, CFG, dict(file=path), end)`**
+**648: `    sbs.show_example(__file__, run, text, CFG, dict(file=path), end)`**
 
 Print the steps (section 6.3).
 
-**648: `    if a.debug:`**
+**649: `    if a.debug:`**
 
 With `--debug`:
 
-**649: `        load_symbol.cache_clear()`**
+**650: `        load_symbol.cache_clear()`**
 
 Empty the symbol cache, so that the steps below read the symbols again and `load_symbol` is seen at work.
 
-**650: `        sbs.debug(__file__, run, text, stops, CFG['texts']['debug_head'])`**
+**651: `        sbs.debug(__file__, run, text, stops, CFG['texts']['debug_head'])`**
 
 run the chain in the debugger.
 
-**653: `if __name__ == '__main__':`**
+**654: `if __name__ == '__main__':`**
 
 Run `main` when the file is started as a program.
 
-**654: `    main()`**
+**655: `    main()`**
 
 (continued)
 

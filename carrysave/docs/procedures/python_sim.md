@@ -13,9 +13,8 @@ Both routes end the same way: the outputs are analysed (spectrum or frequency re
 `docs/designs/filter_3e.md`). The rules for generating the schematic afterwards are in
 `docs/procedures/xschem_drawing.md`.
 
-Run every command from the project root, `/home/Dropbox/programming/Python/CarrySave`: the
-scripts find `lib/` from the current directory. `vy` is the designer's alias for the shared venv's
-python, `/home/Dropbox/programming/Python/lib/venv312/bin/python3`.
+Run every command from the CarrySave folder: the
+scripts find `lib/` from the current directory. `vy` is the project's Python; `docs/README.md` says how to get it.
 
 ## 1. Making the YAML file
 

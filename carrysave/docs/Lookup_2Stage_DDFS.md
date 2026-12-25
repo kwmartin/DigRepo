@@ -544,8 +544,7 @@ The same page, formatted for printing, is `docs/specs/sine_cosine_generator_24bi
 
 ### 16.2 How each number was obtained
 
-All commands are run from `/home/Dropbox/programming/Python/CarrySave`; `vy` is the project's Python,
-`/home/Dropbox/programming/Python/lib/venv312/bin/python3`.
+All commands are run from the CarrySave folder; `vy` is the project's Python; `docs/README.md` says how to get it.
 
 **Every number of this document and of the specification page is filled in by one program**, which runs the model and the gate-level
 simulations and writes both documents from their templates (`docs/templates/`), then the page's PDF:

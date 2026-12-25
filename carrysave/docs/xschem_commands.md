@@ -34,7 +34,7 @@ of wires comes back only as net names), and anything that needs the mouse.
 ## 2. Calling xschem from Python
 
 All ways were tried on 2026-12-20 on a scratch copy of `km_lib/sch/CMPLX_REG2.sch`, from std28_lib
-(`/home/martin/.xschem/verilogParse/lib/std28_lib`, whose `xschemrc` sets xschem's library search path).
+(std28_lib, whose `xschemrc` sets xschem's library search path).
 
 | Way | How | Time | Use for |
 |---|---|---|---|

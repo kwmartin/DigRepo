@@ -3,7 +3,7 @@
 `tools/third_party.py` writes `licenses/THIRD_PARTY.md`, the page that credits the code, programs and packages of other people that
 DigRepo includes or uses. Everything on the page comes from the licence register `licenses/requirements.yaml`, plus one count the
 program makes itself (which symbols of Xschem's own library our schematics place), so the page never disagrees with the register.
-All paths here are relative to the DigRepo root, `/home/Dropbox/IC_Design/DigRepo`.
+All paths here are relative to DigRepo's top folder.
 
 The example used throughout: a made-up register with two third-party entries (PLY, and a banner line that is not to be credited),
 one patch, one program and two Python packages, and two symbols placed 12 and 5 times in 3 schematics. It is in

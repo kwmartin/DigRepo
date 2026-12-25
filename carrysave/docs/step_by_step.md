@@ -15,12 +15,12 @@ The example used everywhere is `models/cordic/radix16b_model.py` with phase 1693
 ## How to run it
 
 This file is a module: it is not run itself, but used by a program. Three programs use it: `models/cordic/radix16_model.py`,
-`models/cordic/radix16b_model.py`, and `/home/martin/.xschem/verilogParse/check_circlib.py`. From `/home/Dropbox/programming/Python/CarrySave`:
+`models/cordic/radix16b_model.py`, and verilogParse `check_circlib.py`. From the CarrySave folder:
 
     vy models/cordic/radix16b_model.py 1693607
     vy models/cordic/radix16b_model.py 1693607 --debug
 
-The first prints the steps (`show_example`). The second then starts the debugger (`debug`). `vy` is your alias for the project's Python.
+The first prints the steps (`show_example`). The second then starts the debugger (`debug`). `vy` is the project's Python.
 
 To look inside this module while it works, type `s` in the debugger at the line of the program that calls it:
 

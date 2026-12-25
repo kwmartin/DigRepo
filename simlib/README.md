@@ -8,6 +8,33 @@ for the Granite Semi standard cell library characterization flow.
 
 ---
 
+## Folders, and the Python `vy`
+
+Commands run from the SimLib folder unless a document says otherwise, and `vy` is the project's Python. In DigRepo, the public repository
+that holds all of these folders, first run `sh setup.sh` once in its top folder. Then, once in each new terminal:
+
+```sh
+. .venv/bin/activate      # in DigRepo's top folder; vy then works in every folder
+cd simlib
+```
+
+The documents call each folder by its name:
+
+| Name | In DigRepo | On the designer's computers |
+|---|---|---|
+| SimLib | `simlib/` | `/home/martin/IC_Design/Testbenches/NgSpice/SimLib` |
+| CarrySave | `carrysave/` | `/home/Dropbox/programming/Python/CarrySave` |
+| std28_lib | `std28_lib/` | `/home/martin/.xschem/verilogParse/lib/std28_lib` |
+| verilogParse | `verilogparse/` | `/home/martin/.xschem/verilogParse` |
+| TwosCmplt (Swift) | `twoscmplt_swift/` | `/home/Dropbox/programming/Swift/TwosCmplt` |
+| TwosCmpltLib (Julia) | `twoscmplt_julia/` | `/home/Dropbox/programming/julia/TwosCmpltLib` |
+| TwosCmplt_Lib (Rust) | `twoscmplt_rust/` | `/home/Dropbox/programming/Rust/TwosCmplt_Lib` |
+| simulation results | `work/simulations/` | `~/.xschem/simulations` |
+| a bench's project folder | `work/testbenches/<bench>/` | `~/IC_Design/Testbenches/NgSpice/<bench>` |
+| `vy` | `.venv/bin/python` | `/home/Dropbox/programming/Python/lib/venv312/bin/python3` |
+
+A document that names one of the designer's folders means the DigRepo folder in the same row.
+
 ## Recalling Project Instructions
 
 Claude Code auto-memory for this project lives at:
