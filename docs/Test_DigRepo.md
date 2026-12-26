@@ -98,6 +98,7 @@ Snapshots so far:
 | Icarus Verilog (`iverilog`, digital simulator) | 13.0; section 2.2 |
 | NgSpice (transistor-level simulator) | 46; section 2.2 |
 | `vcd2fst` (makes waveform files smaller; package `gtkwave`) | the one of Ubuntu 24.04 |
+| `xvfb-run` (a virtual screen, for drawing schematics without a window; package `xvfb`; needed by the test `carrysave/roundtrip`) | the one of Ubuntu 24.04 |
 | Swift, Julia and Rust, for Arch Sim | section 2.1 |
 
 ```sh

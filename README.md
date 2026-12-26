@@ -15,6 +15,8 @@ It has many secondary goals as well; they are described in the sections below.
 
 DigRepo needs three open-source tools: **Xschem** (the schematic editor), **NgSpice** (the transistor-level circuit simulator) and **Icarus Verilog** (`iverilog`, the digital, Verilog-level simulator). The versions in Ubuntu 24.04 are older than the ones we use, and Xschem needs a few small corrections that come with DigRepo. How to install them: [Xschem, NgSpice and Icarus Verilog](docs/Test_DigRepo.md#22-xschem-ngspice-and-icarus-verilog). We assume that you already know how to use them.
 
+The tests and the programs that draw schematics without opening a window also need the Ubuntu package **xvfb** (its `xvfb-run` gives Xschem a virtual screen): `sudo apt install xvfb`. All programs that must be installed first: [Cloning and setting up](docs/Test_DigRepo.md#2-cloning-and-setting-up).
+
 The project is developed and run on Ubuntu 24.04, and uses Python 3.12 extensively.
 
 To simulate with Arch Sim (our faster simulator, which calculates every bus once per clock period) in **Swift**, **Julia** or **Rust**, that language must be installed; Arch Sim also runs in Python. How to install them: [Swift, Julia and Rust](docs/Test_DigRepo.md#21-swift-julia-and-rust).
