@@ -25,7 +25,8 @@ if '--check' in args:
   sys.exit(int(any(not Path(n).exists() or Path(n).read_text() != t for n, t in new.items())))
 if any(Path(folders[n], 'refuse').exists() for n in names):
   sys.exit(1)
-if any(Path(folders[n], 'held').exists() for n in names):
+if any(Path(folders[n], 'held').exists() for n in names) and '--accept-new' not in args:
+  print('held:\\n    km_lib/NEW_CELL')
   sys.exit(3)
 for n, t in new.items():
   Path(n).write_text(t)
@@ -79,9 +80,9 @@ class NightlyTest(unittest.TestCase):
     git(repo, 'add', '-A')
     git(repo, 'commit', '-q', '-m', 'made up')
 
-  def night(self, publish=True, quick=False):
+  def night(self, publish=True, quick=False, **more):
     """Run it; its exit status. self.said: result.txt; self.told: how often the designer was called."""
-    n = nightly.Night(self.root, self.sources, self.cfg, publish, quick)
+    n = nightly.Night(self.root, self.sources, self.cfg, publish, quick, **more)
     n.stamp = f'2026-01-01_{len(list(self.root.glob("work/nightly/logs/*"))):06d}'
     n.run_folder, n.logs = n.folder / 'runs' / n.stamp, n.folder / 'logs' / n.stamp
     self.told = []
@@ -225,6 +226,33 @@ class NightlyTest(unittest.TestCase):
     self.commit(self.root, **{'keys/hello.py': 'x'})
     self.main = git(self.root, 'rev-parse', 'main')
     self.assertEqual(self.night(quick=True), 1)
+    self.assertUnchanged()
+
+  def test_quick_update_copies_and_publishes_without_tests(self):
+    self.commit(self.code, a='broken')                      # a test would fail: it is not run
+    self.assertEqual(self.night(quick=True, update=True), 0)
+    self.assertEqual(self.on_github('code'), 'broken')
+    self.assertEqual((self.root / 'code').read_text(), 'broken')
+    self.assertEqual(self.night(quick=True, update=True), 0)
+    self.assertIn('nothing new', self.said)
+    self.assertEqual(self.night(), 1)                       # the night tests it, although nothing is new
+    self.assertIn('FAIL 0.1 s made_up', self.said)
+    night = (self.root / 'work/nightly/night.txt').read_text()
+    self.assertEqual(self.night(quick=True, update=True), 0)
+    self.assertEqual((self.root / 'work/nightly/night.txt').read_text(), night)      # the daytime does not hide the night's result
+
+  def test_quick_update_names_new_cells_and_takes_them_when_accepted(self):
+    self.commit(self.lib, a='lib 2', held='')
+    self.commit(self.code, a='code 2')
+    self.assertEqual(self.night(quick=True, update=True), 3)
+    self.assertIn('km_lib/NEW_CELL', self.said)
+    self.assertEqual((self.on_github('lib'), self.on_github('code')), ('lib 1', 'code 2'))
+    self.assertEqual(self.night(quick=True, update=True, accept_new=True), 0)
+    self.assertEqual(self.on_github('lib'), 'lib 2')
+
+  def test_quick_update_stops_for_secrets(self):
+    self.commit(self.code, a='NAND2D1BW' + 'P7T30')
+    self.assertEqual(self.night(quick=True, update=True), 1)
     self.assertUnchanged()
 
   def test_old_runs_are_deleted(self):

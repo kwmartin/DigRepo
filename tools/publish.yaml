@@ -1,0 +1,13 @@
+# Settings and texts of tools/publish.py (docs/publish.md).
+
+machine: g22                    # the machine that publishes, as in tools/nightly.yaml
+devsync: [devsync]              # makes g22 and g23 identical; described in verilogParse DEV_PROCESS.md
+
+texts:
+  new_cells: 'The new cells named above are not public yet. Publish them too? (y/n) '
+  done: 'DONE in $seconds s: GitHub is up to date, g22 and g23 are identical. The tests run tonight.'
+  done_without: 'DONE in $seconds s, WITHOUT the new cells named above. The tests run tonight.'
+  devsync_failed: 'STOPPED: g22 and g23 are not identical; do what devsync says above, then run this again. Nothing was published.'
+  no_machine: 'STOPPED: g22 cannot be reached. Nothing was published.'
+  publish_failed: 'FAILED: see the message above. Nothing more was published.'
+  second_failed: 'PUBLISHED, but the last devsync did not end with MATCH: do what it says above.'

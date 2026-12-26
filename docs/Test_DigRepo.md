@@ -41,7 +41,8 @@ The repository is `kwmartin/DigRepo` on GitHub. It has been public since Decembe
 **Never push DigRepo's branch `main`.** Its old commits contain `hello.py`, the key to the encrypted transistor models. Deleting the
 file does not help, because git keeps every old version. GitHub therefore gets snapshots, which have only the current files.
 
-**`tools/nightly.py` does steps 2 to 6 every night on g22** once its timer is installed (`docs/nightly.md`). By hand, from the top folder of DigRepo on g22:
+**`tools/nightly.py` does steps 2 to 6 every night on g22** once its timer is installed (`docs/nightly.md`). In the daytime
+`tools/publish.py` does them without the tests, from g22 or g23 (`docs/publish.md`). By hand, from the top folder of DigRepo on g22:
 
 1. **Repair faults in the source repository** and commit there. A repair made in a copied folder is lost at the next update, and a commit
    hook refuses it.

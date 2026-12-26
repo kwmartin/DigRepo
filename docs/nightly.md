@@ -19,7 +19,9 @@ sh tools/install_nightly.sh --remove     # stops it
 | Command | What it does |
 |---|---|
 | `vy tools/nightly.py --quick` | on g22: puts DigRepo's last commit on GitHub now, without updating from the source repositories and without tests ([below](#publishing-quickly)) |
-| `vy tools/nightly.py --status` | how the last run ended. Also from g23, which asks g22 |
+| `vy tools/publish.py` | the usual way in the daytime, from g22 or g23: `devsync`, then `--quick --update` on g22 (`docs/publish.md`) |
+| `vy tools/nightly.py --quick --update` | on g22: the same as `--quick`, after copying what changed in the source repositories |
+| `vy tools/nightly.py --status` | how the last run ended, and how the last night ended. Also from g23, which asks g22 |
 | `vy tools/nightly.py --try` | everything except publishing: GitHub and DigRepo stay as they are |
 | `systemctl --user start digrepo-nightly` | on g22: does the whole job now, and publishes |
 | `journalctl --user -u digrepo-nightly` | on g22: what the runs printed |
@@ -35,7 +37,9 @@ something changed, so run `devsync` before you press Update in the dependency wi
 a new clone, the snapshot, the check for secrets, and the push.
 
 - Only what is committed on g22 is published. After work on g23, run `devsync` first. Changed files that are not committed are named in the output.
-- It does not update from the source repositories, because an update without tests could publish something broken.
+- Without `--update` it does not copy from the source repositories. With `--update` it does (steps 2 and 7 too), still without the tests of step 5:
+  something broken can then be on GitHub until the next night finds it. If cells are new to DigRepo it names them, leaves std28_lib out and
+  ends with exit status 3; `--accept-new` copies them too.
 - The snapshot is noted in `work/nightly/untested`. The next night tests it even if nothing else has changed. If a test fails, a message appears;
   the snapshot then stays on GitHub until a corrected one is published.
 
@@ -77,6 +81,7 @@ New cells wait because of the rule that no cell becomes public by accident (`doc
 | `tools/systemd/digrepo-nightly.service` | what the timer starts |
 | `tools/install_nightly.sh` | copies these two files to `~/.config/systemd/user/` and starts the timer |
 | `work/nightly/result.txt` | the result of the last run; `--status` prints it |
+| `work/nightly/night.txt` | the result of the last night; `--quick` does not overwrite it |
 | `work/nightly/untested` | the snapshot that `--quick` published last, until a night has tested it |
 | `work/nightly/logs/<date and time>/` | the output of every step, one file each. They are kept |
 | `work/nightly/runs/<date and time>/` | the two clones of a run |
@@ -94,34 +99,34 @@ git log --format='%h %ad %s' --date=short refs/snapshots/github
 
 | Line | Subroutine | What it does |
 |---:|---|---|
-| 34 | `Stop` | A step failed: nothing is published. |
-| 38 | `Night` | One run. root: DigRepo; sources: {name: folder} of the source repositories; publish: False for --try; quick: True for --quick. |
-| 54 | `Night.say` | Adds a line to result.txt and prints it. |
-| 59 | `Night.environment` | The environment of every command: Swift, Julia and Rust can be found, and git and ssh never ask for anything. |
-| 66 | `Night.command` | Run args in folder with its output in logs/<step>.log. (exit status, output); Stop unless the status is in good. |
-| 81 | `Night.git` | A git command's output; Stop with its error unless its exit status is in good. |
-| 89 | `Night.clone` | Step 1: a new clone of DigRepo's committed main. |
-| 100 | `Night.usable_sources` | The sources whose repository is on its main branch: an open iteration must not be published. |
-| 111 | `Night.sync` | Step 2: sync/sync.py in the clone. Cells that are new to DigRepo wait for the designer; the rest goes on. |
-| 131 | `Night.snapshot` | Step 3: (the snapshot of the clone's files, whether it is new). Its parent is the last snapshot. |
-| 141 | `Night.check_secrets` | Step 4: Stop if the snapshot, or the history that is pushed with it, holds something secret. |
-| 152 | `Night.test` | Step 5: all tests, in another new clone that holds only the snapshot, as a user of GitHub gets it. |
-| 164 | `Night.on_github` | The commit GitHub has now ('' for an empty repository). |
-| 168 | `Night.push` | Step 6: the snapshot goes to GitHub, never with force, and never DigRepo's main. |
-| 173 | `Night.update_main` | Step 7: DigRepo's main gets the sync's commit, if nothing has happened there meanwhile. Never a Stop. |
-| 187 | `Night.tidy` | Delete the oldest run folders, made by this program, beyond `keep`. |
-| 194 | `Night.quick_steps` | --quick: steps 1, 3, 4 and 6 only; the first line of the result. |
-| 211 | `Night.is_untested` | Whether --quick published this snapshot and no night has tested it yet. |
-| 215 | `Night.steps` | The whole job; the first line of the result. |
-| 234 | `Night.run` | All steps, result.txt, and a message on the screen if the designer is needed. The exit status. |
-| 254 | `Night.notify` | A message on the screen that stays until it is clicked. Without a screen: nothing. |
-| 263 | `show_status` | Print result.txt of the last run on the publishing machine. |
-| 276 | `main` | Reads the options, makes sure that only g22 publishes and that only one run goes at a time, and starts the run. |
+| 36 | `Stop` | A step failed: nothing is published. |
+| 40 | `Night` | One run. root: DigRepo; sources: {name: folder} of the source repositories; publish: False for --try; quick: True for --quick; update: True for --update; accept_new: True for --accept-new. |
+| 57 | `Night.say` | Adds a line to result.txt and prints it. |
+| 62 | `Night.environment` | The environment of every command: Swift, Julia and Rust can be found, and git and ssh never ask for anything. |
+| 69 | `Night.command` | Run args in folder with its output in logs/<step>.log. (exit status, output); Stop unless the status is in good. |
+| 84 | `Night.git` | A git command's output; Stop with its error unless its exit status is in good. |
+| 92 | `Night.clone` | Step 1: a new clone of DigRepo's committed main. |
+| 103 | `Night.usable_sources` | The sources whose repository is on its main branch: an open iteration must not be published. |
+| 114 | `Night.sync` | Step 2: sync/sync.py in the clone. Cells that are new to DigRepo wait for the designer; the rest goes on. |
+| 137 | `Night.snapshot` | Step 3: (the snapshot of the clone's files, whether it is new). Its parent is the last snapshot. |
+| 147 | `Night.check_secrets` | Step 4: Stop if the snapshot, or the history that is pushed with it, holds something secret. |
+| 158 | `Night.test` | Step 5: all tests, in another new clone that holds only the snapshot, as a user of GitHub gets it. |
+| 170 | `Night.on_github` | The commit GitHub has now ('' for an empty repository). |
+| 174 | `Night.push` | Step 6: the snapshot goes to GitHub, never with force, and never DigRepo's main. |
+| 179 | `Night.update_main` | Step 7: DigRepo's main gets the sync's commit, if nothing has happened there meanwhile. Never a Stop. |
+| 193 | `Night.tidy` | Delete the oldest run folders, made by this program, beyond `keep`. |
+| 200 | `Night.quick_steps` | --quick: steps 1, 3, 4 and 6 only, with --update also 2 and 7; the first line of the result. |
+| 223 | `Night.is_untested` | Whether --quick published this snapshot and no night has tested it yet. |
+| 227 | `Night.steps` | The whole job; the first line of the result. |
+| 246 | `Night.run` | All steps, result.txt, and a message on the screen if the designer is needed. The exit status. |
+| 268 | `Night.notify` | A message on the screen that stays until it is clicked. Without a screen: nothing. |
+| 277 | `show_status` | Print result.txt of the last run on the publishing machine, and night.txt if the last night was another run. |
+| 293 | `main` | Reads the options, makes sure that only g22 publishes and that only one run goes at a time, and starts the run. |
 
 The document has no line-by-line part and no worked example with numbers: the program only runs other programs, in the order of section 1.
 
 ## 5. Checks of the program itself
 
 `tests/test_nightly.py` runs it on small made-up repositories, with a folder in place of GitHub: a change that is published, nothing new, a failed
-test, a refused sync, new cells, a source on another branch, secrets, GitHub out of reach, a foreign commit on GitHub, open work in DigRepo, `--quick`, and the
+test, a refused sync, new cells, a source on another branch, secrets, GitHub out of reach, a foreign commit on GitHub, open work in DigRepo, `--quick` with and without `--update`, and the
 deletion of old runs. It is one of DigRepo's own tests, so every sync runs it too.

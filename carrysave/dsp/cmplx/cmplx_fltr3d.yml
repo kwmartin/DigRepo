@@ -1,3 +1,5 @@
+# ONLY FOR INPUTS THAT ARE NOT NEGATIVE: XR/4 and XQ/4 are filled with zeros instead of the sign bit, so a negative XR or
+# XQ is read as input + 2^20. For inputs of both signs use CMPLX_FLTR_CORE3 (2026-12-26, CarrySave docs/future_work.md item 10).
 # CMPLX_FLTR3D: complex third-order filter core, the complex counterpart of Filter_3E with k = 1/4 and a complex
 # coefficient (c + jd) multiplying each register's input (CMPLX_REG2). Converted from the netlist of CMPLX_FLTR3B
 # (CarrySave tools/v2struct.py) with: CMPLX_REG1 -> CMPLX_REG2 (signed tables RC, QC [15:0][23:0] from two

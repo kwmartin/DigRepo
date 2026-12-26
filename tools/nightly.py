@@ -3,6 +3,8 @@
 
     vy tools/nightly.py            the whole job; the timer digrepo-nightly runs this at 03:11
     vy tools/nightly.py --quick    on g22: put DigRepo's last commit on GitHub now, without sync and without tests
+    vy tools/nightly.py --quick --update    the same, after copying what changed in the source repositories; still without tests
+                                   (tools/publish.py runs this; exit status 3: cells new to DigRepo were left out)
     vy tools/nightly.py --status   how the last run ended (from g23 too: it asks g22)
     vy tools/nightly.py --try      everything except publishing: GitHub and DigRepo stay as they are
 
@@ -37,11 +39,12 @@ class Stop(Exception):
 
 class Night:
   """One run. root: DigRepo; sources: {name: folder} of the source repositories; publish: False for --try;
-  quick: True for --quick."""
+  quick: True for --quick; update: True for --update; accept_new: True for --accept-new."""
 
-  def __init__(self, root: Path, sources: Path, cfg: dict, publish: bool, quick: bool = False):
+  def __init__(self, root: Path, sources: Path, cfg: dict, publish: bool, quick: bool = False, update: bool = False,
+               accept_new: bool = False):
     self.root, self.sources, self.cfg, self.publish = root, sources, cfg, publish
-    self.quick = quick
+    self.quick, self.update, self.accept_new = quick, update, accept_new
     self.text = cfg['texts']
     self.folder = root / cfg['folder']
     self.stamp = time.strftime('%Y-%m-%d_%H%M%S')
@@ -118,10 +121,13 @@ class Night:
     status, _ = self.command('sync_check', [*program, '--check', '--only', *names], clone, good=(0, 1))
     if status == 0:
       return self.say('up_to_date')
-    status, output = self.command('sync', [*program, '--only', *names], clone, good=(0, 3))
+    accept = ['--accept-new'] if self.accept_new else []
+    status, output = self.command('sync', [*program, *accept, '--only', *names], clone, good=(0, 3))
     if status == 3:                               # held: cells of a source with marks
       self.waiting = True
       self.say('held')
+      if self.update:
+        self.say('new_cells', cells=', '.join(l.split()[0] for l in output.splitlines() if l.startswith('    ')))
       names = [n for n in names if not manifest[n].get('marks')]
       if not names:
         return
@@ -192,20 +198,26 @@ class Night:
       shutil.rmtree(old, ignore_errors=True)
 
   def quick_steps(self) -> str:
-    """--quick: steps 1, 3, 4 and 6 only; the first line of the result."""
+    """--quick: steps 1, 3, 4 and 6 only, with --update also 2 and 7; the first line of the result."""
     changed = self.git(self.root, 'diff', '--name-only', 'HEAD').splitlines()
     if changed:
       self.say('not_committed', files=', '.join(changed[:5]) + (' ...' if len(changed) > 5 else ''))
     clone = self.clone()
+    if self.update:
+      self.sync(clone)
     new, is_new = self.snapshot(clone)
     short = new[:7]
     if not is_new and self.on_github() == new:
+      if self.update and self.publish:
+        self.update_main(clone)
       return setTmplt(self.text['nothing'], dict(new=short))
     self.check_secrets(clone, new)
     if not self.publish:
       return setTmplt(self.text['tried_quick'], dict(new=short))
     self.untested.write_text(new)                # before the push: if this run is cut off, the night tests once too often, not too seldom
     self.push(clone, new)
+    if self.update:
+      self.update_main(clone)
     return setTmplt(self.text['published_quick'], dict(new=short))
 
   def is_untested(self, new: str) -> bool:
@@ -245,11 +257,13 @@ class Night:
       machine=socket.gethostname(), lines='\n'.join(self.lines), logs=self.logs))
     (self.logs / 'result.txt').write_text(text)
     (self.folder / 'result.txt').write_text(text)
+    if self.publish and not self.quick:
+      (self.folder / 'night.txt').write_text(text)          # kept until the next night, whatever --quick does in the daytime
     print(result, flush=True)
-    if status or self.waiting:
+    if status or self.waiting and not self.update:
       self.notify(result)
     self.tidy()
-    return status
+    return 3 if self.waiting and self.update and not status else status
 
   def notify(self, result: str) -> None:
     """A message on the screen that stays until it is clicked. Without a screen: nothing."""
@@ -261,14 +275,17 @@ class Night:
 
 
 def show_status(cfg: dict) -> int:
-  """Print result.txt of the last run on the publishing machine."""
+  """Print result.txt of the last run on the publishing machine, and night.txt if the last night was another run."""
   file = ROOT / cfg['folder'] / 'result.txt'
+  night = file.with_name('night.txt')
   if socket.gethostname() != cfg['machine']:
-    r = subprocess.run(['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', cfg['machine'], 'cat', str(file)],
+    r = subprocess.run(['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', cfg['machine'], sys.executable, str(Path(__file__).resolve()), '--status'],
                        capture_output=True, text=True, stdin=subprocess.DEVNULL)
     text = r.stdout or r.stderr
   else:
     text = file.read_text() if file.is_file() else ''
+    if night.is_file() and night.read_text() != text:
+      text += cfg['texts']['last_night'] + night.read_text()
   print(text.strip() or setTmplt(cfg['texts']['no_result'], dict(file=file)))
   return 0 if text.startswith('OK') else 1
 
@@ -278,7 +295,11 @@ def main() -> int:
   ap.add_argument('--status', action='store_true', help='how the last run ended')
   ap.add_argument('--try', dest='attempt', action='store_true', help='everything except publishing')
   ap.add_argument('--quick', action='store_true', help='publish the last commit now, without sync and tests')
+  ap.add_argument('--update', action='store_true', help='with --quick: first copy what changed in the source repositories')
+  ap.add_argument('--accept-new', action='store_true', help='with --update: also copy cells that DigRepo does not have yet')
   a = ap.parse_args()
+  if a.update and not a.quick or a.accept_new and not a.update:
+    ap.error(CFG['texts']['options'])
   if a.status:
     return show_status(CFG)
   if not a.attempt and socket.gethostname() != CFG['machine']:
@@ -293,7 +314,7 @@ def main() -> int:
     except OSError:
       print(CFG['texts']['busy'])
       return 1
-    return Night(ROOT, Path(sources).expanduser(), CFG, not a.attempt, a.quick).run()
+    return Night(ROOT, Path(sources).expanduser(), CFG, not a.attempt, a.quick, a.update, a.accept_new).run()
 
 
 if __name__ == '__main__':

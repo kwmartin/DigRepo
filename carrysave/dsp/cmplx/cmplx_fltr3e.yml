@@ -1,3 +1,5 @@
+# ONLY FOR INPUTS THAT ARE NOT NEGATIVE: XR/4 and XQ/4 are filled with zeros instead of the sign bit, so a negative XR or
+# XQ is read as input + 2^20. For inputs of both signs use CMPLX_FLTR3E2 (2026-12-26, CarrySave docs/future_work.md item 10).
 # CMPLX_FLTR3E: the complex third-order filter with its coefficient tables: two KM_COEFF_GEN5 (RC = k*RCOEF,
 # QC = k*QCOEF, signed Q1.19, loaded on UPD) and the core CMPLX_FLTR3D. Replaces CMPLX_FLTR3C (KM_COEFF_GEN4 with
 # 21-bit unsigned coefficients and quadrant QDK). INIT clears the filter's registers, INITK the tables' load logic

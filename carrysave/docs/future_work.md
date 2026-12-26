@@ -185,7 +185,7 @@ get its own round of work later. What the designer asks for: **move blocks up an
 - SimLib generator: `sch_labels.py` writes `9*CKF[3],CKF[3],10*CKF[2]` instead of `10*CKF[3],10*CKF[2]`; `dsp_schematic.yml`
   `name_xy` still has the old place of @name (+40, 2.5), not (+15, 0) (`docs/procedures/xschem_drawing.md` item 9iv-b).
 
-## 10. CMPLX_FLTR3E and 3F: negative inputs are wrong; corrected cells built, timed and measured for power (designer, 2026-12-26)
+## 10. CMPLX_FLTR3E and 3F: negative inputs are wrong; corrected cells built (designer; DONE 2026-12-26)
 
 CMPLX_FLTR3D (core of CMPLX_FLTR3E) and CMPLX_FLTR3_COREF (core of CMPLX_FLTR3F) fill the input XR/4 and XQ/4 with zeros
 instead of the sign bit, so a negative input is read as input + 2^20. All simulators agree on it, because they follow the same
@@ -232,9 +232,13 @@ values, so their registers and adders switch differently: only the positive impu
 negative impulse: CMPLX_FLTR3E2 31804.9 uW, 442.4 ps; CMPLX_FLTR3F2 30730.6 uW, 418.7 ps (reports in `out/tp/cmplx_fltr3e2/`,
 `out/tp/cmplx_fltr3f2/`).
 
-Left to do:
+Frequency response (2026-12-26): FFT of 1024 periods of the impulse response divided by the impulse's value, largest gain in dB:
 
-1. The frequency response in `analysis/`, and the entries in `results/circuits.yaml`, `developments.yml`.
-2. Mark CMPLX_FLTR3D, 3E, 3F and 3_COREF "only for inputs that are not negative" (their netlists are copies of SimLib's).
+| Impulse XR | Filter | X0 | X1 | X2 | X3 |
+|---|---|---|---|---|---|
+| +262144 | CMPLX_FLTR3E, 3E2, 3F2 | 3.680 | 0.347 | 1.248 | 0.014 |
+| -262144 | CMPLX_FLTR3E2, 3F2 | 3.683 | 0.344 | 1.248 | 0.013 |
+| -262144 | CMPLX_FLTR3E (wrong) | 13.221 | 9.891 | 10.791 | 9.555 |
 
-**Done when:** the timing and power are recorded in `docs/results.md`.
+Plots and tables: `results/cmplx_fltr3e2/`, `results/cmplx_fltr3f2/` (`vy tools/analyze.py cmplx_fltr3e2`, `cmplx_fltr3f2`). The netlists
+CMPLX_FLTR3D, 3E, 3F and 3_COREF, here and in SimLib, begin with "ONLY FOR INPUTS THAT ARE NOT NEGATIVE" and name their replacement.

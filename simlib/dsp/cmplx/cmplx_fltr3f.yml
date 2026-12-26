@@ -1,3 +1,5 @@
+# ONLY FOR INPUTS THAT ARE NOT NEGATIVE: XR/4 and XQ/4 are filled with zeros instead of the sign bit, so a negative XR or
+# XQ is read as input + 2^20. For inputs of both signs use CMPLX_FLTR3F2 (2026-12-26, CarrySave docs/future_work.md item 10).
 # CMPLX_FLTR3F (designer, 2026-12-13): CMPLX_FLTR3E with the core CMPLX_FLTR3D replaced by CMPLX_FLTR3_COREF, whose
 # registers are the clock-gated KM_REXS20 (20 KM_DEX_4X2); pins, connections and bench protocol unchanged, so its
 # outputs equal CMPLX_FLTR3E's. Bench TST_CMPLX_FLTR3F. The text below is CMPLX_FLTR3E's, with the names changed.

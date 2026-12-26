@@ -480,6 +480,46 @@ Complex filter CMPLX_FLTR3F (clock-gated registers), bench TST_CMPLX_FLTR3F - ag
       --periods 0 --swift (timing_power.md rule 13); the power and timing comparison with CMPLX_FLTR3E is in
       docs/records/add_circuit_cmplx_fltr3f_2026-12-13.md.
 
+Complex filter CMPLX_FLTR3E2 (signed input), bench TST_CMPLX_FLTR3E2 - against CMPLX_FLTR3E:
+  - date: 2026-12-26
+    png: /home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr3e2/impulse.png
+    shows: >-
+      |FFT| of the impulse responses of X0 (blue), X1 (green), X2 (magenta), X3 (cyan) for a NEGATIVE impulse, XR = -262144, divided by
+      -262144: 0 dB = unity gain. Peaks within 0.004 dB of CMPLX_FLTR3E's for a positive impulse (results/cmplx_fltr3e/report.md).
+    simulated: >-
+      The cell CMPLX_FLTR3E2 (SimLib dsp/cmplx/cmplx_fltr3e2.yml) by Struct in its Swift port, 1030 periods. Command: vy tools/analyze.py cmplx_fltr3e2
+      (analysis/cmplx_fltr3e2.yaml).
+  - date: 2026-12-26
+    md: /home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr3e2/report.md
+    shows: 'The numbers of impulse.png in one table.'
+    simulated: 'The same Struct run.'
+  - date: 2026-12-26
+    yaml: /home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr3e2/register_activity.yaml
+    shows: "Each register's output changes per bit per clock over the bench's 1031 charged clocks, most active first (drawn in register_activity.html)."
+    simulated: >-
+      vy tools/tp_run.py SIMLIB/dsp/cmplx/cmplx_fltr3e2.yml SIMLIB/Testbenches/TST_CMPLX_FLTR3E2/VerilogSpecs/TST_CMPLX_FLTR3E2.yml --periods 0 --swift; the
+      comparison of power and timing with CMPLX_FLTR3E on the same inputs is in docs/future_work.md item 10.
+
+Complex filter CMPLX_FLTR3F2 (signed input), bench TST_CMPLX_FLTR3F2 - against CMPLX_FLTR3F:
+  - date: 2026-12-26
+    png: /home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr3f2/impulse.png
+    shows: >-
+      |FFT| of the impulse responses of X0 (blue), X1 (green), X2 (magenta), X3 (cyan) for a NEGATIVE impulse, XR = -262144, divided by
+      -262144: 0 dB = unity gain. Peaks within 0.004 dB of CMPLX_FLTR3F's for a positive impulse (results/cmplx_fltr3f/report.md).
+    simulated: >-
+      The cell CMPLX_FLTR3F2 (SimLib dsp/cmplx/cmplx_fltr3f2.yml) by Struct in its Swift port, 1030 periods. Command: vy tools/analyze.py cmplx_fltr3f2
+      (analysis/cmplx_fltr3f2.yaml).
+  - date: 2026-12-26
+    md: /home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr3f2/report.md
+    shows: 'The numbers of impulse.png in one table.'
+    simulated: 'The same Struct run.'
+  - date: 2026-12-26
+    yaml: /home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr3f2/register_activity.yaml
+    shows: "Each register's output changes per bit per clock over the bench's 1031 charged clocks, most active first (drawn in register_activity.html)."
+    simulated: >-
+      vy tools/tp_run.py SIMLIB/dsp/cmplx/cmplx_fltr3f2.yml SIMLIB/Testbenches/TST_CMPLX_FLTR3F2/VerilogSpecs/TST_CMPLX_FLTR3F2.yml --periods 0 --swift; the
+      comparison of power and timing with CMPLX_FLTR3F on the same inputs is in docs/future_work.md item 10.
+
 Two-stage sine and cosine generator (ACCUM5 + CORDIC5), bench TST_CORDIC3:
   - date: 2026-12-16
     yaml: /home/Dropbox/programming/Python/CarrySave/results/tst_cordic3/register_activity.yaml

@@ -1,3 +1,5 @@
+# ONLY FOR INPUTS THAT ARE NOT NEGATIVE: XR/4 and XQ/4 are filled with zeros instead of the sign bit, so a negative XR or
+# XQ is read as input + 2^20. For inputs of both signs use CMPLX_FLTR_CORE3F (2026-12-26, CarrySave docs/future_work.md item 10).
 # CMPLX_FLTR3_COREF (designer, 2026-12-13): CMPLX_FLTR3D with its four CMPLX_REG2 replaced by CMPLX_REGF
 # (clock-gated registers KM_REXS20); connections unchanged. The text below is CMPLX_FLTR3D's, with the names changed.
 # CMPLX_FLTR3_COREF: complex third-order filter core, the complex counterpart of Filter_3E with k = 1/4 and a complex

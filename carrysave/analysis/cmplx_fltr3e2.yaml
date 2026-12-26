@@ -1,0 +1,17 @@
+# Impulse response of CMPLX_FLTR3E2 (CMPLX_FLTR3E with the sign of XR/4, XQ/4 repeated; docs/procedures/analysis.md). The settings of
+# analysis/cmplx_fltr3e.yaml, except that the impulse is NEGATIVE, A = -2^18 = -262144 in XR for one period, then zeros: the
+# input the old filters calculate wrongly (docs/future_work.md item 10). h = output / A, so 0 dB = unity gain as before.
+# `source: struct` runs Struct of the cell YAML in its Swift port with the YAML's bench coefficients (RCOEF = 402769,
+# QCOEF = 335641 in Q1.19, c + jd = e^(+j*39.806 deg)); one UPD pulse; 3 periods of zeros; L = 1024 periods, as the
+# iVerilog bench TST_CMPLX_FLTR3E2 (2026-12-26, 0 mismatches against Struct).
+# One command: vy tools/analyze.py cmplx_fltr3e2   (--no-show: save the plot only)
+source: struct
+set: {preamble: [{UPD: 1}, {}, {}, {}]}
+yaml: dsp/cmplx/cmplx_fltr3e2.yml
+impulse: {values: {XR: -262144}, length: 1024, amplitude: -262144}
+signals:
+  - {name: X0, title: 'X0R + jX0Q', nets: [X0R, X0Q], start: 0, length: 1024}
+  - {name: X1, title: 'X1R + jX1Q', nets: [X1R, X1Q], start: 0, length: 1024}
+  - {name: X2, title: 'X2R + jX2Q', nets: [X2R, X2Q], start: 0, length: 1024}
+  - {name: X3, title: 'X3R + jX3Q', nets: [X3R, X3Q], start: 0, length: 1024}
+anal_functs: [-l, -80, 10]

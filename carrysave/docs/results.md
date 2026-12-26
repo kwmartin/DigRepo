@@ -15,17 +15,19 @@ One entry per circuit: how it was simulated, the headline result, and the full p
 | 7. CMPLX_FLTR3E: complex third-order filter with signed coefficient tables, impulse response | X0 ... X3 all peak at F = -0.1094 cycles per sample: X0 -5.0, X1 -15.2, X2 -8.7, X3 -15.2 dB (as CMPLX_FLTR3 within 0.001 dB). | `docs/procedures/analysis.md 1 (table row cmplx_fltr3e)` |
 | 8. CMPLX_FLTR3E in bench TST_CMPLX_FLTR3E: complex third-order filter, e^(+j*39.806 deg) - five-simulator chain, impulse response, timing and power | Mean power 26930.3 uW at 1000 ps since the wiring rule 0.6 x the input pins (2026-12-11, bf04f35; 31859.4 uW before), registers 3440.1, clock network 694.5 uW; periods 18-34 (old wiring rule): tp 52606.4 uW, iVerilog 44819.3 uW (dynamic +24 %, leakage +2.6 %); X3 peak +0.014 dB at F = 0.0928, -3 dB band 0.069 ... 0.151. | `docs/records/add_circuit_cmplx_fltr3e_2026-12-11.md` |
 | 9. CMPLX_FLTR3F in bench TST_CMPLX_FLTR3F: CMPLX_FLTR3E with self-clock-gated registers - five-simulator chain, timing and power against CMPLX_FLTR3E | Mean power 25801.9 uW against CMPLX_FLTR3E's 26930.3 uW at 1000 ps (-1128.5 uW, -4.2 %): registers 3440.1 -> 2491.5 uW (-27.6 %), clock network 694.5 -> 515.3 uW, combinational unchanged (22792.8 -> 22792.4); the gated flip-flops' registers change on 0.21-0.31 of the clocks per bit. Worst setup slack 474.659 -> 451.008 ps (the enable path: DEX_4X2's latest D 61.0 ps against DX_4X2's 83.3 ps). | `docs/records/add_circuit_cmplx_fltr3f_2026-12-13.md` |
-| 10. FILTER_3F: FILTER_3E with each k = c/2 made by a KM_CS_MULT4 multiplier (one shared KM_COEFF_GEN6 table) | c = 1/2 (k = 1/4): largest impulse-response error against the float filter 4.35 LSB (M4; M3 14.39, FILTER_3E 3.45); gain at F = 0 -0.0059 dB; -3 dB band 0 ... 0.0410 cycles per sample. | `docs/designs/filter_3e.md (section FILTER_3F)` |
-| 11. FILTER_3E, FILTER_3E_K8: third-order filter, coefficients 1/4 and 1/8 | DC gain, bit-accurate: +0.011 dB (k = 1/4), +0.018 dB (k = 1/8); -3 dB frequency 0.043 and 0.0215 of the sample rate. | `docs/designs/filter_3e.md` |
-| 12. Lookup-table multipliers: serial, parallel radix-16, carry-save accumulator, truncated Booth | Measured errors of each variant: docs/designs/lut_multiplier.md sections 3, 5. | `docs/designs/lut_multiplier.md` |
-| 13. KM_COEFF_MULT4 with signed coefficient, signed complex multiplier (architecture netlists) | arch/km_coeff_mult4_signed.yml: 200,042 cases, 0 failures (O - floor(C*SIG/2^16) = -3 ... 0); arch/km_complex_mult_signed.yml: 20,625 cases, 0 failures; structural cells: 0 mismatches. | `docs/designs/signed_coefficient.md; docs/procedures/flow.md 3.3` |
-| 14. CLA1 ... CLA24: generate-propagate adders, characterization | Delay, leakage and energy models of every width: docs/designs/adders.md. | `docs/designs/adders.md` |
-| 15. CMPLX_RSNTR1 in bench TST_CMPLX_RSNTR3 (N = 16): complex resonator - four-simulator chain, spectrum, timing and power | Mean energy 16063.293 fJ per period = 16063.293 uW (combinational 77.2 %, registers 18.6 %, clock network 4.2 %); spectrum: tone 262123 LSB (108.37 dB) at F = 1/16, image -136.43 dBc, SFDR 85.68 dB, SNR 84.20 dB. | `docs/records/add_circuit_cmplx_rsntr3_2026-12-10.md` |
-| 16. CSA16_A3: 16-bit three-input carry-save adder, the first timing and power validation circuit | No flip-flops (combinational), so its register activity table is empty. | `docs/procedures/timing_power.md` |
-| 17. CORDIC_R16: Cordic rotation in two stages (cell of 2026-12-16), bench TST_CORDIC_R16 | Final signed X, Y (21 bits) = Python model at all 2^20 phases. Power and shortest clock period: docs/cordic_evaluation.md. | `docs/radix16_model.md` |
-| 18. TST_CORDIC3: the two-stage sine and cosine generator (phase accumulator ACCUM5 + CORDIC5), 2026-12-16 | Shortest period 395.9 ps (rotation, stage 2). At 1000 ps: 10,097 uW with a random frequency word each clock (CORDIC_R16 7,470, the two tables 1,261, ACCUM5 782), 9,242 uW with a constant one. 252 flip-flops; worst setup slack 684.4 ps, worst hold slack 40.8 ps. | `docs/records/add_circuit_tst_cordic3_2026-12-16.md` |
-| 19. TST_CORDIC4: the 24-bit sine and cosine generator (CORDIC_24 = ACCUM6 + CORDIC6), 2026-12-17 | Largest spur -138.7 dBc, SNR 127.4 dB (20-bit TST_CORDIC3: -120.4, 114.2). Shortest period 395.6 ps (rotation, stage 2). At 1000 ps: 11,152 uW with a random frequency word each clock (TST_CORDIC3, same stimulus: 10,061), 11,509 uW at 0.12346 of the clock. 286 flip-flops; worst setup slack 681.1 ps, worst hold slack 35.5 ps. | `docs/records/add_circuit_tst_cordic4_2026-12-17.md` |
-| 20. CMPLX_FLTR5 in bench TST_CMPLX_FLTR5: complex fifth-order filter, signed self-refilling coefficient tables - five-simulator chain, impulse response, timing and power | Mean power 37,447.5 uW at 2500 ps (leakage 51,911.8 of 93,618.8 fJ per period, 55.4 %; combinational 33,710.4, registers 3,253.4, clock network 468.7 uW); impulse peaks X0 +3.51 dB at F = 0.0801, X3 +1.71 dB at F = 0.0479 cycles per sample. | `docs/records/add_circuit_cmplx_fltr5_2026-12-21.md` |
+| 10. CMPLX_FLTR3E2 in bench TST_CMPLX_FLTR3E2: CMPLX_FLTR3E corrected for negative inputs - impulse response, timing and power | Negative impulse: X0 peak +3.683 dB, X3 peak +0.013 dB, as the old filter with a positive one (+3.680, +0.014); the old filter with the negative impulse gives +13.22 and +9.56 dB. Mean power with the positive impulse 26935.3 uW against CMPLX_FLTR3E's 26930.3 uW; with the bench's negative impulse 31804.9 uW, worst setup slack 442.4 ps. | `docs/future_work.md` |
+| 11. CMPLX_FLTR3F2 in bench TST_CMPLX_FLTR3F2: CMPLX_FLTR3F corrected for negative inputs - impulse response, timing and power | Negative impulse: X0 peak +3.683 dB, X3 peak +0.013 dB, as the old filter with a positive one (+3.680, +0.014); the old filter with the negative impulse gives +13.22 and +9.56 dB. Mean power with the positive impulse 25806.8 uW against CMPLX_FLTR3F's 25801.9 uW; with the bench's negative impulse 30730.6 uW, worst setup slack 418.7 ps. | `docs/future_work.md` |
+| 12. FILTER_3F: FILTER_3E with each k = c/2 made by a KM_CS_MULT4 multiplier (one shared KM_COEFF_GEN6 table) | c = 1/2 (k = 1/4): largest impulse-response error against the float filter 4.35 LSB (M4; M3 14.39, FILTER_3E 3.45); gain at F = 0 -0.0059 dB; -3 dB band 0 ... 0.0410 cycles per sample. | `docs/designs/filter_3e.md (section FILTER_3F)` |
+| 13. FILTER_3E, FILTER_3E_K8: third-order filter, coefficients 1/4 and 1/8 | DC gain, bit-accurate: +0.011 dB (k = 1/4), +0.018 dB (k = 1/8); -3 dB frequency 0.043 and 0.0215 of the sample rate. | `docs/designs/filter_3e.md` |
+| 14. Lookup-table multipliers: serial, parallel radix-16, carry-save accumulator, truncated Booth | Measured errors of each variant: docs/designs/lut_multiplier.md sections 3, 5. | `docs/designs/lut_multiplier.md` |
+| 15. KM_COEFF_MULT4 with signed coefficient, signed complex multiplier (architecture netlists) | arch/km_coeff_mult4_signed.yml: 200,042 cases, 0 failures (O - floor(C*SIG/2^16) = -3 ... 0); arch/km_complex_mult_signed.yml: 20,625 cases, 0 failures; structural cells: 0 mismatches. | `docs/designs/signed_coefficient.md; docs/procedures/flow.md 3.3` |
+| 16. CLA1 ... CLA24: generate-propagate adders, characterization | Delay, leakage and energy models of every width: docs/designs/adders.md. | `docs/designs/adders.md` |
+| 17. CMPLX_RSNTR1 in bench TST_CMPLX_RSNTR3 (N = 16): complex resonator - four-simulator chain, spectrum, timing and power | Mean energy 16063.293 fJ per period = 16063.293 uW (combinational 77.2 %, registers 18.6 %, clock network 4.2 %); spectrum: tone 262123 LSB (108.37 dB) at F = 1/16, image -136.43 dBc, SFDR 85.68 dB, SNR 84.20 dB. | `docs/records/add_circuit_cmplx_rsntr3_2026-12-10.md` |
+| 18. CSA16_A3: 16-bit three-input carry-save adder, the first timing and power validation circuit | No flip-flops (combinational), so its register activity table is empty. | `docs/procedures/timing_power.md` |
+| 19. CORDIC_R16: Cordic rotation in two stages (cell of 2026-12-16), bench TST_CORDIC_R16 | Final signed X, Y (21 bits) = Python model at all 2^20 phases. Power and shortest clock period: docs/cordic_evaluation.md. | `docs/radix16_model.md` |
+| 20. TST_CORDIC3: the two-stage sine and cosine generator (phase accumulator ACCUM5 + CORDIC5), 2026-12-16 | Shortest period 395.9 ps (rotation, stage 2). At 1000 ps: 10,097 uW with a random frequency word each clock (CORDIC_R16 7,470, the two tables 1,261, ACCUM5 782), 9,242 uW with a constant one. 252 flip-flops; worst setup slack 684.4 ps, worst hold slack 40.8 ps. | `docs/records/add_circuit_tst_cordic3_2026-12-16.md` |
+| 21. TST_CORDIC4: the 24-bit sine and cosine generator (CORDIC_24 = ACCUM6 + CORDIC6), 2026-12-17 | Largest spur -138.7 dBc, SNR 127.4 dB (20-bit TST_CORDIC3: -120.4, 114.2). Shortest period 395.6 ps (rotation, stage 2). At 1000 ps: 11,152 uW with a random frequency word each clock (TST_CORDIC3, same stimulus: 10,061), 11,509 uW at 0.12346 of the clock. 286 flip-flops; worst setup slack 681.1 ps, worst hold slack 35.5 ps. | `docs/records/add_circuit_tst_cordic4_2026-12-17.md` |
+| 22. CMPLX_FLTR5 in bench TST_CMPLX_FLTR5: complex fifth-order filter, signed self-refilling coefficient tables - five-simulator chain, impulse response, timing and power | Mean power 37,447.5 uW at 2500 ps (leakage 51,911.8 of 93,618.8 fJ per period, 55.4 %; combinational 33,710.4, registers 3,253.4, clock network 468.7 uW); impulse peaks X0 +3.51 dB at F = 0.0801, X3 +1.71 dB at F = 0.0479 cycles per sample. | `docs/records/add_circuit_cmplx_fltr5_2026-12-21.md` |
 
 ## Circuits
 
@@ -197,7 +199,39 @@ One entry per circuit: how it was simulated, the headline result, and the full p
   - `/home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr3f/register_activity.yaml` — Each register's flip-flop output changes per bit per clock over the bench's 1031 charged clocks, most active first (X3R 0.313, X2Q 0.214, X1Q 0.213, X2R 0.212, X1R 0.208; drawn in register_activity.html): the gated flip-flops' internal clock runs on these fractions of the clocks. Equal to CMPLX_FLTR3E's (results/cmplx_fltr3e/register_activity.html).
 - **Re-run to see (not saved):** out/analysis/cmplx_fltr3f/ (the signal columns); the tp_run reports are in git (out/tp/cmplx_fltr3f/)
 
-### 10. FILTER_3F: FILTER_3E with each k = c/2 made by a KM_CS_MULT4 multiplier (one shared KM_COEFF_GEN6 table)
+### 10. CMPLX_FLTR3E2 in bench TST_CMPLX_FLTR3E2: CMPLX_FLTR3E corrected for negative inputs - impulse response, timing and power
+
+- **Python simulation:** Timing and power: `vy tools/tp_run.py SIMLIB/dsp/cmplx/cmplx_fltr3e2.yml SIMLIB/Testbenches/TST_CMPLX_FLTR3E2/VerilogSpecs/TST_CMPLX_FLTR3E2.yml --periods 0 --swift`. Impulse response: `vy tools/analyze.py cmplx_fltr3e2` (analysis/cmplx_fltr3e2.yaml). Functional: Struct in Python and Swift, 0 differences.
+- **iVerilog bench:** TST_CMPLX_FLTR3E2: 1032 periods of 1000 ps, impulse XR = -262144; iVerilog against Struct 8 words x 1024 periods, 0 mismatches.
+- **Result:** Negative impulse: X0 peak +3.683 dB, X3 peak +0.013 dB, as the old filter with a positive one (+3.680, +0.014); the old filter with the negative impulse gives +13.22 and +9.56 dB. Mean power with the positive impulse 26935.3 uW against CMPLX_FLTR3E's 26930.3 uW; with the bench's negative impulse 31804.9 uW, worst setup slack 442.4 ps.
+- **Details:** `docs/future_work.md`
+- **Plots and data:**
+  - `/home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr3e2/impulse.png`
+  - `/home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr3e2/report.md`
+  - `/home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr3e2/register_activity.html`
+  - `/home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr3e2/register_activity.yaml`
+  - `/home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr3e2/impulse.png` — |FFT| of the impulse responses of X0 (blue), X1 (green), X2 (magenta), X3 (cyan) for a NEGATIVE impulse, XR = -262144, divided by -262144: 0 dB = unity gain. Peaks within 0.004 dB of CMPLX_FLTR3E's for a positive impulse (results/cmplx_fltr3e/report.md).
+  - `/home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr3e2/report.md` — The numbers of impulse.png in one table.
+  - `/home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr3e2/register_activity.yaml` — Each register's output changes per bit per clock over the bench's 1031 charged clocks, most active first (drawn in register_activity.html).
+- **Re-run to see (not saved):** out/analysis/cmplx_fltr3e2/ (the signal columns); the tp_run reports are in git (out/tp/cmplx_fltr3e2/)
+
+### 11. CMPLX_FLTR3F2 in bench TST_CMPLX_FLTR3F2: CMPLX_FLTR3F corrected for negative inputs - impulse response, timing and power
+
+- **Python simulation:** Timing and power: `vy tools/tp_run.py SIMLIB/dsp/cmplx/cmplx_fltr3f2.yml SIMLIB/Testbenches/TST_CMPLX_FLTR3F2/VerilogSpecs/TST_CMPLX_FLTR3F2.yml --periods 0 --swift`. Impulse response: `vy tools/analyze.py cmplx_fltr3f2` (analysis/cmplx_fltr3f2.yaml). Functional: Struct in Python and Swift, 0 differences.
+- **iVerilog bench:** TST_CMPLX_FLTR3F2: 1032 periods of 1000 ps, impulse XR = -262144; iVerilog against Struct 8 words x 1024 periods, 0 mismatches.
+- **Result:** Negative impulse: X0 peak +3.683 dB, X3 peak +0.013 dB, as the old filter with a positive one (+3.680, +0.014); the old filter with the negative impulse gives +13.22 and +9.56 dB. Mean power with the positive impulse 25806.8 uW against CMPLX_FLTR3F's 25801.9 uW; with the bench's negative impulse 30730.6 uW, worst setup slack 418.7 ps.
+- **Details:** `docs/future_work.md`
+- **Plots and data:**
+  - `/home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr3f2/impulse.png`
+  - `/home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr3f2/report.md`
+  - `/home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr3f2/register_activity.html`
+  - `/home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr3f2/register_activity.yaml`
+  - `/home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr3f2/impulse.png` — |FFT| of the impulse responses of X0 (blue), X1 (green), X2 (magenta), X3 (cyan) for a NEGATIVE impulse, XR = -262144, divided by -262144: 0 dB = unity gain. Peaks within 0.004 dB of CMPLX_FLTR3F's for a positive impulse (results/cmplx_fltr3f/report.md).
+  - `/home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr3f2/report.md` — The numbers of impulse.png in one table.
+  - `/home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr3f2/register_activity.yaml` — Each register's output changes per bit per clock over the bench's 1031 charged clocks, most active first (drawn in register_activity.html).
+- **Re-run to see (not saved):** out/analysis/cmplx_fltr3f2/ (the signal columns); the tp_run reports are in git (out/tp/cmplx_fltr3f2/)
+
+### 12. FILTER_3F: FILTER_3E with each k = c/2 made by a KM_CS_MULT4 multiplier (one shared KM_COEFF_GEN6 table)
 
 - **Python simulation:** `vy models/filter_3/filter_3f_model.py` (route B of docs/procedures/python_sim.md; variants M3, M4), checked against Struct of SIMLIB/dsp/filters/filter_3f.yml by `vy models/filter_3/check_filter_3f.py` (1,512 periods, 0 differences).
 - **iVerilog bench:** TST_FILTER_3F: 4,746 pin bits, 0 differences; 1,005 vectors, 0 mismatches; shortest PER 800 ps (fails at 790 ps).
@@ -210,7 +244,7 @@ One entry per circuit: how it was simulated, the headline result, and the full p
   - `/home/Dropbox/programming/Python/CarrySave/results/filter_3f/TST_FILTER_3F.md` — Critical path of the bench TST_FILTER_3F: shortest clock period 758.3 ps (estimate), PER sweep passes at 800 ps, fails at 790 ps; a half-period path from the bench input X (applied at mid-period) through MLTX, ADD1A-C, CPA1 to R1.
 - **Re-run to see (not saved):** out/filter_3f/*_impulse.txt, out/analysis/filter_3f/OUT.txt
 
-### 11. FILTER_3E, FILTER_3E_K8: third-order filter, coefficients 1/4 and 1/8
+### 13. FILTER_3E, FILTER_3E_K8: third-order filter, coefficients 1/4 and 1/8
 
 - **Python simulation:** `vy dsp_sim.py dsp/filter_3e.yml` and `dsp/filter_3e_k8.yml` (route A of docs/procedures/python_sim.md).
 - **iVerilog bench:** —
@@ -221,7 +255,7 @@ One entry per circuit: how it was simulated, the headline result, and the full p
   - `/home/Dropbox/programming/Python/CarrySave/results/filter_3e/register_activity.yaml`
 - **Re-run to see (not saved):** out/filter_3e_impulse.txt, out/filter_3e_impulse_float.txt, out/filter_3e_k8_impulse*.txt; no plot saved
 
-### 12. Lookup-table multipliers: serial, parallel radix-16, carry-save accumulator, truncated Booth
+### 14. Lookup-table multipliers: serial, parallel radix-16, carry-save accumulator, truncated Booth
 
 - **Python simulation:** `vy lut_mult.py`, `radix16_mult.py`, `csacc_mult.py`, `booth_mult.py`, `km_coeff_mult4.py` (asserts against the exact product).
 - **iVerilog bench:** —
@@ -229,7 +263,7 @@ One entry per circuit: how it was simulated, the headline result, and the full p
 - **Details:** `docs/designs/lut_multiplier.md`
 - **Re-run to see (not saved):** console output only
 
-### 13. KM_COEFF_MULT4 with signed coefficient, signed complex multiplier (architecture netlists)
+### 15. KM_COEFF_MULT4 with signed coefficient, signed complex multiplier (architecture netlists)
 
 - **Python simulation:** `vy tools/km_signed_arch.py`, `vy tools/km_complex_arch.py`, `vy tools/km_struct_check.py`.
 - **iVerilog bench:** —
@@ -239,7 +273,7 @@ One entry per circuit: how it was simulated, the headline result, and the full p
   - `/home/Dropbox/programming/Python/CarrySave/docs/designs/km_coeff_mult4_signed.html`
   - `/home/Dropbox/programming/Python/CarrySave/docs/designs/km_complex_mult_signed.html`
 
-### 14. CLA1 ... CLA24: generate-propagate adders, characterization
+### 16. CLA1 ... CLA24: generate-propagate adders, characterization
 
 - **Python simulation:** `vy cla_char.py --step N` (N = 1 ... 10).
 - **iVerilog bench:** —
@@ -247,7 +281,7 @@ One entry per circuit: how it was simulated, the headline result, and the full p
 - **Details:** `docs/designs/adders.md`
 - **Re-run to see (not saved):** out/cla_models.yaml, out/cla_calibration.yaml
 
-### 15. CMPLX_RSNTR1 in bench TST_CMPLX_RSNTR3 (N = 16): complex resonator - four-simulator chain, spectrum, timing and power
+### 17. CMPLX_RSNTR1 in bench TST_CMPLX_RSNTR3 (N = 16): complex resonator - four-simulator chain, spectrum, timing and power
 
 - **Python simulation:** Timing and power: `vy tools/tp_run.py SIMLIB/dsp/cmplx/cmplx_rsntr1.yml SIMLIB/Testbenches/TST_CMPLX_RSNTR3/VerilogSpecs/TST_CMPLX_RSNTR3.yml` (Python TimedSim; `--swift` ArchTime; the Julia port compared by `vy tools/tp_jl_check.py ...`, docs/procedures/timing_power.md 3.3). Functional simulation: Struct (lib/arch_netlist.py), Swift ArchSim (`CARRYSAVE_SWIFT=check`), Julia ArchStruct (lib/julia_struct.py). Spectrum: `vy tools/analyze.py tst_cmplx_rsntr3 --no-show` (analysis/tst_cmplx_rsntr3.yaml). The whole run: plan ~/.claude/plans/circuit-addition-tst-cmplx-rsntr3.md.
 - **iVerilog bench:** TST_CMPLX_RSNTR3: 1048 periods of 1000 ps; the iVerilog record == Python == Swift == Julia (0 mismatches / 0 differences); F3 0 (rule 6 prints apart the power-up period and the period-17 async-load quirk, XR); outside 0; worst setup slack 331.151 ps, hold 45.104 ps - both positive.
@@ -259,7 +293,7 @@ One entry per circuit: how it was simulated, the headline result, and the full p
   - `/home/Dropbox/programming/Python/CarrySave/results/cmplx_rsntr3/X.png` — Spectrum of the output XR + jXQ of the complex resonator CMPLX_RSNTR1 in bench TST_CMPLX_RSNTR3 (N = 16 periods per oscillation): the remainder after the fitted tone is subtracted, with the tone drawn back in red (108.37 dB, 262123 LSB). Tone at F = 1/16 = 0.0625 cycles/sample (the search moved 5.97e-05 bins from the coefficient-derived value); image -136.43 dBc; DC 8.47 dB; largest other bin 22.69 dB (one bin below the tone, the product-rounding modulation); SFDR 85.68 dB; SNR 84.20 dB.
 - **Re-run to see (not saved):** out/analysis/tst_cmplx_rsntr3/ (the signal columns, the fit yml, the regenerated stimulus); the tp_run reports are in git (out/tp/cmplx_rsntr1/)
 
-### 16. CSA16_A3: 16-bit three-input carry-save adder, the first timing and power validation circuit
+### 18. CSA16_A3: 16-bit three-input carry-save adder, the first timing and power validation circuit
 
 - **Python simulation:** Timing and power: `vy tools/tp_run.py SIMLIB/dsp/km_signed/csa16_a3.yml SIMLIB/Testbenches/TST_CSA16_A3/VerilogSpecs/TST_CSA16_A3.yml --periods 0` (docs/procedures/timing_power.md).
 - **iVerilog bench:** —
@@ -270,14 +304,14 @@ One entry per circuit: how it was simulated, the headline result, and the full p
   - `/home/Dropbox/programming/Python/CarrySave/results/csa16_a3/register_activity.yaml`
 - **Re-run to see (not saved):** the tp_run reports are in git (out/tp/csa16_a3/)
 
-### 17. CORDIC_R16: Cordic rotation in two stages (cell of 2026-12-16), bench TST_CORDIC_R16
+### 19. CORDIC_R16: Cordic rotation in two stages (cell of 2026-12-16), bench TST_CORDIC_R16
 
 - **Python simulation:** `vy models/cordic/radix16_model.py`; netlist check `vy tools/cordic_struct_check.py r16`.
 - **iVerilog bench:** TST_CORDIC_R16 (`vy tools/arch_bench.py dsp/cordic/cordic_r16.yml SCRATCH --bench-only`): 2,000 vectors of ZP, REV, INVX, INVY, X0, Y0 (corners and random), 0 mismatches with Struct; 1,229 pin bits, 0 differences.
 - **Result:** Final signed X, Y (21 bits) = Python model at all 2^20 phases. Power and shortest clock period: docs/cordic_evaluation.md.
 - **Details:** `docs/radix16_model.md`
 
-### 18. TST_CORDIC3: the two-stage sine and cosine generator (phase accumulator ACCUM5 + CORDIC5), 2026-12-16
+### 20. TST_CORDIC3: the two-stage sine and cosine generator (phase accumulator ACCUM5 + CORDIC5), 2026-12-16
 
 - **Python simulation:** `models/cordic/radix16_model.py`, `run(P)`; netlist `dsp/ported/tst_cordic3/tst_cordic3.yml`, made from the drawing by `vy tools/port_bench.py TST_CORDIC3`. Timing and power: `vy tools/tp_run.py dsp/ported/tst_cordic3/tst_cordic3.yml out/cordic_timing/generator_random.yml --periods 0 --swift` (and generator_tone.yml).
 - **iVerilog bench:** TST_CORDIC3: 524 periods of 1000 ps, YAML netlist = iVerilog (0 differences). Against the Python model: 0 wrong of 4,029 phases in iVerilog, without and with the flip-flop delay; X and Y come 5 clocks after the phase ACM.
@@ -290,7 +324,7 @@ One entry per circuit: how it was simulated, the headline result, and the full p
   - `/home/Dropbox/programming/Python/CarrySave/docs/figures/net_cordic_spectra.png` — Output spectrum X + jY at output frequencies 0.01235, 0.12346 and 0.31416 x the clock frequency, three panels in one figure (also .pdf): largest spur -120.5, -120.6, -120.4 dBc, SNR 114.2 dB.
 - **Re-run to see (not saved):** the tp_run reports are in git (out/tp/tst_cordic3/)
 
-### 19. TST_CORDIC4: the 24-bit sine and cosine generator (CORDIC_24 = ACCUM6 + CORDIC6), 2026-12-17
+### 21. TST_CORDIC4: the 24-bit sine and cosine generator (CORDIC_24 = ACCUM6 + CORDIC6), 2026-12-17
 
 - **Python simulation:** `models/cordic/radix16b_model.py`, `run(acc)`; netlist `dsp/ported/tst_cordic4/tst_cordic4.yml`, made from the drawings by `vy tools/port_bench.py TST_CORDIC4`. Function, spectrum, timing, power: `vy tools/cordic24_check.py`; reports: `vy tools/tp_run.py dsp/ported/tst_cordic4/tst_cordic4.yml out/cordic_timing/generator24_random.yml --periods 0 --swift`.
 - **iVerilog bench:** TST_CORDIC4: 524 periods of 1000 ps, YAML netlist = iVerilog (0 differences). Against the Python model: 0 wrong of 4,993 clocks in iVerilog, without and with the flip-flop delay, and 0 of 19,993 for the netlist; X and Y come 5 clocks after the phase ACM.
@@ -303,7 +337,7 @@ One entry per circuit: how it was simulated, the headline result, and the full p
   - `/home/Dropbox/programming/Python/CarrySave/docs/figures/net_cordic24_spectra.png` — Output spectrum X + jY at output frequencies 0.01235, 0.12346 and 0.31416 x the clock frequency, three panels in one figure (also .pdf): largest spur -138.8, -138.8, -138.7 dBc, SNR 127.4, 127.5, 127.5 dB.
 - **Re-run to see (not saved):** the tp_run reports are in git (out/tp/tst_cordic4/)
 
-### 20. CMPLX_FLTR5 in bench TST_CMPLX_FLTR5: complex fifth-order filter, signed self-refilling coefficient tables - five-simulator chain, impulse response, timing and power
+### 22. CMPLX_FLTR5 in bench TST_CMPLX_FLTR5: complex fifth-order filter, signed self-refilling coefficient tables - five-simulator chain, impulse response, timing and power
 
 - **Python simulation:** Timing and power: `vy tools/tp_run.py dsp/cmplx/cmplx_fltr5.yml SIMLIB/Testbenches/TST_CMPLX_FLTR5/VerilogSpecs/TST_CMPLX_FLTR5.yml` (Python TimedSim; `--swift` ArchTime; `tools/tp_ports_check.py` the Julia, Rust and Swift ports). Functional: Struct, Swift ArchSim, Julia ArchStruct, Rust archsim_run. Impulse response: `vy tools/analyze.py cmplx_fltr5` (analysis/cmplx_fltr5.yaml).
 - **iVerilog bench:** TST_CMPLX_FLTR5: 1,066 periods of 2500 ps (the generated-bench convention; add_circuit.md section 0 prescribes 1000 ps, disclosed); iVerilog record == Python == Swift == Julia == Rust (12 words x 1,025 periods, 0 mismatches; every net 0 differences); timing/power F3 0, Julia/Rust/Swift 0 differences at relative 1e-9; worst setup slack 1,129.509 ps, hold 45.104 ps.

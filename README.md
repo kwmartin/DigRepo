@@ -155,6 +155,8 @@ std28_lib follows marks set in a window, which `sync/sync.py` opens when it is s
 branch marked Exclude is removed, and all other files of the copy are left as they are.
 `sync/selection.lock.yaml` (generated) records the cells included and the source commits.
 
+- **Publish today's work:** `vy tools/publish.py`, on g22 or g23 (`docs/publish.md`): copies every source and puts the result on GitHub.
+  The tests run at night (`docs/nightly.md`).
 - **Add a testbench:** mark it Include in the window, look at Dry-run, press Update. The window lists every
   file first and asks; then it copies, tests and commits, for std28_lib only.
 - **Sync all sources:** `sync/sync.py --dry-run`; cells DigRepo does not have yet are listed and held, and

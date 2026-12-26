@@ -48,6 +48,16 @@ The only times it needs you:
 | `TwosCmplt_Rust: tools/build_tools.py failed` (above it: `Rust tools out of date`, or cargo's error) | The Rust programs (`vcd_count` for *Count Power*, `vcd_filter` for the Waveform Viewer, `tp_rust` for *Arch Sim + Timing* with the Rust engine, `archsim_gen` and `archsim_run` for the Rust functional simulator) are older than their source on that machine. After `devsync --check` or `--dry-run`: type `devsync`, which builds them. After `devsync` itself: the build failed; tell Claude. |
 | `STOP: tell Claude` | Something devsync doesn't handle; nothing more was changed. |
 
+**To put the work on GitHub in DigRepo too, type one command instead of `devsync`**, on either machine (2026-12-26):
+
+```
+cd /home/Dropbox/IC_Design/DigRepo && vy tools/publish.py
+```
+
+It runs `devsync`, copies what changed into DigRepo and publishes it on g22 without tests, and runs `devsync` again so that both machines have
+DigRepo's new commit (DigRepo `docs/publish.md`). The tests run every night at 03:11 on g22; `vy tools/nightly.py --status` says how they ended.
+Claude finishes and commits all its work before asking for this, so that it is needed only once.
+
 **During a session** you work as before: commit when you like (or not; devsync commits what is left),
 start and reset iterations with `vy lib/iterate.py` in cnvrtViewDrw (starting one is optional: std28_lib
 edits made on main are asked about at the end, see the table), keep an iteration on g22 with

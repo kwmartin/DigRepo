@@ -44,6 +44,11 @@ texts:
   synced: 'sync: $last'
   up_to_date: 'sync: no copied file has changed in the source repositories'
   held: 'WAITING FOR YOU: std28_lib needs cells that DigRepo does not have yet. They were left out; the other repositories were updated. Press Update in the dependency window (vy sync/sync.py) to approve them.'
+  new_cells: 'new cells: $cells'
+  last_night: |
+
+    LAST NIGHT:
+  options: '--update needs --quick, and --accept-new needs --update'
   left_out: 'left out: $name is on branch $branch, not main'
   no_source: 'no source repository is on its main branch'
   secret: 'the snapshot holds something that must not be published: $what'
