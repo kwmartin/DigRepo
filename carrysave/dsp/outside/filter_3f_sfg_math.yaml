@@ -1,0 +1,93 @@
+# Signal-flow graph of FILTER_3F, view "math", made from /home/martin/IC_Design/Testbenches/NgSpice/SimLib/dsp/filters/filter_3f.yml by tools/struct_sfg.py.
+# `coeffs` and `figure` are rewritten at each run: do not edit them. `names` (which gain has which name) and `edits` are yours and are kept.
+netlist: /home/martin/IC_Design/Testbenches/NgSpice/SimLib/dsp/filters/filter_3f.yml
+coeffs: {}
+figure:
+  grid: 0.25
+  out: out/figures/filter_3f_sfg_math
+  doc_png: docs/figures/filter_3f_sfg_math.png
+  nodes:
+    MLTX: {type: mult, at: [14.0, 8], width: 24, frac: 4, takes: 24}
+    MLT1: {type: mult, at: [14.0, 32], width: 24, frac: 4, takes: 24}
+    MLT3: {type: mult, at: [14.0, 20], width: 24, frac: 4, takes: 24}
+    MLT4: {type: mult, at: [14.0, 44], width: 24, frac: 4, takes: 24}
+    ADD1C: {type: adder, at: [31.0, 20], width: 24, net: R1S, frac: 4}
+    R1_: {type: delay, at: [39.0, 20], width: 24, net: R1, label: R1}
+    ADD2C: {type: adder, at: [31.0, 32], width: 24, net: R2S, frac: 4}
+    R2_: {type: delay, at: [39.0, 32], width: 24, net: R2, label: R2}
+    ADD3B: {type: adder, at: [39.0, 8], width: 24, net: R3S, frac: 4}
+    R3_: {type: delay, at: [56.0, 8], width: 24, net: R3, label: R3}
+    ADD4C: {type: adder, at: [31.0, 44], width: 24, net: R4S, frac: 4}
+    R4_: {type: delay, at: [39.0, 44], width: 24, net: OUT, label: OUT}
+    X: {type: input, at: [2.0, 8], width: 24, net: X, label: X}
+    Out_OUT: {type: output, at: [51.0, 44], label: OUT, net: OUT}
+    Dot1: {type: dot, at: [18.0, 52]}
+    Dot2: {type: dot, at: [49.0, 44]}
+    Dot3: {type: dot, at: [27.0, 54]}
+    Dot4: {type: dot, at: [18.0, 8]}
+    Dot5: {type: dot, at: [21.0, 20]}
+    Dot6: {type: dot, at: [21.0, 28]}
+    Dot7: {type: dot, at: [35.0, 32]}
+    C_MLTX:
+      type: input
+      at: [14.0, 4]
+      label: k
+      label_side: above
+      coefficient: {net: COEFF, scale: 20}
+    C_MLT1:
+      type: input
+      at: [14.0, 28]
+      label: k
+      label_side: above
+      coefficient: {net: COEFF, scale: 20}
+    C_MLT3:
+      type: input
+      at: [14.0, 16]
+      label: k
+      label_side: above
+      coefficient: {net: COEFF, scale: 20}
+    C_MLT4:
+      type: input
+      at: [14.0, 40]
+      label: k
+      label_side: above
+      coefficient: {net: COEFF, scale: 20}
+  branches:
+  - {from: C_MLTX, to: MLTX}
+  - {from: C_MLT1, to: MLT1}
+  - {from: C_MLT3, to: MLT3}
+  - {from: C_MLT4, to: MLT4}
+  - {from: X, to: MLTX}
+  - {from: R1_, to: Dot1, via: [[46.0, 20], [46.0, 52]]}
+  - {from: Dot1, to: MLT1, via: [[7.0, 52], [7.0, 32]]}
+  - {from: Dot1, to: ADD1C, via: [[18.0, 24], [31.0, 24]]}
+  - {from: R3_, to: MLT3, via: [[63.0, 8], [63.0, 56], [4.0, 56], [4.0, 20]]}
+  - {from: R4_, to: Dot2}
+  - {from: Dot2, to: Dot3, via: [[49.0, 54]]}
+  - {from: Dot2, to: Out_OUT}
+  - {from: Dot3, to: MLT4, via: [[10.0, 54], [10.0, 44]]}
+  - {from: Dot3, to: ADD4C, via: [[27.0, 48], [31.0, 48]]}
+  - {from: MLTX, to: Dot4}
+  - {from: Dot4, to: ADD1C, via: [[18.0, 16], [31.0, 16]]}
+  - {from: Dot4, to: ADD3B}
+  - {from: MLT3, to: Dot5}
+  - {from: Dot5, to: Dot6}
+  - {from: Dot5, to: ADD1C, sign: '-'}
+  - {from: Dot6, to: ADD4C, via: [[21.0, 40], [31.0, 40]]}
+  - {from: Dot6, to: ADD2C, via: [[31.0, 28]], sign: '-'}
+  - {from: ADD1C, to: R1_}
+  - {from: MLT1, to: ADD2C}
+  - {from: R2_, to: ADD2C, via: [[43.0, 32], [43.0, 50], [24.0, 50], [24.0, 36], [31.0, 36]]}
+  - {from: ADD2C, to: Dot7}
+  - {from: Dot7, to: ADD3B, via: [[35.0, 12], [39.0, 12]]}
+  - {from: Dot7, to: R2_}
+  - {from: ADD3B, to: R3_}
+  - {from: MLT4, to: ADD4C, sign: '-'}
+  - {from: ADD4C, to: R4_}
+start:
+  clear: INITK
+  fill: 16
+  load: INIT
+  values: {}
+names: {}
+edits: {}

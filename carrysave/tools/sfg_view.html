@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>$title</title>
+<style>
+  html, body { margin: 0; height: 100%; font: 14px sans-serif; color: #222; background: #fff; }
+  body { display: flex; flex-direction: column; }
+  header, footer { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 10px; background: #f1f1ee; }
+  header b { font-size: 16px; }
+  footer { height: 62px; flex: none; overflow: auto; align-content: flex-start; }   /* always the same height: the drawing must not move at a click */
+  button { font: inherit; padding: 3px 9px; border: 1px solid #999; border-radius: 4px; background: #fff; cursor: pointer; }
+  button[aria-pressed=true] { background: #333; color: #fff; }
+  input { font: inherit; padding: 3px 6px; width: 13em; }
+  #help { color: #555; }
+  #warn { color: #b00000; font-weight: bold; width: 100%; }
+  #warn:empty { display: none; }
+  #stage { flex: 1; min-height: 0; overflow: hidden; }
+  svg { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  .hit { fill: none; stroke: transparent; stroke-width: $hit; pointer-events: stroke; cursor: pointer; }
+  .area { fill: transparent; stroke: none; pointer-events: fill; cursor: pointer; }
+  .wire { fill: none; stroke: $colour; stroke-width: max($mark, var(--least, 0px)); stroke-opacity: .6; pointer-events: none; stroke-linejoin: round; }
+  .text { fill: $colour; fill-opacity: .35; pointer-events: none; }
+  .cell { fill: transparent; stroke: none; pointer-events: fill; cursor: zoom-in; }
+  .chosen { fill: $colour; fill-opacity: .12; stroke: $colour; stroke-width: max(.05px, var(--least, 0px) / 2); pointer-events: none; }
+  #path button { border: 0; background: none; color: #0645ad; padding: 3px 2px; }
+  #path button:last-child { color: #222; font-weight: bold; font-size: 16px; cursor: default; }
+  #about { padding: 20px 28px; overflow: auto; height: 100%; box-sizing: border-box; font-size: 16px; line-height: 1.5; }
+  #about table { border-collapse: collapse; margin: 14px 0; }
+  #about td, #about th { border: 1px solid #bbb; padding: 3px 12px; text-align: center; }
+  #about tr.on td { background: $colour; background: color-mix(in srgb, $colour 35%, white); }
+  .off { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <span id="path"></span><span id="tabs"></span>
+  <span id="tools"><input id="find" list="names" placeholder="$search" aria-label="$search"><datalist id="names"></datalist>
+  <button id="signal">$signal</button><button id="all">$all</button></span>
+  <span id="help">$help</span><span id="warn"></span>
+</header>
+<div id="stage"></div>
+<footer id="status"></footer>
+<script type="application/json" id="data">$data</script>
+<script>
+'use strict';
+const DATA = JSON.parse(document.getElementById('data').textContent), NS = 'http://www.w3.org/2000/svg';
+const byId = id => document.getElementById(id);
+const WORDS = DATA.words, kept = new Map();             // kept: what was seen and marked at each place that was left
+let place = [], trail = [], cell, view, svg, marks, box, chosen = [], picked = null, press = null;   // chosen: the marked signals; trail: key and box of each cell on the way down
+
+function make(name, attrs, parent) {
+  const e = document.createElementNS(NS, name);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  parent.appendChild(e);
+  return e;
+}
+const line = pts => pts.map(p => p.join(',')).join(' ');
+const rect = b => ({x: b[0], y: b[1], width: b[2] - b[0], height: b[3] - b[1]});
+
+function show(v) {                                   // one drawing: the picture, then what can be clicked, then the marks
+  view = v;
+  byId('stage').textContent = '';
+  svg = make('svg', {}, byId('stage'));
+  make('image', {x: 0, y: 0, width: v.width, height: v.height, href: 'data:image/svg+xml;base64,' + v.picture}, svg);
+  marks = make('g', {id: 'marks'}, svg);
+  const hits = make('g', {id: 'hits'}, svg);
+  v.boxes.forEach((b, i) => make('rect', {...rect(b.box), class: 'cell', 'data-b': i}, hits));
+  v.areas.filter(a => a.element).forEach(a => make('rect', {...rect(a.box), class: 'area', 'data-s': a.signal}, hits));
+  v.wires.forEach(w => make('polyline', {points: line(w.points), class: 'hit', 'data-s': w.signal}, hits));
+  v.areas.filter(a => !a.element).forEach(a => make('rect', {...rect(a.box), class: 'area', 'data-s': a.signal}, hits));
+  byId('names').textContent = '';
+  for (const n of Object.keys(v.names).sort()) byId('names').appendChild(new Option(n, n));
+  for (const b of byId('tabs').children) b.setAttribute('aria-pressed', b.textContent === v.title);
+  byId('warn').textContent = v.warning;
+  svg.addEventListener('wheel', wheel, {passive: false});
+  svg.addEventListener('pointerdown', down);
+  svg.addEventListener('pointermove', move);
+  svg.addEventListener('pointerup', up);
+  svg.addEventListener('pointercancel', () => { press = null; });
+  svg.addEventListener('dblclick', open);
+  whole();
+  choose(chosen.filter(s => v.signals[s]));
+}
+
+function pick(i) {                                   // a cell's box: what it is, and a button that opens it
+  choose(chosen);
+  picked = i;
+  const b = view.boxes[i], k = document.createElement('button'), t = document.createElement('b'), about = DATA.cells[b.open].about;
+  const on = b.pins.filter(p => chosen.includes(p[1])).map(p => p[0] + ' = ' + p[2]);
+  make('rect', {...rect(b.box), class: 'chosen'}, marks);
+  t.textContent = b.name;
+  k.textContent = WORDS.open;
+  k.onclick = () => enter(i);
+  byId('status').replaceChildren(t, [b.cell + (about ? ': ' + about : ''), ...(b.count > 1 ? [many(b)] : []),
+    ...(on.length ? [fill(WORDS.marked, {pins: on.join(', ')})] : [])].join('; '), k);
+}
+const fill = (text, words) => text.replace(/[$$]{(\w+)}/g, (_, k) => words[k]);
+const many = b => fill(WORDS.many, b);
+const unique = a => [...new Set(a)];
+
+function choose(s) {                                 // marks a signal, or several (a list), or none (null)
+  chosen = s === null ? [] : [].concat(s); picked = null;
+  marks.textContent = '';
+  const status = byId('status');
+  status.textContent = chosen.length ? '' : WORDS.none;
+  document.body.dataset.chosen = chosen.join(' + ');
+  view.wires.filter(w => chosen.includes(w.signal)).forEach(w => make('polyline', {points: line(w.points), class: 'wire'}, marks));
+  view.areas.filter(a => chosen.includes(a.signal) && !a.element).forEach(a => make('rect', {...rect(a.box), class: 'text'}, marks));
+  chosen.forEach(tell);
+}
+
+function tell(s) {                                   // in the line at the bottom: a signal's names, what it is one level up, its pins
+  const status = byId('status'), above = trail[trail.length - 1]?.box;
+  const b = document.createElement('b');
+  b.textContent = view.signals[s].names.join(', ');
+  status.appendChild(b);
+  const texts = above ? unique(above.pins.filter(p => portsOf(view, [s]).includes(p[0])).map(p => p[2])) : [];
+  if (texts.length) {
+    const k = document.createElement('button');
+    k.className = 'up';
+    k.textContent = '↑ ' + fill(WORDS.up, {cell: DATA.cells[trail[trail.length - 2].key].name, text: texts.join(', ')});
+    k.onclick = () => { choose(s); location.hash = address(place.slice(0, -1)); };
+    status.appendChild(k);
+  }
+  for (const e of view.signals[s].ends) {            // a button for each pin: goes there
+    const k = document.createElement('button');
+    k.textContent = e.name;
+    k.onclick = () => { const w = Math.min(box.w, 24), h = w * box.h / box.w; look(e.at[0] - w / 2, e.at[1] - h / 2, w); };
+    status.appendChild(k);
+  }
+}
+
+function look(x, y, w) {                             // the part of the drawing that is seen, in cm
+  const r = svg.getBoundingClientRect();
+  box = {x, y, w, h: w * r.height / r.width};
+  svg.setAttribute('viewBox', [box.x, box.y, box.w, box.h].join(' '));
+  svg.style.setProperty('--least', 5 * w / r.width + 'px');   // a mark is at least 5 pixels wide on the screen
+}
+function around(x0, y0, x1, y1) {
+  const r = svg.getBoundingClientRect(), w = Math.max(x1 - x0, (y1 - y0) * r.width / r.height), h = w * r.height / r.width;
+  look((x0 + x1 - w) / 2, (y0 + y1 - h) / 2, w);
+}
+function whole() { around(0, 0, view.width, view.height); }
+function wholeSignal() {
+  if (!chosen.length) return whole();
+  const p = [...view.wires.filter(w => chosen.includes(w.signal)).flatMap(w => w.points),
+             ...view.areas.filter(a => chosen.includes(a.signal)).flatMap(a => [[a.box[0], a.box[1]], [a.box[2], a.box[3]]])];
+  const x = p.map(q => q[0]), y = p.map(q => q[1]);
+  around(Math.min(...x) - 1, Math.min(...y) - 1, Math.max(...x) + 1, Math.max(...y) + 1);
+}
+
+function wheel(e) {
+  e.preventDefault();
+  const r = svg.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+  const w = Math.min(Math.max(box.w * Math.exp(Math.sign(e.deltaY) * 0.18), 1), 4 * Math.max(view.width, view.height));
+  look(box.x + fx * (box.w - w), box.y + fy * (box.h - w * box.h / box.w), w);
+}
+function down(e) {
+  if (e.button) return;
+  press = {x: e.clientX, y: e.clientY, box: {...box}, on: e.target, moved: false};
+}
+function move(e) {
+  if (!press) return;
+  const dx = e.clientX - press.x, dy = e.clientY - press.y;
+  if (!press.moved && Math.hypot(dx, dy) < 4) return;
+  if (!press.moved) { press.moved = true; svg.setPointerCapture(e.pointerId); }
+  const k = press.box.w / svg.getBoundingClientRect().width;
+  look(press.box.x - dx * k, press.box.y - dy * k, press.box.w);
+}
+function up() {
+  if (press && !press.moved) {
+    if (press.on.dataset.b !== undefined) pick(+press.on.dataset.b); else choose(press.on.dataset.s ?? null);
+  }
+  press = null;
+}
+
+// ---- from cell to cell: the place is the list of instances from the circuit down, and stands in the address after # ----
+const address = p => '#' + p.map(encodeURIComponent).join('/');
+function enter(i) { location.hash = address([...place, view.boxes[i].name]); }
+function open(e) {                                   // a double-click
+  const on = document.elementsFromPoint(e.clientX, e.clientY).find(q => q.dataset.b !== undefined);
+  if (on) enter(+on.dataset.b);
+  else if (!view.boxes.length && press === null) byId('status').textContent = WORDS.flat;
+}
+
+// A signal from level to level: at a box's pin it goes on, inside, at the input or output with the pin's name. Only between drawings of cells and wires.
+const drawing = key => DATA.cells[key].views[0];
+const portsOf = (v, signals) => Object.keys(v.ports).filter(p => v.ports[p].some(s => signals.includes(s)));
+const pinsOf = (b, signals) => unique(b.pins.filter(p => signals.includes(p[1])).map(p => p[0]));
+const inside = (b, signals) => unique(pinsOf(b, signals).flatMap(p => drawing(b.open)?.ports[p] ?? []));
+const outside = (b, signals) => unique(b.pins.filter(p => p[1] !== null && portsOf(drawing(b.open), signals).includes(p[0])).map(p => p[1]));
+
+function followed(from, to) {                        // the marked signals, seen from another place on the same way down or up
+  const same = Math.min(from.length, to.length);
+  if (!view || view !== cell.views[0] || from.slice(0, same).some((q, i) => q.box?.name !== to[i].box?.name)) return [];
+  let signals = chosen;
+  for (let i = from.length - 1; i >= to.length; i--) signals = outside(from[i].box, signals);
+  for (let i = from.length; i < to.length; i++) {
+    if (!drawing(to[i].key)) return pinsOf(to[i].box, signals);      // a cell without a drawing: its pins
+    signals = inside(to[i].box, signals);
+  }
+  return signals;
+}
+
+function go() {                                      // shows the place in the address
+  const want = location.hash.slice(1).split('/').filter(Boolean).map(decodeURIComponent), old = place;
+  if (cell && view) kept.set(address(old), {title: view.title, box, chosen, picked});
+  const at = [DATA.cells[DATA.root].name];
+  const way = [{key: DATA.root, box: null}];
+  let key = DATA.root, last = null, lost = null;
+  for (const name of want.slice(1)) {
+    const b = DATA.cells[key].views.flatMap(v => v.boxes).find(q => q.name === name);
+    if (!b) { lost = name; break; }
+    at.push(name); key = b.open; last = b; way.push({key, box: b});
+  }
+  if (lost !== null || (want.length && want[0] !== at[0])) history.replaceState(null, '', address(at));
+  const signals = cell ? followed(trail, way) : [];
+  place = at; trail = way; cell = DATA.cells[key];
+  document.title = cell.name;
+  const path = byId('path');
+  path.textContent = '';
+  at.forEach((name, i) => {
+    const k = document.createElement('button');
+    k.textContent = name + (i && i === at.length - 1 ? ' (' + cell.name + ')' : '');
+    k.onclick = () => { if (i < place.length - 1) location.hash = address(at.slice(0, i + 1)); };
+    path.append(i ? ' › ' : '', k);
+  });
+  byId('tabs').textContent = '';
+  if (cell.views.length > 1) cell.views.forEach(v => {
+    const b = document.createElement('button');
+    b.textContent = v.title;
+    b.onclick = () => show(v);
+    byId('tabs').appendChild(b);
+  });
+  byId('tools').classList.toggle('off', !cell.views.length);
+  byId('help').classList.toggle('off', !cell.views.length);
+  chosen = []; press = null;
+  if (cell.views.length) {
+    const k = kept.get(address(at));
+    show(cell.views.find(v => k && !signals.length && v.title === k.title) ?? cell.views[0]);
+    if (k) {                                          // been here before: the same part of the drawing, and the same mark if no signal was followed
+      look(k.box.x, k.box.y, k.box.w);
+      if (!signals.length) { choose(k.chosen); if (k.picked !== null) pick(k.picked); }
+    }
+    if (signals.length) choose(signals);
+    if (last && last.count > 1 && !chosen.length && picked === null) byId('status').textContent = many(last);
+  } else text(last, signals);
+  if (lost !== null) byId('status').textContent = WORDS.lost + ': ' + lost;
+  document.body.dataset.place = at.join('/');
+}
+
+function text(b, on) {                                   // a cell without a drawing: what it does; on: its pins with a marked signal
+  view = svg = null;
+  const d = document.createElement('div'), t = cell.text, W = WORDS.pins;
+  d.id = 'about';
+  const add = (tag, words) => { const e = document.createElement(tag); e.textContent = words; d.appendChild(e); };
+  const table = rows => {
+    const e = document.createElement('table');
+    rows.forEach((r, i) => { const q = e.insertRow(); for (const c of r) { const k = document.createElement(i ? 'td' : 'th'); k.textContent = c; q.appendChild(k); } });
+    d.appendChild(e);
+  };
+  add('h2', cell.name + (cell.about ? ': ' + cell.about : ''));
+  add('p', cell.left ?? WORDS.builtin);
+  if (t) {
+    t.lines.forEach(s => add('div', s));
+    if (t.rows.length) table([t.head, ...t.rows]);
+    const above = p => b.pins.filter(q => q[0] === p).map(q => q[2]).join(', ');
+    table([[W.name, W.bits, W.dir, W.above], ...cell.pins.map(p => [p[0], p[1], W[p[2]], above(p[0])])]);
+    d.lastChild.querySelectorAll('tr').forEach(q => q.classList.toggle('on', on.includes(q.cells[0].textContent)));
+  }
+  byId('stage').replaceChildren(d);
+  byId('warn').textContent = '';
+  byId('status').textContent = b && b.count > 1 ? many(b) : '';
+  document.body.dataset.chosen = on.join(' + ');
+}
+
+function find() {
+  const text = byId('find').value.trim(), key = Object.keys(view.names).find(n => n.toLowerCase() === text.toLowerCase());
+  if (!text) return;
+  if (key === undefined) { choose(null); byId('status').textContent = WORDS.unknown + ': ' + text; return; }
+  choose(view.names[key]);
+  wholeSignal();
+}
+
+byId('find').addEventListener('change', find);
+byId('find').addEventListener('keydown', e => { if (e.key === 'Enter') find(); });
+byId('all').onclick = whole;
+byId('signal').onclick = wholeSignal;
+addEventListener('keydown', e => { if (e.key === 'Escape' && view) { byId('find').value = ''; byId('find').blur(); choose(null); } });
+addEventListener('resize', () => { if (view) look(box.x, box.y, box.w); });
+addEventListener('hashchange', go);
+go();
+</script>
+</body>
+</html>

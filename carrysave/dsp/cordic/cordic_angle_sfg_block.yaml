@@ -1,0 +1,659 @@
+# Signal-flow graph of CORDIC_ANGLE, view "block", made from dsp/cordic/cordic_angle.yml by tools/struct_sfg.py.
+# `coeffs` and `figure` are rewritten at each run: do not edit them. `names` (which gain has which name) and `edits` are yours and are kept.
+netlist: dsp/cordic/cordic_angle.yml
+coeffs: {}
+view: block
+left: {CPA.CO: unused, CPA.G: unused, CPA.P: unused, CPA.S.0: unused, CPA.S.1: unused, CPA.S.2: unused, CPA.S.3: unused, CPA.S.4: unused, CPA.S.5: unused, CPA.S.6: unused, CPA.S.7: unused, CPA.S.22: unused,
+  CPA.S.23: unused}
+figure:
+  grid: 0.25
+  out: out/figures/cordic_angle_sfg_block
+  nodes:
+    INVN:
+      type: block
+      at: [18.0, 33.0]
+      size: [10, 4]
+      label: INV4_1X1
+      label_at: [18.0, 32]
+      style: cells
+      name: INVN
+      ports: {IN_0: [left, 34, IN, 'ZP[12]'], OUT_0: [right, 34, OUT, NEG]}
+      expr: {OUT_0: ''}
+    XM_5_0:
+      type: block
+      at: [53.0, 50.0]
+      size: [14, 6]
+      label: EXOR1_2X1 ×6
+      label_at: [53.0, 48]
+      style: cells
+      name: XM[5:0]
+      ports: {A_0: [left, 50, A, 'ZP[11:6]'], B_0: [left, 52, B (all 6)], OUT_0: [right, 50, OUT, 'MU[5:0]']}
+      expr: {OUT_0: ''}
+    O01:
+      type: block
+      at: [89.0, 42.0]
+      size: [10, 6]
+      label: OR2_2X1
+      label_at: [89.0, 40]
+      style: cells
+      name: O01
+      ports: {A_0: [left, 42, A, 'MU[1]'], B_0: [left, 44, B, 'MU[0]'], OUT_0: [right, 42, OUT, M1O0]}
+      expr: {OUT_0: ''}
+    O414:
+      type: block
+      at: [123.0, 58.0]
+      size: [10, 6]
+      label: OR2_2X1
+      label_at: [123.0, 56]
+      style: cells
+      name: O414
+      ports: {A_0: [left, 58, A, 'MU[4]'], B_0: [left, 60, B], OUT_0: [right, 58, OUT, H46]}
+      expr: {OUT_0: ''}
+    A01:
+      type: block
+      at: [89.0, 70.0]
+      size: [10, 6]
+      label: AND2_2X1
+      label_at: [89.0, 68]
+      style: cells
+      name: A01
+      ports: {A_0: [left, 70, A, 'MU[1]'], B_0: [left, 72, B, 'MU[0]'], OUT_0: [right, 70, OUT, M1A0]}
+      expr: {OUT_0: ''}
+    A201:
+      type: block
+      at: [123.0, 50.0]
+      size: [10, 6]
+      label: AND2_2X1
+      label_at: [123.0, 48]
+      style: cells
+      name: A201
+      ports: {A_0: [left, 50, A, 'MU[2]'], B_0: [left, 52, B], OUT_0: [right, 50, OUT, G5]}
+      expr: {OUT_0: ''}
+    O012:
+      type: block
+      at: [89.0, 85.0]
+      size: [10, 8]
+      label: OR2_3X1
+      label_at: [89.0, 82]
+      style: cells
+      name: O012
+      ports: {A_0: [left, 84, A, 'MU[2]'], B_0: [left, 86, B, 'MU[1]'], C_0: [left, 88, C, 'MU[0]'], OUT_0: [right, 84, OUT, M2O0]}
+      expr: {OUT_0: ''}
+    O345:
+      type: block
+      at: [89.0, 51.0]
+      size: [10, 8]
+      label: OR2_3X1
+      label_at: [89.0, 48]
+      style: cells
+      name: O345
+      ports: {A_0: [left, 50, A, 'MU[5]'], B_0: [left, 52, B, 'MU[4]'], C_0: [left, 54, C, 'MU[3]'], OUT_0: [right, 50, OUT, GE8]}
+      expr: {OUT_0: ''}
+    O432:
+      type: block
+      at: [89.0, 23.0]
+      size: [10, 8]
+      label: OR2_3X1
+      label_at: [89.0, 20]
+      style: cells
+      name: O432
+      ports: {A_0: [left, 22, A, 'MU[4]'], B_0: [left, 24, B, 'MU[3]'], C_0: [left, 26, C, 'MU[2]'], OUT_0: [right, 22, OUT, GE4]}
+      expr: {OUT_0: ''}
+    OT1:
+      type: block
+      at: [151.0, 46.0]
+      size: [10, 6]
+      label: OR2_2X1
+      label_at: [151.0, 44]
+      style: cells
+      name: OT1
+      ports: {A_0: [left, 46, A], B_0: [left, 48, B], OUT_0: [right, 46, OUT, T1]}
+      expr: {OUT_0: ''}
+    OT3:
+      type: block
+      at: [151.0, 78.0]
+      size: [10, 6]
+      label: OR2_2X1
+      label_at: [151.0, 76]
+      style: cells
+      name: OT3
+      ports: {A_0: [left, 78, A, 'MU[5]'], B_0: [left, 80, B], OUT_0: [right, 78, OUT, T3U »]}
+      expr: {OUT_0: ''}
+    A32:
+      type: block
+      at: [123.0, 67.0]
+      size: [10, 8]
+      label: AND2_3X1
+      label_at: [123.0, 64]
+      style: cells
+      name: A32
+      ports: {A_0: [left, 66, A, 'MU[3]'], B_0: [left, 68, B, 'MU[2]'], C_0: [left, 70, C], OUT_0: [right, 66, OUT, G15]}
+      expr: {OUT_0: ''}
+    A43:
+      type: block
+      at: [123.0, 81.0]
+      size: [10, 8]
+      label: AND2_3X1
+      label_at: [123.0, 78]
+      style: cells
+      name: A43
+      ports: {A_0: [left, 80, A, 'MU[4]'], B_0: [left, 82, B, 'MU[3]'], C_0: [left, 84, C], OUT_0: [right, 80, OUT, G25]}
+      expr: {OUT_0: ''}
+    A321:
+      type: block
+      at: [89.0, 61.0]
+      size: [10, 8]
+      label: AND2_3X1
+      label_at: [89.0, 58]
+      style: cells
+      name: A321
+      ports: {A_0: [left, 60, A, 'MU[3]'], B_0: [left, 62, B, 'MU[2]'], C_0: [left, 64, C, 'MU[1]'], OUT_0: [right, 60, OUT, G14]}
+      expr: {OUT_0: ''}
+    OT2:
+      type: block
+      at: [151.0, 63.0]
+      size: [10, 8]
+      label: OR2_3X1
+      label_at: [151.0, 60]
+      style: cells
+      name: OT2
+      ports: {A_0: [left, 62, A, 'MU[5]'], B_0: [left, 64, B, 'MU[4]'], C_0: [left, 66, C], OUT_0: [right, 62, OUT, T2]}
+      expr: {OUT_0: ''}
+    AT4:
+      type: block
+      at: [123.0, 20.0]
+      size: [10, 6]
+      label: AND2_2X1
+      label_at: [123.0, 18]
+      style: cells
+      name: AT4
+      ports: {A_0: [left, 20, A, 'MU[5]'], B_0: [left, 22, B], OUT_0: [right, 20, OUT, T4]}
+      expr: {OUT_0: ''}
+    AT5:
+      type: block
+      at: [151.0, 54.0]
+      size: [10, 6]
+      label: AND2_2X1
+      label_at: [151.0, 52]
+      style: cells
+      name: AT5
+      ports: {A_0: [left, 54, A, 'MU[5]'], B_0: [left, 56, B], OUT_0: [right, 54, OUT, T5]}
+      expr: {OUT_0: ''}
+    AT6:
+      type: block
+      at: [89.0, 33.0]
+      size: [10, 8]
+      label: AND2_3X1
+      label_at: [89.0, 30]
+      style: cells
+      name: AT6
+      ports: {A_0: [left, 32, A, 'MU[5]'], B_0: [left, 34, B, 'MU[4]'], C_0: [left, 36, C, 'MU[3]'], OUT_0: [right, 32, OUT, T6 »]}
+      expr: {OUT_0: ''}
+    INT2:
+      type: block
+      at: [186.0, 61.0]
+      size: [10, 4]
+      label: INV2_1X1
+      label_at: [186.0, 60]
+      style: cells
+      name: INT2
+      ports: {IN_0: [left, 62, IN], OUT_0: [right, 62, OUT, T2N]}
+      expr: {OUT_0: ''}
+    INT3:
+      type: block
+      at: [186.0, 77.0]
+      size: [10, 4]
+      label: INV2_1X1
+      label_at: [186.0, 76]
+      style: cells
+      name: INT3
+      ports: {IN_0: [left, 78, IN], OUT_0: [right, 78, OUT, T3N]}
+      expr: {OUT_0: ''}
+    INT4:
+      type: block
+      at: [151.0, 19.0]
+      size: [10, 4]
+      label: INV2_1X1
+      label_at: [151.0, 18]
+      style: cells
+      name: INT4
+      ports: {IN_0: [left, 20, IN], OUT_0: [right, 20, OUT, T4N]}
+      expr: {OUT_0: ''}
+    INT6:
+      type: block
+      at: [123.0, 31.0]
+      size: [10, 4]
+      label: INV2_1X1
+      label_at: [123.0, 30]
+      style: cells
+      name: INT6
+      ports: {IN_0: [left, 32, IN], OUT_0: [right, 32, OUT, T6N]}
+      expr: {OUT_0: ''}
+    D1:
+      type: block
+      at: [222.0, 48.0]
+      size: [10, 6]
+      label: AND2_2X1
+      label_at: [222.0, 46]
+      style: cells
+      name: D1
+      ports: {A_0: [left, 48, A], B_0: [left, 50, B], OUT_0: [right, 48, OUT, SA1]}
+      expr: {OUT_0: ''}
+    D2:
+      type: block
+      at: [222.0, 80.0]
+      size: [10, 6]
+      label: AND2_2X1
+      label_at: [222.0, 78]
+      style: cells
+      name: D2
+      ports: {A_0: [left, 80, A], B_0: [left, 82, B], OUT_0: [right, 80, OUT, SA2]}
+      expr: {OUT_0: ''}
+    D3:
+      type: block
+      at: [186.0, 52.0]
+      size: [10, 6]
+      label: AND2_2X1
+      label_at: [186.0, 50]
+      style: cells
+      name: D3
+      ports: {A_0: [left, 52, A], B_0: [left, 54, B], OUT_0: [right, 52, OUT, P3]}
+      expr: {OUT_0: ''}
+    D5:
+      type: block
+      at: [186.0, 68.0]
+      size: [10, 6]
+      label: AND2_2X1
+      label_at: [186.0, 66]
+      style: cells
+      name: D5
+      ports: {A_0: [left, 68, A], B_0: [left, 70, B], OUT_0: [right, 68, OUT, P5]}
+      expr: {OUT_0: ''}
+    OSB1:
+      type: block
+      at: [222.0, 40.0]
+      size: [10, 6]
+      label: OR2_2X1
+      label_at: [222.0, 38]
+      style: cells
+      name: OSB1
+      ports: {A_0: [left, 40, A], B_0: [left, 42, B], OUT_0: [right, 40, OUT]}
+      expr: {OUT_0: ''}
+    OS1:
+      type: block
+      at: [251.0, 47.0]
+      size: [10, 8]
+      label: OR2_3X1
+      label_at: [251.0, 44]
+      style: cells
+      name: OS1
+      ports: {A_0: [left, 46, A], B_0: [left, 48, B], C_0: [left, 50, C], OUT_0: [right, 46, OUT, S1]}
+      expr: {OUT_0: ''}
+    OS4:
+      type: block
+      at: [251.0, 80.0]
+      size: [10, 6]
+      label: OR2_2X1
+      label_at: [251.0, 78]
+      style: cells
+      name: OS4
+      ports: {A_0: [left, 80, A], B_0: [left, 82, B, » T6], OUT_0: [right, 80, OUT]}
+      expr: {OUT_0: ''}
+    AS16:
+      type: block
+      at: [151.0, 28.0]
+      size: [10, 6]
+      label: AND2_2X1
+      label_at: [151.0, 26]
+      style: cells
+      name: AS16
+      ports: {A_0: [left, 28, A], B_0: [left, 30, B], OUT_0: [right, 28, OUT]}
+      expr: {OUT_0: ''}
+    XNA:
+      type: block
+      at: [18.0, 26.0]
+      size: [12, 6]
+      label: EXOR1_2X1
+      label_at: [18.0, 24]
+      style: cells
+      name: XNA
+      ports: {A_0: [left, 26, A, 'ZP[12]'], B_0: [left, 28, B], OUT_0: [right, 26, OUT, NAX »]}
+      expr: {OUT_0: ''}
+    XNB:
+      type: block
+      at: [186.0, 18.0]
+      size: [12, 6]
+      label: EXOR1_2X1
+      label_at: [186.0, 16]
+      style: cells
+      name: XNB
+      ports: {A_0: [left, 18, A, » NAX], B_0: [left, 20, B], OUT_0: [right, 18, OUT]}
+      expr: {OUT_0: ''}
+    AMS:
+      type: block
+      at: [186.0, 86.0]
+      size: [10, 6]
+      label: AND2_2X1
+      label_at: [186.0, 84]
+      style: cells
+      name: AMS
+      ports: {A_0: [left, 86, A], B_0: [left, 88, B, '» ZP[12]'], OUT_0: [right, 86, OUT, MSU »]}
+      expr: {OUT_0: ''}
+    XK1:
+      type: block
+      at: [222.0, 68.0]
+      size: [12, 6]
+      label: EXOR1_2X1
+      label_at: [222.0, 66]
+      style: cells
+      name: XK1
+      ports: {A_0: [left, 68, A], B_0: [left, 70, B], OUT_0: [right, 68, OUT, K1]}
+      expr: {OUT_0: ''}
+    XK2:
+      type: block
+      at: [222.0, 60.0]
+      size: [12, 6]
+      label: EXOR1_2X1
+      label_at: [222.0, 58]
+      style: cells
+      name: XK2
+      ports: {A_0: [left, 60, A, » T6], B_0: [left, 62, B], OUT_0: [right, 60, OUT, K2]}
+      expr: {OUT_0: ''}
+    XK13:
+      type: block
+      at: [270.0, 62.0]
+      size: [12, 6]
+      label: EXOR1_2X1
+      label_at: [270.0, 60]
+      style: cells
+      name: XK13
+      ports: {A_0: [left, 62, A], B_0: [left, 64, B], OUT_0: [right, 62, OUT, K13]}
+      expr: {OUT_0: ''}
+    CSA_A:
+      type: block
+      at: [18.0, 10.0]
+      size: [10, 18]
+      label: CSA24_A3
+      label_at: [18.0, 2]
+      style: cells
+      name: CSA_A
+      ports: {A_11: [left, 4, 'A[23:11]'], A_0: [left, 6, 'A[10:0]', '0', level], B_23: [left, 8, 'B[23]', '0', level], B_10: [left, 10, 'B[22:10]'], B_0: [left, 12, 'B[9:0]', '0', level], C_20: [left,
+          14, 'C[23:20]', '0', level], C_7: [left, 16, 'C[19:7]'], C_0: [left, 18, 'C[6:0]', '0', level], SUM_0: [right, 4, SUM, 'SA[24:0]'], CRY_0: [right, 6, CRY, 'CA[24:0]']}
+      expr: {SUM_0: '', CRY_0: ''}
+    CSA_B:
+      type: block
+      at: [53.0, 7.0]
+      size: [10, 12]
+      label: CSA24_A3
+      label_at: [53.0, 2]
+      style: cells
+      name: CSA_B
+      ports: {A_0: [left, 4, A, 'SA[23:0]'], B_0: [left, 6, B, 'CA[23:0]'], C_17: [left, 8, 'C[23:17]', '0', level], C_4: [left, 10, 'C[16:4]'], C_0: [left, 12, 'C[3:0]', '0', level], SUM_0: [right, 4,
+          SUM, 'SB[24:0]'], CRY_0: [right, 6, CRY, 'CB[24:0]']}
+      expr: {SUM_0: '', CRY_0: ''}
+    CSA_C:
+      type: block
+      at: [89.0, 8.0]
+      size: [10, 14]
+      label: CSA24_A3
+      label_at: [89.0, 2]
+      style: cells
+      name: CSA_C
+      ports: {A_0: [left, 4, A, 'SB[23:0]'], B_0: [left, 6, B, 'CB[23:0]'], C_17: [left, 8, 'C[23:17]', 7'b0011011, level], C_16: [left, 10, 'C[16]', 'ZP[12]'], C_12: [left, 12, 'C[15:12]', '4{NEG}'], C_0: [
+          left, 14, 'C[11:0]', 'ZP[11:0]'], SUM_0: [right, 4, SUM, 'SC[24:0] »'], CRY_0: [right, 6, CRY, 'CC[24:0] »']}
+      expr: {SUM_0: '', CRY_0: ''}
+    CSA_D:
+      type: block
+      at: [295.0, 63.0]
+      size: [10, 20]
+      label: CSA24_A3
+      label_at: [295.0, 54]
+      style: cells
+      name: CSA_D
+      ports: {A_0: [left, 56, A, '» SC[23:0]'], B_0: [left, 58, B, '» CC[23:0]'], C_22: [left, 60, 'C[23:22]', '0', level], C_21: [left, 62, 'C[21]'], C_11: [left, 64, 'C[20:11]', '» 10{MSU}'], C_10: [
+          left, 66, 'C[10]'], C_9: [left, 68, 'C[9]'], C_8: [left, 70, 'C[8]', » T3U], C_0: [left, 72, 'C[7:0]', 8'b10000000, level], SUM_0: [right, 56, SUM, 'SD[24:0]'], CRY_0: [right, 58, CRY, 'CD[24:0]']}
+      expr: {SUM_0: '', CRY_0: ''}
+    CPA:
+      type: block
+      at: [322.0, 57.0]
+      size: [8, 8]
+      label: CLA24
+      label_at: [322.0, 54]
+      style: cells
+      name: CPA
+      ports: {A_0: [left, 56, A, 'SD[23:0]'], B_0: [left, 58, B, 'CD[23:0]'], CI_0: [left, 60, CI, '0', level], S_8: [right, 56, 'S[21:8]']}
+      expr: {S_8: ''}
+    In_ZP: {type: input, at: [2.0, 20], label: 'ZP[12:0]', style: cells}
+    In_REV: {type: input, at: [2.0, 28], label: REV, style: cells}
+    Out_SA1_0: {type: output, at: [240.0, 54], label: SA1, style: cells}
+    Out_SA2_0: {type: output, at: [238.0, 84], label: SA2, style: cells}
+    Out_SA4_0: {type: output, at: [170.0, 72], label: SA4, style: cells}
+    Out_SB1_0: {type: output, at: [231.0, 40], label: SB1, style: cells}
+    Out_SB2_0: {type: output, at: [114.0, 34], label: SB2, style: cells}
+    Out_S1_0: {type: output, at: [264.0, 46], label: S1, style: cells}
+    Out_S4_0: {type: output, at: [264.0, 80], label: S4, style: cells}
+    Out_S16_0: {type: output, at: [176.0, 28], label: S16, style: cells}
+    Out_NAX_0: {type: output, at: [40.0, 26], label: NAX, style: cells}
+    Out_NBX_0: {type: output, at: [196.0, 18], label: NBX, style: cells}
+    Out_R_0: {type: output, at: [328.0, 56], label: 'R[13:0]', style: cells}
+    Tip1: {type: tip, at: [175.0, 88]}
+    Tip2: {type: tip, at: [284.0, 70]}
+    Tip3: {type: tip, at: [240.0, 82]}
+    Tip4: {type: tip, at: [210.0, 60]}
+    Tip5: {type: tip, at: [174.0, 18]}
+    Tip6: {type: tip, at: [282.0, 64]}
+    Tip7: {type: tip, at: [282.0, 56]}
+    Tip8: {type: tip, at: [282.0, 58]}
+    Tip9: {type: tip, at: [102.0, 4]}
+    Tip10: {type: tip, at: [102.0, 6]}
+    Dot1: {type: dot, at: [4.0, 20]}
+    Dot2: {type: dot, at: [4.0, 16]}
+    Dot3: {type: dot, at: [4.0, 26]}
+    Dot4: {type: dot, at: [36.0, 20]}
+    Dot5: {type: dot, at: [4.0, 10]}
+    Dot6: {type: dot, at: [70.0, 14]}
+    Dot7: {type: dot, at: [34.0, 34]}
+    Dot8: {type: dot, at: [74.0, 50]}
+    Dot9: {type: dot, at: [74.0, 44]}
+    Dot10: {type: dot, at: [74.0, 52]}
+    Dot11: {type: dot, at: [74.0, 42]}
+    Dot12: {type: dot, at: [74.0, 54]}
+    Dot13: {type: dot, at: [74.0, 36]}
+    Dot14: {type: dot, at: [74.0, 60]}
+    Dot15: {type: dot, at: [74.0, 34]}
+    Dot16: {type: dot, at: [74.0, 62]}
+    Dot17: {type: dot, at: [74.0, 32]}
+    Dot18: {type: dot, at: [74.0, 64]}
+    Dot19: {type: dot, at: [74.0, 26]}
+    Dot20: {type: dot, at: [74.0, 70]}
+    Dot21: {type: dot, at: [74.0, 24]}
+    Dot22: {type: dot, at: [74.0, 72]}
+    Dot23: {type: dot, at: [74.0, 74]}
+    Dot24: {type: dot, at: [74.0, 84]}
+    Dot25: {type: dot, at: [108.0, 74]}
+    Dot26: {type: dot, at: [74.0, 86]}
+    Dot27: {type: dot, at: [108.0, 68]}
+    Dot28: {type: dot, at: [108.0, 80]}
+    Dot29: {type: dot, at: [136.0, 74]}
+    Dot30: {type: dot, at: [108.0, 66]}
+    Dot31: {type: dot, at: [136.0, 64]}
+    Dot32: {type: dot, at: [108.0, 58]}
+    Dot33: {type: dot, at: [136.0, 62]}
+    Dot34: {type: dot, at: [108.0, 50]}
+    Dot35: {type: dot, at: [166.0, 62]}
+    Dot36: {type: dot, at: [164.0, 78]}
+    Dot37: {type: dot, at: [164.0, 72]}
+    Dot38: {type: dot, at: [136.0, 20]}
+    Dot39: {type: dot, at: [110.0, 32]}
+    Dot40: {type: dot, at: [172.0, 20]}
+    Dot41: {type: dot, at: [136.0, 32]}
+    Dot42: {type: dot, at: [200.0, 52]}
+    Dot43: {type: dot, at: [204.0, 68]}
+    Dot44: {type: dot, at: [204.0, 54]}
+    Dot45: {type: dot, at: [236.0, 48]}
+    Dot46: {type: dot, at: [234.0, 80]}
+    Dot47: {type: dot, at: [206.0, 86]}
+    Dot48: {type: dot, at: [206.0, 70]}
+    Dot49: {type: dot, at: [262.0, 46]}
+  branches:
+  - {from: Tip1, to: AMS.B_0}
+  - {from: Tip2, to: CSA_D.C_8}
+  - {from: Tip3, to: OS4.B_0}
+  - {from: Tip4, to: XK2.A_0}
+  - {from: Tip5, to: XNB.A_0}
+  - {from: Tip6, to: CSA_D.C_11}
+  - {from: Tip7, to: CSA_D.A_0}
+  - {from: Tip8, to: CSA_D.B_0}
+  - {from: CSA_C.SUM_0, to: Tip9}
+  - {from: CSA_C.CRY_0, to: Tip10}
+  - {from: In_ZP, to: Dot1}
+  - {from: Dot1, to: Dot2}
+  - {from: Dot1, to: Dot3}
+  - {from: Dot1, to: Dot4}
+  - {from: Dot2, to: Dot5}
+  - {from: Dot2, to: CSA_A.C_7}
+  - {from: Dot3, to: INVN.IN_0, via: [[4.0, 34]]}
+  - {from: Dot3, to: XNA.A_0}
+  - {from: Dot4, to: CSA_B.C_4, via: [[36.0, 10]]}
+  - {from: Dot4, to: XM_5_0.A_0, via: [[36.0, 50]]}
+  - {from: Dot4, to: Dot6, via: [[70.0, 20]]}
+  - {from: Dot5, to: CSA_A.A_11, via: [[4.0, 4]]}
+  - {from: Dot5, to: CSA_A.B_10}
+  - {from: Dot6, to: CSA_C.C_16, via: [[70.0, 10]]}
+  - {from: Dot6, to: CSA_C.C_0}
+  - {from: INVN.OUT_0, to: Dot7}
+  - {from: Dot7, to: XM_5_0.B_0, via: [[34.0, 52]]}
+  - {from: Dot7, to: CSA_C.C_12, via: [[72.0, 34], [72.0, 12]]}
+  - {from: XM_5_0.OUT_0, to: Dot8}
+  - {from: Dot8, to: Dot9}
+  - {from: Dot8, to: Dot10}
+  - {from: Dot8, to: O345.A_0}
+  - {from: Dot9, to: Dot11}
+  - {from: Dot9, to: O01.B_0}
+  - {from: Dot10, to: Dot12}
+  - {from: Dot10, to: O345.B_0}
+  - {from: Dot11, to: Dot13}
+  - {from: Dot11, to: O01.A_0}
+  - {from: Dot12, to: Dot14}
+  - {from: Dot12, to: O345.C_0}
+  - {from: Dot13, to: Dot15}
+  - {from: Dot13, to: AT6.C_0}
+  - {from: Dot14, to: Dot16}
+  - {from: Dot14, to: A321.A_0}
+  - {from: Dot15, to: Dot17}
+  - {from: Dot15, to: AT6.B_0}
+  - {from: Dot16, to: Dot18}
+  - {from: Dot16, to: A321.B_0}
+  - {from: Dot17, to: Dot19}
+  - {from: Dot17, to: AT6.A_0}
+  - {from: Dot18, to: Dot20}
+  - {from: Dot18, to: A321.C_0}
+  - {from: Dot19, to: Dot21}
+  - {from: Dot19, to: O432.C_0}
+  - {from: Dot20, to: Dot22}
+  - {from: Dot20, to: A01.A_0}
+  - {from: Dot21, to: O432.A_0, via: [[74.0, 22]]}
+  - {from: Dot21, to: O432.B_0}
+  - {from: Dot22, to: Dot23}
+  - {from: Dot22, to: A01.B_0}
+  - {from: Dot23, to: Dot24}
+  - {from: Dot23, to: Dot25}
+  - {from: Dot24, to: Dot26}
+  - {from: Dot24, to: O012.A_0}
+  - {from: Dot25, to: Dot27}
+  - {from: Dot25, to: Dot28}
+  - {from: Dot25, to: Dot29}
+  - {from: Dot26, to: O012.C_0, via: [[74.0, 88]]}
+  - {from: Dot26, to: O012.B_0}
+  - {from: Dot27, to: Dot30}
+  - {from: Dot27, to: A32.B_0}
+  - {from: Dot28, to: A43.B_0, via: [[108.0, 82]]}
+  - {from: Dot28, to: A43.A_0}
+  - {from: Dot29, to: Dot31}
+  - {from: Dot29, to: OT3.A_0, via: [[136.0, 78]]}
+  - {from: Dot30, to: Dot32}
+  - {from: Dot30, to: A32.A_0}
+  - {from: Dot31, to: Dot33}
+  - {from: Dot31, to: OT2.B_0}
+  - {from: Dot32, to: Dot34}
+  - {from: Dot32, to: O414.A_0}
+  - {from: Dot33, to: AT5.A_0, via: [[136.0, 54]]}
+  - {from: Dot33, to: OT2.A_0}
+  - {from: Dot34, to: AT4.A_0, via: [[108.0, 20]]}
+  - {from: Dot34, to: A201.A_0}
+  - {from: A321.OUT_0, to: O414.B_0}
+  - {from: O01.OUT_0, to: A201.B_0, via: [[106.0, 42], [106.0, 52]]}
+  - {from: O345.OUT_0, to: OT1.A_0, via: [[104.0, 50], [104.0, 44], [136.0, 44], [136.0, 46]]}
+  - {from: A201.OUT_0, to: OT1.B_0, via: [[136.0, 50], [136.0, 48]]}
+  - {from: A43.OUT_0, to: OT3.B_0}
+  - {from: A01.OUT_0, to: A32.C_0}
+  - {from: O012.OUT_0, to: A43.C_0}
+  - {from: A32.OUT_0, to: OT2.C_0}
+  - {from: O432.OUT_0, to: AT4.B_0}
+  - {from: O414.OUT_0, to: AT5.B_0, via: [[138.0, 58], [138.0, 56]]}
+  - {from: OT2.OUT_0, to: Dot35}
+  - {from: Dot35, to: D2.A_0, via: [[166.0, 80]]}
+  - {from: Dot35, to: INT2.IN_0}
+  - {from: OT3.OUT_0, to: Dot36}
+  - {from: Dot36, to: Dot37}
+  - {from: Dot36, to: AMS.A_0, via: [[164.0, 86]]}
+  - {from: Dot36, to: INT3.IN_0}
+  - {from: Dot37, to: D3.A_0, via: [[164.0, 52]]}
+  - {from: Dot37, to: Out_SA4_0}
+  - {from: AT4.OUT_0, to: Dot38}
+  - {from: Dot38, to: AS16.A_0, via: [[136.0, 28]]}
+  - {from: Dot38, to: INT4.IN_0}
+  - {from: AT6.OUT_0, to: Dot39}
+  - {from: Dot39, to: Out_SB2_0, via: [[110.0, 34]]}
+  - {from: Dot39, to: INT6.IN_0}
+  - {from: OT1.OUT_0, to: D1.A_0, via: [[202.0, 46], [202.0, 48]]}
+  - {from: INT2.OUT_0, to: D1.B_0, via: [[202.0, 62], [202.0, 50]]}
+  - {from: INT3.OUT_0, to: D2.B_0, via: [[208.0, 78], [208.0, 82]]}
+  - {from: INT4.OUT_0, to: Dot40}
+  - {from: Dot40, to: D3.B_0, via: [[172.0, 54]]}
+  - {from: Dot40, to: XNB.B_0}
+  - {from: AT5.OUT_0, to: D5.A_0, via: [[168.0, 54], [168.0, 68]]}
+  - {from: INT6.OUT_0, to: Dot41}
+  - {from: Dot41, to: AS16.B_0, via: [[136.0, 30]]}
+  - {from: Dot41, to: D5.B_0, via: [[170.0, 32], [170.0, 70]]}
+  - {from: D3.OUT_0, to: Dot42}
+  - {from: Dot42, to: OSB1.A_0, via: [[200.0, 40]]}
+  - {from: Dot42, to: OS1.B_0, via: [[238.0, 52], [238.0, 48]]}
+  - {from: D5.OUT_0, to: Dot43}
+  - {from: Dot43, to: Dot44}
+  - {from: Dot43, to: XK1.A_0}
+  - {from: Dot44, to: OSB1.B_0, via: [[204.0, 42]]}
+  - {from: Dot44, to: OS1.C_0, via: [[234.0, 54], [234.0, 50]]}
+  - {from: D1.OUT_0, to: Dot45}
+  - {from: Dot45, to: OS1.A_0, via: [[236.0, 46]]}
+  - {from: Dot45, to: Out_SA1_0, via: [[236.0, 54]]}
+  - {from: D2.OUT_0, to: Dot46}
+  - {from: Dot46, to: Out_SA2_0, via: [[234.0, 84]]}
+  - {from: Dot46, to: OS4.A_0}
+  - {from: In_REV, to: XNA.B_0}
+  - {from: XNA.OUT_0, to: Out_NAX_0}
+  - {from: AMS.OUT_0, to: Dot47}
+  - {from: Dot47, to: Dot48}
+  - {from: Dot47, to: XK13.B_0, via: [[262.0, 86], [262.0, 64]]}
+  - {from: Dot48, to: XK2.B_0, via: [[206.0, 62]]}
+  - {from: Dot48, to: XK1.B_0}
+  - {from: OS1.OUT_0, to: Dot49}
+  - {from: Dot49, to: XK13.A_0, via: [[262.0, 62]]}
+  - {from: Dot49, to: Out_S1_0}
+  - {from: CSA_A.SUM_0, to: CSA_B.A_0}
+  - {from: CSA_A.CRY_0, to: CSA_B.B_0}
+  - {from: CSA_B.SUM_0, to: CSA_C.A_0}
+  - {from: CSA_B.CRY_0, to: CSA_C.B_0}
+  - {from: XK13.OUT_0, to: CSA_D.C_21}
+  - {from: XK2.OUT_0, to: CSA_D.C_10, via: [[234.0, 60], [234.0, 66]]}
+  - {from: XK1.OUT_0, to: CSA_D.C_9}
+  - {from: CSA_D.SUM_0, to: CPA.A_0}
+  - {from: CSA_D.CRY_0, to: CPA.B_0}
+  - {from: OSB1.OUT_0, to: Out_SB1_0}
+  - {from: OS4.OUT_0, to: Out_S4_0}
+  - {from: AS16.OUT_0, to: Out_S16_0}
+  - {from: XNB.OUT_0, to: Out_NBX_0}
+  - {from: CPA.S_8, to: Out_R_0}
+  notes:
+  - {at: [0, 92], lines: [CORDIC_ANGLE, 'Not drawn: 25 buffers, unused outputs: CPA CO, CPA G, CPA P.', 'NAME » at an output goes to every pin marked » NAME, without a wire.']}
+edits: {}

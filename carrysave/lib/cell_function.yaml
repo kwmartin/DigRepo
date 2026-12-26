@@ -1,0 +1,47 @@
+# What the built-in cells do (the models of lib/arch_netlist.py: MODELS, SEQ), for people to read. Used by lib/cell_function.py.
+# The formulas are Python, calculated from the pins and compared with the models by `vy lib/cell_function.py`: a wrong one is reported.
+#   out:  {output pin: formula}; only the pins that the cell has are shown
+#   next: what the stored value Q becomes at the clock edge
+#   let:  a value used in the formulas
+#   n:    number of bits of the pin A
+#   signed: true: the input buses are signed numbers, so a result with one more bit repeats the sign
+table_bits: 5                    # a cell with at most this many input bits also gets its truth table
+instead: {SET_: ["0"], CI: [INC, "0"], S: [SL], ENBL: [E, "1"], LI: [D], OUT: [O], DAT_BS: [DATA]}   # a pin that a cell does not have: its other name, or the value it counts as
+outputs: {QP: "Q", QN: "~Q"}      # of a cell with `next`, if it gives no `out` of its own
+models:
+  csa_a3:    {signed: true, out: {SUM: "A ^ B ^ C", CRY: "(A & B | A & C | B & C) << 1"}, note: "SUM + CRY = A + B + C"}
+  csa_a2s1:  {signed: true, let: {c: "~C"}, out: {SUM: "A ^ B ^ c", CRY: "(A & B | A & c | B & c) << 1 | 1"}, note: "SUM + CRY = A + B − C"}
+  csa_a2s1e: {signed: true, let: {c: "~C if ENBL else -1"}, out: {SUM: "A ^ B ^ c", CRY: "(A & B | A & c | B & c) << 1 | 1"}, note: "SUM + CRY = A + B − C if ENBL is 1, A + B if it is 0"}
+  cla:       {out: {S: "(A + B + CI) % 2**n", CO: "(A + B + CI) >> n", G: "(A + B) >> n", P: "1 if (A | B) == 2**n - 1 else 0"}, note: "CO: carry out. G: a carry without CI. P: a carry in would be passed on."}
+  inc:       {out: {S: "(A + CI) % 2**n", CO: "(A + CI) >> n", PN: "0 if A == 2**n - 1 else 1"}, note: "CO: carry out."}
+  mux:       {out: {OUT: "D[S]"}, note: "D[S]: the entry of D with the number S, counted from 0."}
+  xor2:      {out: {OUT: "A ^ B"}}
+  xor3:      {out: {OUT: "A ^ B ^ C"}}
+  xnor2:     {out: {OUT: "~(A ^ B)"}}
+  nand2:     {out: {OUT: "~(A & B)"}}
+  nor2:      {out: {OUT: "~(A | B)"}}
+  maj3:      {out: {OUT: "A & B | A & C | B & C"}}
+  inv:       {out: {OUT: "~IN"}}
+  buf:       {out: {OUT: "IN"}}
+  tilo:      {out: {OUT: "0"}}
+  tihi:      {out: {OUT: "1"}}
+  dtct_zero: {out: {ZERO: "1 if D == 0 else 0"}}
+  se2diff:   {out: {OUTP: "IN if ENBL else 0", OUTN: "~IN if ENBL else 1"}}
+  dbuf:      {out: {QP: DP, QN: DN, OP: DP, "ON": DN}}
+  lut:       {}
+  dx:        {next: "D0 if INIT else D"}
+  regs:      {next: "SET_ if INIT else IN_"}
+  reg:       {next: "0 if INIT else D"}
+  rg:        {next: "0 if INIT else D"}
+  dr:        {next: "0 if R else D"}
+  der:       {next: "0 if R else D"}
+  ler:       {next: "D if R or L else Q"}
+  ter:       {next: "0 if R else Q ^ T"}
+  tdr:       {next: "0 if R else LI if L else Q ^ T"}
+  jk:        {next: "0 if R else ~K if Q else J"}
+  rec:       {next: "BS", out: {DAT_BS: "Q"}}
+words:
+  signs: {"^": xor, "&": and, "|": or, "~": "not ", "**": "^", "%": mod, "==": "=", "!=": ≠, "-": −}   # how the formulas are written for the reader
+  next: "At the falling edge of ${clock}, Q becomes ${value}"
+  at_once: "${pin} = 1 acts at once, without waiting for the clock."
+  signed: "${pins} are signed numbers; xor, and, or, not work bit by bit."

@@ -51,11 +51,12 @@ class Fig:
       x, y = d['xy']
       w, h = d['size'][0] * g, d['size'][1] * g
       d['box'] = (x - w / 2, y - h / 2, w, h)
-      for p, spec in d.get('ports', {}).items():   # port: [side, column (top/bottom) or row (left/right), label]
+      for p, spec in d.get('ports', {}).items():   # port: [side, column (top/bottom) or row (left/right), label, bits, 'level']
         side, at = spec[0], spec[1] * g
         xy = {'left': (x - w / 2, at), 'right': (x + w / 2, at), 'top': (at, y - h / 2), 'bottom': (at, y + h / 2)}[side]
         self.pins[f'{n}.{p}'] = {'type': 'pin', 'xy': xy, 'side': side, 'block': n, 'port': p,
-                                 'label': spec[2] if len(spec) > 2 else '', 'out': p in d.get('expr', {})}
+                                 'label': spec[2] if len(spec) > 2 else '', 'takes': spec[3] if len(spec) > 3 else '', 'level': len(spec) > 4,
+                                 'out': p in d.get('expr', {})}
     self.points = {**{n: d for n, d in self.nodes.items() if d['type'] != 'block'}, **self.pins}
     self.branches = f['branches']
     for b in self.branches:
@@ -70,7 +71,8 @@ class Fig:
     n = self.points[name]
     x, y = n['xy']
     r = {'adder': STYLE['adder']['diameter'] / 2, 'mult': STYLE['adder']['diameter'] / 2,
-         'delay': STYLE['delay']['size'] / 2, 'input': STYLE['input']['diameter'] / 2}.get(n['type'], 0)
+         'csa': STYLE['csa']['size'] / 2, 'cpa': STYLE['cpa']['size'] / 2,
+         'delay': STYLE['delay']['size'] / 2, 'input': look(n, 'input')['diameter'] / 2}.get(n['type'], 0)
     return x + r * d[0], y + r * d[1]
 
   def path(self, b):
@@ -80,6 +82,11 @@ class Fig:
     p[0] = self.edge(b['from'], unit(p[0], p[1]))
     p[-1] = self.edge(b['to'], unit(p[-1], p[-2]))
     return p
+
+
+def look(node, kind):
+  """The sizes of a node: STYLE[kind], or those of the node's `style:` (the block view's `cells`)."""
+  return STYLE[node.get('style', kind)]
 
 
 def unit(a, b):
@@ -94,6 +101,10 @@ class Pen:
 
   def __init__(self, ctx):
     self.ctx, self.drawn = ctx, []
+    self.handles = []                            # (input or output, box with its label): what sfg_edit can pick
+    self.labels = []                             # (('gain', branch number) or ('name', node), box): what sfg_edit can drag
+    self.texts = []                              # (input, output or block pin, box of a text beside it): what sfg_view can click
+    self.boxes = []                              # (shape or text, its name, (x0, y0, x1, y1)) for sfg_place.measures
     ctx.select_font_face(STYLE['font'], cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
     ctx.set_line_cap(cairo.LINE_CAP_BUTT)
     ctx.set_line_join(cairo.LINE_JOIN_MITER)
@@ -142,11 +153,12 @@ class Pen:
     c.rectangle(x0, y0, w, h); c.stroke()
     self.drawn.append(('block', (x0 + w / 2, y0 + h / 2)))
 
-  def wire(self, pts, arrow):
-    """Polyline; with `arrow`, it stops at the base of a filled triangle whose tip is the last point."""
-    a, c = STYLE['arrow'], self.ctx
+  def wire(self, pts, arrow, bold=False):
+    """Polyline; with `arrow`, it stops at the base of a filled triangle whose tip is the last point. bold: a complex signal."""
+    k = STYLE['complex'] if bold else STYLE
+    a, c = k['arrow'], self.ctx
     self.colour(STYLE['line_rgb'])
-    c.set_line_width(STYLE['wire'])
+    c.set_line_width(k['wire'])
     end = pts[-1]
     if arrow:                                    # shorten the last segment to the arrow's base
       ux, uy = unit(pts[-2], pts[-1])
@@ -163,15 +175,48 @@ class Pen:
       self.drawn.append(('arrow', end))
     self.drawn.append(('wire', pts[:-1] + [end]))   # the whole wire, up to the arrow's tip
 
-  def dot(self, x, y):
+  def pair(self, pts, arrow, bold=False):
+    """A sum/carry pair: one double line, with one arrow. bold: of a complex signal."""
+    k = STYLE['complex'] if bold else STYLE
+    a, c, h = k['arrow'], self.ctx, k['pair']['gap'] / 2
+    self.colour(STYLE['line_rgb'])
+    c.set_line_width(k['pair'].get('wire', k['wire']))
+    end = pts[-1]
+    line = list(pts)
+    if arrow:
+      ux, uy = unit(pts[-2], end)
+      line[-1] = (end[0] - ux * a['length'], end[1] - uy * a['length'])
+    ways = [unit(p, q) for p, q in zip(line, line[1:])]
+    for side in (h, -h):
+      for i, (x, y) in enumerate(line):          # each point moved sideways, at a corner by both directions' amounts
+        near = {(-w[1], w[0]) for w in ways[max(0, i - 1):i + 1]}
+        x, y = x + side * sum(n[0] for n in near), y + side * sum(n[1] for n in near)
+        c.line_to(x, y) if i else c.move_to(x, y)
+      c.stroke()
+    if arrow:
+      (bx, by), w = line[-1], a['width'] / 2
+      c.move_to(*end); c.line_to(bx - uy * w, by + ux * w); c.line_to(bx + uy * w, by - ux * w); c.close_path(); c.fill()
+      self.drawn.append(('arrow', end))
+    self.drawn.append(('wire', list(pts)))
+
+  def box(self, kind, x, y):
+    """Square box of a carry-save (csa) or carry-propagate (cpa) adder with its name inside."""
+    s, c = STYLE[kind], self.ctx
+    self.colour(STYLE['line_rgb'])
+    c.set_line_width(s['stroke'])
+    c.rectangle(x - s['size'] / 2, y - s['size'] / 2, s['size'], s['size']); c.stroke()
+    self.rich([(s['text'], 1, 0)], s['pt'], x, y)
+    self.drawn.append((kind, (x, y)))
+
+  def dot(self, x, y, bold=False):
     """Filled pick-off point."""
     self.colour(STYLE['line_rgb'])
-    self.ctx.new_sub_path(); self.ctx.arc(x, y, STYLE['dot']['diameter'] / 2, 0, 2 * math.pi); self.ctx.fill()
+    self.ctx.new_sub_path(); self.ctx.arc(x, y, (STYLE['complex'] if bold else STYLE)['dot']['diameter'] / 2, 0, 2 * math.pi); self.ctx.fill()
     self.drawn.append(('dot', (x, y)))
 
-  def terminal(self, x, y):
+  def terminal(self, x, y, diameter=None):
     """Open circle of the input."""
-    s, c = STYLE['input'], self.ctx
+    s, c = {**STYLE['input'], **({'diameter': diameter} if diameter else {})}, self.ctx
     self.colour(STYLE['line_rgb'])
     c.set_line_width(s['stroke'])
     c.new_sub_path(); c.arc(x, y, s['diameter'] / 2, 0, 2 * math.pi); c.stroke()
@@ -208,6 +253,7 @@ class Pen:
       c.move_to(ox + px, oy + dy)
       c.show_text(s)
     box = (ox + x0, oy + y0, ox + x1, oy + y1)
+    self.boxes.append(('text', ''.join(r[0] for r in runs), box))
     if record:
       self.drawn.append(('text', ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2), ''.join(r[0] for r in runs)))
     return box
@@ -244,10 +290,12 @@ def gain_runs(coeff, name):
 def draw(ctx, fig):
   """Every element of the figure on ctx (in cm). Returns the Pen (its `drawn` list)."""
   pen = Pen(ctx)
-  for b in fig.branches:
+  bold = {n for b in fig.branches if b.get('complex') for n in (b['from'], b['to'])}   # points on a complex signal
+  for ib, b in enumerate(fig.branches):
     pts = fig.path(b)
     to = fig.points[b['to']]
-    pen.wire(pts, arrow=to['type'] in ('adder', 'mult', 'delay', 'output') or (to['type'] == 'pin' and not to['out']))
+    (pen.pair if b.get('pair') else pen.wire)(pts, arrow=to['type'] in ('adder', 'mult', 'csa', 'cpa', 'delay', 'output') or (to['type'] == 'pin' and not to['out']),
+                                                    bold=b.get('complex', False))
     if b.get('gain'):
       if b.get('gain_at'):
         gx, gy = b['gain_at'][0] * fig.g, b['gain_at'][1] * fig.g
@@ -255,49 +303,90 @@ def draw(ctx, fig):
         segs = [(abs(q[0] - p[0]), p, q) for p, q in zip(pts, pts[1:]) if abs(q[1] - p[1]) < 1e-9]
         _, p, q = max(segs, key=lambda s: s[0])
         gx, gy = (p[0] + q[0]) / 2, p[1] - STYLE['label']['above']
-      pen.rich(gain_runs(fig.arch['coeffs'][b['gain']], b['gain']), STYLE['label']['pt'], gx, gy)
+      coeff = fig.arch['coeffs'][b['gain']]
+      if b.get('stack'):                         # 'k_{1} = 2^{−3}' on two lines, for a short wire
+        name, value = coeff['label'].split(' = ')
+        lo = pen.rich(markup('= ' + value), STYLE['label']['pt'], gx, gy)
+        hi = pen.rich(markup(name), STYLE['label']['pt'], gx, gy - STYLE['label']['line'])
+        pen.labels.append((('gain', ib), (min(lo[0], hi[0]), hi[1], max(lo[2], hi[2]), lo[3])))
+      else:
+        pen.labels.append((('gain', ib), pen.rich(gain_runs(coeff, b['gain']), STYLE['label']['pt'], gx, gy)))
     if b.get('sign') == '-':
       tx, ty = fig.points[b['to']]['xy']
       ux, uy = unit(pts[-2], pts[-1])             # direction the wire enters the adder
-      ox, oy = STYLE['minus']['offset']           # given for a wire entering from below (ux, uy) = (0, -1)
+      ox, oy = STYLE['csa' if to['type'] == 'csa' else 'minus'].get('minus') or STYLE['minus']['offset']   # given for a wire entering from below (ux, uy) = (0, -1)
+      if b.get('complex'):
+        ox -= STYLE['complex']['minus_out']      # clear of the larger arrow
       pen.minus(tx + ox * -uy + oy * -ux, ty + oy * -uy + ox * ux)
+    if b.get('half'):                             # only the sum or only the carry of a pair: S or C on the other side of the arrow
+      tx, ty = fig.points[b['to']]['xy']
+      ux, uy = unit(pts[-2], pts[-1])
+      ox, oy = STYLE['half']['offset']
+      pen.rich(markup(STYLE['half'][b['half']]), STYLE['half']['pt'], tx + ox * -uy + oy * -ux, ty + oy * -uy + ox * ux)
   for n, d in fig.nodes.items():
     x, y = d['xy']
     t = d['type']
+    r = {'adder': STYLE['adder']['diameter'], 'mult': STYLE['adder']['diameter'], 'delay': STYLE['delay']['size'],
+         'csa': STYLE['csa']['size'], 'cpa': STYLE['cpa']['size'],
+         'input': look(d, 'input')['diameter'], 'dot': STYLE['dot']['diameter']}.get(t, 0) / 2
+    if t != 'output':
+      bx = d.get('box', (x - r, y - r, 2 * r, 2 * r))
+      pen.boxes.append(('shape', n, (bx[0], bx[1], bx[0] + bx[2], bx[1] + bx[3])))
     if t == 'adder':
       pen.adder(x, y)
     elif t == 'mult':
       pen.mult(x, y)
     elif t == 'delay':
       pen.delay(x, y)
+      if d.get('label'):                         # the register's name, above its box
+        lx, ly = [k * fig.g for k in d['label_at']] if d.get('label_at') else (x, y - STYLE['delay']['label_up'])
+        pen.labels.append((('name', n), pen.rich(subscripted(d['label']), STYLE['delay']['label_pt'], lx, ly)))
+    elif t in ('csa', 'cpa'):
+      pen.box(t, x, y)
     elif t == 'dot':
-      pen.dot(x, y)
+      pen.dot(x, y, n in bold)
     elif t == 'input':
-      pen.terminal(x, y)
-      lab = markup(d['label']) if '{' in d['label'] else subscripted(d['label'])
-      r = STYLE['input']['diameter'] / 2 + STYLE['input']['label_gap']
+      s = look(d, 'input')
+      pt = s.get('end_pt', STYLE['label']['pt'])
+      pen.terminal(x, y, s['diameter'])
+      lab = [(d['label'], 1, 0)] if d.get('style') else markup(d['label']) if '{' in d['label'] else subscripted(d['label'])
+      r = s['diameter'] / 2 + s['label_gap']
       if d.get('label_side') == 'above':          # e.g. a row of control inputs too close for labels on the left
-        pen.rich(lab, STYLE['label']['pt'], x, y - r - STYLE['label']['pt'] / PT * 0.35)
+        box = pen.rich(lab, STYLE['label']['pt'], x, y - r - STYLE['label']['pt'] / PT * 0.35)
       else:
-        pen.rich(lab, STYLE['label']['pt'], x - r, y, 'right')
+        box = pen.rich(lab, pt, x - r, y, 'right')
+      r = s['diameter'] / 2
+      pen.handles.append((n, (min(box[0], x - r), min(box[1], y - r), max(box[2], x + r), max(box[3], y + r))))
     elif t == 'output':
-      pen.rich(subscripted(d['label']), STYLE['label']['pt'], x + STYLE['output']['label_gap'], y, 'left')
+      plain = d.get('style')                     # a net's name as it is, e.g. SA1, in the block view
+      box = pen.rich([(d['label'], 1, 0)] if plain else subscripted(d['label']), STYLE[plain]['end_pt'] if plain else STYLE['label']['pt'],
+                     x + STYLE['output']['label_gap'], y, 'left')
+      if d.get('takes'):                         # the bits it takes from its wire
+        pen.texts.append((n, pen.rich([(d['takes'], 1, 0)], STYLE[plain]['net_pt'], x - STYLE[plain]['net_gap'] - STYLE['arrow']['length'] / 2, y - STYLE[plain]['net_up'], 'right')))
+      pen.handles.append((n, (x - STYLE['arrow']['length'], box[1], box[2], box[3])))
     elif t == 'block':
       pen.block(*d['box'])
       lx, ly = (d['label_at'][0] * fig.g, d['label_at'][1] * fig.g) if d.get('label_at') else (x, y)
-      pen.rich(markup(d['label']), STYLE['block']['pt'], lx, ly)
-  s = STYLE['block']
+      pen.rich(markup(d['label']) if not d.get('style') else [(d['label'], 1, 0)], look(d, 'block')['pt'], lx, ly)
+      if d.get('name'):                          # the instance's name, above its box
+        pen.rich([(d['name'], 1, 0)], look(d, 'block')['name_pt'], x, d['box'][1] - look(d, 'block')['name_up'])
   for n, d in fig.pins.items():                  # pin labels, inside the block beside the pin
+    s = look(fig.nodes[d['block']], 'block')
+    if d['takes']:                               # the bits on its wire, or taken from it, outside the block
+      left = d['side'] == 'left'
+      pen.texts.append((n, pen.rich([(d['takes'], 1, 0)], s['net_pt'], d['xy'][0] + (-1 if left else 1) * s['net_gap'], d['xy'][1] - (0 if d['level'] else s['net_up']),
+                                    'right' if left else 'left')))
     if not d['label']:
       continue
     x, y = d['xy']
     run = markup(d['label'])
     if d['side'] == 'left':
-      pen.rich(run, s['pin_pt'], x + s['pin_gap'], y, 'left')
+      box = pen.rich(run, s['pin_pt'], x + s['pin_gap'], y, 'left')
     elif d['side'] == 'right':
-      pen.rich(run, s['pin_pt'], x - s['pin_gap'], y, 'right')
+      box = pen.rich(run, s['pin_pt'], x - s['pin_gap'], y, 'right')
     else:
-      pen.rich(run, s['pin_pt'], x, y + (s['pin_in'] if d['side'] == 'top' else -s['pin_in']))
+      box = pen.rich(run, s['pin_pt'], x, y + (s['pin_in'] if d['side'] == 'top' else -s['pin_in']))
+    pen.texts.append((n, box))
   if fig.f.get('values'):
     values_block(pen, fig)
   if fig.f.get('table'):
@@ -366,14 +455,19 @@ def table(pen, fig):
     c.set_line_width(lw); c.move_to(x0, y); c.line_to(x0 + W, y); c.stroke()
 
 
-def render(fig, out):
-  """The figure as out.pdf, out.svg and out.png, cropped to its ink plus the margin."""
+def page(fig):
+  """(pen, x, y, W, H) in points: the page that holds the drawing's ink plus the margin; (x, y) is its upper left corner in the drawing."""
   rec = cairo.RecordingSurface(cairo.CONTENT_COLOR_ALPHA, None)   # unbounded; records in points
   ctx = cairo.Context(rec); ctx.scale(PT, PT)
   pen = draw(ctx, fig)
   x, y, w, h = rec.ink_extents()                                  # bounding box of everything drawn, points
   m = STYLE['margin'] * PT
-  W, H = w + 2 * m, h + 2 * m
+  return pen, x - m, y - m, w + 2 * m, h + 2 * m
+
+
+def render(fig, out):
+  """The figure as out.pdf, out.svg and out.png, cropped to its ink plus the margin."""
+  pen, x, y, W, H = page(fig)
   out.parent.mkdir(parents=True, exist_ok=True)
 
   def on(surface, k=1.0):
@@ -381,7 +475,7 @@ def render(fig, out):
     c.scale(k, k)
     if STYLE.get('background'):                 # fill the page first, else it stays transparent
       c.set_source_rgb(*STYLE['background']); c.paint()
-    c.translate(m - x, m - y); c.scale(PT, PT)
+    c.translate(-x, -y); c.scale(PT, PT)
     draw(c, fig)
     return c
 
@@ -391,7 +485,7 @@ def render(fig, out):
       s.set_metadata(cairo.PDFMetadata.CREATE_DATE, '2026-01-01T00:00:00')
     on(s)
     s.finish()
-  k = STYLE['png_dpi'] / 72
+  k = min(STYLE['png_dpi'] / 72, STYLE['png_most'] / max(W, H))
   img = cairo.ImageSurface(cairo.FORMAT_ARGB32, math.ceil(W * k), math.ceil(H * k))
   on(img, k)
   img.write_to_png(str(out.with_suffix('.png')))
@@ -675,13 +769,24 @@ def main():
   arch = yaml.safe_load((ROOT / a.yaml).read_text() if not Path(a.yaml).is_absolute() else Path(a.yaml).read_text())
   if 'figure' not in arch:
     sys.exit(f'sfg_draw: {a.yaml} has no figure: section')
+  if arch.get('edits'):                        # the designer's changes, made with tools/sfg_edit.py
+    sys.path.insert(0, str(ROOT / 'lib'))
+    import sfg_edits
+    arch, unused = sfg_edits.applied(arch)
+    for k in unused:
+      print(f'sfg_draw: edit of {k}: not in the figure any more; kept, not used')
   if arch.get('decode_from'):                  # a table figure takes the decode of the figure it explains
     arch['decode'] = yaml.safe_load((ROOT / arch['decode_from']).read_text())['decode']
   fig = Fig(arch)
   out = ROOT / fig.f['out']
   pen = render(fig, out)
   ok = True
-  if a.check and not arch.get('operations'):
+  if a.check and (arch.get('netlist') or 'instances' in arch):   # drawn from a Struct netlist: against its simulation
+    sys.path.insert(0, str(ROOT / 'lib'))
+    import sfg_graph
+    from arch_netlist import Struct
+    ok &= sfg_graph.check(arch, Struct(ROOT / arch.get('netlist', a.yaml)))[0] == 0
+  elif a.check and not arch.get('operations'):
     tbl = fig.f.get('table', {})
     if tbl.get('assert'):                      # relations that must hold in every decode row (e.g. gates vs digit)
       env = ENV

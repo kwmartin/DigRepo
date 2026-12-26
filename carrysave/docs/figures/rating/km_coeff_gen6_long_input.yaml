@@ -1,0 +1,120 @@
+# A figure judged worse by the designer; kept to test lib/sfg_rate.py (cases in lib/sfg_rate.yaml).
+netlist: dsp/cmplx/km_coeff_gen6.yml
+view: block
+left: {S2DIFF.IN: clock, S2DIFF.E: clock, S2DIFF.OUTP: clock, S2DIFF.OUTN: clock, X4.INIT: reset, X4.CLK: clock, X1.INIT: reset, RG1.INIT: reset, RG0.CLK: clock, RG2.INIT: reset, RG3.INIT: reset, RG5.INIT: reset,
+  RG6.INIT: reset, RG7.INIT: reset, RG4.INIT: reset, RG9.INIT: reset, RG10.INIT: reset, RG11.INIT: reset, RG8.INIT: reset, RG13.INIT: reset, RG14.INIT: reset, RG15.INIT: reset, RG12.INIT: reset, D_0.R: reset,
+  D_0.CP: clock, D_0.CN: clock, D_1.R: reset, D_1.CP: clock, D_1.CN: clock, D_2.R: reset, D_2.CP: clock, D_2.CN: clock, D_3.R: reset, D_3.CP: clock, D_3.CN: clock, D_4.R: reset, D_4.CP: clock, D_4.CN: clock,
+  D_5.R: reset, D_5.CP: clock, D_5.CN: clock, D_6.R: reset, D_6.CP: clock, D_6.CN: clock, D_7.R: reset, D_7.CP: clock, D_7.CN: clock, X4.QP: unused, X4.QN: unused, CLA1.CO: unused, CLA1.G: unused, CLA1.P: unused,
+  D_0.QN: unused}
+figure:
+  nodes:
+    X4:
+      type: block
+      at: [10.0, 11.0]
+      size: [12, 4]
+      label: KM_DVDR4
+      label_at: [10.0, 10]
+      style: cells
+      name: X4
+      ports: {COUT_0: [right, 12, COUT, UPD]}
+      expr: {COUT_0: ''}
+    X1:
+      type: block
+      at: [31.0, 6.0]
+      size: [10, 6]
+      label: KM_RG20
+      label_at: [31.0, 4]
+      style: cells
+      name: X1
+      ports: {D_0: [left, 6, D], CLK_0: [left, 8, CLK], QP_0: [right, 6, QP, 'CF[19:0]']}
+      expr: {QP_0: ''}
+    CLA1:
+      type: block
+      at: [68.0, 6.0]
+      size: [8, 10]
+      label: CLA24
+      label_at: [68.0, 2]
+      style: cells
+      name: CLA1
+      ports: {A_20: [left, 4, 'A[23:20]', '4{CF[19]}'], A_0: [left, 6, 'A[19:0]'], B_0: [left, 8, B], CI_0: [left, 10, CI, '0', level], S_0: [right, 4, S, 'SUM[23:0]']}
+      expr: {S_0: ''}
+    RG0:
+      type: block
+      at: [98.0, 4.0]
+      size: [10, 6]
+      label: KM_RG24
+      label_at: [98.0, 2]
+      style: cells
+      name: RG0
+      ports: {D_0: [left, 4, D], INIT_0: [left, 6, INIT], QP_0: [right, 4, QP, 'RSUM[23:0]']}
+      expr: {QP_0: ''}
+    RG_15_1:
+      type: block
+      at: [98.0, 22.0]
+      size: [12, 10]
+      label: KM_RG24 ×15
+      label_at: [98.0, 18]
+      style: cells
+      name: RG[15:1]
+      ports: {D_0: [left, 20, D (all 15)], CLK_8: [left, 22, 'CLK[14:8]'], CLK_7: [left, 24, 'CLK[7]'], CLK_0: [left, 26, 'CLK[6:0]'], QP_0: [right, 20, QP]}
+      expr: {QP_0: ''}
+    D_0:
+      type: block
+      at: [68.0, 17.0]
+      size: [10, 4]
+      label: DER_4X2
+      label_at: [68.0, 16]
+      style: cells
+      name: D_0
+      ports: {D_0: [left, 18, D, 'PH[7]'], QP_0: [right, 18, QP, 'PH[8]']}
+      expr: {QP_0: ''}
+    D__7_1:
+      type: block
+      at: [68.0, 24.0]
+      size: [12, 6]
+      label: DER_4X2 ×7
+      label_at: [68.0, 22]
+      style: cells
+      name: D_[7:1]
+      ports: {D_1: [left, 24, 'D[6:1]', 'PH[14:9]'], D_0: [left, 26, 'D[0]'], QP_0: [right, 24, QP, 'PH[15:9]'], QN_0: [right, 26, QN, 'PH[7:1]']}
+      expr: {QP_0: '', QN_0: ''}
+    In_COEFF: {type: input, at: [2.0, 6], label: 'COEFF[19:0]', style: cells}
+    Out_UPD_0: {type: output, at: [116.0, 12], label: UPD, style: cells}
+    Out_C_24: {type: output, at: [116.0, 20], label: 'C[15:1]', style: cells}
+    Out_C_0: {type: output, at: [116.0, 4], label: 'C[0][23:0] = 0', style: cells}
+    Dot1: {type: dot, at: [24.0, 12]}
+    Dot2: {type: dot, at: [90.0, 12]}
+    Dot3: {type: dot, at: [46.0, 6]}
+    Dot4: {type: dot, at: [88.0, 4]}
+    Dot5: {type: dot, at: [84.0, 24]}
+    Dot6: {type: dot, at: [86.0, 24]}
+    Dot7: {type: dot, at: [88.0, 26]}
+  branches:
+  - {from: In_COEFF, to: X1.D_0}
+  - {from: X4.COUT_0, to: Dot1}
+  - {from: Dot1, to: X1.CLK_0, via: [[24.0, 8]]}
+  - {from: Dot1, to: Dot2}
+  - {from: Dot2, to: RG0.INIT_0, via: [[90.0, 6]]}
+  - {from: Dot2, to: Out_UPD_0}
+  - {from: X1.QP_0, to: Dot3}
+  - {from: Dot3, to: CLA1.A_20, via: [[46.0, 4]]}
+  - {from: Dot3, to: CLA1.A_0}
+  - {from: RG0.QP_0, to: CLA1.B_0, via: [[114.0, 4], [114.0, 34], [46.0, 34], [46.0, 8]]}
+  - {from: CLA1.S_0, to: Dot4}
+  - {from: Dot4, to: RG_15_1.D_0, via: [[88.0, 20]]}
+  - {from: Dot4, to: RG0.D_0}
+  - {from: D__7_1.QP_0, to: Dot5}
+  - {from: Dot5, to: RG_15_1.CLK_8, via: [[84.0, 22]]}
+  - {from: Dot5, to: D__7_1.D_1, via: [[84.0, 28], [50.0, 28], [50.0, 24]]}
+  - {from: D_0.QP_0, to: Dot6, via: [[86.0, 18]]}
+  - {from: Dot6, to: D__7_1.D_0, via: [[86.0, 30], [52.0, 30], [52.0, 26]]}
+  - {from: Dot6, to: RG_15_1.CLK_7}
+  - {from: D__7_1.QN_0, to: Dot7}
+  - {from: Dot7, to: D_0.D_0, via: [[88.0, 32], [48.0, 32], [48.0, 18]]}
+  - {from: Dot7, to: RG_15_1.CLK_0}
+  - {from: RG_15_1.QP_0, to: Out_C_24}
+  notes:
+  - {at: [0, 36], lines: [KM_COEFF_GEN6, 'Not drawn: clock, INIT, 6 buffers, unused outputs: CLA1 CO, CLA1 G, CLA1 P, D_0 QN, X4 QN, X4 QP.']}
+  grid: 0.25
+  out: out/figures/rating_long_input
+coeffs: {}

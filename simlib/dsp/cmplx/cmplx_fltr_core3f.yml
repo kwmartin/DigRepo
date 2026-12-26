@@ -1,0 +1,51 @@
+# CMPLX_FLTR_CORE3F: complex third-order filter core for a SIGNED input, clock-gated registers: CMPLX_FLTR_CORE3 with its
+# four CMPLX_REG2 replaced by CMPLX_REGF (registers KM_REXS20); connections unchanged. Replaces CMPLX_FLTR3_COREF, whose
+# XR/4, XQ/4 are zero-filled, so that a negative input is read as input + 2^20 (designer, 2026-12-26: an error).
+# Bench TST_CMPLX_FLTR_CORE3F.
+# Equations (R parts, Q the same; /4 = arithmetic shift right by 2):
+#   XI0 = XR/4 + X0 - X2/4     XI1 = X0/4 + X1 - X2/4     XI2 = XI1 + XR/4     XI3 = X3 + X2/4 - X3/4
+#   Xk <= (XIk * (c + jd)) / 2^19 on each falling CLK edge (CMPLX_REGF); tables RC = k*c, QC = k*d.
+block: {name: CMPLX_FLTR_CORE3F, desc: "complex third-order filter core, signed input and coefficient tables, clock-gated registers", circuit: sync}
+inputs:
+  - {name: XR, width: 20}
+  - {name: XQ, width: 20}
+  - {name: RC, width: [16, 24]}
+  - {name: QC, width: [16, 24]}
+  - {name: INIT, width: 1}
+  - {name: CLK, width: 1}
+outputs:
+  - {name: X0R, width: 20}
+  - {name: X0Q, width: 20}
+  - {name: X1R, width: 20}
+  - {name: X1Q, width: 20}
+  - {name: X2R, width: 20}
+  - {name: X2Q, width: 20}
+  - {name: X3R, width: 20}
+  - {name: X3Q, width: 20}
+cells:
+  CMPLX_REGF: {file: cmplx_regf.yml, sym: km_lib/sym/CMPLX_REGF.sym, state: true}
+  CX_CSA2M2:  {file: cx_csa2m2.yml, sym: km_lib/sym/CX_CSA2M2.sym}
+  CX_CSADD2:  {file: cx_csadd2.yml, sym: km_lib/sym/CX_CSADD2.sym}
+  CX_CSA2MC2: {file: cx_csa2mc2.yml, sym: km_lib/sym/CX_CSA2MC2.sym}
+  BUF20_1X1:  {sym: diglib28/sym/BUF20_1X1.sym, model: buf}
+instances:
+  - {name: BUF_0, cell: BUF20_1X1, level: 0, pins: {"IN": "CLK", "OUT": "CLKB"}}
+  - {name: BUF_XR, cell: BUF20_1X1, level: 0, pins: {"IN": "XR[19]", "OUT": "XRB"}}
+  - {name: BUF_XQ, cell: BUF20_1X1, level: 0, pins: {"IN": "XQ[19]", "OUT": "XQB"}}
+  - {name: CXRG1, cell: CMPLX_REGF, level: 0, pins: {"XR": "XI1R[19:0]", "RC": "RC[15:0][23:0]", "XQ": "XI1Q[19:0]", "QC": "QC[15:0][23:0]", "XRO": "X1R[19:0]", "XQO": "X1Q[19:0]", "INIT": "INIT", "CLK": "CLKB"}}
+  - {name: RG2, cell: CMPLX_REGF, level: 0, pins: {"XR": "XI2R[19:0]", "RC": "RC[15:0][23:0]", "XQ": "XI2Q[19:0]", "QC": "QC[15:0][23:0]", "XRO": "{X2R_19, X2R[18:0]}", "XQO": "X2Q[19:0]", "INIT": "INIT", "CLK": "CLKB"}}
+  - {name: CXRG3, cell: CMPLX_REGF, level: 0, pins: {"XR": "XI3R[19:0]", "RC": "RC[15:0][23:0]", "XQ": "XI3Q[19:0]", "QC": "QC[15:0][23:0]", "XRO": "X3R[19:0]", "XQO": "X3Q[19:0]", "INIT": "INIT", "CLK": "CLKB"}}
+  - {name: CXRG0, cell: CMPLX_REGF, level: 0, pins: {"XR": "XI0R[19:0]", "RC": "RC[15:0][23:0]", "XQ": "XI0Q[19:0]", "QC": "QC[15:0][23:0]", "XRO": "X0R[19:0]", "XQO": "X0Q[19:0]", "INIT": "INIT", "CLK": "CLKB"}}
+  - {name: BUF_8, cell: BUF20_1X1, level: 1, pins: {"IN": "X3R[19]", "OUT": "X3RB"}}
+  - {name: BUF_9, cell: BUF20_1X1, level: 1, pins: {"IN": "X3Q[19]", "OUT": "X3QB"}}
+  - {name: BUF_11, cell: BUF20_1X1, level: 1, pins: {"IN": "X2Q[19]", "OUT": "X2QB"}}
+  - {name: BUF_12, cell: BUF20_1X1, level: 1, pins: {"IN": "X0Q[19]", "OUT": "X0QB"}}
+  - {name: BUF_13, cell: BUF20_1X1, level: 1, pins: {"IN": "X0R[19]", "OUT": "X0RB"}}
+  - {name: BUF_14, cell: BUF20_1X1, level: 1, pins: {"IN": "X2R_19", "OUT": "X2R[19]"}}
+  - {name: BUF_10, cell: BUF20_1X1, level: 2, pins: {"IN": "X2R[19]", "OUT": "X2RB"}}
+  - {name: CXCS1, cell: CX_CSA2MC2, level: 1, pins: {"S0R": "X0R[19:0]", "S1R": "X1R[19:0]", "S2R": "X2R[19:0]", "S0Q": "X0Q[19:0]", "S1Q": "X1Q[19:0]", "S2Q": "X2Q[19:0]", "SMR": "XI1R[19:0]", "SMQ": "XI1Q[19:0]", "S4R": "S4R[19:0]", "C4R": "C4R[19:0]", "S4Q": "S4Q[19:0]", "C4Q": "C4Q[19:0]"}}
+  - {name: CXCS2, cell: CX_CSADD2, level: 2, pins: {"S0R": "S4R[19:0]", "S1R": "C4R[19:0]", "S2R": "{XRB, XRB, XR[19:2]}", "S0Q": "S4Q[19:0]", "S1Q": "C4Q[19:0]", "S2Q": "{XQB, XQB, XQ[19:2]}", "SMR": "XI2R[19:0]", "SMQ": "XI2Q[19:0]", "SR": "S5R[19:0]", "CR": "C5R[19:0]", "SQ": "S5Q[19:0]", "CQ": "C5Q[19:0]"}}
+  - {name: CXCS3, cell: CX_CSA2M2, level: 3, pins: {"S0R": "X3R[19:0]", "S1R": "{X2RB, X2RB, X2R[19:2]}", "S2R": "{X3RB, X3RB, X3R[19:2]}", "S0Q": "X3Q[19:0]", "S1Q": "{X2QB, X2QB, X2Q[19:2]}", "S2Q": "{X3QB, X3QB, X3Q[19:2]}", "SMR": "XI3R[19:0]", "SMQ": "XI3Q[19:0]", "SR": "S3R[19:0]", "CR": "C3R[19:0]", "SQ": "S3Q[19:0]", "CQ": "C3Q[19:0]"}}
+  - {name: CXCS0, cell: CX_CSA2M2, level: 3, pins: {"S0R": "{XRB, XRB, XR[19:2]}", "S1R": "X0R[19:0]", "S2R": "{X2RB, X2RB, X2R[19:2]}", "S0Q": "{XQB, XQB, XQ[19:2]}", "S1Q": "X0Q[19:0]", "S2Q": "{X2QB, X2QB, X2Q[19:2]}", "SMR": "XI0R[19:0]", "SMQ": "XI0Q[19:0]", "SR": "S0R[19:0]", "CR": "C0R[19:0]", "SQ": "S0Q[19:0]", "CQ": "C0Q[19:0]"}}
+# Bench protocol (CarrySave tools/arch_vectors.py)
+bench: {protocol: clocked, init: INIT}

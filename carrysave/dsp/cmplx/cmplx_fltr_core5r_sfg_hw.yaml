@@ -1,0 +1,136 @@
+# Signal-flow graph of CMPLX_FLTR_CORE5R, view "hardware", made from dsp/cmplx/cmplx_fltr_core5r.yml by tools/struct_sfg.py.
+# `coeffs` and `figure` are rewritten at each run: do not edit them. `names` (which gain has which name) and `edits` are yours and are kept.
+netlist: dsp/cmplx/cmplx_fltr_core5r.yml
+coeffs:
+  k1: {shift: 3, value: 0.125, label: 'k_{1} = 2^{−3}'}
+  k3: {shift: 3, value: 0.125, label: 'k_{3} = 2^{−3}'}
+  k2: {shift: 3, value: 0.125, label: 'k_{2} = 2^{−3}'}
+  k4: {shift: 3, value: 0.125, label: 'k_{4} = 2^{−3}'}
+  k5: {shift: 2, value: 0.25, label: 'k_{5} = 2^{−2}'}
+  k6: {shift: 3, value: 0.125, label: 'k_{6} = 2^{−3}'}
+figure:
+  grid: 0.25
+  out: out/figures/cmplx_fltr_core5r_sfg_hw
+  doc_png: docs/figures/cmplx_fltr_core5r_sfg_hw.png
+  nodes:
+    X: {type: input, at: [6, 6], width: 20, net: X, nets: [XR, XQ], label: X}
+    CXCS0_CS: {type: csa, at: [24, 6], width: 20, pair: [S0, C0], pairs: [[S0R, C0R], [S0Q, C0Q]]}
+    CXCS0_ADD: {type: cpa, at: [33, 6], width: 20, net: XI0, nets: [XI0R, XI0Q]}
+    CXRG0_REG: {type: delay, at: [33, 27], width: 20, net: X0, nets: [X0R, X0Q], label: X0, label_at: [30, 27]}
+    CXRG0_MLT: {type: mult, at: [33, 13], width: 20}
+    C_CXRG0_MLT: {type: input, at: [29, 13], label: c + jd, label_side: above, tables: [RC, QC]}
+    CXRG0_T: {type: cpa, at: [33, 20], width: 21, frac: 3}
+    K_CXRG0_T: {type: input, at: [28, 20], label: ½ + j½, label_side: above, constant: [0.5, 0.5]}
+    CXCS1_CS: {type: csa, at: [51, 6], width: 20, pair: [S1, C1], pairs: [[S1R, C1R], [S1Q, C1Q]]}
+    CXCS1_ADD: {type: cpa, at: [60, 6], width: 20, net: XI1, nets: [XI1R, XI1Q]}
+    CXRG1_REG: {type: delay, at: [60, 27], width: 20, net: X1, nets: [X1R, X1Q], label: X1, label_at: [57, 27]}
+    CXRG1_MLT: {type: mult, at: [60, 13], width: 20}
+    C_CXRG1_MLT: {type: input, at: [56, 13], label: c + jd, label_side: above, tables: [RC, QC]}
+    CXRG1_T: {type: cpa, at: [60, 20], width: 21, frac: 3}
+    K_CXRG1_T: {type: input, at: [55, 20], label: ½ + j½, label_side: above, constant: [0.5, 0.5]}
+    CXCS2_CS: {type: csa, at: [78, 6], width: 20, pair: [S2, C2], pairs: [[S2R, C2R], [S2Q, C2Q]]}
+    CXCS2_ADD: {type: cpa, at: [87, 6], width: 20, net: XI2, nets: [XI2R, XI2Q]}
+    CXRG2_REG: {type: delay, at: [87, 27], width: 20, net: X2, nets: [X2R, X2Q], label: X2, label_at: [84, 27]}
+    CXRG2_MLT: {type: mult, at: [87, 13], width: 20}
+    C_CXRG2_MLT: {type: input, at: [83, 13], label: c + jd, label_side: above, tables: [RC, QC]}
+    CXRG2_T: {type: cpa, at: [87, 20], width: 21, frac: 3}
+    K_CXRG2_T: {type: input, at: [82, 20], label: ½ + j½, label_side: above, constant: [0.5, 0.5]}
+    CXCS3_CS: {type: csa, at: [105, 6], width: 20, pair: [S3, C3], pairs: [[S3R, C3R], [S3Q, C3Q]]}
+    CXCS3_ADD: {type: cpa, at: [114, 6], width: 20, net: XI3, nets: [XI3R, XI3Q]}
+    CXRG3_REG: {type: delay, at: [114, 27], width: 20, net: X3, nets: [X3R, X3Q], label: X3, label_at: [111, 27]}
+    CXRG3_MLT: {type: mult, at: [114, 13], width: 20}
+    C_CXRG3_MLT: {type: input, at: [110, 13], label: c + jd, label_side: above, tables: [RC, QC]}
+    CXRG3_T: {type: cpa, at: [114, 20], width: 21, frac: 3}
+    K_CXRG3_T: {type: input, at: [109, 20], label: ½ + j½, label_side: above, constant: [0.5, 0.5]}
+    CXCS4_CS: {type: csa, at: [132, 6], width: 20, pair: [S4, C4], pairs: [[S4R, C4R], [S4Q, C4Q]]}
+    CXCS4_ADD: {type: cpa, at: [141, 6], width: 20, net: XI4, nets: [XI4R, XI4Q]}
+    CXRG4_REG: {type: delay, at: [141, 27], width: 20, net: X4, nets: [X4R, X4Q], label: X4, label_at: [138, 27]}
+    CXRG4_MLT: {type: mult, at: [141, 13], width: 20}
+    C_CXRG4_MLT: {type: input, at: [137, 13], label: c + jd, label_side: above, tables: [RC, QC]}
+    CXRG4_T: {type: cpa, at: [141, 20], width: 21, frac: 3}
+    K_CXRG4_T: {type: input, at: [136, 20], label: ½ + j½, label_side: above, constant: [0.5, 0.5]}
+    CXCS5_CS: {type: csa, at: [159, 6], width: 20, pair: [S5, C5], pairs: [[S5R, C5R], [S5Q, C5Q]]}
+    CXCS5_ADD: {type: cpa, at: [168, 6], width: 20, net: XI5, nets: [XI5R, XI5Q]}
+    CXRG5_REG: {type: delay, at: [168, 27], width: 20, net: X5, nets: [X5R, X5Q], label: X5, label_at: [165, 27]}
+    CXRG5_MLT: {type: mult, at: [168, 13], width: 20}
+    C_CXRG5_MLT: {type: input, at: [164, 13], label: c + jd, label_side: above, tables: [RC, QC]}
+    CXRG5_T: {type: cpa, at: [168, 20], width: 21, frac: 3}
+    K_CXRG5_T: {type: input, at: [163, 20], label: ½ + j½, label_side: above, constant: [0.5, 0.5]}
+    P_CXCS1_CS: {type: dot, at: [55.5, 6]}
+    T_X_0: {type: dot, at: [15, 6]}
+    P_CXRG0_REG: {type: dot, at: [42, 27]}
+    T_CXRG2_REG_0: {type: dot, at: [96, 6]}
+    T_CXRG2_REG_1: {type: dot, at: [96, -2]}
+    P_CXRG3_REG: {type: dot, at: [123, 27]}
+    P_CXRG4_REG: {type: dot, at: [150, 27]}
+    T_CXRG4_REG_0: {type: dot, at: [150, 6]}
+    T_CXRG4_REG_1: {type: dot, at: [150, -2]}
+    P_CXRG5_REG: {type: dot, at: [177, 27]}
+    Out_X5: {type: output, at: [186, 27], label: X5, net: X5, nets: [X5R, X5Q]}
+  branches:
+  - {from: C_CXRG0_MLT, to: CXRG0_MLT, complex: true}
+  - {from: K_CXRG0_T, to: CXRG0_T, complex: true}
+  - {from: C_CXRG1_MLT, to: CXRG1_MLT, complex: true}
+  - {from: K_CXRG1_T, to: CXRG1_T, complex: true}
+  - {from: C_CXRG2_MLT, to: CXRG2_MLT, complex: true}
+  - {from: K_CXRG2_T, to: CXRG2_T, complex: true}
+  - {from: C_CXRG3_MLT, to: CXRG3_MLT, complex: true}
+  - {from: K_CXRG3_T, to: CXRG3_T, complex: true}
+  - {from: C_CXRG4_MLT, to: CXRG4_MLT, complex: true}
+  - {from: K_CXRG4_T, to: CXRG4_T, complex: true}
+  - {from: C_CXRG5_MLT, to: CXRG5_MLT, complex: true}
+  - {from: K_CXRG5_T, to: CXRG5_T, complex: true}
+  - {from: CXCS0_CS, to: CXCS0_ADD, pair: true, complex: true}
+  - {from: CXCS0_ADD, to: CXRG0_MLT, complex: true}
+  - {from: CXRG0_MLT, to: CXRG0_T, complex: true}
+  - {from: CXRG0_T, to: CXRG0_REG, complex: true}
+  - {from: CXCS1_CS, to: P_CXCS1_CS, pair: true, complex: true}
+  - {from: P_CXCS1_CS, to: CXCS2_CS, pair: true, via: [[55.5, 2], [73, 2], [73, 6]], complex: true}
+  - {from: P_CXCS1_CS, to: CXCS1_ADD, pair: true, complex: true}
+  - {from: CXCS1_ADD, to: CXRG1_MLT, complex: true}
+  - {from: CXRG1_MLT, to: CXRG1_T, complex: true}
+  - {from: CXRG1_T, to: CXRG1_REG, complex: true}
+  - {from: CXCS2_CS, to: CXCS2_ADD, pair: true, complex: true}
+  - {from: CXCS2_ADD, to: CXRG2_MLT, complex: true}
+  - {from: CXRG2_MLT, to: CXRG2_T, complex: true}
+  - {from: CXRG2_T, to: CXRG2_REG, complex: true}
+  - {from: CXCS3_CS, to: CXCS3_ADD, pair: true, complex: true}
+  - {from: CXCS3_ADD, to: CXRG3_MLT, complex: true}
+  - {from: CXRG3_MLT, to: CXRG3_T, complex: true}
+  - {from: CXRG3_T, to: CXRG3_REG, complex: true}
+  - {from: CXCS4_CS, to: CXCS4_ADD, pair: true, complex: true}
+  - {from: CXCS4_ADD, to: CXRG4_MLT, complex: true}
+  - {from: CXRG4_MLT, to: CXRG4_T, complex: true}
+  - {from: CXRG4_T, to: CXRG4_REG, complex: true}
+  - {from: CXCS5_CS, to: CXCS5_ADD, pair: true, complex: true}
+  - {from: CXCS5_ADD, to: CXRG5_MLT, complex: true}
+  - {from: CXRG5_MLT, to: CXRG5_T, complex: true}
+  - {from: CXRG5_T, to: CXRG5_REG, complex: true}
+  - {from: X, to: T_X_0, complex: true}
+  - {from: T_X_0, to: CXCS0_CS, gain: k1, stack: true, complex: true}
+  - {from: T_X_0, to: CXCS2_CS, via: [[15, -6], [78, -6]], gain: k3, complex: true, gain_at: [46.5, -8]}
+  - {from: CXRG0_REG, to: P_CXRG0_REG, complex: true}
+  - {from: P_CXRG0_REG, to: CXCS0_CS, via: [[42, 32], [24, 32]], complex: true}
+  - {from: P_CXRG0_REG, to: CXCS1_CS, via: [[42, 6]], gain: k2, complex: true, stack: true, gain_at: [45.5, 4]}
+  - {from: CXRG1_REG, to: CXCS1_CS, via: [[69, 27], [69, 32], [51, 32]], complex: true}
+  - {from: CXRG2_REG, to: T_CXRG2_REG_0, via: [[96, 27]], complex: true}
+  - {from: T_CXRG2_REG_0, to: CXCS3_CS, gain: k4, stack: true, complex: true}
+  - {from: T_CXRG2_REG_0, to: T_CXRG2_REG_1, complex: true}
+  - {from: T_CXRG2_REG_1, to: CXCS1_CS, via: [[51, -2]], sign: '-', gain: k2, complex: true, gain_at: [73.0, -4]}
+  - {from: T_CXRG2_REG_1, to: CXCS0_CS, via: [[96, -10], [24, -10]], sign: '-', gain: k1, complex: true, gain_at: [60.0, -12]}
+  - {from: CXRG3_REG, to: P_CXRG3_REG, complex: true}
+  - {from: P_CXRG3_REG, to: CXCS3_CS, via: [[123, 32], [105, 32]], complex: true}
+  - {from: P_CXRG3_REG, to: CXCS4_CS, via: [[123, 6]], gain: k5, complex: true, stack: true, gain_at: [126.5, 4]}
+  - {from: CXRG4_REG, to: P_CXRG4_REG, complex: true}
+  - {from: P_CXRG4_REG, to: CXCS4_CS, via: [[150, 32], [132, 32]], complex: true}
+  - {from: P_CXRG4_REG, to: T_CXRG4_REG_0, complex: true}
+  - {from: T_CXRG4_REG_0, to: CXCS5_CS, gain: k6, stack: true, complex: true}
+  - {from: T_CXRG4_REG_0, to: T_CXRG4_REG_1, complex: true}
+  - {from: T_CXRG4_REG_1, to: CXCS4_CS, via: [[132, -2]], sign: '-', gain: k5, complex: true, gain_at: [141.0, -4]}
+  - {from: T_CXRG4_REG_1, to: CXCS3_CS, via: [[150, -6], [105, -6]], sign: '-', gain: k4, complex: true, gain_at: [127.5, -8]}
+  - {from: CXRG5_REG, to: P_CXRG5_REG, complex: true}
+  - {from: P_CXRG5_REG, to: CXCS5_CS, via: [[177, 32], [159, 32]], complex: true}
+  - {from: P_CXRG5_REG, to: Out_X5, complex: true}
+  - {from: P_CXRG5_REG, to: CXCS5_CS, via: [[177, -2], [159, -2]], sign: '-', gain: k6, complex: true, gain_at: [168.0, -4]}
+names: {XI0: k1, XI1: k2, XI2: k3, XI3: k4, XI4: k5, XI5: k6}
+edits: {}

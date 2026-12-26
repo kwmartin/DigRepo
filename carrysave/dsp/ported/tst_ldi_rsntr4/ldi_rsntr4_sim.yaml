@@ -1,0 +1,10 @@
+# Stimulus for LDI_RSNTR4 (dsp/ported/tst_ldi_rsntr4/ldi_rsntr4.yml): it starts and runs free, for its spectrum. Format: docs/sim_struct.md section 2.
+# The values are those of the iVerilog run, analysis/tst_ldi_rsntr4.yaml: KCOEF = round(2 sin(pi/64) 2^20) = 102902 sets the frequency
+# (64 periods per cycle), CCOEF = round(sqrt(1 - k^2/4) 2^19) = 523656 with k = KCOEF/2^20, O0_ST = 2^22 the amplitude (24-bit loop).
+# Period 0 clears the coefficient tables; in periods 1 to 16 they fill; period 17 loads the start values; then it runs.
+save: [XR, XQ]
+periods: 16405
+fixed: {KCOEF: 102902, CCOEF: 523656, O0_ST: 4194304, O1_ST: 0, INITK: 0, INIT: 0, CLK: 0}
+init: {INITK: 1}
+events:
+  - {at: 17, set: {INIT: 1}}

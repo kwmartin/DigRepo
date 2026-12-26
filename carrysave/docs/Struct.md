@@ -17,6 +17,9 @@ whether the file was made from Verilog by a program or typed in an editor.
 11. [Error messages](#11-error-messages)
 12. [Words](#12-words)
 
+What you can do with a netlist once it is written (simulate it, plot its response, draw it, make its document): `docs/README.md`,
+"From a netlist to its document". This document is step 1 there.
+
 New to the format: read sections 1 to 5, then write a netlist by changing the example. Sections 8, 9 and 11 are for looking things up.
 
 All commands are typed in the CarrySave folder. `vy` is the project's Python (`docs/README.md` says how to get it).
@@ -543,4 +546,4 @@ If you know Verilog, these are different when you write by hand:
 | symbol | the drawing of a cell in a schematic; it also lists the cell's pins |
 | xor | exclusive or: 1 when the two bits differ |
 
-The format is what `Struct` in `lib/arch_netlist.py` and `lib/struct_params.py` accept. When one of them changes, this document changes with it. Simulating a netlist: `docs/sim_struct.md`.
+The format is what `Struct` in `lib/arch_netlist.py` and `lib/struct_params.py` accept. When one of them changes, this document changes with it. Simulating a netlist: `docs/sim_struct.md`. Drawing it and making its document: `docs/struct_sfg.md`.

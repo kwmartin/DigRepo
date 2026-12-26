@@ -1,0 +1,52 @@
+module: TST_CMPLX_FLTR3E2
+Constants:
+  PER: 1000
+Clock:
+- clkNm: CLK
+  per: PER
+FinishTime: 1032*PER
+ResetRelease: 1.1*PER
+TimeSpcs:
+- tm: 0
+  vls:
+  - - CLK
+    - 0
+  - - VDD
+    - 1
+  - - VSS
+    - 0
+  - - XR
+    - '0x0'
+  - - XQ
+    - '0x0'
+  - - RCOEF
+    - '0x62551'
+  - - QCOEF
+    - '0x51f19'
+  - - UPD
+    - 0
+  - - INITK
+    - 1
+  - - INIT
+    - 1
+- tm: 1.1*PER
+  vls:
+  - - INIT
+    - 0
+  - - INITK
+    - 0
+  - - UPD
+    - 1
+- tm: 2.1*PER
+  vls:
+  - - UPD
+    - 0
+- tm: 5.1*PER
+  vls:
+  - - XR
+    - '0xc0000'
+- tm: 6.1*PER
+  vls:
+  - - XR
+    - '0x0'
+generated: true

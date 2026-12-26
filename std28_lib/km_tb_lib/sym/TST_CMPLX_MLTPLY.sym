@@ -1,0 +1,85 @@
+v {xschem version=3.4.8RC file_version=1.3
+* xschem is copyright 2022 Stefan Frederik Shippers
+* generated from the port pins of km_tb_lib/sch/TST_CMPLX_MLTPLY.sch (lib/autosym.py): Viewdraw has no symbol
+}
+G {}
+K {
+type=subcircuit
+format="@spiceprefix@name @pinlist  @symname "
+verilog_format="@MODEL #( .circuit( \\"@circuit\\\\\\" ) ) @name ( @pinlist );"
+template="name=X1 spiceprefix=X circuit=subcirc MODEL=TST_CMPLX_MLTPLY"
+generic_type="VDD=string VSS=string MODEL=string circuit=string"
+extra="MODEL circuit"
+verilog_netlist=true
+schematic=../std28_lib/km_tb_lib/sch/TST_CMPLX_MLTPLY.sch
+generated=from_schematic_ports
+}
+V {}
+S {}
+F {}
+E {}
+B 5 -2.5 27.5 2.5 32.5 {name=CLK dir=in sim_pinnumber=0}
+L 4 0 30 10 30 {}
+T {CLK} 12 30 0 0 0.2 0.2 {vcenter=true}
+B 5 -2.5 47.5 2.5 52.5 {name=INIT dir=in sim_pinnumber=1}
+L 4 0 50 10 50 {}
+T {INIT} 12 50 0 0 0.2 0.2 {vcenter=true}
+B 5 -2.5 67.5 2.5 72.5 {name=INITK dir=in sim_pinnumber=2}
+L 4 0 70 10 70 {}
+T {INITK} 12 70 0 0 0.2 0.2 {vcenter=true}
+B 5 -2.5 87.5 2.5 92.5 {name=KQ[15:0]_[24] dir=in sim_pinnumber=3}
+L 4 0 90 10 90 {}
+T {KQ[15:0]_[24]} 12 90 0 0 0.2 0.2 {vcenter=true}
+B 5 -2.5 107.5 2.5 112.5 {name=KR[15:0]_[24] dir=in sim_pinnumber=4}
+L 4 0 110 10 110 {}
+T {KR[15:0]_[24]} 12 110 0 0 0.2 0.2 {vcenter=true}
+B 5 -2.5 127.5 2.5 132.5 {name=QCOEF[20:1] dir=in sim_pinnumber=5}
+L 4 0 130 10 130 {}
+T {QCOEF[20:1]} 12 130 0 0 0.2 0.2 {vcenter=true}
+B 5 -2.5 147.5 2.5 152.5 {name=RCOEF[20:0] dir=in sim_pinnumber=6}
+L 4 0 150 10 150 {}
+T {RCOEF[20:0]} 12 150 0 0 0.2 0.2 {vcenter=true}
+B 5 -2.5 167.5 2.5 172.5 {name=RG0[17:0] dir=in sim_pinnumber=7}
+L 4 0 170 10 170 {}
+T {RG0[17:0]} 12 170 0 0 0.2 0.2 {vcenter=true}
+B 5 -2.5 187.5 2.5 192.5 {name=XR0_[19:0] dir=in sim_pinnumber=8}
+L 4 0 190 10 190 {}
+T {XR0_[19:0]} 12 190 0 0 0.2 0.2 {vcenter=true}
+B 5 237.5 27.5 242.5 32.5 {name=DATA_OUT[19:0] dir=out sim_pinnumber=9}
+L 4 240 30 230 30 {}
+T {DATA_OUT[19:0]} 228 30 0 1 0.2 0.2 {vcenter=true}
+B 5 237.5 47.5 242.5 52.5 {name=DATA_OUT1[19:0] dir=out sim_pinnumber=10}
+L 4 240 50 230 50 {}
+T {DATA_OUT1[19:0]} 228 50 0 1 0.2 0.2 {vcenter=true}
+B 5 237.5 67.5 242.5 72.5 {name=G0R dir=out sim_pinnumber=11}
+L 4 240 70 230 70 {}
+T {G0R} 228 70 0 1 0.2 0.2 {vcenter=true}
+B 5 237.5 87.5 242.5 92.5 {name=OQ[3:0] dir=out sim_pinnumber=12}
+L 4 240 90 230 90 {}
+T {OQ[3:0]} 228 90 0 1 0.2 0.2 {vcenter=true}
+B 5 237.5 107.5 242.5 112.5 {name=OR[3:0] dir=out sim_pinnumber=13}
+L 4 240 110 230 110 {}
+T {OR[3:0]} 228 110 0 1 0.2 0.2 {vcenter=true}
+B 5 237.5 127.5 242.5 132.5 {name=P0R dir=out sim_pinnumber=14}
+L 4 240 130 230 130 {}
+T {P0R} 228 130 0 1 0.2 0.2 {vcenter=true}
+B 5 237.5 147.5 242.5 152.5 {name=QD[1:0] dir=out sim_pinnumber=15}
+L 4 240 150 230 150 {}
+T {QD[1:0]} 228 150 0 1 0.2 0.2 {vcenter=true}
+B 5 237.5 167.5 242.5 172.5 {name=RLN_[17:0] dir=out sim_pinnumber=16}
+L 4 240 170 230 170 {}
+T {RLN_[17:0]} 228 170 0 1 0.2 0.2 {vcenter=true}
+B 5 237.5 187.5 242.5 192.5 {name=ROUT[19:0] dir=out sim_pinnumber=17}
+L 4 240 190 230 190 {}
+T {ROUT[19:0]} 228 190 0 1 0.2 0.2 {vcenter=true}
+B 5 237.5 207.5 242.5 212.5 {name=XQN_[19:0] dir=out sim_pinnumber=18}
+L 4 240 210 230 210 {}
+T {XQN_[19:0]} 228 210 0 1 0.2 0.2 {vcenter=true}
+B 5 237.5 227.5 242.5 232.5 {name=XRN_[19:0] dir=out sim_pinnumber=19}
+L 4 240 230 230 230 {}
+T {XRN_[19:0]} 228 230 0 1 0.2 0.2 {vcenter=true}
+B 5 -2.5 227.5 2.5 232.5 {name=VDD,VSS dir=in sim_pinnumber=20}
+L 4 0 230 10 230 {}
+B 4 10 10 230 260 {fill=false}
+T {@name} 15 12.5 0 0 0.2 0.2 {}
+T {@symname} 15 247.5 0 0 0.2 0.2 {}

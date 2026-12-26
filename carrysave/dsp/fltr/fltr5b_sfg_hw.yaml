@@ -1,0 +1,88 @@
+# Signal-flow graph of FLTR5B, view "hardware", made from dsp/fltr/fltr5b.yml by tools/struct_sfg.py.
+# `coeffs` and `figure` are rewritten at each run: do not edit them. `names` (which gain has which name) and `edits` are yours and are kept.
+netlist: dsp/fltr/fltr5b.yml
+coeffs:
+  k1: {shift: 3, value: 0.125, label: 'k_{1} = 2^{−3}'}
+  k3: {shift: 3, value: 0.125, label: 'k_{3} = 2^{−3}'}
+  k2: {shift: 3, value: 0.125, label: 'k_{2} = 2^{−3}'}
+  k4: {shift: 3, value: 0.125, label: 'k_{4} = 2^{−3}'}
+  k5: {shift: 2, value: 0.25, label: 'k_{5} = 2^{−2}'}
+  k7: {shift: 3, value: 0.125, label: 'k_{7} = 2^{−3}'}
+figure:
+  grid: 0.25
+  out: out/figures/fltr5b_sfg_hw
+  doc_png: docs/figures/fltr5b_sfg_hw.png
+  nodes:
+    IN: {type: input, at: [6, 12], width: 24, net: IN, label: IN}
+    CS0: {type: csa, at: [20, 12], width: 24, pair: [S0, C0]}
+    CPA0: {type: cpa, at: [27, 12], width: 24, net: XI0}
+    XRG0: {type: delay, at: [27, 20], width: 24, net: X0, label: X0, label_at: [24, 20]}
+    CS1: {type: csa, at: [41, 12], width: 24, pair: [S1, C1]}
+    CPA1: {type: cpa, at: [48, 12], width: 24, net: XI1}
+    XRG1: {type: delay, at: [48, 20], width: 24, net: X1, label: X1, label_at: [45, 20]}
+    CS2: {type: csa, at: [62, 12], width: 24, pair: [S2, C2]}
+    CPA2: {type: cpa, at: [69, 12], width: 24, net: XI2}
+    XRG2: {type: delay, at: [69, 20], width: 24, net: X2, label: X2, label_at: [66, 20]}
+    CS3: {type: csa, at: [83, 12], width: 24, pair: [S3, C3]}
+    CPA3: {type: cpa, at: [90, 12], width: 24, net: XI3}
+    XRG3: {type: delay, at: [90, 20], width: 24, net: X3, label: X3, label_at: [87, 20]}
+    CS4: {type: csa, at: [104, 12], width: 24, pair: [S4, C4]}
+    CPA4: {type: cpa, at: [111, 12], width: 24, net: XI4}
+    XRG4: {type: delay, at: [111, 20], width: 24, net: X4, label: X4, label_at: [108, 20]}
+    CS5: {type: csa, at: [125, 12], width: 24, pair: [S5, C5]}
+    CPA5: {type: cpa, at: [132, 12], width: 24, net: XI5}
+    XRG5: {type: delay, at: [132, 20], width: 24, net: X5, label: X5, label_at: [129, 20]}
+    P_CS1: {type: dot, at: [44.5, 12]}
+    T_IN_0: {type: dot, at: [13, 12]}
+    P_XRG0: {type: dot, at: [34, 20]}
+    T_XRG2_0: {type: dot, at: [76, 12]}
+    T_XRG2_1: {type: dot, at: [76, 4]}
+    P_XRG3: {type: dot, at: [97, 20]}
+    P_XRG4: {type: dot, at: [118, 20]}
+    T_XRG4_0: {type: dot, at: [118, 12]}
+    T_XRG4_1: {type: dot, at: [118, 4]}
+    P_XRG5: {type: dot, at: [139, 20]}
+    Out_X5: {type: output, at: [146, 20], label: X5, net: X5}
+  branches:
+  - {from: CS0, to: CPA0, pair: true}
+  - {from: CPA0, to: XRG0}
+  - {from: CS1, to: P_CS1, pair: true}
+  - {from: P_CS1, to: CS2, pair: true, via: [[44.5, 8], [58, 8], [58, 12]]}
+  - {from: P_CS1, to: CPA1, pair: true}
+  - {from: CPA1, to: XRG1}
+  - {from: CS2, to: CPA2, pair: true}
+  - {from: CPA2, to: XRG2}
+  - {from: CS3, to: CPA3, pair: true}
+  - {from: CPA3, to: XRG3}
+  - {from: CS4, to: CPA4, pair: true}
+  - {from: CPA4, to: XRG4}
+  - {from: CS5, to: CPA5, pair: true}
+  - {from: CPA5, to: XRG5}
+  - {from: IN, to: T_IN_0}
+  - {from: T_IN_0, to: CS0, gain: k1, stack: true}
+  - {from: T_IN_0, to: CS2, via: [[13, 0], [62, 0]], gain: k3, gain_at: [37.5, -2]}
+  - {from: XRG0, to: P_XRG0}
+  - {from: P_XRG0, to: CS0, via: [[34, 25], [20, 25]]}
+  - {from: P_XRG0, to: CS1, via: [[34, 12]], gain: k2, stack: true, gain_at: [36.5, 10]}
+  - {from: XRG1, to: CS1, via: [[55, 20], [55, 25], [41, 25]]}
+  - {from: XRG2, to: T_XRG2_0, via: [[76, 20]]}
+  - {from: T_XRG2_0, to: CS3, gain: k4, stack: true}
+  - {from: T_XRG2_0, to: T_XRG2_1}
+  - {from: T_XRG2_1, to: CS1, via: [[41, 4]], sign: '-', gain: k2, gain_at: [57.0, 2]}
+  - {from: T_XRG2_1, to: CS0, via: [[76, -4], [20, -4]], sign: '-', gain: k1, gain_at: [48.0, -6]}
+  - {from: XRG3, to: P_XRG3}
+  - {from: P_XRG3, to: CS3, via: [[97, 25], [83, 25]]}
+  - {from: P_XRG3, to: CS4, via: [[97, 12]], gain: k5, stack: true, gain_at: [99.5, 10]}
+  - {from: XRG4, to: P_XRG4}
+  - {from: P_XRG4, to: CS4, via: [[118, 25], [104, 25]]}
+  - {from: P_XRG4, to: T_XRG4_0}
+  - {from: T_XRG4_0, to: CS5, gain: k7, stack: true}
+  - {from: T_XRG4_0, to: T_XRG4_1}
+  - {from: T_XRG4_1, to: CS4, via: [[104, 4]], sign: '-', gain: k5, gain_at: [111.0, 2]}
+  - {from: T_XRG4_1, to: CS3, via: [[118, 0], [83, 0]], sign: '-', gain: k4, gain_at: [100.5, -2]}
+  - {from: XRG5, to: P_XRG5}
+  - {from: P_XRG5, to: CS5, via: [[139, 25], [125, 25]]}
+  - {from: P_XRG5, to: Out_X5}
+  - {from: P_XRG5, to: CS5, via: [[139, 4], [125, 4]], sign: '-', gain: k7, gain_at: [132.0, 2]}
+names: {XI0: k1, XI1: k2, XI2: k3, XI3: k4, XI4: k5, XI5: k7}
+edits: {}

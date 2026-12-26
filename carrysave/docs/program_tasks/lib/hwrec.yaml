@@ -1,0 +1,479 @@
+program: lib/hwrec.py
+analyzed: '2026-12-26'
+machine: g23
+model: sonnet
+source: c9ee0af825e9
+complete: true
+overview: |-
+  This module serves bit-accurate models, which are programs that reproduce a circuit's results bit for bit.
+  The models pass each hardware operation, with its values, to an `hw` object.
+  The class `Hw` only computes values. The class `HwRecord` also records a graph of blocks, meaning hardware units linked by their inputs.
+  Each block has a name, a width (a size in bits or units), inputs and a step (a named stage of the work).
+  Each value carries a column span. This is a bit mask (a number whose 1 bits mark positions) of the columns, or bit positions, that can be non-zero.
+  The result is lists of blocks. According to the file's notes, `cost_eval.py` computes delay and area from them.
+overview_check: 281bff7492a5
+lines:
+  1: setup
+  20: Hw
+  22: Hw.step
+  23: Hw.setup
+  24: Hw.inp
+  25: Hw.const
+  26: Hw.wire
+  27: Hw.join
+  28: Hw.table
+  29: Hw.mux16
+  30: Hw.and_
+  31: Hw.xor
+  32: Hw.neg4
+  33: Hw.csa
+  34: Hw.cpa
+  37: Hw.carry4
+  40: Hw.orbit
+  41: Hw.booth_enc
+  42: Hw.booth_sel
+  45: setup#2
+  48: _Tok
+  50: _Tok.__init__
+  53: HwRecord
+  54: HwRecord.__init__
+  61: HwRecord._copy
+  65: HwRecord._span
+  71: HwRecord._node
+  75: HwRecord._set
+  81: HwRecord._add
+  89: HwRecord.step
+  91: HwRecord.setup
+  93: HwRecord.inp
+  97: HwRecord.const
+  100: HwRecord.wire
+  108: HwRecord.join
+  115: HwRecord.table
+  121: HwRecord.mux16
+  128: HwRecord.and_
+  133: HwRecord.xor
+  138: HwRecord.neg4
+  142: HwRecord.csa
+  167: HwRecord.cpa
+  180: HwRecord.carry4
+  185: HwRecord.orbit
+  194: HwRecord.booth_enc
+  200: HwRecord.booth_sel
+tasks:
+  setup:
+    lines: 1-17
+    hash: be22c459a807
+    summary: Imports number tools and defines a helper that counts 1 bits.
+    check: a92693097d9b
+    text: |-
+      The docstring (the text at the top of the file) explains the recording idea and the column spans.
+      It says a CSA (carry-save adder, which turns three numbers into a sum and a carry without rippling carries) is counted from the input spans. So the counts do not depend on the data.
+      It also says that constant ones from sign extension (copying the sign bit leftward) and negation are assumed merged into one row and not counted.
+      From `TwosCmpltLib` it imports `TwoCmplt`, a two's complement number type (two's complement is the usual binary form for signed integers).
+      It also imports the adder functions `csA3`, `csA3p1` and `csA2S1`. The method `HwRecord.csa` checks for the last two, and `csA3` is not used in this file.
+      `pop(x)` counts the 1 bits of `x`. Later code uses it to turn a mask into a number of columns.
+  Hw:
+    lines: 20-42
+    hash: ea57872c2059
+    summary: Pass-through hardware object that computes values and records nothing.
+    check: 9303d7f954cf
+    text: |-
+      `Hw` stands for the hardware when no record is wanted. It has no attributes.
+      Its methods name the hardware operations: labels, inputs, wiring, tables, logic gates, adders and Booth blocks (Booth recoding rewrites a multiplier as signed digits).
+      Most methods return the given value unchanged. A few do real arithmetic or bit logic.
+      `step`, `setup` and `table` do nothing.
+      `HwRecord` builds on this class and replaces its methods to add recording.
+  Hw.step:
+    lines: 22-22
+    hash: 5f215ae53fc6
+    summary: Ignores a step name.
+    check: 5164b2fae6f4
+    text: Takes `name` and does nothing. It exists so models can label steps whether or not recording is on.
+  Hw.setup:
+    lines: 23-23
+    hash: d1793c7a2945
+    summary: Ignores the setup flag.
+    check: adb7cc870aa6
+    text: Takes `on` and does nothing. It exists so models can mark setup work whether or not recording is on.
+  Hw.inp:
+    lines: 24-24
+    hash: 0e965a9a5afd
+    summary: Returns an input value unchanged.
+    check: dc6d1a8358d5
+    text: |-
+      Takes the value `x`, plus an optional width `w` and lowest column `lo`.
+      Returns `x` as it is. `w` and `lo` are ignored here.
+  Hw.const:
+    lines: 25-25
+    hash: 7379f2e4eb08
+    summary: Returns a constant unchanged.
+    check: 785aa5dc90f1
+    text: Takes `x` and returns it as it is.
+  Hw.wire:
+    lines: 26-26
+    hash: a0320293b57c
+    summary: Returns the already computed wired value.
+    check: a2ec50c0e799
+    text: |-
+      Takes the result `y`, its source `src`, and optional `shift`, `keep` and `span`.
+      Returns `y` and ignores the rest, because the caller has already computed the value.
+  Hw.join:
+    lines: 27-27
+    hash: b2e2e3d274ce
+    summary: Returns the already computed joined value.
+    check: 51e62a417f7f
+    text: |-
+      Takes the result `y`, its sources `srcs` and an optional `span`.
+      Returns `y` unchanged and ignores the rest.
+  Hw.table:
+    lines: 28-28
+    hash: fc7698b396c5
+    summary: Ignores a table size.
+    check: 237a7b3b2efb
+    text: Takes `n` and `w` and does nothing, since no storage is being recorded.
+  Hw.mux16:
+    lines: 29-29
+    hash: 72c6d5de1bae
+    summary: Returns the selected table entry unchanged.
+    check: d4d76af319fa
+    text: |-
+      A mux (multiplexer) is a circuit that picks one of several inputs; `mux16` is named for a 16-way one.
+      Takes `entry`, which the caller has already picked, plus an optional `idx` and `span`.
+      Returns `entry` as it is.
+  Hw.and_:
+    lines: 30-30
+    hash: 25dec0bac1fb
+    summary: Returns the bitwise AND of value and gate.
+    check: fea971218006
+    text: Takes `x` and `gate` and returns `x & gate`. AND keeps a bit only where both have a 1.
+  Hw.xor:
+    lines: 31-31
+    hash: f372097bbdac
+    summary: Returns the bitwise XOR of value and mask.
+    check: 00779df3da73
+    text: Takes `x` and `mask` and returns `x ^ mask`. XOR (exclusive OR) flips the bits of `x` where `mask` has
+      a 1.
+  Hw.neg4:
+    lines: 32-32
+    hash: 45a75797ad6d
+    summary: Returns the given negated value unchanged.
+    check: 4c24e8ca44db
+    text: Takes `m` and `n` and returns `m`. `n` is ignored here.
+  Hw.csa:
+    lines: 33-33
+    hash: c502e87f62f4
+    summary: Runs the supplied carry-save adder function on three values.
+    check: ba9d49ccf8e8
+    text: |-
+      Takes a function `fn` and values `a`, `b` and `c`.
+      Returns whatever `fn(a, b, c)` gives.
+  Hw.cpa:
+    lines: 34-36
+    hash: 2f1b584718e6
+    summary: Adds or subtracts two values, with an optional carry-in.
+    check: ba9eaf532dfb
+    text: |-
+      A CPA (carry-propagate adder) is an ordinary adder that passes carries from bit to bit.
+      Takes `a`, `b`, an optional `cin` (carry-in, an extra amount to add) and a flag `sub`.
+      It computes `a - b` if `sub` is true, otherwise `a + b`.
+      If `cin` is given, it then adds `cin`. It returns the result.
+  Hw.carry4:
+    lines: 37-39
+    hash: a825dc840bc2
+    summary: Finds the carry out of the low four bits.
+    check: 4dcad90f9191
+    text: |-
+      Takes two values, `s` and `c`.
+      It takes bits 3 down to 0 of each and widens both to 5 bits.
+      It adds them.
+      It returns bit 4 of the sum, which is the carry out of the four-bit addition.
+  Hw.orbit:
+    lines: 40-40
+    hash: 68169a08ae30
+    summary: ORs a bit into a carry value.
+    check: c7a44cd3e50b
+    text: |-
+      Takes `c`, `k` and an optional `like`.
+      Returns `c | int(k)`. OR sets a bit wherever either side has a 1. `like` is ignored here.
+  Hw.booth_enc:
+    lines: 41-41
+    hash: 1d900452aa4d
+    summary: Returns a Booth digit unchanged.
+    check: b2f1e6ad585c
+    text: |-
+      Takes a digit `d` and an optional source `src`.
+      Returns `d`. A Booth digit is a small signed digit that stands for part of the multiplier.
+  Hw.booth_sel:
+    lines: 42-42
+    hash: 4914de920ad1
+    summary: Returns the selected Booth row unchanged.
+    check: 20b66c4608f1
+    text: |-
+      Takes `row`, `enc`, `lo` and `w`.
+      Returns `row`, which the caller has already computed. A row is one partial result of a multiplication.
+  setup#2:
+    lines: 45-45
+    hash: e349552229a2
+    summary: Creates one shared pass-through hardware object.
+    check: 4b9c90e91291
+    text: |-
+      `NOHW` is a single instance of `Hw`.
+      It is a ready-made object that computes values without recording. Its users are not shown in this file.
+  _Tok:
+    lines: 48-50
+    hash: 8acee794e175
+    summary: Wrapper that lets a Booth digit carry recording data.
+    check: b709b3a81397
+    text: |-
+      `_Tok` holds a value that is not a `TwoCmplt`, here a Booth digit.
+      Its one attribute, `v`, is the held value.
+      Each wrapper is a separate object, so `HwRecord.booth_enc` can attach metadata (extra data about a value) to it by its identity.
+  _Tok.__init__:
+    lines: 50-50
+    hash: 8bffcdafa01c
+    summary: Stores the wrapped value.
+    check: 2152c121966f
+    text: Takes `v` and saves it as `self.v`.
+  HwRecord:
+    lines: 53-203
+    hash: 1becffaba41b
+    summary: Hardware object that computes values and records the blocks used.
+    check: a8cd67790695
+    text: |-
+      `HwRecord` builds on `Hw`.
+      `nodes` and `setupNodes` list the recorded blocks, called nodes, for normal and setup work.
+      `meta` maps a value's identity (`id`, a number unique to a live object) to the object, its producing node and its column span.
+      `cur` is the current step name, `insetup` flags setup work, and `nid` is the last node number used.
+      Helper methods copy values, look up spans and nodes, tag results and add nodes.
+      The public methods use these helpers to record each operation.
+  HwRecord.__init__:
+    lines: 54-59
+    hash: 7d5953d129a9
+    summary: Starts an empty record.
+    check: f8e40eafd950
+    text: |-
+      Creates empty lists `nodes` and `setupNodes`, and an empty dictionary `meta`.
+      Sets the step `cur` to `'main'`, `insetup` to false and the node counter `nid` to 0.
+  HwRecord._copy:
+    lines: 61-63
+    hash: c44e55b76e3f
+    summary: Makes a fresh copy of a number.
+    check: 3b776d4b25d8
+    text: |-
+      Takes a value `v`.
+      Returns a new `TwoCmplt` with the same integer value, bit count `nbits` and signed setting.
+      The new object has its own identity, so its tags stay separate from those of the original.
+  HwRecord._span:
+    lines: 65-69
+    hash: fefdec5ccd6a
+    summary: Looks up the column span of a value.
+    check: 31793b196dc9
+    text: |-
+      Takes `x` and searches `meta` by its identity.
+      If an entry exists, it returns the stored span.
+      Otherwise, a `TwoCmplt` gets a mask with all `nbits` columns set.
+      Any other value gets 0, meaning no columns.
+  HwRecord._node:
+    lines: 71-73
+    hash: e14bb552c2cc
+    summary: Looks up which node produced a value.
+    check: 2a03a82b58b3
+    text: |-
+      Takes `x` and searches `meta` by its identity.
+      Returns the stored node number, or `None` if there is no entry.
+  HwRecord._set:
+    lines: 75-79
+    hash: bf93ea0cf5f7
+    summary: Tags a value with its node and span.
+    check: e8c7eb69c86c
+    text: |-
+      Takes a value `v`, a node number and a span.
+      If `v` is a `TwoCmplt`, it cuts the span to the value's `nbits` columns.
+      It stores the object, node and span in `meta` under the value's identity.
+      It returns `v`, so callers can tag and return in one line.
+  HwRecord._add:
+    lines: 81-87
+    hash: 59dba424d5da
+    summary: Adds one block to the record and returns its number.
+    check: 68160be5b060
+    text: |-
+      Takes a block name `blk`, a width `w`, input node numbers `ins` and an output width `ow`.
+      It drops `None` inputs, removes repeats and sorts the rest.
+      It raises `nid` by one to number the new node.
+      It builds a dictionary with the number, name, width, inputs, output width and step. The step is `'setup'` during setup, otherwise `cur`.
+      It appends the node to `setupNodes` during setup, otherwise to `nodes`.
+      It returns the new number.
+  HwRecord.step:
+    lines: 89-90
+    hash: 7648459428e9
+    summary: Sets the current step name.
+    check: e3375f3343ed
+    text: Takes `name` and stores it in `cur`. Later nodes outside setup are labelled with it.
+  HwRecord.setup:
+    lines: 91-91
+    hash: 148dc4f955f1
+    summary: Turns setup mode on or off.
+    check: 62fbfdc2da98
+    text: Takes `on` and stores it in `insetup`. This controls which list new nodes go into.
+  HwRecord.inp:
+    lines: 93-95
+    hash: c6a0410fb1c7
+    summary: Tags a copy of an input with its columns.
+    check: '339031298811'
+    text: |-
+      Takes a value `x`, an optional width `w` and a lowest column `lo`.
+      If `w` is missing, it uses `x.nbits`.
+      The span is `w` ones moved up by `lo`.
+      It returns a tagged copy of `x` with no producing node, because an input comes from no block.
+  HwRecord.const:
+    lines: 97-98
+    hash: d3b5d3485e69
+    summary: Tags a copy of a constant with its 1 bits.
+    check: ab84b25cc936
+    text: |-
+      Takes `x`.
+      It uses `x.val`, the value's bits, as the span, so only columns holding a 1 count.
+      It returns a tagged copy with no producing node.
+  HwRecord.wire:
+    lines: 100-106
+    hash: 9b6c6f2bb308
+    summary: 'Records rewiring: moves a span without adding a block.'
+    check: 7403b0902e40
+    text: |-
+      Takes the computed result `y`, its source `src`, and optional `shift`, `keep` and `span`.
+      It starts with `span` if given, otherwise with the source's span.
+      Only in the second case does it shift: left for a positive `shift`, right for a negative one.
+      If `keep` is given, it removes columns outside that mask.
+      It returns a copy of `y` tagged with this span and the source's node. Wires are not counted as blocks.
+  HwRecord.join:
+    lines: 108-113
+    hash: 9320a82e400e
+    summary: Records several sources combined into one value.
+    check: 85ecce8e5f8b
+    text: |-
+      Takes the result `y`, a list `srcs` and an optional `span`.
+      The span is the given one, or else the OR of all source spans.
+      It adds a `join` node of width 1, fed by the source nodes. Its output width is the number of columns in the span.
+      A `TwoCmplt` result is copied first; any other value is used as it is.
+      It returns that result tagged with the new node and span.
+  HwRecord.table:
+    lines: 115-119
+    hash: a98a575066ee
+    summary: Records table storage as part of the design.
+    check: 640938dfea0e
+    text: |-
+      Takes `n` and `w`.
+      It saves the setup flag and turns it off.
+      It adds a `tbl` node of width `n*w` with no inputs.
+      It restores the flag.
+      So the table goes into the main list, under the current step, even if it is recorded during setup.
+  HwRecord.mux16:
+    lines: 121-126
+    hash: f5c131ed2c19
+    summary: Records a table read through a multiplexer.
+    check: 66cf56b74996
+    text: |-
+      Takes the chosen `entry`, an optional index `idx` and an optional `span` of the bits actually used.
+      Without `span`, all of the entry's bits count.
+      It adds a `mux16` node. Its width and output width are both the number of used columns.
+      The node's only input is the index's node, if `idx` is given.
+      It returns a copy of `entry` tagged with the node and span.
+  HwRecord.and_:
+    lines: 128-131
+    hash: 149bcfcc20f2
+    summary: Records an AND gate block and returns the result.
+    check: a5470bccbccf
+    text: |-
+      Takes `x` and `gate`.
+      The span is taken from `x`.
+      It adds an `and` node fed by the nodes of `x` and `gate`. Its width and output width are the number of columns in the span.
+      It computes `x & gate` with the `Hw` method.
+      It returns a tagged copy of that result.
+  HwRecord.xor:
+    lines: 133-136
+    hash: e011fff192af
+    summary: Records an XOR gate block and returns the result.
+    check: f083436e41f0
+    text: |-
+      Takes `x` and `mask`.
+      The span is taken from `x`.
+      It adds an `xor` node fed by the nodes of `x` and `mask`. Its width and output width are the number of columns in the span.
+      It computes `x ^ mask` with the `Hw` method.
+      It returns a tagged copy of that result.
+  HwRecord.neg4:
+    lines: 138-140
+    hash: 6fc329962abc
+    summary: Records a four-bit negation block.
+    check: 9481d2515141
+    text: |-
+      Takes the negated value `m` and the value `n`.
+      It adds a `neg4` node of width 1 and output width 4, fed by the node of `n`.
+      It returns a copy of `m` tagged with that node and a span of the low four columns.
+  HwRecord.csa:
+    lines: 142-165
+    hash: 0d7e8d984556
+    summary: Runs a carry-save adder and counts its full and half adders.
+    check: 463c34c898a9
+    text: |-
+      Takes `fn`, `a`, `b` and `c`, and gets the sum `s` and carry `cy` from `fn`.
+      From the input spans it counts columns with three inputs, needing full adders (3-bit adders), and with exactly two, needing half adders (2-bit adders).
+      The sum span covers every column used by any input.
+      The carry span is the columns with two or more inputs, moved up one. Column 0 is added for `csA3p1`. For `csA2S1`, the lowest column of `c`'s span is added (column 0 if that span is empty). The result is cut to `a.msk`.
+      It adds an `fa` (full adder) node, plus an `ha` (half adder) node if needed. With no full adders it adds only `ha`, or a `join` node if neither is needed.
+      Two `join` nodes then stand for the sum and carry outputs, so each output's bits can be counted once. When both `fa` and `ha` exist, these two take only `fa` as input.
+      It returns tagged copies of `s` and `cy` with their spans.
+  HwRecord.cpa:
+    lines: 167-178
+    hash: 85d2282c0dbc
+    summary: Records a carry-propagate adder, with extra XOR when subtracting.
+    check: 3d4dd62a873b
+    text: |-
+      Takes `a`, `b`, optional `cin` and flag `sub`, and computes the value `v` with the `Hw` method.
+      It merges the spans of `a` and `b` and finds the lowest and highest used columns.
+      The adder width runs from lowest to highest, and is at least 1.
+      Its inputs are the nodes of `a`, `b` and, if given, `cin`.
+      For subtraction it also adds an `xor` node on `b`, sized by `b`'s columns, and feeds it to the adder.
+      The result span is every column of `v` from the lowest used one upward.
+      It adds a `cpa` node and returns a tagged copy of `v`.
+  HwRecord.carry4:
+    lines: 180-183
+    hash: a05e70a547ed
+    summary: Records the four-bit carry block.
+    check: d508c7e1a46f
+    text: |-
+      Takes `s` and `c` and computes the carry bit `k` with the `Hw` method.
+      It adds a `carry4` node of width 1 and output width 1, fed by the nodes of `s` and `c`.
+      It returns a copy of `k` tagged with that node and column 0.
+  HwRecord.orbit:
+    lines: 185-192
+    hash: ddef9d82d7c9
+    summary: Records ORing a bit into a carry value.
+    check: 28e6923bc488
+    text: |-
+      Takes `c`, `k` and an optional `like`, and computes `c | int(k)` with the `Hw` method. An LSB (least significant bit) is the lowest bit.
+      The method's note says `k` goes into the free LSB of `c`. If `k` completes the negation of an inverted row `like`, hardware puts it at that row's lowest column instead.
+      So the added column is the lowest column of `like`'s span, or column 0 without `like` or with an empty span.
+      The new span is `c`'s span plus that column.
+      It adds a `join` node fed by `c` and `k`, and returns a tagged copy of the result.
+  HwRecord.booth_enc:
+    lines: 194-198
+    hash: 0afbacefd71b
+    summary: Records a Booth encoder and wraps its digit.
+    check: 8dab1b058f7e
+    text: |-
+      A Booth encoder is the block that produces a Booth digit, a small signed digit standing for part of the multiplier.
+      Takes the digit `d` and an optional source `src`.
+      It adds a `booth_enc` node of width 1 and output width 3, fed by the source's node if given.
+      It wraps `d` in a `_Tok` and stores the node in `meta` for it, with span 0.
+      It returns the wrapper, so the digit itself is in its `v` attribute.
+  HwRecord.booth_sel:
+    lines: 200-203
+    hash: 8ad74fcc4426
+    summary: Records a Booth selector that produces one row.
+    check: 6e861b6c5cb1
+    text: |-
+      A Booth selector forms a row, one partial result of a multiplication, as directed by a Booth digit.
+      Takes the computed `row`, the encoded digit `enc`, lowest column `lo` and width `w`.
+      The span is `w` ones starting at column `lo`.
+      It adds a `booth_sel` node of width and output width `w`, fed by the node of `enc`.
+      It returns a copy of `row` tagged with that node and span.

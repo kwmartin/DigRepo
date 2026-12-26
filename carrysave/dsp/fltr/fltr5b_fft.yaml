@@ -1,0 +1,13 @@
+# Job: the frequency response of FLTR5B (dsp/fltr/fltr5b.yml): the FFT of its impulse response, plotted by tools/plot_fft.py.
+# tools/struct_sfg.py --doc finds this file by its name (<netlist>_fft.yaml) and puts the plot into docs/figures/fltr5b_sfg.md.
+# Run it alone (CarrySave root):  vy tools/plot_fft.py dsp/fltr/fltr5b_fft.yaml
+title: FLTR5B, frequency response
+netlist: dsp/fltr/fltr5b.yml
+stim: dsp/fltr/fltr5b_sim.yaml              # impulse IN = 2^19 = 524288 in period 0; 8192 periods
+nets: {real: X5}                            # the filter's output
+normalize: 524288                           # divide by the impulse: 0 dB = a gain of 1
+ylim: [-80, 5]
+png: docs/figures/net_fltr5b_fft.png        # net_: made by simulating the netlist
+source: 'Source: simulation of the netlist'
+cases:
+  - {name: X5, label: X5}

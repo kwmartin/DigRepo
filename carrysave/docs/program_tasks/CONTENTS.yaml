@@ -203,6 +203,37 @@ programs:
       bench_name: Gives the bench name of a structural cell, from its YAML or a default.
       recorder_words: Builds the 24-bit words a bench recorder stores for a cell's outputs.
       word_value: Computes the 24-bit integer a recorder sees for one word of a result.
+  lib/cell_logic.py:
+    analyzed: '2026-12-26'
+    machine: g23
+    source: 2f743e33dc9a
+    tasks: 10/10
+    routines:
+      setup: Imports standard tools and defines a text template filler.
+      signal_pins: Splits a cell's non-supply pins into inputs and outputs.
+      flat_devices: Collects all transistors inside a cell, including those in sub-cells.
+      switch_eval: Works out every node's value when transistors act as switches.
+      from_devices: Builds a cell's truth table from its transistors.
+      sym_model: Reads the Verilog model name from a symbol file.
+      module_ports: Finds a Verilog module and returns its port names.
+      from_verilog: Simulates a cell's Verilog model to get its truth table.
+      from_gates: Builds a truth table from a gate table entry's transitions.
+      compare: Lists the rows where one truth table disagrees with a reference.
+  lib/cell_models.py:
+    analyzed: '2026-12-26'
+    machine: g23
+    source: 3f6cf6c64abb
+    tasks: 9/9
+    routines:
+      setup: Describes the timing model and imports a search function.
+      interp: Reads a value off a curve of straight line segments.
+      Gate: One logic gate with its pins and delay curves.
+      Gate.__init__: Turns one gate table entry into arcs with delay curves.
+      Gate.delay: Gives the delay of one arc at a given load.
+      Gate.arcs: Lists the output changes that an input edge can cause.
+      Gate.unate: Says whether an output follows or inverts an input.
+      Gate.dly1: Gives the largest DLY1 delay from an input to an output.
+      load_gates: Builds Gate objects for the requested gate names.
   lib/glbls.py:
     analyzed: '2026-12-25'
     machine: g23
@@ -231,6 +262,65 @@ programs:
       sv2glbls: Saves a global variable's current value into a source file.
       rfsh_glbls: Reloads saved state files, then this module.
       setup#5: Lists the names exported by a wildcard import.
+  lib/hwrec.py:
+    analyzed: '2026-12-26'
+    machine: g23
+    source: c9ee0af825e9
+    tasks: 46/46
+    routines:
+      setup: Imports number tools and defines a helper that counts 1 bits.
+      Hw: Pass-through hardware object that computes values and records nothing.
+      Hw.step: Ignores a step name.
+      Hw.setup: Ignores the setup flag.
+      Hw.inp: Returns an input value unchanged.
+      Hw.const: Returns a constant unchanged.
+      Hw.wire: Returns the already computed wired value.
+      Hw.join: Returns the already computed joined value.
+      Hw.table: Ignores a table size.
+      Hw.mux16: Returns the selected table entry unchanged.
+      Hw.and_: Returns the bitwise AND of value and gate.
+      Hw.xor: Returns the bitwise XOR of value and mask.
+      Hw.neg4: Returns the given negated value unchanged.
+      Hw.csa: Runs the supplied carry-save adder function on three values.
+      Hw.cpa: Adds or subtracts two values, with an optional carry-in.
+      Hw.carry4: Finds the carry out of the low four bits.
+      Hw.orbit: ORs a bit into a carry value.
+      Hw.booth_enc: Returns a Booth digit unchanged.
+      Hw.booth_sel: Returns the selected Booth row unchanged.
+      setup#2: Creates one shared pass-through hardware object.
+      _Tok: Wrapper that lets a Booth digit carry recording data.
+      _Tok.__init__: Stores the wrapped value.
+      HwRecord: Hardware object that computes values and records the blocks used.
+      HwRecord.__init__: Starts an empty record.
+      HwRecord._copy: Makes a fresh copy of a number.
+      HwRecord._span: Looks up the column span of a value.
+      HwRecord._node: Looks up which node produced a value.
+      HwRecord._set: Tags a value with its node and span.
+      HwRecord._add: Adds one block to the record and returns its number.
+      HwRecord.step: Sets the current step name.
+      HwRecord.setup: Turns setup mode on or off.
+      HwRecord.inp: Tags a copy of an input with its columns.
+      HwRecord.const: Tags a copy of a constant with its 1 bits.
+      HwRecord.wire: 'Records rewiring: moves a span without adding a block.'
+      HwRecord.join: Records several sources combined into one value.
+      HwRecord.table: Records table storage as part of the design.
+      HwRecord.mux16: Records a table read through a multiplexer.
+      HwRecord.and_: Records an AND gate block and returns the result.
+      HwRecord.xor: Records an XOR gate block and returns the result.
+      HwRecord.neg4: Records a four-bit negation block.
+      HwRecord.csa: Runs a carry-save adder and counts its full and half adders.
+      HwRecord.cpa: Records a carry-propagate adder, with extra XOR when subtracting.
+      HwRecord.carry4: Records the four-bit carry block.
+      HwRecord.orbit: Records ORing a bit into a carry value.
+      HwRecord.booth_enc: Records a Booth encoder and wraps its digit.
+      HwRecord.booth_sel: Records a Booth selector that produces one row.
+  lib/lambda_fncts.py:
+    analyzed: '2026-12-26'
+    machine: g23
+    source: dfdbe1c0c93d
+    tasks: 13/13
+    routines:
+      setup: Imports libraries, defines many one-line helpers, and lists the exported names.
   lib/step_by_step.py:
     analyzed: '2026-12-18'
     machine: g23
@@ -956,9 +1046,9 @@ programs:
       main: Runs both checks on every table and returns the exit code.
       setup#2: Starts the program when the file is run directly.
   tools/lut_gen.py:
-    analyzed: '2026-12-19'
+    analyzed: '2026-12-26'
     machine: g23
-    source: 57926028b010
+    source: 4fbb17bbcbdb
     tasks: 12/12
     routines:
       setup: Imports modules, loads the settings file and defines shared names.
@@ -966,7 +1056,7 @@ programs:
       check_values: Stops the program if a list of table values is invalid.
       load_table: Reads a table YAML file and validates it.
       cmd_import: 'The import command: converts a .dat file of hex values into table YAML.'
-      cmd_templates: 'The templates command: rebuilds the cell templates from drawings stored in Git.'
+      cmd_templates: Remakes the template files from stored cell files, checking every expected change.
       fill: Fills the schematic and symbol templates for one kind of cell.
       word_cell: Builds the cell that holds one fixed value.
       table_cells: Builds all cells needed for one table.

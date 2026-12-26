@@ -1,0 +1,126 @@
+program: lib/cell_models.py
+analyzed: '2026-12-26'
+machine: g23
+model: sonnet
+source: 3f6cf6c64abb
+complete: true
+overview: |-
+  The program takes an already loaded gate table and a list of gate names. A gate is a small logic circuit with input pins and output pins.
+  For each named gate it collects the timing arcs. An arc is one cause and effect: an input edge leads to an output edge. An edge is a signal rising ('r') or falling ('f').
+  Each arc stores delay curves. A delay curve lists the delay in ps (picoseconds) at several loads. A load is the total input width that the output drives.
+  It gives out one Gate object per name.
+  A Gate can report an arc's delay at any load, the arcs an input edge can cause, whether an output follows or inverts an input, and a single delay figure called DLY1.
+overview_check: 2cc526737887
+lines:
+  1: setup
+  17: interp
+  24: Gate
+  25: Gate.__init__
+  51: Gate.delay
+  56: Gate.arcs
+  60: Gate.unate
+  65: Gate.dly1
+  71: load_gates
+tasks:
+  setup:
+    lines: 1-14
+    hash: a7c40931d510
+    summary: Describes the timing model and imports a search function.
+    check: 8b9aed4788c6
+    text: |-
+      The docstring (the opening description text) says the gate data comes from gate_table.yml, a YAML (structured text) file of SimLib.
+      It defines a timing arc as (input, input edge) to (output, output edge). Arcs come from transitions (changes of the input values) where only one input changes and the output switches.
+      The states of the other inputs, called side inputs, each give their own delay curve. The arc's delay is the largest of these.
+      It also explains unateness: whether an output moves the opposite way to the input (negative), the same way (positive), or both (non-unate).
+      The only import is `bisect_right`. It searches a sorted list for the position just after a value. `interp` uses it to pick a curve segment.
+  interp:
+    lines: 17-21
+    hash: af759ffefc2a
+    summary: Reads a value off a curve of straight line segments.
+    check: 4594ede57b72
+    text: |-
+      Inputs are `xs` (sorted positions), `ys` (the values at those positions) and `x` (the position wanted).
+      `bisect_right` finds the segment of `xs` that holds `x`.
+      The segment number is limited to the first through the last segment.
+      The result lies on the straight line through that segment's two end points.
+      Inside the points this is interpolation (estimating between known points). Outside them it is extrapolation: the first or last segment's line is extended.
+      It needs at least two points.
+      It is used by `Gate.delay` and by code in other files, such as lib/cla_energy.py.
+  Gate:
+    lines: 24-68
+    hash: 947fcb9407d8
+    summary: One logic gate with its pins and delay curves.
+    check: b62a691e257b
+    text: |-
+      It holds the gate's `name`, input pins `ins`, output pins `outs`, load points `loads` and per-pin `widths`.
+      `curves`, `sides` and `curves_max` are dictionaries (lookup tables) keyed by arc: (input, input edge, output, output edge).
+      `curves` holds each output's own delay curves. `sides` holds the matching states of the other inputs. `curves_max` holds the `dly_ps` curves, which follow the latest switching output.
+      The constructor fills these from one table entry.
+      `delay`, `arcs` and `unate` answer questions from the arc keys and `curves`. `dly1` uses `curves_max`.
+  Gate.__init__:
+    lines: 25-49
+    hash: c590db2a41a1
+    summary: Turns one gate table entry into arcs with delay curves.
+    check: 942e6ca43989
+    text: |-
+      Inputs are the gate `name`, its table `entry` and default `loads`.
+      It stores the pin names. The load points come from the entry's `load_widths`, or from `loads` if the entry has none. Load points and pin widths are converted to floats (decimal numbers).
+      Each transition has a key of the form "before -> after", listing the input values.
+      A transition is skipped if it has no `dly_ps` delay curve or no switching outputs. It is also skipped unless exactly one input changes.
+      The changed input's new value gives its edge: '1' means rise, otherwise fall. The other inputs' earlier values are saved as the side state.
+      For each switching output, the second entry of its `out_levels` gives the output edge: 1 means rise, otherwise fall.
+      The output's own curve is taken from `dly_out_ps`, or is `dly_ps` if that is missing.
+      Under the arc's key, the own curve goes into `curves`, `dly_ps` into `curves_max`, and the side state into `sides`.
+  Gate.delay:
+    lines: 51-54
+    hash: ce6f75aee562
+    summary: Gives the delay of one arc at a given load.
+    check: 48d3f23bfb7a
+    text: |-
+      Inputs are the input pin, its edge, the output pin, its edge and the `load`.
+      It looks up the arc's curves, one for each recorded side state.
+      Each curve is read at `load` with `interp`.
+      It returns the largest result in ps, which is the slowest case.
+      It returns None if the gate has no such arc.
+  Gate.arcs:
+    lines: 56-58
+    hash: 81fdd809cc0b
+    summary: Lists the output changes that an input edge can cause.
+    check: de40fc6e569f
+    text: |-
+      Inputs are an input pin `inp` and its edge `ie`.
+      It scans all arc keys and keeps those with that pin and edge.
+      It returns a list of (output, output edge) pairs. The list is empty if nothing matches.
+  Gate.unate:
+    lines: 60-63
+    hash: f8c869c8021e
+    summary: Says whether an output follows or inverts an input.
+    check: bf3232360fc3
+    text: |-
+      Inputs are an input pin and an output pin. Unateness means the direction the output moves compared with the input.
+      For every arc between the two pins, it notes whether the input and output edges are equal.
+      If both equal and unequal cases occur, it returns 'non' (non-unate).
+      If only equal edges occur, it returns 'pos' (positive: same direction).
+      Otherwise it returns 'neg' (negative: inverted). This includes the case where there is no arc at all between the pins.
+  Gate.dly1:
+    lines: 65-68
+    hash: 7061924f432f
+    summary: Gives the largest DLY1 delay from an input to an output.
+    check: 86ce09697d04
+    text: |-
+      Inputs are an input pin, an output pin and a position `idx` in the curve (default 1, the second load point).
+      DLY1 is the name of this figure in sta_margin.py, another script.
+      It gathers the value at `idx` from every `curves_max` curve between the two pins, for all edges and side states.
+      It returns the largest value, or None if there is none.
+      It reads the stored point directly, with no interpolation.
+      It uses `dly_ps`, the latest output's delay, to match what sta_margin.py uses.
+  load_gates:
+    lines: 71-73
+    hash: d0ac8f910584
+    summary: Builds Gate objects for the requested gate names.
+    check: 3e7f82b1b3f2
+    text: |-
+      Inputs are the loaded gate `table` and a list of `names`.
+      It takes the table's `load_widths` as the default load points, or [0, 54, 432] if absent.
+      For each name it builds a `Gate` from that gate's entry under `gates`.
+      It returns a dictionary from name to `Gate`. A name missing from the table raises an error.

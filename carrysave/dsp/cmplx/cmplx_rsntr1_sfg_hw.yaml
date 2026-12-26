@@ -1,0 +1,32 @@
+# Signal-flow graph of CMPLX_RSNTR1, view "hardware", made from dsp/cmplx/cmplx_rsntr1.yml by tools/struct_sfg.py.
+# `coeffs` and `figure` are rewritten at each run: do not edit them. `names` (which gain has which name) and `edits` are yours and are kept.
+netlist: dsp/cmplx/cmplx_rsntr1.yml
+coeffs: {}
+figure:
+  grid: 0.25
+  out: out/figures/cmplx_rsntr1_sfg_hw
+  doc_png: docs/figures/cmplx_rsntr1_sfg_hw.png
+  nodes:
+    RSNTR_CORE_MLT: {type: mult, at: [6.0, 8], width: 20}
+    RSNTR_CORE_REG: {type: delay, at: [12.0, 8], width: 20, net: X, nets: [XR, XQ], label: X}
+    Out_X: {type: output, at: [18.0, 8], label: X, net: X, nets: [XR, XQ]}
+    Dot1: {type: dot, at: [16.0, 8]}
+    C_RSNTR_CORE_MLT:
+      type: input
+      at: [6.0, 4]
+      label: c + jd
+      label_side: above
+      coefficient: {nets: [RCOEF, QCOEF], scale: 19}
+  branches:
+  - {from: C_RSNTR_CORE_MLT, to: RSNTR_CORE_MLT, complex: true}
+  - {from: RSNTR_CORE_REG, to: Dot1, complex: true}
+  - {from: Dot1, to: RSNTR_CORE_MLT, via: [[16.0, 12], [2, 12], [2, 8]], complex: true}
+  - {from: Dot1, to: Out_X, complex: true}
+  - {from: RSNTR_CORE_MLT, to: RSNTR_CORE_REG, complex: true}
+start:
+  clear: INITK
+  fill: 16
+  load: INIT
+  values: {XR0: XR, XQ0: XQ}
+names: {}
+edits: {}

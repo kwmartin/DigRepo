@@ -1,0 +1,402 @@
+# Settings and words of tools/struct_sfg.py (docs/procedures/sfg_figures.md). Lengths in grid steps (`grid` cm each).
+grid: 0.25
+out: out/figures/${name}_sfg_${short}        # .pdf, .svg, .png
+doc_png: docs/figures/${name}_sfg_${short}.png   # a copy for documents (in git)
+file: ${stem}_sfg_${short}.yaml              # the figure file, beside the netlist
+place:
+  gain: k               # gains are called k1, k2, ...
+  first: 6              # column of the first element
+  row: 20               # the main row
+  pitch: 6              # between neighbouring columns
+  first_track: 6        # from the main row to the first wire above or below it
+  track: 4              # between neighbouring wire tracks; room for a gain's label
+  clear: 1              # between the ends of two wires in one track
+  label_up: 2           # a gain's label above its wire
+  label_half: 5         # half the width of a label such as k1 = 2^-3, with clearance
+  stack: true           # on the short wires of the main row, the label on two lines
+  min_parallel: 2       # approved 2026-12-25: parallel wires at least 2 grid steps apart
+  label_clear: 0.02     # cm between a label and a wire
+  half_bold: 0.065      # cm, half the line width of a complex signal (tools/sfg_style.yaml complex)
+  coef_up: 4            # from a multiplier up to its coefficient input
+hardware:               # what differs from `place` in the hardware view
+  layout: stepped       # stepped: register below its carry-propagate adder; row: all in one row
+  pitch: 7
+  drop: 8               # from the adders' row down to the registers' row
+  under: 5              # from the registers' row down to their feedback wires
+  over: 4               # from the adders' row up to a pair that passes over a carry-propagate adder
+  enter: 4              # such a pair comes down this far before the adder it enters
+  name_left: 3          # a register's name, left of its box (its input comes from above)
+  first_track: 8
+  box_half: 1.8         # half the size of an adder's box (tools/sfg_style.yaml csa: 0.9 cm)
+complex:                # what else differs for a circuit of complex signals (bold lines), in each view
+  math: {first_track: 8}
+  hardware: {pitch: 9, enter: 5, drop: 14, mult_drop: 7, coef_left: 4}
+layers:                 # what differs from `place` for a circuit of real products (lib/sfg_layers.py), both views
+  gain: g               # its coefficients have names such as k
+  row: 2                # one row
+  track: 3              # between upright wires
+  side: 2               # rows from the middle of an element to the wire that enters above or below
+  sweeps: 24
+  tries: 300
+  straight: 8
+  before: 2             # beside the first and the last upright wire
+  end_rows: 1
+  label_half: 4         # half the width of a gain's label on a short wire
+  net_space: 0
+  pin_space: 0
+  names_over: 1000000   # never names in place of wires
+  names_from: 3
+  weights: {crossing: 12, bend: 3, length: 0.1, below: 4}   # cost of a drawing; below: a subtracted wire that enters above
+blocks:                 # block view (lib/sfg_blocks.py); lengths in grid steps, heights in rows
+  row: 2                # one row
+  track: 2              # between upright wires
+  name_rows: 1          # above a box: its name; no wire runs there
+  title_rows: 1         # a box's first row: its cell
+  end_rows: 1           # an input or output
+  sweeps: 24            # of the search for order and rows
+  tries: 300
+  straight: 8           # how much more a wire that passes columns is kept straight
+  pin_space: 3          # between a box's left and right pin labels
+  net_space: 2          # beside the bits written at a pin
+  before: 2             # between those and the first upright wire
+  names_over: 20        # with more boxes than this, a wire that passes
+  names_from: 3         # this many columns of boxes is replaced by names (designer, 2026-12-26)
+  words:
+    gone: 'Not drawn: $what.'
+    clock: clock
+    reset: INIT
+    buffers: $n buffers
+    unused: 'unused outputs: $pins'
+    names: 'NAME $mark at an output goes to every pin marked $mark NAME, without a wire.'
+header: |
+  # Signal-flow graph of $name, view "$view", made from $netlist by tools/struct_sfg.py.
+  # `coeffs` and `figure` are rewritten at each run: do not edit them. `names` (which gain has which name) and `edits` are yours and are kept.
+outside: dsp/outside                          # figure files of netlists that are not in CarrySave (SimLib), which are only read
+periods: 2000                                  # clock periods simulated by the check
+truth_bits: 6                                 # a logic cell with at most this many input bits gets its truth table in its document
+block_all: {                                  # --all: the block view of every circuit
+  out: 'out/blocks/${name}', report: out/blocks/report.yaml, folders: [dsp, arch, /home/martin/IC_Design/Testbenches/NgSpice/SimLib/dsp], skip: ported}
+cell_file: ${stem}_sfg_cell.yaml              # figure of a cell the circuit uses, drawn by hand, beside the cell's netlist
+doc_file: docs/figures/${name}_sfg.md          # the document (option --doc)
+plot_files:                                    # the plots of the document, beside the netlist (jobs of tools/plot_fft.py)
+  response: ${stem}_fft.yaml                   # frequency response of a filter
+  spectrum: ${stem}_spectrum.yaml              # spectrum of an oscillator
+no_plots: "no plot file (${files}) beside the netlist: the document gets no plot (docs/sim_struct.md section 6 says how to write one)"
+doc:                                           # its words, filled in by lib/sfg_doc.py
+  pair: "(${sum}, ${carry})"
+  plus: " + "
+  minus: " − "
+  term: {plain: "${x}", gain: "${k}·${x}", right: "(${x} >> ${s})", left: "(${x} << ${s})"}
+  made: {right: "shift right by ${s}", left: "shift left by ${s}"}
+  bits: "${net}[${hi}:${lo}]"
+  comma: ", "
+  negative: "(−${x})"
+  is: "${name} = ${input} / 2^${s}"
+  numbers: "coefficient: ${name} = this number / 2^${s}"
+  start: "start value of the register ${net}, loaded while ${load} is 1"
+  load: 1 loads the start values into the registers
+  clear: "1 clears the coefficient tables and takes over the coefficients; the tables are full ${fill} clock periods later"
+  one_product: as one ×
+  coefficient_part: part of a coefficient's input
+  use: "${src} into ${dst}"
+  data: data
+  coefficient: "coefficient table: k·${name}, k = 0..15"
+  both: "${name} (${nets})"
+  own: "a cell with a netlist of its own, `${file}`"
+  opened: looked into
+  inside: "${inst}"                            # a sum whose net has no name in this circuit
+  update: "1, one clock period after the clearing, loads the coefficient tables"
+  turn: "number of quarter turns, 0 to 3, by which the coefficient is turned"
+  numbers_complex: "coefficient ${name}, stands still while the circuit runs"
+  complex_parts:                               # put together in this order, as far as they apply
+    complex: |
+      A very bold line is a complex signal, two numbers in one: the real part (names ending in R) and the imaginary part (names ending in Q),
+      ${width} bits each. A sum adds the real and the imaginary parts separately, and a shift acts on both.
+      A × is a complex product: (XR + jXQ)·(c + jd) = (XR·c − XQ·d) + j(XR·d + XQ·c).
+    tables: |
+      c and d lie between −1 and 1, in steps of 2⁻¹⁹.
+      They come into the circuit as tables of their multiples 0 to 15.
+    numbers: |
+      c = ${c} / 2^${s} and d = ${d} / 2^${s} lie between −1 and 1. They stand still while the circuit runs. The cells that make the tables of their
+      multiples for the multipliers are not drawn; they belong to the input c + jd.
+    tables_turned: |
+      The coefficient comes in as tables of the multiples 0 to 15 of two numbers without a sign, ${c} and ${d}, and a number of quarter turns, ${turn}:
+      c + jd = (${c} + j·${d}) / 2^${s} · j^${turn}, where ${c} and ${d} stand for the numbers that the tables belong to.
+    numbers_turned: |
+      The coefficient is given by two numbers without a sign and a number of quarter turns: c + jd = (${c} + j·${d}) / 2^${s} · j^${turn}. They stand still
+      while the circuit runs. The cells that make the tables of their multiples for the multipliers are not drawn; they belong to the input c + jd.
+    constant: |
+
+      ½ + j½ is added to each product, half a unit of the register's last bit, because the register drops the bits below it: the result is then rounded
+      to the nearest number instead of rounded down.
+    unsigned: |
+
+      ${x} are taken as numbers without a sign, 0 to 2^20 − 1: where they are shifted right, the circuit fills with zeros and not with the sign bit.
+      A negative input is therefore read as a large positive number.
+  halves: |
+    Where a double line splits into two single ones, one carries only the sum (S) and the other only the carry (C); they are added one after the other.
+  real: |
+    A × multiplies by a coefficient, an input that stands still while the circuit runs: ${names}. The registers and the cells that prepare a coefficient
+    for the multipliers are not drawn; they belong to its input.
+
+    All numbers are counted in units of the registers' last bit. A sum with a product in it has more bits below that one. They are left out where the sum is
+    used, which rounds it down: WS[27:4] is WS without its lowest 4 bits.
+  start_check: |
+
+    The coefficients and start values were random, a new set every 250 clock periods; the comparison starts when the registers have been loaded. The largest and the
+    smallest coefficient are among them.
+  inverted_check: |
+
+    Where a drawing subtracts a product, the circuit multiplies the register's inverted output, which is −x − 1 and not −x. The check calculates with −x − 1.
+  products: |
+    Every sum is exactly equal. A product is compared with its exact value rounded down; the multiplier truncates inside, so 1 unit of the
+    last bit is allowed. The largest difference found is ${worst}. After such a difference the figure goes on with the netlist's value.
+  cell_section: |
+    ### ${cell}
+
+    ![${cell}](${png})
+
+    ${about}
+  views: {math: math view, hardware: hardware view, block: block view}
+  cell_name: cell ${cell}
+  no_desc: a circuit without a description in its netlist
+  holds: {drawn: "signal-flow graphs, equations and tables", blocks: "drawing, plots and tables", not_drawn: "plots and tables"}
+  missing: "Not in this document yet: the signal-flow graph, ${view}. The program that draws it stopped at this message: ${why}."
+  and: " and "
+  tone:                                        # the figures of lib/anal_functs.py fit_plot, in this order
+    F: {what: Frequency of the tone (cycles per clock period), format: .7f, meaning: "fitted in ${N} clock periods, ${cycles} cycles; ${F_search_minus_given_bins} FFT bins from the calculated frequency"}
+    tone_dB: {what: Tone (dB), format: .2f, meaning: 20·log10 of its amplitude in units of the last bit}
+    near_spur_dB: {what: Largest spur near the tone (dB), format: .2f, meaning: "largest other line within ± ${near} of the tone"}
+    sfdr_dB: {what: SFDR (dB), format: .1f, meaning: "spurious-free dynamic range: tone minus the largest other line, wherever it is"}
+    snr_dB: {what: SNR (dB), format: .1f, meaning: "signal-to-noise ratio: power of the tone over the power of everything else"}
+    image_dBc: {what: Image (dB from the tone), format: .1f, meaning: "line at minus the tone's frequency: error of the 90° between the two outputs"}
+    dc_dB: {what: Line at frequency 0 (dB), format: .1f, meaning: average of the output}
+  control: control, not drawn
+  drawn: "yes"
+  hidden: "no"
+  not_drawn: [buf, tilo, tihi]
+  types: {mult: product, input: input, delay: register, adder: sum, csa: CSA, cpa: CPA}
+  models:                                      # model of a cell (lib/arch_netlist.py MODELS): what it is
+    csa_a3: "carry-save adder, A + B + C"
+    csa_a2s1: "carry-save adder, A + B − C"
+    cla: "carry-propagate adder (carry look-ahead), A + B + CI"
+    regs: register
+    reg: register
+    rg: register
+    dx: flip-flop
+    dr: flip-flop
+    buf: buffer
+    tilo: constant 0
+    tihi: constant 1
+    csa_a2s1e: "carry-save adder, A + B − C, or A + B when ENBL is 0"
+    inc: "incrementer, A + CI"
+    inv: inverter
+    nand2: NAND gate
+    nor2: NOR gate
+    xor2: exclusive-or gate
+    xnor2: exclusive-nor gate
+    xor3: "exclusive-or of three (sum of a full adder)"
+    maj3: "majority of three (carry of a full adder)"
+    mux: "multiplexer: selects one entry"
+    lut: "gate, given by its truth table"
+    dtct_zero: "detects that all bits are 0"
+    dbuf: "buffer for a signal and its opposite"
+    se2diff: "makes a signal and its opposite"
+    ler: "flip-flop that loads when L is 1"
+    der: flip-flop
+    ter: "flip-flop that changes when T is 1"
+    tdr: "flip-flop that changes when T is 1, or loads"
+    jk: JK flip-flop
+    rec: recorder of a test bench
+  linked: "[${cell}](${file})"
+  tables:
+    tone:
+      head: [Quantity, Value, Meaning]
+      row: "| ${what} | ${value} | ${meaning} |"
+      none: Nothing measured.
+    ports_in:
+      head: [Input, Bits]
+      row: "| ${name} | ${width} |"
+      none: No inputs.
+    ports_out:
+      head: [Output, Bits]
+      row: "| ${name} | ${width} |"
+      none: No outputs.
+    cells_all:
+      head: [Cell, Number, What it is]
+      row: "| ${cell} | ${count} | ${what} |"
+      none: No cells.
+    checks:
+      head: [Figure, Differences, Elements compared, Clock periods, Figure file, PDF]
+      row: "| ${figure} | ${differences} | ${elements} | ${periods} | `${file}` | `${pdf}` |"
+      none: No figures.
+    curves:
+      head: [Curve, Clock periods, Largest gain (dB), At frequency, Gain at frequency 0 (dB)]
+      row: "| ${label} | ${periods} | ${peak} | ${at} | ${dc} |"
+      none: No curves.
+    sums:
+      head: [Sum, Bits, With the gains' names, As shifts]
+      row: "| ${sum} | ${width} | ${named} | ${shifts} |"
+      none: No sums.
+    gains:
+      head: [Gain, Value, Made by, Used from … into …]
+      row: "| ${name} | ${value} | ${made} | ${used} |"
+      none: No gains.
+    inputs:
+      head: [Input, Bits, Use]
+      row: "| ${name} | ${width} | ${use} |"
+      none: No inputs.
+    outputs:
+      head: [Output, Bits, Comes from]
+      row: "| ${name} | ${width} | ${type} ${source} |"
+      none: No outputs.
+    registers:
+      head: [Register, Instance, Bits, Loads at each clock edge]
+      row: "| ${name} | ${instance} | ${width} | ${source} |"
+      none: No registers.
+    products:
+      head: [Instance, Cell, Multiplies, Result]
+      row: "| ${name} | ${cell} | ${inputs} | ${out} |"
+      none: ""
+    adders:
+      head: [Instance, Kind, Cell, Adds, Result]
+      row: "| ${name} | ${type} | ${cell} | ${inputs} | ${out} |"
+      none: No adders.
+    cells:
+      head: [Cell, Number, What it is, Drawn]
+      row: "| ${cell} | ${count} | ${what} | ${drawn} |"
+      none: No cells.
+  page: |                                      # the beginning; then the sections that the circuit has
+    # $title: $holds
+
+    <!-- Generated by: vy tools/struct_sfg.py $netlist --doc . Do not edit: the words are in tools/struct_sfg.yaml, `doc:`. -->
+
+    $title: $desc. Everything here is made from its netlist, `$netlist`. How it is made, and how to change it: `docs/README.md`,
+    "From a netlist to its document". To look at it in the browser, follow a signal and look into its cells: `vy tools/sfg_view.py $netlist` (`docs/sfg_view.md`).
+
+    $missing
+  sections:                                    # numbered in this order
+    math:
+      title: What it calculates
+      text: |
+        ![$title, math view]($math_png)
+
+        A circle is a sum, a box z⁻¹ is a register (a delay of one clock period), and a gain is a shift: 2⁻³ is a shift right by 3 bits.
+        A "−" stands beside a subtracted input.
+
+        $complex
+
+        $real
+
+        $t_sums
+
+        `>>` is an arithmetic shift right: the sign bit is repeated and the bits shifted out are dropped, so it rounds down.
+        Every sum keeps only the number of bits given: a larger result wraps round.
+
+        $t_registers
+
+        The gains:
+
+        $t_gains
+
+    response:
+      title: Its frequency response
+      text: |
+        ![$title, frequency response]($response_png)
+
+        The netlist was simulated with one pulse at its input and zeros afterwards. The plot is the Fourier transform of the output divided by
+        the size of the pulse, so 0 dB is a gain of 1. The frequency is in cycles per clock period; 0.5 to 1 is the same as −0.5 to 0.
+
+        $t_curves
+
+        Plotted from `$response_job`.
+
+    spectrum:
+      title: Its spectrum
+      text: |
+        ![$title, spectrum]($spectrum_png)
+
+        The netlist was simulated from its start values. A perfect tone was fitted to the output and taken away; the plot is the Fourier transform
+        of the rest (blue), with the fitted tone put back as one line (red). Everything blue is error. 0 dB is an amplitude of one unit of the
+        output's last bit. The frequency is in cycles per clock period; 0.5 to 1 is the same as −0.5 to 0.
+
+        $t_tone
+
+        Plotted from `$spectrum_job`.
+
+    blocks:
+      title: Its cells and wires
+      text: |
+        ![$title, block view]($block_png)
+
+        Each box is a cell: its kind inside, its name above. ×20 is a row of 20 equal cells, and a pin marked (all 20) gives them all the same
+        signal. The text on a wire says which bits it carries, or which of them a pin takes: `SUM[23:0]`, or `4{A[3]}` for bit 3 four times.
+        All connections were read back from the drawing and compared with the netlist: $block_compared bits, 0 differences.
+
+    truth:
+      title: Truth table
+      text: |
+        Calculated from the netlist for every input.
+
+        $t_truth
+
+    hardware:
+      title: How the hardware does it
+      text: |
+        ![$title, hardware view]($hw_png)
+
+        A carry-save adder (CSA) adds three numbers into two, a sum and a carry, without waiting for carries to pass from bit to bit. The two
+        together are a pair, written (sum, carry) below and drawn as one double line; the pair's value is sum + carry. A carry-propagate adder
+        (CPA) adds the two into one number.
+
+        $halves
+
+        $t_products
+
+        $t_adders
+
+    ports:
+      title: Inputs and outputs
+      text: |
+        $t_inputs
+
+        $t_outputs
+
+    ports_only:
+      title: Inputs and outputs
+      text: |
+        $t_ports_in
+
+        $t_ports_out
+
+    cells:
+      title: Cells
+      text: |
+        A 1-bit cell used as an array counts once per bit.
+
+        $t_cells
+
+    cells_only:
+      title: Cells
+      text: |
+        A 1-bit cell used as an array counts once per bit.
+
+        $t_cells_all
+
+    details:
+      title: The cells in detail
+      text: |
+        Here every line is a real number; these figures are placed by hand and checked against the simulation of the cell's own netlist.
+
+        $cells_detail
+
+    check:
+      title: Check
+      text: |
+        Each figure, evaluated as it is drawn, was compared with the simulation of the netlist, with random inputs:
+
+        $t_checks
+
+        $products
+
+        The equations and tables come from the same reading of the netlist as the figures; they are not simulated separately.

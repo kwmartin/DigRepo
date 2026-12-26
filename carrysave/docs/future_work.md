@@ -184,3 +184,57 @@ get its own round of work later. What the designer asks for: **move blocks up an
 - A block with a very long label (register RC of CORDIC_R16) is placed by itself, or it stretches its whole array.
 - SimLib generator: `sch_labels.py` writes `9*CKF[3],CKF[3],10*CKF[2]` instead of `10*CKF[3],10*CKF[2]`; `dsp_schematic.yml`
   `name_xy` still has the old place of @name (+40, 2.5), not (+15, 0) (`docs/procedures/xschem_drawing.md` item 9iv-b).
+
+## 10. CMPLX_FLTR3E and 3F: negative inputs are wrong; corrected cells built, timed and measured for power (designer, 2026-12-26)
+
+CMPLX_FLTR3D (core of CMPLX_FLTR3E) and CMPLX_FLTR3_COREF (core of CMPLX_FLTR3F) fill the input XR/4 and XQ/4 with zeros
+instead of the sign bit, so a negative input is read as input + 2^20. All simulators agree on it, because they follow the same
+netlist, and the bench's impulse is positive, for which the result is right.
+
+Netlists, 2026-12-26, in `dsp/cmplx/`: `cmplx_fltr3e2.yml` (core CMPLX_FLTR_CORE3, which exists) and `cmplx_fltr3f2.yml`
+(new core `cmplx_fltr_core3f.yml`, clock-gated registers). Compared with the design equations, calculated separately from the netlist:
+
+| Input | CMPLX_FLTR3E, 3F | CMPLX_FLTR3E2, 3F2 |
+|---|---|---|
+| 3999 periods, random, all negative | 3999 periods wrong | 0 wrong |
+| 3999 periods, random, both signs | 3079 wrong | 0 wrong |
+| 3999 periods, random, positive | 0 wrong | 0 wrong, equal to the old filters |
+
+"Wrong": a register differs from the exact value by more than 2 units; the largest difference of the new filters is 1.67, from the
+multiplier's cut-off and the rounding down. 3E2, 3F2 and CMPLX_FLTR3 are equal in every period. Python and Swift: 0 differences.
+
+Drawn and simulated 2026-12-26. Symbols and schematics in std28_lib `km_lib`, benches in `km_tb_lib`, from the existing drawings with the
+cells swapped (CMPLX_FLTR3E2, 3F2 from CMPLX_FLTR3F; CMPLX_FLTR_CORE3F from CMPLX_FLTR3_COREF, its tie-low cell replaced by the two sign
+buffers BUF_XR, BUF_XQ). `vy lib/xsch_items.py --check`: 0 faults in all six. `tools/arch_vcheck.py`, pin bits different from the netlist:
+0 of 4,380 (CORE3F), 0 of 1,786 (3E2), 0 of 1,786 (3F2). iVerilog at PER = 1000 ps against `Struct`:
+
+| Bench | Stimulus | Result |
+|---|---|---|
+| TST_CMPLX_FLTR3E2 | impulse XR = -262144, 1024 periods | 1024 vectors x 8 recorders, 0 mismatches |
+| TST_CMPLX_FLTR3F2 | the same | 1024 vectors x 8 recorders, 0 mismatches |
+| TST_CMPLX_FLTR_CORE3F | random inputs and tables, both signs | 1625 vectors x 8 recorders, 0 mismatches |
+
+Load ratio (`tools/load_ratio.py`, CMPLX_FLTR_CORE3F, gates only): XRB and XQB 10.71 fF / 9.15 fF = 1.17.
+
+Timing and power (2026-12-26): `tools/tp_run.py --periods 0 --swift`, PER = 1000 ps, 0.8 V, 53 C, 1032 periods, power over the 1031 after
+power-up, glitches not included; the same stimulus on all four. Power in uW = mean energy per period in fJ / 1000 ps x 1000; worst setup
+slack in ps, over all flip-flops and periods of that run (so for those inputs, not a limit over all inputs):
+
+| Stimulus | CMPLX_FLTR3E | CMPLX_FLTR3E2 | CMPLX_FLTR3F | CMPLX_FLTR3F2 |
+|---|---|---|---|---|
+| impulse XR = +262144, power | 26930.3 | 26935.3 | 25801.9 | 25806.8 |
+| the same, worst setup slack | 474.7 | 474.7 | 451.0 | 451.0 |
+| random XR, XQ, -131072 to 131071, power | 46998.0 | 44390.6 | 46064.1 | 43432.4 |
+| the same, worst setup slack | 521.0 | 504.2 | 486.6 | 480.5 |
+
+Worst hold slack 100.3 ps in all eight runs; values equal to `Struct`'s in every period. With random inputs the old filters compute wrong
+values, so their registers and adders switch differently: only the positive impulse compares the same calculation. With the benches' own
+negative impulse: CMPLX_FLTR3E2 31804.9 uW, 442.4 ps; CMPLX_FLTR3F2 30730.6 uW, 418.7 ps (reports in `out/tp/cmplx_fltr3e2/`,
+`out/tp/cmplx_fltr3f2/`).
+
+Left to do:
+
+1. The frequency response in `analysis/`, and the entries in `results/circuits.yaml`, `developments.yml`.
+2. Mark CMPLX_FLTR3D, 3E, 3F and 3_COREF "only for inputs that are not negative" (their netlists are copies of SimLib's).
+
+**Done when:** the timing and power are recorded in `docs/results.md`.

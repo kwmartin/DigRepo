@@ -1,0 +1,48 @@
+# Signal-flow graph of the cell CMPLX_REGF, placed by hand; shown in the documents of the circuits that use it
+# (vy tools/struct_sfg.py CIRCUIT --doc). Draw and check it alone: vy tools/sfg_draw.py dsp/cmplx/cmplx_regf_sfg_cell.yaml --check
+netlist: dsp/cmplx/cmplx_regf.yml
+about: >-
+  The product (XR + jXQ)·(c + jd), stored at each clock edge: XRO loads XR·c − XQ·d and XQO loads XR·d + XQ·c. In the circuit the four products are kept as carry-save pairs and added before one carry-propagate adder for each half (cell KM_CMPLX_MULT4).
+coeffs: {}
+figure:
+  grid: 0.25
+  out: out/figures/cmplx_regf_sfg_cell
+  doc_png: docs/figures/cmplx_regf_sfg_cell.png
+  nodes:
+    XR: {type: input, at: [6, 6], label: XR, net: XR}
+    XQ: {type: input, at: [6, 14], label: XQ, net: XQ}
+    P_XR: {type: dot, at: [11, 6]}
+    P_XQ: {type: dot, at: [15, 14]}
+    C1: {type: input, at: [21, 2.5], label: c, label_side: above, tables: [RC]}
+    D1: {type: input, at: [21, 10.5], label: d, label_side: above, tables: [QC]}
+    D2: {type: input, at: [21, 18.5], label: d, label_side: above, tables: [QC]}
+    C2: {type: input, at: [21, 26.5], label: c, label_side: above, tables: [RC]}
+    AC: {type: mult, at: [21, 6]}
+    BD: {type: mult, at: [21, 14]}
+    AD: {type: mult, at: [21, 22]}
+    BC: {type: mult, at: [21, 30]}
+    AR: {type: adder, at: [28, 10]}
+    AQ: {type: adder, at: [28, 26]}
+    REGR: {type: delay, at: [34, 10], net: XRO}
+    REGQ: {type: delay, at: [34, 26], net: XQO}
+    OutR: {type: output, at: [41, 10], label: XRO, net: XRO}
+    OutQ: {type: output, at: [41, 26], label: XQO, net: XQO}
+  branches:
+    - {from: XR, to: P_XR}
+    - {from: P_XR, to: AC}
+    - {from: P_XR, to: AD, via: [[11, 22]]}
+    - {from: XQ, to: P_XQ}
+    - {from: P_XQ, to: BD}
+    - {from: P_XQ, to: BC, via: [[15, 30]]}
+    - {from: C1, to: AC}
+    - {from: D1, to: BD}
+    - {from: D2, to: AD}
+    - {from: C2, to: BC}
+    - {from: AC, to: AR, via: [[28, 6]]}
+    - {from: BD, to: AR, via: [[28, 14]], sign: '-'}
+    - {from: AD, to: AQ, via: [[28, 22]]}
+    - {from: BC, to: AQ, via: [[28, 30]]}
+    - {from: AR, to: REGR}
+    - {from: AQ, to: REGQ}
+    - {from: REGR, to: OutR}
+    - {from: REGQ, to: OutQ}

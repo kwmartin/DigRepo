@@ -91,8 +91,8 @@ N 600 690 620 690 {lab=C}
 C {custom_devs/lab1_pin.sym} 620 690 0 1 {name=g35 lab=C pinnumber=1}
 N 580 740 600 740 {lab=OUT}
 C {custom_devs/lab1_pin.sym} 580 740 0 0 {name=g36 lab=OUT pinnumber=1}
-C {devices/ipin.sym} 600 630 0 0 {name=g37 lab=A pinnumber=0}
-C {devices/ipin.sym} 600 660 0 0 {name=g38 lab=B pinnumber=0}
+C {custom_devs/ipin.sym} 600 630 0 0 {name=g37 lab=A pinnumber=0}
+C {custom_devs/ipin.sym} 600 660 0 0 {name=g38 lab=B pinnumber=0}
 C {spice/sym/NMOS.sym} 1090 860 0 0 {name=MN5 spiceprefix=N LN1='F1*1.0' WN1='F1*8' AD='F1*J1*8' AS='F1*J1*8' PD='J1*2+F1*8' PS='J1*2+F1*8' NF=2}
 C {spice/sym/NMOS.sym} 940 980 0 0 {name=MN3 spiceprefix=N WN1='F1*8' AD='F1*J1*8' AS='F1*J1*8' PD='J1*2+F1*8' PS='J1*2+F1*8' NF=2 LN1='F1*1.0'}
 C {spice/sym/NMOS.sym} 770 980 0 0 {name=MN1 spiceprefix=N WN1='F1*8' AD='F1*J1*8' AS='F1*J1*8' PD='J1*2+F1*8' PS='J1*2+F1*8' NF=1 LN1='F1*1.0'}
@@ -103,7 +103,7 @@ C {spice/sym/PMOS.sym} 770 740 0 0 {name=MP2 spiceprefix=N LP1='F1*1.0' WP1='F1*
 C {spice/sym/PMOS.sym} 940 620 0 0 {name=MP3 spiceprefix=N LP1='F1*1.0' WP1='F1*12' AD='F1*J1*12' AS='F1*J1*12' PD='J1*2+F1*12' PS='J1*2+F1*12' NF=2}
 C {spice/sym/PMOS.sym} 1090 620 0 0 {name=MP4 spiceprefix=N LP1='F1*1.0' WP1='F1*12' AD='F1*J1*12' AS='F1*J1*12' PD='J1*2+F1*12' PS='J1*2+F1*12' NF=2}
 C {spice/sym/PMOS.sym} 1090 740 0 0 {name=MP5 spiceprefix=N LP1='F1*1.0' WP1='F1*12' AD='F1*J1*12' AS='F1*J1*12' PD='J1*2+F1*12' PS='J1*2+F1*12' NF=2}
-C {devices/ipin.sym} 600 690 0 0 {name=g39 lab=C pinnumber=0}
-C {devices/ipin.sym} 600 600 0 0 {name=g40 lab=VDD,VSS pinnumber=0}
-C {devices/opin.sym} 600 740 0 0 {name=g41 lab=OUT pinnumber=1}
-C {devices/title.sym} 670 520 0 0 {name=l1 author="Kenneth Martin"}
+C {custom_devs/ipin.sym} 600 690 0 0 {name=g39 lab=C pinnumber=0}
+C {custom_devs/ipin.sym} 600 600 0 0 {name=g40 lab=VDD,VSS pinnumber=0}
+C {custom_devs/opin.sym} 600 740 0 0 {name=g41 lab=OUT pinnumber=1}
+C {custom_devs/title.sym} 670 520 0 0 {name=l1 author="Kenneth Martin"}

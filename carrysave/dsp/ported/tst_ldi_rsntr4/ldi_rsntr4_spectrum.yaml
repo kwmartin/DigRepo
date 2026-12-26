@@ -1,0 +1,16 @@
+# Job: the spectrum of the resonator LDI_RSNTR4, by tools/plot_fft.py; format: docs/sim_struct.md section 6.
+# tools/struct_sfg.py --doc finds this file by its name (<netlist>_spectrum.yaml) and puts the plot into docs/figures/ldi_rsntr4_sfg.md.
+# Run it alone (CarrySave root):  vy tools/plot_fft.py dsp/ported/tst_ldi_rsntr4/ldi_rsntr4_spectrum.yaml
+about: LDI resonator with a 24-bit loop and two outputs 90° apart, XR and XQ
+title: LDI_RSNTR4, 64 periods per cycle
+netlist: dsp/ported/tst_ldi_rsntr4/ldi_rsntr4.yml
+stim: dsp/ported/tst_ldi_rsntr4/ldi_rsntr4_sim.yaml
+nets: {real: XR, imag: XQ}
+freq: asin(KCOEF/2**21)/pi                  # the tone, cycles per clock period; names: `fixed` of the stimulus
+start: 21                                   # first period analysed: the first after the start values have reached the outputs
+length: 16384                               # periods analysed: 256 cycles
+near: 0.005                                 # the largest spur within this distance of the tone is reported
+zoom: 0.002                                 # second panel: the tone +- this
+ylim: [-60, 140]
+png: docs/figures/net_ldi_rsntr4_spectrum.png
+source: 'Source: simulation of the netlist'

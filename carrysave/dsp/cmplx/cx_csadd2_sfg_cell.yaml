@@ -1,0 +1,42 @@
+# Signal-flow graph of the cell CX_CSADD2, placed by hand; shown in the documents of the circuits that use it
+# (vy tools/struct_sfg.py CIRCUIT --doc). Draw and check it alone: vy tools/sfg_draw.py dsp/cmplx/cx_csadd2_sfg_cell.yaml --check
+netlist: dsp/cmplx/cx_csadd2.yml
+about: >-
+  Two equal halves, real above and imaginary below: SMR = S0R + S1R + S2R and SMQ = S0Q + S1Q + S2Q. Each also gives out its sum/carry pair.
+coeffs: {}
+figure:
+  grid: 0.25
+  out: out/figures/cx_csadd2_sfg_cell
+  doc_png: docs/figures/cx_csadd2_sfg_cell.png
+  nodes:
+    S0R: {type: input, at: [6, 7], label: S0R, net: S0R}
+    S1R: {type: input, at: [6, 12], label: S1R, net: S1R}
+    S2R: {type: input, at: [6, 17], label: S2R, net: S2R}
+    CSR: {type: csa, at: [14, 12], pair: [SR, CR]}
+    PR: {type: dot, at: [19, 12]}
+    ADDR: {type: cpa, at: [26, 12], net: SMR}
+    PairR: {type: output, at: [34, 7], label: '(SR, CR)', pair: [SR, CR]}
+    OutR: {type: output, at: [34, 12], label: SMR, net: SMR}
+    S0Q: {type: input, at: [6, 23], label: S0Q, net: S0Q}
+    S1Q: {type: input, at: [6, 28], label: S1Q, net: S1Q}
+    S2Q: {type: input, at: [6, 33], label: S2Q, net: S2Q}
+    CSQ: {type: csa, at: [14, 28], pair: [SQ, CQ]}
+    PQ: {type: dot, at: [19, 28]}
+    ADDQ: {type: cpa, at: [26, 28], net: SMQ}
+    PairQ: {type: output, at: [34, 23], label: '(SQ, CQ)', pair: [SQ, CQ]}
+    OutQ: {type: output, at: [34, 28], label: SMQ, net: SMQ}
+  branches:
+    - {from: S0R, to: CSR, via: [[14, 7]]}
+    - {from: S1R, to: CSR}
+    - {from: S2R, to: CSR, via: [[14, 17]]}
+    - {from: CSR, to: PR, pair: true}
+    - {from: PR, to: ADDR, pair: true}
+    - {from: PR, to: PairR, pair: true, via: [[19, 7]]}
+    - {from: ADDR, to: OutR}
+    - {from: S0Q, to: CSQ, via: [[14, 23]]}
+    - {from: S1Q, to: CSQ}
+    - {from: S2Q, to: CSQ, via: [[14, 33]]}
+    - {from: CSQ, to: PQ, pair: true}
+    - {from: PQ, to: ADDQ, pair: true}
+    - {from: PQ, to: PairQ, pair: true, via: [[19, 23]]}
+    - {from: ADDQ, to: OutQ}

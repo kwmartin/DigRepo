@@ -1,0 +1,209 @@
+program: lib/lambda_fncts.py
+analyzed: '2026-12-26'
+machine: g23
+model: sonnet
+source: dfdbe1c0c93d
+complete: true
+overview: |-
+  The program is a module (a Python file that other code can import). It takes no input of its own when loaded.
+  It imports libraries and defines many lambdas (small one-line functions), each stored under a name.
+  The helpers cover paths, dates and times, byte conversion, JSON (a text format for data), and table and screen-widget lookups.
+  They also cover passwords, login tokens, running other programs and text formatting.
+  Each helper takes its inputs when called and gives back a result or performs an action.
+  Several helpers use names, such as `glbls`, that the shown code neither imports nor defines.
+  The list `__all__` sets which names a star import (`from ... import *`) brings in.
+overview_check: ba6d6b99d8af
+lines:
+  1: setup
+  2: setup/1
+  16: setup/2
+  30: setup/3
+  46: setup/4
+  62: setup/5
+  76: setup/6
+  89: setup/7
+  101: setup/8
+  118: setup/9
+  132: setup/10
+  145: setup/11
+  159: setup/12
+tasks:
+  setup:
+    lines: 1-159
+    hash: cb094657e89c
+    summary: Imports libraries, defines many one-line helpers, and lists the exported names.
+    check: 7e6ea4b3b224
+    text: |-
+      This setup code takes no inputs. Its purpose is to make common helpers available to other code.
+      It first imports libraries and sets up a file import helper.
+      Next come path, sorting, sleep, date and screen-message helpers.
+      Then come byte, JSON, widget, table and time helpers.
+      Later parts handle types, user and password data, running programs, login tokens, text and Base64 (bytes written as plain text).
+      It ends with `__all__`, the list of names given out by a star import (`from ... import *`).
+  setup/1:
+    lines: 1-15
+    hash: dbe939180b08
+    summary: Imports libraries and defines a helper for importing a file.
+    check: c245c4c636e7
+    text: |-
+      Imports `sys` and `os` (Python and operating system tools), `json`, and `pdb` (the Python debugger).
+      Imports `jwt` for JSON Web Tokens (JWT, signed text holding data), `textwrap` for indenting, and `base64`.
+      JSON means JavaScript Object Notation, a text format for data.
+      Imports `import_filename` from `import_lib`. `import_flnm(fl_nm)` simply calls it. A lambda, as used here, is a small unnamed function written in one line.
+      Imports `timedelta`, `datetime`, the date text reader `parse`, `time`, and `Template` (text with `$name` placeholders).
+      Later helpers use these for dates, times, tokens, text and paths.
+  setup/2:
+    lines: 16-28
+    hash: a5d1bfe9befa
+    summary: Imports more tools and defines path and sorting helpers.
+    check: 963bbc986b82
+    text: |-
+      Imports `pwd` (user account lookup), `PBKDF2` (Password-Based Key Derivation Function 2, which makes a key from a password), `traceback` (error reports) and `subprocess` (runs other programs).
+      Some other imports are commented out, so they do not run.
+      `path_add(indx, fn)` inserts `fn` into `sys.path` at position `indx`, only if it is not already there. `sys.path` is the list of folders Python searches for imports.
+      `path_appnd(fn)` does the same at position 100, which means the end if the list is shorter.
+      `glbs()` returns the contents of `glbls` as a dictionary sorted by name.
+      `sdct(dct)` returns a copy of a dictionary sorted by key.
+  setup/3:
+    lines: 30-44
+    hash: 6b003f5e32ab
+    summary: Defines helpers for sleeping, sending data, money, dates and error messages.
+    check: 7eaa8b539652
+    text: |-
+      `msleep(tm)` pauses for `tm` milliseconds.
+      `sndDLst` passes a table name and a list to the main window's client `sendDLst`.
+      `dollars2Cents` strips `$` from the ends, converts to a decimal number, multiplies by 100 and cuts off any fraction. Rounding error can lose a cent (for example, "0.29" gives 28).
+      `dtTm2HrMnSc` returns (minute, hour, second), in that order despite its name. `dtTm2MnDy` returns (month, day).
+      `getDtTm` and `getStrDt` turn date objects into text using formats stored in `glbls`.
+      `getQDtm`, `getQDt` and `getQTm` turn text into Qt (a screen interface library) date and time objects. The Qt import shown is commented out.
+      `getQDtm` fills missing parts from the current time and reads the year first.
+      `dtm2scnds` gives the seconds since midnight. `postErr` posts an "Error" message to the main window.
+  setup/4:
+    lines: 46-60
+    hash: cd1829d0c556
+    summary: Defines helpers that convert between text, bytes, numbers and JSON.
+    check: b608d268374b
+    text: |-
+      `s(n)` makes `n` spaces.
+      `s2b` and `b2s` convert text to bytes and back using UTF-8 (a standard text encoding).
+      `l2b` and `b2l` convert a list of numbers to bytes and back. `b2h` gives a list of hexadecimal (base 16) strings.
+      `b2i` reads bytes as a whole number. `i2b` writes a number as 16 bytes. Both put the most significant byte first.
+      `hx` gives the hexadecimal form of a text's bytes. `dsply` shows bytes as two-digit hexadecimal values in brackets, separated by commas.
+      `dict2Jstr` turns a dictionary into compact JSON text, and `dict2Bytes` into UTF-8 bytes of that text.
+      `jstr2Dict` and `jbytes2Dict` read JSON back from text or bytes.
+      `ascLst2Jstr` turns a list of character codes into one string.
+  setup/5:
+    lines: 62-74
+    hash: 98d82f38ac52
+    summary: Defines lookups for widgets, tabs, selection boxes and records.
+    check: 8ea54b599d3c
+    text: |-
+      A widget is a screen element, such as a button or text box.
+      `getItms` splits a widget name into parts using the pattern `mexpr1`, which the shown code does not define.
+      `GetTabWdgtNm` and `GetBoxWdgtNm` look up a name in the `'Map'` of a chosen tab or box.
+      `crntIndx` gives the current tab number. `getTabSpc` returns that tab's entry, and `getTabNm` its name.
+      `apiDct2Flds` lists the keys under `adct['dct']`.
+      `getKey` and `getOp` read the chosen text of a table's key and operator drop-downs.
+      `getVal` reads a value box, and `getLim` reads the limit box.
+      `getTmpltStr` puts a table name into the `$tblNm` placeholder of a text.
+      `getAllRcrds` asks the client for a table's records with no conditions.
+  setup/6:
+    lines: 76-87
+    hash: a5b74e29d4a7
+    summary: Defines helpers for field names, current time, records and file names.
+    check: 1d2a7ccf0e29
+    text: |-
+      `getTblKeys` returns a table's entry in the main window's `apiFldsDct`. `getFormKeys` lists the keys of the first item in `self.entries`.
+      `getTm`, `getDt` and `getTmStmp` return the current time, date, and date with time, as text to the second at most.
+      `ascLst2Jstr` is defined again, with the same behavior.
+      `getRcrd` asks for records whose `id` equals the given value and returns the first one.
+      `getTblIndx` finds the tab number for `self.tblNm`. `indx2TblNm` gives the name for a tab number.
+      A message box helper is commented out.
+      `getBaseNm` removes the folder and the extension from a file name.
+      `lstClmn` gives the last column number, which is the column count minus 1.
+  setup/7:
+    lines: 89-100
+    hash: fdbd0f17106f
+    summary: Defines time conversion helpers, a test print and a number-to-bytes helper.
+    check: 85101dedd168
+    text: |-
+      `ms2Tm` turns milliseconds since 1970 into readable local time text.
+      `strTm2s` reads such text and returns seconds since 1970. `strTm2ms` returns whole milliseconds.
+      `tm2str` returns the current time as readable text. `tm2str2` returns today as YYYYMMDD (year, month, day).
+      `dt_tm` returns the date and time with colons in the time. `dt_tm2` uses underscores instead.
+      `dtm` reads "year-month-day hour:minute:second" text into a `datetime` object.
+      `now2DT` returns today as a `datetime` set to midnight.
+      `tst` prints "hello".
+      `cnt2Byts` writes a number as 4 bytes, most significant first.
+  setup/8:
+    lines: 101-116
+    hash: a0dbefe340d1
+    summary: Defines helpers for cache keys, lists, field types and table settings.
+    check: fdbc231a40a0
+    text: |-
+      Some older cache helpers are commented out. A cache is a store of saved results.
+      `dky` turns a dictionary into its text form.
+      `getKy` returns `getCacheKy()` if `glbls.rcrdCache` is not empty, else `(None, None)`. The only `getCacheKy` shown is commented out.
+      `lstKy` returns the last item of `dct` (for a dictionary, the last key), or `None` if empty.
+      `popdLs` returns a copy of a list without its last item.
+      `getKyType`, `getKeyType` and `gtKeyType` look up a field's type, or `None` if the field is missing. They use a given table, `self.tblNm`, or the client class in `glbls`.
+      `getApiDct` finds a table's settings dictionary by its position in `client.tblNms`.
+      `getApiKys` lists the keys under its `'dct'`. `isEncrypt` returns its `'encrypt'` value, or `None`.
+      A debugger stop is commented out.
+  setup/9:
+    lines: 118-130
+    hash: e0733a3e5b26
+    summary: Defines helpers for message fields, user identity, passwords and keys.
+    check: 952db271396d
+    text: |-
+      `gtTyp` looks up a field's type through the object's `DESCRIPTOR` (a description of its fields) and `glbls.protoTyps`.
+      `gtPrfKys` and `gtMsgNms` give the field names from that description.
+      `usrId` returns 32767 minus the operating system's user number. `lId2Uid` subtracts a given number from 32767.
+      `fndMd` uses `imp`, which is not imported in the shown code.
+      `valInDct` is meant to test for a value, but `dct.values` lacks parentheses, so it raises an error.
+      `getUsrNm` returns the current user's account name.
+      `getPwTmElpsd` gives the seconds since the time in `pwDct['updtTm']`.
+      `gnrtKey` makes a 32-byte key from a password and a salt (extra data mixed in) using PBKDF2.
+      `getMstrKy` returns the `'key'` of the master password record. `getSvdPass` uses it to decrypt the saved user password.
+      `prntEx` prints an error report.
+  setup/10:
+    lines: 132-144
+    hash: 6e0adedc1b68
+    summary: Defines helpers for running programs, table data, templates and tokens.
+    check: 1be38b30315a
+    text: |-
+      `byts2str` turns UTF-8 bytes into text.
+      `rnPrcs` runs a program and captures its normal and error output. `rnPrcsOut` returns only the normal output, as text.
+      `dateColor` returns the background color of a date on a calendar widget.
+      `getEntry` returns the named item from the last entry of the last table window.
+      `nmbRcrds` asks the client for a table's record count.
+      `mnthNmb` returns the current month as a number.
+      `setTmplt` fills a text's placeholders from a dictionary.
+      `get_flds` lists a table's field names.
+      `get_jwt` checks and decodes the stored token using the secret and algorithm in `glbls`.
+      `sort_gbls` returns the name and value pairs in `glbls`, sorted by name.
+  setup/11:
+    lines: 145-157
+    hash: 9e24761f0359
+    summary: Defines helpers for record lookup, indenting, Base64, running commands and time.
+    check: 8da88bf5ec72
+    text: |-
+      `get_fld` asks `get_slcts` for one field under one condition, using the alias (alternate name) `'Id'`. It then reads key `fld` from the first result. `get_slcts` is not shown.
+      `indnt` indents text by a number of spaces. `dednt` removes shared leading spaces. `indent` removes them, then indents.
+      `remov` deletes every copy of a substring.
+      `get_prcrd` returns the first `Patients` record whose `id` equals `get_client_id()`. It ignores its `client` argument and uses `glbls.Client`.
+      `b64enc` turns bytes into Base64 text, and `b64dcd` turns it back.
+      `fn1` prints "Helllo".
+      `sbrun` runs a command, captures its output as text, and raises an error if it fails.
+      `millis` returns the current time in milliseconds since 1970.
+      Some older example lines are comments.
+  setup/12:
+    lines: 159-159
+    hash: 260de69e09d2
+    summary: Lists the names that a star import provides.
+    check: 505dc4d5dea4
+    text: |-
+      `__all__` is the list of names that `from ... import *` brings in from this module.
+      It includes most of the helpers, plus the imported `parse` and `import_filename`.
+      `glbs`, `sdct`, `get_fld` and `sbrun` are not in the list, so a star import leaves them out.
+      `path_add` appears twice.

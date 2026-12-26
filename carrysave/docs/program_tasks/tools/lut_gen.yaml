@@ -1,8 +1,8 @@
 program: tools/lut_gen.py
-analyzed: '2026-12-19'
+analyzed: '2026-12-26'
 machine: g23
 model: sonnet
-source: 57926028b010
+source: 4fbb17bbcbdb
 complete: true
 overview: |-
   The program builds look-up tables, which are fixed lists of stored values read by position. Each holds 16 words (numbers) of 20 or 24 bits (binary digits).
@@ -19,12 +19,12 @@ lines:
   41: load_table
   49: cmd_import
   61: cmd_templates
-  96: fill
-  101: word_cell
-  107: table_cells
-  119: cmd_make
-  159: main
-  173: setup#2
+  98: fill
+  103: word_cell
+  109: table_cells
+  121: cmd_make
+  161: main
+  175: setup#2
 tasks:
   setup:
     lines: 1-24
@@ -84,21 +84,22 @@ tasks:
       It writes the file, then loads it again with `load_table`. An `assert` (a check that raises an error if false) confirms that the values read back are unchanged.
       Finally it prints the output path.
   cmd_templates:
-    lines: 61-93
-    hash: 3dda15bc6abd
-    summary: 'The templates command: rebuilds the cell templates from drawings stored in Git.'
-    check: bc8601d4b7d7
+    lines: 61-95
+    hash: 4812e7d008dd
+    summary: Remakes the template files from stored cell files, checking every expected change.
+    check: 59d30191aa42
     text: |-
-      It creates the template folder if missing. Then it handles each template listed in the settings, skipping the `commit` item, which is not a template.
-      It reads the source drawing as it was at that commit (a saved version in Git, the version control tool), running `git show` inside `STD`.
-      It exits if the text holds a `$`, because that would be mistaken for a blank.
-      It applies a regular expression replacement, which puts new text wherever a pattern matches. The number of matches must equal the expected count.
-      It applies any further edits. Each old text must appear exactly once.
-      It saves the result as <name>.tmpl, ending in one line break, followed by any extra text from the settings. It prints a message.
-      Then, for each extra width under `wide`, it makes a subfolder named after the width.
-      There it takes the templates just saved, applies replacements that must each match an expected number of times, adds any extra text, saves and prints.
+      Input is the `templates` and `wide` parts of the settings (`CFG`). The command argument is ignored. The template folder (`TDIR`) is created if missing.
+      Each `templates` entry except `commit` and `symbols` describes one template. Its source file is read with git (a tool that keeps file history) from one fixed commit (saved version), in the folder `STD`. So the current copy of that file is not used.
+      The program stops if the source holds a `$`. Python's `string.Template`, a fill-in-the-blanks tool, would read it as marking a blank.
+      It then applies the shared `symbols` text replacements. Next comes one regular expression (text pattern) replacement, whose number of matches must equal the expected count.
+      Each optional extra edit must find its old text exactly once before replacing it. These checks stop the program if a source does not look as expected.
+      The result is saved as `name.tmpl`, ending in one newline, followed by any `append` text from the settings.
+      Then, for each bit width (number of binary digits) in `wide`, variants go into a subfolder named after that width.
+      Each variant starts from the saved template of the same name. Every replacement must find its old text the stated number of times, or the program stops. Any `append` text is added at the end.
+      For each file written, it prints a message with the name, a count and the path. The count is regular expression matches for the first kind, and number of replacement rules for variants.
   fill:
-    lines: 96-98
+    lines: 98-100
     hash: f4501cd37f46
     summary: Fills the schematic and symbol templates for one kind of cell.
     check: 183032f635f5
@@ -108,7 +109,7 @@ tasks:
       It reads the two templates, `sch` (schematic) and `sym` (symbol), and fills their blanks.
       It returns a dictionary with the two finished texts under `sch` and `sym`.
   word_cell:
-    lines: 101-104
+    lines: 103-106
     hash: abc61bb6d3dd
     summary: Builds the cell that holds one fixed value.
     check: 3be234e27292
@@ -119,7 +120,7 @@ tasks:
       It fills the word templates with these choices and the cell name.
       It returns the name and the two file texts.
   table_cells:
-    lines: 107-116
+    lines: 109-118
     hash: 3e91021e5d1c
     summary: Builds all cells needed for one table.
     check: e6691d7f8ffa
@@ -130,7 +131,7 @@ tasks:
       Last it builds the look-up cell, which is filled with its own name and the table cell's name. The names of both cells come from the table file.
       It returns a dictionary. Each key is (library, cell name), and each entry holds the schematic and symbol texts.
   cmd_make:
-    lines: 119-156
+    lines: 121-158
     hash: d51162cddd6a
     summary: 'The make command: generates, checks, compares and optionally installs the cells.'
     check: d6bdabfbf561
@@ -144,7 +145,7 @@ tasks:
       Without `--install` it stops here. With it, any `differs` cell stops the whole install.
       Otherwise it copies both files of every cell that is not `same` and prints the file count. This step does not create missing destination folders.
   main:
-    lines: 159-170
+    lines: 161-172
     hash: a9c8d589f54b
     summary: Reads the command line and runs the chosen command.
     check: 0c7b86b56ce2
@@ -155,7 +156,7 @@ tasks:
       `templates` takes no arguments of its own.
       It parses what the user typed and calls the matching function with the result.
   setup#2:
-    lines: 173-174
+    lines: 175-176
     hash: ca1d766e1f08
     summary: Runs main when the file is executed directly.
     check: 1d2d544a8b5d

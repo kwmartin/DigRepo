@@ -1,0 +1,35 @@
+# Signal-flow graph of KM_LRG20, view "block", made from dsp/cmplx/km_lrg20.yml by tools/struct_sfg.py.
+# `coeffs` and `figure` are rewritten at each run: do not edit them. `names` (which gain has which name) and `edits` are yours and are kept.
+netlist: dsp/cmplx/km_lrg20.yml
+coeffs: {}
+view: block
+left: {LR_19.R: reset, LR_19.CLK: clock, LR_18.R: reset, LR_18.CLK: clock, LR_17.R: reset, LR_17.CLK: clock, LR_16.R: reset, LR_16.CLK: clock, LR_15.R: reset, LR_15.CLK: clock, LR_14.R: reset, LR_14.CLK: clock,
+  LR_13.R: reset, LR_13.CLK: clock, LR_12.R: reset, LR_12.CLK: clock, LR_11.R: reset, LR_11.CLK: clock, LR_10.R: reset, LR_10.CLK: clock, LR_9.R: reset, LR_9.CLK: clock, LR_8.R: reset, LR_8.CLK: clock,
+  LR_7.R: reset, LR_7.CLK: clock, LR_6.R: reset, LR_6.CLK: clock, LR_5.R: reset, LR_5.CLK: clock, LR_4.R: reset, LR_4.CLK: clock, LR_3.R: reset, LR_3.CLK: clock, LR_2.R: reset, LR_2.CLK: clock, LR_1.R: reset,
+  LR_1.CLK: clock, LR_0.R: reset, LR_0.CLK: clock}
+figure:
+  grid: 0.25
+  out: out/figures/km_lrg20_sfg_block
+  nodes:
+    LR__19_0:
+      type: block
+      at: [10.0, 4.0]
+      size: [12, 6]
+      label: LER_4X2 ×20
+      label_at: [10.0, 2]
+      style: cells
+      name: LR_[19:0]
+      ports: {L_0: [left, 4, L (all 20)], D_0: [left, 6, D], QP_0: [right, 4, QP], QN_0: [right, 6, QN]}
+      expr: {QP_0: '', QN_0: ''}
+    In_LD: {type: input, at: [2.0, 4], label: LD, style: cells}
+    In_D: {type: input, at: [2.0, 6], label: 'D[19:0]', style: cells}
+    Out_QP_0: {type: output, at: [18.0, 4], label: 'QP[19:0]', style: cells}
+    Out_QN_0: {type: output, at: [18.0, 6], label: 'QN[19:0]', style: cells}
+  branches:
+  - {from: In_LD, to: LR__19_0.L_0}
+  - {from: In_D, to: LR__19_0.D_0}
+  - {from: LR__19_0.QP_0, to: Out_QP_0}
+  - {from: LR__19_0.QN_0, to: Out_QN_0}
+  notes:
+  - {at: [0, 10], lines: [KM_LRG20, 'Not drawn: clock, INIT, 2 buffers.']}
+edits: {}

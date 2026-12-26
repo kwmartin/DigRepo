@@ -1,0 +1,125 @@
+# Signal-flow graph of FILTER_3F, view "hardware", made from /home/martin/IC_Design/Testbenches/NgSpice/SimLib/dsp/filters/filter_3f.yml by tools/struct_sfg.py.
+# `coeffs` and `figure` are rewritten at each run: do not edit them. `names` (which gain has which name) and `edits` are yours and are kept.
+netlist: /home/martin/IC_Design/Testbenches/NgSpice/SimLib/dsp/filters/filter_3f.yml
+coeffs: {}
+figure:
+  grid: 0.25
+  out: out/figures/filter_3f_sfg_hw
+  doc_png: docs/figures/filter_3f_sfg_hw.png
+  nodes:
+    MLTX: {type: mult, at: [11.0, 20], width: 24, pair: [PXS, PXC], frac: 4, takes: 24}
+    MLT1: {type: mult, at: [11.0, 44], width: 24, pair: [P1S, P1C], frac: 4, takes: 24}
+    MLT3: {type: mult, at: [11.0, 32], width: 24, pair: [P3S, P3C], frac: 4, takes: 24}
+    MLT4: {type: mult, at: [28.0, 8], width: 24, pair: [P4S, P4C], frac: 4, takes: 24}
+    ADD1A: {type: csa, at: [28.0, 28], width: 24, pair: [S1A, C1A], frac: 4}
+    ADD1B: {type: csa, at: [36.0, 28], width: 24, pair: [S1B, C1B], frac: 4}
+    ADD1C: {type: csa, at: [44.0, 32], width: 24, pair: [S1C, C1C], frac: 4}
+    CPA1: {type: cpa, at: [52.0, 32], width: 24, net: R1S, frac: 4}
+    R1_: {type: delay, at: [58.0, 32], width: 24, net: R1, label: R1}
+    ADD2A: {type: csa, at: [28.0, 48], width: 24, pair: [S2A, C2A], frac: 4}
+    ADD2B: {type: csa, at: [36.0, 44], width: 24, pair: [S2B, C2B], frac: 4}
+    ADD2C: {type: csa, at: [44.0, 40], width: 24, pair: [S2C, C2C], frac: 4}
+    CPA2: {type: cpa, at: [52.0, 40], width: 24, net: R2S, frac: 4}
+    R2_: {type: delay, at: [58.0, 40], width: 24, net: R2, label: R2}
+    ADD3A: {type: csa, at: [52.0, 24], width: 24, pair: [S3A, C3A], frac: 4}
+    ADD3B: {type: csa, at: [58.0, 24], width: 24, pair: [S3B, C3B], frac: 4}
+    CPA3: {type: cpa, at: [75.0, 24], width: 24, net: R3S, frac: 4}
+    R3_: {type: delay, at: [84.0, 24], width: 24, net: R3, label: R3}
+    ADD4A: {type: csa, at: [28.0, 16], width: 24, pair: [S4A, C4A], frac: 4}
+    ADD4B: {type: csa, at: [36.0, 12], width: 24, pair: [S4B, C4B], frac: 4}
+    ADD4C: {type: csa, at: [44.0, 8], width: 24, pair: [S4C, C4C], frac: 4}
+    CPA4: {type: cpa, at: [52.0, 8], width: 24, net: R4S, frac: 4}
+    R4_: {type: delay, at: [58.0, 8], width: 24, net: OUT, label: OUT}
+    X: {type: input, at: [2.0, 20], width: 24, net: X, label: X}
+    Out_OUT: {type: output, at: [66.0, 8], label: OUT, net: OUT}
+    Dot1: {type: dot, at: [21.0, 56]}
+    Dot2: {type: dot, at: [62.0, 8]}
+    Dot3: {type: dot, at: [15.0, 12]}
+    Dot4: {type: dot, at: [21.0, 20]}
+    Dot5: {type: dot, at: [48.0, 20]}
+    Dot6: {type: dot, at: [18.0, 32]}
+    Dot7: {type: dot, at: [32.0, 32]}
+    Dot8: {type: dot, at: [40.0, 32]}
+    Dot9: {type: dot, at: [48.0, 40]}
+    Dot10: {type: dot, at: [32.0, 8]}
+    C_MLTX:
+      type: input
+      at: [11.0, 16]
+      label: k
+      label_side: above
+      coefficient: {net: COEFF, scale: 20}
+    C_MLT1:
+      type: input
+      at: [11.0, 40]
+      label: k
+      label_side: above
+      coefficient: {net: COEFF, scale: 20}
+    C_MLT3:
+      type: input
+      at: [11.0, 28]
+      label: k
+      label_side: above
+      coefficient: {net: COEFF, scale: 20}
+    C_MLT4:
+      type: input
+      at: [28.0, 4]
+      label: k
+      label_side: above
+      coefficient: {net: COEFF, scale: 20}
+  branches:
+  - {from: C_MLTX, to: MLTX}
+  - {from: C_MLT1, to: MLT1}
+  - {from: C_MLT3, to: MLT3}
+  - {from: C_MLT4, to: MLT4}
+  - {from: X, to: MLTX}
+  - {from: R1_, to: Dot1, via: [[68.0, 32], [68.0, 56]]}
+  - {from: Dot1, to: MLT1, via: [[7.0, 56], [7.0, 44]]}
+  - {from: Dot1, to: ADD1A, via: [[21.0, 28]]}
+  - {from: R3_, to: MLT3, via: [[88.0, 24], [88.0, 58], [4.0, 58], [4.0, 32]]}
+  - {from: R4_, to: Dot2}
+  - {from: Dot2, to: Dot3, via: [[62.0, 52], [15.0, 52]]}
+  - {from: Dot2, to: Out_OUT}
+  - {from: Dot3, to: MLT4, via: [[15.0, 8]]}
+  - {from: Dot3, to: ADD4A, via: [[28.0, 12]]}
+  - {from: MLTX, to: Dot4, pair: true}
+  - {from: Dot4, to: ADD1A, via: [[21.0, 24], [28.0, 24]], pair: true}
+  - {from: Dot4, to: Dot5, pair: true}
+  - {from: Dot5, to: ADD3A, via: [[48.0, 24]], half: SUM}
+  - {from: Dot5, to: ADD3B, via: [[58.0, 20]], half: CRY}
+  - {from: ADD1A, to: ADD1B, pair: true}
+  - {from: MLT3, to: Dot6, pair: true}
+  - {from: Dot6, to: ADD4A, via: [[18.0, 16]], pair: true}
+  - {from: Dot6, to: Dot7, pair: true}
+  - {from: Dot7, to: ADD1B, via: [[32.0, 24], [36.0, 24]], sign: '-', half: SUM}
+  - {from: Dot7, to: ADD2B, via: [[32.0, 44]], sign: '-', half: SUM}
+  - {from: Dot7, to: Dot8}
+  - {from: Dot8, to: ADD2C, via: [[40.0, 40]], sign: '-', half: CRY}
+  - {from: Dot8, to: ADD1C, sign: '-', half: CRY}
+  - {from: ADD1B, to: ADD1C, via: [[44.0, 28]], pair: true}
+  - {from: ADD1C, to: CPA1, pair: true}
+  - {from: CPA1, to: R1_}
+  - {from: MLT1, to: ADD2A, via: [[28.0, 44]], pair: true}
+  - {from: R2_, to: ADD2A, via: [[65.0, 40], [65.0, 54], [24.0, 54], [24.0, 48]]}
+  - {from: ADD2A, to: ADD2B, via: [[36.0, 48]], pair: true}
+  - {from: ADD2B, to: ADD2C, via: [[44.0, 44]], pair: true}
+  - {from: ADD2C, to: Dot9, pair: true}
+  - {from: Dot9, to: ADD3A, via: [[48.0, 28], [52.0, 28]], pair: true}
+  - {from: Dot9, to: CPA2, pair: true}
+  - {from: CPA2, to: R2_}
+  - {from: ADD3A, to: ADD3B, pair: true}
+  - {from: ADD3B, to: CPA3, pair: true}
+  - {from: CPA3, to: R3_}
+  - {from: ADD4A, to: ADD4B, via: [[36.0, 16]], pair: true}
+  - {from: MLT4, to: Dot10, pair: true}
+  - {from: Dot10, to: ADD4B, via: [[32.0, 12]], sign: '-', half: SUM}
+  - {from: Dot10, to: ADD4C, sign: '-', half: CRY}
+  - {from: ADD4B, to: ADD4C, via: [[44.0, 12]], pair: true}
+  - {from: ADD4C, to: CPA4, pair: true}
+  - {from: CPA4, to: R4_}
+start:
+  clear: INITK
+  fill: 16
+  load: INIT
+  values: {}
+names: {}
+edits: {}

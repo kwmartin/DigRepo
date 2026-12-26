@@ -1,0 +1,265 @@
+# A figure judged worse by the designer; kept to test lib/sfg_rate.py (cases in lib/sfg_rate.yaml).
+netlist: dsp/ported/tst_ldi_rsntr4/ldi_rsntr4.yml
+coeffs: {}
+view: block
+left: {LK.CLK: clock, LC.CLK: clock, GEN.CLK: clock, GENC.CLK: clock, R2.CLK: clock, R2.INIT: reset, R3.CLK: clock, R3.INIT: reset, R4.CLK: clock, R4.INIT: reset, R1.CLK: clock, R1.INIT: reset, LK.QN: unused,
+  LC.QN: unused, CPA3.CO: unused, CPA3.G: unused, CPA3.P: unused, CPA1.CO: unused, CPA1.G: unused, CPA1.P: unused, R2.QN: unused, ADDZ.CO: unused, ADDZ.G: unused, ADDZ.P: unused, R3.QN: unused, R4.QN: unused,
+  CPA2.CO: unused, CPA2.G: unused, CPA2.P: unused, ADD1.SUM.28: unused, ADD1.CRY.28: unused, CPA3.S.28: unused, CPA3.S.29: unused, CPA3.S.30: unused, CPA3.S.31: unused, CPA1.S.28: unused, CPA1.S.29: unused,
+  CPA1.S.30: unused, CPA1.S.31: unused, ADDZ.S.25: unused, ADDZ.S.26: unused, ADDZ.S.27: unused, ADDZ.S.28: unused, ADDZ.S.29: unused, ADDZ.S.30: unused, ADDZ.S.31: unused, ADD2.SUM.28: unused, ADD2.CRY.28: unused,
+  CPA2.S.28: unused, CPA2.S.29: unused, CPA2.S.30: unused, CPA2.S.31: unused}
+figure:
+  grid: 0.25
+  out: out/figures/rating_long_outputs
+  nodes:
+    LK:
+      type: block
+      at: [38.0, 17.0]
+      size: [10, 8]
+      label: KM_LRG20
+      label_at: [38.0, 14]
+      style: cells
+      name: LK
+      ports: {LD_0: [left, 16, LD], D_0: [left, 18, D], INIT_0: [left, 20, INIT], QP_0: [right, 16, QP, 'KCFF[19:0]']}
+      expr: {QP_0: ''}
+    LC:
+      type: block
+      at: [38.0, 35.0]
+      size: [10, 8]
+      label: KM_LRG20
+      label_at: [38.0, 32]
+      style: cells
+      name: LC
+      ports: {LD_0: [left, 34, LD], D_0: [left, 36, D], INIT_0: [left, 38, INIT], QP_0: [right, 34, QP, 'CCFF[19:0]']}
+      expr: {QP_0: ''}
+    GEN:
+      type: block
+      at: [38.0, 26.0]
+      size: [16, 6]
+      label: KM_COEFF_GEN6
+      label_at: [38.0, 24]
+      style: cells
+      name: GEN
+      ports: {COEFF_0: [left, 26, COEFF], INIT_0: [left, 28, INIT], UPD_0: [right, 26, UPD, UPD_K], C_0: [right, 28, C, 'KC[15:0]']}
+      expr: {UPD_0: '', C_0: ''}
+    GENC:
+      type: block
+      at: [38.0, 56.0]
+      size: [16, 6]
+      label: KM_COEFF_GEN6
+      label_at: [38.0, 54]
+      style: cells
+      name: GENC
+      ports: {COEFF_0: [left, 56, COEFF], INIT_0: [left, 58, INIT], UPD_0: [right, 56, UPD, UPD_C], C_0: [right, 58, C, 'CC[15:0]']}
+      expr: {UPD_0: '', C_0: ''}
+    MLT1:
+      type: block
+      at: [81.0, 26.0]
+      size: [14, 6]
+      label: KM_CS_MULT4
+      label_at: [81.0, 24]
+      style: cells
+      name: MLT1
+      ports: {SIG_0: [left, 26, SIG], D_0: [left, 28, D], S_0: [right, 26, S, 'P1S[27:0]'], C_0: [right, 28, C, 'P1C[27:0]']}
+      expr: {S_0: '', C_0: ''}
+    MLT2:
+      type: block
+      at: [119.0, 20.0]
+      size: [14, 6]
+      label: KM_CS_MULT4
+      label_at: [119.0, 18]
+      style: cells
+      name: MLT2
+      ports: {SIG_0: [left, 20, SIG, 'WS[27:4]'], D_0: [left, 22, D], S_0: [right, 20, S, 'P2S[27:0]'], C_0: [right, 22, C, 'P2C[27:0]']}
+      expr: {S_0: '', C_0: ''}
+    MLT3:
+      type: block
+      at: [163.0, 36.0]
+      size: [14, 6]
+      label: KM_CS_MULT4
+      label_at: [163.0, 34]
+      style: cells
+      name: MLT3
+      ports: {SIG_0: [left, 36, SIG], D_0: [left, 38, D], S_0: [right, 36, S, 'P3S[27:0]'], C_0: [right, 38, C, 'P3C[27:0]']}
+      expr: {S_0: '', C_0: ''}
+    ADD1:
+      type: block
+      at: [38.0, 6.0]
+      size: [12, 10]
+      label: CSA28_A3
+      label_at: [38.0, 2]
+      style: cells
+      name: ADD1
+      ports: {A_0: [left, 4, A], B_0: [left, 6, B], C_4: [left, 8, 'C[27:4]'], C_0: [left, 10, 'C[3:0]', '0', level], SUM_0: [right, 4, 'SUM[27:0]', 'S1[27:0]'], CRY_0: [right, 6, 'CRY[27:0]', 'C1[27:0]']}
+      expr: {SUM_0: '', CRY_0: ''}
+    ADD2:
+      type: block
+      at: [38.0, 46.0]
+      size: [12, 10]
+      label: CSA28_A3
+      label_at: [38.0, 42]
+      style: cells
+      name: ADD2
+      ports: {A_0: [left, 44, A], B_0: [left, 46, B], C_4: [left, 48, 'C[27:4]'], C_0: [left, 50, 'C[3:0]', '0', level], SUM_0: [right, 44, 'SUM[27:0]', 'S2[27:0]'], CRY_0: [right, 46, 'CRY[27:0]', 'C2[27:0]']}
+      expr: {SUM_0: '', CRY_0: ''}
+    CPA1:
+      type: block
+      at: [81.0, 7.0]
+      size: [12, 12]
+      label: CLA32
+      label_at: [81.0, 2]
+      style: cells
+      name: CPA1
+      ports: {A_28: [left, 4, 'A[31:28]', '0', level], A_0: [left, 6, 'A[27:0]'], B_28: [left, 8, 'B[31:28]', '0', level], B_0: [left, 10, 'B[27:0]'], CI_0: [left, 12, CI, '0', level], S_0: [right, 4, 'S[27:0]',
+          'WS[27:0]']}
+      expr: {S_0: ''}
+    CPA2:
+      type: block
+      at: [81.0, 37.0]
+      size: [12, 12]
+      label: CLA32
+      label_at: [81.0, 32]
+      style: cells
+      name: CPA2
+      ports: {A_28: [left, 34, 'A[31:28]', '0', level], A_0: [left, 36, 'A[27:0]'], B_28: [left, 38, 'B[31:28]', '0', level], B_0: [left, 40, 'B[27:0]'], CI_0: [left, 42, CI, '0', level], S_0: [right, 34,
+          'S[27:0]', 'VS[27:0]']}
+      expr: {S_0: ''}
+    CPA3:
+      type: block
+      at: [194.0, 35.0]
+      size: [12, 12]
+      label: CLA32
+      label_at: [194.0, 30]
+      style: cells
+      name: CPA3
+      ports: {A_28: [left, 32, 'A[31:28]', '0', level], A_0: [left, 34, 'A[27:0]'], B_28: [left, 36, 'B[31:28]', '0', level], B_0: [left, 38, 'B[27:0]'], CI_0: [left, 40, CI, '0', level], S_0: [right, 32,
+          'S[27:0]', 'CVS[27:0]']}
+      expr: {S_0: ''}
+    R1:
+      type: block
+      at: [119.0, 34.0]
+      size: [12, 6]
+      label: KM_REGS24
+      label_at: [119.0, 32]
+      style: cells
+      name: R1
+      ports: {IN__0: [left, 34, IN_, 'VS[27:4]'], SET__0: [left, 36, SET_], QN_0: [right, 34, QN, 'O0N[23:0]'], QP_0: [right, 36, QP, 'O0_[23:0]']}
+      expr: {QN_0: '', QP_0: ''}
+    R2:
+      type: block
+      at: [119.0, 12.0]
+      size: [12, 6]
+      label: KM_REGS24
+      label_at: [119.0, 10]
+      style: cells
+      name: R2
+      ports: {IN__0: [left, 12, IN_, 'WS[27:4]'], SET__0: [left, 14, SET_], QP_0: [right, 12, QP, 'O1_[23:0]']}
+      expr: {QP_0: ''}
+    R3:
+      type: block
+      at: [194.0, 4.0]
+      size: [12, 6]
+      label: KM_REGS24
+      label_at: [194.0, 2]
+      style: cells
+      name: R3
+      ports: {IN__0: [left, 4, IN_, 'ZS[24:1]'], SET__0: [left, 6, SET_, '0', level], QP_0: [right, 4, QP]}
+      expr: {QP_0: ''}
+    R4:
+      type: block
+      at: [224.0, 32.0]
+      size: [12, 6]
+      label: KM_REGS24
+      label_at: [224.0, 30]
+      style: cells
+      name: R4
+      ports: {IN__0: [left, 32, IN_, 'CVS[26:3]'], SET__0: [left, 34, SET_, '0', level], QP_0: [right, 32, QP]}
+      expr: {QP_0: ''}
+    ADDZ:
+      type: block
+      at: [163.0, 9.0]
+      size: [12, 16]
+      label: CLA32
+      label_at: [163.0, 2]
+      style: cells
+      name: ADDZ
+      ports: {A_25: [left, 4, 'A[31:25]', '0', level], A_24: [left, 6, 'A[24]', 'WS[27]'], A_0: [left, 8, 'A[23:0]', 'WS[27:4]'], B_25: [left, 10, 'B[31:25]', '0', level], B_24: [left, 12, 'B[24]', 'O1_[23]'],
+        B_0: [left, 14, 'B[23:0]'], CI_0: [left, 16, CI, '0', level], S_0: [right, 4, 'S[24:0]', 'ZS[24:0]']}
+      expr: {S_0: ''}
+    In_KCOEF: {type: input, at: [2.0, 18], label: 'KCOEF[19:0]', style: cells}
+    In_CCOEF: {type: input, at: [2.0, 36], label: 'CCOEF[19:0]', style: cells}
+    In_O0_ST: {type: input, at: [88.0, 44], label: 'O0_ST[23:0]', style: cells}
+    In_O1_ST: {type: input, at: [88.0, 14], label: 'O1_ST[23:0]', style: cells}
+    In_INITK: {type: input, at: [2.0, 28], label: INITK, style: cells}
+    Out_O0__0: {type: output, at: [232.0, 46], label: 'O0_[23:0]', style: cells}
+    Out_O1__0: {type: output, at: [232.0, 18], label: 'O1_[23:0]', style: cells}
+    Out_XR_0: {type: output, at: [232.0, 4], label: 'XR[23:0]', style: cells}
+    Out_XQ_0: {type: output, at: [232.0, 32], label: 'XQ[23:0]', style: cells}
+    Dot1: {type: dot, at: [16.0, 28]}
+    Dot2: {type: dot, at: [16.0, 38]}
+    Dot3: {type: dot, at: [62.0, 28]}
+    Dot4: {type: dot, at: [100.0, 6]}
+    Dot5: {type: dot, at: [100.0, 12]}
+    Dot6: {type: dot, at: [136.0, 6]}
+    Dot7: {type: dot, at: [146.0, 36]}
+    Dot8: {type: dot, at: [146.0, 46]}
+    Dot9: {type: dot, at: [142.0, 12]}
+    Dot10: {type: dot, at: [142.0, 14]}
+    Dot11: {type: dot, at: [142.0, 18]}
+  branches:
+  - {from: GEN.UPD_0, to: LK.LD_0, via: [[58.0, 26], [58.0, 60], [10.0, 60], [10.0, 16]]}
+  - {from: In_KCOEF, to: LK.D_0}
+  - {from: In_INITK, to: Dot1}
+  - {from: Dot1, to: LK.INIT_0, via: [[16.0, 20]]}
+  - {from: Dot1, to: Dot2}
+  - {from: Dot1, to: GEN.INIT_0}
+  - {from: Dot2, to: GENC.INIT_0, via: [[16.0, 58]]}
+  - {from: Dot2, to: LC.INIT_0}
+  - {from: GENC.UPD_0, to: LC.LD_0, via: [[56.0, 56], [56.0, 62], [14.0, 62], [14.0, 34]]}
+  - {from: In_CCOEF, to: LC.D_0}
+  - {from: LK.QP_0, to: GEN.COEFF_0, via: [[60.0, 16], [60.0, 64], [12.0, 64], [12.0, 26]]}
+  - {from: LC.QP_0, to: GENC.COEFF_0, via: [[66.0, 34], [66.0, 66], [24.0, 66], [24.0, 56]]}
+  - {from: R1.QN_0, to: MLT1.SIG_0, via: [[136.0, 34], [136.0, 68], [68.0, 68], [68.0, 26]]}
+  - {from: GEN.C_0, to: Dot3}
+  - {from: Dot3, to: MLT2.D_0, via: [[62.0, 20], [98.0, 20], [98.0, 22]]}
+  - {from: Dot3, to: MLT1.D_0}
+  - {from: CPA1.S_0, to: Dot4, via: [[100.0, 4]]}
+  - {from: Dot4, to: Dot5}
+  - {from: Dot4, to: Dot6}
+  - {from: Dot5, to: MLT2.SIG_0, via: [[100.0, 20]]}
+  - {from: Dot5, to: R2.IN__0}
+  - {from: Dot6, to: ADDZ.A_0, via: [[136.0, 8]]}
+  - {from: Dot6, to: ADDZ.A_24}
+  - {from: R1.QP_0, to: Dot7}
+  - {from: Dot7, to: Dot8}
+  - {from: Dot7, to: MLT3.SIG_0}
+  - {from: Dot8, to: ADD2.C_4, via: [[146.0, 74], [22.0, 74], [22.0, 48]]}
+  - {from: Dot8, to: Out_O0__0}
+  - {from: GENC.C_0, to: MLT3.D_0, via: [[144.0, 58], [144.0, 38]]}
+  - {from: MLT1.S_0, to: ADD1.A_0, via: [[98.0, 26], [98.0, 70], [4.0, 70], [4.0, 4]]}
+  - {from: MLT1.C_0, to: ADD1.B_0, via: [[100.0, 28], [100.0, 72], [6.0, 72], [6.0, 6]]}
+  - {from: R2.QP_0, to: Dot9}
+  - {from: Dot9, to: Dot10}
+  - {from: Dot9, to: ADDZ.B_24}
+  - {from: Dot10, to: Dot11}
+  - {from: Dot10, to: ADDZ.B_0}
+  - {from: Dot11, to: ADD1.C_4, via: [[142.0, 76], [8.0, 76], [8.0, 8]]}
+  - {from: Dot11, to: Out_O1__0}
+  - {from: MLT2.S_0, to: ADD2.A_0, via: [[140.0, 20], [140.0, 78], [18.0, 78], [18.0, 44]]}
+  - {from: MLT2.C_0, to: ADD2.B_0, via: [[138.0, 22], [138.0, 80], [20.0, 80], [20.0, 46]]}
+  - {from: ADD1.SUM_0, to: CPA1.A_0, via: [[58.0, 4], [58.0, 6]]}
+  - {from: ADD1.CRY_0, to: CPA1.B_0, via: [[56.0, 6], [56.0, 10]]}
+  - {from: ADD2.SUM_0, to: CPA2.A_0, via: [[62.0, 44], [62.0, 36]]}
+  - {from: ADD2.CRY_0, to: CPA2.B_0, via: [[64.0, 46], [64.0, 40]]}
+  - {from: MLT3.S_0, to: CPA3.A_0, via: [[180.0, 36], [180.0, 34]]}
+  - {from: MLT3.C_0, to: CPA3.B_0}
+  - {from: CPA2.S_0, to: R1.IN__0}
+  - {from: In_O0_ST, to: R1.SET__0, via: [[102.0, 44], [102.0, 36]]}
+  - {from: In_O1_ST, to: R2.SET__0}
+  - {from: ADDZ.S_0, to: R3.IN__0}
+  - {from: CPA3.S_0, to: R4.IN__0}
+  - {from: R3.QP_0, to: Out_XR_0}
+  - {from: R4.QP_0, to: Out_XQ_0}
+  notes:
+  - {at: [0, 82], lines: [LDI_RSNTR4, 'Not drawn: clock, INIT, 25 buffers, unused outputs: ADDZ CO, ADDZ G, ADDZ P, CPA1 CO, CPA1 G, CPA1 P, CPA2 CO, CPA2 G, CPA2 P, CPA3 CO, CPA3 G, CPA3 P, LC QN, LK QN,
+        R2 QN, R3 QN, R4 QN.']}
+edits: {}

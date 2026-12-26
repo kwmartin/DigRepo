@@ -1,0 +1,61 @@
+# Signal-flow graph of LDI_RSNTR1, view "hardware", made from /home/martin/IC_Design/Testbenches/NgSpice/SimLib/dsp/cmplx/ldi_rsntr1.yml by tools/struct_sfg.py.
+# `coeffs` and `figure` are rewritten at each run: do not edit them. `names` (which gain has which name) and `edits` are yours and are kept.
+netlist: /home/martin/IC_Design/Testbenches/NgSpice/SimLib/dsp/cmplx/ldi_rsntr1.yml
+coeffs: {}
+figure:
+  grid: 0.25
+  out: out/figures/ldi_rsntr1_sfg_hw
+  doc_png: docs/figures/ldi_rsntr1_sfg_hw.png
+  nodes:
+    MLT1: {type: mult, at: [6.0, 8], width: 21, pair: [P1S, P1C], frac: 3, takes: 20, inverted: true}
+    ADD1: {type: csa, at: [14.0, 8], width: 21, pair: [S1, C1], frac: 3}
+    CPA1: {type: cpa, at: [20.0, 8], width: 21, net: WS, frac: 3}
+    R2: {type: delay, at: [28.0, 16], width: 20, net: O1_, label: O1_}
+    MLT2: {type: mult, at: [28.0, 8], width: 21, pair: [P2S, P2C], frac: 3, takes: 20}
+    ADD2: {type: csa, at: [42.0, 12], width: 21, pair: [S2, C2], frac: 3}
+    CPA2: {type: cpa, at: [51.0, 12], width: 21, net: VS, frac: 3}
+    R1: {type: delay, at: [57.0, 12], width: 20, net: O0_, label: O0_}
+    Out_O0_: {type: output, at: [63.0, 12], label: O0_, net: O0_}
+    Out_O1_: {type: output, at: [37.0, 16], label: O1_, net: O1_}
+    Dot1: {type: dot, at: [61.0, 12]}
+    Dot2: {type: dot, at: [35.0, 22]}
+    Dot3: {type: dot, at: [32.0, 16]}
+    Dot4: {type: dot, at: [24.0, 8]}
+    C_MLT1:
+      type: input
+      at: [6.0, 4]
+      label: k
+      label_side: above
+      coefficient: {net: KCOEF, scale: 19}
+    C_MLT2:
+      type: input
+      at: [28.0, 4]
+      label: k
+      label_side: above
+      coefficient: {net: KCOEF, scale: 19}
+  branches:
+  - {from: C_MLT1, to: MLT1}
+  - {from: C_MLT2, to: MLT2}
+  - {from: R1, to: Dot1}
+  - {from: Dot1, to: Dot2, via: [[61.0, 22]]}
+  - {from: Dot1, to: Out_O0_}
+  - {from: Dot2, to: MLT1, via: [[2, 22], [2, 8]], sign: '-'}
+  - {from: Dot2, to: ADD2, via: [[35.0, 12]]}
+  - {from: MLT1, to: ADD1, pair: true}
+  - {from: R2, to: Dot3}
+  - {from: Dot3, to: ADD1, via: [[32.0, 20], [10, 20], [10, 12], [14.0, 12]]}
+  - {from: Dot3, to: Out_O1_}
+  - {from: ADD1, to: CPA1, pair: true}
+  - {from: CPA1, to: Dot4}
+  - {from: Dot4, to: R2, via: [[24.0, 16]]}
+  - {from: Dot4, to: MLT2}
+  - {from: MLT2, to: ADD2, via: [[42.0, 8]], pair: true}
+  - {from: ADD2, to: CPA2, pair: true}
+  - {from: CPA2, to: R1}
+start:
+  clear: INITK
+  fill: 16
+  load: INIT
+  values: {O1_ST: O1_, O0_ST: O0_}
+names: {}
+edits: {}

@@ -1,0 +1,147 @@
+# Signal-flow graph of CMPLX_FLTR5, view "hardware", made from dsp/cmplx/cmplx_fltr5.yml by tools/struct_sfg.py.
+# `coeffs` and `figure` are rewritten at each run: do not edit them. `names` (which gain has which name) and `edits` are yours and are kept.
+netlist: dsp/cmplx/cmplx_fltr5.yml
+coeffs:
+  k1: {shift: 3, value: 0.125, label: 'k_{1} = 2^{−3}'}
+  k3: {shift: 3, value: 0.125, label: 'k_{3} = 2^{−3}'}
+  k2: {shift: 3, value: 0.125, label: 'k_{2} = 2^{−3}'}
+  k4: {shift: 3, value: 0.125, label: 'k_{4} = 2^{−3}'}
+  k5: {shift: 2, value: 0.25, label: 'k_{5} = 2^{−2}'}
+  k6: {shift: 3, value: 0.125, label: 'k_{6} = 2^{−3}'}
+figure:
+  grid: 0.25
+  out: out/figures/cmplx_fltr5_sfg_hw
+  doc_png: docs/figures/cmplx_fltr5_sfg_hw.png
+  nodes:
+    X: {type: input, at: [6, 6], width: 20, net: X, nets: [XR, XQ], label: X}
+    FLTR_CXCS0_CS: {type: csa, at: [24, 6], width: 20}
+    FLTR_CXCS0_ADD: {type: cpa, at: [33, 6], width: 20}
+    FLTR_CXRG0_REG: {type: delay, at: [33, 20], width: 20, net: X0, nets: [X0R, X0Q], label: X0, label_at: [30, 20]}
+    FLTR_CXRG0_MLT: {type: mult, at: [33, 13], width: 20}
+    C_FLTR_CXRG0_MLT:
+      type: input
+      at: [29, 13]
+      label: c + jd
+      label_side: above
+      coefficient: {nets: &id001 [RCOEF, QCOEF], scale: 19}
+    FLTR_CXCS1_CS: {type: csa, at: [51, 6], width: 20}
+    FLTR_CXCS1_ADD: {type: cpa, at: [60, 6], width: 20}
+    FLTR_CXRG1_REG: {type: delay, at: [60, 20], width: 20, net: X1, nets: [X1R, X1Q], label: X1, label_at: [57, 20]}
+    FLTR_CXRG1_MLT: {type: mult, at: [60, 13], width: 20}
+    C_FLTR_CXRG1_MLT:
+      type: input
+      at: [56, 13]
+      label: c + jd
+      label_side: above
+      coefficient: {nets: *id001, scale: 19}
+    FLTR_CXCS2_CS: {type: csa, at: [78, 6], width: 20}
+    FLTR_CXCS2_ADD: {type: cpa, at: [87, 6], width: 20}
+    FLTR_CXRG2_REG: {type: delay, at: [87, 20], width: 20, net: X2, nets: [X2R, X2Q], label: X2, label_at: [84, 20]}
+    FLTR_CXRG2_MLT: {type: mult, at: [87, 13], width: 20}
+    C_FLTR_CXRG2_MLT:
+      type: input
+      at: [83, 13]
+      label: c + jd
+      label_side: above
+      coefficient: {nets: *id001, scale: 19}
+    FLTR_CXCS3_CS: {type: csa, at: [105, 6], width: 20}
+    FLTR_CXCS3_ADD: {type: cpa, at: [114, 6], width: 20}
+    FLTR_CXRG3_REG: {type: delay, at: [114, 20], width: 20, net: X3, nets: [X3R, X3Q], label: X3, label_at: [111, 20]}
+    FLTR_CXRG3_MLT: {type: mult, at: [114, 13], width: 20}
+    C_FLTR_CXRG3_MLT:
+      type: input
+      at: [110, 13]
+      label: c + jd
+      label_side: above
+      coefficient: {nets: *id001, scale: 19}
+    FLTR_CXCS4_CS: {type: csa, at: [132, 6], width: 20}
+    FLTR_CXCS4_ADD: {type: cpa, at: [141, 6], width: 20}
+    FLTR_CXRG4_REG: {type: delay, at: [141, 20], width: 20, net: X4, nets: [X4R, X4Q], label: X4, label_at: [138, 20]}
+    FLTR_CXRG4_MLT: {type: mult, at: [141, 13], width: 20}
+    C_FLTR_CXRG4_MLT:
+      type: input
+      at: [137, 13]
+      label: c + jd
+      label_side: above
+      coefficient: {nets: *id001, scale: 19}
+    FLTR_CXCS5_CS: {type: csa, at: [159, 6], width: 20}
+    FLTR_CXCS5_ADD: {type: cpa, at: [168, 6], width: 20}
+    FLTR_CXRG5_REG: {type: delay, at: [168, 20], width: 20, net: X5, nets: [X5R, X5Q], label: X5, label_at: [165, 20]}
+    FLTR_CXRG5_MLT: {type: mult, at: [168, 13], width: 20}
+    C_FLTR_CXRG5_MLT:
+      type: input
+      at: [164, 13]
+      label: c + jd
+      label_side: above
+      coefficient: {nets: *id001, scale: 19}
+    P_FLTR_CXCS1_CS: {type: dot, at: [55.5, 6]}
+    T_X_0: {type: dot, at: [15, 6]}
+    P_FLTR_CXRG0_REG: {type: dot, at: [42, 20]}
+    T_FLTR_CXRG2_REG_0: {type: dot, at: [96, 6]}
+    T_FLTR_CXRG2_REG_1: {type: dot, at: [96, -2]}
+    P_FLTR_CXRG3_REG: {type: dot, at: [123, 20]}
+    P_FLTR_CXRG4_REG: {type: dot, at: [150, 20]}
+    T_FLTR_CXRG4_REG_0: {type: dot, at: [150, 6]}
+    T_FLTR_CXRG4_REG_1: {type: dot, at: [150, -2]}
+    P_FLTR_CXRG5_REG: {type: dot, at: [177, 20]}
+    Out_X5: {type: output, at: [186, 20], label: X5, net: X5, nets: [X5R, X5Q]}
+  branches:
+  - {from: C_FLTR_CXRG0_MLT, to: FLTR_CXRG0_MLT, complex: true}
+  - {from: C_FLTR_CXRG1_MLT, to: FLTR_CXRG1_MLT, complex: true}
+  - {from: C_FLTR_CXRG2_MLT, to: FLTR_CXRG2_MLT, complex: true}
+  - {from: C_FLTR_CXRG3_MLT, to: FLTR_CXRG3_MLT, complex: true}
+  - {from: C_FLTR_CXRG4_MLT, to: FLTR_CXRG4_MLT, complex: true}
+  - {from: C_FLTR_CXRG5_MLT, to: FLTR_CXRG5_MLT, complex: true}
+  - {from: FLTR_CXCS0_CS, to: FLTR_CXCS0_ADD, pair: true, complex: true}
+  - {from: FLTR_CXCS0_ADD, to: FLTR_CXRG0_MLT, complex: true}
+  - {from: FLTR_CXRG0_MLT, to: FLTR_CXRG0_REG, complex: true}
+  - {from: FLTR_CXCS1_CS, to: P_FLTR_CXCS1_CS, pair: true, complex: true}
+  - {from: P_FLTR_CXCS1_CS, to: FLTR_CXCS2_CS, pair: true, via: [[55.5, 2], [73, 2], [73, 6]], complex: true}
+  - {from: P_FLTR_CXCS1_CS, to: FLTR_CXCS1_ADD, pair: true, complex: true}
+  - {from: FLTR_CXCS1_ADD, to: FLTR_CXRG1_MLT, complex: true}
+  - {from: FLTR_CXRG1_MLT, to: FLTR_CXRG1_REG, complex: true}
+  - {from: FLTR_CXCS2_CS, to: FLTR_CXCS2_ADD, pair: true, complex: true}
+  - {from: FLTR_CXCS2_ADD, to: FLTR_CXRG2_MLT, complex: true}
+  - {from: FLTR_CXRG2_MLT, to: FLTR_CXRG2_REG, complex: true}
+  - {from: FLTR_CXCS3_CS, to: FLTR_CXCS3_ADD, pair: true, complex: true}
+  - {from: FLTR_CXCS3_ADD, to: FLTR_CXRG3_MLT, complex: true}
+  - {from: FLTR_CXRG3_MLT, to: FLTR_CXRG3_REG, complex: true}
+  - {from: FLTR_CXCS4_CS, to: FLTR_CXCS4_ADD, pair: true, complex: true}
+  - {from: FLTR_CXCS4_ADD, to: FLTR_CXRG4_MLT, complex: true}
+  - {from: FLTR_CXRG4_MLT, to: FLTR_CXRG4_REG, complex: true}
+  - {from: FLTR_CXCS5_CS, to: FLTR_CXCS5_ADD, pair: true, complex: true}
+  - {from: FLTR_CXCS5_ADD, to: FLTR_CXRG5_MLT, complex: true}
+  - {from: FLTR_CXRG5_MLT, to: FLTR_CXRG5_REG, complex: true}
+  - {from: X, to: T_X_0, complex: true}
+  - {from: T_X_0, to: FLTR_CXCS0_CS, gain: k1, stack: true, complex: true}
+  - {from: T_X_0, to: FLTR_CXCS2_CS, via: [[15, -6], [78, -6]], gain: k3, complex: true, gain_at: [46.5, -8]}
+  - {from: FLTR_CXRG0_REG, to: P_FLTR_CXRG0_REG, complex: true}
+  - {from: P_FLTR_CXRG0_REG, to: FLTR_CXCS0_CS, via: [[42, 25], [24, 25]], complex: true}
+  - {from: P_FLTR_CXRG0_REG, to: FLTR_CXCS1_CS, via: [[42, 6]], gain: k2, complex: true, stack: true, gain_at: [45.5, 4]}
+  - {from: FLTR_CXRG1_REG, to: FLTR_CXCS1_CS, via: [[69, 20], [69, 25], [51, 25]], complex: true}
+  - {from: FLTR_CXRG2_REG, to: T_FLTR_CXRG2_REG_0, via: [[96, 20]], complex: true}
+  - {from: T_FLTR_CXRG2_REG_0, to: FLTR_CXCS3_CS, gain: k4, stack: true, complex: true}
+  - {from: T_FLTR_CXRG2_REG_0, to: T_FLTR_CXRG2_REG_1, complex: true}
+  - {from: T_FLTR_CXRG2_REG_1, to: FLTR_CXCS1_CS, via: [[51, -2]], sign: '-', gain: k2, complex: true, gain_at: [73.0, -4]}
+  - {from: T_FLTR_CXRG2_REG_1, to: FLTR_CXCS0_CS, via: [[96, -10], [24, -10]], sign: '-', gain: k1, complex: true, gain_at: [60.0, -12]}
+  - {from: FLTR_CXRG3_REG, to: P_FLTR_CXRG3_REG, complex: true}
+  - {from: P_FLTR_CXRG3_REG, to: FLTR_CXCS3_CS, via: [[123, 25], [105, 25]], complex: true}
+  - {from: P_FLTR_CXRG3_REG, to: FLTR_CXCS4_CS, via: [[123, 6]], gain: k5, complex: true, stack: true, gain_at: [126.5, 4]}
+  - {from: FLTR_CXRG4_REG, to: P_FLTR_CXRG4_REG, complex: true}
+  - {from: P_FLTR_CXRG4_REG, to: FLTR_CXCS4_CS, via: [[150, 25], [132, 25]], complex: true}
+  - {from: P_FLTR_CXRG4_REG, to: T_FLTR_CXRG4_REG_0, complex: true}
+  - {from: T_FLTR_CXRG4_REG_0, to: FLTR_CXCS5_CS, gain: k6, stack: true, complex: true}
+  - {from: T_FLTR_CXRG4_REG_0, to: T_FLTR_CXRG4_REG_1, complex: true}
+  - {from: T_FLTR_CXRG4_REG_1, to: FLTR_CXCS4_CS, via: [[132, -2]], sign: '-', gain: k5, complex: true, gain_at: [141.0, -4]}
+  - {from: T_FLTR_CXRG4_REG_1, to: FLTR_CXCS3_CS, via: [[150, -6], [105, -6]], sign: '-', gain: k4, complex: true, gain_at: [127.5, -8]}
+  - {from: FLTR_CXRG5_REG, to: P_FLTR_CXRG5_REG, complex: true}
+  - {from: P_FLTR_CXRG5_REG, to: FLTR_CXCS5_CS, via: [[177, 25], [159, 25]], complex: true}
+  - {from: P_FLTR_CXRG5_REG, to: Out_X5, complex: true}
+  - {from: P_FLTR_CXRG5_REG, to: FLTR_CXCS5_CS, via: [[177, -2], [159, -2]], sign: '-', gain: k6, complex: true, gain_at: [168.0, -4]}
+start:
+  clear: INITK
+  fill: 32
+  load: INIT
+  values: {}
+names: {FLTR_CXCS0_CS: k1, FLTR_CXCS1_CS: k2, FLTR_CXCS2_CS: k3, FLTR_CXCS3_CS: k4, FLTR_CXCS4_CS: k5, FLTR_CXCS5_CS: k6}
+edits: {}

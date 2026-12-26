@@ -50,7 +50,8 @@ it) in `~/.claude/PROCEDURES.yaml`, which a SessionStart hook prints at every st
 (`docs/procedures/cell_check.md`, checking a cell the designer drew by hand, in rounds), swift-sim
 (`docs/procedures/swift_sim.md`: `Struct` runs in its Swift port, 60-680 times faster, unless `CARRYSAVE_SWIFT=0`; read before
 changing `MODELS`, `SEQ` or `Struct` in `lib/arch_netlist.py`), sfg-figures (`docs/procedures/sfg_figures.md`: a
-block's signal-flow-graph figure for a paper, from the `figure:` section of its YAML, by `tools/sfg_draw.py`),
+block's signal-flow-graph figure, from its Struct netlist by `tools/struct_sfg.py` (math and hardware views) with the mouse editor
+`tools/sfg_edit.py`, or from the `figure:` section of its YAML by `tools/sfg_draw.py`; skill `/sfg`),
 timing-power (`docs/procedures/timing_power.md`: timing and power of a netlist period by period - Python
 TimedSim, Swift ArchTime, Julia TpJulia, Rust tpsim), lut-gen
 (`docs/procedures/lut_gen.md`: fixed look-up tables of 16 words x 20 bits from a YAML file, `tools/lut_gen.py`), python-docs

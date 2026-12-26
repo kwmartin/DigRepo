@@ -1,0 +1,103 @@
+# Signal-flow graph of CMPLX_RSNTR2, view "block", made from dsp/cmplx/cmplx_rsntr2.yml by tools/struct_sfg.py.
+# `coeffs` and `figure` are rewritten at each run: do not edit them. `names` (which gain has which name) and `edits` are yours and are kept.
+netlist: dsp/cmplx/cmplx_rsntr2.yml
+coeffs: {}
+view: block
+left: {LR.CLK: clock, LQ.CLK: clock, GENR.CLK: clock, GENQ.CLK: clock, RSNTR_CORE.INIT: reset, RSNTR_CORE.CLK: clock, LR.QN: unused, LQ.QN: unused}
+figure:
+  grid: 0.25
+  out: out/figures/cmplx_rsntr2_sfg_block
+  nodes:
+    LR:
+      type: block
+      at: [22.0, 5.0]
+      size: [10, 8]
+      label: KM_LRG20
+      label_at: [22.0, 2]
+      style: cells
+      name: LR
+      ports: {LD_0: [left, 4, LD], D_0: [left, 6, D], INIT_0: [left, 8, INIT], QP_0: [right, 4, QP, 'RCFF[19:0]']}
+      expr: {QP_0: ''}
+    LQ:
+      type: block
+      at: [22.0, 15.0]
+      size: [10, 8]
+      label: KM_LRG20
+      label_at: [22.0, 12]
+      style: cells
+      name: LQ
+      ports: {LD_0: [left, 14, LD], D_0: [left, 16, D], INIT_0: [left, 18, INIT], QP_0: [right, 14, QP, 'QCFF[19:0]']}
+      expr: {QP_0: ''}
+    GENR:
+      type: block
+      at: [22.0, 25.0]
+      size: [16, 8]
+      label: KM_COEFF_GEN7
+      label_at: [22.0, 22]
+      style: cells
+      name: GENR
+      ports: {COEFF_0: [left, 24, COEFF], FRAC_0: [left, 26, FRAC], INIT_0: [left, 28, INIT], UPD_0: [right, 24, UPD, UPD_CFFR], C_0: [right, 26, C, 'RC[15:0]']}
+      expr: {UPD_0: '', C_0: ''}
+    GENQ:
+      type: block
+      at: [22.0, 35.0]
+      size: [16, 8]
+      label: KM_COEFF_GEN7
+      label_at: [22.0, 32]
+      style: cells
+      name: GENQ
+      ports: {COEFF_0: [left, 34, COEFF], FRAC_0: [left, 36, FRAC], INIT_0: [left, 38, INIT], UPD_0: [right, 34, UPD, UPD_CFFQ], C_0: [right, 36, C, 'QC[15:0]']}
+      expr: {UPD_0: '', C_0: ''}
+    RSNTR_CORE:
+      type: block
+      at: [66.0, 26.0]
+      size: [12, 14]
+      label: CMPLX_REG3
+      label_at: [66.0, 20]
+      style: cells
+      name: RSNTR_CORE
+      ports: {XR_0: [left, 22, XR], XQ_0: [left, 24, XQ], RC_0: [left, 26, RC], QC_0: [left, 28, QC], XR0_0: [left, 30, XR0], XQ0_0: [left, 32, XQ0], XRO_0: [right, 22, XRO, 'XR[19:0]'], XQO_0: [right,
+          24, XQO, 'XQ[19:0]']}
+      expr: {XRO_0: '', XQO_0: ''}
+    In_RCOEF: {type: input, at: [2.0, 6], label: 'RCOEF[19:0]', style: cells}
+    In_QCOEF: {type: input, at: [2.0, 16], label: 'QCOEF[19:0]', style: cells}
+    In_RFRAC: {type: input, at: [2.0, 26], label: 'RFRAC[7:0]', style: cells}
+    In_QFRAC: {type: input, at: [2.0, 36], label: 'QFRAC[7:0]', style: cells}
+    In_XR0: {type: input, at: [30.0, 40], label: 'XR0[19:0]', style: cells}
+    In_XQ0: {type: input, at: [30.0, 42], label: 'XQ0[19:0]', style: cells}
+    In_INITK: {type: input, at: [2.0, 18], label: INITK, style: cells}
+    Out_XR_0: {type: output, at: [86.0, 22], label: 'XR[19:0]', style: cells}
+    Out_XQ_0: {type: output, at: [86.0, 24], label: 'XQ[19:0]', style: cells}
+    Dot1: {type: dot, at: [10.0, 18]}
+    Dot2: {type: dot, at: [10.0, 28]}
+    Dot3: {type: dot, at: [82.0, 22]}
+    Dot4: {type: dot, at: [84.0, 24]}
+  branches:
+  - {from: GENR.UPD_0, to: LR.LD_0, via: [[44.0, 24], [44.0, 44], [4.0, 44], [4.0, 4]]}
+  - {from: In_RCOEF, to: LR.D_0}
+  - {from: In_INITK, to: Dot1}
+  - {from: Dot1, to: LR.INIT_0, via: [[10.0, 8]]}
+  - {from: Dot1, to: Dot2}
+  - {from: Dot1, to: LQ.INIT_0}
+  - {from: Dot2, to: GENQ.INIT_0, via: [[10.0, 38]]}
+  - {from: Dot2, to: GENR.INIT_0}
+  - {from: GENQ.UPD_0, to: LQ.LD_0, via: [[42.0, 34], [42.0, 46], [6.0, 46], [6.0, 14]]}
+  - {from: In_QCOEF, to: LQ.D_0}
+  - {from: LR.QP_0, to: GENR.COEFF_0, via: [[46.0, 4], [46.0, 48], [8.0, 48], [8.0, 24]]}
+  - {from: In_RFRAC, to: GENR.FRAC_0}
+  - {from: LQ.QP_0, to: GENQ.COEFF_0, via: [[48.0, 14], [48.0, 50], [12.0, 50], [12.0, 34]]}
+  - {from: In_QFRAC, to: GENQ.FRAC_0}
+  - {from: RSNTR_CORE.XRO_0, to: Dot3}
+  - {from: Dot3, to: RSNTR_CORE.XR_0, via: [[82.0, 52], [58.0, 52], [58.0, 22]]}
+  - {from: Dot3, to: Out_XR_0}
+  - {from: RSNTR_CORE.XQO_0, to: Dot4}
+  - {from: Dot4, to: RSNTR_CORE.XQ_0, via: [[84.0, 54], [56.0, 54], [56.0, 24]]}
+  - {from: Dot4, to: Out_XQ_0}
+  - {from: GENR.C_0, to: RSNTR_CORE.RC_0}
+  - {from: GENQ.C_0, to: RSNTR_CORE.QC_0, via: [[50.0, 36], [50.0, 28]]}
+  - {from: In_XR0, to: RSNTR_CORE.XR0_0, via: [[52.0, 40], [52.0, 30]]}
+  - {from: In_XQ0, to: RSNTR_CORE.XQ0_0, via: [[54.0, 42], [54.0, 32]]}
+  notes:
+  - {at: [0, 56], lines: [CMPLX_RSNTR2, 'Not drawn: clock, INIT, 1 buffers, unused outputs: LQ QN, LR QN.']}
+  doc_png: docs/figures/cmplx_rsntr2_sfg_block.png
+edits: {}

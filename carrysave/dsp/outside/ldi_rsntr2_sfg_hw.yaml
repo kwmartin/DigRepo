@@ -1,0 +1,86 @@
+# Signal-flow graph of LDI_RSNTR2, view "hardware", made from /home/martin/IC_Design/Testbenches/NgSpice/SimLib/dsp/cmplx/ldi_rsntr2.yml by tools/struct_sfg.py.
+# `coeffs` and `figure` are rewritten at each run: do not edit them. `names` (which gain has which name) and `edits` are yours and are kept.
+netlist: /home/martin/IC_Design/Testbenches/NgSpice/SimLib/dsp/cmplx/ldi_rsntr2.yml
+coeffs:
+  g1: {shift: 1, value: 0.5, label: 'g_{1} = 2^{−1}'}
+figure:
+  grid: 0.25
+  out: out/figures/ldi_rsntr2_sfg_hw
+  doc_png: docs/figures/ldi_rsntr2_sfg_hw.png
+  nodes:
+    MLT1: {type: mult, at: [6.0, 14], width: 21, pair: [P1S, P1C], frac: 3, takes: 20, inverted: true}
+    MLT3: {type: mult, at: [80.0, 8], width: 21, pair: [P3S, P3C], frac: 3, takes: 20}
+    ADD1: {type: csa, at: [14.0, 14], width: 21, pair: [S1, C1], frac: 3}
+    CPA3: {type: cpa, at: [89.0, 8], width: 21, net: CVS, frac: 3}
+    CPA1: {type: cpa, at: [20.0, 14], width: 21, net: WS, frac: 3}
+    R2: {type: delay, at: [28.0, 22], width: 20, net: O1_, label: O1_}
+    ADDZ: {type: cpa, at: [42.0, 18], width: 22, net: ZS, frac: 2}
+    MLT2: {type: mult, at: [28.0, 8], width: 21, pair: [P2S, P2C], frac: 3, takes: 20}
+    R3: {type: delay, at: [59.0, 18], width: 20, net: XR, label: XR}
+    R4: {type: delay, at: [95.0, 8], width: 20, net: XQ, label: XQ}
+    ADD2: {type: csa, at: [42.0, 8], width: 21, pair: [S2, C2], frac: 3}
+    CPA2: {type: cpa, at: [59.0, 8], width: 21, net: VS, frac: 3}
+    R1: {type: delay, at: [67.0, 8], width: 20, net: O0_, label: O0_}
+    Out_O0_: {type: output, at: [75.0, 12], label: O0_, net: O0_}
+    Out_O1_: {type: output, at: [37.0, 22], label: O1_, net: O1_}
+    Out_XR: {type: output, at: [63.0, 18], label: XR, net: XR}
+    Out_XQ: {type: output, at: [99.0, 8], label: XQ, net: XQ}
+    Dot1: {type: dot, at: [73.0, 8]}
+    Dot2: {type: dot, at: [73.0, 12]}
+    Dot3: {type: dot, at: [32.0, 28]}
+    Dot4: {type: dot, at: [35.0, 22]}
+    Dot5: {type: dot, at: [24.0, 14]}
+    C_MLT1:
+      type: input
+      at: [6.0, 10]
+      label: k
+      label_side: above
+      coefficient: {net: KCOEF, scale: 19}
+    C_MLT3:
+      type: input
+      at: [80.0, 4]
+      label: c
+      label_side: above
+      coefficient: {net: CCOEF, scale: 19}
+    C_MLT2:
+      type: input
+      at: [28.0, 4]
+      label: k
+      label_side: above
+      coefficient: {net: KCOEF, scale: 19}
+  branches:
+  - {from: C_MLT1, to: MLT1}
+  - {from: C_MLT3, to: MLT3}
+  - {from: C_MLT2, to: MLT2}
+  - {from: R1, to: Dot1}
+  - {from: Dot1, to: Dot2}
+  - {from: Dot1, to: MLT3}
+  - {from: Dot2, to: Dot3, via: [[73.0, 28]]}
+  - {from: Dot2, to: Out_O0_}
+  - {from: Dot3, to: MLT1, via: [[2, 28], [2, 14]], sign: '-'}
+  - {from: Dot3, to: ADD2, via: [[32.0, 12], [42.0, 12]]}
+  - {from: MLT1, to: ADD1, pair: true}
+  - {from: R2, to: Dot4}
+  - {from: Dot4, to: ADDZ, via: [[35.0, 18]]}
+  - {from: Dot4, to: ADD1, via: [[35.0, 26], [10, 26], [10, 18], [14.0, 18]]}
+  - {from: Dot4, to: Out_O1_}
+  - {from: MLT3, to: CPA3, pair: true}
+  - {from: ADD1, to: CPA1, pair: true}
+  - {from: CPA1, to: Dot5}
+  - {from: Dot5, to: MLT2, via: [[24.0, 8]]}
+  - {from: Dot5, to: R2, via: [[24.0, 22]]}
+  - {from: Dot5, to: ADDZ, via: [[42.0, 14]]}
+  - {from: ADDZ, to: R3, gain: g1, stack: true}
+  - {from: CPA3, to: R4}
+  - {from: MLT2, to: ADD2, pair: true}
+  - {from: ADD2, to: CPA2, pair: true}
+  - {from: CPA2, to: R1}
+  - {from: R3, to: Out_XR}
+  - {from: R4, to: Out_XQ}
+start:
+  clear: INITK
+  fill: 16
+  load: INIT
+  values: {O1_ST: O1_, O0_ST: O0_}
+names: {XR: g1}
+edits: {}

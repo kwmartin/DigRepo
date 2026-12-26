@@ -1,4 +1,4 @@
-# The do_not_check list (written by lib/xsch_skip.py on 2026-12-23; docs/xsch_skip.md). Change it with
+# The do_not_check list (written by lib/xsch_skip.py on 2026-12-26; docs/xsch_skip.md). Change it with
 #   vy tools/do_not_check_ui.py          (a window: search, tick or untick)
 #   vy lib/xsch_skip.py --add PAIR / --remove PAIR
 # do_not_check: pairs the checks of whole libraries skip (LIBRARY/NAME: its .sch and .sym).
@@ -7,7 +7,10 @@ checked:
   km_lib/BSEL2: 2ef5cb1ab105
   km_lib/BSEL3: 25d427403edd
   km_lib/BSELN2: 03d2e84566c2
+  km_lib/CMPLX_FLTR3E2: 1bb2c163c3fc
+  km_lib/CMPLX_FLTR3F2: 94417f226de0
   km_lib/CMPLX_FLTR5: 7b65b65df5e6
+  km_lib/CMPLX_FLTR_CORE3F: a7f2745ade2c
   km_lib/CMPLX_FLTR_CORE5: 6343e7f3b95e
   km_lib/CORDIC_ANGLE: 5560d688a227
   km_lib/CORDIC_ANGLEB: de177a411a9d
@@ -20,7 +23,10 @@ checked:
   km_lib/CORDIC_ROT2: 6554a304bd6e
   km_lib/CORDIC_ROT2B: 8b7072905715
   km_lib/FILTER_3F: a022d718c5f8
+  km_tb_lib/TST_CMPLX_FLTR3E2: 601d2e1b02c8
+  km_tb_lib/TST_CMPLX_FLTR3F2: 0ffbf66b130f
   km_tb_lib/TST_CMPLX_FLTR5: f840eb138f88
+  km_tb_lib/TST_CMPLX_FLTR_CORE3F: 67d5890ee7b2
   km_tb_lib/TST_CORDIC_R16: 546145ab2f63
   km_tb_lib/TST_FILTER_3F: 296d158a4d2b
   km_tb_lib/TST_NOR2_3X1: 4aae0d11f387

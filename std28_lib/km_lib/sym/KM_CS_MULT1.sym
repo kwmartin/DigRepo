@@ -1,0 +1,39 @@
+v {xschem version=3.4.8RC file_version=1.3
+* xschem is copyright 2022 Stefan Frederik Shippers
+* converted from Viewdraw V51
+}
+G {}
+K {
+type=subcircuit
+format="@spiceprefix@name @pinlist  @symname "
+verilog_format="@MODEL #( .circuit( \\"@circuit\\\\\\" ) ) @name ( @pinlist );"
+template="name=X1 spiceprefix=X circuit=async MODEL=KM_CS_MULT1"
+generic_type="VDD=string VSS=string MODEL=string circuit=string"
+extra="MODEL circuit"
+verilog_netlist=true
+schematic=../std28_lib/km_lib/sch/KM_CS_MULT1.sch
+}
+V {}
+S {}
+F {}
+E {}
+L 4 0 50 10 50 {}
+L 4 0 70 10 70 {}
+L 4 150 30 160 30 {}
+L 4 150 50 160 50 {}
+L 4 0 90 10 90 {}
+L 4 0 30 10 30 {}
+B 4 10 10 150 90 {fill=false}
+B 5 -2.5 27.5 2.5 32.5 {name=SIG[19:0] dir=in sim_pinnumber=0}
+B 5 -2.5 47.5 2.5 52.5 {name=INV dir=in sim_pinnumber=1}
+B 5 -2.5 67.5 2.5 72.5 {name=D[15:0][23:0] dir=in sim_pinnumber=2}
+B 5 157.5 27.5 162.5 32.5 {name=S[23:0] dir=out sim_pinnumber=3}
+B 5 157.5 47.5 162.5 52.5 {name=C[23:0] dir=out sim_pinnumber=4}
+B 5 -2.5 87.5 2.5 92.5 {name=VDD,VSS dir=in sim_pinnumber=5}
+T {INV} 12 50 0 0 0.2 0.2 {vcenter=true}
+T {D[15:0][23:0]} 12 70 0 0 0.2 0.2 {vcenter=true}
+T {S[23:0]} 148 30 0 1 0.2 0.2 {vcenter=true}
+T {C[23:0]} 148 50 0 1 0.2 0.2 {vcenter=true}
+T {SIG[19:0]} 12 30 0 0 0.2 0.2 {vcenter=true}
+T {@name} 50 12.5 0 0 0.2 0.2 {}
+T {@symname} 45 77.5 0 0 0.2 0.2 {}

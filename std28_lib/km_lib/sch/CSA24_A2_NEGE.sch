@@ -1,0 +1,91 @@
+v {xschem version=3.4.8RC file_version=1.3
+* xschem is copyright 2022 Stefan Frederik Shippers
+* converted from Viewdraw V51
+}
+G {}
+K {}
+V {}
+S {}
+F {}
+E {}
+N 690 430 710 430 {lab=B[23:0]}
+C {custom_devs/lab1_pin.sym} 710 430 0 1 {name=g1 lab=B[23:0] pinnumber=1}
+N 690 340 710 340 {lab=VDD,VSS}
+C {custom_devs/lab_pin2.sym} 710 340 0 1 {name=g2 lab=VDD,VSS pinnumber=1}
+N 690 400 710 400 {lab=A[23:0]}
+C {custom_devs/lab1_pin.sym} 710 400 0 1 {name=g3 lab=A[23:0] pinnumber=1}
+N 680 490 690 490 {lab=SUM[24:0]}
+C {custom_devs/lab1_pin.sym} 680 490 0 0 {name=g4 lab=SUM[24:0] pinnumber=1}
+N 690 460 710 460 {lab=C[23:0]}
+C {custom_devs/lab1_pin.sym} 710 460 0 1 {name=g5 lab=C[23:0] pinnumber=1}
+N 680 520 690 520 {lab=CRY[24:0]}
+C {custom_devs/lab1_pin.sym} 680 520 0 0 {name=g6 lab=CRY[24:0] pinnumber=1}
+N 690 370 710 370 {lab=ENBL}
+C {custom_devs/lab1_pin.sym} 710 370 0 1 {name=g7 lab=ENBL pinnumber=1}
+N 1100 960 1120 960 {lab=SUM[24]}
+C {custom_devs/lab1_pin.sym} 1120 960 0 1 {name=g8 lab=SUM[24] pinnumber=1}
+N 1020 960 1040 960 {lab=SUM[23]}
+C {custom_devs/lab1_pin.sym} 1020 960 0 0 {name=g9 lab=SUM[23] pinnumber=1}
+N 1030 980 1040 980 {lab=VDD,VSS}
+C {custom_devs/lab_pin2.sym} 1030 980 0 0 {name=g10 lab=VDD,VSS pinnumber=1}
+N 1030 870 1040 870 {lab=VDD,VSS}
+C {custom_devs/lab_pin2.sym} 1030 870 0 0 {name=g11 lab=VDD,VSS pinnumber=1}
+N 1020 850 1040 850 {lab=ENBL}
+C {custom_devs/lab1_pin.sym} 1020 850 0 0 {name=g12 lab=ENBL pinnumber=1}
+N 1100 850 1120 850 {lab=CRY[0]}
+C {custom_devs/lab1_pin.sym} 1120 850 0 1 {name=g13 lab=CRY[0] pinnumber=1}
+N 940 380 960 380 {lab=A[23:16]}
+C {custom_devs/lab1_pin.sym} 940 380 0 0 {name=g14 lab=A[23:16] pinnumber=1}
+N 950 440 960 440 {lab=VDD,VSS}
+C {custom_devs/lab_pin2.sym} 950 440 0 0 {name=g15 lab=VDD,VSS pinnumber=1}
+N 940 400 960 400 {lab=B[23:16]}
+C {custom_devs/lab1_pin.sym} 940 400 0 0 {name=g16 lab=B[23:16] pinnumber=1}
+N 940 420 960 420 {lab=C[23:16]}
+C {custom_devs/lab1_pin.sym} 940 420 0 0 {name=g17 lab=C[23:16] pinnumber=1}
+N 940 360 960 360 {lab=ENBL}
+C {custom_devs/lab1_pin.sym} 940 360 0 0 {name=g18 lab=ENBL pinnumber=1}
+N 940 570 960 570 {lab=C[15:8]}
+C {custom_devs/lab1_pin.sym} 940 570 0 0 {name=g19 lab=C[15:8] pinnumber=1}
+N 940 550 960 550 {lab=B[15:8]}
+C {custom_devs/lab1_pin.sym} 940 550 0 0 {name=g20 lab=B[15:8] pinnumber=1}
+N 950 590 960 590 {lab=VDD,VSS}
+C {custom_devs/lab_pin2.sym} 950 590 0 0 {name=g21 lab=VDD,VSS pinnumber=1}
+N 940 530 960 530 {lab=A[15:8]}
+C {custom_devs/lab1_pin.sym} 940 530 0 0 {name=g22 lab=A[15:8] pinnumber=1}
+N 940 510 960 510 {lab=ENBL}
+C {custom_devs/lab1_pin.sym} 940 510 0 0 {name=g23 lab=ENBL pinnumber=1}
+N 940 670 960 670 {lab=ENBL}
+C {custom_devs/lab1_pin.sym} 940 670 0 0 {name=g24 lab=ENBL pinnumber=1}
+N 940 690 960 690 {lab=A[7:0]}
+C {custom_devs/lab1_pin.sym} 940 690 0 0 {name=g25 lab=A[7:0] pinnumber=1}
+N 950 750 960 750 {lab=VDD,VSS}
+C {custom_devs/lab_pin2.sym} 950 750 0 0 {name=g26 lab=VDD,VSS pinnumber=1}
+N 940 710 960 710 {lab=B[7:0]}
+C {custom_devs/lab1_pin.sym} 940 710 0 0 {name=g27 lab=B[7:0] pinnumber=1}
+N 940 730 960 730 {lab=C[7:0]}
+C {custom_devs/lab1_pin.sym} 940 730 0 0 {name=g28 lab=C[7:0] pinnumber=1}
+N 1100 710 1120 710 {lab=SUM[7:0]}
+C {custom_devs/lab1_pin.sym} 1120 710 0 1 {name=g29 lab=SUM[7:0] pinnumber=1}
+N 1100 730 1120 730 {lab=CRY[8:1]}
+C {custom_devs/lab1_pin.sym} 1120 730 0 1 {name=g30 lab=CRY[8:1] pinnumber=1}
+N 1100 550 1120 550 {lab=SUM[15:8]}
+C {custom_devs/lab1_pin.sym} 1120 550 0 1 {name=g31 lab=SUM[15:8] pinnumber=1}
+N 1100 570 1120 570 {lab=CRY[16:9]}
+C {custom_devs/lab1_pin.sym} 1120 570 0 1 {name=g32 lab=CRY[16:9] pinnumber=1}
+N 1100 400 1120 400 {lab=SUM[23:16]}
+C {custom_devs/lab1_pin.sym} 1120 400 0 1 {name=g33 lab=SUM[23:16] pinnumber=1}
+N 1100 420 1120 420 {lab=CRY[24:17]}
+C {custom_devs/lab1_pin.sym} 1120 420 0 1 {name=g34 lab=CRY[24:17] pinnumber=1}
+C {custom_devs/ipin.sym} 690 340 0 0 {name=g35 lab=VDD,VSS pinnumber=0}
+C {custom_devs/ipin.sym} 690 400 0 0 {name=g36 lab=A[23:0] pinnumber=0}
+C {custom_devs/ipin.sym} 690 430 0 0 {name=g37 lab=B[23:0] pinnumber=0}
+C {custom_devs/opin.sym} 690 490 0 0 {name=g38 lab=SUM[24:0] pinnumber=1}
+C {custom_devs/ipin.sym} 690 460 0 0 {name=g39 lab=C[23:0] pinnumber=0}
+C {custom_devs/opin.sym} 690 520 0 0 {name=g40 lab=CRY[24:0] pinnumber=1}
+C {custom_devs/ipin.sym} 690 370 0 0 {name=g41 lab=ENBL pinnumber=0}
+C {diglib28/sym/BUF4_1X1.sym} 1040 930 0 0 {name=BUF_0 spiceprefix=X}
+C {diglib28/sym/BUF4_1X1.sym} 1040 820 0 0 {name=BUF_1 spiceprefix=X}
+C {km_lib/sym/CSA8S_A2_NEGE.sym} 960 330 0 0 {name=CSSLC0 spiceprefix=X}
+C {km_lib/sym/CSA8S_A3_NEGE.sym} 960 640 0 0 {name=CSSCLC2 spiceprefix=X}
+C {km_lib/sym/CSA8S_A2_NEGE.sym} 960 480 0 0 {name=CSSLC1 spiceprefix=X}
+C {custom_devs/title.sym} 740 260 0 0 {name=l1 author="Kenneth Martin"}

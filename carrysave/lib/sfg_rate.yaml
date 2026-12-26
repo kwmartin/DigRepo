@@ -1,0 +1,41 @@
+# Settings, rules and weights of lib/sfg_rate.py, the rating of figures. Explained: docs/sfg_rate.md. Lengths in cm on the drawing.
+# When a figure looks wrong and the rating does not say so: add or change a rule here, and add the figure to `cases`.
+penalty: 1.0               # points off for each fault, as for schematics (lib/xsch_rate.yaml)
+most_faults: 5             # no more than this many points off
+report: out/sfg_rate/report.yaml
+worst: 3                   # places printed for each rule
+
+# class -> weight. The designer named, in this order: uniform spacing, not too crowded, wires not too long, labels near arrows, near boxes
+# (2026-12-26); the first three weigh most.
+weights: {first: 3, label: 2, other: 1}
+
+rules:                     # score 0 to 1 each; `text` is printed
+  column-spacing:  {class: first, text: "equal gaps between the columns of elements", free: 0.15, zero: 1.0}   # spread of the gaps / their mean
+  row-spacing:     {class: first, text: "equal gaps between the elements of a column", free: 0.15, zero: 1.0, wire: 0.5}   # a passing wire needs this much
+  crowding:        {class: first, text: "no other element or wire too near an element", near: 0.24}
+  wire-length:     {class: first, text: "no straight wire longer than needed to follow it", free: 4, zero: 16}
+  input-wires:     {class: first, text: "each input stands near the first element it feeds", free: 3, zero: 8}
+  output-wires:    {class: first, text: "each output stands near the element it comes from", free: 4, zero: 10}
+  label-arrow:     {class: label, text: "no label too near an arrow", near: 0.05}
+  label-box:       {class: label, text: "no label too near the outline of a box", near: 0.05}
+  label-wire:      {class: label, text: "no label too near a wire", near: 0.03}
+  label-label:     {class: label, text: "no two labels too near each other", near: 0.05}
+  crossings:       {class: other, text: "few crossings: at most one for each signal", zero: 2.0}               # crossings per signal: score 1 at 0
+  bends:           {class: other, text: "no needless step in a wire", forward: 2, back: 4}                     # bends allowed from source to pin
+  emptiness:       {class: other, text: "the paper is used", low: 0.10, full: 0.35, raster: 1.0}               # share of 1 cm squares with something in them
+  readable:        {class: other, text: "the smallest text can be read on an A4 page", page: [26, 17], pt: 8, zero: 3, full: 6}
+
+# Figures that the designer judged: `worse` must be rated below `better`, and by the rule named (vy lib/sfg_rate.py --cases).
+cases:
+  - worse: docs/figures/rating/km_coeff_gen6_long_input.yaml
+    better: dsp/cmplx/km_coeff_gen6_sfg_block.yaml
+    rule: input-wires
+    why: "the wire of input COEFF is much longer than necessary (designer, 2026-12-26)"
+  - worse: docs/figures/rating/cordic_angle_no_names.yaml
+    better: dsp/cordic/cordic_angle_sfg_block.yaml
+    rule: wire-length
+    why: "wires past three or more columns of boxes, now replaced by names (designer, 2026-12-26)"
+  - worse: docs/figures/rating/ldi_rsntr4_long_outputs.yaml
+    better: dsp/ported/tst_ldi_rsntr4/ldi_rsntr4_sfg_block.yaml
+    rule: output-wires
+    why: "very long wires to the outputs at the right of the figure (designer, 2026-12-26)"

@@ -1,0 +1,155 @@
+program: lib/cell_logic.py
+analyzed: '2026-12-26'
+machine: g23
+model: sonnet
+source: 2f743e33dc9a
+complete: true
+overview: |-
+  This module works on leaf cells (basic cells) of a circuit design. A truth table lists the output values for each combination of input values.
+  It takes in cell descriptions, supply pin names, Verilog settings (Verilog is a hardware description language) and gate table entries (from gate_table.yml).
+  One table comes from the cell's transistors, using a simple on/off switch model.
+  A second comes from simulating the cell's Verilog model with iverilog, a Verilog simulator.
+  A third comes from the output levels listed for signal transitions in the gate table.
+  A table maps a tuple of input values (in input pin order) to a set of output values.
+  A compare function returns the rows where two tables differ, matching outputs by pin name.
+overview_check: a66d8c966baa
+lines:
+  1: setup
+  20: signal_pins
+  28: flat_devices
+  41: switch_eval
+  72: from_devices
+  85: sym_model
+  90: module_ports
+  99: from_verilog
+  140: from_gates
+  158: compare
+tasks:
+  setup:
+    lines: 1-17
+    hash: 38f69884d8be
+    summary: Imports standard tools and defines a text template filler.
+    check: 875c21c68696
+    text: |-
+      The text at the top is a docstring (a description of the module). It explains the three truth table sources and the table layout.
+      `itertools` is imported to list all input combinations.
+      `re` is imported for regular expressions (text search patterns).
+      `subprocess` is imported to run external programs, here the Verilog compiler and simulator.
+      `Path` is imported to work with files and folders.
+      `Template` is imported to fill `$name` placeholders in text.
+      `setTmplt` is a small function. It takes a template and a dictionary and returns the text with every placeholder replaced. A missing value raises an error. It is used to write the Verilog testbench (test program).
+  signal_pins:
+    lines: 20-23
+    hash: f85686cc7b14
+    summary: Splits a cell's non-supply pins into inputs and outputs.
+    check: 8d9c5499062f
+    text: |-
+      Inputs are a cell and `supplies`, the names of the power and ground pins.
+      It goes through the cell's pins in their listed order and skips supply pins.
+      Pins whose direction is `'in'` go into `ins`. Pins whose direction is `'out'` go into `outs`.
+      Pins with any other direction, or none, are left out of both.
+      It returns the two lists. Their order sets the order of values in the truth tables.
+  flat_devices:
+    lines: 28-38
+    hash: 6f4b8c7191ed
+    summary: Collects all transistors inside a cell, including those in sub-cells.
+    check: 6254d898ad8a
+    text: |-
+      MOS (metal-oxide-semiconductor) devices are transistors. Each has a drain (d), gate (g) and source (s) terminal. A net is a wire connecting terminals.
+      Inputs are the dictionary of all cells, a cell name, an optional net renaming map and a path text.
+      If no map is given (or it is empty), each pin of the cell keeps its own name.
+      Nets not in the map are internal. They get the path as a prefix, so that nets in different sub-cell copies stay separate.
+      The cell's own transistors are listed as (model, d, g, s), with nets renamed. The fourth terminal, called bulk, is dropped, as is the device name.
+      For each instance (a placed copy of a sub-cell), the sub-cell's pins are mapped, in order, to the renamed nets they connect to.
+      The function then calls itself on the sub-cell, with the instance name added to the path.
+      It returns one flat list of all transistors.
+  switch_eval:
+    lines: 41-69
+    hash: 30c4ef16bf36
+    summary: Works out every node's value when transistors act as switches.
+    check: db2d67eba656
+    text: |-
+      CMOS (complementary MOS) logic uses two transistor types, NMOS and PMOS. A node is a net in the circuit.
+      Inputs are the transistor list `devs` and `drive`, the fixed 0/1 values of supplies and inputs.
+      Values start as a copy of `drive`. Each pass finds the conducting transistors: the gate value is known (0 or 1), and is 1 for NMOS (model name, ignoring case) or 0 for any other model.
+      Each conducting transistor links its drain and source in both directions.
+      For every drain or source node that is not driven, it searches along these links. It collects the values of the driven nodes it reaches and does not search past them.
+      One value found gives that value. Both 0 and 1 give `'X'` (conflict). None gives `'Z'` (not connected).
+      The new values replace the old ones, which can switch further transistors in multi-stage cells.
+      When a pass changes nothing, the values are returned.
+      After `len(devs) + 2` passes without settling, it raises a `RuntimeError`.
+  from_devices:
+    lines: 72-80
+    hash: 60b8f09c9866
+    summary: Builds a cell's truth table from its transistors.
+    check: 33b2585256ce
+    text: |-
+      Inputs are all cells, a cell name, the supply pin names and the names of the supplies that count as high (`VDD`, `VDDA` by default).
+      It flattens the cell into one transistor list and finds its input and output pins.
+      Each supply pin of the cell is set to 1 if it is in `high`, otherwise to 0.
+      For every combination of 0 and 1 on the inputs, it runs the switch evaluation with supplies and inputs driven.
+      It records each output's value, using `'Z'` if the output has no value.
+      It returns the table. The function is thus derived from the devices themselves, not from labels.
+  sym_model:
+    lines: 85-87
+    hash: a9a12cf4dc7d
+    summary: Reads the Verilog model name from a symbol file.
+    check: 70485ba8d528
+    text: |-
+      The input is the path of a symbol file (the cell's drawing symbol).
+      It reads the file and searches for the first `MODEL=` followed by a valid name.
+      It returns that name.
+      It returns `None` if no path is given or no match is found.
+  module_ports:
+    lines: 90-96
+    hash: 97d87a0559aa
+    summary: Finds a Verilog module and returns its port names.
+    check: 8ba6493f1345
+    text: |-
+      A module is a Verilog building block, and its ports are its connection points.
+      Inputs are a list of Verilog files and a module name.
+      A regular expression looks for `module`, the name, an optional `#(...)` parameter list and then the port list in parentheses.
+      The files are read in order, with `~` expanded to the home folder.
+      At the first match, the port list is split at commas and trimmed. It returns the names and that file.
+      Each piece is kept whole, so any extra words written with a port stay in it.
+      If no file matches, it returns `(None, None)`.
+  from_verilog:
+    lines: 99-135
+    hash: 5846edb575e4
+    summary: Simulates a cell's Verilog model to get its truth table.
+    check: 9da630f57ef1
+    text: |-
+      Inputs are the cell, the supply names, Verilog settings `vcfg` and a work folder. It returns (table, note), or (`None`, error message).
+      It gets the model name from the symbol and finds the module's ports. It fails if there is no module or the port count differs from the pin count.
+      Ports are paired with cell pins by position. If any names differ, the note records the pairing.
+      It builds port connections: inputs to bits of `v`, outputs to bits of `o` (first pin is the highest bit), and supplies to constant 1 (`VDD`, `VDDA`) or 0.
+      It creates the work folder and fills the testbench (test program) template with these connections, sizes and the wait time `wait_ps`.
+      `iverilog` compiles the testbench with only the file that holds the module, using the include folders (searched for included files). A failure returns the last line of its error text.
+      `vvp`, the program that runs the compiled simulation, is then run. Its exit status is not checked.
+      Output lines of the form `TT inputs outputs` become table rows. Values `x` and `z` become `'X'` and `'Z'`.
+      If the number of distinct rows is not 2 to the power of the input count, it returns an error.
+  from_gates:
+    lines: 140-155
+    hash: 99cc3c4d328c
+    summary: Builds a truth table from a gate table entry's transitions.
+    check: 412dc66bc9f0
+    text: |-
+      Inputs are one gate table `entry` and the cell's input and output names.
+      It raises a `ValueError` if the entry's input or output names do not match the cell's, ignoring order.
+      A transition is a change from one input state to another. Each key has the form `before -> after`, with values in the entry's input order.
+      `out_levels` gives each output's [before, after] values.
+      For both states of each transition, it builds a row key in `ins` order and picks the matching output values.
+      If an output already stored for that row has a different value, it raises a `ValueError`.
+      Otherwise the values are merged into the row.
+      It returns the table. Input combinations that no transition covers are absent.
+  compare:
+    lines: 158-164
+    hash: b19ab50e719d
+    summary: Lists the rows where one truth table disagrees with a reference.
+    check: 25bd7ee8144d
+    text: |-
+      Inputs are a reference table `ref`, another table `other` and the input names `ins`.
+      It checks each reference row that also exists in `other`. Rows missing from `other` are skipped.
+      A row is bad if any output in the reference has a different value, or is missing, in `other`. Outputs are matched by name.
+      Extra outputs that only `other` has do not count.
+      It returns a list of (inputs by name, reference outputs, other outputs).

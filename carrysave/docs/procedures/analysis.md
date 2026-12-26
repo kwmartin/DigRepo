@@ -142,7 +142,10 @@ magenta, cyan):
 vy lib/anal_functs.py -d out/filter_3e_impulse.txt out/filter_3e_k8_impulse.txt
 ```
 
-**Figures for the documentation** (designer, 2026-12-03): every figure used in a document is an entry of
+The figures of a circuit's generated document (`docs/figures/<name>_sfg.md`: signal-flow graphs and frequency response) are not in
+`docs/figures.yaml`: `tools/struct_sfg.py --doc` makes them (`docs/README.md`, "From a netlist to its document").
+
+**Figures for the documentation** (designer, 2026-12-03): every other figure used in a document is an entry of
 `docs/figures.yaml` with a short `doc_title` (the plot's title, no file names or methods), its data file and how to make
 it (`make:`, e.g. `{maker: ldi_v2g, P: 64, g: 4}`), the tone `freq`, dB `lims`, an optional `zoom` (a second panel of
 F ± zoom, where the peaks beside the tone are readable) the `png` it writes, under `docs/figures/`, and `source`, a small grey line in the bottom right corner saying what

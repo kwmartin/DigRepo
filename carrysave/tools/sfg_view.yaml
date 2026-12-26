@@ -1,0 +1,28 @@
+# Words and settings of the viewer (tools/sfg_view.py, docs/sfg_view.md)
+out: out/view/${name}.html
+template: tools/sfg_view.html
+views: {block: cells and wires, hw: hardware view, math: math view, cell: signal flow}     # the tabs, in this order; block is always made, the others if their figure file exists
+file: ${stem}_sfg_${short}.yaml                                         # beside the netlist, as in tools/struct_sfg.yaml
+most: 10                 # MB, limit of the page; the cells that do not fit, the deepest ones, are left out, and the page says so
+hit: 0.36                # cm, width of the invisible line over a wire that takes the click
+mark: 0.13px             # cm (px here is the unit of the drawing, 1 cm), least width of the coloured line on a wire
+around: 0.04             # cm, room around a text or element that takes a click
+colour: "#ff7a00"
+page:
+  title: ${name}
+  help: "Click a wire, a name or a pin: its whole signal is marked. Double-click a cell: what is inside it; the marked signal is followed. Esc: clear. Wheel: larger or smaller. Drag: move."
+  search: find a signal
+  all: Whole drawing
+  signal: Whole signal
+  none: Nothing marked.
+  open: Open                                                             # these words are filled in by the page, tools/sfg_view.html
+  many: "one of ${count} equal cells"
+  flat: "This view shows calculations, not single cells. To look into a cell, choose the view \"cells and wires\"."
+  lost: "Not in this circuit"
+  builtin: "A basic cell. It has no drawing of its own; this is what it does, as the simulation calculates it."
+  toobig: "Left out, because the page would be larger than ${most} MB. Its own page: vy tools/sfg_view.py ${netlist}"
+  pins: {name: Pin, bits: Bits, dir: Direction, above: One level up, in: input, out: output}
+  up: "one level up, in ${cell}: ${text}"
+  marked: "marked: ${pins}"
+  unknown: No such signal in this drawing
+  wrong: "WARNING: this drawing differs from the netlist (${n} differences). Make it again: vy tools/struct_sfg.py ${netlist} --view ${view}"

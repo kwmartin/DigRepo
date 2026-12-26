@@ -12,6 +12,7 @@ where it was made. Check it before reopening a choice.
 | Column cut (parallel) | `cut` = 0…, `comp` on/off | cut 16 | `docs/designs/lut_multiplier.md` 8.1 |
 | Signed coefficient | sign-and-magnitude with NEG rows / signed table entries | signed tables | `docs/designs/signed_coefficient.md` 3, recommendation |
 | Shifted table entries | zero fill / sign copies | sign copies (zero fill fails) | `docs/designs/signed_coefficient.md` 6 |
+| Input XR/4, XQ/4 of the complex third-order filters | zero fill (CMPLX_FLTR3D, 3_COREF) / sign copies (CMPLX_FLTR_CORE3, CORE3F) | sign copies; zero fill is an error for negative inputs (designer, 2026-12-26) | `docs/future_work.md` 10 |
 | Product chain | all 24-bit with sign extension / narrow-to-wide 16→20→24→24 | narrow-to-wide (fan-out 9 vs 17, 84 vs 96 FA) | `docs/designs/signed_coefficient.md` 7 |
 | Carry out of each narrow stage | keep / drop | keep (dropping fails) | `docs/designs/signed_coefficient.md` 7 |
 | Complex combining | resolve each product (6 CLA24) / combine in carry-save form (2 CLA24) | carry-save | `docs/designs/signed_coefficient.md`, recommendation |

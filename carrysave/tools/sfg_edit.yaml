@@ -1,0 +1,21 @@
+# Words, keys and sizes of the figure editor tools/sfg_edit.py (docs/procedures/sfg_figures.md).
+title: "$name - figure editor"
+start_zoom: fit
+grab: 6                 # pixels: how near the mouse must be to a wire
+margin: 1.0             # cm of paper shown around the figure
+paper: 6                # cm of empty paper that can be scrolled to
+colours: {select: [30, 110, 220, 90], line: [30, 110, 220, 160], bad: [220, 30, 30, 200], box: [30, 110, 220, 40]}
+actions:                # name: [text on the button, key, explanation]
+  save: [Save, Ctrl+S, "write the edits and the PDF, SVG and PNG"]
+  undo: [Undo, Ctrl+Z, "take back the last change"]
+  redo: [Redo, Ctrl+Y, "do it again"]
+  fit: [Fit, F, "show the whole figure"]
+  row: [Same row, H, "put the selected elements in one row"]
+  column: [Same column, V, "put the selected elements in one column"]
+  spread: [Equal gaps, E, "equal gaps between the selected elements or parallel wires"]
+menu: {bend: Add a bend here, unbend: Remove the bend here, reset: Back to the automatic route}
+hint: "Drag a wire, element, dot or label. Shift-click selects more. Right-click a wire for bends. Wheel zooms, middle button pans. Arrow keys move the selection."
+status: "rating $rating of 10 | broken rules $bad | crossings $crossings | nearest parallel wires $near steps | row gaps $rows | column gaps $cols"
+refused: "Not possible there: too little room for a bend."
+unsaved: "There are changes that are not saved. Save them?"
+not_generated: "sfg_edit: $file was not made by tools/struct_sfg.py (no `netlist:` entry); saving would lose its comments"

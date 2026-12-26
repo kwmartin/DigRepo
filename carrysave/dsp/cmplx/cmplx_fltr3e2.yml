@@ -1,0 +1,45 @@
+# CMPLX_FLTR3E2: the complex third-order filter with its coefficient tables, for a SIGNED input: CMPLX_FLTR3E with its core
+# CMPLX_FLTR3D replaced by CMPLX_FLTR_CORE3, which repeats the sign bit in XR/4 and XQ/4. CMPLX_FLTR3E fills them with
+# zeros, so that a negative input is read as input + 2^20 (designer, 2026-12-26: an error).
+# Pins as CMPLX_FLTR3E: two KM_COEFF_GEN5 make the tables RC = k*RCOEF, QC = k*QCOEF (signed Q1.19), loaded on UPD; INIT
+# clears the filter's registers, INITK the tables' load logic. Bench TST_CMPLX_FLTR3E2.
+block: {name: CMPLX_FLTR3E2, desc: "complex third-order filter, signed input and coefficient tables", circuit: sync}
+inputs:
+  - {name: XR, width: 20}
+  - {name: XQ, width: 20}
+  - {name: RCOEF, width: 20}
+  - {name: QCOEF, width: 20}
+  - {name: UPD, width: 1}
+  - {name: INITK, width: 1}
+  - {name: INIT, width: 1}
+  - {name: CLK, width: 1}
+outputs:
+  - {name: X0R, width: 20}
+  - {name: X0Q, width: 20}
+  - {name: X1R, width: 20}
+  - {name: X1Q, width: 20}
+  - {name: X2R, width: 20}
+  - {name: X2Q, width: 20}
+  - {name: X3R, width: 20}
+  - {name: X3Q, width: 20}
+cells:
+  KM_COEFF_GEN5: {file: ../km_signed/km_coeff_gen5.yml, sym: km_lib/sym/KM_COEFF_GEN5.sym}
+  CMPLX_FLTR_CORE3:  {file: cmplx_fltr_core3.yml, sym: km_lib/sym/CMPLX_FLTR_CORE3.sym, state: true}
+  BUF20_1X1:     {sym: diglib28/sym/BUF20_1X1.sym, model: buf}
+instances:
+  - {name: BUF_0, cell: BUF20_1X1, level: 0, pins: {IN: "CLK", OUT: "CLKB"}, note: "clock for the tables' load logic and the core"}
+  - {name: GENR, cell: KM_COEFF_GEN5, level: 1, pins: {COEF: "RCOEF[19:0]", UPD: "UPD", INIT: "INITK", CLK: "CLKB", D: "RC[15:0][23:0]"},
+     note: "RC[k] = k*RCOEF"}
+  - {name: GENQ, cell: KM_COEFF_GEN5, level: 1, pins: {COEF: "QCOEF[19:0]", UPD: "UPD", INIT: "INITK", CLK: "CLKB", D: "QC[15:0][23:0]"},
+     note: "QC[k] = k*QCOEF"}
+  - {name: FLTR, cell: CMPLX_FLTR_CORE3, level: 2,
+     pins: {XR: "XR[19:0]", XQ: "XQ[19:0]", RC: "RC[15:0][23:0]", QC: "QC[15:0][23:0]", INIT: "INIT", CLK: "CLKB",
+            X0R: "X0R[19:0]", X0Q: "X0Q[19:0]", X1R: "X1R[19:0]", X1Q: "X1Q[19:0]",
+            X2R: "X2R[19:0]", X2Q: "X2Q[19:0]", X3R: "X3R[19:0]", X3Q: "X3Q[19:0]"}, note: "filter core"}
+# Bench protocol (CarrySave tools/arch_vectors.py): CMPLX_FLTR3E's, with one change: the impulse is NEGATIVE, XR = -262144
+# = -2^18, so that a missing sign bit of XR/4 shows (a positive impulse cannot show it). Its frequency response has the
+# same size. INIT and INITK high over the first edge; the coefficients are held (c + jd = e^(+j*39.806 deg)); one UPD
+# pulse loads the tables; XR, XQ = 0 for 3 more periods; the impulse for one period; then 1,024 periods with XR = XQ = 0.
+# The sign bits of XQ/4 are not reached by this stimulus: they are by the core's own bench (random XR, XQ).
+bench: {protocol: clocked, init: [INIT, INITK], fixed: {RCOEF: 402769, QCOEF: 335641},
+        preamble: [{UPD: 1}, {}, {}, {}, {XR: -262144}], run: 1024}

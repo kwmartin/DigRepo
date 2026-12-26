@@ -584,12 +584,13 @@ def db(v):
     return 20.0 * np.log10(abs(v) + 1e-60)
 
 
-def fit_plot(file_nm, F, lims, fit_image=False, search=False, report=None, title=None, zoom=None, source=None):
+def fit_plot(file_nm, F, lims, fit_image=False, search=False, report=None, title=None, zoom=None, source=None, near=None):
     """--freq: (a) fit the perfect tone, (b) subtract it, (c) FFT of the remainder (amplitude per bin, 1/N),
     (d) plot it with the tone added back as an impulse of its amplitude at F. The quadrature error is the
     remainder's bin at -F (1 - F on the 0...1 axis). Prints and (--report) saves the figures.
     title: the plot title ($file = the file name; default TXT fit_title). zoom: a second panel F +- zoom.
-    source: a small grey line in the bottom right corner saying what produced the data."""
+    source: a small grey line in the bottom right corner saying what produced the data.
+    near: also the largest spur within F +- near (cycles per sample), DC and image left out: near_spur_dB, near_spur_F."""
     x = read_record(file_nm)
     N = len(x)
     F_given = F
@@ -622,6 +623,10 @@ def fit_plot(file_nm, F, lims, fit_image=False, search=False, report=None, title
            "largest_spur_dB": float(db(mag2[kspur])), "largest_spur_F": kspur / N,
            "sfdr_dB": float(db(A) - db(mag[kmax])),
            "snr_dB": float(10 * np.log10(p_tone / max(p_rem, 1e-300)))}
+    if near:
+        dist = abs((np.arange(N) / N - F + 0.5) % 1 - 0.5)
+        knear = int(np.argmax(np.where(dist <= near, mag2, 0)))
+        fig |= {"near": near, "near_spur_dB": float(db(mag2[knear])), "near_spur_F": knear / N}
     print(applyTmplt(TXT["fit_report"], {k: ("-" if v is None else (f"{v:.6g}" if isinstance(v, float) else v))
                                        for k, v in fig.items()}))
     if report:
