@@ -184,6 +184,7 @@ Be careful with `state`:
 | `preamble` | input values for the periods before the test begins, one `{...}` for each period |
 | `data` | the inputs that get test values; without it, all others |
 | `run` | run this number of periods with the fixed inputs only |
+| `segments` | the test as parts, one after the other, each `{periods: 400, sine: {XIN: [0.5, 0.0156]}}` (amplitude, 1 = full scale; cycles per period), `random: {XIN: 0.5}` (amplitude), and/or `update: {pin: UPD, value: KCOEF, every: 16, from: 32768, to: 524287}` (a new random value every 16 periods, with a 1 on `pin` in its first period), `count: [CNT]` (a counter that starts at 0), `hold: {ACCH: {every: 16, at: 1, from: -1000, to: 1000}}` (a new random value in periods 1, 17, ... of the test, held until the next), `set: {MU: 4}`; example SimLib `dsp/ldi/ldi_rsntr6.yml` |
 | `analog` | outputs recorded as numbers with a sign |
 | `load`, `periods` | for `load` only: the input that starts loading, and the periods each value takes |
 

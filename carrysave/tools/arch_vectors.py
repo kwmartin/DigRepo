@@ -13,7 +13,7 @@ recorder file (as for the filters); a cell with a `bench: {protocol: load, ...}`
 vector by vector instead (see km_coeff_gen5.yml) and compared on the sample lines only. Expected values: Struct (lib/arch_netlist.py) on the same YAML,
 packed into recorder words by arch_netlist.recorder_words. The spec is YAML written from a dict.
 """
-import argparse, itertools, random, sys
+import argparse, itertools, math, random, sys
 from pathlib import Path
 from string import Template
 import yaml
@@ -50,6 +50,8 @@ def vectors(s, n):
   b = s.y.get('bench')
   if b and b.get('run'):                            # free-running bench: fixed inputs only, b['run'] periods
     return [{} for _ in range(b['run'])]
+  if b and b.get('segments'):
+    return segments(s, b['segments'])
   ctl = {'CLK'} | set(_inits(b)) | set((b or {}).get('fixed', {}))
   names = b['data'] if b and b.get('data') else [x for x in s.inputs if x not in ctl]
   cs = {x: corners(s, x) for x in names}
@@ -59,6 +61,36 @@ def vectors(s, n):
     vs = [{**{y: 0 for y in names}, x: c} for x in names for c in cs[x]]
   random.seed(13)
   return vs + [{x: rand(s, x) for x in names} for _ in range(n)]
+
+
+def segments(s, segs):
+  """The test values of `bench: segments`, one part of the run after the other. In each part: `sine: {PIN: [amplitude, f]}` and
+  `random: {PIN: amplitude}` (amplitude 1 = full scale of a signed input, f in cycles per period), and `update: {pin, value, every, from, to}`:
+  every `every` periods a random number from `from` to `to` on the input `value`, held until the next one, with a 1 on `pin` in its
+  first period only. `count: [PIN]` (in any part): the period number from the start of the first part, modulo 2**width.
+  `hold: {PIN: {every, at, from, to}}`: a new random number in the periods whose number modulo `every` is `at`, held until the next one;
+  `set: {PIN: value}`."""
+  random.seed(13)
+  vs, held = [], {k: v for p in s.y['bench'].get('preamble', []) for k, v in p.items()}
+  for g in segs:
+    u = g.get('update')
+    keep = {u['value']: held[u['value']]} if u else {x['update']['value']: held[x['update']['value']] for x in segs if 'update' in x}
+    for t in range(g['periods']):
+      v = {x: round(a * 2 ** (s.width[x] - 1) * math.cos(2 * math.pi * f * t)) for x, (a, f) in g.get('sine', {}).items()}
+      for x, a in g.get('random', {}).items():
+        top = int(a * 2 ** (s.width[x] - 1)); v[x] = random.randrange(-top, top)
+      if u:
+        new = t % u['every'] == 0
+        if new: keep[u['value']] = random.randrange(u['from'], u['to'] + 1)
+        v[u['pin']] = int(new)
+      v.update({x: len(vs) for x in g.get('count', [])})
+      for x, h in g.get('hold', {}).items():
+        if len(vs) % h['every'] == h['at']: held[x] = random.randrange(h['from'], h['to'] + 1)
+        v[x] = held.get(x, 0)
+      v.update(g.get('set', {}))
+      held.update(keep); v.update(keep)
+      vs.append({x: k & ((1 << s.width[x]) - 1) for x, k in v.items()})
+  return vs
 
 
 def _inits(b):

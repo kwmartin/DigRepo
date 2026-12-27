@@ -1,0 +1,85 @@
+program: tools/tc_arch_parity.py
+analyzed: '2026-12-27'
+machine: g23
+model: sonnet
+source: 6df6f725af9a
+complete: true
+overview: |-
+  The program takes structural YAML files (YAML is a text data format) from a SimLib dsp/ folder. These are netlists, meaning descriptions of parts and their connections.
+  It simulates each one twice with the same pseudo-random inputs: with the Python class `Struct` and with the Rust program `archsim_run`. The Rust program must be built beforehand.
+  It runs two modes, `cycles` and `steps`, over 200 periods (input time steps).
+  Four named gate cells also get a 30-period gate-level run, with `use_models=False`.
+  It prints differences and timings for each netlist and mode, then a total.
+  The exit status is 1 if any run differed or the Rust program failed, otherwise 0.
+overview_check: 86285aeea443
+lines:
+  1: setup
+  23: structural_ymls
+  31: rust_run
+  44: check
+  77: setup#2
+tasks:
+  setup:
+    lines: 1-21
+    hash: aa957f26d7cf
+    summary: Imports libraries and sets the paths and gate cell names.
+    check: b8b6cf4266b2
+    text: |-
+      The docstring (the opening description text) states the purpose: check that the Rust port matches the Python simulator, with 0 differences required.
+      It imports `json` for the request file, `random` for stimuli (input values), `subprocess` to run another program, `sys`, `time`, `Path` for file paths, and `yaml` to read YAML.
+      It adds the CarrySave `lib` folder to the front of Python's module search path. This lets it import `Struct` from `arch_netlist`.
+      `SIMLIB` is the root folder of the netlists.
+      `BIN` is the debug build of the Rust program `archsim_run`.
+      `GATE_CELLS` names the four cells that also get the gate-level run.
+  structural_ymls:
+    lines: 23-29
+    hash: 241c81dcd185
+    summary: Finds the structural netlist files under the dsp folder.
+    check: e0fae7c70ae7
+    text: |-
+      It takes no inputs.
+      It searches `SIMLIB/dsp` and all its subfolders for `.yml` files, in sorted order.
+      Each file is parsed as YAML.
+      A file is kept if it is a dictionary (key-value table), has an `instances` key, and its `block` entry has no true `top` value.
+      It returns the list of kept file paths.
+  rust_run:
+    lines: 31-42
+    hash: 9636d9d67424
+    summary: Runs the Rust simulator on one netlist and returns its results.
+    check: e083f9d40d6d
+    text: |-
+      The inputs are a `Struct` object `s`, the input sequence `seq`, the `mode` and the `use_models` flag.
+      It builds a request holding the netlist's full path, `use_models`, `mode`, `save` set to none, and the inputs for every period.
+      Each input value is cut to its signal's bit width with a mask (a bit pattern that keeps only the low bits). It is then written as hexadecimal (base 16) text.
+      The request is written as JSON (a text data format) to `/tmp/req_full.json`.
+      It runs the Rust program with that file and the output file `/tmp/out_full.txt`.
+      If the program returns a nonzero exit code (failure), it prints up to 200 characters of the error text and returns `None`.
+      Otherwise it reads the output. The first line holds the net names (a net is a named signal). Each later non-empty line holds one period's hexadecimal values.
+      It returns a list with one dictionary per period, mapping net name to integer.
+  check:
+    lines: 44-75
+    hash: ce6de1213b3c
+    summary: Compares Python and Rust results for each file and counts bad runs.
+    check: 0abc86a30d9b
+    text: |-
+      The inputs are a list of files, the number of periods `n` and `use_models`. One random generator with fixed seed 1 is made, so repeating the same call gives the same inputs.
+      For each file it builds a `Struct`. If that fails, it prints a message and skips the file.
+      It makes `n` periods of random values, one per input, each with that input's bit width. In the first 3 periods, inputs named `INIT` or `R` are set to 1, if present.
+      For both `cycles` and `steps`, it times Python first: `_run_cycles_py` for `cycles`, or `step` once per period for `steps`. Then it times `rust_run`.
+      If Rust failed, the run counts as bad and the comparison is skipped.
+      Otherwise it records each period and net where the Rust value differs from the Python value or is missing. Only nets in the Python result are checked.
+      A difference in the number of periods is also recorded.
+      It prints the netlist name, path, mode, period count, net count, number of differences, time per period for both, and the first difference if any. The Rust time includes program start-up.
+      It returns the number of bad runs, counted per file and mode, not per differing value.
+  setup#2:
+    lines: 77-83
+    hash: ce88931d9a3f
+    summary: Runs both checks, prints the total and sets the exit status.
+    check: 41209a680cb8
+    text: |-
+      It collects the netlists with `structural_ymls` and prints how many were found.
+      It runs `check` on all of them for 200 periods, using the default `use_models=True`.
+      It then picks the files whose `block` name is in `GATE_CELLS`.
+      If there are any, it checks them for 30 periods with `use_models=False`, the gate-level run.
+      It adds both bad-run counts and prints the total. The printed "with differences" number counts runs (file and mode), including Rust failures, not distinct netlists.
+      It exits with status 1 if that number is above zero, otherwise 0.

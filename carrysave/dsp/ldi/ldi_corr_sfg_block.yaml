@@ -1,0 +1,199 @@
+# Signal-flow graph of LDI_CORR, view "block", made from dsp/ldi/ldi_corr.yml by tools/struct_sfg.py.
+# `coeffs` and `figure` are rewritten at each run: do not edit them. `names` (which gain has which name) and `edits` are yours and are kept.
+netlist: dsp/ldi/ldi_corr.yml
+coeffs: {}
+view: block
+left: {RA.CLK: clock, RA.INIT: reset, RS.CLK: clock, RS.INIT: reset, RH.CLK: clock, RH.INIT: reset, CPAA.CO: unused, CPAA.G: unused, CPAA.P: unused, RA.QN: unused, CPAS.CO: unused, CPAS.G: unused, CPAS.P: unused,
+  RS.QN: unused, RH.QN: unused}
+figure:
+  grid: 0.25
+  out: out/figures/ldi_corr_sfg_block
+  nodes:
+    INVC_3_0:
+      type: block
+      at: [19.0, 15.0]
+      size: [12, 4]
+      label: INV4_1X1 ×4
+      label_at: [19.0, 14]
+      style: cells
+      name: INVC[3:0]
+      ports: {IN_0: [left, 16, IN], OUT_0: [right, 16, OUT, 'CN[3:0]']}
+      expr: {OUT_0: ''}
+    AND_0:
+      type: block
+      at: [47.0, 16.0]
+      size: [10, 10]
+      label: AND2_4X1
+      label_at: [47.0, 12]
+      style: cells
+      name: AND_0
+      ports: {A_0: [left, 14, A, 'CN[0]'], B_0: [left, 16, B, 'CN[1]'], C_0: [left, 18, C, 'CN[2]'], D_0: [left, 20, D, 'CN[3]'], OUT_0: [right, 14, OUT, S0]}
+      expr: {OUT_0: ''}
+    INVS:
+      type: block
+      at: [65.0, 13.0]
+      size: [10, 4]
+      label: INV4_1X1
+      label_at: [65.0, 12]
+      style: cells
+      name: INVS
+      ports: {IN_0: [left, 14, IN], OUT_0: [right, 14, OUT, S0N]}
+      expr: {OUT_0: ''}
+    XORE_19_0:
+      type: block
+      at: [19.0, 8.0]
+      size: [14, 6]
+      label: EXOR1_2X1 ×20
+      label_at: [19.0, 6]
+      style: cells
+      name: XORE[19:0]
+      ports: {A_0: [left, 8, A, 'XE[23:4]'], B_0: [left, 10, B (all 20), 'XS[23]'], OUT_0: [right, 8, OUT, 'E[19:0]']}
+      expr: {OUT_0: ''}
+    XORS_18_0:
+      type: block
+      at: [19.0, 28.0]
+      size: [14, 6]
+      label: EXOR1_2X1 ×19
+      label_at: [19.0, 26]
+      style: cells
+      name: XORS[18:0]
+      ports: {A_0: [left, 28, A, 'XS[22:4]'], B_0: [left, 30, B (all 19), 'XS[23]'], OUT_0: [right, 28, OUT, 'M[18:0]']}
+      expr: {OUT_0: ''}
+    ANDA_23_0:
+      type: block
+      at: [91.0, 4.0]
+      size: [14, 6]
+      label: AND2_2X1 ×24
+      label_at: [91.0, 2]
+      style: cells
+      name: ANDA[23:0]
+      ports: {A_0: [left, 4, A], B_0: [left, 6, B (all 24)], OUT_0: [right, 4, OUT, 'AG[23:0]']}
+      expr: {OUT_0: ''}
+    CPAA:
+      type: block
+      at: [120.0, 6.0]
+      size: [8, 10]
+      label: CLA24
+      label_at: [120.0, 2]
+      style: cells
+      name: CPAA
+      ports: {A_0: [left, 4, A], B_20: [left, 6, 'B[23:20]', '4{E[19]}'], B_0: [left, 8, 'B[19:0]'], CI_0: [left, 10, CI, 'XS[23]'], S_0: [right, 4, S, 'AS[23:0]']}
+      expr: {S_0: ''}
+    RA:
+      type: block
+      at: [144.0, 16.0]
+      size: [12, 6]
+      label: KM_REGS24
+      label_at: [144.0, 14]
+      style: cells
+      name: RA
+      ports: {IN__0: [left, 16, IN_], SET__0: [left, 18, SET_, '0', level], QP_0: [right, 16, QP, 'ACC[23:0]']}
+      expr: {QP_0: ''}
+    ANDS_23_0:
+      type: block
+      at: [91.0, 24.0]
+      size: [14, 6]
+      label: AND2_2X1 ×24
+      label_at: [91.0, 22]
+      style: cells
+      name: ANDS[23:0]
+      ports: {A_0: [left, 24, A], B_0: [left, 26, B (all 24)], OUT_0: [right, 24, OUT, 'SG[23:0]']}
+      expr: {OUT_0: ''}
+    CPAS:
+      type: block
+      at: [120.0, 26.0]
+      size: [8, 10]
+      label: CLA24
+      label_at: [120.0, 22]
+      style: cells
+      name: CPAS
+      ports: {A_0: [left, 24, A], B_19: [left, 26, 'B[23:19]', '0', level], B_0: [left, 28, 'B[18:0]'], CI_0: [left, 30, CI, '0', level], S_0: [right, 24, S, 'SS[23:0]']}
+      expr: {S_0: ''}
+    RS:
+      type: block
+      at: [144.0, 24.0]
+      size: [12, 6]
+      label: KM_REGS24
+      label_at: [144.0, 22]
+      style: cells
+      name: RS
+      ports: {IN__0: [left, 24, IN_], SET__0: [left, 26, SET_, '0', level], QP_0: [right, 24, QP, 'SIZE[23:0]']}
+      expr: {QP_0: ''}
+    MXH_23_0:
+      type: block
+      at: [184.0, 13.0]
+      size: [16, 8]
+      label: KM_MXB4_3X1 ×24
+      label_at: [184.0, 10]
+      style: cells
+      name: MXH[23:0]
+      ports: {SN_0: [left, 12, SN (all 24)], A_0: [left, 14, A], B_0: [left, 16, B], OUT_0: [right, 12, OUT, 'AHD[23:0]']}
+      expr: {OUT_0: ''}
+    RH:
+      type: block
+      at: [212.0, 12.0]
+      size: [12, 6]
+      label: KM_REGS24
+      label_at: [212.0, 10]
+      style: cells
+      name: RH
+      ports: {IN__0: [left, 12, IN_], SET__0: [left, 14, SET_, '0', level], QP_0: [right, 12, QP, 'AH[23:0]']}
+      expr: {QP_0: ''}
+    In_XE: {type: input, at: [2.0, 8], label: 'XE[23:0]', style: cells}
+    In_XS: {type: input, at: [2.0, 28], label: 'XS[23:0]', style: cells}
+    In_CNT: {type: input, at: [2.0, 16], label: 'CNT[3:0]', style: cells}
+    Out_ACCH_0: {type: output, at: [230.0, 12], label: 'ACCH[23:0]', style: cells}
+    Out_MEAN_0: {type: output, at: [176.0, 24], label: 'MEAN[11:0]', style: cells, takes: 'SIZE[22:11]'}
+    Dot1: {type: dot, at: [34.0, 16]}
+    Dot2: {type: dot, at: [34.0, 18]}
+    Dot3: {type: dot, at: [58.0, 14]}
+    Dot4: {type: dot, at: [4.0, 28]}
+    Dot5: {type: dot, at: [4.0, 30]}
+    Dot6: {type: dot, at: [162.0, 16]}
+    Dot7: {type: dot, at: [80.0, 14]}
+    Dot8: {type: dot, at: [108.0, 8]}
+    Dot9: {type: dot, at: [164.0, 24]}
+    Dot10: {type: dot, at: [228.0, 12]}
+  branches:
+  - {from: In_CNT, to: INVC_3_0.IN_0}
+  - {from: INVC_3_0.OUT_0, to: Dot1}
+  - {from: Dot1, to: AND_0.A_0, via: [[34.0, 14]]}
+  - {from: Dot1, to: Dot2}
+  - {from: Dot1, to: AND_0.B_0}
+  - {from: Dot2, to: AND_0.D_0, via: [[34.0, 20]]}
+  - {from: Dot2, to: AND_0.C_0}
+  - {from: AND_0.OUT_0, to: Dot3}
+  - {from: Dot3, to: MXH_23_0.SN_0, via: [[58.0, 34], [160.0, 34], [160.0, 12]]}
+  - {from: Dot3, to: INVS.IN_0}
+  - {from: In_XE, to: XORE_19_0.A_0}
+  - {from: In_XS, to: Dot4}
+  - {from: Dot4, to: XORE_19_0.B_0, via: [[4.0, 10]]}
+  - {from: Dot4, to: Dot5}
+  - {from: Dot4, to: XORS_18_0.A_0}
+  - {from: Dot5, to: CPAA.CI_0, via: [[4.0, 32], [108.0, 32], [108.0, 10]]}
+  - {from: Dot5, to: XORS_18_0.B_0}
+  - {from: RA.QP_0, to: Dot6}
+  - {from: Dot6, to: ANDA_23_0.A_0, via: [[162.0, 38], [78.0, 38], [78.0, 4]]}
+  - {from: Dot6, to: MXH_23_0.B_0}
+  - {from: INVS.OUT_0, to: Dot7}
+  - {from: Dot7, to: ANDA_23_0.B_0, via: [[80.0, 6]]}
+  - {from: Dot7, to: ANDS_23_0.B_0, via: [[80.0, 26]]}
+  - {from: ANDA_23_0.OUT_0, to: CPAA.A_0}
+  - {from: XORE_19_0.OUT_0, to: Dot8}
+  - {from: Dot8, to: CPAA.B_20, via: [[108.0, 6]]}
+  - {from: Dot8, to: CPAA.B_0}
+  - {from: CPAA.S_0, to: RA.IN__0, via: [[132.0, 4], [132.0, 16]]}
+  - {from: RS.QP_0, to: Dot9}
+  - {from: Dot9, to: ANDS_23_0.A_0, via: [[164.0, 40], [82.0, 40], [82.0, 24]]}
+  - {from: Dot9, to: Out_MEAN_0}
+  - {from: ANDS_23_0.OUT_0, to: CPAS.A_0}
+  - {from: XORS_18_0.OUT_0, to: CPAS.B_0}
+  - {from: CPAS.S_0, to: RS.IN__0}
+  - {from: RH.QP_0, to: Dot10}
+  - {from: Dot10, to: MXH_23_0.A_0, via: [[228.0, 36], [166.0, 36], [166.0, 14]]}
+  - {from: Dot10, to: Out_ACCH_0}
+  - {from: MXH_23_0.OUT_0, to: RH.IN__0}
+  notes:
+  - {at: [0, 42], lines: [LDI_CORR, 'Not drawn: clock, INIT, 85 buffers, unused outputs: CPAA CO, CPAA G, CPAA P, CPAS CO, CPAS G, CPAS P, RA QN, RH QN, RS QN.']}
+  doc_png: docs/figures/ldi_corr_sfg_block.png
+edits: {}

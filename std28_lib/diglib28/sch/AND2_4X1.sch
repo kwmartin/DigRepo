@@ -45,13 +45,13 @@ C {custom_devs/lab1_pin.sym} 270 160 0 1 {\{name=g33 lab=B pinnumber=1}
 C {custom_devs/lab1_pin.sym} 270 130 0 1 {\{name=g34 lab=A pinnumber=1}
 C {custom_devs/lab1_pin.sym} 1995 125 0 0 {\{name=g35 lab=OUT pinnumber=1}
 C {custom_devs/lab1_pin.sym} 270 220 0 1 {\{name=g36 lab=D pinnumber=1}
-C {devices/title.sym} 700 100 0 0 {\{name=l1 author="Kenneth Martin"}
-C {devices/ipin.sym} 240 190 0 0 {\{name=g37 lab=C pinnumber=0}
-C {devices/ipin.sym} 240 100 0 0 {\{name=g38 lab=VDD,VSS pinnumber=0}
-C {devices/ipin.sym} 240 130 0 0 {\{name=g39 lab=A pinnumber=0}
-C {devices/ipin.sym} 240 160 0 0 {\{name=g40 lab=B pinnumber=0}
-C {devices/opin.sym} 2015 125 0 0 {\{name=g41 lab=OUT pinnumber=1}
-C {devices/ipin.sym} 240 220 0 0 {\{name=g42 lab=D pinnumber=0}
+C {custom_devs/title.sym} 700 100 0 0 {\{name=l1 author="Kenneth Martin"}
+C {custom_devs/ipin.sym} 240 190 0 0 {\{name=g37 lab=C pinnumber=0}
+C {custom_devs/ipin.sym} 240 100 0 0 {\{name=g38 lab=VDD,VSS pinnumber=0}
+C {custom_devs/ipin.sym} 240 130 0 0 {\{name=g39 lab=A pinnumber=0}
+C {custom_devs/ipin.sym} 240 160 0 0 {\{name=g40 lab=B pinnumber=0}
+C {custom_devs/opin.sym} 2015 125 0 0 {\{name=g41 lab=OUT pinnumber=1}
+C {custom_devs/ipin.sym} 240 220 0 0 {\{name=g42 lab=D pinnumber=0}
 C {km_lib/sym/KM_TRN_ARRY4B_12.sym} 520 210 0 0 {name=ARRY}
 C {custom_devs/lab1_pin.sym} 680 480 0 1 {\{name=g22 lab=SN3 pinnumber=1}
 C {custom_devs/lab1_pin.sym} 680 520 0 1 {\{name=g24 lab=SN2 pinnumber=1}

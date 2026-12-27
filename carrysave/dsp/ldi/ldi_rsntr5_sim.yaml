@@ -1,0 +1,27 @@
+# Stimulus for LDI_RSNTR5 (dsp/ldi/ldi_rsntr5.yml): its impulse response. Format: docs/sim_struct.md section 2.
+# KCOEF = round(2 sin(pi/64) 2^20) = 102902 (as LDI_RSNTR4): the resonance is at 1/64 cycle per clock period.
+# Period 0 clears the coefficient table; it fills in periods 1 to 16. INIT holds the registers at their start values (0) in periods 0 to 17: with a half-full
+# table the loop would run with wrong coefficients. The pulse, XIN = 2^22, is in period 21.
+save: [XFB, XE, XS]
+periods: 4117
+fixed: {XIN: 0, KCOEF: 102902, O0_ST: 0, O1_ST: 0, INITK: 0, INIT: 0, CLK: 0}
+init: {INITK: 1, INIT: 1}
+events:
+  - {at: 1, set: {INIT: 1}}
+  - {at: 2, set: {INIT: 1}}
+  - {at: 3, set: {INIT: 1}}
+  - {at: 4, set: {INIT: 1}}
+  - {at: 5, set: {INIT: 1}}
+  - {at: 6, set: {INIT: 1}}
+  - {at: 7, set: {INIT: 1}}
+  - {at: 8, set: {INIT: 1}}
+  - {at: 9, set: {INIT: 1}}
+  - {at: 10, set: {INIT: 1}}
+  - {at: 11, set: {INIT: 1}}
+  - {at: 12, set: {INIT: 1}}
+  - {at: 13, set: {INIT: 1}}
+  - {at: 14, set: {INIT: 1}}
+  - {at: 15, set: {INIT: 1}}
+  - {at: 16, set: {INIT: 1}}
+  - {at: 17, set: {INIT: 1}}
+  - {at: 21, set: {XIN: 4194304}}

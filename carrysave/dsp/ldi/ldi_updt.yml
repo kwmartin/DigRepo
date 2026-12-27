@@ -1,0 +1,129 @@
+# LDI_UPDT: the update of k of the adaptive resonator LDI_ADAPT1, once in 16 periods, with one shared multiplier. Numbers without a sign unless noted.
+#   P <- MEAN if MEAN >= P, else P + (MEAN - P)/4                                P: 12 fraction bits
+#   MUN <- MUN - (P + 5/4096)*MUN + mu, twice; it goes to mu/(P + 5/4096)        MUN: 20 fraction bits
+#   K <- K - MUN*ACCH, held within 2^-5 ... 0.5 - 2^-24                          K: 24 fraction bits; MUN's top 16 bits are used
+# Multiplier: SM <- floor(SM/16) + digit*MC, one 4-bit digit per period, the lowest first. SM and ACCH are signed.
+#   CNT   1    2    3    4    5       6 7    8    9    10   11        12   13   14   15        0
+#         m0   m1   m2   m3   K<-     free   d0   d1   d2   MUN<-     d0   d1   d2   MUN<-     P<-
+#   m0..m3: digits of MUN[19:4], MC = 2*ACCH;  d0..d2: digits of DV = P + 5/4096 (at most 4095/4096), MC = MUN.
+#   The digit is chosen by CNT[3], CNT[1], CNT[0] directly.
+# UPD, from a flip-flop, = 1 in period 5 and while INIT = 1 (so that the table takes K_ST): LDI_RSNTR6 takes KCOEF at the end of period 6 and uses it from period 7 on.
+# MU: one bit is 1: MU[2] = 2^-10, MU[1] = 2^-11, MU[0] = 2^-12. INIT loads K_ST, P = 4095/4096 and MUN = mu.
+# Model: class Update in models/ldi_resonator/ldi_adapt1_model.py. Check: vy models/ldi_resonator/check_ldi_updt.py
+block: {name: LDI_UPDT, desc: "power-normalized update of k without division, one shared multiplier", circuit: sync}
+inputs:
+  - {name: ACCH, width: 24}             # signed, 19 fraction bits; steady from period 1 to 0
+  - {name: MEAN, width: 12}             # read in period 0
+  - {name: CNT, width: 4}
+  - {name: MU, width: 3}
+  - {name: K_ST, width: 24}             # start value of K, 2^-5 ... 0.5 - 2^-24
+  - {name: INIT, width: 1}
+  - {name: CLK, width: 1}
+outputs:
+  - {name: KCOEF, width: 20}            # K, 20 fraction bits
+  - {name: UPD, width: 1}
+cells:
+  BUF20_1X1: {sym: diglib28/sym/BUF20_1X1.sym, model: buf}
+  BUF8_1X1: {sym: diglib28/sym/BUF8_1X1.sym, model: buf}
+  BUF4_1X1: {sym: diglib28/sym/BUF4_1X1.sym, model: buf}
+  TI_LO: {sym: diglib28/sym/TI_LO.sym, model: tilo}
+  TI_HI: {sym: diglib28/sym/TI_HI.sym, model: tihi}
+  INV4_1X1: {sym: diglib28/sym/INV4_1X1.sym, model: inv}
+  AND2_2X1: {sym: diglib28/sym/AND2_2X1.sym, model: lut, inputs: [A, B], table: {OUT: 8}}
+  AND2_4X1: {sym: diglib28/sym/AND2_4X1.sym, model: lut, inputs: [A, B, C, D], table: {OUT: 32768}}
+  KM_MXB4_3X1: {sym: km_lib/sym/KM_MXB4_3X1.sym, model: lut, inputs: [SN, A, B], table: {OUT: 228}}     # OUT = SN ? B : A
+  AND2_3X1: {sym: diglib28/sym/AND2_3X1.sym, model: lut, inputs: [A, B, C], table: {OUT: 128}}
+  OR2_2X1: {sym: diglib28/sym/OR2_2X1.sym, model: lut, inputs: [A, B], table: {OUT: 14}}
+  OR2_3X1: {sym: diglib28/sym/OR2_3X1.sym, model: lut, inputs: [A, B, C], table: {OUT: 254}}
+  NOR2_2X1: {sym: diglib28/sym/NOR2_2X1.sym, model: nor2}
+  KM_MX_8X1B: {sym: km_lib/sym/KM_MX_8X1B.sym, model: mux}
+  CLA16: {sym: km_lib/sym/CLA16.sym, model: cla}
+  CLA24: {sym: km_lib/sym/CLA24.sym, model: cla}
+  CLA32: {sym: km_lib/sym/CLA32.sym, model: cla}
+  CSA24_A2S1: {sym: km_lib/sym/CSA24_A2S1.sym, model: csa_a2s1}
+  CSA32_A3: {file: csa32_a3.yml, model: csa_a3}
+  DX_4X2: {sym: diglib28/sym/DX_4X2.sym, model: dx, state: true}
+  KM_REGS20: {sym: km_lib/sym/KM_REGS20.sym, model: regs, state: true}
+  KM_REGS24: {sym: km_lib/sym/KM_REGS24.sym, model: regs, state: true}
+instances:
+  - {name: BUF_0, cell: BUF20_1X1, level: 1, pins: {IN: CLK, OUT: CLKB}}
+  - {name: "BUFIN[5:0]", cell: BUF20_1X1, level: 1, pins: {IN: INIT, OUT: "INB[5:0]"}}
+  - {name: TILO_0, cell: TI_LO, level: 1, pins: {OUT: Z}}
+  - {name: TIHI_0, cell: TI_HI, level: 1, pins: {OUT: H}}
+  # control, from the period counter
+  - {name: "INVC[3:0]", cell: INV4_1X1, level: 1, pins: {IN: "CNT[3:0]", OUT: "CN[3:0]"}}
+  - {name: AND_LP, cell: AND2_4X1, level: 2, pins: {A: "CN[0]", B: "CN[1]", C: "CN[2]", D: "CN[3]", OUT: LDP}}            # period 0
+  - {name: AND_LK, cell: AND2_4X1, level: 2, pins: {A: "CNT[0]", B: "CN[1]", C: "CNT[2]", D: "CN[3]", OUT: LDK}}          # period 5
+  - {name: AND_U4, cell: AND2_4X1, level: 2, pins: {A: "CN[0]", B: "CN[1]", C: "CNT[2]", D: "CN[3]", OUT: U4}}           # period 4
+  - {name: RU, cell: DX_4X2, level: 0, pins: {CLK: "CLKP[1]", INIT: "INB[0]", D: U4, D0: H, QP: UPD, QN: UPDN}}
+  - {name: AND_LM, cell: AND2_3X1, level: 2, pins: {A: "CNT[0]", B: "CNT[1]", C: "CNT[3]", OUT: LDM}}                    # periods 11, 15
+  - {name: AND_F1, cell: AND2_4X1, level: 2, pins: {A: "CNT[0]", B: "CN[1]", C: "CN[2]", D: "CN[3]", OUT: F1}}            # period 1
+  - {name: AND_F2, cell: AND2_3X1, level: 2, pins: {A: "CN[0]", B: "CN[1]", C: "CNT[3]", OUT: F2}}                       # periods 8, 12
+  - {name: NOR_F, cell: NOR2_2X1, level: 3, pins: {A: F1, B: F2, OUT: NF}}                                               # 0: first digit, SM/16 is not added
+  - {name: BUFNF, cell: BUF20_1X1, level: 4, pins: {IN: NF, OUT: NFB}}
+  - {name: BUFLP, cell: BUF20_1X1, level: 3, pins: {IN: LDP, OUT: LDPB}}
+  - {name: BUFLK, cell: BUF20_1X1, level: 3, pins: {IN: LDK, OUT: LDKB}}
+  - {name: BUFLM, cell: BUF20_1X1, level: 3, pins: {IN: LDM, OUT: LDMB}}
+  - {name: "BUFC3[1:0]", cell: BUF20_1X1, level: 1, pins: {IN: "CNT[3]", OUT: "C3B[1:0]"}}
+  # P
+  - {name: "BUFP[11:0]", cell: BUF8_1X1, level: 1, pins: {IN: "P[11:0]", OUT: "PB[11:0]"}}
+  - {name: "INVP[11:0]", cell: INV4_1X1, level: 1, pins: {IN: "PB[11:0]", OUT: "PINV[11:0]"}}
+  - {name: CPAD, cell: CLA16, level: 2, pins: {A: "{4{Z}, MEAN[11:0]}", B: "{4{H}, PINV[11:0]}", CI: H, CO: RISE, G: GD, P: PD, S: "DF[15:0]"}}       # MEAN - P; RISE: MEAN >= P
+  - {name: CPAL, cell: CLA16, level: 3, pins: {A: "{4{Z}, PB[11:0]}", B: "{4{Z}, DF[13:2]}", CI: Z, CO: COL, G: GL, P: PL, S: "{SLX[3:0], SLOW[11:0]}"}}     # only SLOW is used, so the sign copies of DF/4 are left out (DF[15] would have a load ratio of 12)
+  - {name: BUFR, cell: BUF20_1X1, level: 3, pins: {IN: RISE, OUT: RISEB}}
+  - {name: "MXR[11:0]", cell: KM_MXB4_3X1, level: 4, pins: {SN: RISEB, A: "SLOW[11:0]", B: "MEAN[11:0]", OUT: "PN[11:0]"}}
+  - {name: "MXP[11:0]", cell: KM_MXB4_3X1, level: 5, pins: {SN: LDPB, A: "PB[11:0]", B: "PN[11:0]", OUT: "PD_[11:0]"}}
+  - {name: "BUFKP[1:0]", cell: BUF20_1X1, level: 2, pins: {IN: CLKB, OUT: "CLKP[1:0]"}}
+  - {name: "RP[11:0]", cell: DX_4X2, level: 0, pins: {CLK: "CLKP[0]", INIT: "{6{INB[4]}, 6{INB[0]}}", D: "PD_[11:0]", D0: H, QP: "P[11:0]", QN: "PQN[11:0]"}}
+  # DV = P + 5, at most 4095
+  - {name: CPAV, cell: CLA16, level: 1, pins: {A: "{4{Z}, PB[11:0]}", B: "{13{Z}, H, Z, H}", CI: Z, CO: COV, G: GV, P: PV, S: "DS[15:0]"}}
+  - {name: BUFV, cell: BUF8_1X1, level: 2, pins: {IN: "DS[12]", OUT: DSO}}
+  - {name: "ORV[11:0]", cell: OR2_2X1, level: 3, pins: {A: "DS[11:0]", B: DSO, OUT: "DV[11:0]"}}
+  # the digit: CNT[3], CNT[1:0] = 0: m3  1: m0  2: m1  3: m2  4: d0  5: d1  6: d2  7: 0
+  - {name: "BUFS[1:0]", cell: BUF8_1X1, level: 1, pins: {IN: "CNT[1:0]", OUT: "CB[1:0]"}}
+  - {name: "MXD[3:0]", cell: KM_MX_8X1B, level: 4, pins: {S: "{C3B[0], CB[1:0]}", D: "{Z, DV[8+${i}], DV[4+${i}], DV[0+${i}], MUN[12+${i}], MUN[8+${i}], MUN[4+${i}], MUN[16+${i}]}", OUT: "DG[3:0]"}}
+  - {name: "BUFD[3:0]", cell: BUF20_1X1, level: 5, pins: {IN: "DG[3:0]", OUT: "DB[3:0]"}}
+  # MC = MUN or 2*ACCH, 25 bits signed
+  - {name: "MXC[24:0]", cell: KM_MXB4_3X1, level: 2, pins: {SN: "C3B[1]", A: "{ACCH[23:0], Z}", B: "{5{Z}, MUN[19:0]}", OUT: "MC[24:0]"}}
+  - {name: "BUFMC[24:0]", cell: BUF4_1X1, level: 3, pins: {IN: "MC[24:0]", OUT: "MB[24:0]"}}
+  # the four rows digit bit * MC, and SM/16
+  - {name: "AR0[24:0]", cell: AND2_2X1, level: 6, pins: {A: "MB[24:0]", B: "DB[0]", OUT: "R0[24:0]"}}
+  - {name: "AR1[24:0]", cell: AND2_2X1, level: 6, pins: {A: "MB[24:0]", B: "DB[1]", OUT: "R1[24:0]"}}
+  - {name: "AR2[24:0]", cell: AND2_2X1, level: 6, pins: {A: "MB[24:0]", B: "DB[2]", OUT: "R2[24:0]"}}
+  - {name: "AR3[24:0]", cell: AND2_2X1, level: 6, pins: {A: "MB[24:0]", B: "DB[3]", OUT: "R3[24:0]"}}
+  - {name: "BUFG[3:0]", cell: BUF20_1X1, level: 7, pins: {IN: "{R3[24], R2[24], R1[24], R0[24]}", OUT: "RS[3:0]"}}                       # their signs
+  - {name: "ANDP[27:0]", cell: AND2_2X1, level: 5, pins: {A: "SM[31:4]", B: NFB, OUT: "SG[27:0]"}}
+  - {name: BUFSG, cell: BUF8_1X1, level: 6, pins: {IN: "SG[27]", OUT: SGS}}
+  - {name: CSA1, cell: CSA32_A3, level: 8, pins: {A: "{8{RS[0]}, R0[23:0]}", B: "{7{RS[1]}, R1[23:0], Z}", C: "{6{RS[2]}, R2[23:0], 2{Z}}", SUM: "{S1X, S1[31:0]}", CRY: "{C1X, C1[31:0]}"}}
+  - {name: CSA2, cell: CSA32_A3, level: 9, pins: {A: "S1[31:0]", B: "C1[31:0]", C: "{5{RS[3]}, R3[23:0], 3{Z}}", SUM: "{S2X, S2[31:0]}", CRY: "{C2X, C2[31:0]}"}}
+  - {name: CSA3, cell: CSA32_A3, level: 10, pins: {A: "S2[31:0]", B: "C2[31:0]", C: "{4{SGS}, SG[27:0]}", SUM: "{S3X, S3[31:0]}", CRY: "{C3X, C3[31:0]}"}}
+  - {name: CPAM, cell: CLA32, level: 11, pins: {A: "S3[31:0]", B: "C3[31:0]", CI: Z, CO: COM, G: GM, P: PM, S: "SMD[31:0]"}}
+  - {name: RM, cell: KM_REGS24, level: 0, pins: {CLK: CLKB, INIT: "INB[1]", IN_: "SMD[23:0]", QN: "SMN[23:0]", QP: "SM[23:0]", SET_: "24{Z}"}}
+  - {name: "RMH[7:0]", cell: DX_4X2, level: 0, pins: {CLK: "CLKP[1]", INIT: "{INB[4], 7{INB[5]}}", D: "SMD[31:24]", D0: Z, QP: "SM[31:24]", QN: "SMN[31:24]"}}
+  # MUN
+  - {name: CSAN, cell: CSA24_A2S1, level: 1, pins: {A: "{4{Z}, MUN[19:0]}", B: "{13{Z}, MU[2:0], 8{Z}}", C: "{4{Z}, SM[23:4]}", SUM: "{SNX, SN[23:0]}", CRY: "{CNX, CR[23:0]}"}}
+  - {name: CPAN, cell: CLA24, level: 2, pins: {A: "SN[23:0]", B: "CR[23:0]", CI: Z, CO: CON, G: GN, P: PN_, S: "{MNX[3:0], MNN[19:0]}"}}
+  - {name: "MXN[19:0]", cell: KM_MXB4_3X1, level: 4, pins: {SN: LDMB, A: "MUN[19:0]", B: "MNN[19:0]", OUT: "MND[19:0]"}}
+  - {name: RN, cell: KM_REGS20, level: 0, pins: {CLK: CLKB, INIT: "INB[2]", IN_: "MND[19:0]", QN: "MUNN[19:0]", QP: "MUN[19:0]", SET_: "{9{Z}, MU[2:0], 8{Z}}"}}
+  # K: KD = K - SM; LO: KD < 2^19 (2^-5); HI: KD >= 2^23 (0.5)
+  - {name: "BUFKB[23:0]", cell: BUF4_1X1, level: 1, pins: {IN: "K[23:0]", OUT: "KB[23:0]"}}
+  - {name: CPAK, cell: CLA32, level: 1, pins: {A: "{8{Z}, KB[23:0]}", B: "{SMN[31:0]}", CI: H, CO: COK, G: GK, P: PK, S: "KD[31:0]"}}
+  - {name: ORH1, cell: OR2_3X1, level: 2, pins: {A: "KD[23]", B: "KD[24]", C: "KD[25]", OUT: OH1}}
+  - {name: ORH2, cell: OR2_3X1, level: 2, pins: {A: "KD[26]", B: "KD[27]", C: "KD[28]", OUT: OH2}}
+  - {name: ORH4, cell: OR2_2X1, level: 2, pins: {A: "KD[29]", B: "KD[30]", OUT: OH4}}
+  - {name: ORH3, cell: OR2_3X1, level: 3, pins: {A: OH1, B: OH2, C: OH4, OUT: OH3}}
+  - {name: ORL1, cell: OR2_2X1, level: 2, pins: {A: "KD[19]", B: "KD[20]", OUT: OL1}}
+  - {name: ORL3, cell: OR2_2X1, level: 2, pins: {A: "KD[21]", B: "KD[22]", OUT: OL3}}
+  - {name: ORL2, cell: OR2_3X1, level: 4, pins: {A: OL1, B: OL3, C: OH3, OUT: OL2}}
+  - {name: INVKS, cell: INV4_1X1, level: 2, pins: {IN: "KD[31]", OUT: KPOS}}
+  - {name: AND_HI, cell: AND2_2X1, level: 4, pins: {A: KPOS, B: OH3, OUT: HI}}
+  - {name: AND_NL, cell: AND2_2X1, level: 5, pins: {A: KPOS, B: OL2, OUT: NLO}}
+  - {name: INVLO, cell: INV4_1X1, level: 6, pins: {IN: NLO, OUT: LO}}
+  - {name: BUFHI, cell: BUF20_1X1, level: 6, pins: {IN: HI, OUT: HIB}}
+  - {name: BUFNL, cell: BUF20_1X1, level: 6, pins: {IN: NLO, OUT: NLB}}
+  - {name: "ORK[22:0]", cell: OR2_2X1, level: 7, pins: {A: "KD[22:0]", B: HIB, OUT: "KO[22:0]"}}
+  - {name: "ANDK[22:0]", cell: AND2_2X1, level: 8, pins: {A: "KO[22:0]", B: NLB, OUT: "KA[22:0]"}}
+  - {name: ORK19, cell: OR2_2X1, level: 9, pins: {A: "KA[19]", B: LO, OUT: KL19}}
+  - {name: "MXK[23:0]", cell: KM_MXB4_3X1, level: 10, pins: {SN: LDKB, A: "KB[23:0]", B: "{Z, KA[22:20], KL19, KA[18:0]}", OUT: "KN[23:0]"}}
+  - {name: RK, cell: KM_REGS24, level: 0, pins: {CLK: CLKB, INIT: "INB[3]", IN_: "KN[23:0]", QN: "KQN[23:0]", QP: "K[23:0]", SET_: "K_ST[23:0]"}}
+  - {name: "BUFK[19:0]", cell: BUF20_1X1, level: 1, pins: {IN: "KB[23:4]", OUT: "KCOEF[19:0]"}}

@@ -1,0 +1,15 @@
+# Job: the frequency responses of LDI_RSNTR5 (dsp/ldi/ldi_rsntr5.yml) from x_in, by tools/plot_fft.py; format: docs/sim_struct.md section 6.
+# tools/struct_sfg.py --doc finds this file by its name (<netlist>_fft.yaml) and puts the plot into docs/figures/ldi_rsntr5__sg4_sfg.md (SG = 4: the netlist's default G).
+# Run it alone (CarrySave root):  vy tools/plot_fft.py dsp/ldi/ldi_rsntr5_fft.yaml
+title: LDI_RSNTR5 (resonator in a loop), 1/64 cycle per period, G = 1/16
+netlist: dsp/ldi/ldi_rsntr5.yml
+stim: dsp/ldi/ldi_rsntr5_sim.yaml           # pulse XIN = 2^22 = 4194304 in period 21
+nets: {real: XFB}
+normalize: 4194304                          # the size of the pulse, so that 0 dB is a gain of 1
+ylim: [-60, 5]
+png: docs/figures/net_ldi_rsntr5_fft.png
+source: 'Source: simulation of the netlist'
+cases:
+  - {name: XFB, label: 'XFB, the isolated sinusoid'}
+  - {name: XE, label: 'XE, the error', nets: {real: XE}}
+  - {name: XS, label: 'XS, for the adaptation', nets: {real: XS}}

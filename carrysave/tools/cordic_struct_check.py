@@ -101,7 +101,7 @@ def loads(name, c):
   f = Flat(ROOT / c['file'])
   by = {}
   for lf in f.leaves: by[lf.sym] = by.get(lf.sym, 0) + 1
-  ff = by.pop('DX_4X2')
+  ff = sum(by.pop(sym) for sym in {lf.sym for lf in f.leaves if lf.model == 'flop'})
   print(setTmplt(TXT['size'], dict(name=name, ff=ff, gates=sum(by.values()), by=', '.join(f'{k} {v}' for k, v in sorted(by.items())))))
   over, inside = [], 0
   for n, (lf, pin) in f.driver.items():

@@ -1,0 +1,89 @@
+# Signal-flow graph of LDI_ADAPT1, view "block", made from dsp/ldi/ldi_adapt1.yml by tools/struct_sfg.py.
+# `coeffs` and `figure` are rewritten at each run: do not edit them. `names` (which gain has which name) and `edits` are yours and are kept.
+netlist: dsp/ldi/ldi_adapt1.yml
+coeffs: {}
+view: block
+left: {CNTR.INIT: reset, CNTR.CLK: clock, CORR.INIT: reset, CORR.CLK: clock, UPDT.INIT: reset, UPDT.CLK: clock, RSN.INIT: reset, RSN.CLK: clock, CNTR.QP: unused, CNTR.COUT: unused}
+figure:
+  grid: 0.25
+  out: out/figures/ldi_adapt1_sfg_block
+  nodes:
+    CNTR:
+      type: block
+      at: [20.0, 23.0]
+      size: [12, 4]
+      label: KM_DVDR4
+      label_at: [20.0, 22]
+      style: cells
+      name: CNTR
+      ports: {QN_0: [right, 24, QN, 'CU[3:0]']}
+      expr: {QN_0: ''}
+    CORR:
+      type: block
+      at: [54.0, 5.0]
+      size: [10, 8]
+      label: LDI_CORR
+      label_at: [54.0, 2]
+      style: cells
+      name: CORR
+      ports: {XE_0: [left, 4, XE], XS_0: [left, 6, XS], CNT_0: [left, 8, CNT], ACCH_0: [right, 4, ACCH, 'ACCH[23:0]'], MEAN_0: [right, 6, MEAN, 'MEAN[11:0]']}
+      expr: {ACCH_0: '', MEAN_0: ''}
+    UPDT:
+      type: block
+      at: [54.0, 23.0]
+      size: [12, 12]
+      label: LDI_UPDT
+      label_at: [54.0, 18]
+      style: cells
+      name: UPDT
+      ports: {ACCH_0: [left, 20, ACCH], MEAN_0: [left, 22, MEAN], CNT_0: [left, 24, CNT], MU_0: [left, 26, MU], K_ST_0: [left, 28, K_ST], KCOEF_0: [right, 20, KCOEF, 'KCOEF[19:0]'], UPD_0: [right, 22, UPD,
+          UPD]}
+      expr: {KCOEF_0: '', UPD_0: ''}
+    RSN:
+      type: block
+      at: [20.0, 8.0]
+      size: [16, 14]
+      label: LDI_RSNTR6__SG4
+      label_at: [20.0, 2]
+      style: cells
+      name: RSN
+      ports: {XIN_0: [left, 4, XIN], KCOEF_0: [left, 6, KCOEF], O0_ST_0: [left, 8, O0_ST, '0', level], O1_ST_0: [left, 10, O1_ST, '0', level], UPD_0: [left, 12, UPD], INITK_0: [left, 14, INITK], XFB_0: [
+          right, 4, XFB], XE_0: [right, 6, XE, 'XE[23:0]'], XS_0: [right, 8, XS, 'XS[23:0]']}
+      expr: {XFB_0: '', XE_0: '', XS_0: ''}
+    In_XIN: {type: input, at: [2.0, 4], label: 'XIN[23:0]', style: cells}
+    In_MU: {type: input, at: [28.0, 26], label: 'MU[2:0]', style: cells}
+    In_K_ST: {type: input, at: [28.0, 28], label: 'K_ST[23:0]', style: cells}
+    In_INITK: {type: input, at: [2.0, 14], label: INITK, style: cells}
+    Out_XFB_0: {type: output, at: [46.0, 10], label: 'XFB[23:0]', style: cells}
+    Out_XE_0: {type: output, at: [46.0, 12], label: 'XE[23:0]', style: cells}
+    Out_XS_0: {type: output, at: [46.0, 14], label: 'XS[23:0]', style: cells}
+    Out_KCOEF_0: {type: output, at: [80.0, 20], label: 'KCOEF[19:0]', style: cells}
+    Dot1: {type: dot, at: [38.0, 6]}
+    Dot2: {type: dot, at: [40.0, 8]}
+    Dot3: {type: dot, at: [42.0, 24]}
+    Dot4: {type: dot, at: [76.0, 20]}
+  branches:
+  - {from: RSN.XE_0, to: Dot1}
+  - {from: Dot1, to: CORR.XE_0, via: [[38.0, 4]]}
+  - {from: Dot1, to: Out_XE_0, via: [[38.0, 12]]}
+  - {from: RSN.XS_0, to: Dot2}
+  - {from: Dot2, to: CORR.XS_0, via: [[40.0, 6]]}
+  - {from: Dot2, to: Out_XS_0, via: [[40.0, 14]]}
+  - {from: CNTR.QN_0, to: Dot3}
+  - {from: Dot3, to: CORR.CNT_0, via: [[42.0, 8]]}
+  - {from: Dot3, to: UPDT.CNT_0}
+  - {from: CORR.ACCH_0, to: UPDT.ACCH_0, via: [[72.0, 4], [72.0, 30], [44.0, 30], [44.0, 20]]}
+  - {from: CORR.MEAN_0, to: UPDT.MEAN_0, via: [[74.0, 6], [74.0, 32], [46.0, 32], [46.0, 22]]}
+  - {from: In_MU, to: UPDT.MU_0}
+  - {from: In_K_ST, to: UPDT.K_ST_0}
+  - {from: In_XIN, to: RSN.XIN_0}
+  - {from: UPDT.KCOEF_0, to: Dot4}
+  - {from: Dot4, to: RSN.KCOEF_0, via: [[76.0, 34], [4.0, 34], [4.0, 6]]}
+  - {from: Dot4, to: Out_KCOEF_0}
+  - {from: UPDT.UPD_0, to: RSN.UPD_0, via: [[78.0, 22], [78.0, 36], [6.0, 36], [6.0, 12]]}
+  - {from: In_INITK, to: RSN.INITK_0}
+  - {from: RSN.XFB_0, to: Out_XFB_0, via: [[36.0, 4], [36.0, 10]]}
+  notes:
+  - {at: [0, 38], lines: [LDI_ADAPT1, 'Not drawn: clock, INIT, 6 buffers, unused outputs: CNTR COUT, CNTR QP.']}
+  doc_png: docs/figures/ldi_adapt1_sfg_block.png
+edits: {}

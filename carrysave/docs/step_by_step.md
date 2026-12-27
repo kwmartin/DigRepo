@@ -51,10 +51,10 @@ and easy to read.
 - `def_lines` (line 13). Reads a program's text and returns, for each subroutine, the line of its `def` and the line of its first statement.
   So the line numbers printed and the stops are right after any edit.
 - `def_lines.walk` (line 16). Its inner part: goes through a list of statements, notes each `def`, and looks inside it for further ones.
-- `record` (line 26). Runs the calculation once and returns the variables of every subroutine at the end of each of its calls.
-- `record.at_return` (line 29). Its inner part, which Python calls at every call and return.
-- `show_example` (line 38). Prints the steps. Which steps and variables, and the words beside them, come from the program's YAML file.
-- `debug` (line 52). Runs the calculation in Python's debugger, stopped at its first line and in each subroutine named.
+- `record` (line 27). Runs the calculation once and returns the variables of every subroutine at the end of each of its calls.
+- `record.at_return` (line 30). Its inner part, which Python calls at every call and return.
+- `show_example` (line 39). Prints the steps. Which steps and variables, and the words beside them, come from the program's YAML file.
+- `debug` (line 53). Runs the calculation in Python's debugger, stopped at its first line and in each subroutine named.
 
 ## 3. What a program must supply
 
@@ -141,152 +141,156 @@ Starts the inner function. Inputs: a list of statements, and the name of the enc
 
 Goes through the statements.
 
-**18: `            if isinstance(n, ast.FunctionDef):`**
+**18: `            if isinstance(n, ast.ClassDef): walk(n.body, outer + n.name + '.')`**
+
+Looks inside a class as well: its subroutines get the class's name in front, e.g. `Update.load_k` in `models/ldi_resonator/ldi_adapt1_model.py`.
+
+**19: `            if isinstance(n, ast.FunctionDef):`**
 
 Looks only at those that are a `def`.
 
-**19: `                first = n.body[1] if ast.get_docstring(n) else n.body[0]`**
+**20: `                first = n.body[1] if ast.get_docstring(n) else n.body[0]`**
 
 The first statement that does something: the second if the subroutine starts with a docstring, otherwise the first.
 
-**20: `                found[outer + n.name] = n.lineno, first.lineno`**
+**21: `                found[outer + n.name] = n.lineno, first.lineno`**
 
 Stores the two line numbers under the full name. Example: `stage1` gets 58 and 60.
 
-**21: `                walk(n.body, outer + n.name + '.')`**
+**22: `                walk(n.body, outer + n.name + '.')`**
 
 Looks for further subroutines inside this one.
 
-**22: `    walk(ast.parse(Path(file).read_text()).body, '')`**
+**23: `    walk(ast.parse(Path(file).read_text()).body, '')`**
 
 Reads the program's text, turns it into a list of statements, and starts `walk` on them.
 
-**23: `    return found`**
+**24: `    return found`**
 
 Returns the dictionary.
 
-#### `record` (line 26)
+#### `record` (line 27)
 
-**26: `def record(run, value):`**
+**27: `def record(run, value):`**
 
 Starts `record`. Inputs: the calculation, as a function, and its input.
 
-**27: `    """Do run(value); return {function: [its variables at the end of call 0, call 1, ...]}."""`**
+**28: `    """Do run(value); return {function: [its variables at the end of call 0, call 1, ...]}."""`**
 
 The description of what is returned.
 
-**28: `    calls = {}`**
+**29: `    calls = {}`**
 
 Starts with an empty dictionary.
 
-#### `record.at_return` (line 29)
+#### `record.at_return` (line 30)
 
-**29: `    def at_return(frame, event, arg):`**
+**30: `    def at_return(frame, event, arg):`**
 
 Starts the inner function. Inputs: the running subroutine, what happened, and the returned value, which is not used.
 
-**30: `        if event == 'return' and frame.f_code.co_filename == run.__code__.co_filename:`**
+**31: `        if event == 'return' and frame.f_code.co_filename == run.__code__.co_filename:`**
 
 Acts only when a subroutine ends, and only if it is in the same file as the calculation (not in numpy, for example).
 
-**31: `            calls.setdefault(frame.f_code.co_qualname.replace('<locals>.', ''), []).append(dict(frame.f_locals))`**
+**32: `            calls.setdefault(frame.f_code.co_qualname.replace('<locals>.', ''), []).append(dict(frame.f_locals))`**
 
 Stores a copy of its variables under its name. `co_qualname` is the full name, from which `<locals>.` is removed. `setdefault` makes an empty list the first
 time a name is seen, and `append` adds this call to it.
 
-**32: `    sys.setprofile(at_return)`**
+**33: `    sys.setprofile(at_return)`**
 
 Asks Python to call `at_return` from now on.
 
-**33: `    try: run(value)`**
+**34: `    try: run(value)`**
 
 Runs the calculation. Its result is not needed.
 
-**34: `    finally: sys.setprofile(None)`**
+**35: `    finally: sys.setprofile(None)`**
 
 Stops the reports again, even if the calculation failed.
 
-**35: `    return calls`**
+**36: `    return calls`**
 
 Returns the notes.
 
-#### `show_example` (line 38)
+#### `show_example` (line 39)
 
-**38: `def show_example(file, run, value, cfg, head, end):`**
+**39: `def show_example(file, run, value, cfg, head, end):`**
 
 Starts `show_example`. Inputs: the program's file name, its calculation and the input, its settings, and the values for the first and last lines printed.
 
-**39: `    """Print every step of run(value): the names are the program's own variables, the numbers those of this run."""`**
+**40: `    """Print every step of run(value): the names are the program's own variables, the numbers those of this run."""`**
 
 The description.
 
-**40: `    calls, lines, txt = record(run, value), def_lines(file), cfg['texts']`**
+**41: `    calls, lines, txt = record(run, value), def_lines(file), cfg['texts']`**
 
 Three preparations: the notes of one run, the line numbers, and the texts.
 
-**41: `    print(setTmplt(txt['example_head'], head))`**
+**42: `    print(setTmplt(txt['example_head'], head))`**
 
 Prints the first line, filled in with the values of `head`.
 
-**42: `    plain = lambda v: [plain(k) for k in v] if isinstance(v, (list, tuple)) else v if isinstance(v, (str, dict, type(None))) else int(v)`**
+**43: `    plain = lambda v: [plain(k) for k in v] if isinstance(v, (list, tuple)) else v if isinstance(v, (str, dict, type(None))) else int(v)`**
 
 Defines a small function that turns a value into plain numbers, so that 5 is printed and not `np.int64(5)`. For a list it does so for every item.
 Text, dictionaries and `None` are printed as they are (2026-12-17, for a program whose values are names: `check_circlib.py` in verilogParse).
 
-**43: `    for step in cfg['example']['steps']:`**
+**44: `    for step in cfg['example']['steps']:`**
 
 Goes through the steps listed in the settings.
 
-**44: `        name = step['in']`**
+**45: `        name = step['in']`**
 
 The subroutine that this step is about.
 
-**45: `        seen = calls[name][step.get('call', 0)]`**
+**46: `        seen = calls[name][step.get('call', 0)]`**
 
 Takes the notes of the right call of it.
 
-**46: `        print(setTmplt(txt['example_step'], dict(name=name, line=lines[name][0], what=step['what'])))`**
+**47: `        print(setTmplt(txt['example_step'], dict(name=name, line=lines[name][0], what=step['what'])))`**
 
 Prints the step's heading.
 
-**47: `        for var, meaning in step['values'].items():`**
+**48: `        for var, meaning in step['values'].items():`**
 
 Goes through the variables to show.
 
-**48: `            print(setTmplt(txt['example_value'], dict(var=f'{var:>8s}', val=f'{plain(seen[var])!s:>12s}', meaning=meaning)))`**
+**49: `            print(setTmplt(txt['example_value'], dict(var=f'{var:>8s}', val=f'{plain(seen[var])!s:>12s}', meaning=meaning)))`**
 
 Prints one variable: name, value, meaning. `>8s` and `>12s` put them at the right of columns 8 and 12 characters wide.
 
-**49: `    print(setTmplt(txt['example_end'], end))`**
+**50: `    print(setTmplt(txt['example_end'], end))`**
 
 Prints the last line, filled in with the values of `end`.
 
-#### `debug` (line 52)
+#### `debug` (line 53)
 
-**52: `def debug(file, run, value, stops, head):`**
+**53: `def debug(file, run, value, stops, head):`**
 
 Starts `debug`. Inputs as for `show_example`, with `stops`, the list of subroutines to stop in, and `head`, the text to print first.
 
-**53: `    """Do run(value) in Python's debugger, stopped at the start of run and at each function named in stops."""`**
+**54: `    """Do run(value) in Python's debugger, stopped at the start of run and at each function named in stops."""`**
 
 The description.
 
-**54: `    lines, dbg = def_lines(file), pdb.Pdb()`**
+**55: `    lines, dbg = def_lines(file), pdb.Pdb()`**
 
 Gets the line numbers, and makes a debugger.
 
-**55: `    for name in stops: dbg.set_break(file, lines[name][1])`**
+**56: `    for name in stops: dbg.set_break(file, lines[name][1])`**
 
 Sets a stop at the first statement of each subroutine in the list.
 
-**56: `    print(setTmplt(head, dict(stops=', '.join(f'{s} ({lines[s][1]})' for s in stops))))`**
+**57: `    print(setTmplt(head, dict(stops=', '.join(f'{s} ({lines[s][1]})' for s in stops))))`**
 
 Prints the heading, with the stops and their line numbers.
 
-**57: `    try: dbg.runcall(run, value)`**
+**58: `    try: dbg.runcall(run, value)`**
 
 Runs the calculation in the debugger, which halts at its first statement.
 
-**58: `    except bdb.BdbQuit: pass`**
+**59: `    except bdb.BdbQuit: pass`**
 
 Typing `q` makes the debugger raise `BdbQuit`. It is caught here, so that the program ends quietly.

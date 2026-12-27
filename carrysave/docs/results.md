@@ -28,6 +28,7 @@ One entry per circuit: how it was simulated, the headline result, and the full p
 | 20. TST_CORDIC3: the two-stage sine and cosine generator (phase accumulator ACCUM5 + CORDIC5), 2026-12-16 | Shortest period 395.9 ps (rotation, stage 2). At 1000 ps: 10,097 uW with a random frequency word each clock (CORDIC_R16 7,470, the two tables 1,261, ACCUM5 782), 9,242 uW with a constant one. 252 flip-flops; worst setup slack 684.4 ps, worst hold slack 40.8 ps. | `docs/records/add_circuit_tst_cordic3_2026-12-16.md` |
 | 21. TST_CORDIC4: the 24-bit sine and cosine generator (CORDIC_24 = ACCUM6 + CORDIC6), 2026-12-17 | Largest spur -138.7 dBc, SNR 127.4 dB (20-bit TST_CORDIC3: -120.4, 114.2). Shortest period 395.6 ps (rotation, stage 2). At 1000 ps: 11,152 uW with a random frequency word each clock (TST_CORDIC3, same stimulus: 10,061), 11,509 uW at 0.12346 of the clock. 286 flip-flops; worst setup slack 681.1 ps, worst hold slack 35.5 ps. | `docs/records/add_circuit_tst_cordic4_2026-12-17.md` |
 | 22. CMPLX_FLTR5 in bench TST_CMPLX_FLTR5: complex fifth-order filter, signed self-refilling coefficient tables - five-simulator chain, impulse response, timing and power | Mean power 37,447.5 uW at 2500 ps (leakage 51,911.8 of 93,618.8 fJ per period, 55.4 %; combinational 33,710.4, registers 3,253.4, clock network 468.7 uW); impulse peaks X0 +3.51 dB at F = 0.0801, X3 +1.71 dB at F = 0.0479 cycles per sample. | `docs/records/add_circuit_cmplx_fltr5_2026-12-21.md` |
+| 23. LDI_ADAPT1: adaptive LDI resonator, k = 2 sin(pi f) follows the input tone | 30 pairs of start and tone frequency (0.008 to 0.075 cycles per period), amplitude 0.5, mu = 2^-10: k within 1 % after at most 487 periods (limit 1000), final error of k at most 0.0003 % (limit 0.01 %). With noise of 0.05 rms the rms error of k is 1.06 % (mu = 2^-10), 0.34 % after changing to mu = 2^-12 while running. While the tone is missing k drifts; it finds the tone again within 920 periods. | `docs/ldi_adapt1_model.md; docs/decisions.md` |
 
 ## Circuits
 
@@ -352,3 +353,14 @@ One entry per circuit: how it was simulated, the headline result, and the full p
   - `/home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr5/report.md` — The numbers of impulse.png (peak gain, gain at F = 0, -3 dB band) in one table.
   - `/home/Dropbox/programming/Python/CarrySave/results/cmplx_fltr5/register_activity.yaml` — Each register's flip-flop output changes per bit per clock over the bench's 1,067 charged clocks, most active first (GENQ/QP 0.469, GENR/QP 0.469, X2Q 0.454, X2R 0.451, X0Q 0.438; drawn in register_activity.html).
 - **Re-run to see (not saved):** the tp_run reports are in git (out/tp/cmplx_fltr5/)
+
+### 23. LDI_ADAPT1: adaptive LDI resonator, k = 2 sin(pi f) follows the input tone
+
+- **Python simulation:** Integer model `models/ldi_resonator/ldi_adapt1_model.py` (settings `ldi_adapt1_model.yaml`; explained in docs/ldi_adapt1_model.md); model = netlist (Struct of dsp/ldi/ldi_adapt1.yml) checked by `vy models/ldi_resonator/check_ldi_adapt1.py` (600,000 periods, 0 differences) and `vy models/ldi_resonator/test_ldi_adapt1.py` (2,748,270 periods, 0 differences).
+- **iVerilog bench:** none yet: no schematic, no iVerilog, timing or power run.
+- **Result:** 30 pairs of start and tone frequency (0.008 to 0.075 cycles per period), amplitude 0.5, mu = 2^-10: k within 1 % after at most 487 periods (limit 1000), final error of k at most 0.0003 % (limit 0.01 %). With noise of 0.05 rms the rms error of k is 1.06 % (mu = 2^-10), 0.34 % after changing to mu = 2^-12 while running. While the tone is missing k drifts; it finds the tone again within 920 periods.
+- **Details:** `docs/ldi_adapt1_model.md; docs/decisions.md`
+- **Plots and data:**
+  - `/home/Dropbox/programming/Python/CarrySave/results/ldi_adapt1/start.png` — The frequency that k stands for, and the power of the error x_e (average over 64 periods, 0 dB = the tone), from four start frequencies to a tone of 0.03 cycles per period: right after about 300 periods, error near -105 dB after 800.
+  - `/home/Dropbox/programming/Python/CarrySave/results/ldi_adapt1/mu.png` — The error of k in % with noise of 0.05 rms, for mu = 2^-10, 2^-12, and 2^-10 for 1000 periods and then 2^-12: rms over the last 1000 periods 0.34, 0.15 and 0.15 %.
+  - `/home/Dropbox/programming/Python/CarrySave/results/ldi_adapt1/changes.png` — The same quantities as start.png when the tone jumps from 0.03 to 0.06, and when its amplitude falls from 0.5 to 0.05, at period 1000.

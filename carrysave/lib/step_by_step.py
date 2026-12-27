@@ -15,6 +15,7 @@ def def_lines(file):
     found = {}
     def walk(body, outer):
         for n in body:
+            if isinstance(n, ast.ClassDef): walk(n.body, outer + n.name + '.')
             if isinstance(n, ast.FunctionDef):
                 first = n.body[1] if ast.get_docstring(n) else n.body[0]
                 found[outer + n.name] = n.lineno, first.lineno

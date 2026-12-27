@@ -1,0 +1,107 @@
+program: lib/julia_struct.py
+analyzed: '2026-12-27'
+machine: g23
+model: sonnet
+source: b3312f1644ff
+complete: true
+overview: |-
+  The program takes a command, either `status` or `check`, and `check` may be followed by YAML files. YAML is a text format for structured data. Here each file describes a circuit.
+  `Struct` is the Python circuit simulator. `ArchStruct` is its port, meaning a rewrite in the Julia programming language.
+  `status` reports whether Julia can be used now.
+  `check` runs both simulators on the same random inputs. It compares the value of each net (a named signal in the circuit) in each period (one simulation step).
+  It prints one result line per circuit and run mode, then a total. Its exit status (the number a program returns when it ends) is 0 only if no differences or Julia failures are counted.
+  Julia serves only as a comparison here. The source says `Struct` keeps running in Python.
+overview_check: fc9f99ebcdee
+lines:
+  1: setup
+  47: structural_ymls
+  57: status
+  72: julia_run
+  93: check
+  130: main
+  149: setup#2
+tasks:
+  setup:
+    lines: 1-43
+    hash: 9069ee12921f
+    summary: Imports tools and sets the paths, Julia command and environment used later.
+    check: 56b1aebe0695
+    text: |-
+      The opening text explains the program and its commands. It is also what `main` prints for an unknown command.
+      The imports cover JSON (a text data format), running other programs, random numbers, temporary folders, timing and file paths. `yaml` reads YAML files.
+      `HERE` is this file's folder. It is added to Python's module search path, so that neighbouring modules can be imported.
+      `JULIA_PROJ` (the Julia project folder) and `SIMLIB` (the circuit library folder) are fixed paths passed through `local`, a helper from `copy_folders`.
+      `JBASE` is the start of every Julia command. It skips the user's Julia startup file. If a sysimage (a file of precompiled Julia code, for a faster start) exists, it is loaded too.
+      `GATE_CELLS` names four circuits for an extra gate-level check, which runs without models (`use_models=False`).
+      `JENV` is a copy of the environment variables (named settings passed to programs). `JULIA_BINDIR` and `JULIA_DEPOT_PATH` are removed from it, so inherited values cannot mislead Julia.
+      `ARCHJL_STRICT` is set to 1. The source comment says the fast Julia path must not fall back silently.
+  structural_ymls:
+    lines: 47-54
+    hash: 3bc806322b0a
+    summary: Lists the circuit files in the library that describe a structure.
+    check: d0a3c8ec6ef0
+    text: |-
+      It searches the `dsp` folder under `SIMLIB`, including subfolders, for files ending in `.yml`, in sorted order.
+      Each file is read as YAML.
+      A file is kept if its content is a dictionary (a set of named entries) with an `instances` entry (the parts placed in the circuit).
+      It is left out if its `block` section has a true `top` value.
+      It returns the list of kept file paths. `check` runs use these as test circuits.
+  status:
+    lines: 57-69
+    hash: 9f1733022e4d
+    summary: Tests whether Julia starts and has every model that Python has.
+    check: 1605accb9c37
+    text: |-
+      A model is a ready-made description of how a circuit part behaves.
+      It imports the Python model names from `MODELS` and `SEQ` in `arch_netlist`.
+      It runs the Julia script `archsim/run.jl` with `--models`, which makes Julia print the model names it knows.
+      If Julia fails, it returns False and a reason. The reason is the last line of the error output, cut to 300 characters, or the exit status if there is no error text.
+      If any Python model name is missing from Julia's list, it returns False and names the missing ones.
+      Otherwise it returns True and an empty text.
+  julia_run:
+    lines: 72-90
+    hash: 712c9b430a78
+    summary: Simulates one circuit in Julia and returns the net values per period.
+    check: a96d7494978b
+    text: |-
+      The inputs are a `Struct` object `s`, a list of input values per period `seq`, a mode `how`, and `save`, which is passed on to Julia.
+      Mode `cycles` means one run over all periods from the empty state. Mode `steps` means one step at a time.
+      Each input value is cut to the bit width of its input, using a mask (a pattern that keeps only the low bits). It is then written as hexadecimal (base 16) text. Inputs missing from a period are left out.
+      The request holds the circuit file path, the model setting, the mode, `save` and these inputs.
+      It is written as JSON to a file in a temporary folder. Julia reads it and writes its answer to a second file there.
+      If Julia fails, the function prints the reason to the error output and returns None.
+      Otherwise the first line of the answer gives the net names. Each later non-empty line gives one period's values in hexadecimal.
+      It returns one dictionary per period, mapping net name to number.
+  check:
+    lines: 93-127
+    hash: d46f71b8a921
+    summary: Compares Python and Julia on random inputs and counts failing runs.
+    check: 6d60562ee32e
+    text: |-
+      The inputs are circuit files, the number of periods `n`, and whether to use models. If `status` says Julia is unusable, it prints why and returns the number of files.
+      It uses a random generator with the fixed seed 1, so the same file list gives the same inputs each time.
+      Each file is loaded into `Struct`. A file that cannot be read is reported and skipped.
+      It makes `n` periods of random values, each fitting its input's bit width. In up to the first three periods, inputs named `INIT` or `R` are set to 1 as a reset start.
+      Each circuit is run in both modes, `cycles` and `steps`, first in Python and then in Julia, and both are timed.
+      If Julia gives no result, that run counts as bad.
+      Otherwise every net in the Python result is compared with Julia's value, period by period. A different number of periods also counts as a difference.
+      It prints the number of periods, nets and differences, the time per period, and the first difference if any. The Julia time includes start-up.
+      It returns the number of bad runs. A circuit that fails in both modes is therefore counted twice.
+  main:
+    lines: 130-146
+    hash: 6eed36de6eb1
+    summary: Reads the command line and runs the status report or the check.
+    check: a00c6e404d7a
+    text: |-
+      With no argument or `status`, it prints whether Julia can be used. It exits with 0 for yes and 1 for no.
+      With `check`, it takes the files given, or all structural YAML files if none are given.
+      It checks them over 200 periods with models.
+      It then picks the library circuits whose block name is in `GATE_CELLS`, even if other files were given. These are checked over 30 periods without models.
+      It prints both file counts and the total number of bad runs. It exits with 1 if that number is not zero, else 0.
+      Any other command prints the help text and exits with 2.
+  setup#2:
+    lines: 149-150
+    hash: abf59c67b9f1
+    summary: Starts `main` when the file is run as a program.
+    check: 1ec56332e79f
+    text: The test on `__name__` is true only when the file is run directly. Importing the file does not call `main`.

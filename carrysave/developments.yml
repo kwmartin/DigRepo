@@ -576,3 +576,23 @@ Complex filter CMPLX_FLTR5, bench TST_CMPLX_FLTR5 - five-simulator chain, impuls
     simulated: >-
       vy tools/tp_run.py dsp/cmplx/cmplx_fltr5.yml
       SIMLIB/Testbenches/TST_CMPLX_FLTR5/VerilogSpecs/TST_CMPLX_FLTR5.yml --periods 0 --swift.
+
+Adaptive LDI resonator LDI_ADAPT1 - k follows the input tone:
+  - date: 2026-12-27
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_adapt1/start.png
+    shows: >-
+      The frequency that k stands for, and the power of the error x_e (average over 64 periods, 0 dB = the tone), from four start frequencies to a tone of 0.03 cycles per period: right after about 300 periods, error near -105 dB after 800.
+    simulated: >-
+      The netlist dsp/ldi/ldi_adapt1.yml by Struct in its Swift port, every period equal to the integer model. Command: vy models/ldi_resonator/plot_ldi_adapt1.py start
+  - date: 2026-12-27
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_adapt1/mu.png
+    shows: >-
+      The error of k in % with noise of 0.05 rms, for mu = 2^-10, 2^-12, and 2^-10 for 1000 periods and then 2^-12: rms over the last 1000 periods 0.34, 0.15 and 0.15 %.
+    simulated: >-
+      The netlist dsp/ldi/ldi_adapt1.yml by Struct in its Swift port, every period equal to the integer model. Command: vy models/ldi_resonator/plot_ldi_adapt1.py mu
+  - date: 2026-12-27
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_adapt1/changes.png
+    shows: >-
+      The same quantities as start.png when the tone jumps from 0.03 to 0.06, and when its amplitude falls from 0.5 to 0.05, at period 1000.
+    simulated: >-
+      The netlist dsp/ldi/ldi_adapt1.yml by Struct in its Swift port, every period equal to the integer model. Command: vy models/ldi_resonator/plot_ldi_adapt1.py changes

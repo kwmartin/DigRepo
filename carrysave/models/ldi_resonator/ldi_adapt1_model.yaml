@@ -1,0 +1,177 @@
+# Settings of models/ldi_resonator/ldi_adapt1_model.py (one LDI resonator whose k follows the input tone).
+circuit:                # the arithmetic: widths approved by the designer, 2026-12-27 (docs/decisions.md)
+  sg: 4                 # G = 2^-sg, gain of the error in the resonator's loop
+  corr_bits: 20         # top bits of x_s and x_e that enter the correlator (24 = all)
+  k_frac: 24            # fraction bits of the k register; the table gets the top 20
+  p_frac: 12            # fraction bits of P, the average of |x_s|
+  avg_shift: 2          # P <- P + (mean of 16 periods - P)/2^avg_shift: average over 16*2^avg_shift periods
+  fast_rise: true       # P <- the mean of the last 16 periods whenever that is larger (the paper advises it for fast growing signals)
+  pmin: 80              # added to P in the divider, units of 2^-16 (5/4096); must stay above 2^-10 after rounding to p_frac bits, or mun reaches 1
+  mun_frac: 20          # fraction bits of mun
+  digits_k: 4           # 4-bit digits of mun (the top ones) used in mun*acc
+  guard: 0              # fraction bits kept below 2^-24 in the shared multiplier's accumulator
+  steps: 2              # divider steps per update
+  order: product_first  # product_first: k, then the divider steps; divider_first: the other way round
+  exact_division: false # true: mun = mu/(P + Pmin) at once, the reference that the divider steps are compared with
+  pause: 2              # free periods after the product (order product_first), if there is room
+  k_min: 0.03125        # limits of k: 2^-5, and the last value below 0.5
+test:
+  freqs: [0.008, 0.0156, 0.03, 0.045, 0.06, 0.075]     # tone and start frequencies, cycles per period; all 30 pairs
+  amplitudes: [0.5, 0.05, 0.01]
+  mus: [10, 11, 12]                                    # mu = 2^-mu
+  periods: 16000
+  noise_periods: 60000
+  noise: 0.05                                          # rms, with amplitude 0.5
+  jump_at: 4000                                        # --jumps: first jump here, and 37, 74, ... periods later
+  gap: 4000                                            # length of the pause when the amplitude goes to 0
+  jumps: [[0.01, 0.7, 0.7], [0.05, 0.7, 0.7], [0.5, 0, 0.5], [0.5, 0, 0.05]]   # amplitude before, during and after
+  settled: 0.01                                        # k is settled once it stays this close to 2 sin(pi f), relative
+  limits: {periods: 1000, error: 0.0001}               # designer, 2026-12-27; at amplitude 0.5, without noise
+# Alternatives simulated by --widths, each one a change of the settings above.
+widths:
+  - {}
+  - {corr_bits: 24, p_frac: 16, mun_frac: 24, digits_k: 5, guard: 2}     # everything wider
+  - {order: divider_first}
+  - {steps: 1}
+  - {fast_rise: false}
+  - {corr_bits: 24}
+  - {corr_bits: 16}
+  - {k_frac: 20}
+  - {k_frac: 22}
+  - {k_frac: 28}
+  - {p_frac: 8}
+  - {p_frac: 16}
+  - {mun_frac: 16}
+  - {mun_frac: 24, digits_k: 5}
+  - {digits_k: 3}
+  - {guard: 4}
+  - {avg_shift: 1}
+  - {avg_shift: 3}
+# Tests of the netlist by test_ldi_adapt1.py, each with the 30 pairs. segments: [periods, amplitude, mu (10 = 2^-10), tone: start (the frequency k starts at)
+# or tone]. The first segment is 7 periods longer for each next pair, so that the changes come at different moments of the 16 periods.
+tests:
+  - {name: frequency step, segments: [[3000, 0.5, 10, start], [4000, 0.5, 10, tone]]}
+  - {name: "amplitude 0.5 to 0.05", segments: [[3000, 0.5, 10, tone], [4000, 0.05, 10, tone]]}
+  - {name: "amplitude 0.05 to 0.5", segments: [[4000, 0.05, 10, tone], [4000, 0.5, 10, tone]]}
+  - {name: "amplitude 0.05 to 0.5, mu 2^-12", segments: [[6000, 0.05, 12, tone], [4000, 0.5, 12, tone]]}
+  - {name: "tone lost for 4000, then back", segments: [[3000, 0.5, 10, tone], [4000, 0, 10, tone], [4000, 0.5, 10, tone]]}
+  - {name: no input at all, segments: [[8000, 0, 10, start]]}
+  - {name: "noise, mu 2^-10", noise: 0.05, segments: [[20000, 0.5, 10, tone]]}
+  - {name: "noise, mu 2^-10 for 1000, then 2^-12", noise: 0.05, segments: [[1000, 0.5, 10, tone], [19000, 0.5, 12, tone]]}
+
+# The worked example of docs/ldi_adapt1_model.md (--example, --debug): one update, the 16 periods from `first` on.
+example:
+  tone: 0.0156
+  start: 0.03
+  amp: 0.5
+  mu: 10
+  first: 33               # 16*n + 1: the counter is then at 0
+  stops: [Update.load_p, Update.load_k, Update.load_mun]
+  steps:
+    - in: Update.load_p
+      what: "slot 0: the average size P of x_s"
+      values: {mean: "mean of |x_s| over the last 16 periods, x 2^12", old: "P before, x 2^12", slow: "a quarter of the way to mean", new: "the new P, x 2^12"}
+    - in: Update.k_digit
+      call: 0
+      what: "slot 1: digit 0 of mun, times acc"
+      values: {digit: "bits 7..4 of mun", other: "acc, x 2^24", before: "the register, from the slot before", after: "(before + digit*other) / 16"}
+    - in: Update.k_digit
+      call: 1
+      what: "slot 2: digit 1 of mun, times acc"
+      values: {digit: "bits 11..8 of mun", before: "the register, from the slot before", after: "(before + digit*other) / 16"}
+    - in: Update.k_digit
+      call: 2
+      what: "slot 3: digit 2 of mun, times acc"
+      values: {digit: "bits 15..12 of mun", before: "the register, from the slot before", after: "(before + digit*other) / 16"}
+    - in: Update.k_digit
+      call: 3
+      what: "slot 4: digit 3 of mun, times acc"
+      values: {digit: "bits 19..16 of mun", before: "the register, from the slot before", after: "the last one is mun*acc, x 2^24"}
+    - in: Update.load_k
+      what: "slot 5: the new k"
+      values: {old: "k before, x 2^24", change: "mun*acc, x 2^24", low: "lower limit", high: "upper limit", new: "the new k, x 2^24"}
+    - in: Update.d_digit
+      call: 0
+      what: "slot 8: divider step 1, digit 0 of P + Pmin, times mun"
+      values: {divisor: "P + Pmin, x 2^12", digit: "bits 3..0 of it", other: "mun, x 2^20", before: "the register, from the slot before", after: "(before + digit*other) / 16"}
+    - in: Update.d_digit
+      call: 1
+      what: "slot 9: divider step 1, digit 1 of P + Pmin, times mun"
+      values: {digit: "bits 7..4 of divisor", before: "the register, from the slot before", after: "(before + digit*other) / 16"}
+    - in: Update.d_digit
+      call: 2
+      what: "slot 10: divider step 1, digit 2 of P + Pmin, times mun"
+      values: {digit: "bits 11..8 of divisor", before: "the register, from the slot before", after: "the last one is (P + Pmin)*mun, x 2^20"}
+    - in: Update.load_mun
+      call: 0
+      what: "slot 11: mun after divider step 1"
+      values: {old: "mun before, x 2^20", change: "(P + Pmin)*mun, x 2^20", mu: "x 2^20", new: "the new mun, x 2^20"}
+    - in: Update.d_digit
+      call: 3
+      what: "slot 12: divider step 2, digit 0 of P + Pmin, times mun"
+      values: {divisor: "P + Pmin, x 2^12", digit: "bits 3..0 of it", other: "mun, x 2^20", before: "the register, from the slot before", after: "(before + digit*other) / 16"}
+    - in: Update.d_digit
+      call: 4
+      what: "slot 13: divider step 2, digit 1 of P + Pmin, times mun"
+      values: {digit: "bits 7..4 of divisor", before: "the register, from the slot before", after: "(before + digit*other) / 16"}
+    - in: Update.d_digit
+      call: 5
+      what: "slot 14: divider step 2, digit 2 of P + Pmin, times mun"
+      values: {digit: "bits 11..8 of divisor", before: "the register, from the slot before", after: "the last one is (P + Pmin)*mun, x 2^20"}
+    - in: Update.load_mun
+      call: 1
+      what: "slot 15: mun after divider step 2"
+      values: {old: "mun before, x 2^20", change: "(P + Pmin)*mun, x 2^20", mu: "x 2^20", new: "the new mun, x 2^20"}
+    - in: run
+      what: "the update as a whole"
+      values: {acc: "sum of sign(x_s)*x_e over the 16 periods before, x 2^19", k_before: "k before, x 2^24", k_after: "k after, x 2^24", k20_after: "k of the table, x 2^20", mun_after: "mun for the next update, x 2^20"}
+texts:
+  example_head: |-
+    Tone $tone cycles per period, amplitude $amp, k started at the frequency $start, mu = 2^-$mu. The update in periods $first to $last.
+    The names are the program's variables; compare them in the debugger.
+  example_step: |
+
+    $name (line $line): $what
+  example_value: "  $var = $val   $meaning"
+  example_end: |
+
+    k that belongs to the tone, 2 sin(pi f) x 2^24: $exact
+  debug_head: |
+
+    Debugger. Stops: the start of run, then $stops (line numbers in brackets).
+    n = next line   s = step into a call   c = go on to the next stop   r = run to the end of this function
+    p NAME = print a variable   l = list the code   q = quit
+
+# The plots of plot_ldi_adapt1.py: the netlist simulated, one curve per case. panels: what is drawn, one above the other (freq: the frequency that k
+# stands for; error: k's error in %; power: average power of x_e over 64 periods, dB relative to the tone's power). xlim: periods.
+plots:
+  start:
+    png: results/ldi_adapt1/start.png
+    title: "LDI_ADAPT1 finds a tone of 0.03 cycles per period (amplitude 0.5, mu = 2^-10)"
+    panels: [freq, power]
+    cases:
+      - {label: "k starts at 0.008", tone: 0.03, start: 0.008, segments: [[1000, 0.5, 10]]}
+      - {label: "0.0156", tone: 0.03, start: 0.0156, segments: [[1000, 0.5, 10]]}
+      - {label: "0.045", tone: 0.03, start: 0.045, segments: [[1000, 0.5, 10]]}
+      - {label: "0.075", tone: 0.03, start: 0.075, segments: [[1000, 0.5, 10]]}
+  mu:
+    png: results/ldi_adapt1/mu.png
+    title: "LDI_ADAPT1, step size mu: speed against noise in k (tone 0.03, amplitude 0.5, noise 0.05 rms)"
+    panels: [error]
+    ylim: [-6, 6]
+    cases:
+      - {label: "mu = 2^-10", tone: 0.03, start: 0.0156, noise: 0.05, segments: [[8000, 0.5, 10]]}
+      - {label: "mu = 2^-12", tone: 0.03, start: 0.0156, noise: 0.05, segments: [[8000, 0.5, 12]]}
+      - {label: "2^-10 for 1000 periods, then 2^-12", tone: 0.03, start: 0.0156, noise: 0.05, segments: [[1000, 0.5, 10], [7000, 0.5, 12]]}
+  changes:
+    png: results/ldi_adapt1/changes.png
+    title: "LDI_ADAPT1 when the input changes (mu = 2^-10; tone 0.03 until period 1000)"
+    panels: [freq, power]
+    cases:
+      - {label: "tone jumps to 0.06", tone: 0.03, start: 0.03, segments: [[1000, 0.5, 10], [1500, 0.5, 10, 0.06]]}
+      - {label: "amplitude 0.5 to 0.05", tone: 0.03, start: 0.03, segments: [[1000, 0.5, 10], [1500, 0.05, 10]]}
+plot_axes:
+  freq: "frequency that k stands for\n(cycles per period)"
+  error: "error of k (%)"
+  power: "power of the error x_e\n(dB, tone = 0)"
+  time: "clock periods after the start"

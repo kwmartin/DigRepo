@@ -1,0 +1,48 @@
+# LDI_ADAPT1: one LDI resonator whose k = 2 sin(pi f) follows the frequency f of the input tone; f in cycles per clock period.
+#   LDI_RSNTR6 (Fig. 3 of docs/IIR_Adaptive.pdf with one resonator) -> x_e, x_s -> LDI_CORR (sums over 16 periods) -> LDI_UPDT (new k) -> LDI_RSNTR6
+# The update is the power-normalized one without division (docs/Power_normalized_update_algorithm_for_adaptive_filters-without_divisions.pdf), with sign(x_s)
+# in place of x_s (designer, 2026-12-27). Outputs when k has settled: XFB = the tone, XE = the rest of the input, KCOEF = k*2^20.
+# Range: k from 2^-5 to 0.5 (f from 0.005 to 0.0804). Input: tone amplitude at most about 0.7 of full scale. MU: one bit is 1, MU[2] = 2^-10 (fast),
+# MU[1] = 2^-11, MU[0] = 2^-12 (least noise in k); it may change while running.
+# Start: INITK = 1 for one period, INIT = 1 for that period and at least 4 more; K_ST steady meanwhile. While INIT = 1 the table is loaded with K_ST again
+# and again (LDI_UPDT gives UPD = 1; KM_COEFF_GEN5 makes a pulse every 2 periods). In the first period without INIT the counter is at 15.
+# KM_DVDR4 counts down, so its inverted outputs QN count up: CNT = QN.
+# Model: models/ldi_resonator/ldi_adapt1_model.py. Check: vy models/ldi_resonator/check_ldi_adapt1.py
+block: {name: LDI_ADAPT1, desc: "adaptive LDI resonator: k follows the input tone", circuit: sync}
+inputs:
+  - {name: XIN, width: 24}
+  - {name: MU, width: 3}
+  - {name: K_ST, width: 24}             # start value of k, 24 fraction bits, 2^-5 ... 0.5 - 2^-24
+  - {name: INITK, width: 1}
+  - {name: INIT, width: 1}
+  - {name: CLK, width: 1}
+outputs:
+  - {name: XFB, width: 24}
+  - {name: XE, width: 24}
+  - {name: XS, width: 24}
+  - {name: KCOEF, width: 20}
+cells:
+  BUF20_1X1: {sym: diglib28/sym/BUF20_1X1.sym, model: buf}
+  BUF8_1X1: {sym: diglib28/sym/BUF8_1X1.sym, model: buf}
+  TI_LO: {sym: diglib28/sym/TI_LO.sym, model: tilo}
+  KM_DVDR4: {sym: km_lib/sym/KM_DVDR4.sym, file: ../ported/tst_ldi_rsntr4/km_dvdr4.yml, state: true}
+  LDI_CORR: {sym: km_lib/sym/LDI_CORR.sym, file: ldi_corr.yml, state: true}
+  LDI_UPDT: {sym: km_lib/sym/LDI_UPDT.sym, file: ldi_updt.yml, state: true}
+  LDI_RSNTR6: {sym: km_lib/sym/LDI_RSNTR6.sym, file: ldi_rsntr6.yml, state: true}
+instances:
+  - {name: BUF_0, cell: BUF20_1X1, level: 1, pins: {IN: CLK, OUT: CLKB}}
+  - {name: BUF_I, cell: BUF20_1X1, level: 1, pins: {IN: INIT, OUT: INITB}}
+  - {name: TILO_0, cell: TI_LO, level: 1, pins: {OUT: Z}}
+  - {name: CNTR, cell: KM_DVDR4, level: 0, pins: {INIT: INITB, CLK: CLKB, QP: "CD[3:0]", QN: "CU[3:0]", COUT: CO}}
+  - {name: "BUFC[3:0]", cell: BUF8_1X1, level: 1, pins: {IN: "CU[3:0]", OUT: "CNT[3:0]"}}
+  - {name: CORR, cell: LDI_CORR, level: 2, pins: {XE: "XE[23:0]", XS: "XS[23:0]", CNT: "CNT[3:0]", INIT: INITB, CLK: CLKB, ACCH: "ACCH[23:0]", MEAN: "MEAN[11:0]"}}
+  - {name: UPDT, cell: LDI_UPDT, level: 3, pins: {ACCH: "ACCH[23:0]", MEAN: "MEAN[11:0]", CNT: "CNT[3:0]", MU: "MU[2:0]", K_ST: "K_ST[23:0]", INIT: INITB, CLK: CLKB, KCOEF: "KCOEF[19:0]", UPD: UPD}}
+  - {name: RSN, cell: LDI_RSNTR6, level: 5, pins: {XIN: "XIN[23:0]", KCOEF: "KCOEF[19:0]", O0_ST: "24{Z}", O1_ST: "24{Z}", UPD: UPD, INITK: INITK, INIT: INITB, CLK: CLKB, XFB: "XFB[23:0]", XE: "XE[23:0]", XS: "XS[23:0]"}}
+# Bench: k starts at 2 sin(pi 0.045). The input is a tone at 0.0156 cycles per period, amplitude 0.5; then the tone moves to 0.03; then its amplitude falls
+# to 0.05 and MU changes from 2^-10 to 2^-12. KCOEF should go to 2^20 * 2 sin(pi 0.0156) = 102738, then to 197359 and stay there.
+bench: {name: TST_LDI_ADAPT1, protocol: clocked, init: [INITK, INIT], analog: [XFB, XE, XS],
+        fixed: {K_ST: 0x482434},
+        preamble: [{INIT: 1, MU: 4}, {INIT: 1, MU: 4}, {INIT: 1, MU: 4}, {INIT: 1, MU: 4}],
+        segments: [{periods: 900, set: {MU: 4}, sine: {XIN: [0.5, 0.0156]}},
+                   {periods: 900, set: {MU: 4}, sine: {XIN: [0.5, 0.03]}},
+                   {periods: 600, set: {MU: 1}, sine: {XIN: [0.05, 0.03]}}]}

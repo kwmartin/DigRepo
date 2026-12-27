@@ -1,0 +1,11 @@
+# Stimulus for LDI_RSNTR6 (dsp/ldi/ldi_rsntr6.yml): its impulse response, the same as in ldi_rsntr5_sim.yaml. Format: docs/sim_struct.md section 2.
+# Period 0 clears the coefficient table, UPD in period 1 loads it (in use from period 3); INIT holds the registers at 0 until then.
+# The pulse, XIN = 2^22, is in period 21.
+save: [XFB, XE, XS]
+periods: 4117
+fixed: {XIN: 0, KCOEF: 102902, O0_ST: 0, O1_ST: 0, UPD: 0, INITK: 0, INIT: 0, CLK: 0}
+init: {INITK: 1, INIT: 1}
+events:
+  - {at: 1, set: {UPD: 1, INIT: 1}}
+  - {at: 2, set: {INIT: 1}}
+  - {at: 21, set: {XIN: 4194304}}

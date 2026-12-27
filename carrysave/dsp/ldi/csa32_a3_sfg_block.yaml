@@ -1,0 +1,59 @@
+# Signal-flow graph of CSA32_A3, view "block", made from dsp/ldi/csa32_a3.yml by tools/struct_sfg.py.
+# `coeffs` and `figure` are rewritten at each run: do not edit them. `names` (which gain has which name) and `edits` are yours and are kept.
+netlist: dsp/ldi/csa32_a3.yml
+coeffs: {}
+view: block
+left: {}
+figure:
+  grid: 0.25
+  out: out/figures/csa32_a3_sfg_block
+  nodes:
+    XOR_31_0:
+      type: block
+      at: [17.0, 5.0]
+      size: [14, 8]
+      label: EXOR_3X1 ×32
+      label_at: [17.0, 2]
+      style: cells
+      name: XOR[31:0]
+      ports: {A_0: [left, 4, A], B_0: [left, 6, B], C_0: [left, 8, C], OUT_0: [right, 4, OUT, 'SUM[31:0]']}
+      expr: {OUT_0: ''}
+    MAJ_31_0:
+      type: block
+      at: [17.0, 15.0]
+      size: [14, 8]
+      label: AB_AC_BC ×32
+      label_at: [17.0, 12]
+      style: cells
+      name: MAJ[31:0]
+      ports: {A_0: [left, 14, A], B_0: [left, 16, B], C_0: [left, 18, C], OUT_0: [right, 14, OUT]}
+      expr: {OUT_0: ''}
+    In_A: {type: input, at: [2.0, 4], label: 'A[31:0]', style: cells}
+    In_B: {type: input, at: [2.0, 6], label: 'B[31:0]', style: cells}
+    In_C: {type: input, at: [2.0, 8], label: 'C[31:0]', style: cells}
+    Out_SUM_32: {type: output, at: [44.0, 2], label: 'SUM[32]', style: cells, takes: 'SUM[31]'}
+    Out_SUM_0: {type: output, at: [38.0, 4], label: 'SUM[31:0]', style: cells}
+    Out_CRY_1: {type: output, at: [28.0, 14], label: 'CRY[32:1]', style: cells}
+    Out_CRY_0: {type: output, at: [44.0, 6], label: 'CRY[0] = 0', style: cells}
+    Dot1: {type: dot, at: [8.0, 4]}
+    Dot2: {type: dot, at: [6.0, 6]}
+    Dot3: {type: dot, at: [4.0, 8]}
+    Dot4: {type: dot, at: [34.0, 4]}
+  branches:
+  - {from: In_A, to: Dot1}
+  - {from: Dot1, to: MAJ_31_0.A_0, via: [[8.0, 14]]}
+  - {from: Dot1, to: XOR_31_0.A_0}
+  - {from: In_B, to: Dot2}
+  - {from: Dot2, to: MAJ_31_0.B_0, via: [[6.0, 16]]}
+  - {from: Dot2, to: XOR_31_0.B_0}
+  - {from: In_C, to: Dot3}
+  - {from: Dot3, to: MAJ_31_0.C_0, via: [[4.0, 18]]}
+  - {from: Dot3, to: XOR_31_0.C_0}
+  - {from: XOR_31_0.OUT_0, to: Dot4}
+  - {from: Dot4, to: Out_SUM_32, via: [[34.0, 2]]}
+  - {from: Dot4, to: Out_SUM_0}
+  - {from: MAJ_31_0.OUT_0, to: Out_CRY_1}
+  notes:
+  - {at: [0, 22], lines: [CSA32_A3, 'Not drawn: 1 buffers.']}
+  doc_png: docs/figures/csa32_a3_sfg_block.png
+edits: {}

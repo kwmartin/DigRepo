@@ -43,10 +43,10 @@ def sym_box(rel):
 def label_rects(lines, dx, dy):
   out = []
   for l in lines:
-    c = re.match(r'C \{\S*(lab_pin2?)\.sym\} (\S+) (\S+) 0 (\d) .*lab=([^ }]+)', l)
+    c = re.match(r'C \{\S*(lab1?_pin2?)\.sym\} (\S+) (\S+) 0 (\d) .*lab=([^ }]+)', l)
     if c:
       lx, ly = float(c.group(2)) + dx, float(c.group(3)) + dy
-      tw = text_w(c.group(5), 0.33 if c.group(1) == 'lab_pin' else 0.2)
+      tw = text_w(c.group(5), 0.2 if c.group(1) == 'lab_pin2' else 0.33)
       out.append((lx + 7.5, ly - 10, lx + 7.5 + tw, ly + 6) if c.group(4) == '1' else (lx - 7.5 - tw, ly - 10, lx - 7.5, ly + 6))
   return out
 
@@ -56,12 +56,12 @@ class Sch:
     self.head, self.inst, self.fixed, cur = [], {}, [], None
     for l in Path(path).read_text().split('\n'):
       c = re.match(r'C \{(\S+)\} (\S+) (\S+) \S+ \S+ \{.*?name=([^ }]+)', l)
-      if c and not re.search(r'lab_(pin2?|wire)', c.group(1)):
+      if c and not re.search(r'lab1?_(pin2?|wire)', c.group(1)):
         if re.search(r'(title|ipin|opin)\.sym', c.group(1)):
           cur = None; self.fixed.append(l); continue
         cur = c.group(4)
         self.inst[cur] = dict(sym=c.group(1), x=float(c.group(2)), y=float(c.group(3)), lines=[l], box=sym_box(c.group(1)))
-      elif cur and (l.startswith('N ') or (c and 'lab_' in c.group(1))):
+      elif cur and (l.startswith('N ') or (c and re.search(r'lab1?_', c.group(1)))):
         self.inst[cur]['lines'].append(l)
       elif not self.inst and not l.startswith(('N ', 'C ')):
         self.head.append(l)

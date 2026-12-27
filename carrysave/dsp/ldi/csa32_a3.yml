@@ -1,0 +1,20 @@
+# CSA32_A3: 32-bit carry-save row, A + B + C = SUM + CRY. Built as CSA16_A3 (dsp/km_signed/csa16_a3.yml), only wider; the library's widest row is CSA28_A3.
+# Needed by the shared multiplier of LDI_UPDT, whose sums have up to 29 bits. SUM[32] is a buffered copy of SUM[31]; CRY[32] is the carry out of column 31.
+block: {name: CSA32_A3, desc: "32-bit carry-save adder row, A + B + C = SUM + CRY"}
+inputs:
+  - {name: A, width: 32}
+  - {name: B, width: 32}
+  - {name: C, width: 32}
+outputs:
+  - {name: SUM, width: 33}
+  - {name: CRY, width: 33}
+cells:
+  EXOR_3X1: {sym: cstmdig28/sym/EXOR_3X1.sym, model: xor3}
+  AB_AC_BC: {sym: cstmdig28/sym/AB_AC_BC.sym, model: maj3}
+  TI_LO:    {sym: diglib28/sym/TI_LO.sym, model: tilo}
+  BUF4_1X1: {sym: diglib28/sym/BUF4_1X1.sym, model: buf}
+instances:
+  - {name: "XOR[31:0]", cell: EXOR_3X1, level: 1, pins: {A: "A[31:0]", B: "B[31:0]", C: "C[31:0]", OUT: "SUM[31:0]"}, note: "sum bits"}
+  - {name: "MAJ[31:0]", cell: AB_AC_BC, level: 1, pins: {A: "A[31:0]", B: "B[31:0]", C: "C[31:0]", OUT: "CRY[32:1]"}, note: "carry bits, one column left"}
+  - {name: TILO_0, cell: TI_LO, level: 0, pins: {OUT: "CRY[0]"}, note: "CRY[0] = 0"}
+  - {name: BUF_1, cell: BUF4_1X1, level: 2, pins: {IN: "SUM[31]", OUT: "SUM[32]"}, note: "sign copy"}

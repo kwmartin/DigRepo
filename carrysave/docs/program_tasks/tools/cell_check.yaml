@@ -1,8 +1,8 @@
 program: tools/cell_check.py
-analyzed: '2026-12-23'
-machine: g22
+analyzed: '2026-12-27'
+machine: g23
 model: sonnet
-source: 388456864de2
+source: debb72a90489
 complete: true
 overview: |-
   Takes a cell name under the std28_lib library, plus an output folder and options. Verilog is a hardware description language.
@@ -15,48 +15,49 @@ overview: |-
 overview_check: a967c88896f6
 lines:
   1: setup
-  40: run
-  49: Report
-  51: Report.__init__
-  54: Report.section
-  57: Report.add
-  65: Report.raw
-  69: cell_paths
-  77: flow_netlist
-  99: file_list
-  114: classify
-  121: balanced
-  131: items
-  145: port_count
-  160: port_counts
-  171: check_ports
-  202: elaborate
-  239: sym_attrs
-  248: check_models
-  276: check_ver_lib
-  287: git_head
-  292: changed_models
-  307: model_text
-  316: sensitivity
-  356: lint
-  398: main
-  444: setup#2
+  42: run
+  51: Report
+  53: Report.__init__
+  56: Report.section
+  59: Report.add
+  67: Report.raw
+  71: cell_paths
+  79: flow_netlist
+  101: file_list
+  118: classify
+  125: balanced
+  135: items
+  149: port_count
+  164: port_counts
+  175: check_ports
+  206: elaborate
+  243: sym_attrs
+  252: check_models
+  280: check_ver_lib
+  291: git_head
+  296: changed_models
+  311: model_text
+  320: sensitivity
+  360: lint
+  402: main
+  448: setup#2
 tasks:
   setup:
-    lines: 1-37
-    hash: 834ce279e906
-    summary: Imports libraries and loads settings, paths, message templates and patterns.
-    check: 0b9de78371f4
+    lines: 1-39
+    hash: 9620e548b9d7
+    summary: Imports modules, loads the configuration, and defines shared paths, patterns and keywords.
+    check: 569ce0fffda0
     text: |-
-      Imports standard modules for arguments, dates, regular expressions (text patterns), running programs, paths and string templates. It also imports yaml, which reads YAML (a settings file format).
-      setTmplt fills the $ placeholders of a template string from a dictionary.
-      CFG holds the settings from cell_check.yaml, which sits next to the script.
-      VP is the verilogParse folder and STD is the std28_lib folder. M holds the report message templates.
-      MODULE_RE matches a whole Verilog module, from "module" to "endmodule", and captures its name.
-      INST_RE matches text shaped like an instance (a used copy of a module): a type, optional parameters, a name and "(".
-      KEYWORDS lists Verilog reserved words, so they are not mistaken for module names.
+      The script imports standard tools: argument reading (argparse), dates, regular expressions (text patterns, "regex"), running other programs (subprocess), system access and paths. It also imports yaml, a library for the YAML settings format, and Template, which fills ${name} placeholders in text.
+      setTmplt is a small function that fills a template from a dictionary.
+      It adds the neighbouring lib folder to the end of Python's module search path. It is added last because verilogParse has modules with the same names.
+      From copy_folders it imports load_cfg and xschem_rc. load_cfg reads the .yaml file that has the script's name, giving CFG.
+      CFG supplies VP (the verilogParse path), STD (the std28_lib path) and M (message templates). main uses STD and M.
+      MODULE_RE is a regex that matches a whole Verilog module, from "module" to "endmodule".
+      INST_RE is a regex that matches what looks like an instance (one use of a module inside another): a type name, optional #(...) settings, an instance name and "(".
+      KEYWORDS lists Verilog reserved words, so main can drop false instance matches.
   run:
-    lines: 40-46
+    lines: 42-48
     hash: aa5af6b9c501
     summary: Runs an external command and returns its exit code and output.
     check: be818c7e66c5
@@ -66,7 +67,7 @@ tasks:
       It returns the exit code and the normal output followed by the error output.
       If the tool cannot be started or takes too long, it returns -1 and the error message. The caller then gets a result instead of a crash.
   Report:
-    lines: 49-66
+    lines: 51-68
     hash: 256c78920ca0
     summary: Collects the report text and counts findings by severity.
     check: e372caf58dc3
@@ -75,20 +76,20 @@ tasks:
       The attribute text is the report so far. The attribute n counts findings for each severity.
       section starts a new titled section. add records one finding and updates the count. raw appends plain text.
   Report.__init__:
-    lines: 51-52
+    lines: 53-54
     hash: 85fe2e5656af
     summary: Starts an empty report with zero counts.
     check: f09ae5e4dff8
     text: Sets text to an empty string. Sets the counts for error, check and info to 0.
   Report.section:
-    lines: 54-55
+    lines: 56-57
     hash: 3b18a3e87ff9
     summary: Adds a section heading to the report.
     check: b73362e45ea4
     text: Takes a section key. It looks up that key's title in the settings, fills the section template with it,
       and appends the result to the text.
   Report.add:
-    lines: 57-63
+    lines: 59-65
     hash: 3cca3aae1674
     summary: Records one finding and counts it.
     check: 13010446ddbb
@@ -98,13 +99,13 @@ tasks:
       It appends the message, labelled with the check code and severity, using the finding template.
       If a location is given, it appends it. If a source line is given, it appends it trimmed of outer spaces and cut to 200 characters.
   Report.raw:
-    lines: 65-66
+    lines: 67-68
     hash: c851dc39c47a
     summary: Appends text to the report unchanged.
     check: 5165022f340b
     text: Takes a string and adds it to the end of the report text. No count changes.
   cell_paths:
-    lines: 69-74
+    lines: 71-76
     hash: f4f7b972d911
     summary: Turns a cell argument into its name and schematic file path.
     check: f09cb7e1ae6c
@@ -114,7 +115,7 @@ tasks:
       The library is the parent folder. If that folder is called sch, the library is one level higher.
       It returns the name and the path std28_lib/<lib>/sch/<NAME>.sch. A schematic is the drawn circuit file.
   flow_netlist:
-    lines: 77-96
+    lines: 79-98
     hash: 468766ca0daa
     summary: Applies the design flow's fix-ups to a netlist, in the flow's order.
     check: be85b9f3787c
@@ -127,18 +128,20 @@ tasks:
       It then rewrites grouped signals in braces: first pairs on two 1-bit ports, then other groups, line by line.
       Last, it fixes reversed part selects (bit ranges of a signal). It returns the new text.
   file_list:
-    lines: 99-111
-    hash: 84328943c3b7
-    summary: Writes the file list that tells iverilog what to read.
-    check: 0ae027051f59
+    lines: 101-115
+    hash: 945b71e44f01
+    summary: Writes the file list that tells iverilog what to compile.
+    check: 90ce8221a2be
     text: |-
-      Takes the netlist path and an optional replacement for the diglib28_vl.v library file.
-      It copies the netlist to <name>_tb.v, because the flow's template expects that file name first.
-      It fills the flow's template inCmd with folders and the base name, using the flow's glbls settings.
-      If diglib is given, the line that loads diglib28_vl.v is pointed at that file instead. This is for testing with planted errors.
-      It writes the result to a file named in_files beside the netlist and returns its path.
+      Inputs are the netlist path and an optional diglib file, which replaces the standard library file diglib28_vl.v.
+      It imports glbls, makeTB and the template inCmd from the design flow, so the list matches what the flow uses.
+      It copies the netlist to a file named <netlist name>_tb.v in the same folder, because the template's first line names that file.
+      It fills inCmd with the folders, the project and library paths, extra Verilog from makeTB and the netlist's base name.
+      If diglib is given, it swaps the "-l" entry for std28_lib's diglib28_vl.v with the full path of the given file.
+      It writes the result to a file called in_files beside the netlist and returns that path.
+      This file is the input for iverilog's -c option, which reads a list of files and settings.
   classify:
-    lines: 114-118
+    lines: 118-122
     hash: cbe57803cb04
     summary: Assigns a check code to a compiler message.
     check: da08c7b15f2b
@@ -146,7 +149,7 @@ tasks:
       Takes a message. It tries the patterns from the settings in order.
       It returns the check code of the first pattern found in the message. If none matches, it returns C3.
   balanced:
-    lines: 121-128
+    lines: 125-132
     hash: 33e5e710cd53
     summary: Extracts the contents of a bracketed group.
     check: eefb7e3d956a
@@ -156,7 +159,7 @@ tasks:
       When the count returns to 0, it returns the text inside and the position just after the closing parenthesis.
       If the group never closes, it returns the rest of the text and the text's length.
   items:
-    lines: 131-142
+    lines: 135-146
     hash: 216ed63b3ca0
     summary: Splits a list at its top-level commas.
     check: 502944deafa1
@@ -166,7 +169,7 @@ tasks:
       A comma splits only at depth 0, so commas inside brackets stay.
       It returns the pieces trimmed of spaces, leaving out empty ones.
   port_count:
-    lines: 145-157
+    lines: 149-161
     hash: 131b95265a56
     summary: Counts the ports in a module's header.
     check: 43c54d23971b
@@ -177,7 +180,7 @@ tasks:
       It looks for the next "(". If there is none, or other text comes before it, the count is 0.
       Otherwise it takes the bracketed group, splits it at top-level commas and returns the number of pieces.
   port_counts:
-    lines: 160-168
+    lines: 164-172
     hash: 601158ae963d
     summary: Builds a table of port counts for known modules.
     check: 83f52db919d0
@@ -187,7 +190,7 @@ tasks:
       Then it does the same for the netlist's own modules. These overwrite earlier entries, as happens in the flow.
       It returns a dictionary from module name to port count. The ver_lib files are not read here.
   check_ports:
-    lines: 171-199
+    lines: 175-203
     hash: 2803f478a9a3
     summary: Reports instances with the wrong number of positional connections.
     check: 5f5f41e5a2f6
@@ -201,7 +204,7 @@ tasks:
       If the expected count is known and differs, it adds a C1 error with the netlist line number and line.
       It returns the number of mismatches.
   elaborate:
-    lines: 202-236
+    lines: 206-240
     hash: 93eb66f6e02a
     summary: Compiles the design with iverilog and turns messages into findings.
     check: d347c971f461
@@ -215,7 +218,7 @@ tasks:
       The netlist source line is attached when the message points at the netlist or its _tb.v copy.
       If iverilog failed but the report holds no error so far, it adds a C3 error with the last output line.
   sym_attrs:
-    lines: 239-245
+    lines: 243-249
     hash: '791793412185'
     summary: Reads three properties from a symbol file.
     check: a8cd524100af
@@ -225,7 +228,7 @@ tasks:
       It also returns whether the symbol is marked verilog_primitive=true, meaning a basic element.
       The third value is the schematic attribute, or None.
   check_models:
-    lines: 248-273
+    lines: 252-277
     hash: c7985af4a3ec
     summary: Reports instances whose MODEL differs from the symbol's default.
     check: 361061d3e612
@@ -238,7 +241,7 @@ tasks:
       If the symbol is not primitive and has its own schematic, the function checks that one too (recursion).
       At the end of the first call, if the section holds no C1 finding, it writes "none".
   check_ver_lib:
-    lines: 276-284
+    lines: 280-288
     hash: 9a9a4989b35c
     summary: Lists netlist sub-modules that have no file in ver_lib.
     check: 31eb68407c02
@@ -248,16 +251,18 @@ tasks:
       It keeps those, other than the top, with no file verilogParse/ver_lib/<name>.v.
       Each is added as a C2 info finding. If there are none, it writes "none".
   git_head:
-    lines: 287-289
-    hash: 2c86335a8792
-    summary: Returns a file's text as last committed in git.
-    check: aa3bf36a1b37
+    lines: 291-293
+    hash: dad40d3ed18f
+    summary: Returns a file's text as it was in the last commit.
+    check: e29240d58439
     text: |-
-      Takes a repository folder and a file path relative to it. Git is a version control system, and HEAD is its current commit.
-      It asks git to show that file at HEAD.
-      It returns the output on success, or an empty string if the command fails, for example for a new file.
+      Inputs are a repository folder (a repository is a folder tracked by git, a version control tool) and a file path relative to it.
+      It runs "git show HEAD:./path". HEAD means the latest commit, which is a saved version.
+      The "./" makes the path relative to the given folder, which may sit inside a larger repository.
+      It returns the file text if git succeeds, and an empty string otherwise.
+      changed_models uses it to compare current model text with the committed text.
   changed_models:
-    lines: 292-304
+    lines: 296-308
     hash: a1b44c706b58
     summary: Finds models used by the cell whose text differs from the last commit.
     check: 2341b223dda7
@@ -270,7 +275,7 @@ tasks:
       If that file exists and differs from its committed version, the whole file text is kept.
       The result tells the lint step which models were changed.
   model_text:
-    lines: 307-313
+    lines: 311-317
     hash: 5d80b9b0d840
     summary: Returns the source text of one model, or None.
     check: 7bbafef4a8b9
@@ -279,7 +284,7 @@ tasks:
       It searches the std28_lib model files listed in the settings, in order, and returns the first module with that name.
       If none matches, it returns the whole text of the module's file in ver_lib. If there is no such file, it returns None.
   sensitivity:
-    lines: 316-353
+    lines: 320-357
     hash: dd6b74ddaeba
     summary: Reports signals read in an always block but missing from its list.
     check: c50dd7db6c63
@@ -293,7 +298,7 @@ tasks:
       Names the block itself assigns, listed signals and keywords (reserved words) are subtracted.
       Output: a list of (line number, sensitivity list, missing names). This is a heuristic (a rule of thumb on the text), not a full Verilog parser.
   lint:
-    lines: 356-395
+    lines: 360-399
     hash: a6bdab21306a
     summary: Lints each model with verilator and adds findings to the report.
     check: 0c5236fd2a60
@@ -307,22 +312,22 @@ tasks:
       It then runs `sensitivity` on the file and adds each result as a C4 check.
       A model with no findings gets an "ok" note.
   main:
-    lines: 398-441
-    hash: 4e3ca7c37865
-    summary: Runs all checks on one cell, writes the report and exits.
-    check: 864d135e6bd8
+    lines: 402-445
+    hash: 54823f2a12bb
+    summary: Reads the options, runs all checks, writes the report and exits.
+    check: 20386ffa7617
     text: |-
-      It reads the command line: the cell, a required output folder, and optionally a ready netlist, a replacement diglib file, and models to lint.
-      It finds the cell's name and schematic (circuit drawing) file, and creates the output folder.
-      The netlist is read from the given file, or made by running xschem (the schematic editor). If xschem writes no file, the program stops with a message.
-      The design flow's fix-ups are applied, and the result is saved as `<name>_flow.v`.
-      It then compiles the design with iverilog, compares MODEL attributes, and lists sub-modules missing from ver_lib.
-      The used models are the instantiated module names that are not keywords and not defined in the netlist itself.
-      The models to lint are those named by `--lint`. Otherwise, with `--diglib`, they are the used models in that file that differ from the current ones. Otherwise they are the changed models.
-      After linting, it joins a header, the findings and a summary, saves them as `cell_check.txt`, and prints them.
-      The exit code is 1 if there is any error or check, else 0. Info findings do not affect it.
+      It reads the cell name, the required output folder, and the optional netlist, diglib and lint options. It finds the cell's name and schematic (the circuit drawing file), creates the folder and starts an empty Report.
+      The raw netlist comes from the given file. Otherwise it runs xschem, the schematic editor, to produce it, and stops with a message if no file appears.
+      It applies the flow's fix-ups, saves the result as <name>_flow.v, and prepares the report header.
+      It then compiles with iverilog (elaborate), checks MODEL attributes (check_models) and looks for missing ver_lib files (check_ver_lib).
+      "used" is the set of instantiated module types, minus keywords and modules defined in the netlist itself.
+      The models to lint are chosen in this order. With --lint, the named ones are taken. With --diglib, they are the used modules in that file whose text differs from model_text's version. Otherwise changed_models picks those that differ from the last commit.
+      It lints them with verilator, a Verilog checking tool.
+      The exit code is 1 if there are any errors or checks, else 0. Information findings do not count.
+      The header, findings and summary are written to cell_check.txt, printed, and the program exits with that code.
   setup#2:
-    lines: 444-445
+    lines: 448-449
     hash: ca1d766e1f08
     summary: Runs `main` when the file is executed as a script.
     check: 6c245ad99a79

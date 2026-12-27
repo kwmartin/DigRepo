@@ -37,7 +37,9 @@ carrysave:
   # dsp/ported/<bench>/ and copies it here): CarrySave's own tools read the copy by a
   # CarrySave-relative path (tools/cordic24_check.yaml, the tp_run.py commands in
   # developments.yml), and it is 652 KB. Removing the duplicate is a CarrySave source change.
-  exclude: ['*.sch', '*.log', '* *', 'docs/sch_review/*']
+  # The two papers (2026-12-27, designer): IEEE has the copyright, and DigRepo is public.
+  exclude: ['*.sch', '*.log', '* *', 'docs/sch_review/*', 'docs/IIR_Adaptive.pdf',
+            'docs/Power_normalized_update_algorithm_for_adaptive_filters-without_divisions.pdf']
   files: [booth_mult.py, carry_save.py, cla_char.py, cla_char.yaml, CLAUDE.md, cost_designs.yaml,
           cost_eval.py, cost_gen.py, cost_gen.yaml, cost_metrics.yaml, cost_report.yaml,
           csacc_mult.py, csa_mult.py, developments.yml, dsp_sim.py, km_coeff_mult4.py,

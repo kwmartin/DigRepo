@@ -1,0 +1,67 @@
+# LDI_CORR: the correlator of the adaptive resonator LDI_ADAPT1. Over 16 periods it sums
+#   ACC <- ACC + sign(x_s)*x_e   and   SIZE <- SIZE + |x_s|      (top 20 bits of x_e and x_s; sign(0) = +1; |x| of a negative x is NOT x, 1 LSB less)
+# CNT counts the periods, 0 to 15. In period 0 the sums of the last 16 periods are complete: ACCH takes ACC and holds it for the next 16; MEAN = SIZE/16, 12
+# fraction bits, is right in period 0 only, when LDI_UPDT reads it. The new sums start in the same period.
+# ACC wraps around only if all 16 values of x_e are the most negative number, -1.0.
+# Model: class Correlator in models/ldi_resonator/ldi_adapt1_model.py. Check: vy models/ldi_resonator/check_ldi_updt.py
+block: {name: LDI_CORR, desc: "sums sign(x_s)*x_e and |x_s| over 16 periods", circuit: sync}
+inputs:
+  - {name: XE, width: 24}
+  - {name: XS, width: 24}
+  - {name: CNT, width: 4}
+  - {name: INIT, width: 1}
+  - {name: CLK, width: 1}
+outputs:
+  - {name: ACCH, width: 24}             # sum of the last complete 16 periods, 19 fraction bits
+  - {name: MEAN, width: 12}             # mean of |x_s| over them, 12 fraction bits, in period 0
+cells:
+  BUF20_1X1: {sym: diglib28/sym/BUF20_1X1.sym, model: buf}
+  BUF8_1X1: {sym: diglib28/sym/BUF8_1X1.sym, model: buf}
+  TI_LO: {sym: diglib28/sym/TI_LO.sym, model: tilo}
+  INV4_1X1: {sym: diglib28/sym/INV4_1X1.sym, model: inv}
+  BUF4_1X1: {sym: diglib28/sym/BUF4_1X1.sym, model: buf}
+  EXOR1_2X1: {sym: diglib28/sym/EXOR1_2X1.sym, model: xor2}
+  AND2_2X1: {sym: diglib28/sym/AND2_2X1.sym, model: lut, inputs: [A, B], table: {OUT: 8}}
+  AND2_4X1: {sym: diglib28/sym/AND2_4X1.sym, model: lut, inputs: [A, B, C, D], table: {OUT: 32768}}
+  KM_MXB4_3X1: {sym: km_lib/sym/KM_MXB4_3X1.sym, model: lut, inputs: [SN, A, B], table: {OUT: 228}}     # OUT = SN ? B : A
+  CLA24: {sym: km_lib/sym/CLA24.sym, model: cla}
+  KM_REGS24: {sym: km_lib/sym/KM_REGS24.sym, model: regs, state: true}
+instances:
+  - {name: BUF_0, cell: BUF20_1X1, level: 1, pins: {IN: CLK, OUT: CLKB}}
+  - {name: "BUFIN[2:0]", cell: BUF20_1X1, level: 1, pins: {IN: INIT, OUT: "INB[2:0]"}}
+  - {name: TILO_0, cell: TI_LO, level: 1, pins: {OUT: Z}}
+  # S0 = 1 in period 0
+  - {name: "INVC[3:0]", cell: INV4_1X1, level: 1, pins: {IN: "CNT[3:0]", OUT: "CN[3:0]"}}
+  - {name: AND_0, cell: AND2_4X1, level: 2, pins: {A: "CN[0]", B: "CN[1]", C: "CN[2]", D: "CN[3]", OUT: S0}}
+  - {name: INVS, cell: INV4_1X1, level: 3, pins: {IN: S0, OUT: S0N}}
+  - {name: "BUFS[1:0]", cell: BUF20_1X1, level: 4, pins: {IN: S0N, OUT: "NS0[1:0]"}}               # keep the old sum
+  - {name: BUFL, cell: BUF20_1X1, level: 3, pins: {IN: S0, OUT: S0B}}
+  # sign of x_s; e = x_e or NOT x_e, m = |x_s|
+  - {name: "BUFN[1:0]", cell: BUF20_1X1, level: 1, pins: {IN: "XS[23]", OUT: "NEG[1:0]"}}
+  - {name: "XORE[19:0]", cell: EXOR1_2X1, level: 2, pins: {A: "XE[23:4]", B: "NEG[0]", OUT: "E[19:0]"}}
+  - {name: "XORS[18:0]", cell: EXOR1_2X1, level: 2, pins: {A: "XS[22:4]", B: "NEG[1]", OUT: "M[18:0]"}}
+  - {name: "BUFX[19:0]", cell: BUF4_1X1, level: 3, pins: {IN: "E[19:0]", OUT: "EB[19:0]"}}
+  - {name: "BUFY[18:0]", cell: BUF4_1X1, level: 3, pins: {IN: "M[18:0]", OUT: "MB[18:0]"}}
+  # ACC
+  - {name: "ANDA[23:0]", cell: AND2_2X1, level: 4, pins: {A: "ACC[23:0]", B: "NS0[0]", OUT: "AG[23:0]"}}
+  - {name: BUFE, cell: BUF20_1X1, level: 4, pins: {IN: "EB[19]", OUT: ESG}}
+  - {name: CPAA, cell: CLA24, level: 5, pins: {A: "AG[23:0]", B: "{4{ESG}, ESG, EB[18:0]}", CI: "NEG[0]", CO: COA, G: GA, P: PA, S: "AS[23:0]"}}
+  - {name: RA, cell: KM_REGS24, level: 0, pins: {CLK: CLKB, INIT: "INB[0]", IN_: "AS[23:0]", QN: "ACCN[23:0]", QP: "ACC[23:0]", SET_: "24{Z}"}}
+  # SIZE
+  - {name: "ANDS[23:0]", cell: AND2_2X1, level: 4, pins: {A: "SIZE[23:0]", B: "NS0[1]", OUT: "SG[23:0]"}}
+  - {name: CPAS, cell: CLA24, level: 5, pins: {A: "SG[23:0]", B: "{5{Z}, MB[18:0]}", CI: Z, CO: COS, G: GS, P: PS, S: "SS[23:0]"}}
+  - {name: RS, cell: KM_REGS24, level: 0, pins: {CLK: CLKB, INIT: "INB[1]", IN_: "SS[23:0]", QN: "SIZEN[23:0]", QP: "SIZE[23:0]", SET_: "24{Z}"}}
+  - {name: "BUFM[11:0]", cell: BUF8_1X1, level: 1, pins: {IN: "SIZE[22:11]", OUT: "MEAN[11:0]"}}
+  # ACCH: takes ACC in period 0
+  - {name: "MXH[23:0]", cell: KM_MXB4_3X1, level: 4, pins: {SN: S0B, A: "AH[23:0]", B: "ACC[23:0]", OUT: "AHD[23:0]"}}
+  - {name: RH, cell: KM_REGS24, level: 0, pins: {CLK: CLKB, INIT: "INB[2]", IN_: "AHD[23:0]", QN: "AHN[23:0]", QP: "AH[23:0]", SET_: "24{Z}"}}
+  - {name: "BUFH[23:0]", cell: BUF8_1X1, level: 1, pins: {IN: "AH[23:0]", OUT: "ACCH[23:0]"}}
+# Bench: CNT is 15 while INIT is 1, then counts 0 to 15 over and over. x_e and x_s: sines in phase, random numbers from very small to full range, then the
+# largest x_e with a full-range sine as x_s, which gives the largest sums.
+bench: {name: TST_LDI_CORR, protocol: clocked, init: INIT, analog: [ACCH],
+        preamble: [{INIT: 1, CNT: 15}],
+        segments: [{periods: 320, count: [CNT], sine: {XE: [0.05, 0.0156], XS: [0.5, 0.0156]}},
+                   {periods: 160, count: [CNT], random: {XE: 0.000005, XS: 0.000005}},
+                   {periods: 320, count: [CNT], random: {XE: 0.016, XS: 0.016}},
+                   {periods: 640, count: [CNT], random: {XE: 1, XS: 1}},
+                   {periods: 160, count: [CNT], sine: {XE: [0.9999999, 0], XS: [0.9999999, 0.0078125]}}]}

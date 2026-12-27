@@ -314,6 +314,19 @@ programs:
       HwRecord.orbit: Records ORing a bit into a carry value.
       HwRecord.booth_enc: Records a Booth encoder and wraps its digit.
       HwRecord.booth_sel: Records a Booth selector that produces one row.
+  lib/julia_struct.py:
+    analyzed: '2026-12-27'
+    machine: g23
+    source: b3312f1644ff
+    tasks: 7/7
+    routines:
+      setup: Imports tools and sets the paths, Julia command and environment used later.
+      structural_ymls: Lists the circuit files in the library that describe a structure.
+      status: Tests whether Julia starts and has every model that Python has.
+      julia_run: Simulates one circuit in Julia and returns the net values per period.
+      check: Compares Python and Julia on random inputs and counts failing runs.
+      main: Reads the command line and runs the status report or the check.
+      setup#2: Starts `main` when the file is run as a program.
   lib/lambda_fncts.py:
     analyzed: '2026-12-26'
     machine: g23
@@ -333,22 +346,30 @@ programs:
       show_example: Prints chosen variables of a recorded run, using templates from settings.
       debug: Runs a function in the debugger, stopping at the start of named functions.
   lib/swift_struct.py:
-    analyzed: '2026-12-24'
+    analyzed: '2026-12-27'
     machine: g23
-    source: 0d9e4629604c
-    tasks: 12/12
+    source: 4667955d1fdf
+    tasks: 20/20
     routines:
-      setup: Imports libraries, loads settings and sets paths and caches.
+      setup: Imports libraries, loads the settings and creates shared variables.
+      PortError: Error raised when a requested Julia or Rust port cannot do the job.
       say: Prints a message to the error stream, once per process.
-      mode: Decides between Python, Swift and check mode for a Struct.
+      mode: Decides which simulator a Struct should use.
+      exe: Finds the location of a program to run.
       section_hash: Computes a fingerprint of one section of arch_netlist.py.
-      build: Builds ArchSim if it is missing or out of date.
+      build: Builds the Swift program ArchSim when it is missing or out of date.
       ready: Reports whether Swift can be used, and why not.
-      swift_run: Simulates a Struct in ArchSim and returns values per period.
-      run: 'Chooses how to run a simulation: Swift, check, or Python.'
+      port_files: Lists the source files of a port.
+      port_start: Prepares a port and returns how to start it.
+      port_request: Sends one request file to a port and reports any failure.
+      port_run: Simulates a Struct in the Julia or Rust port.
+      request: Builds the request data that Swift and the ports read.
+      values: Reads a port's output file into one dictionary per period.
+      swift_run: Simulates a Struct with the Swift program ArchSim.
+      run: Runs a Struct simulation with the chosen simulator.
       structural_ymls: Finds the structural netlist files to check by default.
-      check: Compares Python and Swift on random inputs for several netlists.
-      main: 'Handles the command line: status, check, accept, gen.'
+      check: Compares Python with Swift or a port on random inputs.
+      main: Reads the command line and runs `status`, `check`, `accept` or `gen`.
       setup#2: Runs main when the file is executed directly.
   lib/tp_cells.py:
     analyzed: '2026-12-19'
@@ -699,14 +720,14 @@ programs:
       main: 'The main routine: parses arguments, then runs the eight pipeline steps in order.'
       setup#2: 'Entry point: runs main() only when the file is executed directly.'
   tools/arch_run.py:
-    analyzed: '2026-12-23'
-    machine: g22
-    source: bcb542a74087
+    analyzed: '2026-12-27'
+    machine: g23
+    source: e07dbb609a83
     tasks: 27/27
     routines:
-      setup: Imports modules, loads the settings file and defines two small helpers.
+      setup: Describes the script, loads its libraries and settings, and defines a message printer.
       run: Runs an external command and stops the program if it fails.
-      inputs_now: Records change time and size of files that steps 1 and 2 may read.
+      inputs_now: Records change time and size of each file that steps 1 and 2 may read.
       made_now: Fingerprints the files that steps 1 and 2 produce.
       sha: Returns the SHA-256 hash of a file's content.
       Vcd: Builds and writes a VCD waveform file laid out like iVerilog's.
@@ -720,11 +741,11 @@ programs:
       wanted: Makes a test for which nets the `--save` option asks for.
       kept: Reduces the nets and aliases to those that must be saved.
       inner_nets: Recomputes the values of nets inside instances, at all levels.
-      functional: Runs the functional simulation and turns the results into timed changes.
+      functional: Computes signal values without delays and lists every value change with its time.
       timed_events: Converts the Python engine's single-bit changes into multi-bit net values.
       deeper_tree: Prints the power tree as deep as fits a line limit.
       main: Runs the whole simulation flow, from bench name to waveform file.
-      setup#2: Runs `main` when the file is started as a script.
+      setup#2: Starts the program and turns a port failure into exit code 2.
   tools/arch_vcheck.py:
     analyzed: '2026-12-18'
     machine: g22
@@ -774,12 +795,12 @@ programs:
       main: Reads the command options, selects benches and prints their entries.
       setup#2: Runs main() when the file is executed as a script.
   tools/cell_check.py:
-    analyzed: '2026-12-23'
-    machine: g22
-    source: 388456864de2
+    analyzed: '2026-12-27'
+    machine: g23
+    source: debb72a90489
     tasks: 27/27
     routines:
-      setup: Imports libraries and loads settings, paths, message templates and patterns.
+      setup: Imports modules, loads the configuration, and defines shared paths, patterns and keywords.
       run: Runs an external command and returns its exit code and output.
       Report: Collects the report text and counts findings by severity.
       Report.__init__: Starts an empty report with zero counts.
@@ -788,7 +809,7 @@ programs:
       Report.raw: Appends text to the report unchanged.
       cell_paths: Turns a cell argument into its name and schematic file path.
       flow_netlist: Applies the design flow's fix-ups to a netlist, in the flow's order.
-      file_list: Writes the file list that tells iverilog what to read.
+      file_list: Writes the file list that tells iverilog what to compile.
       classify: Assigns a check code to a compiler message.
       balanced: Extracts the contents of a bracketed group.
       items: Splits a list at its top-level commas.
@@ -799,12 +820,12 @@ programs:
       sym_attrs: Reads three properties from a symbol file.
       check_models: Reports instances whose MODEL differs from the symbol's default.
       check_ver_lib: Lists netlist sub-modules that have no file in ver_lib.
-      git_head: Returns a file's text as last committed in git.
+      git_head: Returns a file's text as it was in the last commit.
       changed_models: Finds models used by the cell whose text differs from the last commit.
       model_text: Returns the source text of one model, or None.
       sensitivity: Reports signals read in an always block but missing from its list.
       lint: Lints each model with verilator and adds findings to the report.
-      main: Runs all checks on one cell, writes the report and exits.
+      main: Reads the options, runs all checks, writes the report and exits.
       setup#2: Runs `main` when the file is executed as a script.
   tools/cmp_swift_twoscmplt.py:
     analyzed: '2026-12-23'
@@ -1260,6 +1281,17 @@ programs:
       offset_batch: 'One-off job: renumbers box symbols'' pins from 1..n to 0..n-1.'
       main: 'Entry point: fixes a symbol, its schematic and parents, with checks and revert.'
       setup#4: Runs main when the file is executed, and uses its result as exit code.
+  tools/tc_arch_parity.py:
+    analyzed: '2026-12-27'
+    machine: g23
+    source: 6df6f725af9a
+    tasks: 5/5
+    routines:
+      setup: Imports libraries and sets the paths and gate cell names.
+      structural_ymls: Finds the structural netlist files under the dsp folder.
+      rust_run: Runs the Rust simulator on one netlist and returns its results.
+      check: Compares Python and Rust results for each file and counts bad runs.
+      setup#2: Runs both checks, prints the total and sets the exit status.
   tools/tp_inventory.py:
     analyzed: '2026-12-22'
     machine: g22
