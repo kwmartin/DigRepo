@@ -6,7 +6,7 @@ G {}
 K {type=subcircuit
 format="@spiceprefix@name @pinlist  @symname "
 verilog_format="@MODEL @name ( @pinlist );"
-template="name=X1 spiceprefix=X MODEL=DG_DIFF_BFRE2 circuit=async"
+template="name=X1 spiceprefix=X MODEL=DG_DIFF_BFRE1 circuit=async"
 generic_type="VDD=string VSS=string MODEL=string circuit=string"
 extra="MODEL circuit"
 verilog_netlist=true
