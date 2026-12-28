@@ -1,0 +1,55 @@
+program: lib/fast_yaml.py
+analyzed: '2026-12-28'
+machine: g23
+model: sonnet
+source: 3bfa688ac410
+complete: true
+overview: |-
+  Takes in: YAML text (YAML is a text format for structured data) passed to yaml.safe_load after this module is imported.
+  Does: parses it with libyaml's C loader (a faster parser written in C) when available, otherwise with the Python loader.
+  For a text string of at least 50,000 characters, it also keeps the result on disk and reuses it for the same text.
+  The stored file is a pickle (Python's binary format for saved objects) in out/yaml_cache/.
+  Its name is the text's SHA-256 (a fingerprint computed from the content), so changed text is parsed again.
+  Gives out: the parsed Python data. The cache may be deleted at any time.
+overview_check: b03b123ee4f2
+lines:
+  1: setup
+  14: load
+  30: setup#2
+tasks:
+  setup:
+    lines: 1-11
+    hash: be9442a58bc2
+    summary: Imports modules, sets the cache folder and picks the YAML loader.
+    check: 0d2294e4be2b
+    text: |-
+      The docstring (the description text at the top of the file) states the goal: importing this module makes yaml.safe_load fast everywhere in the process.
+      It says one tool run (Arch Sim + Timing on TST_CORDIC4) spent about half of its Python time parsing YAML.
+      The imports are hashlib (fingerprints), os (process number), pickle (saving Python objects), Path (file paths) and yaml (YAML parsing).
+      CACHE is the folder out/yaml_cache, located one level above the folder that holds this file. The load routine stores results there.
+      _LOADER is yaml.CSafeLoader, the C version of the safe loader (one that builds only plain data). If yaml lacks it, _LOADER is yaml.SafeLoader, the Python version.
+  load:
+    lines: 14-27
+    hash: d242037d75aa
+    summary: Parses YAML text, reusing a saved result for large texts.
+    check: 9f5a6c79af04
+    text: |-
+      Input: text, the YAML to parse. Output: the parsed data.
+      If text is not a string, or is shorter than 50,000 characters, it is parsed directly with _LOADER and returned. Nothing is cached.
+      Otherwise the cache file path f is built from the SHA-256 fingerprint of the text, ending in .pkl.
+      The routine tries to read f and unpickle it (turn the bytes back into objects). If that works, it returns the result without parsing.
+      If reading fails with a file error, an early end of data or an unpickling error, it parses the text with _LOADER. A missing file is one such file error.
+      It then creates the cache folder if needed.
+      It writes the pickled data (protocol 5, a version of the pickle format) to a temporary file. That file's suffix is the process ID (the number of the running program).
+      Finally it renames the temporary file to f and returns the data.
+      The rename happens only once the file is complete, because two processes may write the same entry at once.
+  setup#2:
+    lines: 30-30
+    hash: c16f88384792
+    summary: Replaces yaml.safe_load with the faster load routine.
+    check: c850a5818490
+    text: |-
+      This line runs when the module is imported.
+      It assigns load to the name yaml.safe_load.
+      Later calls to yaml.safe_load anywhere in the process, made through the yaml module, then run load.
+      Callers do not need to change their code.

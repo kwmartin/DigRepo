@@ -552,7 +552,9 @@ class AnalogSubplotWidget(QWidget):
         # buf_x_lo == data_x_lo (t=0), which spawns a worker for every subplot on every
         # _enforce_x_sync call and causes a thread storm that starves the main thread.
         near_right = (self.view_x_hi > self.buf_x_lo + (1.0 - EDGE_TRIGGER) * buf_span
-                      and self.view_x_hi < self.data_x_hi)
+                      and self.buf_x_hi < self.data_x_hi - 0.001 * buf_span)
+        # (the buffer lacks data, wherever the view ends: a view past the end of the run is usual;
+        # 0.001: generate_buffer's last points can be 2 of its 4000 short)
         # Reload only when the buffer itself sits past the data start; if
         # buf_x_lo == data_x_lo the buffer already covers t=0 and there is
         # nothing to reload.  Using view_x_lo > data_x_lo was too strict —

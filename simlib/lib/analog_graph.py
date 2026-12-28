@@ -30,6 +30,16 @@ class AnalogDataPipeline:
             self.data = np.loadtxt(filepath, dtype=np.float64)
         self.valid = self.data is not None and len(self.data) > 0
 
+    # The time span of the whole signal (AnalogSubplotWidget; without it the first buffer's end
+    # was taken for the end of the run).
+    @property
+    def data_t_lo(self) -> float:
+        return 0.0
+
+    @property
+    def data_t_hi(self) -> float:
+        return (len(self.data) - 1) * self.sample_step
+
     def generate_buffer(
         self,
         start_sample:      int,

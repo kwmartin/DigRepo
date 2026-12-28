@@ -2737,7 +2737,10 @@ class MainWindow(QMainWindow):
         try:
             import yaml
             with open(Path(_glbls.data_dir) / 'dat_files.yml') as fh:
-                return (yaml.safe_load(fh) or {}).get('sampling')
+                sampling = (yaml.safe_load(fh) or {}).get('sampling')
+            if sampling:       # YAML reads a number without a decimal point, 9e-10, as text
+                sampling['times_s'] = [float(t) for t in sampling['times_s']]
+            return sampling
         except Exception:
             return None
 

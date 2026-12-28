@@ -234,6 +234,15 @@ programs:
       Gate.unate: Says whether an output follows or inverts an input.
       Gate.dly1: Gives the largest DLY1 delay from an input to an output.
       load_gates: Builds Gate objects for the requested gate names.
+  lib/fast_yaml.py:
+    analyzed: '2026-12-28'
+    machine: g23
+    source: 3bfa688ac410
+    tasks: 3/3
+    routines:
+      setup: Imports modules, sets the cache folder and picks the YAML loader.
+      load: Parses YAML text, reusing a saved result for large texts.
+      setup#2: Replaces yaml.safe_load with the faster load routine.
   lib/glbls.py:
     analyzed: '2026-12-25'
     machine: g23
@@ -372,12 +381,12 @@ programs:
       main: Reads the command line and runs `status`, `check`, `accept` or `gen`.
       setup#2: Runs main when the file is executed directly.
   lib/tp_cells.py:
-    analyzed: '2026-12-19'
+    analyzed: '2026-12-28'
     machine: g23
-    source: 1116eef340db
+    source: 3471761eec18
     tasks: 26/26
     routines:
-      setup: Module docstring, imports, configuration loading and loading SimLib's gate table reader.
+      setup: Loads imports, settings and the SimLib gate table helper.
       MissingData: Error for a cell or transition that the tables do not have.
       Gate: One combinational cell from the gate table.
       Gate.__init__: Builds a Gate from its table entry.
@@ -388,7 +397,7 @@ programs:
       Gate.energy_parts_fJ: Splits a transition's energy into internal and switching parts.
       Gate.energy_fJ: Computes the energy used by one transition at the given loads.
       Flop: Timing, capacitance and leakage data for one flip-flop.
-      Flop.__init__: Collects one flip-flop's data from several table entries.
+      Flop.__init__: Builds one flip-flop's capacitance, leakage, timing and hold data.
       Flop.clock_to_q: Gives the delay from the falling clock edge to an output change.
       Flop.setup_limit: Returns the latest allowed input change relative to the capturing edge.
       Cells: Central access point for all cell data.
@@ -403,6 +412,25 @@ programs:
       wiring_fraction: Reads the wiring fraction from SimLib once and remembers it.
       check: Checks that computed gate delays and energies reproduce the table values at measured loads.
       setup#2: Runs the self-check when the file is executed directly, then prints the counts.
+  lib/tp_expand.py:
+    analyzed: '2026-12-28'
+    machine: g23
+    source: 234dccf6a559
+    tasks: 17/17
+    routines:
+      setup: Imports tools and defines the constant tables used later.
+      Unregistered: Error for a characterized flip-flop that is not registered.
+      Unregistered.__init__: Stores the error message and the flip-flop's name.
+      netlist: Returns a cell's netlist text, running xschem when needed.
+      sym_path: Finds the symbol path of a cell from its name.
+      input_widths: Computes the total transistor gate width on each input pin.
+      _joined: Joins continued netlist lines into single lines.
+      parse: Splits netlist text into top ports, top instances and subcircuits.
+      verilog_module: Gives the Verilog module name of a subcircuit, if it has one.
+      expand: Flattens a cell into gate-table cells and flip-flops.
+      evaluate: Computes every net's value from the given input values.
+      check: Tests the expanded cell against a reference model on random inputs.
+      setup#2: Runs the check when the file is started as a script.
   lib/tp_netlist.py:
     analyzed: '2026-12-17'
     machine: g22
@@ -1000,6 +1028,19 @@ programs:
       digital: Decides whether the cell is digital, and says why.
       main: Runs the whole fix, from command line to checked symbol.
       setup#2: Starts the program when the file is run directly.
+  tools/gate_luts.py:
+    analyzed: '2026-12-28'
+    machine: g23
+    source: 3c7ac3902b9d
+    tasks: 7/7
+    routines:
+      setup: Imports libraries and project helpers, and loads the program's settings.
+      module_source: Finds the Verilog file that iVerilog would take a module from.
+      sym_pins: Lists a gate's signal pins and their directions from its symbol file.
+      truth_table: Simulates every input combination of a gate and collects its output tables.
+      lookup: Returns a gate's truth table from the cache, recomputing it when needed.
+      main: Reads the command line and prints each requested gate's truth table.
+      setup#2: Runs `main` when the file is run as a script.
   tools/km_inc/cell_sta.py:
     analyzed: '2026-12-22'
     machine: g22
@@ -1104,21 +1145,21 @@ programs:
       main: Reads the options, runs the simulation, then plots the result.
       setup#2: Calls `main` when the file is run as a script.
   tools/port_bench.py:
-    analyzed: '2026-12-23'
-    machine: g22
-    source: a4a0ac061e34
+    analyzed: '2026-12-28'
+    machine: g23
+    source: 22dba0f89116
     tasks: 26/26
     routines:
-      setup: Imports libraries and project modules, and loads the settings file.
+      setup: Loads libraries, project modules, a template helper and the configuration for porting.
       module_text: Finds the file and text that define a Verilog module.
       instances: Lists the module types instantiated inside a module.
-      net_check: Reports nets with several drivers, or with readers but no driver.
+      net_check: Reports nets with conflicting drivers, and nets that are read but never driven.
       schematic_of: Finds the schematic file path recorded for a module.
       word_model: Picks the word model configured for a module name.
       gate_files_text: Joins a gate file's text with the text of all its sub-cell files.
       builtin: Gives the built-in model for a module name, if any.
       is_moore: Tests whether a cell's outputs avoid depending directly on its inputs.
-      async_inputs: Finds the inputs that reach asynchronous load or clear pins.
+      async_inputs: Finds a circuit's inputs that reach asynchronous load or clear pins.
       lut_of: Looks up a gate's truth table.
       Porter: Builds the structural files for one bench and certifies word models.
       Porter.__init__: Sets up paths, empty records and earlier certification results.

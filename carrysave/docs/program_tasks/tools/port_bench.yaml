@@ -1,8 +1,8 @@
 program: tools/port_bench.py
-analyzed: '2026-12-23'
-machine: g22
+analyzed: '2026-12-28'
+machine: g23
 model: sonnet
-source: a4a0ac061e34
+source: 22dba0f89116
 complete: true
 overview: |-
   The program takes a bench name and optional flags. A bench is a test circuit with its input pattern, simulated in iVerilog (a Verilog simulator).
@@ -14,48 +14,47 @@ overview: |-
 overview_check: 64af400cb578
 lines:
   1: setup
-  42: module_text
-  52: instances
-  59: net_check
-  99: schematic_of
-  104: word_model
-  108: gate_files_text
-  120: builtin
-  124: is_moore
-  139: async_inputs
-  165: lut_of
-  173: Porter
-  174: Porter.__init__
-  182: Porter.build
-  213: Porter.certify
-  252: read_vcd
-  281: value_at
-  289: other_stimulus
-  322: stop
-  328: main
-  329: main/1
-  346: main/2
-  375: main/3
-  387: main/4
-  419: main/5
-  452: setup#2
+  43: module_text
+  53: instances
+  60: net_check
+  103: schematic_of
+  108: word_model
+  112: gate_files_text
+  124: builtin
+  128: is_moore
+  143: async_inputs
+  171: lut_of
+  179: Porter
+  180: Porter.__init__
+  188: Porter.build
+  219: Porter.certify
+  258: read_vcd
+  287: value_at
+  295: other_stimulus
+  328: stop
+  334: main
+  335: main/1
+  352: main/2
+  381: main/3
+  393: main/4
+  425: main/5
+  458: setup#2
 tasks:
   setup:
-    lines: 1-39
-    hash: 4b78c133dff1
-    summary: Imports libraries and project modules, and loads the settings file.
-    check: 2488556b3ecd
+    lines: 1-40
+    hash: 9a07702022c6
+    summary: Loads libraries, project modules, a template helper and the configuration for porting.
+    check: 541f18899ac5
     text: |-
-      The docstring (the text at the top of the file) states the usage, the four porting steps and the success rule of zero differences.
-      Standard libraries and yaml (a YAML reader) are imported.
-      The lib and tools folders under the current directory are added to the module search path, so the project modules can be imported.
-      fast_yaml is imported to make YAML loading use libyaml, a faster C library.
-      From arch_netlist come Struct, model_out, parse_sym, pinkey and several constants. These serve the net checks, conversion and certification.
-      expand and split_top split Verilog pin connections. gate_luts gives gate truth tables. v2struct converts Verilog to structural YAML.
-      setTmplt fills $-placeholders in a text template. It is used for the header of each generated file.
-      CFG holds the settings read from the YAML file that has the script's name, such as port_bench.yaml.
+      The opening text explains use: run the bench in iVerilog (a Verilog simulator) first. Then port it to Struct (the architectural simulator's class) and compare. A bench is a test circuit with its input pattern.
+      It imports standard Python tools and yaml, a library for YAML (a structured text format).
+      It adds the lib and tools folders under the current working folder to the import search path. So the script is meant to run from the project's root folder.
+      fast_yaml is imported so that yaml.safe_load uses libyaml (a faster C library for reading YAML).
+      From the project it takes Struct and related names from arch_netlist, expand and split_top from arch_vcheck, and the gate_luts and v2struct modules. Later code uses these, for example, to read modules and pins and to find asynchronous pins.
+      setTmplt is a small helper that fills the $ placeholders of a text template from a dictionary.
+      CFG holds the settings loaded from the YAML file with the same name as this script. It is read by load_cfg.
   module_text:
-    lines: 42-49
+    lines: 43-50
     hash: 9156356ac841
     summary: Finds the file and text that define a Verilog module.
     check: 3e35131e9d92
@@ -67,7 +66,7 @@ tasks:
       If neither file has it, it returns (None, None).
       lru_cache (a memory of earlier results) avoids reading the same source again for repeated calls.
   instances:
-    lines: 52-56
+    lines: 53-57
     hash: 1b11e11cdee7
     summary: Lists the module types instantiated inside a module.
     check: d3d5274cb358
@@ -77,23 +76,20 @@ tasks:
       Otherwise v2struct.module parses the text. The result is the type name of each instance (each placed copy), with repeats.
       The result is cached, so each module is parsed here only once.
   net_check:
-    lines: 59-96
-    hash: a1e11a507c9e
-    summary: Reports nets with several drivers, or with readers but no driver.
-    check: 0b346ea52a1f
+    lines: 60-100
+    hash: 300a38fdc6e2
+    summary: Reports nets with conflicting drivers, and nets that are read but never driven.
+    check: d48295e75f02
     text: |-
-      A net is a named wire. Inputs are the top module name and the bench source. iVerilog accepts both faults silently, so they are checked here.
-      It visits the top module and then sub-modules that have instances, each once. A module whose text is not found is skipped.
-      For each module, it expands every port into single bits, for one or two dimensions. Supply names are skipped.
-      Input ports count as drivers. Other ports count as readers.
-      Only instances whose module is in the symbol index (a map from module to its symbol file) are examined. The symbol file gives each pin's name and direction.
-      Output pins are recorded as drivers and other pins as readers. Supply pins and constant values are ignored.
-      For cells whose built-in model may be paralleled, such as buffers or inverters, it notes the model and inputs.
-      A net with several drivers is reported, unless all are such cells with the same model and the same inputs. Together they act as one stronger driver.
-      A net that is read but never driven is reported, naming up to four readers.
-      It returns the list of finding lines.
+      The inputs are the top module's name and the compiled bench source. A net is a named wire. A driver puts a value on it, and a reader uses that value.
+      It starts at the top module and visits each module once, using a to-do list. Modules with no text in the source are skipped.
+      For each port (a module's external connection) except supply ports, it lists every bit, for one or two dimensions. An input port counts as a driver inside the module. Any other port counts as a reader.
+      For each instance (a placed copy of a module) found in the symbol index (the list of known drawing symbols), it reads the symbol's pins. It then records each connected bit as driven (output pin) or read (other pins). Supply pins, VDD, VSS and constants are ignored. Instances that have their own sub-instances are queued for a visit. Instances not in the index are skipped.
+      A net with several drivers is a finding. The exception is when all are outputs of models listed in PARALLEL_MODELS (such as buffers or inverters), with the same model and inputs. Together they act as one stronger driver.
+      A net that is read but has no driver is also a finding, naming up to four readers.
+      It returns one text line per finding. This matters because iVerilog accepts both faults without any message.
   schematic_of:
-    lines: 99-101
+    lines: 103-105
     hash: c7244d251406
     summary: Finds the schematic file path recorded for a module.
     check: de9b94844d1c
@@ -102,14 +98,14 @@ tasks:
       It searches the source for a "// sch_path:" comment that ends in NAME.sch.
       It returns that path, or None if there is no such comment.
   word_model:
-    lines: 104-105
+    lines: 108-109
     hash: 6317d155561c
     summary: Picks the word model configured for a module name.
     check: 49b10b8fcc12
     text: It returns the model of the first word_models entry in the settings whose pattern matches the whole name,
       or None.
   gate_files_text:
-    lines: 108-117
+    lines: 112-121
     hash: cc224443c8c2
     summary: Joins a gate file's text with the text of all its sub-cell files.
     check: e2c355aaae0e
@@ -120,13 +116,13 @@ tasks:
       For each cell with a "file" entry, it calls itself on that file, found relative to the current file's folder.
       It returns the file's text followed by the sub-files' texts. certify uses this so that a change in any sub-cell is noticed.
   builtin:
-    lines: 120-121
+    lines: 124-125
     hash: f6b88df09f92
     summary: Gives the built-in model for a module name, if any.
     check: a456b8b7da31
     text: It returns the model of the first pattern in v2struct.MODEL_OF that matches the whole name, or None.
   is_moore:
-    lines: 124-136
+    lines: 128-140
     hash: 1f0453572c69
     summary: Tests whether a cell's outputs avoid depending directly on its inputs.
     check: 7481f89bd644
@@ -137,20 +133,21 @@ tasks:
       It returns True if no output bit of the whole cell is reached.
       The parent can then treat the cell as a state cell, so a feedback loop through it is not combinational (an instant loop with no storage).
   async_inputs:
-    lines: 139-162
-    hash: 390ad9accc5c
-    summary: Finds the inputs that reach asynchronous load or clear pins.
-    check: bec8dd0762bd
+    lines: 143-168
+    hash: c499bbfa9866
+    summary: Finds a circuit's inputs that reach asynchronous load or clear pins.
+    check: ad0e1abb77c3
     text: |-
-      Asynchronous means acting at once, without waiting for a clock edge. Inputs are a Struct and an optional memo (results already computed, by file path).
-      It keeps a set of "hot" nets, which lead to such a pin, and makes four passes over the instances.
-      For each instance, the model's load pin (from ALOAD) and clear pin (from CLEAR) are selected.
-      For buffers, inverters and single-to-differential cells (one signal to a true and inverted pair), pin IN is selected if an output net is hot.
-      For a sub-cell with its own file that is simulated through that file, its asynchronous inputs are added by calling this routine again.
-      Nets connected to the selected pins become hot, except the constant "1".
-      It returns the cell's inputs that are hot, and stores them in the memo.
+      The inputs are a Struct circuit s and an optional memo (a store of earlier results, keyed by the circuit's path). An asynchronous pin acts without waiting for the clock. A stored result is returned at once.
+      It keeps a set of "hot" nets (wires that lead to such a pin), and goes over all instances (placed cells) four times. Repeating lets the marks travel backward through chains of cells.
+      A cell's load or clear pin is chosen if its model (fast built-in behaviour) is listed in ALOAD or CLEAR.
+      For a buffer, inverter or se2diff (single-to-differential, one signal into a pair) cell, the IN pin is chosen if any output net is hot.
+      For a dbuf cell, DP is chosen if QP or OP is hot, and DN if QN or ON is hot.
+      A cell with its own file is examined by calling this routine on its sub-circuit, unless its model is being used instead. The sub-circuit's resulting inputs are chosen.
+      Nets connected to the chosen pins become hot, except the entry named '1'.
+      It returns, and stores in the memo, the inputs of s that are hot.
   lut_of:
-    lines: 165-170
+    lines: 171-176
     hash: c1c3f2431d04
     summary: Looks up a gate's truth table.
     check: be5ddd147d6a
@@ -159,7 +156,7 @@ tasks:
       It returns the result of gate_luts.lookup.
       If that raises a ValueError, it prints why there is no table and returns None.
   Porter:
-    lines: 173-249
+    lines: 179-255
     hash: 2a0555ccf088
     summary: Builds the structural files for one bench and certifies word models.
     check: 426c74ba1777
@@ -169,7 +166,7 @@ tasks:
       cert is the stored certification record, and certified_now lists the modules checked in this run.
       build writes a module's YAML and calls itself for sub-modules. For modules with a word model, it also calls certify.
   Porter.__init__:
-    lines: 174-180
+    lines: 180-186
     hash: 3a536a553288
     summary: Sets up paths, empty records and earlier certification results.
     check: f4735c264322
@@ -179,7 +176,7 @@ tasks:
       files, used and certified_now start empty.
       cert is read from the certification YAML file if it exists, otherwise it is empty.
   Porter.build:
-    lines: 182-211
+    lines: 188-217
     hash: b742c10be2a1
     summary: Writes a module's structural YAML, building its sub-modules first.
     check: 3dbcb649ec80
@@ -194,7 +191,7 @@ tasks:
       The file name is the module name in lower case. ".gates" is added for a gates-only build of a module that has a word model.
       It writes the file, prints the conversion notes, remembers the file name and returns it.
   Porter.certify:
-    lines: 213-249
+    lines: 219-255
     hash: 1147da870ff9
     summary: Checks a word model against the module's gate version.
     check: ee9b6deb7148
@@ -209,7 +206,7 @@ tasks:
       It stores the result with the date, rewrites the certification file, and prints a line.
       It returns True only if there were no mismatches.
   read_vcd:
-    lines: 252-278
+    lines: 258-284
     hash: ef486ec42471
     summary: Reads chosen signals' value changes from a VCD file.
     check: ae3f546aa8a9
@@ -222,7 +219,7 @@ tasks:
       Any value holding x (unknown) or z (undriven) is stored as None.
       It returns a dictionary: each signal name with its list of (time, value) changes. A signal with no changes has no entry.
   value_at:
-    lines: 281-286
+    lines: 287-292
     hash: 58e6d736f25d
     summary: Gives a signal's value at a given time.
     check: a5ac6fbab053
@@ -231,7 +228,7 @@ tasks:
       It walks the list and keeps the latest value whose time is not after the given time.
       It returns that value. It returns None if there is no earlier change, or if the value was x (unknown) or z (undriven).
   other_stimulus:
-    lines: 289-319
+    lines: 295-325
     hash: acab34c69340
     summary: Checks whether the iVerilog dump used a different stimulus.
     check: 9b765b27596c
@@ -244,7 +241,7 @@ tasks:
       Then each non-clock input is sampled shortly before the end of every period, and compared with the expected value cut to the signal's width. Unknown values are skipped.
       It returns two things: the reason for the first mismatch (or None), and the clocks and inputs the dump does not hold. On an early mismatch, that list holds only what was gathered so far.
   stop:
-    lines: 322-326
+    lines: 328-332
     hash: 293b200001cf
     summary: Ends the program without a comparison, with exit code 2.
     check: 4473541e68c3
@@ -252,7 +249,7 @@ tasks:
       It takes a message, prints it to the error output, and exits with code 2.
       Code 1 means differences were found and 0 means none. So a caller can tell a stopped port from a failed comparison.
   main:
-    lines: 328-449
+    lines: 334-455
     hash: 3a2ccbe6508f
     summary: Ports a bench to Struct and compares it with iVerilog.
     check: 6aac6fffdda5
@@ -262,7 +259,7 @@ tasks:
       The outputs are YAML files (structured text), printed messages, a compare.yaml report and an exit code.
       The sections run in this order: read arguments and check the source; run design checks; build files and load Struct; check the iVerilog run and prepare signals; run Struct, compare and report.
   main/1:
-    lines: 328-345
+    lines: 334-351
     hash: fcfc1d793fa3
     summary: Reads the arguments and checks that the compiled source is current.
     check: def8c5423515
@@ -273,7 +270,7 @@ tasks:
       If the compiled bench source is missing, it stops with a request to run iVerilog first. Otherwise it prints the source path.
       It finds the bench's schematic (circuit drawing file). If that file is newer than the compiled source, it stops, since iVerilog must be rerun.
   main/2:
-    lines: 346-374
+    lines: 352-380
     hash: ccccb0273ad0
     summary: Runs the design checks before porting.
     check: df151fa6ead3
@@ -285,7 +282,7 @@ tasks:
       It then runs the net check (a net is a wire; the check finds several drivers or no driver). It prints the count and each finding, and adds them to the problems.
       If there is any problem, it stops and asks for the schematic to be fixed.
   main/3:
-    lines: 375-386
+    lines: 381-392
     hash: f1538396655f
     summary: Builds the files, copies them and loads the circuit.
     check: 21a9f6d65216
@@ -296,7 +293,7 @@ tasks:
       With --no-compare, it returns here.
       Otherwise it loads the top file into Struct. A wiring error raises ValueError. The program then stops and explains that iVerilog accepts such errors silently.
   main/4:
-    lines: 387-418
+    lines: 393-424
     hash: 5f5c81997858
     summary: Checks the iVerilog run and reads the signals to compare.
     check: 525b16f446cb
@@ -309,7 +306,7 @@ tasks:
       If the dump was made with a different stimulus, it builds a message. Without --if-current it stops with exit code 2. With it, it prints the message and returns, so the exit code is 0.
       If some inputs or clocks are not in the dump, it prints them as unchecked. It adds a warning if the spec is newer than the VCD.
   main/5:
-    lines: 419-449
+    lines: 425-455
     hash: 60d8afc213ac
     summary: Runs Struct, compares every period, writes the report and exits.
     check: de7688e8d01f
@@ -323,7 +320,7 @@ tasks:
       It writes compare.yaml, prints totals and set-apart periods, and lists differences up to a configured limit.
       It exits with 1 if there are counted differences, otherwise 0.
   setup#2:
-    lines: 452-453
+    lines: 458-459
     hash: ca1d766e1f08
     summary: Runs main when the file is executed directly.
     check: e63de341287a

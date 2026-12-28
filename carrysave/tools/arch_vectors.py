@@ -64,7 +64,8 @@ def vectors(s, n):
 
 
 def segments(s, segs):
-  """The test values of `bench: segments`, one part of the run after the other. In each part: `sine: {PIN: [amplitude, f]}` and
+  """The test values of `bench: segments`, one part of the run after the other. In each part: `sine: {PIN: [amplitude, f]}` (or a list of
+  such pairs: their sum) and
   `random: {PIN: amplitude}` (amplitude 1 = full scale of a signed input, f in cycles per period), and `update: {pin, value, every, from, to}`:
   every `every` periods a random number from `from` to `to` on the input `value`, held until the next one, with a 1 on `pin` in its
   first period only. `count: [PIN]` (in any part): the period number from the start of the first part, modulo 2**width.
@@ -76,7 +77,8 @@ def segments(s, segs):
     u = g.get('update')
     keep = {u['value']: held[u['value']]} if u else {x['update']['value']: held[x['update']['value']] for x in segs if 'update' in x}
     for t in range(g['periods']):
-      v = {x: round(a * 2 ** (s.width[x] - 1) * math.cos(2 * math.pi * f * t)) for x, (a, f) in g.get('sine', {}).items()}
+      v = {x: round(sum(a * 2 ** (s.width[x] - 1) * math.cos(2 * math.pi * f * t) for a, f in (q if isinstance(q[0], list) else [q])))
+           for x, q in g.get('sine', {}).items()}
       for x, a in g.get('random', {}).items():
         top = int(a * 2 ** (s.width[x] - 1)); v[x] = random.randrange(-top, top)
       if u:

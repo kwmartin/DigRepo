@@ -11,11 +11,15 @@ How the program finds the frequency of a tone and follows it, from the idea down
 5. [Stepping through the example in the debugger](#5-stepping-through-the-example-in-the-debugger)
 6. [Words and symbols](#6-words-and-symbols)
 7. [Line by line](#7-line-by-line)
+8. [Clock speed and power](#8-clock-speed-and-power)
+9. [The papers, and what differs from them](#9-the-papers-and-what-differs-from-them)
 
 One example is used everywhere: a tone of **0.0156 cycles per clock period** with amplitude 0.5; the program starts at the wrong frequency, 0.03.
 Shown is its **third update**, in periods 33 to 48. Every number given for it is the value of the variable of that name, unless it is marked "by hand".
 
 The program is the exact integer model of the circuit LDI_ADAPT1 (`dsp/ldi/ldi_adapt1.yml`). `models/ldi_resonator/check_ldi_adapt1.py` compares the two.
+
+**In short:** the circuit runs at up to 932 MHz and uses 9.3 mW at 400 MHz (section 8, with the conditions). The method comes from two papers (section 9).
 
 ## How to run it, and how to step through it in the debugger
 
@@ -152,7 +156,7 @@ An oscillator with two memories, o0 and o1. In every period, with G = 2^−4 = 1
 
 (o1 on the right side of the second and fourth lines is the new one.) Without the last term of o0, the two memories would exchange their content for ever, at the
 frequency f with k = 2 sin(πf): a free oscillator. The term G · x_e pulls it towards the input. When it matches the tone in frequency, size and phase, x_e
-is zero and nothing pulls any more. This is Fig. 3 of `docs/IIR_Adaptive.pdf` with one resonator.
+is zero and nothing pulls any more. This is Fig. 3 of [1] (section 9) with one resonator.
 
 ### 3.2 What the program does differently, and why
 
@@ -1537,3 +1541,76 @@ Prints the verdict.
 **312: `if __name__ == '__main__': main()`**
 
 Runs `main` when the file is started as a program, not when another program imports it.
+
+## 8. Clock speed and power
+
+**Conditions.** VDD = 0.8 V, 53 °C, the one set of transistor models with which the cells were characterized with SPICE; no slow or fast process, no other
+voltage. There is no layout yet: the wiring of a net is taken as 0.6 times the input capacitance of the gates on it. The method and its rules are in
+`docs/procedures/timing_power.md`; the numbers below are in `results/ldi_adapt2/speed_power.txt` unless another file is named.
+
+### 8.1 The highest clock frequency
+
+| How it was found | Shortest clock period | Highest clock frequency |
+|---|---|---|
+| **Static timing**: the slowest path of all, whether or not a signal ever uses it. **This is the one to design with.** | **1072.9 ps** | **932 MHz** (1 / 1072.9 ps) |
+| With signals: the slowest arrival in 605 periods, k adapting to a tone of 0.025 from 0.0156 | 713.1 ps | 1402 MHz, for these signals only |
+
+The slowest path is inside the resonator, from the clock through both multiplications to the register of o0 (`RSN/R1`): coefficient table 93 ps, first
+multiplier 161, adders 189, buffer 9, second multiplier 176, adders 440 (section 3.1 is one chain: the new o0 needs x_e, and x_e needs the new o1). The path also has
+the clock's 22 ps at its start; at its end 18 ps of setup time are added and the 35 ps by which the capturing clock itself is late are taken off:
+1090.1 + 18.0 − 35.3 = 1072.8 (1072.9 when the parts are not rounded first). The correlator and the update are not the limit: the slowest register in LDI_UPDT needs 553 ps.
+
+`docs/sch_review/LDI_ADAPT1/check.md` gives 946.3 ps. That is a third method, the delays written in the Verilog modules, without setup time and only for the paths
+which that test used. It is kept as a record; it is not the limit.
+
+### 8.2 Power
+
+LDI_ADAPT1 has 9,250 gates and 646 flip-flops. The power is the mean over 604 periods of the same test:
+
+| Clock period | Clock frequency | Leakage | Switching and clock | Total |
+|---|---|---|---|---|
+| 2500 ps | 400 MHz | 5.38 mW | 3.89 mW | **9.27 mW** |
+| 1080 ps, near the shortest | 926 MHz | 5.38 mW | 9.00 mW | **14.38 mW** |
+
+For any other clock period T: **P = 5.38 mW + 9.73 pJ / T**. For example T = 2 ns: 5.38 + 4.87 = 10.25 mW. The bench TST_LDI_ADAPT1, with other signals
+(2,406 periods of 2 ns, partly at a tenth of the amplitude), gave 10.00 mW (`out/tp/tst_ldi_adapt1/power.yaml`).
+
+| Part, at 400 MHz | Power | Share |
+|---|---|---|
+| RSN, the resonator (LDI_RSNTR6) | 6.64 mW | 72 % |
+| UPDT, the update of k (LDI_UPDT) | 1.67 mW | 18 % |
+| CORR, the two sums (LDI_CORR) | 0.92 mW | 10 % |
+| the counter and the buffers | 0.06 mW | 1 % |
+
+Leakage, the current that flows even when nothing switches, is 58 % at 400 MHz. It does not fall with the clock.
+
+**Not included:** glitches, the extra switching of a gate whose inputs arrive at different times, so the real power is higher. On another circuit
+(CMPLX_FLTR3E) glitches were 26 % of the switching power that iVerilog counted. A transistor-level simulation of the whole circuit has not been made.
+
+### 8.3 How to repeat it
+
+    vy tools/shortest_period.py dsp/ldi/ldi_adapt1.yml dsp/ldi/ldi_adapt2.yml
+    vy models/ldi_resonator/bench_ldi_adapt2.py 600 2500
+
+The first prints the static timing. The second writes the test for both circuits and prints the two `tools/tp_run.py` commands that simulate timing and power; 2500 is the
+clock period in ps.
+
+## 9. The papers, and what differs from them
+
+**[1]** K. W. Martin and M. Padmanabhan, "The Spectral Analysis of Short Data-Segments Using an IIR Adaptive Filter," *Proc. IEEE International Conference on
+Acoustics, Speech, and Signal Processing (ICASSP)*, 1991, pp. 3237–3240, doi 10.1109/ICASSP.1991.150145. In this repository: `docs/IIR_Adaptive.pdf`.
+
+**[2]** K. W. Martin, "Power Normalized Update Algorithm for Adaptive Filters—Without Divisions," *IEEE Transactions on Acoustics, Speech, and Signal Processing*,
+vol. 37, no. 11, pp. 1782–1786, Nov. 1989, doi 10.1109/29.46565. In this repository: `docs/Power_normalized_update_algorithm_for_adaptive_filters-without_divisions.pdf`.
+
+| In this circuit | In the papers | What differs here, and why |
+|---|---|---|
+| k = 2 sin(πf) | [1] eq. (4), k = 2 sin(ωT/2), with ωT = 2πf | nothing |
+| the resonator, section 3.1 | [1] Fig. 3 | one resonator; the arithmetic of section 3.2 |
+| k is corrected with x_s · x_e, section 1.1 | [1] eq. (10): x_s is the "pseudo-sensitivity" signal, eqs. (5) and (6). With it the correlation has the right sign on both sides of the tone and is zero only at the tone, the two necessary conditions for convergence from any start | sign(x_s) · x_e: no multiplier. The table in section 1.1 shows the right sign on both sides for one tone |
+| the step is divided by the signal's size, section 1.2 | [1] eq. (10), [2] eq. (9): the average of x_s² | the average of \|x_s\|, which belongs to the sign form |
+| mun ← mun − P · mun + mu, section 1.3 | [2] eq. (16), the "analog-divider" form | nothing in the formula; P includes the small addition that the papers call P_min |
+| P starts at 1 | [2] p. 1784: start the average at one, or the first steps are very large | nothing |
+| k is corrected once in 16 periods, with the sum over them | [1], [2]: once per sample | one small multiplier does all the work, 4 bits per period |
+
+The choices were the designer's, on 2026-12-27; the alternatives and their numbers are in `docs/decisions.md`.

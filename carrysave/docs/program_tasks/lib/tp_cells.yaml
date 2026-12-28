@@ -1,8 +1,8 @@
 program: lib/tp_cells.py
-analyzed: '2026-12-19'
+analyzed: '2026-12-28'
 machine: g23
 model: sonnet
-source: 1116eef340db
+source: 3471761eec18
 complete: true
 overview: |-
   This module reads cell tables written in YAML (a text format for structured data). A cell is a small circuit block, such as a logic gate or a flip-flop (a circuit that stores one bit).
@@ -15,47 +15,47 @@ overview: |-
 overview_check: fa2e6211a2fa
 lines:
   1: setup
-  28: MissingData
-  32: Gate
-  35: Gate.__init__
-  46: Gate.truth
-  61: Gate.leak_nW
-  65: Gate.trans
-  75: Gate.delay_ps
-  85: Gate.energy_parts_fJ
-  94: Gate.energy_fJ
-  107: Flop
-  112: Flop.__init__
-  129: Flop.clock_to_q
-  138: Flop.setup_limit
-  143: Cells
-  146: Cells.__init__
-  165: Cells.gate
-  176: Cells.module
-  182: Cells.measured
-  197: Cells.flop
-  218: Cells.ff
-  223: Cells.sync
-  229: net_load_fF
-  236: wiring_fraction
-  245: check
-  266: setup#2
+  29: MissingData
+  33: Gate
+  36: Gate.__init__
+  47: Gate.truth
+  62: Gate.leak_nW
+  66: Gate.trans
+  76: Gate.delay_ps
+  86: Gate.energy_parts_fJ
+  95: Gate.energy_fJ
+  108: Flop
+  113: Flop.__init__
+  134: Flop.clock_to_q
+  143: Flop.setup_limit
+  148: Cells
+  151: Cells.__init__
+  170: Cells.gate
+  181: Cells.module
+  187: Cells.measured
+  202: Cells.flop
+  223: Cells.ff
+  228: Cells.sync
+  234: net_load_fF
+  241: wiring_fraction
+  250: check
+  271: setup#2
 tasks:
   setup:
-    lines: 1-25
-    hash: 6b9c211d72ce
-    summary: Module docstring, imports, configuration loading and loading SimLib's gate table reader.
-    check: 591fa0554af1
+    lines: 1-26
+    hash: e51a7efe549b
+    summary: Loads imports, settings and the SimLib gate table helper.
+    check: 68f468c358d7
     text: |-
-      The docstring (the description text at the top of a file) says this is cell data for the timing and power simulation. Running the file directly checks that interpolation (estimating between measured points) reproduces every measured table value.
-      It says combinational cells come from SimLib's gate_table.yml. Their values are looked up by load, not by position in the list, because cells are measured at their own loads. Flip-flops and clocked dividers (circuits that divide a clock signal's frequency) are returned as raw entries, since their hold time and energy are not characterized (measured), according to the docstring. Units are fF (femtofarads), ps (picoseconds), fJ (femtojoules) and nW (nanowatts).
-      The imports are re (text pattern matching), Path (file paths), yaml (reads YAML, a structured text format) and import_filename (loads a Python file by its path).
-      ROOT is the folder one level above this file's folder.
-      load_yaml comes from fast_yaml. A comment says the faster C loader, when installed, gives the same data as the standard one, about 4 times faster.
-      CFG holds the contents of lib/tp_sim.yaml. SIMLIB is the SimLib folder path taken from its "simlib" entry.
-      gt is SimLib's lib/gate_table.py, loaded by file name. The docstring says this keeps SimLib's path out of sys.path (the list of folders Python searches for imports).
+      This is the module's setup. The opening text says combinational cells (gates whose outputs depend on present inputs) come from SimLib, a separate library folder. It reads them from a YAML (a text format for structured data) gate table. Flip-flops (one-bit storage circuits) and clocked dividers are returned as raw table entries.
+      It states the units: fF (femtofarads), ps (picoseconds), fJ (femtojoules) and nW (nanowatts).
+      It imports re (text pattern matching), Path (file paths), yaml, and import_filename, which loads a Python file by its path.
+      ROOT is the folder two levels above this file.
+      load_yaml is a faster YAML reader from fast_yaml. load_cfg, from copy_folders, reads the settings file lib/tp_sim.yaml into CFG.
+      SIMLIB is the SimLib folder path taken from CFG.
+      gt is SimLib's lib/gate_table.py, loaded by file path, so SimLib is not added to Python's module search path.
   MissingData:
-    lines: 28-29
+    lines: 29-30
     hash: 5950636febef
     summary: Error for a cell or transition that the tables do not have.
     check: 26e79145ed52
@@ -64,7 +64,7 @@ tasks:
       A transition is a change from one input state to another.
       The code raises it when required data is absent or inconsistent. The intent is that the run stops rather than guesses.
   Gate:
-    lines: 32-104
+    lines: 33-105
     hash: 1a68474f3a7d
     summary: One combinational cell from the gate table.
     check: b65a4ab90ec5
@@ -76,7 +76,7 @@ tasks:
       trans finds the table record for an input change. delay_ps and energy_fJ evaluate that record at given output loads.
       energy_parts_fJ splits the energy into internal and switching parts.
   Gate.__init__:
-    lines: 35-44
+    lines: 36-45
     hash: 7137814e8ab7
     summary: Builds a Gate from its table entry.
     check: 049f2d0a72a6
@@ -89,7 +89,7 @@ tasks:
       tau is the smallest of these, or 0.0 if there are none. The source calls it the smallest no-load delay.
       Input changes within tau of the first are meant to count as one transition.
   Gate.truth:
-    lines: 46-59
+    lines: 47-60
     hash: 6b6376a3d448
     summary: Returns the output levels for each input state seen in the transitions.
     check: 20357336bfae
@@ -101,7 +101,7 @@ tasks:
       If a state seen earlier now has different levels, it raises MissingData, because the table contradicts itself.
       States that appear in no transition are not included.
   Gate.leak_nW:
-    lines: 61-63
+    lines: 62-64
     hash: d0584bf277eb
     summary: Returns the leakage power for one input state.
     check: 1cd7a37b5ecf
@@ -110,7 +110,7 @@ tasks:
       The values are joined with spaces into a text key.
       It returns that key's entry in leakage_nW. Leakage is power drawn while nothing switches, in nW (nanowatts).
   Gate.trans:
-    lines: 65-73
+    lines: 66-74
     hash: 10eb93a5bc54
     summary: Finds the table record for a change between two input states.
     check: 6b81908b65db
@@ -121,7 +121,7 @@ tasks:
       It looks the key up in the entry's transitions.
       It returns the record, or raises MissingData if the table lacks it.
   Gate.delay_ps:
-    lines: 75-83
+    lines: 76-84
     hash: cc63bad6d1ee
     summary: Gives the delay of a switching transition at the given output loads.
     check: b4ccbd252e76
@@ -133,7 +133,7 @@ tasks:
       That lookup uses the largest load among the switching outputs. The table was measured with equal loads on all outputs, so this is the conservative (not optimistic) choice.
       Both lookups use gt.at_load, which finds a value by load from the measured points.
   Gate.energy_parts_fJ:
-    lines: 85-92
+    lines: 86-93
     hash: bd7c8ffeff87
     summary: Splits a transition's energy into internal and switching parts.
     check: 750280c06c72
@@ -145,7 +145,7 @@ tasks:
       The switching part, caused by the output loads, is the total minus the internal part.
       It returns (internal, switching).
   Gate.energy_fJ:
-    lines: 94-104
+    lines: 95-105
     hash: 49dece4736d5
     summary: Computes the energy used by one transition at the given loads.
     check: d3a01c931801
@@ -158,7 +158,7 @@ tasks:
       If no output switches, C is looked up at the average load of all outputs.
       The result is in fJ (femtojoules).
   Flop:
-    lines: 107-140
+    lines: 108-145
     hash: 613fdd813e70
     summary: Timing, capacitance and leakage data for one flip-flop.
     check: 3940d4e8d22b
@@ -169,19 +169,21 @@ tasks:
       Setup time is how long before the capturing clock edge data must settle. Hold time is how long it must stay after.
       clock_to_q gives the delay from clock to output. setup_limit gives the latest time an input may change.
   Flop.__init__:
-    lines: 112-127
-    hash: 6729be8f0ab5
-    summary: Collects one flip-flop's data from several table entries.
-    check: cc276ce2aca8
+    lines: 113-132
+    hash: 8812033ecf6d
+    summary: Builds one flip-flop's capacitance, leakage, timing and hold data.
+    check: f34931de9140
     text: |-
-      Inputs are the symbol, its specification, its timing entry ff, its energy entry en, the block timing table bt, pin capacitances, supply voltage and a reference clock period.
-      Capacitances STATE and CLKB are converted from farads to fF (femtofarads), using 0 if absent.
-      Mean leakage is converted from watts to nW (nanowatts).
-      tcq holds clock-to-output delays and tl1 holds clock-to-L1 delays (to an internal latch node). Each is empty if absent.
-      For each input pin and edge (rise or fall), it keeps the smallest t_latest_ps minus the reference period. t_latest_ps is the latest allowed change time. Storing this offset makes it independent of the clock period.
-      hold is the larger of the master latch's hold_ps values for rising and falling data, using those present. The master latch is the flip-flop's first storage stage.
+      Inputs are the symbol name, its spec, the timing entry ff, the energy entry en, the table bt, pin capacitances, the supply voltage vdd and a reference period ref_per. A flip-flop is a circuit that stores one bit.
+      It stores the name, spec, vdd and pin capacitances. If en has a variant measured on this symbol, its capacitances and leakage are preferred. Otherwise the general values in en are used.
+      c_state is the STATE capacitance. c_clkb is the sum of CLKB, CP and CN (clock signal names), per clock edge. Both are converted from farads to fF (femtofarads). Missing capacitances count as 0.
+      leak_nW is the mean leakage power (power drawn without switching), converted from watts to nW (nanowatts).
+      If the spec has clock_n, dp is the delay of the S2DIFF_1X2 clock splitter (a gate making two opposite clock signals). Otherwise dp is 0. The splitter is a separate gate in this program, so its delay is subtracted to avoid counting it twice.
+      tcq (clock-to-output delays) and tl1 (clock-to-l1 delays, taken from clock_to_l1_ps) are the table values minus dp, in ps (picoseconds).
+      setup_off holds, for each input pin and edge, the smallest t_latest_ps (latest allowed input change time) minus ref_per and dp. It is kept as an offset so it can be applied to any clock period.
+      hold is the larger of the hold times (how long input must stay steady) for d_rise and d_fall, whichever exist, in the bt entry of the flip-flop's master.
   Flop.clock_to_q:
-    lines: 129-136
+    lines: 134-141
     hash: a6e3e9b61f7f
     summary: Gives the delay from the falling clock edge to an output change.
     check: 999cb3cbe696
@@ -192,7 +194,7 @@ tasks:
       It gets the buffer's gate data and picks its 0 to 1 transition for 'rise', else 1 to 0.
       It returns the clock-to-L1 delay (to the internal node feeding the buffer) plus the buffer's delay at load cl.
   Flop.setup_limit:
-    lines: 138-140
+    lines: 143-145
     hash: 8ca4b394ee6d
     summary: Returns the latest allowed input change relative to the capturing edge.
     check: d90fc5afd425
@@ -202,7 +204,7 @@ tasks:
       If that is missing, it uses the pin's 'rise' value.
       If that is missing too, it returns -20.0.
   Cells:
-    lines: 143-226
+    lines: 148-231
     hash: 6e6583a45080
     summary: Central access point for all cell data.
     check: 5b2838efbc45
@@ -213,7 +215,7 @@ tasks:
       module and measured help choose input pin capacitances.
       ff and sync return raw entries. Missing cells raise MissingData.
   Cells.__init__:
-    lines: 146-163
+    lines: 151-168
     hash: f738d07f3078
     summary: Loads the shared tables and prepares the caches.
     check: fa4800eb444f
@@ -226,7 +228,7 @@ tasks:
       _ffcaps holds extra flip-flop pin capacitances from lib/tp_ff_pin_caps.yaml.
       _syms maps each symbol name to its .sym file (schematic symbol file). The files are searched in sorted order and the first match is kept.
   Cells.gate:
-    lines: 165-174
+    lines: 170-179
     hash: 84e2bbbb3402
     summary: Returns the Gate object for a symbol, building it once.
     check: 2a4ab6568ae4
@@ -238,7 +240,7 @@ tasks:
       It creates a Gate and attaches its one-hot group, or None.
       It then replaces pin capacitances with measured values where they exist, and records each pin's source in pin_cap_src.
   Cells.module:
-    lines: 176-180
+    lines: 181-185
     hash: b3b4eedafd56
     summary: Finds the Verilog module name that a symbol refers to.
     check: 284152aabb46
@@ -248,7 +250,7 @@ tasks:
       If a .sym file is known for it, the file is searched for the text MODEL= followed by a name.
       It returns that name. If there is no file or no match, it returns the symbol name itself.
   Cells.measured:
-    lines: 182-195
+    lines: 187-200
     hash: a02e6ef2e5d7
     summary: Replaces estimated pin capacitances with measured ones where available.
     check: 1db598f63802
@@ -260,7 +262,7 @@ tasks:
       Each pin in caps gets the measured value if there is one, else keeps its old value.
       It returns the capacitances and a label per pin: 'spice' (from either measured source) or 'gate_table' (unchanged).
   Cells.flop:
-    lines: 197-216
+    lines: 202-221
     hash: 0cc28b1f4de9
     summary: Returns the Flop object for a symbol, building it once.
     check: 011e3e49cda3
@@ -272,7 +274,7 @@ tasks:
       Widths times capacitance per width give estimates. measured replaces them where measured values exist.
       It builds the Flop, records each pin's capacitance source in pin_cap_src, and returns it.
   Cells.ff:
-    lines: 218-221
+    lines: 223-226
     hash: 4f5d4076793f
     summary: Returns the raw flip-flop timing entry for a symbol.
     check: 794ee99dc5bc
@@ -280,7 +282,7 @@ tasks:
       The input is a symbol name.
       It returns the entry from ffs, or raises MissingData if there is none.
   Cells.sync:
-    lines: 223-226
+    lines: 228-231
     hash: 4e08925f0175
     summary: Returns the raw clocked divider entry for a symbol.
     check: 634c35cffcc9
@@ -288,7 +290,7 @@ tasks:
       The input is a symbol name. A clocked divider is a circuit that divides a clock's frequency.
       It returns the entry from syncs, or raises MissingData if the symbol is not in that table.
   net_load_fF:
-    lines: 229-233
+    lines: 234-238
     hash: 118f98cf5550
     summary: Computes a net's total load, including wiring.
     check: 60df9260d451
@@ -297,7 +299,7 @@ tasks:
       It sums them and multiplies by (1 + wiring fraction).
       So the wiring adds a share proportional to the pin total. The result is in fF.
   wiring_fraction:
-    lines: 236-242
+    lines: 241-247
     hash: 13fd62b9ef2e
     summary: Reads the wiring fraction from SimLib once and remembers it.
     check: '569749815486'
@@ -307,7 +309,7 @@ tasks:
       It reads the YAML (a text data format) and stores fraction as a number.
       Every call returns the stored value. This keeps the rule set in one file.
   check:
-    lines: 245-263
+    lines: 250-268
     hash: 7997b6bdec72
     summary: Checks that computed gate delays and energies reproduce the table values at measured loads.
     check: 10b5c83af2c7
@@ -322,7 +324,7 @@ tasks:
       The allowed difference is `rel` times the size of the expected value, or times 1e-30 if that value is even smaller.
       It returns the number of entries in `cells.raw` and the number of delay and energy values checked. The first mismatch stops it.
   setup#2:
-    lines: 266-268
+    lines: 271-273
     hash: 19d5f84bb9e6
     summary: Runs the self-check when the file is executed directly, then prints the counts.
     check: ec0788115c5f

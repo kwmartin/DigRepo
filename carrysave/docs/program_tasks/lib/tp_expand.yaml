@@ -1,0 +1,229 @@
+program: lib/tp_expand.py
+analyzed: '2026-12-28'
+machine: g23
+model: sonnet
+source: 234dccf6a559
+complete: true
+overview: |-
+  The program takes a cell's symbol path (SYM_PATH), a model name (MODEL) and an optional test count N (default 200). A cell is a circuit block. A symbol is the drawing that stands for it, and a schematic is the drawing of its insides.
+  It is meant for a leaf cell (one treated as a single block) that has no data of its own.
+  It uses xschem, a schematic drawing program, to write a netlist. A netlist is a text list of parts and the wires (nets) joining them.
+  It walks down through the subcircuits (circuit blocks used inside others) until it reaches cells listed in the gate table, a file of known logic cells (gate_table.yml).
+  It then computes the outputs of those cells from their truth tables (output values for each input combination) on random inputs.
+  It compares them with the chosen reference model and prints the gate count and the number of output mismatches.
+  Other code can also call its functions, for example to get the expanded cells or the input pin widths.
+overview_check: da67a42625cf
+lines:
+  1: setup
+  21: Unregistered
+  24: Unregistered.__init__
+  29: netlist
+  49: sym_path
+  57: input_widths
+  74: _joined
+  85: parse
+  105: verilog_module
+  119: expand
+  120: expand/1
+  137: expand/2
+  143: expand/3
+  172: expand/4
+  181: evaluate
+  202: check
+  225: setup#2
+tasks:
+  setup:
+    lines: 1-18
+    hash: 3c92133ffb6d
+    summary: Imports tools and defines the constant tables used later.
+    check: d8009bf60677
+    text: |-
+      The standard Python modules serve random test inputs (random), text search (re), running xschem (subprocess), error output and arguments (sys), and temporary folders (tempfile). Path handles file paths.
+      From other project files come STD28 (the folder the cell libraries are under), MODELS (reference models), xschem_rc (options for xschem), Cells (cell data), CFG (settings), ROOT (base folder) and MissingData (an error type).
+      SUPPLIES maps the power and ground net names to their logic values: VDD and VDDA are 1, VSS and VSSA are 0.
+      DEVICES starts as an empty set. parse fills it with subcircuits that have device lines, such as transistors, of their own.
+      TIES lists the tie cells, which hold their output at a constant: TI_HI gives 1 and TI_LO gives 0.
+  Unregistered:
+    lines: 21-26
+    hash: 2725fc7cf934
+    summary: Error for a characterized flip-flop that is not registered.
+    check: 7ab79a4e2019
+    text: |-
+      A flip-flop is a one-bit storage cell. "Characterized" means the cell data lists it in cells.ffs. "Registered" means it is listed in lib/tp_sim.yaml under flops.
+      This is a kind of MissingData error. expand raises it, both for the starting cell and for a flip-flop found inside it.
+      It has one attribute, sym, the name of the flip-flop's symbol, so that code catching the error knows which one to register.
+      Its only method is the constructor, which stores the message and sym.
+  Unregistered.__init__:
+    lines: 24-26
+    hash: 1ba5d80f6037
+    summary: Stores the error message and the flip-flop's name.
+    check: 46123c1f6284
+    text: |-
+      The inputs are sym (the flip-flop's symbol name) and msg (the error text).
+      msg is passed to the parent class MissingData. sym is saved on the object.
+  netlist:
+    lines: 29-46
+    hash: fa76ff992d6f
+    summary: Returns a cell's netlist text, running xschem when needed.
+    check: 787425a65d8c
+    text: |-
+      The input sym_rel is a symbol path. The schematic path is found under STD28 by changing /sym/ to /sch/ and .sym to .sch. If that file is missing, MissingData is raised.
+      The netlist file is a .spice file (SPICE is a circuit text format) in the netlists folder under the configured output folder. The folder is created if needed.
+      xschem runs only if the file is missing or older than the schematic, with a 120 second time limit.
+      It writes into a new temporary folder. The finished file is then moved into place. This stops a program running at the same time from reading a half-written file.
+      If no netlist file exists afterwards, MissingData is raised. Otherwise the file's text is returned.
+      If xschem produces nothing but an older file exists, that older text is returned.
+  sym_path:
+    lines: 49-54
+    hash: f71a42ce74c1
+    summary: Finds the symbol path of a cell from its name.
+    check: eab5ba430f31
+    text: |-
+      The input is a symbol name such as KM_DX_4X2.
+      It searches the sym folder of every library directly under STD28 for that name, and sorts the matches.
+      If there is none, MissingData is raised.
+      It returns the first match as a path relative to STD28.
+  input_widths:
+    lines: 57-71
+    hash: 5bfa7304c589
+    summary: Computes the total transistor gate width on each input pin.
+    check: f652758eeaa2
+    text: |-
+      The input is a cell name. The gate is a transistor's control terminal, and its width is the transistor's size.
+      It loads the gate_line module from the SimLib folder, adding that folder to Python's import path if needed. An already loaded copy is reused.
+      It gets the cell's netlist and finds the header line starting **.subckt, with continuation lines joined. xschem's text has the top cell's header commented out this way.
+      It takes the text before the first .subckt line, drops empty and comment lines (starting *), and wraps the rest in a real .subckt … .ends block.
+      That block is put before the full netlist and parsed by gate_line.
+      Input pin names come from the *.ipin lines, split at commas.
+      It returns a dictionary {pin: width} from gate_line's width function, leaving out supply pins.
+  _joined:
+    lines: 74-82
+    hash: 917a352d3c2d
+    summary: Joins continued netlist lines into single lines.
+    check: 87e93e80636b
+    text: |-
+      The input is a list of lines.
+      A line starting with + (or *+ in a commented header) continues the line before it.
+      Such a line has its leading * and + characters removed and is added, after a space, to the previous line.
+      Other lines are kept as they are. The new list is returned.
+  parse:
+    lines: 85-102
+    hash: ecb57f4d6e6c
+    summary: Splits netlist text into top ports, top instances and subcircuits.
+    check: ca7eedd8e306
+    text: |-
+      The input is netlist text. Continuation lines are joined first.
+      An instance (one placed use of a subcircuit) becomes (name, subcircuit, list of nets). Words containing = (parameter settings) are dropped. The first remaining word is the name, the last is the subcircuit, and the ones between are nets.
+      The top ports (the cell's outside connections) come from the **.subckt header line, split at spaces and commas.
+      A .subckt line starts a subcircuit and records its ports. .ends closes it.
+      Lines starting with X are instances. They go to the open subcircuit, or to the top list if none is open.
+      Any other non-blank line inside a subcircuit that does not start with *, . or + is a device line, so that subcircuit is added to DEVICES.
+      It returns the top ports, the top instances and {subcircuit: (ports, instances)}.
+  verilog_module:
+    lines: 105-116
+    hash: f4f6a42cef93
+    summary: Gives the Verilog module name of a subcircuit, if it has one.
+    check: 1d09598d4005
+    text: |-
+      Verilog is a language for describing digital circuits. A module is one block written in it.
+      The input is a subcircuit name. The first matching symbol file under STD28, in sorted order, is read.
+      If there is no file, or it does not contain verilog_netlist=true, the result is None.
+      Otherwise it returns the name after MODEL= in the file, or the subcircuit name if there is no MODEL=.
+      expand uses this to stop with an error rather than go inside such a cell when it is built from transistors.
+  expand:
+    lines: 119-178
+    hash: 2df2540c202c
+    summary: Flattens a cell into gate-table cells and flip-flops.
+    check: 563f66ea1705
+    text: |-
+      The inputs are a symbol path, the cell data (cells) and flops, the names of flip-flops to keep as single blocks.
+      The purpose is to replace the cell's hierarchy (blocks inside blocks) with a flat list of cells.
+      It returns the top ports, the gates, the flip-flops and tied_ports (ports driven by a tie cell). Gates and flip-flops are (path, symbol, {pin: net}).
+      Part 1 rejects an unregistered flip-flop as the starting cell, then reads the netlist.
+      Part 2 sets up the walk over the instances.
+      Part 3 handles each instance and goes deeper where needed.
+      Part 4 starts the walk, applies the tie constants and returns the results.
+  expand/1:
+    lines: 119-135
+    hash: 5f822d6fd3d5
+    summary: Rejects an unregistered flip-flop, then reads and parses the netlist.
+    check: a92fcff6679c
+    text: |-
+      The inputs are sym_rel, cells and flops (empty by default).
+      The cell name is the file name of sym_rel without its extension.
+      If that name is in cells.ffs, the characterized flip-flops, it raises Unregistered. A registered flip-flop is not expected to reach this function.
+      The reason is that an unregistered one cannot be simulated for timing, and expanding it only ends at its latches (simple storage circuits) made of transistors.
+      The message gives the ff_sta name (the flip-flop's "cell" entry, or ?) and the command that registers it.
+      Otherwise the netlist is fetched and parsed into ports, top instances and subcircuits.
+  expand/2:
+    lines: 137-142
+    hash: 3d84bd3a0255
+    summary: Creates the result lists and starts the walking function.
+    check: 019437e1afee
+    text: |-
+      out will collect the gates, flips the flip-flops, and tied the nets driven by tie cells.
+      walk is an inner function that calls itself. It takes a list of instances, nmap (a function that turns a local net name into the cell-level name) and path (the instance names leading here).
+      For each instance, a subcircuit that is not defined in the netlist raises MissingData.
+      Otherwise its ports and inner instances are looked up.
+      conn then pairs each port of the subcircuit with the renamed net connected to it.
+  expand/3:
+    lines: 143-170
+    hash: c0986c0383f1
+    summary: Classifies each instance and records, skips, rejects or enters it.
+    check: 4144c00c5904
+    text: |-
+      The tests are made in this order.
+      A tie cell records its OUT net as constant '1' or '0'.
+      A subcircuit named in flops is added to flips, without its supply pins.
+      Any other flip-flop in cells.ffs raises Unregistered.
+      A cell in cells.raw (the gate table entries) is added to out, without its supply pins.
+      A cell whose ports are all supplies, such as a dummy (filler) cell, is skipped.
+      A cell with a supply port not connected to the matching value is treated as unpowered. A warning is printed to the error output and it is skipped.
+      A cell with a Verilog module raises MissingData if it has device lines, has no instances, or directly contains a KM_TRN (transistor array) cell.
+      Any other cell with device lines, a KM_TRN name or no instances also raises MissingData.
+      Otherwise walk enters it. Ports keep the outer nets and internal nets get the instance path as a prefix. An internal supply name becomes the number 1 or 0, not the text '1' or '0' used at the top.
+  expand/4:
+    lines: 172-178
+    hash: 2007f39a6814
+    summary: Runs the walk, applies tie constants and returns the results.
+    check: 0320995b9c5a
+    text: |-
+      walk starts at the top instances. Supply nets are renamed '1' or '0', and other names stay.
+      Tied nets that are top ports go into tied_ports. They keep their names, so the port stays a net driven by a constant.
+      The other tied nets are internal. In every gate and flip-flop pin, each such net is replaced by its constant '1' or '0'.
+      It returns ports, out (gates), flips and tied_ports.
+  evaluate:
+    lines: 181-199
+    hash: 37f93bda00db
+    summary: Computes every net's value from the given input values.
+    check: c609748bb808
+    text: |-
+      The inputs are the gates, the cell data, given ({net: 0 or 1}) and optional ties (constant nets).
+      It starts with a copy of given, adds nets '1' and '0' with their values, and then adds the ties as whole numbers.
+      It makes repeated passes over the gates. A gate whose input nets all have values gets its outputs from its truth table.
+      The other gates wait for the next pass, so the gates may be listed in any order.
+      It returns all net values once no gate is left.
+      The number of passes is limited to one more than the number of gates. If gates remain, MissingData is raised, because of a loop or a net that nothing drives.
+  check:
+    lines: 202-222
+    hash: 1ab8e6add301
+    summary: Tests the expanded cell against a reference model on random inputs.
+    check: d121b7a35c53
+    text: |-
+      The inputs are the symbol path, the model name, the test count n (200) and the random seed (1, so runs repeat).
+      It loads the cell data and expands the cell. The flip-flop list is ignored.
+      It reads the symbol's pins and gets each one's name and width in bits, keeping those with a non-zero width.
+      For each test it picks a random number for every input pin. The branch for model 'mux' does nothing.
+      The model MODELS[model] computes the expected outputs from those numbers and the pin widths.
+      The same numbers are split into bits (named like A[3] for wide pins) and passed to evaluate with the tied ports.
+      Each output pin's bits are rebuilt into a number and compared with the model's value, cut to the pin width. Each difference counts as one mismatch.
+      It returns two values: the number of gates and the number of mismatches.
+  setup#2:
+    lines: 225-227
+    hash: 89ab9e9adfbb
+    summary: Runs the check when the file is started as a script.
+    check: 6fa7f1604afe
+    text: |-
+      This part runs only when the file is run directly, not when it is imported.
+      It reads the symbol path and model name from the command line, plus the optional test count (default 200).
+      It calls check and prints the path, the gate count, the number of output mismatches and the model name.

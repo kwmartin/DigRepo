@@ -1,0 +1,114 @@
+# Settings of models/ldi_resonator/ldi_adapt2_model.py (two LDI resonators that share one error, each k follows its own tone).
+circuit:                # changes to `circuit` in ldi_adapt1_model.yaml, and the control LDI_CTL2 (designer's two rules, 2026-12-28)
+  sg: 5                 # G = 2^-sg, gain of the shared error in both loops (LDI_ADAPT1: 4)
+  wait: 256             # rule 1: the second resonator keeps its k during this many updates of 16 periods
+  near_bits: 16         # rule 2: k1 and k2 are close below 2^near_bits, units of 2^-20 (16: 1/16)
+  window: 8             # rule 2: k1 is compared with its value this many updates before
+  move_shift: 8         # rule 2: it still moves if it changed by more than 2^-move_shift of itself
+  turn_from: 4          # rule 2: while held back, the second resonator adapts in the updates whose number, shifted down by turn_from,
+  turn_mask: 7          #   has all bits of turn_mask set: 16 updates of every 128
+test:
+  starts: [0.01, 0.0156, 0.02, 0.025, 0.03, 0.0375, 0.045, 0.05, 0.06, 0.075]    # start frequencies, cycles per period: all 100 pairs
+  phases: [[0, 0], [0, 0.25], [0.3, 0.6], [0.1, 0.7]]                             # of the two tones at the start, cycles
+  mus: [12, 12]                                         # mu = 2^-12 for each resonator (0: that k is kept)
+  periods: 40000
+  settled: 0.01                                         # locked: both k stay this close to 2 sin(pi f), relative
+  settled_noise: 0.03                                   # the same with noise
+  processes: 28
+  limits: {locked: 0.99, error: 0.0001, isolation_db: -80}      # designer approved the plan, 2026-12-28; for the first group
+groups:                                                 # tones in cycles per period, amplitudes as part of full scale, noise rms
+  - {name: "0.025 and 0.05, amplitudes 0.35", tones: [0.025, 0.05], amps: [0.35, 0.35], widths: true}
+  - {name: "the same with noise 0.05 rms", tones: [0.025, 0.05], amps: [0.35, 0.35], noise: 0.05}
+  - {name: "0.025 and 0.05, amplitudes 0.35 and 0.1", tones: [0.025, 0.05], amps: [0.35, 0.1], widths: true}
+  - {name: "0.025 and 0.05, amplitudes 0.1 and 0.35", tones: [0.025, 0.05], amps: [0.1, 0.35]}
+  - {name: "0.025 and 0.0325, amplitudes 0.35", tones: [0.025, 0.0325], amps: [0.35, 0.35]}
+  - {name: "0.025 and 0.03, amplitudes 0.35", tones: [0.025, 0.03], amps: [0.35, 0.35], widths: true}
+widths:                                                 # alternatives simulated by --widths, each a change of the settings above
+  - {}
+  - {near_bits: 15}
+  - {near_bits: 17}
+  - {window: 16}
+  - {window: 32}
+  - {move_shift: 7}
+  - {move_shift: 9}
+  - {wait: 128}
+  - {wait: 512}
+  - {turn_from: 0}
+  - {turn_mask: 3}
+  - {turn_mask: 256}                                    # never (a bit that the 256 updates of the counter do not have)
+  - {sg: 4}
+  - {sg: 6}
+
+# The worked example of docs/ldi_adapt2_model.md (--example, --debug): one decision of the control.
+example:
+  tones: [0.025, 0.03]
+  amps: [0.35, 0.35]
+  start: [0.0156, 0.0375]
+  period: 4600                                          # 16*n + 8: the circuit's counter is then at 7; n = 287 ends a window
+  stops: [Control.decide, Control.new_window]
+  steps:
+    - in: Control.decide
+      what: "may the second resonator adapt?"
+      values: {k1: "k of resonator 1, x 2^20", k2: "k of resonator 2, x 2^20", distance: "their distance, x 2^20", close: "is it below 1/16?", turn: "is it one of the 16 updates in 128 without rule 2?", hold: "rule 2: close, and k1 still moves", waiting: "rule 1: still in the first 256 updates"}
+    - in: Control.new_window
+      what: "did resonator 1 move in the last 8 updates?"
+      values: {change: "change of k1, x 2^20", limit: "1/256 of the old k1, x 2^20"}
+    - in: run
+      what: "the decision"
+      values: {go_before: "may adapt, before", go_after: "may adapt, after"}
+texts:
+  example_head: |-
+    Tones $tones cycles per period, k started at the frequencies $start. The control decides in period $period.
+    The names are the program's variables; compare them in the debugger.
+  example_step: |
+
+    $name (line $line): $what
+  example_value: "  $var = $val   $meaning"
+  example_end: ""
+  debug_head: |
+
+    Debugger. Stops: the start of run, then $stops (line numbers in brackets).
+    n = next line   s = step into a call   c = go on to the next stop   r = run to the end of this function
+    p NAME = print a variable   l = list the code   q = quit
+
+# Runs of the netlist LDI_ADAPT2 by check_ldi_adapt2.py, one after the other as the designer asked (2026-12-28). mus: mu = 2^-value, 0: k is kept.
+stages:
+  - {name: "no adaptation", start: [0.025, 0.05], mus: [0, 0], rules: [false, false], periods: 12000}
+  - {name: "only resonator 1 adapts", start: [0.025, 0.05], mus: [12, 0], rules: [false, false], periods: 12000}
+  - {name: "only resonator 2 adapts", start: [0.025, 0.05], mus: [0, 12], rules: [false, false], periods: 12000}
+  - {name: "both adapt", start: [0.025, 0.05], mus: [12, 12], rules: [false, false], periods: 12000}
+  - {name: "both adapt, rules 1 and 2", start: [0.025, 0.05], mus: [12, 12], rules: [true, true], periods: 12000}
+  - {name: "wrong start, only resonator 1 adapts", start: [0.0156, 0.0375], mus: [12, 0], rules: [false, false], periods: 12000}
+  - {name: "wrong start, rule 1", start: [0.0156, 0.0375], mus: [12, 12], rules: [true, false], periods: 12000}
+  - {name: "wrong start, rules 1 and 2", start: [0.0156, 0.0375], mus: [12, 12], rules: [true, true], periods: 12000}
+stage_input: {tones: [0.025, 0.05], amps: [0.35, 0.35], phases: [0, 0], last: 4000}      # last: periods at the end that are measured
+netlist_pairs: {phase: 0, periods: 40000}               # check_ldi_adapt2.py: every group with the 100 start pairs on the netlist
+
+# The plots of plot_ldi_adapt2.py, from the netlist. spectrum: input, both outputs and x_e, the last 4000 periods; track: the frequencies that k1 and
+# k2 stand for, one panel per case.
+plots:
+  isolation:
+    kind: spectrum
+    png: results/ldi_adapt2/isolation.png
+    title: "LDI_ADAPT2 without adaptation: each output holds one tone"
+    case: {start: [0.025, 0.05], mus: [0, 0], rules: [false, false], periods: 12000}
+  locked:
+    kind: track
+    png: results/ldi_adapt2/locked.png
+    title: "LDI_ADAPT2 started at the right frequencies: k stays"
+    periods: 3000
+    cases:
+      - {label: "only resonator 1 adapts", start: [0.025, 0.05], mus: [12, 0], rules: [false, false]}
+      - {label: "only resonator 2 adapts", start: [0.025, 0.05], mus: [0, 12], rules: [false, false]}
+      - {label: "both adapt", start: [0.025, 0.05], mus: [12, 12], rules: [false, false]}
+  tracking:
+    kind: track
+    png: results/ldi_adapt2/tracking.png
+    title: "LDI_ADAPT2 started at wrong frequencies"
+    periods: 9000
+    cases:
+      - {label: "tones 0.025 and 0.05, start 0.0156 and 0.0375, rules 1 and 2", start: [0.0156, 0.0375], mus: [12, 12], rules: [true, true]}
+      - {label: "equal starts 0.0375, both at once: they never separate", start: [0.0375, 0.0375], mus: [12, 12], rules: [false, false]}
+      - {label: "equal starts 0.0375, rules 1 and 2", start: [0.0375, 0.0375], mus: [12, 12], rules: [true, true]}
+      - {label: "close tones 0.025 and 0.03, rule 1 only: no lock", tones: [0.025, 0.03], start: [0.0156, 0.0375], mus: [12, 12], rules: [true, false]}
+      - {label: "close tones 0.025 and 0.03, rules 1 and 2", tones: [0.025, 0.03], start: [0.0156, 0.0375], mus: [12, 12], rules: [true, true]}

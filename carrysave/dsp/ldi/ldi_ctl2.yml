@@ -1,0 +1,79 @@
+# LDI_CTL2: decides whether the second of two resonators may change its k (GO = 1), once per update of 16 periods, in period 7 (CNT = 7).
+# Two rules of the designer, 2026-12-28, each switched on by its own bit:
+#   RULE[0], take turns: GO = 0 during the first 256 updates (4096 periods), so that the first resonator finds its tone alone.
+#   RULE[1], keep apart: GO = 0 while |K1 - K2| < 2^16 (1/16) and K1 still moves (MOV = 1), except in 16 updates of every 128: with no
+#     exception each resonator can wait for the other for ever.
+# MOV: every 8 updates K1 is compared with its value 8 updates before, KREF; MOV = 1 if it changed by more than KREF/256.
+# RC counts the updates. |v| of a negative v is NOT v, 1 less. All registers load at the end of period 7, so GO is decided with the MOV and DONE from before.
+# In LDI_ADAPT2, MU of the second resonator is MU2 AND GO. INIT: GO = NOT RULE[0], MOV = 1, all others 0.
+# Model: class Control in models/ldi_resonator/ldi_adapt2_model.py. Check: vy models/ldi_resonator/check_ldi_adapt2_cells.py
+block: {name: LDI_CTL2, desc: "lets the second resonator adapt or keeps its k", circuit: sync}
+inputs:
+  - {name: K1, width: 20}
+  - {name: K2, width: 20}
+  - {name: CNT, width: 4}
+  - {name: RULE, width: 2}              # steady from INIT on
+  - {name: INIT, width: 1}
+  - {name: CLK, width: 1}
+outputs:
+  - {name: GO, width: 1}
+cells:
+  BUF20_1X1: {sym: diglib28/sym/BUF20_1X1.sym, model: buf}
+  BUF4_1X1: {sym: diglib28/sym/BUF4_1X1.sym, model: buf}
+  TI_LO: {sym: diglib28/sym/TI_LO.sym, model: tilo}
+  TI_HI: {sym: diglib28/sym/TI_HI.sym, model: tihi}
+  INV4_1X1: {sym: diglib28/sym/INV4_1X1.sym, model: inv}
+  EXOR1_2X1: {sym: diglib28/sym/EXOR1_2X1.sym, model: xor2}
+  NOR2_2X1: {sym: diglib28/sym/NOR2_2X1.sym, model: nor2}
+  AND2_2X1: {sym: diglib28/sym/AND2_2X1.sym, model: lut, inputs: [A, B], table: {OUT: 8}}
+  AND2_3X1: {sym: diglib28/sym/AND2_3X1.sym, model: lut, inputs: [A, B, C], table: {OUT: 128}}
+  AND2_4X1: {sym: diglib28/sym/AND2_4X1.sym, model: lut, inputs: [A, B, C, D], table: {OUT: 32768}}
+  OR2_2X1: {sym: diglib28/sym/OR2_2X1.sym, model: lut, inputs: [A, B], table: {OUT: 14}}
+  KM_MXB4_3X1: {sym: km_lib/sym/KM_MXB4_3X1.sym, model: lut, inputs: [SN, A, B], table: {OUT: 228}}     # OUT = SN ? B : A
+  KM_INC8: {sym: km_lib/sym/KM_INC8.sym, model: inc}
+  CLA24: {sym: km_lib/sym/CLA24.sym, model: cla}
+  DX_4X2: {sym: diglib28/sym/DX_4X2.sym, model: dx, state: true}
+  KM_REGS20: {sym: km_lib/sym/KM_REGS20.sym, model: regs, state: true}
+instances:
+  - {name: "BUF_0[1:0]", cell: BUF20_1X1, level: 1, pins: {IN: CLK, OUT: "CLKB[1:0]"}}
+  - {name: "BUFIN[2:0]", cell: BUF20_1X1, level: 1, pins: {IN: INIT, OUT: "INB[2:0]"}}
+  - {name: TILO_0, cell: TI_LO, level: 1, pins: {OUT: Z}}
+  - {name: TIHI_0, cell: TI_HI, level: 1, pins: {OUT: H}}
+  # EN = 1 in period 7
+  - {name: INVC, cell: INV4_1X1, level: 1, pins: {IN: "CNT[3]", OUT: CN3}}
+  - {name: AND_EN, cell: AND2_4X1, level: 2, pins: {A: "CNT[0]", B: "CNT[1]", C: "CNT[2]", D: CN3, OUT: EN}}
+  - {name: BUFEN, cell: BUF4_1X1, level: 3, pins: {IN: EN, OUT: ENB}}
+  # RC, the number of the update; DONE = 1 after 256
+  - {name: INC, cell: KM_INC8, level: 4, pins: {A: "RC[7:0]", INC: ENB, CO: LAST, PN: INCP, S: "RCD[7:0]"}}
+  - {name: "RCNT[7:0]", cell: DX_4X2, level: 0, pins: {CLK: "CLKB[1]", INIT: "{4{INB[2]}, 4{INB[1]}}", D: "RCD[7:0]", D0: Z, QP: "RC[7:0]", QN: "RCN[7:0]"}}
+  - {name: OR_D, cell: OR2_2X1, level: 5, pins: {A: DONE, B: LAST, OUT: DONED}}
+  - {name: RDONE, cell: DX_4X2, level: 0, pins: {CLK: "CLKB[1]", INIT: "INB[1]", D: DONED, D0: Z, QP: DONE, QN: DONEN}}
+  # every 8 updates: KREF takes K1, MOV = |K1 - KREF| > KREF/256
+  - {name: AND_W, cell: AND2_4X1, level: 4, pins: {A: ENB, B: "RC[0]", C: "RC[1]", D: "RC[2]", OUT: WE}}
+  - {name: BUFWE, cell: BUF20_1X1, level: 5, pins: {IN: WE, OUT: WEB}}
+  - {name: "MXR[19:0]", cell: KM_MXB4_3X1, level: 6, pins: {SN: WEB, A: "KREF[19:0]", B: "K1[19:0]", OUT: "KRD[19:0]"}}
+  - {name: RKR, cell: KM_REGS20, level: 0, pins: {CLK: "CLKB[0]", INIT: "INB[0]", IN_: "KRD[19:0]", QN: "KREFN[19:0]", QP: "KREF[19:0]", SET_: "20{Z}"}}
+  - {name: CPAR, cell: CLA24, level: 1, pins: {A: "{4{Z}, K1[19:0]}", B: "{4{H}, KREFN[19:0]}", CI: H, CO: COR, G: GR, P: PR, S: "DR[23:0]"}}
+  - {name: BUFRS, cell: BUF20_1X1, level: 2, pins: {IN: "DR[23]", OUT: RSG}}
+  - {name: "XORR[19:0]", cell: EXOR1_2X1, level: 3, pins: {A: "DR[19:0]", B: RSG, OUT: "AR[19:0]"}}
+  - {name: "INVM[11:0]", cell: INV4_1X1, level: 1, pins: {IN: "KREF[19:8]", OUT: "KMN[11:0]"}}      # KREFN would drive two adders, load ratio 4.5
+  - {name: CPAM, cell: CLA24, level: 4, pins: {A: "{4{Z}, AR[19:0]}", B: "{12{H}, KMN[11:0]}", CI: Z, CO: MORE, G: GM, P: PM, S: "DM[23:0]"}}
+  - {name: MXM, cell: KM_MXB4_3X1, level: 6, pins: {SN: WEB, A: MOV, B: MORE, OUT: MOVD}}
+  - {name: RMOV, cell: DX_4X2, level: 0, pins: {CLK: "CLKB[1]", INIT: "INB[2]", D: MOVD, D0: H, QP: MOV, QN: MOVN}}
+  # CLOSE = |K1 - K2| < 2^16
+  - {name: "INVK[19:0]", cell: INV4_1X1, level: 1, pins: {IN: "K2[19:0]", OUT: "K2N[19:0]"}}
+  - {name: CPAC, cell: CLA24, level: 2, pins: {A: "{4{Z}, K1[19:0]}", B: "{4{H}, K2N[19:0]}", CI: H, CO: COC, G: GC, P: PC, S: "DC[23:0]"}}
+  - {name: "XORC[3:0]", cell: EXOR1_2X1, level: 3, pins: {A: "DC[19:16]", B: "DC[23]", OUT: "AC[3:0]"}}
+  - {name: OR_C0, cell: OR2_2X1, level: 4, pins: {A: "AC[0]", B: "AC[1]", OUT: OC0}}
+  - {name: OR_C1, cell: OR2_2X1, level: 4, pins: {A: "AC[2]", B: "AC[3]", OUT: OC1}}
+  - {name: NOR_C, cell: NOR2_2X1, level: 5, pins: {A: OC0, B: OC1, OUT: CLOSE}}
+  # GO
+  - {name: AND_T, cell: AND2_3X1, level: 1, pins: {A: "RC[4]", B: "RC[5]", C: "RC[6]", OUT: TURN}}       # 16 updates of every 128
+  - {name: INVT, cell: INV4_1X1, level: 2, pins: {IN: TURN, OUT: TURNN}}
+  - {name: AND_H, cell: AND2_4X1, level: 6, pins: {A: CLOSE, B: MOV, C: "RULE[1]", D: TURNN, OUT: HOLD}}
+  - {name: INVH, cell: INV4_1X1, level: 7, pins: {IN: HOLD, OUT: HOLDN}}
+  - {name: INVR, cell: INV4_1X1, level: 1, pins: {IN: "RULE[0]", OUT: R0N}}
+  - {name: OR_W, cell: OR2_2X1, level: 2, pins: {A: R0N, B: DONE, OUT: FREE}}
+  - {name: AND_G, cell: AND2_2X1, level: 8, pins: {A: HOLDN, B: FREE, OUT: GON}}
+  - {name: MXG, cell: KM_MXB4_3X1, level: 9, pins: {SN: ENB, A: GO, B: GON, OUT: GOD}}
+  - {name: RGO, cell: DX_4X2, level: 0, pins: {CLK: "CLKB[1]", INIT: "INB[2]", D: GOD, D0: R0N, QP: GO, QN: GOQN}}

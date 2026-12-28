@@ -1,0 +1,27 @@
+# LDI_ERR2: the error shared by two resonators LDI_RSNTR7, x_e = x_in - x_fb1 - x_fb2 = XIN + (SF1 + CF1) + (SF2 + CF2).
+# Three carry-save adders (5 numbers to 2) and one carry-propagate adder; logic only. The register of the output XE is in LDI_ADAPT2.
+# XIN enters last, because it is there first. Wraps around only if |x_e| reaches 1.0.
+# Model: `Loop.step` in models/ldi_resonator/ldi_adapt2_model.py. Check: vy models/ldi_resonator/check_ldi_adapt2_cells.py
+block: {name: LDI_ERR2, desc: "shared error of two resonators: input minus both outputs", circuit: comb}
+inputs:
+  - {name: XIN, width: 24}
+  - {name: SF1, width: 28}
+  - {name: CF1, width: 28}
+  - {name: SF2, width: 28}
+  - {name: CF2, width: 28}
+outputs:
+  - {name: XES, width: 28}              # x_e, signed, 27 fraction bits
+cells:
+  BUF20_1X1: {sym: diglib28/sym/BUF20_1X1.sym, model: buf}
+  BUF4_1X1: {sym: diglib28/sym/BUF4_1X1.sym, model: buf}
+  TI_LO: {sym: diglib28/sym/TI_LO.sym, model: tilo}
+  CSA28_A3: {sym: km_lib/sym/CSA28_A3.sym, model: csa_a3}
+  CLA32: {sym: km_lib/sym/CLA32.sym, model: cla}
+instances:
+  - {name: TILO_0, cell: TI_LO, level: 1, pins: {OUT: Z}}
+  - {name: ADDA, cell: CSA28_A3, level: 1, pins: {A: "SF1[27:0]", B: "CF1[27:0]", C: "SF2[27:0]", SUM: "{SA_28, SA[27:0]}", CRY: "{CA_28, CA[27:0]}"}}
+  - {name: ADDB, cell: CSA28_A3, level: 2, pins: {A: "SA[27:0]", B: "CA[27:0]", C: "CF2[27:0]", SUM: "{SB_28, SB[27:0]}", CRY: "{CB_28, CB[27:0]}"}}
+  - {name: ADDC, cell: CSA28_A3, level: 3, pins: {A: "SB[27:0]", B: "CB[27:0]", C: "{XIN[23:0], 4{Z}}", SUM: "{SE_28, SE[27:0]}", CRY: "{CE_28, CE[27:0]}"}}
+  - {name: CPAE, cell: CLA32, level: 4, pins: {A: "{4{Z}, SE[27:0]}", B: "{4{Z}, CE[27:0]}", CI: Z, CO: COE, G: GE, P: PE, S: "{EX[3:0], ES[27:0]}"}}
+  - {name: "BUFE[26:0]", cell: BUF4_1X1, level: 5, pins: {IN: "ES[26:0]", OUT: "XES[26:0]"}}      # two resonators and the register RE
+  - {name: BUFS, cell: BUF20_1X1, level: 5, pins: {IN: "ES[27]", OUT: "XES[27]"}}                 # the sign, used SG + 1 times in each resonator

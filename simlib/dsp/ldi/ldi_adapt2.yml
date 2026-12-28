@@ -1,0 +1,68 @@
+# The netlist drawn as std28_lib km_lib LDI_ADAPT2: CarrySave dsp/ldi/ldi_adapt2.yml with the symbols of its cells.
+# LDI_ADAPT2: two adaptive LDI resonators that share one error, Fig. 3 of docs/IIR_Adaptive.pdf with N = 2. Each finds one of two input tones.
+#   LDI_RSNTR7 (twice) -> SF, CF -> LDI_ERR2 (x_e) -> both LDI_RSNTR7;   x_e, x_s -> LDI_CORR -> LDI_UPDT -> k, for each resonator, as in LDI_ADAPT1
+#   LDI_CTL2: when the second resonator may adapt; RULE[0] and RULE[1] switch its two rules on.
+# Outputs when both k have settled: XFB1, XFB2 = the two tones, XE = the rest of the input, K1, K2 = k*2^20. Either resonator can take either tone.
+# G = 2^-5. MU1, MU2: one bit is 1 as in LDI_ADAPT1, or 0: that resonator keeps its K_ST. Use 2^-12 (bit 0); with 2^-10 two close tones do not stay locked.
+# Range of k and the start (INITK, INIT, K_ST steady) as in LDI_ADAPT1. Input: the sum of the two amplitudes at most about 0.7 of full scale.
+# Model: models/ldi_resonator/ldi_adapt2_model.py. Check: vy models/ldi_resonator/check_ldi_adapt2.py
+block: {name: LDI_ADAPT2, desc: "two adaptive LDI resonators with one error: each k follows one of two tones", circuit: sync}
+inputs:
+  - {name: XIN, width: 24}
+  - {name: MU1, width: 3}
+  - {name: MU2, width: 3}
+  - {name: K_ST1, width: 24}            # start value of k, 24 fraction bits, 2^-5 ... 0.5 - 2^-24
+  - {name: K_ST2, width: 24}
+  - {name: RULE, width: 2}
+  - {name: INITK, width: 1}
+  - {name: INIT, width: 1}
+  - {name: CLK, width: 1}
+outputs:
+  - {name: XFB1, width: 24}
+  - {name: XFB2, width: 24}
+  - {name: XE, width: 24}
+  - {name: XS1, width: 24}
+  - {name: XS2, width: 24}
+  - {name: K1, width: 20}
+  - {name: K2, width: 20}
+  - {name: GO, width: 1}
+cells:
+  BUF20_1X1: {sym: diglib28/sym/BUF20_1X1.sym, model: buf}
+  BUF4_1X1: {sym: diglib28/sym/BUF4_1X1.sym, model: buf}
+  BUF8_1X1: {sym: diglib28/sym/BUF8_1X1.sym, model: buf}
+  AND2_2X1: {sym: diglib28/sym/AND2_2X1.sym, model: lut, inputs: [A, B], table: {OUT: 8}}
+  TI_LO: {sym: diglib28/sym/TI_LO.sym, model: tilo}
+  KM_REGS24: {sym: km_lib/sym/KM_REGS24.sym, model: regs, state: true}
+  KM_DVDR4: {sym: km_lib/sym/KM_DVDR4.sym, file: ../ported/tst_ldi_rsntr4/km_dvdr4.yml, state: true}
+  LDI_CORR: {sym: km_lib/sym/LDI_CORR.sym, file: ldi_corr.yml, state: true}
+  LDI_UPDT: {sym: km_lib/sym/LDI_UPDT.sym, file: ldi_updt.yml, state: true}
+  LDI_CTL2: {sym: km_lib/sym/LDI_CTL2.sym, file: ldi_ctl2.yml, state: true}
+  LDI_RSNTR7: {sym: km_lib/sym/LDI_RSNTR7.sym, file: ldi_rsntr7.yml, state: true}
+  LDI_ERR2: {sym: km_lib/sym/LDI_ERR2.sym, file: ldi_err2.yml}
+instances:
+  - {name: "BUF_0[2:0]", cell: BUF20_1X1, level: 1, pins: {IN: CLK, OUT: "CLKB[2:0]"}}
+  - {name: "BUF_I[2:0]", cell: BUF20_1X1, level: 1, pins: {IN: INIT, OUT: "INITB[2:0]"}}
+  - {name: TILO_0, cell: TI_LO, level: 1, pins: {OUT: Z}}
+  - {name: CNTR, cell: KM_DVDR4, level: 0, pins: {INIT: "INITB[0]", CLK: "CLKB[0]", QP: "CD[3:0]", QN: "CU[3:0]", COUT: CO}}
+  - {name: "BUFC[2:0]", cell: BUF8_1X1, level: 1, pins: {IN: "CU[2:0]", OUT: "CNT[2:0]"}}
+  - {name: BUFC3, cell: BUF20_1X1, level: 1, pins: {IN: "CU[3]", OUT: "CNT[3]"}}      # twice the load of the others
+  - {name: CTL, cell: LDI_CTL2, level: 4, pins: {K1: "K1[19:0]", K2: "K2[19:0]", CNT: "CNT[3:0]", RULE: "RULE[1:0]", INIT: "INITB[0]", CLK: "CLKB[0]", GO: GO}}
+  - {name: "ANDM[2:0]", cell: AND2_2X1, level: 1, pins: {A: "MU2[2:0]", B: GO, OUT: "MUA[2:0]"}}
+  - {name: "BUFM[2:0]", cell: BUF4_1X1, level: 2, pins: {IN: "MUA[2:0]", OUT: "MUG[2:0]"}}
+  # resonator 1
+  - {name: CORR1, cell: LDI_CORR, level: 2, pins: {XE: "XE[23:0]", XS: "XS1[23:0]", CNT: "CNT[3:0]", INIT: "INITB[1]", CLK: "CLKB[1]", ACCH: "ACCH1[23:0]", MEAN: "MEAN1[11:0]"}}
+  - {name: UPDT1, cell: LDI_UPDT, level: 3, pins: {ACCH: "ACCH1[23:0]", MEAN: "MEAN1[11:0]", CNT: "CNT[3:0]", MU: "MU1[2:0]", K_ST: "K_ST1[23:0]", INIT: "INITB[1]", CLK: "CLKB[1]", KCOEF: "K1[19:0]", UPD: UPD1}}
+  - {name: RSN1, cell: LDI_RSNTR7, level: 5, pins: {XES: "XES[27:0]", KCOEF: "K1[19:0]", O0_ST: "24{Z}", O1_ST: "24{Z}", UPD: UPD1, INITK: INITK, INIT: "INITB[1]", CLK: "CLKB[1]", XFB: "XFB1[23:0]", XS: "XS1[23:0]", SF: "SF1[27:0]", CF: "CF1[27:0]"}}
+  # resonator 2
+  - {name: CORR2, cell: LDI_CORR, level: 2, pins: {XE: "XE[23:0]", XS: "XS2[23:0]", CNT: "CNT[3:0]", INIT: "INITB[2]", CLK: "CLKB[2]", ACCH: "ACCH2[23:0]", MEAN: "MEAN2[11:0]"}}
+  - {name: UPDT2, cell: LDI_UPDT, level: 3, pins: {ACCH: "ACCH2[23:0]", MEAN: "MEAN2[11:0]", CNT: "CNT[3:0]", MU: "MUG[2:0]", K_ST: "K_ST2[23:0]", INIT: "INITB[2]", CLK: "CLKB[2]", KCOEF: "K2[19:0]", UPD: UPD2}}
+  - {name: RSN2, cell: LDI_RSNTR7, level: 5, pins: {XES: "XES[27:0]", KCOEF: "K2[19:0]", O0_ST: "24{Z}", O1_ST: "24{Z}", UPD: UPD2, INITK: INITK, INIT: "INITB[2]", CLK: "CLKB[2]", XFB: "XFB2[23:0]", XS: "XS2[23:0]", SF: "SF2[27:0]", CF: "CF2[27:0]"}}
+  # the shared error
+  - {name: ERR, cell: LDI_ERR2, level: 6, pins: {XIN: "XIN[23:0]", SF1: "SF1[27:0]", CF1: "CF1[27:0]", SF2: "SF2[27:0]", CF2: "CF2[27:0]", XES: "XES[27:0]"}}
+  - {name: RE, cell: KM_REGS24, level: 0, pins: {CLK: "CLKB[0]", INIT: "INITB[0]", IN_: "XES[27:4]", QN: "XEN[23:0]", QP: "XE[23:0]", SET_: "24{Z}"}}
+# Bench: two tones, 0.025 and 0.05 cycles per period, 0.35 each. K1, K2 start at 2 sin(pi 0.0156) and 2 sin(pi 0.0375). Both rules are on: resonator 2 waits 4096
+# periods, then adapts. K1 should go to 2^20 * 2 sin(pi 0.025) = 164541, K2 to 2^20 * 2 sin(pi 0.05) = 328067, XE to nearly 0.
+bench: {name: TST_LDI_ADAPT2, protocol: clocked, init: [INITK, INIT], analog: [XFB1, XFB2, XE],
+        fixed: {K_ST1: 0x19151d, K_ST2: 0x3c2ddc, RULE: 3},
+        preamble: [{INIT: 1, MU1: 1, MU2: 1}, {INIT: 1, MU1: 1, MU2: 1}, {INIT: 1, MU1: 1, MU2: 1}, {INIT: 1, MU1: 1, MU2: 1}],
+        segments: [{periods: 5400, set: {MU1: 1, MU2: 1}, sine: {XIN: [[0.35, 0.025], [0.35, 0.05]]}}]}

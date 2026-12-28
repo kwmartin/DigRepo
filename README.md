@@ -65,7 +65,7 @@ Either way, replacing our models with any other models compiled by OpenVAF shoul
 
 ## Examples
 
-The project comes with many examples. We are working towards more complex signal-processing examples; today there is a third-order complex band-pass filter with finite zeros, and a couple of complex resonators (that is oscillators having accurate sinusoidal outputs that are 90&deg; out of phase). We have recently finished a fifth-order complex band-pass filter that is equivalent complexity to a 10'th order real filter; predicting the speed and power of such a filter using NgSpice is not possible.
+The project comes with many examples. We are working towards more complex signal-processing examples; today there is a third-order complex band-pass filter with finite zeros, and a couple of complex resonators (that is oscillators having accurate sinusoidal outputs that are 90&deg; out of phase). One example is a fifth-order complex band-pass filter that is equivalent complexity to a 10'th order real filter; predicting the speed and power of such a filter using NgSpice is not possible. There are two examples for adaptive tracking filters; one is for tracking a single real sinusoid; a second example can track and isolate two independent sinusoids using a *resonator-in-a-loop* architecture. These two examples were primarily designed by AI including the schematics and testbenches.
 
 Our best example to date is a 24-bit, complex-output Direct Digital Frequency Synthesizer (DDFS: a circuit that generates the sine and cosine of a programmable frequency from an accumulator). In a 20 nm technology it:
 

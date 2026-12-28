@@ -1,0 +1,9 @@
+# Settings and texts of tools/shortest_period.py
+input_change: 0.1             # part of the period at which the inputs change (docs/procedures/timing_power.md rule 5)
+per_ps: 2500                  # period used for the calculation; the result does not depend on it for paths from register to register
+constant: [INIT, INITK, K_ST, K_ST1, K_ST2, MU, MU1, MU2, RULE, O0_ST, O1_ST]   # inputs that stand still in operation: no arrival time
+texts:
+  head: '$circuit: $gates gates, $flops flip-flops. Shortest clock period $need ps, set by $bank ($net)'
+  bank: '  $need ps  $bank  (latest data $late, clock $clock, setup $setup)'
+  path_head: '  slowest path: arrival (ps), delay of the step (ps), cell, through'
+  step: '    $late  $step  $cell  $via'

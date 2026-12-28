@@ -596,3 +596,43 @@ Adaptive LDI resonator LDI_ADAPT1 - k follows the input tone:
       The same quantities as start.png when the tone jumps from 0.03 to 0.06, and when its amplitude falls from 0.5 to 0.05, at period 1000.
     simulated: >-
       The netlist dsp/ldi/ldi_adapt1.yml by Struct in its Swift port, every period equal to the integer model. Command: vy models/ldi_resonator/plot_ldi_adapt1.py changes
+
+Two adaptive LDI resonators LDI_ADAPT2 - each k follows one of two tones:
+  - date: 2026-12-28
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_adapt2/isolation.png
+    shows: >-
+      Spectra of the input, both outputs and the shared error, k fixed at the right values: each output holds one tone at -9.1 dB of full scale; the other tone is at -112.7 dB (output 1) and -121.6 dB (output 2).
+    simulated: >-
+      The netlist dsp/ldi/ldi_adapt2.yml by Struct in its Swift port, every period equal to the integer model. Command: vy models/ldi_resonator/plot_ldi_adapt2.py isolation
+  - date: 2026-12-28
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_adapt2/locked.png
+    shows: >-
+      The frequencies that k1 and k2 stand for, started at the right values: only resonator 1 adapts, only resonator 2 adapts, both adapt. They stay.
+    simulated: >-
+      The netlist dsp/ldi/ldi_adapt2.yml by Struct in its Swift port, every period equal to the integer model. Command: vy models/ldi_resonator/plot_ldi_adapt2.py locked
+  - date: 2026-12-28
+    png: /home/Dropbox/programming/Python/CarrySave/results/ldi_adapt2/tracking.png
+    shows: >-
+      The same from wrong start frequencies: tones 0.025 and 0.05 with both rules; equal starts without and with the rules; close tones 0.025 and 0.03 with rule 1 and with both rules.
+    simulated: >-
+      The netlist dsp/ldi/ldi_adapt2.yml by Struct in its Swift port, every period equal to the integer model. Command: vy models/ldi_resonator/plot_ldi_adapt2.py tracking
+  - date: 2026-12-28
+    txt: /home/Dropbox/programming/Python/CarrySave/results/ldi_adapt2/pairs.txt
+    shows: >-
+      How many of 100 pairs of start frequencies lock, how fast and how exactly, for six kinds of input, with both rules.
+    simulated: >-
+      The netlist dsp/ldi/ldi_adapt2.yml by Struct in its Swift port, 40,000 periods per pair. Command: vy models/ldi_resonator/check_ldi_adapt2.py --pairs
+  - date: 2026-12-28
+    txt: /home/Dropbox/programming/Python/CarrySave/results/ldi_adapt2/shortest_period.txt
+    shows: >-
+      The shortest clock period of LDI_ADAPT1 (1072.9 ps) and LDI_ADAPT2 (1134.6 ps), the slowest register banks, and the slowest path of each per block.
+    simulated: >-
+      Static timing analysis over all paths. Command: vy tools/shortest_period.py dsp/ldi/ldi_adapt1.yml dsp/ldi/ldi_adapt2.yml --cells
+  - date: 2026-12-28
+    txt: /home/Dropbox/programming/Python/CarrySave/results/ldi_adapt2/speed_power.txt
+    shows: >-
+      Power per block of LDI_ADAPT1 (9.27 mW at 400 MHz, 14.38 mW at 926 MHz) and LDI_ADAPT2 (18.68 mW at 400 MHz, 27.69 mW at 870 MHz), and their highest clock
+      frequencies (932 and 881 MHz).
+    simulated: >-
+      605 periods, every k adapting from a wrong start, 0.8 V, 53 C, no layout, no glitches. Command: vy models/ldi_resonator/bench_ldi_adapt2.py 600 PER_PS, then the
+      two commands it prints

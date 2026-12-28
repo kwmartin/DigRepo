@@ -234,6 +234,7 @@ Run from the CarrySave folder; `vy` is the project's Python; `docs/README.md` sa
 | `vy tools/tp_run.py ... [--no-reg-activity]` | as above | also `results/<cell>/register_activity.yaml` and `.html` (results, not `out/`; `results_dir` in `lib/tp_sim.yaml` `reg_activity`): one line per register, most active first, a bar labelled with its changes per bit per clock, then one line per flip-flop (rule 13); `--no-reg-activity` leaves them out. `vy lib/tp_reg_activity.py results/<cell>/register_activity.yaml` redraws the HTML |
 | `vy lib/tp_power_tree.py out/tp/<cell>/power_tree.yaml [--depth N] [--top K] [--order power\|name]` | a run's tree | the power tree (rule 11) printed again at another depth; `--top K`: the K largest children of each node, the rest summed in one `(others, N)` row, 0 = all; `--order name`: children in alphabetical order, digit runs as numbers (INC_2 before INC_10; 2026-12-14). `tp_run.py` takes the same options and prints it (default depth 2, top 8, by power) and writes `power_tree.yaml` and `power_tree.html` (icicle chart: width = power, colour = largest part, click to zoom) |
 | `vy tools/cordic_timing.py [r16\|bf14]` (settings `tools/cordic_timing.yaml`) | `dsp/cordic/cordic_r16.yml`, `cordic_bf14.yml` (circuits listed in `tools/cordic_struct_check.yaml`) | the same phase sequences for both (random, and a tone), as bench files in `out/cordic_timing/`; per register bank the shortest clock period its slowest static path allows (latest data - earliest capturing clock + setup); power by `tp_run.py --swift`; `out/cordic_timing/report.yaml` (2026-12-16) |
+| `vy tools/shortest_period.py NETLIST.yml ... [--top N] [--path] [--cells]` (settings `tools/shortest_period.yaml`) | netlists; no bench | printed: the shortest clock period by static timing (latest data - earliest capturing clock + setup, over all paths), the N slowest register banks, the slowest path gate by gate or per block. Paths that never switch in use count too (2026-12-28) |
 
 A top-level output is assumed to drive one INV2_1X1 input outside the netlist (`top_output_sink` in `lib/tp_sim.yaml`:
 its measured IN, 0.915 fF), plus its wiring, 0.6 x 0.915 = 0.549 fF. Input changes: at the time the bench spec gives within the period.
@@ -349,6 +350,8 @@ writing reports and Python's setup are apart, see the notes); "-" = not measured
 | TST_CORDIC3 (4,607, 1,001) | timing + power (o) | 125.8 | 0.301 | 0.504 | 0.208 | 22.9 (o) | 2026-12-16 |
 | TST_CORDIC4 (4,950, 1,001) | timing + power (p) | 188.8 | 0.345 | 0.402 | 0.205 | 25.4 (p) | 2026-12-17 |
 | CMPLX_FLTR5 (42,518, 1,068) | timing + power | 466.4 | 2.052 | 3.382 | 1.659 | 272 | 2026-12-21 |
+| LDI_ADAPT1 (9,896, 605) | timing + power (q) | - | 0.495 (g23) | - | - | - | 2026-12-28 |
+| LDI_ADAPT2 (20,343, 605) | timing + power (q) | - | 1.025 (g23) | - | - | - | 2026-12-28 |
 | LDI_RSNTR4 (8,666) | functional only (e) | 7.22 (Struct) | 0.0172 (ArchSim, g, k) | 0.0109 (ArchStruct, i) | 0.021 (archsim_run, g) | 61.8 (h) | 2026-12-11..12, g23 |
 | CMPLX_FLTR3E (30,969) | functional only (e) | 36.4 (Struct) | 0.0184 (ArchSim, g, k) | 0.0096 (ArchStruct, i) | 0.017 (archsim_run, g) | 91.5 (d, h) | 2026-12-11..12, g23 |
 | CMPLX_RSNTR1 (7,828) | functional only (e) | 7.81 (Struct) | 0.0148 (ArchSim, g, k) | 0.0097 (ArchStruct, i) | 0.021 (archsim_run, g) | 36.3 (h) | 2026-12-11..12, g23 |
@@ -356,6 +359,7 @@ writing reports and Python's setup are apart, see the notes); "-" = not measured
 | TST_CORDIC4 (4,950, 524) | functional only (p) | 141.8 (Struct) | 0.338 (ArchSim, start-up incl.) | 1.097 (ArchStruct, start-up incl.) | 0.144 (archsim_run, start-up incl.) | 25.4 (p) | 2026-12-17 |
 
 Notes:
+- (q) LDI_ADAPT1, LDI_ADAPT2 (2026-12-28, g23): the two `tools/tp_run.py ... --periods 0 --swift` commands printed by `vy models/ldi_resonator/bench_ldi_adapt2.py`, run at the same time.
 - (n) CORDIC_R16 (2026-12-16, g22): `tools/tp_ports_check.py dsp/cordic/cordic_r16.yml out/cordic_timing/r16_random.yml --periods 0
   --ports julia,rust,swift`, random phases at 1000 ps; Python 44.54 s / 1,001 periods; each port 0 differences at relative 1e-9.
 - (o) TST_CORDIC3 (2026-12-16, g22): `tools/tp_ports_check.py dsp/ported/tst_cordic3/tst_cordic3.yml

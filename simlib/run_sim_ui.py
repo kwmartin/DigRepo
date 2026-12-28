@@ -3715,6 +3715,7 @@ class SimMainWindow:
             if run_mode:     # the displayed nodes; all with Save All Nodes ticked or nothing displayed (designer
                 # 2026-12-17). Not the probed instances: Arch Sim's power does not come from this file, and a
                 # probe on the whole cell (TST_CORDIC4, X1) saved all 80 MB
+                self._save_shown_nodes()        # the Display ticks as they are now, as for iVerilog and Swift
                 dump, _bits = self._verilog_dump_plan(bench, self._save_only_shown_enabled(), probes=False)
                 if dump:
                     args += ['--save', ','.join(dump)]
@@ -3765,7 +3766,8 @@ class SimMainWindow:
             if capped:
                 self._memory_cap_dialog(state['cap'].what)
             if run_mode and code == 0:
-                self._last_verilog_simulator = self._simulator_combo.currentText()   # Display reopens these
+                self._last_verilog_simulator = label    # Display reopens these; the combo may have changed since
+                self._save_shown_nodes()        # nodes ticked during the run
                 self._open_verilog_viewer(bench, _ensure_specs_file(bench, 'iVerilog'),
                                           simulator=self._last_verilog_simulator)
 
@@ -10790,11 +10792,21 @@ class SimMainWindow:
         sel_path = self._proj_dir / 'verilog_display_nodes.yml'
         wrt_yml(str(sel_path), signals)
 
+    def _save_shown_nodes(self):
+        """Arch Sim: write the Display ticks before a run and before its viewer opens (designer, 2026-12-28:
+        XE of TST_LDI_ADAPT2 was ticked but not shown). In the Spice hierarchy the ticks are Spice nodes: the
+        list of the last Verilog selection is kept."""
+        if self._hierarchy_kind == 'verilog':
+            self._save_verilog_display_selection()
+
     def _on_display_btn(self, raise_viewer: bool = True):
         if self._hierarchy_kind == 'verilog':
             self._save_verilog_display_selection()
             module_name = self._last_verilog_module
             specs_path  = self._last_verilog_specs_path
+            if self._last_verilog_simulator in _ARCH_SIMS:
+                # an Arch Sim run leaves _last_verilog_module alone (Measure Power needs an iVerilog or Swift run)
+                module_name, specs_path = self._sym_name, _ensure_specs_file(self._sym_name, 'iVerilog')
             if module_name is None or specs_path is None:
                 self._status.refusal('on_display_btn')
                 return

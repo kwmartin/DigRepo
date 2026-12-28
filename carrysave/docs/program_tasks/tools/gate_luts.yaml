@@ -1,0 +1,105 @@
+program: tools/gate_luts.py
+analyzed: '2026-12-28'
+machine: g23
+model: sonnet
+source: 3c7ac3902b9d
+complete: true
+overview: |-
+  The program takes one or more Verilog module names, and an optional --force flag. Verilog is a language that describes digital circuits, and a module is one named circuit block in it.
+  For each gate it makes a truth table, which lists the outputs for every combination of inputs.
+  It gets the values by simulating the module with iVerilog, a free Verilog simulator. The gate's pins (connection points) come from its symbol, a drawing file that lists them.
+  Results are cached (saved for reuse) in a file, by default named by the settings. Each is recomputed when the module's source file changes, or when --force is given.
+  It prints each gate's input names and output tables. A table is stored as a whole number, with one bit per input combination.
+  The docstring (the description at the top of the file) says the tables serve the `lut` model. LUT means lookup table: a gate described only by its truth table.
+overview_check: 654d74ec8c0e
+lines:
+  1: setup
+  30: module_source
+  40: sym_pins
+  54: truth_table
+  95: lookup
+  110: main
+  119: setup#2
+tasks:
+  setup:
+    lines: 1-27
+    hash: 21e8fc43b47b
+    summary: Imports libraries and project helpers, and loads the program's settings.
+    check: 1ab62f0bbc1a
+    text: |-
+      Standard Python modules are imported for command-line options, hashing, text search, running other programs, temporary folders, paths and text templates.
+      `yaml` reads and writes YAML, a plain text format for structured data.
+      The `lib` and `tools` folders under the current directory are added to Python's import search path. So the program is meant to run from the project's root folder.
+      From `arch_netlist` come `STD28` (the base folder for gate symbol files), `SUPPLY` (the mark for a power supply pin), `parse_sym` (reads a symbol file) and `pinkey` (splits a pin name into name and width).
+      `setTmplt` is a small function that fills the `$` placeholders of a text template with values from a dictionary.
+      `load_cfg` reads the settings file, which has this program's name with the ending `.yaml`. The result, `CFG`, supplies search folders, library files, limits, the cache path and the testbench template. A testbench is Verilog code that drives a circuit and reports what it does.
+  module_source:
+    lines: 30-37
+    hash: 79859efcbd85
+    summary: Finds the Verilog file that iVerilog would take a module from.
+    check: 45004774ee47
+    text: |-
+      The input is a module name.
+      First, each folder in the `ydirs` setting is checked, in order, for a file named after the module with the ending `.v`. The first one that exists is returned.
+      If none exists, each file in the `libfiles` setting is read. A regular expression (a text search pattern) looks for a line that declares `module` followed by this name.
+      The first library file that matches is returned.
+      If nothing is found, the result is `None`.
+      The search gives the program the source file to read, check and fingerprint.
+  sym_pins:
+    lines: 40-51
+    hash: 7096ec8e63ff
+    summary: Lists a gate's signal pins and their directions from its symbol file.
+    check: 56b48aa4d1eb
+    text: |-
+      The input is a module name.
+      `sym_index`, imported from `v2struct`, gives a mapping from module names to symbol files. If the module is not in it, the result is `None`.
+      Otherwise the symbol file under `STD28` is read with `parse_sym`.
+      For each pin, `pinkey` gives its name and its width, meaning the number of bits.
+      Power pins are skipped: those marked as `SUPPLY`, or named `VDD` (power) or `VSS` (ground).
+      A remaining pin wider than 1 bit raises a `ValueError` (Python's error for a bad value), because a gate has only 1-bit pins.
+      The output is a list of (name, direction) pairs, in the order the symbol gives them.
+  truth_table:
+    lines: 54-92
+    hash: fe090a146af1
+    summary: Simulates every input combination of a gate and collects its output tables.
+    check: 9daff49ba45c
+    text: |-
+      The input is a module name. The function finds the source file and the symbol pins, and raises an error if either is missing.
+      Pins are split into inputs (`in`) and outputs (`out`). A gate with no outputs, or with more inputs than `max_inputs`, is refused.
+      It builds the pin connections: input number j goes to bit j of a signal `x`, and each output goes to its own wire. If the module's port list (the pins in its declaration) names `VDD` or `VSS`, they are tied to 1 and 0.
+      These values, the number of combinations (2 to the power of the input count) and the `settle_ps` setting fill the testbench template.
+      In a temporary folder, `iverilog` compiles the testbench with the configured folders and library files. `vvp`, the program that runs compiled iVerilog simulations, then runs it. A failed compile raises an error.
+      Each output line starting with `LUT` holds an input index and then the output values. The index is the number whose bit j is the value of input j.
+      For each output, its value is placed at bit number index of that output's table.
+      A value other than 0 or 1, such as x (unknown) or z (not driven), raises an error. So does a count of `LUT` lines that differs from the number of combinations.
+      The result holds the input names, the tables, the source path and the file's SHA-256. SHA-256 is a hash, a fingerprint computed from the file's bytes.
+  lookup:
+    lines: 95-107
+    hash: a1093419ef48
+    summary: Returns a gate's truth table from the cache, recomputing it when needed.
+    check: 89c244a5ee17
+    text: |-
+      The inputs are a module name and a `force` flag.
+      The cache file, at the `cache` setting's path under the current directory, is loaded if it exists. Otherwise the cache starts empty.
+      The function looks up the module's entry and finds its current source file.
+      It calls `truth_table` if `force` is set, there is no entry, no source is found, or the source file's SHA-256 differs from the stored one.
+      A new result is put in the cache. The whole file is then rewritten, sorted by module name, under a comment saying not to edit it.
+      The output is the cached or new entry.
+      The hash covers the whole source file. So for a module in a library file, any change to that file causes recomputing.
+  main:
+    lines: 110-116
+    hash: 9e1194600a84
+    summary: Reads the command line and prints each requested gate's truth table.
+    check: 4b4cf682137f
+    text: |-
+      The command line needs one or more module names and accepts `--force`. The help text is the first paragraph of the file's docstring.
+      For each module, `lookup` gets the entry, passing on the force flag.
+      It then prints the module name, its input names, and each output's table in hexadecimal (base 16).
+  setup#2:
+    lines: 119-120
+    hash: ca1d766e1f08
+    summary: Runs `main` when the file is run as a script.
+    check: 47cab5e76ac1
+    text: |-
+      The check on `__name__` is true only when the file is run directly. Then `main` is called.
+      When another file imports this one, such as to use `lookup`, `main` does not run.
