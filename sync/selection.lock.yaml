@@ -6,7 +6,7 @@ extras_sha256: 4cefce649f435470c893b89d4a223c8bb66c2c9d24db6661f52a44d1387dc259
 updates_sha256: f06c933f2c9d483d5405072c81d94e1b776a77e1fdf747d9866c2c2518b9e3d1
 sources:
   std28_lib:
-    sha: 6a7b8002d625ccba6e6e1b9764d77986311c4b3e
+    sha: fa8d9c9a8d682b6134f81e0fee1ec6acc1141da6
     cells:
       .: [cstm_diglib28_vl.v, diglib28_vl.v]
       cnvrt_lib: [IPIN_DISP, LAB_PIN_DISP, OPIN_DISP]
@@ -122,9 +122,9 @@ sources:
         ROM_DCDR20, WRDS20_0, WRDS20_1, WRDS20_10, WRDS20_11, WRDS20_12, WRDS20_13, WRDS20_14, WRDS20_15, WRDS20_2,
         WRDS20_3, WRDS20_4, WRDS20_5, WRDS20_6, WRDS20_7, WRDS20_8, WRDS20_9]
       spice: [CAP, LIM, NMOS, PMOS, RES, VDC, idiode]
-  carrysave: {sha: fa459a45315fd8df30536cf57172da6e5aa66547}
+  carrysave: {sha: 6c0bfbfc11ef57c6ab6060f178627f709f792d54}
   simlib: {sha: 0846110225ee5abe4130f657953ed2c4d230f3a1}
   twoscmplt_swift: {sha: 3caacf75c6cd5644c55d3631d794b3be66b47c77}
   twoscmplt_julia: {sha: d24326bd5c8cc9eee427a491ca8b14e1f3ce43f9}
   twoscmplt_rust: {sha: c27b227d30d9badf28245e9035bb57ea4e5d6d14}
-  verilogparse: {sha: 8492c8cfd0d3743cbe8b400a3f0dce21659defcc}
+  verilogparse: {sha: ccea41df57f8395949738036a8a94a8abaee6356}

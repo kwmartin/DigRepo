@@ -91,7 +91,7 @@ C {custom_devs/ipin.sym} 300 230 0 0 {\{name=g39 lab=R pinnumber=0}
 C {custom_devs/opin.sym} 1930 140 0 0 {\{name=g40 lab=QN pinnumber=1}
 C {diglib28/sym/LTCHSN_4X1.sym} 1210 480 0 0 {name=LTCH1}
 C {custom_devs/ipin.sym} 300 200 0 0 {\{name=g41 lab=T pinnumber=0}
-C {diglib28/sym/TLDMXN_5X1.sym} 770 480 0 0 {name=TMXN MODEL=DG_TLDMX_5X1}
+C {diglib28/sym/TLDMXN_5X1.sym} 770 480 0 0 {name=TMXN MODEL=DG_TLDMXN_5X1}
 C {diglib28/sym/S2DIFF_1X2.sym} 1370 480 0 0 {name=S2D}
 C {custom_devs/ipin.sym} 300 260 0 0 {\{name=g42 lab=CLK pinnumber=0}
 C {custom_devs/title.sym} 700 100 0 0 {\{name=l1 author="Kenneth Martin"}
