@@ -63,13 +63,13 @@ C {custom_devs/lab1_pin.sym} 740 490 0 0 {\{name=g22 lab=D pinnumber=1}
 C {custom_devs/lab_pin2.sym} 1270 510 0 0 {\{name=g23 lab=VDD,VSS pinnumber=1}
 C {custom_devs/lab1_pin.sym} 1410 480 0 1 {\{name=g24 lab=QN pinnumber=1}
 C {custom_devs/lab1_pin.sym} 1410 500 0 1 {\{name=g25 lab=QP pinnumber=1}
-C {devices/title.sym} 700 100 0 0 {\{name=l1 author="Kenneth Martin"}
-C {devices/ipin.sym} 210 120 0 0 {\{name=g31 lab=D pinnumber=0}
-C {devices/ipin.sym} 210 90 0 0 {\{name=g32 lab=VDD,VSS pinnumber=0}
-C {devices/opin.sym} 2030 90 0 0 {\{name=g33 lab=QP pinnumber=1}
-C {devices/ipin.sym} 210 150 0 0 {\{name=g34 lab=R pinnumber=0}
-C {devices/opin.sym} 2030 130 0 0 {\{name=g35 lab=QN pinnumber=1}
-C {devices/ipin.sym} 210 180 0 0 {\{name=g36 lab=CLK pinnumber=0}
+C {custom_devs/title.sym} 700 100 0 0 {\{name=l1 author="Kenneth Martin"}
+C {custom_devs/ipin.sym} 210 120 0 0 {\{name=g31 lab=D pinnumber=0}
+C {custom_devs/ipin.sym} 210 90 0 0 {\{name=g32 lab=VDD,VSS pinnumber=0}
+C {custom_devs/opin.sym} 2030 90 0 0 {\{name=g33 lab=QP pinnumber=1}
+C {custom_devs/ipin.sym} 210 150 0 0 {\{name=g34 lab=R pinnumber=0}
+C {custom_devs/opin.sym} 2030 130 0 0 {\{name=g35 lab=QN pinnumber=1}
+C {custom_devs/ipin.sym} 210 180 0 0 {\{name=g36 lab=CLK pinnumber=0}
 C {diglib28/sym/LTCHSN_4X1.sym} 920 460 0 0 {name=LTCH0}
 C {diglib28/sym/LTCHSN_4X1.sym} 1120 460 0 0 {name=LTCH1}
 C {diglib28/sym/S2DIFF_1X2.sym} 1280 460 0 0 {name=S1}

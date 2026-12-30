@@ -52,14 +52,8 @@ N 1950 1100 1960 1100 {lab=VDD,VSS}
 N 1940 1060 1960 1060 {lab=INIT}
 N 1680 1040 1960 1040 {lab=S1_[11:0]}
 N 1940 1080 1960 1080 {lab=CLK2}
-N 640 1260 660 1260 {lab=P2}
-N 640 1240 660 1240 {lab=G2}
-N 640 1300 660 1300 {lab=C2}
 N 490 1320 500 1320 {lab=VDD,VSS}
 N 480 1240 500 1240 {lab=VSS}
-N 480 1260 500 1260 {lab=RG0_[11:0]}
-N 480 1280 500 1280 {lab=RG1_[11:0]}
-N 640 1280 930 1280 {lab=S2_[11:0]}
 N 210 280 230 280 {lab=INIT}
 N 210 310 230 310 {lab=CLK}
 N 1940 900 1960 900 {lab=CLK2}
@@ -146,11 +140,7 @@ N 2040 1160 2060 1160 {lab=RG1_12}
 N 950 1080 970 1080 {lab=SIXTEEN}
 N 1630 1450 1640 1450 {lab=VDD,VSS}
 N 1620 1370 1640 1370 {lab=VDD}
-N 920 1300 930 1300 {lab=VDD,VSS}
-N 990 1280 1010 1280 {lab=S2N_[11:0]}
 N 2040 1180 2220 1180 {lab=RG1N_12}
-N 1620 1410 1640 1410 {lab=IN_[19:0],VSS,VSS,VSS,VSS}
-N 1620 1390 1640 1390 {lab=VDD,VDD,VDD,VDD,VDD,VDD,VDD,VDD,VDD,VDD,VDD,VDD,VDD,VDD,VDD,RG1N12,S2N_[11:4]}
 N 1780 1370 1800 1370 {lab=G3}
 N 1780 1390 1800 1390 {lab=P3}
 N 1780 1430 1800 1430 {lab=C3}
@@ -263,14 +253,8 @@ C {custom_devs/lab_pin2.sym} 1950 1100 0 0 {name=g32 lab=VDD,VSS pinnumber=1}
 C {custom_devs/lab1_pin.sym} 1940 1060 0 0 {name=g33 lab=INIT pinnumber=1}
 C {custom_devs/lab1_wire.sym} 1820 1040 0 0 {name=g34 lab=S1_[11:0] pinnumber=1}
 C {custom_devs/lab1_pin.sym} 1940 1080 0 0 {name=g35 lab=CLK2 pinnumber=1}
-C {custom_devs/lab1_pin.sym} 660 1260 0 1 {name=g36 lab=P2 pinnumber=1}
-C {custom_devs/lab1_pin.sym} 660 1240 0 1 {name=g37 lab=G2 pinnumber=1}
-C {custom_devs/lab1_pin.sym} 660 1300 0 1 {name=g38 lab=C2 pinnumber=1}
 C {custom_devs/lab_pin2.sym} 490 1320 0 0 {name=g39 lab=VDD,VSS pinnumber=1}
 C {custom_devs/lab_pin2.sym} 480 1240 0 0 {name=g40 lab=VSS pinnumber=1}
-C {custom_devs/lab1_pin.sym} 480 1260 0 0 {name=g41 lab=RG0_[11:0] pinnumber=1}
-C {custom_devs/lab1_pin.sym} 480 1280 0 0 {name=g42 lab=RG1_[11:0] pinnumber=1}
-C {custom_devs/lab1_wire.sym} 785 1280 0 0 {name=g43 lab=S2_[11:0] pinnumber=1}
 C {custom_devs/lab1_pin.sym} 230 280 0 1 {name=g44 lab=INIT pinnumber=1}
 C {custom_devs/lab1_pin.sym} 230 310 0 1 {name=g45 lab=CLK pinnumber=1}
 C {custom_devs/lab1_pin.sym} 1940 900 0 0 {name=g46 lab=CLK2 pinnumber=1}
@@ -339,11 +323,7 @@ C {custom_devs/lab_wire2.sym} 2060 1160 0 0 {name=g108 lab=RG1_12 pinnumber=1}
 C {custom_devs/lab1_pin.sym} 950 1080 0 0 {name=g109 lab=SIXTEEN pinnumber=1}
 C {custom_devs/lab_pin2.sym} 1630 1450 0 0 {name=g110 lab=VDD,VSS pinnumber=1}
 C {custom_devs/lab_pin2.sym} 1620 1370 0 0 {name=g111 lab=VDD pinnumber=1}
-C {custom_devs/lab_pin2.sym} 920 1300 0 0 {name=g112 lab=VDD,VSS pinnumber=1}
-C {custom_devs/lab1_pin.sym} 1010 1280 0 1 {name=g113 lab=S2N_[11:0] pinnumber=1}
 C {custom_devs/lab1_wire.sym} 2140 1180 0 0 {name=g114 lab=RG1N_12 pinnumber=1}
-C {custom_devs/lab_pin2.sym} 1620 1410 0 0 {name=g115 lab=IN_[19:0],VSS,VSS,VSS,VSS pinnumber=1}
-C {custom_devs/lab_pin2.sym} 1620 1390 0 0 {name=g116 lab=VDD,VDD,VDD,VDD,VDD,VDD,VDD,VDD,VDD,VDD,VDD,VDD,VDD,VDD,VDD,RG1N12,S2N_[11:4] pinnumber=1}
 C {custom_devs/lab1_pin.sym} 1800 1370 0 1 {name=g117 lab=G3 pinnumber=1}
 C {custom_devs/lab1_pin.sym} 1800 1390 0 1 {name=g118 lab=P3 pinnumber=1}
 C {custom_devs/lab1_pin.sym} 1800 1430 0 1 {name=g119 lab=C3 pinnumber=1}
@@ -415,7 +395,6 @@ C {km_lib/sym/CLA12.sym} 1540 790 0 0 {name=CLA0 spiceprefix=X}
 C {km_lib/sym/KM_RG12.sym} 1960 830 0 0 {name=REG0 spiceprefix=X}
 C {km_lib/sym/CLA12.sym} 1540 970 0 0 {name=CLA1 spiceprefix=X}
 C {km_lib/sym/KM_RG12.sym} 1960 1010 0 0 {name=REG1 spiceprefix=X}
-C {km_lib/sym/CLA12.sym} 500 1210 0 0 {name=CLA2 spiceprefix=X}
 C {custom_devs/ipin.sym} 210 280 0 0 {name=g183 lab=INIT pinnumber=0}
 C {custom_devs/ipin.sym} 210 310 0 0 {name=g184 lab=CLK pinnumber=0}
 C {diglib28/sym/NAND2_3X1.sym} 560 490 0 0 {name=NAND_0 spiceprefix=X}
@@ -437,7 +416,6 @@ C {km_lib/sym/KM_INGAT3.sym} 970 900 0 0 {name=GT1 spiceprefix=X}
 C {km_lib/sym/KM_INGAT3.sym} 970 1120 0 0 {name=GT3 spiceprefix=X}
 C {km_lib/sym/CLA24.sym} 1640 1340 0 0 {name=CLA3 spiceprefix=X}
 C {diglib28/sym/DR_3X2.sym} 1960 1130 0 0 {name=DR_13 spiceprefix=X}
-C {diglib28/sym/INV2_1X1.sym} 930 1250 0 0 {name=INV_2[11:0] spiceprefix=X}
 C {diglib28/sym/NAND2_2X1.sym} 1940 650 0 0 {name=NAND_14 spiceprefix=X}
 C {diglib28/sym/NAND1_4X1.sym} 560 340 0 0 {name=NAND_15 spiceprefix=X}
 C {diglib28/sym/NAND1_4X1.sym} 760 370 0 0 {name=NAND_16 spiceprefix=X}
@@ -457,3 +435,52 @@ C {km_lib/sym/KM_RG24.sym} 1650 1540 0 0 {name=REG3 spiceprefix=X}
 C {diglib28/sym/INV1_1X1.sym} 1360 1540 0 0 {name=INV_3[23:0] spiceprefix=X}
 C {diglib28/sym/NOR2_2X1.sym} 1070 1540 0 0 {name=NOR[23:0] spiceprefix=X}
 C {custom_devs/title.sym} 190 70 0 0 {name=l1 author="Kenneth Martin"}
+C {km_lib/sym/CLA4.sym} 500 1210 0 0 {name=CLA2 spiceprefix=X}
+N 480 1260 500 1260 {lab=RG0_[3:0]}
+C {custom_devs/lab1_pin.sym} 480 1260 0 0 {name=g900 lab=RG0_[3:0] pinnumber=1}
+N 480 1280 500 1280 {lab=RG1_[3:0]}
+C {custom_devs/lab1_pin.sym} 480 1280 0 0 {name=g901 lab=RG1_[3:0] pinnumber=1}
+N 620 1240 640 1240 {lab=G2}
+C {custom_devs/lab1_pin.sym} 640 1240 0 1 {name=g902 lab=G2 pinnumber=1}
+N 620 1260 640 1260 {lab=P2}
+C {custom_devs/lab1_pin.sym} 640 1260 0 1 {name=g903 lab=P2 pinnumber=1}
+N 620 1280 640 1280 {lab=S2_[3:0]}
+C {custom_devs/lab1_pin.sym} 640 1280 0 1 {name=g904 lab=S2_[3:0] pinnumber=1}
+N 620 1300 740 1300 {lab=C2}
+C {custom_devs/lab1_wire.sym} 690 1300 0 0 {name=g905 lab=C2 pinnumber=1}
+C {diglib28/sym/INV2_1X1.sym} 740 1270 0 0 {name=INV_5 spiceprefix=X}
+N 730 1320 740 1320 {lab=VDD,VSS}
+C {custom_devs/lab_pin2.sym} 730 1320 0 0 {name=g906 lab=VDD,VSS pinnumber=1}
+N 800 1300 820 1300 {lab=C2N}
+C {custom_devs/lab1_pin.sym} 820 1300 0 1 {name=g907 lab=C2N pinnumber=1}
+C {diglib28/sym/INV2_1X1.sym} 1000 1250 0 0 {name=INV_2[7:0] spiceprefix=X}
+N 980 1280 1000 1280 {lab=RG0_[11:4]}
+C {custom_devs/lab1_pin.sym} 980 1280 0 0 {name=g908 lab=RG0_[11:4] pinnumber=1}
+N 990 1300 1000 1300 {lab=VDD,VSS}
+C {custom_devs/lab_pin2.sym} 990 1300 0 0 {name=g909 lab=VDD,VSS pinnumber=1}
+N 1060 1280 1080 1280 {lab=RG0N_[11:4]}
+C {custom_devs/lab1_pin.sym} 1080 1280 0 1 {name=g910 lab=RG0N_[11:4] pinnumber=1}
+C {diglib28/sym/INV2_1X1.sym} 1000 1330 0 0 {name=INV_4[7:0] spiceprefix=X}
+N 980 1360 1000 1360 {lab=RG1_[11:4]}
+C {custom_devs/lab1_pin.sym} 980 1360 0 0 {name=g911 lab=RG1_[11:4] pinnumber=1}
+N 990 1380 1000 1380 {lab=VDD,VSS}
+C {custom_devs/lab_pin2.sym} 990 1380 0 0 {name=g912 lab=VDD,VSS pinnumber=1}
+N 1060 1360 1080 1360 {lab=RG1N_[11:4]}
+C {custom_devs/lab1_pin.sym} 1080 1360 0 1 {name=g913 lab=RG1N_[11:4] pinnumber=1}
+C {km_lib/sym/CSA24_A3.sym} 1230 1370 0 0 {name=CSA2 spiceprefix=X}
+N 1210 1400 1230 1400 {lab=IN_[19:0],4*VSS}
+C {custom_devs/lab_pin2.sym} 1210 1400 0 0 {name=g914 lab=IN_[19:0],4*VSS pinnumber=1}
+N 1210 1420 1230 1420 {lab=15*VDD,RG1N12,RG1N_[11:4]}
+C {custom_devs/lab_pin2.sym} 1210 1420 0 0 {name=g915 lab=15*VDD,RG1N12,RG1N_[11:4] pinnumber=1}
+N 1210 1440 1230 1440 {lab=16*VDD,RG0N_[11:4]}
+C {custom_devs/lab_pin2.sym} 1210 1440 0 0 {name=g916 lab=16*VDD,RG0N_[11:4] pinnumber=1}
+N 1220 1460 1230 1460 {lab=VDD,VSS}
+C {custom_devs/lab_pin2.sym} 1220 1460 0 0 {name=g917 lab=VDD,VSS pinnumber=1}
+N 1390 1420 1410 1420 {lab=SM_[24:0]}
+C {custom_devs/lab1_pin.sym} 1410 1420 0 1 {name=g918 lab=SM_[24:0] pinnumber=1}
+N 1390 1440 1410 1440 {lab=CY_[24:0]}
+C {custom_devs/lab1_pin.sym} 1410 1440 0 1 {name=g919 lab=CY_[24:0] pinnumber=1}
+N 1620 1390 1640 1390 {lab=SM_[23:0]}
+C {custom_devs/lab1_pin.sym} 1620 1390 0 0 {name=g920 lab=SM_[23:0] pinnumber=1}
+N 1620 1410 1640 1410 {lab=CY_[23:1],C2N}
+C {custom_devs/lab1_pin.sym} 1620 1410 0 0 {name=g921 lab=CY_[23:1],C2N pinnumber=1}

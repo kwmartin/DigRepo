@@ -70,7 +70,7 @@ N 1030 310 1040 310 {lab=VDD,VSS}
 C {custom_devs/lab_pin2.sym} 1030 310 0 0 {name=g30 lab=VDD,VSS pinnumber=1}
 N 770 120 790 120 {lab=ADDQ[7:0]}
 C {custom_devs/lab1_pin.sym} 790 120 0 1 {name=g31 lab=ADDQ[7:0] pinnumber=1}
-C {rom8x20_lib/sym/ROM_DCDR20.sym} 1040 50 0 0 {name=MUXR spiceprefix=X}
+C {rom8x20_lib/sym/ROM_DCDR20B.sym} 1040 50 0 0 {name=MUXR spiceprefix=X}
 C {km_lib/sym/KM_REG20.sym} 1520 90 0 0 {name=REGR spiceprefix=X}
 C {custom_devs/ipin.sym} 770 90 0 0 {name=g32 lab=ADDR[7:0] pinnumber=0}
 C {custom_devs/ipin.sym} 770 180 0 0 {name=g33 lab=INIT pinnumber=0}
@@ -80,6 +80,6 @@ C {custom_devs/opin.sym} 770 210 0 0 {name=g36 lab=DATR[19:0] pinnumber=1}
 C {km_lib/sym/KM_REG20.sym} 1520 240 0 0 {name=REGQ spiceprefix=X}
 C {custom_devs/opin.sym} 770 240 0 0 {name=g37 lab=DATQ[19:0] pinnumber=1}
 C {rom8x20_lib/sym/ROM20_ARRY.sym} 1090 390 0 0 {name=ROM_256X20_ARRY spiceprefix=X}
-C {rom8x20_lib/sym/ROM_DCDR20.sym} 1040 200 0 0 {name=MUXQ spiceprefix=X}
+C {rom8x20_lib/sym/ROM_DCDR20B.sym} 1040 200 0 0 {name=MUXQ spiceprefix=X}
 C {custom_devs/ipin.sym} 770 120 0 0 {name=g38 lab=ADDQ[7:0] pinnumber=0}
 C {custom_devs/title.sym} 830 -20 0 0 {name=l1 author="Kenneth Martin"}

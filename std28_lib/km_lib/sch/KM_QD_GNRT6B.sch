@@ -184,11 +184,11 @@ C {custom_devs/lab1_pin.sym} 90 90 0 1 {name=g79 lab=REG0R[17:0] pinnumber=1}
 C {custom_devs/lab1_pin.sym} 50 210 0 0 {name=g80 lab=OR[20:0] pinnumber=1}
 C {custom_devs/lab1_pin.sym} 90 180 0 1 {name=g81 lab=CLK[1:4] pinnumber=1}
 C {custom_devs/lab1_pin.sym} 90 150 0 1 {name=g82 lab=INIT pinnumber=1}
-C {km_lib/sym/KM_CMPL16.sym} 630 170 0 0 {name=CMPL0R spiceprefix=X}
+C {km_lib/sym/KM_CMPL16.sym} 630 170 0 0 {name=XCMPL0R spiceprefix=X}
 C {diglib28/sym/BUF80_1X1.sym} 510 70 0 0 {name=BUF[0:3] spiceprefix=X}
 C {custom_devs/ipin.sym} 70 120 0 0 {name=g83 lab=REG0Q[17:0] pinnumber=0}
 C {custom_devs/opin.sym} 70 240 0 0 {name=g84 lab=OQ[20:0] pinnumber=1}
-C {km_lib/sym/KM_CMPL16.sym} 630 290 0 0 {name=CMPL0Q spiceprefix=X}
+C {km_lib/sym/KM_CMPL16.sym} 630 290 0 0 {name=XCMPL0Q spiceprefix=X}
 C {diglib28/sym/BUF16_1X1.sym} 670 70 0 0 {name=BUF_4 spiceprefix=X}
 C {km_lib/sym/KM_MSB_DLY.sym} 1240 60 0 0 {name=MSBDLY spiceprefix=X}
 C {km_lib/sym/KM_SIN_GEN.sym} 1640 530 0 0 {name=KM_SIN_GEN_5 spiceprefix=X}

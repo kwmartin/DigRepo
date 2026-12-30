@@ -101,9 +101,9 @@ C {custom_devs/ipin.sym} 340 560 0 0 {name=g48 lab=CLK[1:4] pinnumber=0}
 C {custom_devs/ipin.sym} 340 440 0 0 {name=g49 lab=SN[19:0] pinnumber=0}
 C {km_lib/sym/KM_DLYRG4.sym} 1020 370 0 0 {name=DLY_BTSB spiceprefix=X}
 C {km_lib/sym/KM_QDB.sym} 1360 780 0 0 {name=QDB spiceprefix=X}
-C {km_lib/sym/KM_QDA.sym} 630 780 0 0 {name=QDA spiceprefix=X}
+C {km_lib/sym/KM_QDA.sym} 630 780 0 0 {name=XQDA spiceprefix=X}
 C {km_lib/sym/KM_RLB.sym} 1370 600 0 0 {name=RLB spiceprefix=X}
-C {km_lib/sym/KM_RLA.sym} 630 600 0 0 {name=RLA spiceprefix=X}
+C {km_lib/sym/KM_RLA.sym} 630 600 0 0 {name=XRLA spiceprefix=X}
 C {custom_devs/ipin.sym} 340 500 0 0 {name=g50 lab=BTSB[3:0] pinnumber=0}
 C {custom_devs/opin.sym} 340 620 0 0 {name=g51 lab=QD[23:0] pinnumber=1}
 C {custom_devs/title.sym} 390 300 0 0 {name=l1 author="Kenneth Martin"}
