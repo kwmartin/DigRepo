@@ -43,7 +43,7 @@ The round trip from Xschem to Verilog to Struct YAML and back to automatically g
 
 ## Two's complement libraries
 
-To support high-level modelling of digital circuits, the project includes "Two's Complement" libraries for Python, Swift, Julia and Rust. They come with unit tests that check both that each library works and that the libraries agree with each other. A secondary goal is to propose a standard for two's-complement functions and libraries.
+To support high-level modelling of digital circuits, the project includes "Two's Complement" libraries for Python, Swift, Julia and Rust. They come with unit tests that check both that each library works and that the libraries agree with each other. A secondary goal is to propose a standard for two's-complement functions and libraries. These libraries are intended to make high-level bit accurate simulations easier to generate; we have a number of examples in [Swift Examples](twoscmplt_swift/Examples)
 
 ## A standard digital library
 
