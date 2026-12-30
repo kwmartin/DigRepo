@@ -15,7 +15,7 @@ It has many secondary goals as well; they are described in the sections below.
 
 DigRepo needs three open-source tools: **Xschem** (the schematic editor), **NgSpice** (the transistor-level circuit simulator) and **Icarus Verilog** (`iverilog`, the digital, Verilog-level simulator). The versions in Ubuntu 24.04 are older than the ones we use, and Xschem needs a few small corrections that come with DigRepo. How to install them: [Xschem, NgSpice and Icarus Verilog](docs/Test_DigRepo.md#22-xschem-ngspice-and-icarus-verilog). We assume that you already know how to use them.
 
-The tests and the programs that draw schematics without opening a window also need the Ubuntu package **xvfb** (its `xvfb-run` gives Xschem a virtual screen): `sudo apt install xvfb`. All programs that must be installed first: [Cloning and setting up](docs/Test_DigRepo.md#2-cloning-and-setting-up).
+DigRepo also needs these Ubuntu packages: `sudo apt install python3-venv libverilog-perl libxcb-cursor0 xvfb gtkwave`. **libverilog-perl** has `vppreproc`, which prepares the Verilog for every simulation; **libxcb-cursor0** is needed to open the simulation window; **xvfb** gives Xschem a virtual screen, for the tests and for drawing schematics without a window; **gtkwave** has `vcd2fst`, which makes waveform files smaller. `setup.sh` checks that they are installed, and prints the command to type if one is missing. All programs that must be installed first: [Cloning and setting up](docs/Test_DigRepo.md#2-cloning-and-setting-up).
 
 The project is developed and run on Ubuntu 24.04, and uses Python 3.12 extensively.
 
@@ -75,6 +75,8 @@ Our best example to date is a 24-bit, complex-output Direct Digital Frequency Sy
 - has a spurious-free dynamic range of 139 dBc (the largest unwanted tone is 139 dB below the wanted one, "dBc" meaning decibels relative to the carrier), and an average noise density of −217 dBc/Hz with a 1 GHz clock.
 
 The dynamic range prediction is accurate, the speed and delay are guesses. These DDFSs are small enough, in power and in area, for a large number of them to be used in a single IC. DDFSs are critical in applications such as digital communications, phased-array receivers and range finding. We are working on some phased-array examples for the future; we hope our Struct simulator is fast enough to simulate these applications with bit level accuracy.
+
+The test bench of this DDFS is `TST_CORDIC4`. `TST_QD_DDFS24` is an earlier version, based on a ROM (a table of stored values); it is deprecated, so please use `TST_CORDIC4` instead.
 
 ## Support, and working with Claude
 

@@ -1,0 +1,128 @@
+program: lib/tp_power_tree.py
+analyzed: '2026-12-30'
+machine: g22
+model: sonnet
+source: ca8ad6c9a00a
+complete: true
+overview: |-
+  The program takes per-leaf energies from tp_sim (a simulation module). A leaf is one gate or flip-flop (a one-bit storage element) in the design.
+  Each leaf has four energies in fJ (femtojoules): internal, switching, leakage and clock.
+  It averages them per period and adds them up along the instance paths into a tree. An instance path is a name like a/b/c that shows where a part sits in the design.
+  It also totals them into four groups: clock network, registers, combinational (other logic) and bench inputs (the test setup's inputs).
+  It can print the tree as text or fill an HTML (web page) chart with it.
+  Run from the command line, it prints a saved tree from a YAML (a text data format) file.
+overview_check: 89577584bc8d
+lines:
+  1: setup
+  31: clock_network
+  52: build
+  90: check
+  105: _natural
+  110: show
+  148: html
+  156: main
+  166: setup#2
+tasks:
+  setup:
+    lines: 1-28
+    hash: 439969dd4868
+    summary: Imports, shared settings and constants used by the rest of the program.
+    check: 0ea6f888a66f
+    text: |-
+      The text at the top of the file describes the program and how to run it. It is reused later as the command-line help.
+      It imports re (text patterns), argparse (command-line options), sys, Path (file paths), Template (fill-in-the-blank text) and yaml (reads YAML, a text data format).
+      `lib_dir` is the `lib` folder under the current working directory. It is added to Python's import search path.
+      INPUTS_NODE is then imported from tp_sim. It is the leaf name used for the bench inputs.
+      `setTmplt` is a small function that fills the `$` placeholders of a template from a dictionary.
+      `CFG` holds the settings read from `tp_sim.yaml`, and `MSG` is its `messages` part, the output text templates.
+      `PARTS` names the four energy kinds. `GROUPS` names the four groups.
+  clock_network:
+    lines: 31-49
+    hash: 03aa6c4f39ca
+    summary: Finds the gates that lie on the clock paths.
+    check: ff0da7c5fce5
+    text: |-
+      The input is `flat`, the design as a list of leaves with lookup tables for what drives each net (a net is a wire).
+      It starts with the nets on every flip-flop's clock pins. The pin names come from the settings: `clock` and, if present, `clock_n`.
+      It then walks backwards, taking one net at a time and skipping nets already seen.
+      For each net it looks at the main driver and any parallel drivers. Nets with no entry in `flat.driver` are skipped.
+      A driver is kept if it is not a flip-flop, and either has one input or is a `dbuf` (differential buffer, which handles a signal and its inverse).
+      A kept gate's inputs are added to the list to walk further.
+      So the walk stops at bench inputs, at flip-flop outputs and at gates with several inputs other than `dbuf`.
+      It returns the set of kept gate names.
+  build:
+    lines: 52-87
+    hash: dd0f4ac290bc
+    summary: Builds the power tree and the group totals, as mean energy per period.
+    check: 66ce98cc8f3d
+    text: |-
+      Inputs are `flat` (the design), `acc` (summed energies per leaf), `m` (number of periods) and `per` (period length in ps, picoseconds).
+      It finds the clock gates, then labels each leaf as registers (flip-flops), clock network or combinational.
+      For each entry in `acc['leaf']`, it divides the four energies by `m` and adds them to the leaf's group. The bench inputs entry goes to its own group.
+      It splits the leaf name at `/` and walks down the tree, creating missing nodes. The bench inputs name is not split.
+      The energy is added to the root, to every node on the way and to the final node.
+      Each new node gets a cell name (the type of block or gate): the leaf's symbol at the end, or the instance's cell above it. Bench inputs get none.
+      A helper, `tidy`, then sorts children by total energy, largest first. It rounds values to 6 decimals, adds a `total` and drops empty child lists.
+      It returns a dictionary with the period, period count, unit text, explanations of the four parts, the groups and the tree.
+  check:
+    lines: 90-102
+    hash: fa075ceb4ca2
+    summary: Verifies that the tree and groups add up to the expected total.
+    check: 868661616d90
+    text: |-
+      Inputs are `doc` (the result of `build`) and `total_fJ` (the expected total energy per period).
+      It visits every node that has children. It compares the node's total with the sum of its children's totals.
+      A small difference is allowed for rounding: 1e-6 fJ times one plus the number of children.
+      Names of nodes that differ by more are collected.
+      It returns that list, the top total minus `total_fJ`, and the group sum minus `total_fJ`.
+      It does not judge those two differences itself.
+  _natural:
+    lines: 105-107
+    hash: 3e31cbdd5064
+    summary: Sort key that orders names with numbers in natural order.
+    check: e287eb5d6b46
+    text: |-
+      The input is a tree node. Its name is split into runs of digits and other text.
+      Digit runs compare as numbers, so INC_2 comes before INC_10. Where a digit run meets text, the digit run comes first.
+      It returns the list of these pieces.
+  show:
+    lines: 110-145
+    hash: f6c9002444e2
+    summary: Formats the power tree and group totals as readable text.
+    check: 0fb774997b7e
+    text: |-
+      Inputs are `doc`, the `depth` to show, `top` (children shown per node, 0 means all) and `order` (`power` or `name`).
+      Energy is turned into power in uW (microwatts) as fJ / period × 1000. A bar of up to 20 blocks shows each share of the total.
+      It starts with a heading and column titles from the templates. A different heading is used if `doc` has a `window` entry.
+      The top node gets the first row. The tree is then walked down to the given depth, drawing branch lines.
+      At each node the first `top` children are taken, which are the largest ones in a tree made by `build`. The rest are summed into one "others" row.
+      With `name` order, only the shown children are re-sorted by name. The "others" row stays last.
+      Each row has the name and cell (cut to 44 characters), the four parts, the total, the percentage and the bar.
+      A group section follows, with one row per group. It returns all lines as one string.
+  html:
+    lines: 148-153
+    hash: 55d47b899f72
+    summary: Produces the interactive HTML chart page from the tree.
+    check: b53c8fb19f98
+    text: |-
+      The input is `doc`, the result of `build`.
+      It reads the template file `tp_power_tree.html` from the `lib` folder.
+      It makes a title with the top name and the total power in uW (microwatts).
+      It fills the template with the title and the whole `doc` as JSON (a text data format).
+      It returns the finished page as a string and writes no file.
+  main:
+    lines: 156-163
+    hash: 3b2f39796e00
+    summary: 'Command-line entry: prints a saved power tree.'
+    check: 124066ae3d91
+    text: |-
+      It reads the arguments: the path to a saved tree YAML file, `--depth` (default 2), `--top` (default 8) and `--order` (default `power`).
+      It loads the file, formats it with `show` and prints the result.
+  setup#2:
+    lines: 166-167
+    hash: ca1d766e1f08
+    summary: Runs main when the file is executed directly.
+    check: eff8f2843333
+    text: |-
+      If the file is run as a script, it calls `main`.
+      If another program imports the file, `main` is not called.

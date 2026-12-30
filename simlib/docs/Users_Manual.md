@@ -200,7 +200,7 @@ vy makeTB.py <TB> [--power-models FADDR_3X2,HADDR_2X2]
 sources, the `-y` library folders, `+incdir+` paths). It belongs to the last test bench run.
 ```bash
 cd ~/.xschem/simulations
-iverilog -g2012 -pfileline=1 -tvvp -c in_files -o <tb>_tb.vvp
+iverilog -g2012 -gspecify -pfileline=1 -tvvp -c in_files -o <tb>_tb.vvp
 vvp <tb>_tb.vvp                    # writes <tb>_tb.vcd
 gtkwave <tb>_tb.vcd &              # or <tb>_tb.fst
 ```

@@ -46,6 +46,7 @@ msg:
   timing: "${bench}: timing and power, engine ${engine} (tools/tp_run.py)"
   timed_vcd: "${bench}: timed waveforms (${events} changes, one per net per half-period, glitches not simulated): ${vcd}"
   timing_in_python: "  timing step in ${used}, not ${engine}: ${engine} does not yet give each net's change times for the waveforms (timed_events, tools/arch_run.yaml)"
+  not_as_drawn: "  WARNING: ${cells}: simulated as another circuit with the same function (tools/port_bench.yaml), so the timing and power reported for it are not the drawn cell's"
   missing: |
     ${bench}: cells without timing data (docs/procedures/timing_power.md rule 1):
     ${cells}

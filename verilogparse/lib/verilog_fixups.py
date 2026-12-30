@@ -37,6 +37,50 @@ def _blank_comments(text):
     return re.sub(r'//[^\n]*', _blank, text)
 
 
+# A port xschem writes for one symbol pin that joins several buses: `input wire [19:0],O254_[19:0],...,O0_[19:0] O255_,`
+_JOINED_PORT_RE = re.compile(
+    r'^([ \t]*)(input|output|inout)[ \t]+wire[ \t]+\[(\d+):(\d+)\],((?:\w+\[\d+:\d+\],?)+)'
+    r'[ \t]+(\w+)([ \t]*,?)[ \t]*$', re.MULTILINE)
+
+
+def fix_joined_ports(text):
+    """Give a port that joins several buses a legal form.
+
+    ROM_DCDR20B has one symbol pin for its 256 words, O255_[19:0],O254_[19:0],...,O0_[19:0]. xschem writes
+        input wire [19:0],O254_[19:0],...,O0_[19:0] O255_,
+    which no Verilog reader accepts, while the parent connects one concatenation of all the bits. The port
+    becomes one bus of the total width, in the same place, and the buses are wires joined to it:
+        input wire [5119:0] O255_JOIN,
+        wire [19:0] O255_ ;  ...  assign { O255_, O254_, ..., O0_ } = O255_JOIN ;
+    (an output the other way round). Raises ValueError for an inout, a bus named twice or a name in use.
+    """
+    def _fix_module(mm):
+        mod, added = mm.group(0), []
+        mod_name = re.match(r'module\s+(\w+)', mod).group(1)
+
+        def _port(m):
+            indent, direct, hi, lo, rest, first, end = m.groups()
+            buses = [(first, int(hi), int(lo))] + [(n, int(h), int(l)) for n, h, l in
+                                                  re.findall(r'(\w+)\[(\d+):(\d+)\]', rest)]
+            port = f'{first}JOIN'
+            if direct == 'inout' or len({b[0] for b in buses}) != len(buses) \
+                    or re.search(rf'\b{port}\b', mod):
+                raise ValueError(f'{mod_name}: cannot rewrite the joined port {first} ({direct})')
+            width = sum(abs(h - l) + 1 for _, h, l in buses)
+            cat = '{ ' + ', '.join(b[0] for b in buses) + ' }'
+            added.extend(f'wire [{h}:{l}] {n} ;' for n, h, l in buses)
+            added.append(f'assign {cat} = {port} ;' if direct == 'input' else f'assign {port} = {cat} ;')
+            return f'{indent}{direct} wire [{width - 1}:0] {port}{end}'
+
+        new = _JOINED_PORT_RE.sub(_port, mod)
+        if not added:
+            return mod
+        header_end = re.search(r'^\);[ \t]*$', new, re.MULTILINE).end()
+        return new[:header_end] + '\n' + '\n'.join(added) + new[header_end:]
+
+    return _MODULE_RE.sub(_fix_module, text) if _JOINED_PORT_RE.search(text) else text
+
+
 def fix_row_bus_ports(text):
     """Give each separately declared row of a 2-d bus its own name.
 
@@ -57,7 +101,10 @@ def fix_row_bus_ports(text):
     The schematic is not changed.  Fully declared 2-d buses
     (`[15:0][23:0] C`) are left alone.  Raises ValueError where a reference
     cannot be renamed (non-constant row, bare NAME) or a new name collides.
+    Ports that join several buses are rewritten first (fix_joined_ports).
     """
+    text = fix_joined_ports(text)
+
     def _fix_module(mm):
         mod = mm.group(0)
         masked = _blank_comments(mod)

@@ -1,0 +1,10 @@
+# CONCAT20: from structural_models in CarrySave tools/port_bench.yaml. Do not edit here.
+block: {name: CONCAT20}
+inputs:
+  - {name: "IN", width: 20}
+  - {name: "CLK", width: 1}
+outputs: []
+cells:
+  OUT_BUS20: {sym: km_lib/sym/OUT_BUS20.sym, model: rec, state: True}
+instances:
+  - {name: REC, cell: OUT_BUS20, level: 0, pins: {"BS": "IN[19:0]", "DAT_BS": "BS[19:0]", "CLK": "CLK"}}

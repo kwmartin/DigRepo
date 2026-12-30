@@ -31,7 +31,7 @@ MODEL_OF = [                       # module name -> built-in model (first match)
   # KM_RGE<n>: n DG_REG_3X1 on one buffered clock, INIT clears; DG_REG_3X1: D, R (clears), CLK, QP only (2026-12-15).
   # KM_REXS: DG_DEX_4X2 (clock-gated twin of DG_DX_4X2, same function). Until 2026-12-14 this comment stood at the
   # end of the KM_RE[GX]S line and swallowed the next four entries (KM_RGE24, KM_RG*, DG_DER_4X2, DG_TER_3X2).
-  (r'KM_RE[GX]S\d+', 'regs'), (r'KM_RGE\d+', 'reg'), (r'DG_REG_3X1', 'dr'), (r'KM_RG\d+', 'rg'), (r'DG_DER_4X2', 'der'),
+  (r'KM_RE[GX]S\d+', 'regs'), (r'KM_RGE\d+', 'reg'), (r'DG_REG_3X1|DG_RG_3X1', 'dr'), (r'KM_RG\d+', 'rg'), (r'DG_DER_4X2', 'der'),
   (r'OUT_BUS\d+F?', 'rec'), (r'DG_TER_3X2', 'ter'), (r'DG_SE2DIFF_1X2|DG_SNGL2DIFF_1X2', 'se2diff'), (r'DG_NAND\d+_2X\d+', 'nand2'), (r'DG_NOR\d+_2X\d+', 'nor2'),
   (r'DG_JKER_4X2', 'jk'), (r'DG_TDR_6X2', 'tdr'), (r'DG_DIFF_BFR', 'dbuf'),       # 2026-12-24
 ]
@@ -50,7 +50,7 @@ def sym_index():
   """MODEL name -> std28_lib-relative .sym path. Preferred: the stem equal to the model, minus DG_; then one that
   begins with it (DG_INV1: INV1_1X1, not KM_INV_LNA, an analog cell that also carries MODEL=DG_INV1); then the first."""
   idx, best = {}, {}
-  for d in ('km_lib/sym', 'diglib28/sym', 'cstmdig28/sym', 'rom16_lib/sym'):
+  for d in ('km_lib/sym', 'diglib28/sym', 'cstmdig28/sym', 'rom16_lib/sym', 'rom8x20_lib/sym'):
     for f in sorted((STD28 / d).glob('*.sym')):
       m = re.search(r'MODEL=(\w+)', f.read_text(errors='replace'))
       model = m[1] if m else f.stem
@@ -102,10 +102,25 @@ def by_pin(order, args):
   return out
 
 
-def module(text, name):
+def down_to_0(body):
+  """The module text BODY with every 1-D bus that counts up (CLK[1:4]) and every port that does not end at 0 (BTS[17:16])
+  renumbered to [n-1:0] by position, in its declaration and wherever it is used: Verilog connects by position, Struct counts from 0
+  (TST_QD_DDFS24, 2026-12-30). CLK[1] of CLK[1:4] is its leftmost bit, so it becomes CLK[3]. An inner net such as WB[26:4]
+  keeps its numbers."""
+  for port, a, b, n in re.findall(r'^\s*(input |output )?wire \[(\d+):(\d+)\]\s*(\w+)\s*[;,]?\s*$', body, re.M):
+    a, b = int(a), int(b)
+    if b == 0 or a >= b and not port: continue
+    at = lambda i: str(abs(int(i) - b))
+    body = re.sub(rf'\b{n}\[(\d+)(?::(\d+))?\]', lambda m: f'{n}[{at(m[1])}' + (f':{at(m[2])}]' if m[2] else ']'), body)
+    body = re.sub(rf'wire \[{a}:{b}\](\s*{n}\b)', rf'wire [{abs(a - b)}:0]\1', body)
+  return body
+
+
+def module(text, name, keep=False):
+  """(ports, wires, instances) of module NAME; keep: bus ranges as drawn (draw mode), else see down_to_0."""
   m = re.search(rf'^module {name}\b(.*?)^endmodule', text, re.S | re.M)
   if not m: sys.exit(f'module {name} not found')
-  body = m[1]
+  body = m[1] if keep else down_to_0(m[1])
   ports = []
   for d, w, n in re.findall(r'^\s*(input|output) wire (\[[^ ]*\] )?\s*(\w+(?:,\w+)*)', body, re.M):
     dims = [int(a) - int(b) + 1 for a, b in re.findall(r'\[(\d+):(\d+)\]', w or '')]
@@ -150,7 +165,7 @@ def convert(netlist, cell, subs=None, state=(), lut=None, models=None, draw=Fals
   subs, models = subs or {}, models or {}
   class A: pass
   a = A(); a.netlist, a.cell, a.state = str(netlist), cell, list(state)
-  ports, wires, insts = module(Path(a.netlist).read_text(), a.cell)
+  ports, wires, insts = module(Path(a.netlist).read_text(), a.cell, keep=draw)
   wires.update({n: d[0] for _, n, d in ports if len(d) == 1})        # 1-D ports are nets too
   idx = sym_index()
   dims2 = {n: d for _, n, d in ports if len(d) == 2}
@@ -177,10 +192,12 @@ def convert(netlist, cell, subs=None, state=(), lut=None, models=None, draw=Fals
     cname = Path(sym).stem
     cd = {'sym': sym}
     pin_dir[cname] = {pinkey(p['name'])[0]: p['dir'] for p in spins}
-    if mod in subs and any(re.fullmatch(r'\w+\[\d+\]', k) for k, _ in order) and re.search(rf'^module {mod}\b', src_text, re.M):
+    ranges = [re.fullmatch(r'\w+\[(\d+):(\d+)\]', p['name']) for p in spins]
+    if mod in subs and (any(re.fullmatch(r'\w+\[\d+\]', k) for k, _ in order) or not draw and any(r and r[2] != '0' for r in ranges)) and re.search(rf'^module {mod}\b', src_text, re.M):
       # one symbol pin per row of a 2-D bus, D[15][19:0]: the flow (verilogParse fix_row_bus_ports) names the
       # module's port D15_, and Struct read the unmatched name as 0 (KM_MX_16X20, 2026-12-15). The cell's pins
       # are then taken from its own file (no `sym`), under the module's port names, matched by position.
+      # The same for a symbol with a pin like CLK[1:4] or BTS[17:16], which down_to_0 renumbered in the module.
       sp = module(src_text, mod)[0]
       if len(sp) == len(order):
         order = [(SUPPLY, 2) if k == SUPPLY else (n, w) for (k, w), (_, n, _) in zip(order, sp)]

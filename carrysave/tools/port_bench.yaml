@@ -9,6 +9,90 @@ certified: lib/port_certified.yaml                 # word models checked against
 # word-level models (designer 2026-12-14: adders, incrementers, register banks); used only once certified
 word_models:
   - {pattern: 'KM_INC\d+', model: inc}
+# modules that Verilog describes by behaviour, written as a structure of cells every engine has (designer 2026-12-30).
+# QD_BUS21 (verilogParse ver_lib/QD_BUS21.v) records RL and QD in a file; always @(negedge CLK) DATA <= QD: for the
+# simulation it is an OUT_BUS21 recorder on QD. RL only goes to the file, which Arch Sim does not write.
+structural_models:
+  - pattern: 'QD_BUS21'
+    text: |
+      # $name: from structural_models in CarrySave tools/port_bench.yaml. Do not edit here.
+      block: {name: $name}
+      inputs:
+        - {name: "RL", width: 21}
+        - {name: "QD", width: 21}
+        - {name: "CLK", width: 1}
+      outputs:
+        - {name: "DATA", width: 21}
+      cells:
+        OUT_BUS21: {sym: km_lib/sym/OUT_BUS21.sym, model: rec, state: True}
+      instances:
+        - {name: REC, cell: OUT_BUS21, level: 0, pins: {"BS": "QD[20:0]", "DAT_BS": "DATA[20:0]", "CLK": "CLK"}}
+  # CONCAT20 (ver_lib/CONCAT20.v): BS <= IN at the falling edge of CLK, no output (a bus joined to be looked at)
+  - pattern: 'CONCAT20'
+    text: |
+      # $name: from structural_models in CarrySave tools/port_bench.yaml. Do not edit here.
+      block: {name: $name}
+      inputs:
+        - {name: "IN", width: 20}
+        - {name: "CLK", width: 1}
+      outputs: []
+      cells:
+        OUT_BUS20: {sym: km_lib/sym/OUT_BUS20.sym, model: rec, state: True}
+      instances:
+        - {name: REC, cell: OUT_BUS20, level: 0, pins: {"BS": "IN[19:0]", "DAT_BS": "BS[19:0]", "CLK": "CLK"}}
+  # KM_INGAT2: three tri-state inverters (DG_SW_INV) on each Q bit, which Struct has not: Q = A when EIGHT is high, B when SIXTEEN
+  # is, 0 when neither. With both high the drawn gate drives Q twice (x in Verilog where A and B differ); here Q = A | B.
+  - pattern: 'KM_INGAT2'
+    not_as_drawn: true         # tools/arch_run.py warns: its timing and power are not the drawn cell's
+    text: |
+      # $name: from structural_models in CarrySave tools/port_bench.yaml. Do not edit here.
+      block: {name: $name}
+      inputs:
+        - {name: "A", width: 12}
+        - {name: "EIGHT", width: 1}
+        - {name: "B", width: 12}
+        - {name: "SIXTEEN", width: 1}
+      outputs:
+        - {name: "Q", width: 12}
+      cells:
+        NAND2_2X1: {sym: diglib28/sym/NAND2_2X1.sym, model: nand2}
+      instances:
+        - {name: "NA[11:0]", cell: NAND2_2X1, level: 0, pins: {"A": "A[11:0]", "B": "12{EIGHT}", "OUT": "AN[11:0]"}}
+        - {name: "NB[11:0]", cell: NAND2_2X1, level: 0, pins: {"A": "B[11:0]", "B": "12{SIXTEEN}", "OUT": "BN[11:0]"}}
+        - {name: "NQ[11:0]", cell: NAND2_2X1, level: 1, pins: {"A": "AN[11:0]", "B": "BN[11:0]", "OUT": "Q[11:0]"}}
+# ROMs whose Verilog module lists its words as `rom[i] = N'dV;` (designer 2026-12-30). ports: address -> output, each the word at
+# the address `latency` falling edges of CLK earlier; INIT high clears the registers. Same function as the module, not the same
+# circuit: the drawn ROM has registers inside its multiplexers, so the timing and power of these cells are not the ROM's.
+rom_models:
+  - pattern: 'QD_ROM20'        # verilogParse ver_lib/QD_ROM20.v, schematic rom8x20_lib/sch/QD_ROM20.sch
+    timing: drawn              # timing and power from its schematic's gates; the multiplexers below give the values only
+    words: 256
+    width: 20
+    latency: 4
+    ports: {ADDR: DATR, ADDQ: DATQ}
+    first: |2
+        - {name: ${out}_A${b}_${k}, cell: KM_MX_16X1B, level: 0, pins: {"S": "${addr}[3:0]", "D": "16'b${bits}", "OUT": "${out}_W${b}[${k}]"}}
+    second: |2
+        - {name: ${out}_B${b}, cell: KM_MX_16X1B, level: 1, pins: {"S": "${addr}[7:4]", "D": "${out}_W${b}[15:0]", "OUT": "${out}_M[${b}]"}}
+    register: |2
+        - {name: ${out}_REG${r}, cell: KM_RG20, level: 2, pins: {"INIT": "INIT", "CLK": "CLK", "D": "${src}[19:0]", "QP": "${dst}[19:0]"}}
+    text: |
+      # $name: written by CarrySave tools/port_bench.py (rom_models in tools/port_bench.yaml) from the words in
+      # $src. Do not edit here.
+      block: {name: $name}
+      inputs:
+        - {name: "ADDR", width: 8}
+        - {name: "ADDQ", width: 8}
+        - {name: "INIT", width: 1}
+        - {name: "CLK", width: 1}
+      outputs:
+        - {name: "DATR", width: 20}
+        - {name: "DATQ", width: 20}
+      cells:
+        KM_MX_16X1B: {sym: km_lib/sym/KM_MX_16X1B.sym, model: mux}
+        KM_RG20: {sym: km_lib/sym/KM_RG20.sym, model: rg, state: True}
+      instances:
+      $instances
 exhaustive_bits: 16          # a word model is checked on every input combination up to this many input bits
 random_cases: 20000          # ... and on this many random combinations beyond
 sample_before_end_ps: 1      # a period's outputs are read this long before the period ends (before its clock edge)

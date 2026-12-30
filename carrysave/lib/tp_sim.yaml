@@ -29,6 +29,7 @@ ff_benches:
   JKER_4X2: [TST_JKER_4X2, JKER_4X2]
   REG_3X1: [TST_REG_3X1, REG_3X1]
   TLDR_6X2: [TST_TLDR_6X2, TLDR_6X2]
+  DER_3X2: [TST_DER_3X2, DER_3X2]
 # flip-flops without a calibration testbench: [subcircuit, a SPICE netlist (beside SimLib) that contains it]; their pins
 # are summed from their devices' measured pins (tools/tp_ff_pin_caps.py)
 ff_composed:
@@ -94,6 +95,9 @@ flops:
   # TLDR_6X2 (added by tools/tp_add_flop.py, 2026-12-24): Verilog DG_TDR_6X2 (diglib28_vl.v), simulated in iVerilog over every state x
   # input combination: next load_toggle on pins ['L', 'D', 'T'], async {'clear': 'R'}, init 0, ungated. Data: ff_sta TLDR_6X2, energy/leakage DG_TDR_6X2, hold from its master LTCHSN_4X1; pin capacitances from TST_TLDR_6X2.
   TLDR_6X2: {next: load_toggle, clock: CP, clock_n: CN, clear: R, init: 0, ff_sta: TLDR_6X2, energy: DG_TDR_6X2, gated: false}
+  # DER_3X2 (added by tools/tp_add_flop.py, 2026-12-30): Verilog DG_DER_3X2 (diglib28_vl.v), simulated in iVerilog over every state x
+  # input combination: next d on pins ['D'], async {'clear': 'R'}, init 0, self-clock-gated. Data: ff_sta DG_DER_3X2, energy/leakage DG_DER_3X2, hold from its master LTCHSN_4X1; pin capacitances from TST_DER_3X2.
+  DER_3X2: {next: d, clock: CLK, clear: R, init: 0, ff_sta: DG_DER_3X2, energy: DG_DER_3X2, gated: true}
 ff_reference_per_ps: 100.0     # the period ff_sta.yml's t_latest_ps are for (PowerConfig/verification.yml per_ps)
 clock_input: CLK               # the bench input that falls at t = 0 and rises at PER/2 (both halves of a period)
 # register activity (tools/tp_run.py, on unless --no-reg-activity; lib/tp_reg_activity.py; timing_power.md rule 13)

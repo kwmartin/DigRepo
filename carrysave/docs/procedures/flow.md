@@ -580,13 +580,24 @@ Struct cannot simulate). Then:
 1. The circuit iVerilog compiled, `~/.xschem/simulations/<BENCH>_tb.v` (modules not in it from `ver_lib`), is walked
    from the module BENCH down. Each sub-module becomes, first that applies: a **word model** (`word_models` in the
    YAML, e.g. KM_INC4/KM_INC8 -> `inc`), its gate expansion kept as the cell's `file` (`<cell>.gates.yml`); a
-   **built-in model** (`tools/v2struct.py` MODEL_OF, which `tools/port_bench.py` calls through `convert()`); its own
+   **structural model** (`structural_models` in the YAML, 2026-12-30: a module Verilog describes by behaviour, written as a
+   structure of cells every engine has; CONCAT20, a register with no output, is an OUT_BUS20; QD_BUS21, the two-bus recorder, is an OUT_BUS21 on QD, its RL going only to the file
+   iVerilog writes; KM_INGAT2, three tri-state inverters per output, is NAND2 gates); a **ROM** (`rom_models` in the YAML,
+   2026-12-30: QD_ROM20; its words are read from the `rom[i] = N'dV;` lines of its Verilog module, and it is written as
+   KM_MX_16X1B multiplexers and KM_RG20 registers with the same latency); a **built-in model** (`tools/v2struct.py` MODEL_OF, which `tools/port_bench.py` calls through `convert()`); its own
    **structural YAML** (a module with instances), marked `state: true` when its outputs come only from its registers
    (KM_LRG20); or, for a logic gate, a **`lut` cell**: its truth table from the gate's own Verilog module by an
    exhaustive iVerilog run (`vy tools/gate_luts.py MODULE`, at most 5 inputs; cache `lib/gate_luts.yaml`).
 2. Every word model is **certified** against its cell's gate expansion (every input combination up to 16 input bits,
    20,000 random ones beyond) and recorded in `lib/port_certified.yaml`; the certificate holds while the module, its
    gate expansion and `lib/arch_netlist.py` are unchanged. A model that fails is not used (the cell runs gate by gate).
+   QD_ROM20 is marked `timing: drawn` (2026-12-30): Arch Sim uses the substitute for the values, Arch Sim + Timing expands
+   its schematic's gates (KM_MX_4X1, the registers) for timing and power. Entries marked `not_as_drawn: true` (KM_INGAT2) have the drawn cell's function but not its circuit: values are
+   exact, timing and power are not that cell's, and `tools/arch_run.py` says so in timing mode.
+   Added 2026-12-30 for TST_QD_DDFS24 (`tools/v2struct.py`): buses that count up (CLK[1:4]) and ports not ending at 0
+   (BTS[17:16]) are renumbered to [n-1:0] by position (`down_to_0`), so their bit numbers in Arch Sim's waveforms differ from
+   the schematic's; symbols of `rom8x20_lib`; DG_RG_3X1 -> `dr`. `tools/gate_luts.py` refuses a clocked module (DG_RG_3X1 had
+   become the constant 0).
    Added 2026-12-15 for TST_CORDIC3 (`tools/v2struct.py`): KM_RGE<n> -> `reg`, DG_REG_3X1 -> `dr`; symbols of
    `rom16_lib`; a cell without inputs (a table word, WRD_xxxxx); and a cell whose symbol has one pin per row of a 2-D
    bus (KM_MX_16X20, `D[15][19:0]`), whose module ports the flow renames (`D15_`): its pins are taken from its own

@@ -1,0 +1,331 @@
+program: tools/tp_add_flop.py
+analyzed: '2026-12-30'
+machine: g22
+model: sonnet
+source: bc18868fa1bf
+complete: true
+overview: |-
+  A flip-flop is a circuit that stores one bit and updates it on a clock signal. "Characterized" means its timing and energy have already been measured.
+  The program takes flip-flop symbol names on the command line. A symbol is the schematic drawing file that lists a cell's pins.
+  It finds the matching Verilog module (a circuit model written in a hardware description language). It simulates that module with iVerilog, a Verilog simulator, to learn how it behaves.
+  From this it derives a description entry and prints it.
+  With --write it also adds the entry to lib/tp_sim.yaml (a YAML file, a text format for settings) and reruns the pin capacitance tool. Capacitance is the electrical load a pin presents.
+  With --check it derives every registered flip-flop again and compares the result with its stored entry.
+  A flip-flop form that the timing simulator, TimedSim, does not support stops with a message saying what to add.
+overview_check: b47d640cc5f5
+lines:
+  1: setup
+  2: setup/1
+  32: setup/2
+  49: Unsupported
+  53: symbol
+  66: verilog
+  82: simulate
+  83: simulate/1
+  98: simulate/2
+  115: simulate/3
+  139: simulate/4
+  155: verilog_supplies
+  161: derive
+  162: derive/1
+  181: derive/2
+  199: derive/3
+  217: derive/4
+  229: derive/5
+  256: out_buffer
+  278: entry_line
+  282: write
+  311: add
+  320: main
+  349: setup#2
+tasks:
+  setup:
+    lines: 1-46
+    hash: 9ef169fba96f
+    summary: Documents the program, imports tools, and defines paths, settings and templates.
+    check: 033e0b81fe74
+    text: |-
+      The docstring (the descriptive text at the top) explains the command line use and how each part of an entry is derived.
+      The imports bring in standard tools, the YAML library, and helpers from the project's lib folder.
+      The setup finds the project root and loads the program's own settings file.
+      It also defines the simulation library folder and the text templates for lines of Verilog. A template is text with named blanks to fill in.
+      Later code uses these to find files and to build the testbench, which is Verilog code that drives a module and reports what it does.
+  setup/1:
+    lines: 1-30
+    hash: 38c46df5ed7d
+    summary: The first lines, the usage text and the general imports.
+    check: dc5077eb3987
+    text: |-
+      Line 1 is the shebang, which lets the system run the file with Python 3.
+      The docstring shows three uses: derive and print entries, also write them with --write, or verify all entries with --check.
+      It says tools/tp_inventory.py calls this program for a characterized flip-flop that is not registered.
+      Only clock pins are recognized by name: CLK or CP, and the complement CN (the inverted clock). The rest comes from the symbol, the Verilog module and SimLib, the simulation library.
+      The imports are `datetime` (dates), `re` (regular expressions, or regex, which are text search patterns), `subprocess` (running other programs) and `sys` (the Python system settings).
+      They also include `product` (all combinations of values), `Path` (file paths) and `Template` (filling named blanks in text).
+  setup/2:
+    lines: 32-46
+    hash: 4f6cf2403339
+    summary: Loads project helpers and settings, and defines constants.
+    check: 517bcf92254e
+    text: |-
+      It imports `yaml`. `ROOT` is the folder two levels above this file.
+      It puts `ROOT/lib` first on Python's module search path. Then it imports `CFG` (project settings), `MissingData` (an error type) and `load_yaml` from `tp_cells`, and `NEXT` from `tp_sim`.
+      `setTmplt` is a small function that fills the `$name` blanks of a template from a dictionary.
+      `load_cfg`, imported from `copy_folders`, reads the .yaml file with the same name as this program into `AF`.
+      `MSG` is the messages part of those settings. `SIMLIB` is the simulation library path from `CFG`.
+      `STEP_SET` is a template for a line of signal assignments. `STEP_WAIT` is a Verilog delay of one time unit.
+      `STEP_SHOW` is a template for a Verilog `$display` (print) statement. Its `$$` becomes a single `$` when filled.
+  Unsupported:
+    lines: 49-50
+    hash: e25ab2f2302d
+    summary: Error type for a flip-flop that cannot be supported.
+    check: a9b03dcc0235
+    text: |-
+      `Unsupported` is a subclass (a more specific kind) of `MissingData`.
+      It adds no attributes and no methods of its own.
+      Its separate name tells an unsupported case apart from plain missing data. Code that catches `MissingData` also catches it.
+  symbol:
+    lines: 53-63
+    hash: 9152de7db4a2
+    summary: Reads a symbol's input pins, output pins and model name.
+    check: ff10f73b6daa
+    text: |-
+      The input is a symbol name. It looks for `<sym>.sym` in the `sym` folders under the standard cell library (the collection of basic circuit blocks), and takes the first match in sorted order.
+      If there is none, it raises `MissingData`.
+      A regex picks out each pin's name, direction and `sim_pinnumber` (its position number for simulation).
+      The pins are sorted by that number, and the supply (power) pins listed in the settings are removed.
+      It also searches for `MODEL=`, which names the Verilog module. Without it, the symbol name is used.
+      It returns the pins with direction `in`, then all other pins as outputs, then the model name.
+  verilog:
+    lines: 66-79
+    hash: 50e927e8e577
+    summary: Finds a Verilog module and lists its input and output ports.
+    check: e559dc847129
+    text: |-
+      The input is a module name. It searches each Verilog library file in the settings for the text from `module <name>` to `endmodule`.
+      In the first match, it takes the header (the text before the first semicolon). The ports (the module's connections) are the comma-separated names inside the parentheses.
+      The helper `decl` collects the names declared on `input` or `output` lines in the module.
+      Supply ports are removed from the header list.
+      It returns the library file, the input ports and the output ports, both in header order. That order lets ports be matched to symbol pins by position.
+      If no library has the module, it raises `MissingData`.
+  simulate:
+    lines: 82-152
+    hash: 863ee68ec217
+    summary: Simulates a flip-flop to record start-up, asynchronous and clocked behavior.
+    check: b2ad6cad13ed
+    text: |-
+      Inputs are the symbol name, its input pins, the module name, the library file, and the module's input and output ports.
+      It builds a testbench (Verilog code that drives the module and prints results), runs it with iVerilog and reads the printed lines.
+      It returns the clock pins, data pins, start-up patterns and four sets of results, using symbol pin names for inputs.
+      The sections come in this order: preparation and helpers; start-up and asynchronous tests (those with no clock edge); next-state tests, testbench build and run; reading the output.
+  simulate/1:
+    lines: 82-97
+    hash: '483016899266'
+    summary: Matches pins, finds the clock and defines testbench line helpers.
+    check: 8fa8aea56d08
+    text: |-
+      `vmap` maps each symbol input pin to the Verilog input port at the same position.
+      The clock `ck` is the first input listed in the clock pin settings. If there is none, it raises `MissingData`.
+      `ckn` holds the inverted clock pins. `data` holds all other inputs.
+      `sig` gives the testbench signal name for a pin: `p_` plus the Verilog port name.
+      `qp` is the output to watch: `QP` if it exists, otherwise the first output.
+      `steps` collects testbench lines. `set_` adds one line of assignments, `wait` adds a one-unit delay, and `show` adds a print statement.
+      `clock(v)` gives the value `v` for the clock and the opposite value for inverted clock pins.
+      `state(s)` adds a line that writes `s` directly into the stored bit, `dut.STATE`. Here `dut` means device under test.
+  simulate/2:
+    lines: 98-114
+    hash: 5491baf0f7c0
+    summary: Writes start-up and asynchronous tests, then checks for CLKB.
+    check: e69c99078a67
+    text: |-
+      The start-up patterns are: all data pins 0, all 1, then each data pin alone at 1.
+      All input pins are first set to 0, followed by a wait.
+      For each pattern, it applies the data with the clock at 1, then moves the clock to 0. It prints an `I` line with the pattern number and the watched output. Then it returns the clock to 1.
+      A delay of 300 units follows. The comment indicates the start-up tests happen before `INIT_TIME`, the module's start-up window.
+      The asynchronous test takes each data pin in turn, with both stored values and every combination of the other data pins.
+      With the clock at 1 and the tested pin at 0, it forces the state. It raises the pin, prints an `A` line, and lowers the pin again, with waits between changes.
+      Finally it reads the module's text. If the word `CLKB` (the internal clock) appears, `clkb` refers to that signal. Otherwise it is `1'bx`, Verilog's unknown value.
+  simulate/3:
+    lines: 115-138
+    hash: 5309ee0b630c
+    summary: Adds clocked tests, then builds, compiles and runs the testbench.
+    check: 89c38536e744
+    text: |-
+      All data pins are set to 0 and the clock is taken to 0 and back to 1. The comment says this pulse gives `CLKB` a known value in cells that do not gate (block) their clock.
+      For each stored value and data combination, it applies the data with the clock at 1 and forces the state. It prints an `N` line with `CLKB` and the output.
+      It then lowers the clock, prints a `Q` line with the new output, and raises the clock again.
+      It declares a signal for each input port and a wire for each output, and connects them to the module. Supply ports are tied to 1 for `VDD` (power) and 0 otherwise.
+      The template from the settings is filled and saved as `tb.v` in a work folder for this symbol.
+      `iverilog` compiles it. A failure raises `MissingData` with the first 500 characters of the error.
+      `vvp`, the program that runs compiled iVerilog files, then runs it, and all its output is saved in `vvp.log`. Its exit code is not checked.
+      Last, empty containers are made for the four result sets.
+  simulate/4:
+    lines: 139-152
+    hash: f642af9986ee
+    summary: Sorts the printed simulation lines into results and returns them.
+    check: 34d95a7ec68b
+    text: |-
+      Each output line is split into words. Empty lines, and lines not tagged `I`, `A`, `Q` or `N`, are skipped.
+      An `I` line stores the output under its pattern number in `init`.
+      An `A` line adds to `asyn` the tested pin, the stored value, the other pins' values and the output.
+      An `N` line stores only the `CLKB` value in `clkbs`, keyed by stored value and data combination.
+      The remaining lines, `Q`, store the output after the falling clock edge in `nxt`, with the same kind of key.
+      It returns `ck`, `ckn`, `data`, `pats`, `init`, `asyn`, `nxt` and `clkbs`.
+      Possible bug: with only one data pin, the combination text in an `A` line is empty. The line then splits into four words, so reading `w[4]` raises `IndexError` (a position past the end of a list).
+  verilog_supplies:
+    lines: 155-158
+    hash: 3a0916425d8d
+    summary: Lists which supply ports a module's header names.
+    check: 32535c2781ba
+    text: |-
+      The inputs are a module name and its library file.
+      It reads the file and takes the text from `module <name>` to the first semicolon.
+      It returns whichever of `VDD` (power) and `VSS` (ground) appear there as whole words.
+      The testbench uses this list to connect those ports to fixed values.
+  derive:
+    lines: 161-253
+    hash: e39f4f17b532
+    summary: Works out a flip-flop's description entry by checking data and simulating it.
+    check: 62cbcf1bc88f
+    text: |-
+      The input is `sym`, the name of a flip-flop symbol (the schematic drawing file that lists a cell's pins). A flip-flop is a circuit that stores one bit and updates it on a clock signal.
+      It returns two dictionaries (name-to-value tables): the entry itself and a report with extra facts about it.
+      First it gathers the pins and stored measurements, then simulates the Verilog module (a circuit model in a hardware description language).
+      Next it classifies the asynchronous pins (pins that act without waiting for the clock).
+      Then it finds the next-state rule (what gets stored at the clock) and the power-up value, and stops if anything is unsupported.
+      Last, it decides whether the cell is clock-gated and builds the result.
+  derive/1:
+    lines: 161-180
+    hash: 222d18931aa5
+    summary: Collects pins and measured data, checks them, and runs the simulation.
+    check: 34dec1a88dd5
+    text: |-
+      `symbol` gives the symbol's input pins, output pins and module name. `verilog` gives the module's library file, inputs and outputs.
+      If the symbol and the module have different numbers of inputs, it raises `MissingData`, the program's error for absent or unusable information.
+      It loads two YAML files (a text format for settings) from SimLib, the library folder `SIMLIB`: the flip-flop timing file (`ff_sta`) and the cell capacitance file. Capacitance is the electrical load a pin presents.
+      The timing key is the first timing entry whose `symbol` is `sym`. Failing that, it is the module name, if the file has it.
+      The energy key is the module name if the capacitance file has it. Otherwise it is the timing entry's `cell`, if the file has that.
+      If either key is missing, the error names the file or files lacking it.
+      Every pin name in the timing entry's `inputs` must also be a symbol input. If not, the entry was measured on a circuit with other pin names, and the error says to rerun `ff_sta.py`.
+      `simulate` then returns the clock pin, inverted clock pins, other input pins, test patterns, start-up values, asynchronous results, next-state results and CLKB readings (CLKB is a signal inside the module).
+      If any start-up, asynchronous or next-state value is not 0 or 1, it raises an error that points to the simulator log.
+  derive/2:
+    lines: 181-198
+    hash: ad39e51b2c13
+    summary: Finds the asynchronous pins and decides what each one does.
+    check: 90b21df7de38
+    text: |-
+      A pin counts as asynchronous if, in any of its asynchronous test results, the stored bit changed from its old value.
+      For each such pin, it keeps the results for that pin where no other asynchronous pin is high (1).
+      If the result is always 0, the pin is recorded as `clear`, which forces the bit to 0.
+      If it is always 1, this is an "async set", which is noted as unsupported.
+      Otherwise it looks for another input pin whose value equals the result in every kept case. If found, it records `aload` (asynchronous load): the pin and its source pin.
+      If there is no such source, the pin is noted as unsupported.
+      Only the first pin of each type is recorded.
+      Having both `clear` and `aload`, or having `clear` with more than one asynchronous pin, is also noted as unsupported.
+  derive/3:
+    lines: 199-216
+    hash: 6ca81ee0296e
+    summary: Builds the next-state table and matches it to a known rule.
+    check: c3898150f043
+    text: |-
+      The data pins here are the input pins left after removing the asynchronous ones.
+      The next-state table says what bit is stored next, given the old bit and the data pin values.
+      It is filled only from simulation results where every asynchronous pin is low (0).
+      Each function in `NEXT`, the program's set of named next-state rules, is tried in turn against every row.
+      The first one that matches all rows gives the rule's name, `kind`.
+      A rule that asks for a pin this cell does not have raises `KeyError` (a missing-name error) and is skipped.
+      The table is also written out as text for use in an error message.
+      If no rule matches, the next-state function is noted as unsupported.
+  derive/4:
+    lines: 217-228
+    hash: 68d443835792
+    summary: Finds the power-up value, then stops if anything is unsupported.
+    check: 829a677e4f5b
+    text: |-
+      The power-up value is the bit the flip-flop holds when it starts.
+      The start-up results are put in order and turned into numbers.
+      If they are all the same, that constant is the value.
+      If not, it looks for the first input pin whose value matches the result in every test pattern. The value is then that pin's name.
+      If there is no such pin, the power-up value is noted as unsupported.
+      If any problem has been noted so far, it raises `Unsupported`, the error for a flip-flop that cannot be supported.
+      The message lists all the problems, the known rule names, the data pins and the next-state table.
+  derive/5:
+    lines: 229-253
+    hash: 1b7e0e282501
+    summary: Decides clock gating and assembles the entry and report.
+    check: 1c2c7f430432
+    text: |-
+      "Gated" means the cell stops its internal clock signal when the stored bit will not change.
+      It takes the CLKB readings from cases where the next bit equals the old bit and no asynchronous pin is high. The cell is gated if all of them are 0.
+      If any reading is not 0 or 1 (the module has no CLKB), it looks up the module in SimLib's `flip_flops.yml`. That file must list it as only gated or only ungated, or an error is raised.
+      The entry gets the rule name, clock pin, first inverted clock pin if any, asynchronous pins, power-up value, timing key and energy key.
+      If the timing entry has no `clock_to_q_ps` (delay from clock to output, in picoseconds), `out_buffer` finds the cell that drives the output, and it is added. The gated flag is added last.
+      A testbench (a test circuit around the cell) counts as present only if both its `TST_<sym>.raw` and `.spice` files exist.
+      It returns the entry, plus a report with the module, library file name, readable summary, the timing entry's `master` and the testbench name (or none).
+  out_buffer:
+    lines: 256-275
+    hash: 849b8a3c0acb
+    summary: Finds the cell inside the flip-flop that drives the net QP.
+    check: 61672e45ca52
+    text: |-
+      The input is the symbol name. It reads the testbench netlist (a text list of parts and their connections) in SPICE format, used by circuit simulators.
+      If that file does not exist, it raises `MissingData`.
+      It reads each subcircuit (a named block, from `.subckt` to `.ends`), noting its ports (connection points) and the parts inside, which are lines starting with X.
+      It then goes through the parts in the flip-flop's own subcircuit. The last word on each line names the part's cell.
+      It pairs that cell's ports with the nets (wires) the part connects to.
+      It returns the first cell whose port `OUT`, `Z` or `Y` connects to the net `QP`.
+      If none does, it raises `MissingData`.
+  entry_line:
+    lines: 278-279
+    hash: 56049e2ee3f7
+    summary: Formats an entry as one line of YAML.
+    check: 5750e75177c0
+    text: |-
+      It takes the symbol name and the entry dictionary.
+      It returns `sym: {...}` on one line in compact YAML, keeping the keys in their original order.
+  write:
+    lines: 282-308
+    hash: cf4f4580282b
+    summary: Saves the entry to the settings file and reruns the pin capacitance tool.
+    check: 77658192c843
+    text: |-
+      The inputs are the symbol name, the entry and the report from `derive`.
+      It reads `lib/tp_sim.yaml` and fills a text template with the report, date, keys, entry line and a note on where pin capacitances come from.
+      It indents that text and inserts it before `ff_reference_per_ps`. Editing the text directly keeps the file's comments.
+      If there is a testbench and `ff_benches` (the list of testbenches) does not have this symbol, it adds a line there.
+      It saves the file, then reloads the flip-flop and testbench lists into the program's settings.
+      It runs `tools/tp_ff_pin_caps.py`, naming the symbol only if it has a testbench.
+      If the tool fails, it raises `MissingData` with the end of the error text. The file has already been saved by then.
+      Otherwise it prints a confirmation and the tool's output lines that start with the symbol name.
+  add:
+    lines: 311-317
+    hash: d4d203d542fd
+    summary: Derives, prints and optionally saves one flip-flop.
+    check: ca6bc9b60aa5
+    text: |-
+      It calls `derive` for the symbol and prints the resulting entry line.
+      If `do_write` is true, which is the default, it calls `write` to save it.
+      It returns the entry. Errors for missing data or unsupported forms pass to the caller.
+  main:
+    lines: 320-346
+    hash: 9f412372333b
+    summary: 'Handles the command line: checks stored entries or adds new ones.'
+    check: e197e94419d4
+    text: |-
+      The input is the list of command-line arguments. The output is an exit code, where 0 means success and 1 means a problem.
+      With `--check`, it derives every registered flip-flop again and compares each result with its stored entry.
+      It prints "same", "differs" or the error for each one, and returns 1 if any differed or failed. Symbol names and `--write` play no part in this mode.
+      Without `--check`, it takes each argument that does not start with `--` as a symbol name.
+      Symbols already registered are reported and skipped.
+      The others go to `add`, which saves only if `--write` was given.
+      A `MissingData` error (including `Unsupported`) is printed, and the remaining symbols are still processed.
+  setup#2:
+    lines: 349-350
+    hash: cd85801d28f9
+    summary: Runs `main` when the file is started as a program.
+    check: c59ecc8bbbcf
+    text: |-
+      This applies only when the file is run directly, not when another file imports it.
+      It passes the command-line arguments, without the program name, to `main`.
+      The number `main` returns becomes the program's exit code.

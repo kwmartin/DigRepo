@@ -112,9 +112,9 @@ programs:
       test: Self-test that exercises the library and stops at the first failed check.
       setup#2: Runs a test when the file is executed directly.
   lib/anal_functs.py:
-    analyzed: '2026-12-23'
-    machine: g23
-    source: a47f9a55ddf6
+    analyzed: '2026-12-30'
+    machine: g22
+    source: 10864feef668
     tasks: 53/53
     routines:
       setup: Imports libraries, starts a plotting process, and defines small helper functions.
@@ -148,7 +148,7 @@ programs:
       tone_fit: Finds the pure tone of given frequency that best matches a record.
       freq_search: Refines a tone's frequency by maximizing the fitted amplitude.
       db: Converts an amplitude to decibels.
-      fit_plot: Fits a tone, analyzes what remains, then reports and plots it.
+      fit_plot: Fits a pure tone to a record, measures what remains, and plots both.
       impulse_report: Saves peak, bandwidth and other figures for each impulse response.
       setup#4: Reads the command line, applies settings, and runs the chosen analysis.
   lib/arch_netlist.py:
@@ -344,13 +344,13 @@ programs:
     routines:
       setup: Imports libraries, defines many one-line helpers, and lists the exported names.
   lib/step_by_step.py:
-    analyzed: '2026-12-18'
-    machine: g23
-    source: b4f6b5e02075
+    analyzed: '2026-12-30'
+    machine: g22
+    source: fae405ef3ec7
     tasks: 5/5
     routines:
       setup: Imports tools for parsing, tracing, debugging and templates, and defines setTmplt.
-      def_lines: Maps each function in a file to its def line and first statement line.
+      def_lines: Finds the starting lines of every function in a Python file.
       record: Runs a function and collects each called function's local variables at its return.
       show_example: Prints chosen variables of a recorded run, using templates from settings.
       debug: Runs a function in the debugger, stopping at the start of named functions.
@@ -459,6 +459,21 @@ programs:
       Flat.summary: Returns an overview of the flat circuit as a dictionary.
       Flat.describe: Returns the details of one net.
       setup#2: Runs the program from the command line.
+  lib/tp_power_tree.py:
+    analyzed: '2026-12-30'
+    machine: g22
+    source: ca8ad6c9a00a
+    tasks: 9/9
+    routines:
+      setup: Imports, shared settings and constants used by the rest of the program.
+      clock_network: Finds the gates that lie on the clock paths.
+      build: Builds the power tree and the group totals, as mean energy per period.
+      check: Verifies that the tree and groups add up to the expected total.
+      _natural: Sort key that orders names with numbers in natural order.
+      show: Formats the power tree and group totals as readable text.
+      html: Produces the interactive HTML chart page from the tree.
+      main: 'Command-line entry: prints a saved power tree.'
+      setup#2: Runs main when the file is executed directly.
   lib/tp_sim.py:
     analyzed: '2026-12-17'
     machine: g22
@@ -1221,37 +1236,41 @@ programs:
       write: Writes a new schematic file with instances moved to their new positions.
       setup#7: Runs all four layouts, writes their files and scores, and prints a summary.
   tools/sfg_draw.py:
-    analyzed: '2026-12-19'
-    machine: g23
-    source: 285509857a05
-    tasks: 46/46
+    analyzed: '2026-12-30'
+    machine: g22
+    source: 182fe2846cf3
+    tasks: 54/54
     routines:
       setup: Imports libraries, loads the style and defines shared constants.
       Fig: Holds the figure's geometry in centimetres.
-      Fig.__init__: Converts grid positions, creates block pins and checks the branches.
-      Fig.edge: Finds where a wire meets a node's outline.
+      Fig.__init__: Reads the figure section, computes positions in centimetres, and checks the branches.
+      Fig.edge: Finds where a wire leaving a node crosses the node's outline.
       Fig.path: Lists the points of one branch's wire.
+      look: Returns the style settings that give a node its sizes.
       unit: Gives the direction from one point to another.
-      Pen: Draws the figure's elements and records what was drawn.
-      Pen.__init__: Stores the context and sets the font and line style.
+      Pen: A drawing tool that draws figure elements and records information about them.
+      Pen.__init__: Stores the context, creates empty record lists, and sets drawing defaults.
       Pen.colour: Sets the current drawing colour.
       Pen.adder: Draws an adder, a circle with a plus sign.
       Pen.mult: Draws a multiplier, a circle with a cross.
       Pen.delay: Draws a delay box with its label.
       Pen.block: Draws the rectangle of a block.
-      Pen.wire: Draws a wire, optionally ending in an arrowhead.
-      Pen.dot: Draws a filled dot where a signal branches off.
-      Pen.terminal: Draws the open circle of an input.
+      Pen.wire: Draws a wire through a list of points, optionally ending in an arrow.
+      Pen.pair: Draws a sum/carry pair as a double line with one arrow.
+      Pen.box: Draws a square adder box with its name inside.
+      Pen.dot: Draws a filled dot where a signal is picked off a wire.
+      Pen.terminal: Draws the open circle that marks an input.
       Pen.minus: Draws a minus sign as a short line.
-      Pen.rich: Draws and places text made of differently sized and raised parts.
+      Pen.rich: Places text made of several pieces, such as a name with a subscript.
       subscripted: Turns a name's trailing digits into a subscript.
       markup: Converts simple superscript and subscript markup into text runs.
       gain_runs: Makes the text runs for a gain's label.
-      draw: Draws every element of the figure and returns the record of what was drawn.
+      draw: Draws every element of the figure and returns the drawing tool.
       values_block: Draws the list of coefficient values as fractions.
       shift_text: Formats a table number, optionally writing powers of two as shifts.
       table: Draws a table built from selected rows of the decode table.
-      render: Saves the figure as PDF, SVG and PNG, cropped with a margin.
+      page: Works out the page size that fits the drawing plus a margin.
+      render: Writes the figure as PDF, SVG and PNG files, cropped with a margin.
       check: Checks that the figure and the hardware operations compute the same results.
       decode_rows: Returns the decode table as a list of value tuples.
       setup#2: Defines the XML namespaces used to read .odg files.
@@ -1261,7 +1280,7 @@ programs:
       wire_points: Produces evenly spaced sample points along wires.
       compare: Compares element positions in our figure with the hand drawing.
       overlay: Saves an image of our figure in red over the hand drawing.
-      main: Loads the YAML, draws the figure, runs optional checks, and exits with status.
+      main: 'The command line entry point: loads, draws and optionally checks a figure.'
       setup#3: Runs `main` when the file is started directly as a script.
   tools/sim_struct.py:
     analyzed: '2026-12-24'
@@ -1333,6 +1352,25 @@ programs:
       rust_run: Runs the Rust simulator on one netlist and returns its results.
       check: Compares Python and Rust results for each file and counts bad runs.
       setup#2: Runs both checks, prints the total and sets the exit status.
+  tools/tp_add_flop.py:
+    analyzed: '2026-12-30'
+    machine: g22
+    source: bc18868fa1bf
+    tasks: 24/24
+    routines:
+      setup: Documents the program, imports tools, and defines paths, settings and templates.
+      Unsupported: Error type for a flip-flop that cannot be supported.
+      symbol: Reads a symbol's input pins, output pins and model name.
+      verilog: Finds a Verilog module and lists its input and output ports.
+      simulate: Simulates a flip-flop to record start-up, asynchronous and clocked behavior.
+      verilog_supplies: Lists which supply ports a module's header names.
+      derive: Works out a flip-flop's description entry by checking data and simulating it.
+      out_buffer: Finds the cell inside the flip-flop that drives the net QP.
+      entry_line: Formats an entry as one line of YAML.
+      write: Saves the entry to the settings file and reruns the pin capacitance tool.
+      add: Derives, prints and optionally saves one flip-flop.
+      main: 'Handles the command line: checks stored entries or adds new ones.'
+      setup#2: Runs `main` when the file is started as a program.
   tools/tp_inventory.py:
     analyzed: '2026-12-22'
     machine: g22

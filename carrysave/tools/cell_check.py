@@ -193,7 +193,8 @@ def check_ports(rep, text, nl_lines):
     want = counts.get(mod)
     vl = VP / 'ver_lib' / f'{mod}.v'
     if want is None and vl.exists():
-      mt = MODULE_RE.search(vl.read_text(errors='replace'))
+      # the module named MOD, not the first of the file (OUT_BUS21.v begins with a helper module without ports, 2026-12-30)
+      mt = next((x for x in MODULE_RE.finditer(vl.read_text(errors='replace')) if x.group(1) == mod), None)
       want = port_count(mt.group(0)) if mt else None
     if want is not None and want != len(conns):
       bad += 1

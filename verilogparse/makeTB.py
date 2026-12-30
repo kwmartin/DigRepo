@@ -382,7 +382,7 @@ def start_record(module, net_lst, power_models, saved, count):
     folder = Path(own).resolve().parent if own else Path(glbls.sim_dir)
     mems = [Path(getattr(glbls, 'mem_dir', glbls.sim_dir)) / m for m in sorted(set(re.findall(r'"([^"/]+\.mem)"', net_lst)))]
     tools = {'iverilog': sim_run.program(['iverilog', '-V']), 'vvp': sim_run.program(['vvp', '-V']),
-             'compile': 'iverilog -g2012'}
+             'compile': 'iverilog -g2012 -gspecify'}
     return sim_run.start(
         folder, module, 'iVerilog', inputs=sim_run.inputs(spec),
         circuit=[{'file': f'TB_{module}.v', 'path': glbls.sim_dir + f'TB_{module}.v', 'checksum': sim_run.verilog_sha(net_lst)}]

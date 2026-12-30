@@ -98,9 +98,17 @@ Snapshots so far:
 | Xschem (schematic editor), with DigRepo's corrections | 3.4.8RC; section 2.2 |
 | Icarus Verilog (`iverilog`, digital simulator) | 13.0; section 2.2 |
 | NgSpice (transistor-level simulator) | 46; section 2.2 |
+| `vppreproc` (prepares the Verilog for every simulation; package `libverilog-perl`) | the one of Ubuntu 24.04 |
+| the library `libxcb-cursor` (needed to open the simulation window; package `libxcb-cursor0`) | the one of Ubuntu 24.04 |
 | `vcd2fst` (makes waveform files smaller; package `gtkwave`) | the one of Ubuntu 24.04 |
 | `xvfb-run` (a virtual screen, for drawing schematics without a window; package `xvfb`; needed by the test `carrysave/roundtrip`) | the one of Ubuntu 24.04 |
 | Swift, Julia and Rust, for Arch Sim | section 2.1 |
+
+The packages of this table, in one command (`setup.sh` checks them, and stops with this command if one is missing):
+
+```sh
+sudo apt install python3-venv libverilog-perl libxcb-cursor0 xvfb gtkwave
+```
 
 ```sh
 git clone https://github.com/kwmartin/DigRepo.git ~/DigRepo_test

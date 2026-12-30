@@ -6,7 +6,7 @@ iVerilog runs the module, found as iVerilog finds it in a bench (ver_lib first, 
 tools/gate_luts.yaml), over all 2^n combinations of its inputs. Inputs and outputs are the pins of the gate's
 symbol (std28_lib .sym with MODEL=MODULE), in symbol order, supplies left out; VDD = 1, VSS = 0. The input
 index is sum(bit of input j << j); each output's table is an int whose bit `index` is the output's value.
-An output that is x or z for any combination is refused (not a plain logic gate).
+An output that is x or z for any combination is refused, and so is a clocked module (not a plain logic gate).
 
 Results are cached in lib/gate_luts.yaml, each with the SHA-256 of the module's source file, and recomputed
 when the source changes (or with --force). Used by tools/port_bench.py; plan
@@ -55,6 +55,9 @@ def truth_table(module):
   """{'inputs': [...], 'table': {out: int}, 'source': path, 'sha256': ...} by an exhaustive iVerilog run."""
   src = module_source(module)
   if src is None: raise ValueError(f'{module}: no Verilog source found')
+  body = re.search(rf'^\s*module\s+{module}\b.*?^\s*endmodule', re.sub(r'//.*', '', src.read_text(errors='replace')), re.S | re.M)
+  if body and re.search(r'\b(posedge|negedge)\b', body[0]):    # DG_RG_3X1 got the table QP = 0, 2026-12-30
+    raise ValueError(f'{module}: clocked (posedge/negedge in its Verilog), not a gate')
   pins = sym_pins(module)
   if pins is None: raise ValueError(f'{module}: no symbol with MODEL={module}')
   ins = [k for k, d in pins if d == 'in']

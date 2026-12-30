@@ -29,7 +29,7 @@ KNOWN = {
   'netlist': {'block', 'params', 'inputs', 'outputs', 'cells', 'instances', 'bench', 'coeffs', 'figure', 'draw_only'},
   'block': {'name', 'desc', 'circuit', 'top', 'width'},
   'port': {'name', 'width'},
-  'cell': {'sym', 'model', 'file', 'state', 'inputs', 'table'},
+  'cell': {'sym', 'model', 'file', 'state', 'inputs', 'table', 'timing'},
   'instance': {'name', 'cell', 'level', 'pins', 'note', 'props', 'params'},
 }
 _read, _uses = {}, {}

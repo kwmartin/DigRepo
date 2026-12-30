@@ -26,6 +26,16 @@ class Unregistered(MissingData):
     self.sym = sym
 
 
+def outdated(out, sch):
+  """True if the netlist OUT is missing, or older than SCH or any schematic it was made from (its `** sch_path:` lines).
+  Until 2026-12-30 only SCH was looked at: KM_RG16's flip-flops changed and the ROM's netlist kept the old ones."""
+  if not out.exists():
+    return True
+  made = out.stat().st_mtime
+  used = [Path(p) for p in re.findall(r'^\*\* sch_path: (\S+)', out.read_text(), re.M)]
+  return any(not p.exists() or p.stat().st_mtime > made for p in [sch, *used])
+
+
 def netlist(sym_rel):
   sch = STD28 / sym_rel.replace('/sym/', '/sch/').replace('.sym', '.sch')
   if not sch.exists():
@@ -33,7 +43,7 @@ def netlist(sym_rel):
   odir = ROOT / CFG['out_dir'] / 'netlists'
   odir.mkdir(parents=True, exist_ok=True)
   out = odir / f'{sch.stem}.spice'
-  if not out.exists() or out.stat().st_mtime < sch.stat().st_mtime:
+  if outdated(out, sch):
     # made in a folder of its own and moved when complete: tp_run.py and tp_inventory.py run at the same time
     # (tools/arch_run.py), and one read the file the other was still writing (2026-12-24)
     with tempfile.TemporaryDirectory(dir=odir) as d:

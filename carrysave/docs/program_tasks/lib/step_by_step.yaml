@@ -1,8 +1,8 @@
 program: lib/step_by_step.py
-analyzed: '2026-12-18'
-machine: g23
+analyzed: '2026-12-30'
+machine: g22
 model: sonnet
-source: b4f6b5e02075
+source: fae405ef3ec7
 complete: true
 overview: |-
   The program is a helper library for the models in models/cordic/. A model gives it a file, a main function called run, a value to pass in, and settings read from a YAML file (a text format for settings).
@@ -14,9 +14,9 @@ overview_check: 57a00dfff7f1
 lines:
   1: setup
   13: def_lines
-  26: record
-  38: show_example
-  52: debug
+  27: record
+  39: show_example
+  53: debug
 tasks:
   setup:
     lines: 1-10
@@ -29,20 +29,21 @@ tasks:
       Line 10 defines setTmplt. It takes a template string and a dictionary, and fills each $name slot with the dictionary value of that name. Template.substitute raises an error if a name is missing.
       Later code uses setTmplt to build all printed lines from the texts in the settings.
   def_lines:
-    lines: 13-23
-    hash: 2c1e8d02c074
-    summary: Maps each function in a file to its def line and first statement line.
-    check: 4cd6f5f69fc1
+    lines: 13-24
+    hash: 94777888d3ec
+    summary: Finds the starting lines of every function in a Python file.
+    check: f77095480dd8
     text: |-
-      Input: file, the path of a Python source file.
-      It reads the file and parses it with ast.parse into a tree. It starts with the top-level statements and an empty prefix.
-      The inner function walk goes through each statement in a body. It only acts on function definitions (ast.FunctionDef).
-      For each, the first statement is the second item of the body if the function has a docstring (the text in quotes at its top), otherwise the first item. This skips the docstring.
-      It stores in found, under the name with its prefix, a pair: the line of the def and the line of that first statement.
-      Then it walks the function's own body with the prefix extended by the name and a dot, so an inner function is named outer.inner.
-      It returns the dictionary found. Other code uses it to show def lines and to place breakpoints.
+      Input is `file`, the path of a Python file. The file's text is read and parsed into an AST (abstract syntax tree, Python's structured form of source code).
+      An inner helper, `walk`, goes through a list of statements. It carries `outer`, a name prefix that starts empty.
+      For a class, `walk` searches the class body and adds the class name and a dot to the prefix.
+      For a function defined with plain `def`, it takes the first statement of the body. If there is a docstring (a description string at the top of a function), it takes the second statement instead.
+      It stores the line number of the function and the line number of that statement under the prefixed name. It then searches the function's body too, so an inner function is named `outer.inner`.
+      Only classes and functions found directly in these bodies are seen. Those nested inside other blocks, such as `if`, are skipped, and so are `async def` functions.
+      A function whose body is only a docstring causes an error, because there is no second statement.
+      The output is a dictionary: function name to (function line, first statement line).
   record:
-    lines: 26-35
+    lines: 27-36
     hash: 723219d4d66f
     summary: Runs a function and collects each called function's local variables at its return.
     check: 8ac90af9d766
@@ -53,7 +54,7 @@ tasks:
       Then sys.setprofile installs the hook, and run(value) is called. The finally part always removes the hook, even after an error.
       It returns calls: for each function, a list of variable snapshots, one per call, in call order. Snapshots are taken at the end, so they hold final values.
   show_example:
-    lines: 38-49
+    lines: 39-50
     hash: 09cc1419a4af
     summary: Prints chosen variables of a recorded run, using templates from settings.
     check: 0340741de2e4
@@ -67,7 +68,7 @@ tasks:
       Then for each variable and its meaning in 'values', it prints a line with the name right-aligned in 8 characters, the value (after plain) right-aligned in 12, and the meaning.
       Finally it prints the end text filled from end.
   debug:
-    lines: 52-58
+    lines: 53-59
     hash: d261536ef814
     summary: Runs a function in the debugger, stopping at the start of named functions.
     check: 9a34953d652d

@@ -1,11 +1,27 @@
 #!/bin/sh
 # DigRepo setup (resume-plan step 7). Idempotent; run from anywhere inside the repo:
 #     sh setup.sh
+# First checks that the Ubuntu packages it relies on are installed (stops with the command to type if not).
 # Creates the top-level venv, installs the pinned requirements, writes the xschem config from
 # xschem/xschemrc.tmpl, and installs the mirror-guard commit hook.
 set -e
 TOP=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
 cd "$TOP"
+
+# 0. Ubuntu packages. Each is looked for by what it provides, so a program built by hand counts too.
+missing=""
+command -v vppreproc >/dev/null 2>&1 || missing="$missing libverilog-perl"   # reads the Verilog of every bench
+command -v vcd2fst >/dev/null 2>&1 || missing="$missing gtkwave"             # makes waveform files smaller
+command -v xvfb-run >/dev/null 2>&1 || missing="$missing xvfb"               # Xschem without a window
+python3 -c 'import ensurepip, venv' >/dev/null 2>&1 || missing="$missing python3-venv"
+PATH="$PATH:/sbin:/usr/sbin" ldconfig -p 2>/dev/null | grep -q 'libxcb-cursor\.so\.0' ||
+  missing="$missing libxcb-cursor0"                                          # the simulation window (Qt)
+if [ -n "$missing" ]; then
+  echo "DigRepo needs Ubuntu packages that are not installed. Type:"
+  echo "    sudo apt install$missing"
+  echo "then run  sh setup.sh  again."
+  exit 1
+fi
 
 # 1. Virtual environment at the top level (git-ignored via .venv/, never committed).
 [ -x .venv/bin/python ] || python3 -m venv .venv

@@ -135,8 +135,31 @@ def test_long_text_goes_to_dialog(app):
     assert shown and st.currentMessage() == 'Ready'
 
 
-def test_dialog_fits_screen(app):
+def _when_fitted(box, then, limit_s=10.0):
+    """Call then() once box's long text is in its scrolling area (lib/fit_dialog.py has fitted it) and its size
+    is the same at two looks in a row and wide enough (Qt sets the final size some 50 ms after the fit; until
+    then the box is about 100 pixels wide), or after limit_s: the caller's checks then fail.
+    A fixed wait measured the box too early on a slow or busy computer (2026-12-30)."""
     from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QLabel
+    from lib import fit_dialog
+    end = time.monotonic() + limit_s
+    last = [None]
+
+    def poll():
+        b = box()
+        lab = b.findChild(QLabel, 'qt_msgbox_label') if b is not None else None
+        size = b.size() if lab is not None and b.layout().indexOf(lab) < 0 else None
+        settled = size is not None and size == last[0] and size.width() >= fit_dialog.MIN_TEXT_W
+        last[0] = size
+        if settled or (b is not None and time.monotonic() > end):
+            then()
+        else:
+            QTimer.singleShot(50, poll)
+    QTimer.singleShot(50, poll)
+
+
+def test_dialog_fits_screen(app):
     from PySide6.QtWidgets import QMessageBox, QApplication
     from lib import fit_dialog
     fit_dialog.install(app)
@@ -149,7 +172,7 @@ def test_dialog_fits_screen(app):
         seen['g'] = (g.x(), g.y(), g.width(), g.height())
         box.accept()
     box = QMessageBox(QMessageBox.Warning, 'Long', text)
-    QTimer.singleShot(300, lambda: check(box))
+    _when_fitted(lambda: box, lambda: check(box))
     box.exec()
     x, y, w, h = seen['g']
     assert avail.contains(x, y) and w <= avail.width() and h <= avail.height(), (seen, avail)
@@ -171,13 +194,13 @@ def test_message_box_shown_twice():
     def again():
         gc.collect()                    # the first fit's Python wrapper of the box is gone, as in the UI
         app.sendEvent(app.activeModalWidget(), QShowEvent())
+        QTimer.singleShot(250, close)
 
     def close():
         box = app.activeModalWidget()
         in_grid.append(box.layout().indexOf(box.findChild(QLabel, 'qt_msgbox_label')))
         box.close()
-    QTimer.singleShot(150, again)
-    QTimer.singleShot(400, close)
+    _when_fitted(app.activeModalWidget, again)
     QMessageBox.warning(None, 't', '\n'.join(f'  TB_X.X.DATA_{i}' for i in range(30)))
     assert in_grid == [-1], in_grid     # fitted once, still open after the second Show
 

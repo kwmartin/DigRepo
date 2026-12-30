@@ -596,7 +596,7 @@ In the UI: **Simulator: iVerilog**, **Run Simulation**. Internally:
 `gen_verilog_tb.py <verilog>.v --ensure-tb` keeps the frozen `TB_<Module>.v`
 testbench template in sync via a SHA-256 staleness check, then
 `makeTB.py <Module>` runs
-`iverilog -g2012 -c <in_files> -o..vvp && vvp ..vvp && vcd2fst`, producing
+`iverilog -g2012 -gspecify -c <in_files> -o..vvp && vvp ..vvp && vcd2fst`, producing
 `~/.xschem/simulations/<module>_tb.vcd`.
 
 `vcd2swift.py`'s `convert()` turns that VCD into `TB_<Top>Map.yml` /

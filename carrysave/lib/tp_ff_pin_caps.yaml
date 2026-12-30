@@ -240,3 +240,21 @@ TLDR_6X2:
       C_fF: 0.4592
       gates: 2
       from: transistor gates x median C per gate
+DER_3X2:
+  testbench: TST_DER_3X2
+  pins:
+    D:
+      C_fF: 0.9105
+      rise_fF: 0.9068
+      fall_fF: 0.9143
+      n_edges: 8
+    R:
+      C_fF: 0.9214
+      rise_fF: null
+      fall_fF: 0.9214
+      n_edges: 1
+    CLK:
+      C_fF: 1.3639
+      rise_fF: 1.5745
+      fall_fF: 1.1532
+      n_edges: 47

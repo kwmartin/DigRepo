@@ -1,33 +1,41 @@
 # Word-level models certified against their cells' gate expansion by tools/port_bench.py; do not edit.
 KM_INC2:
   cases: 8
-  date: '2026-12-22'
+  date: '2026-12-30'
   how: exhaustive
   mismatches: 0
   model: inc
-  sha256: 35b0ba64084975f659f9302edb43c6950036e98b7dbfb109e4750742bcd389a8
+  sha256: 4521cd229d320f7353d11230982b988738f104e59acec8c9a9b768bb57df0412
   source: /home/martin/.xschem/simulations/TST_INCA_tb.v
+KM_INC20:
+  cases: 20000
+  date: '2026-12-30'
+  how: random
+  mismatches: 0
+  model: inc
+  sha256: 39a626eb17c02605a1fe5b16c53953068937e710cf6e71e9b81f70fb3b85bc71
+  source: /home/martin/.xschem/simulations/TST_QD_DDFS24_tb.v
 KM_INC3:
   cases: 16
-  date: '2026-12-22'
+  date: '2026-12-30'
   how: exhaustive
   mismatches: 0
   model: inc
-  sha256: ef8c780759e8301fae99aad8772aa93081aba87b66e4b1e3f7e0b66d06dc4919
+  sha256: 4b128363f9fb255ab060d286feb35d3a26663d82f89c9072552b1924c8702d7d
   source: /home/martin/.xschem/simulations/TST_INCA_tb.v
 KM_INC4:
   cases: 32
-  date: '2026-12-22'
+  date: '2026-12-30'
   how: exhaustive
   mismatches: 0
   model: inc
-  sha256: 28ef24554522816a39aa5c82be2ef82c40f0fcd20c4c3bd0b341bb00bd6d6b93
+  sha256: a7812d1cf7e54f98d28da8928a4e85706b1e5759249ae6e9b63690c611c31a99
   source: /home/martin/.xschem/simulations/TST_INCA_tb.v
 KM_INC8:
   cases: 512
-  date: '2026-12-28'
+  date: '2026-12-30'
   how: exhaustive
   mismatches: 0
   model: inc
-  sha256: 9d24d3c7b4f903ec4429cdc05bc30ac7256a890046e2f2f176180c9e1d684cc2
-  source: /home/martin/.xschem/simulations/TST_LDI_ADAPT2_tb.v
+  sha256: 01b87fa581246a01260c8b4cf4fd3beb6defd54288aed04e73ad4e1ae3b13b42
+  source: /home/martin/.xschem/simulations/TST_QD_DDFS24_tb.v

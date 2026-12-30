@@ -60,6 +60,8 @@ ArchSim are only read, never changed or slowed (designer, 2026-12-08).
        (`characterize_timing.py 'INV2_1X1@KM_DX_4X2'` and `'INV4_1X1@KM_DX_4X2'`).
    - Leaf cells of a netlist YAML without data of their own (CLA24, CLA32, KM_MX_16X1B, KM_MX_8X1B, KM_REGS24, KM_RG20,
      KM_RG24) are expanded from their schematics into cells that have data.
+   - A cell entry with `file` and `timing: drawn` (QD_ROM20, 2026-12-30) is expanded from its schematic too; its `file` only
+     gives `Struct` the values. An expansion's netlist (out/tp/netlists) is made again when any schematic below it is newer.
    - **The expansion stops at a cell with a Verilog module and transistors** (designer, 2026-12-09): a symbol with
      `verilog_netlist=true` whose schematic has devices or KM_TRN arrays is a leaf; never go inside it (only ngspice
      can). Without gate-table data it stops the run ("has a Verilog module but no gate-table data"). A Verilog module

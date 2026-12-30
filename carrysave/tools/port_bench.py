@@ -6,7 +6,8 @@ Run the bench in iVerilog first (run_sim_ui, or verilogParse makeTB.py). Then, w
 1. The circuit iVerilog compiled (~/.xschem/simulations/<bench>_tb.v; modules not in it from ver_lib) is walked
    from the bench module BENCH down. Each sub-module becomes, in this order of preference:
    a word-level model (tools/port_bench.yaml word_models: e.g. KM_INC4 -> inc), with its gate expansion as the
-   cell's `file` (Struct(..., use_models=False) uses it); a built-in model (tools/v2struct.py MODEL_OF); its own
+   cell's `file` (Struct(..., use_models=False) uses it); a structural model written by hand (port_bench.yaml structural_models:
+   QD_BUS21, a behavioural recorder); a ROM (rom_models: QD_ROM20, its words read from its Verilog); a built-in model (tools/v2struct.py MODEL_OF); its own
    structural YAML (a module with instances, recursively); or, for a logic gate, a `lut` cell whose truth table
    comes from the gate's own Verilog (tools/gate_luts.py).
 2. Every word model is certified against its cell's gate expansion (exhaustive up to exhaustive_bits input bits,
@@ -80,7 +81,7 @@ def net_check(top, bench_src):
         else: read.setdefault(b, []).append(f'output port {n}')
     for mod, iname, args in insts:
       if mod not in idx: continue
-      if instances(mod, bench_src): todo.append(mod)
+      if instances(mod, bench_src) and not structural_model(mod): todo.append(mod)    # a modelled module's own wiring is not simulated
       spins = parse_sym(STD28 / v2struct.symbol_of(mod, iname, idx, drawn))
       av = v2struct.by_pin([pinkey(q['name']) for q in spins], args)
       order = [(pinkey(q['name'])[0], q['dir']) for q in spins]
@@ -107,6 +108,38 @@ def schematic_of(bench_src, name):
 
 def word_model(mod):
   return next((w['model'] for w in CFG['word_models'] if re.fullmatch(w['pattern'], mod)), None)
+
+
+def structural_model(mod):
+  """The structural YAML text of a module that Verilog describes by behaviour (structural_models in port_bench.yaml), or None."""
+  return next((setTmplt(w['text'], {'name': mod}) for w in CFG['structural_models'] if re.fullmatch(w['pattern'], mod)), None)
+
+
+def rom_model(mod, bench_src):
+  """The structural YAML text of a ROM (rom_models in port_bench.yaml), or None if MOD is not one. Its words are read from
+  the lines `rom[i] = N'dV;` of its Verilog module, so they are written in one place only. Each output bit is 2^(a-4)
+  16-to-1 multiplexers whose data are the words' bits, one more on their outputs, then `latency` registers."""
+  w = next((r for r in CFG['rom_models'] if re.fullmatch(r['pattern'], mod)), None)
+  if w is None: return None
+  f, t = module_text(mod, bench_src)
+  if t is None: raise ValueError(f'{mod}: no Verilog module, so no ROM words')
+  body = re.search(rf'^module {mod}\b.*?^endmodule', t, re.S | re.M)[0]
+  found = re.findall(r"\brom\[(\d+)\]\s*=\s*(\d+)'d(\d+)\s*;", body)
+  words = {int(i): int(v) for i, _, v in found}
+  n, width = w['words'], w['width']
+  if len(found) != n or set(words) != set(range(n)) or {int(b) for _, b, _ in found} != {width} or max(words.values()) >> width:
+    raise ValueError(f'{mod} ({f}): expected rom[0] to rom[{n - 1}], once each, {width} bits; found {len(found)} words')
+  rows = []
+  for addr, out in w['ports'].items():
+    for b in range(width):
+      for k in range(n // 16):
+        bits = ''.join(str(words[16 * k + j] >> b & 1) for j in reversed(range(16)))
+        rows.append(setTmplt(w['first'], dict(addr=addr, out=out, b=b, k=k, bits=bits)))
+      rows.append(setTmplt(w['second'], dict(addr=addr, out=out, b=b)))
+    for r in range(w['latency']):
+      rows.append(setTmplt(w['register'], dict(out=out, r=r, src=f'{out}_M' if r == 0 else f'{out}_R{r - 1}',
+                                               dst=out if r == w['latency'] - 1 else f'{out}_R{r}')))
+  return setTmplt(w['text'], {'name': mod, 'src': f, 'instances': ''.join(rows).rstrip()}) + '\n'
 
 
 def gate_files_text(gate_yml, seen=None):
@@ -198,6 +231,16 @@ class Porter:
           models[mod] = wm; self.used[mod] = f'word model {wm} (gate expansion {subs[mod]})'
         else:
           self.used[mod] = f'gates ({subs[mod]}): word model {wm} FAILED certification'
+      elif structural_model(mod):
+        subs[mod] = f'{mod.lower()}.yml'
+        (self.out / subs[mod]).write_text(structural_model(mod))
+        if is_moore(self.out / subs[mod]): state.append(mod)
+        self.used[mod] = f'structural model {subs[mod]} (structural_models, tools/port_bench.yaml)'
+      elif rom_model(mod, self.src):
+        subs[mod] = f'{mod.lower()}.yml'
+        (self.out / subs[mod]).write_text(rom_model(mod, self.src))
+        state.append(mod)                       # its outputs are registers
+        self.used[mod] = f'ROM {subs[mod]} (rom_models, tools/port_bench.yaml; words from its Verilog)'
       elif builtin(mod):
         self.used[mod] = f'built-in model {builtin(mod)}'
       elif instances(mod, self.src):
@@ -209,6 +252,9 @@ class Porter:
         self.used.setdefault(mod, 'lut (tools/gate_luts.py)')
     f, _ = module_text(name, self.src)
     text, notes, ni, nc = v2struct.convert(f, name, subs, state, lut_of, models)
+    for w in CFG['rom_models']:               # Arch Sim + Timing reads the drawn gates (lib/tp_netlist.py), not `file`
+      if w.get('timing'):
+        text = re.sub(rf"^(  {w['pattern']}: \{{.*)\}}$", rf"\1, timing: {w['timing']}}}", text, flags=re.M)
     fname = f'{name.lower()}{".gates" if gates_only and word_model(name) else ""}.yml'
     head = setTmplt(CFG['head'], dict(name=name, bench=self.bench, src=f))
     (self.out / fname).write_text(head + text.split('\n', 3)[3] if text.startswith('#') else head + text)

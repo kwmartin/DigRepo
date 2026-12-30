@@ -1,0 +1,47 @@
+module: TST_QD_DDFS24
+generated: true
+Constants:
+    PER: 400
+Clock:
+  - clkNm: CLK
+    per: PER
+    initVal: 0
+FinishTime: 1048*PER
+ResetRelease: 0.1*PER
+TimeSpcs:
+  - tm: 0
+    vls:
+      -   - CLK
+          - 0
+      -   - VDD
+          - 1
+      -   - VSS
+          - 0
+      -   - INIT
+          - 1
+      -   - FRQ
+          - '0x1000000'
+  - tm: 0.1*PER
+    vls:
+      -   - INIT
+          - 0
+Signals:
+    CLK: 1
+    INIT: 1
+    FRQ: 34
+SaveNds:
+  - name: CLK_6
+    format: b
+  - name: DATA
+    format: h
+  - name: DATB
+    format: h
+Classifications:
+    CLK: clocks
+    VDD: power
+    VSS: power
+    INIT: resets
+    FRQ: data_inputs
+    CLK_6: outputs
+    DATA: outputs
+    DATB: outputs

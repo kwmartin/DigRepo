@@ -1,0 +1,15 @@
+# KM_INGAT2: from structural_models in CarrySave tools/port_bench.yaml. Do not edit here.
+block: {name: KM_INGAT2}
+inputs:
+  - {name: "A", width: 12}
+  - {name: "EIGHT", width: 1}
+  - {name: "B", width: 12}
+  - {name: "SIXTEEN", width: 1}
+outputs:
+  - {name: "Q", width: 12}
+cells:
+  NAND2_2X1: {sym: diglib28/sym/NAND2_2X1.sym, model: nand2}
+instances:
+  - {name: "NA[11:0]", cell: NAND2_2X1, level: 0, pins: {"A": "A[11:0]", "B": "12{EIGHT}", "OUT": "AN[11:0]"}}
+  - {name: "NB[11:0]", cell: NAND2_2X1, level: 0, pins: {"A": "B[11:0]", "B": "12{SIXTEEN}", "OUT": "BN[11:0]"}}
+  - {name: "NQ[11:0]", cell: NAND2_2X1, level: 1, pins: {"A": "AN[11:0]", "B": "BN[11:0]", "OUT": "Q[11:0]"}}

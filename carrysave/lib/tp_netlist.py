@@ -90,7 +90,9 @@ class Flat:
       base = it['b']['name'].split('[')[0]
       for i in range(it['n']):
         iname = f"{path}{base}[{it['lo'] + i}]" if it['n'] > 1 or '[' in it['b']['name'] else f'{path}{base}'
-        if 'file' in cell:
+        # timing: drawn (tools/port_bench.py, a ROM): `file` is a substitute with the same values; the timing and power
+        # come from the gates of the cell's own schematic
+        if 'file' in cell and cell.get('timing') != 'drawn':
           self.inst_cell[iname] = cname
           sub = s.sub(cname)
           for pin, chunks in it['con'].items():

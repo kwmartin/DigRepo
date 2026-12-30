@@ -1,8 +1,8 @@
 program: lib/anal_functs.py
-analyzed: '2026-12-23'
-machine: g23
+analyzed: '2026-12-30'
+machine: g22
 model: sonnet
-source: a47f9a55ddf6
+source: 10864feef668
 complete: true
 overview: |-
   The program takes text files of numbers. One column is a real signal. Two columns are X and Y, forming the complex signal X + jY (j is the square root of -1).
@@ -57,16 +57,16 @@ lines:
   583: db
   587: fit_plot
   588: fit_plot/1
-  612: fit_plot/2
-  632: fit_plot/3
-  663: impulse_report
-  683: setup#4
-  684: setup/1#2
-  699: setup/2#2
-  713: setup/3#2
-  730: setup/4
-  752: setup/5
-  769: setup/6
+  613: fit_plot/2
+  637: fit_plot/3
+  668: impulse_report
+  688: setup#4
+  689: setup/1#2
+  704: setup/2#2
+  718: setup/3#2
+  735: setup/4
+  757: setup/5
+  774: setup/6
 tasks:
   setup:
     lines: 23-69
@@ -516,47 +516,46 @@ tasks:
       It returns 20 times the base-10 logarithm of its size, in dB (decibels, a logarithmic scale).
       A tiny value, 1e-60, is added first so that zero does not cause a logarithm of zero.
   fit_plot:
-    lines: 587-660
-    hash: 31f17393a0f8
-    summary: Fits a tone, analyzes what remains, then reports and plots it.
-    check: '692606107379'
+    lines: 587-665
+    hash: c9e91a03e5d1
+    summary: Fits a pure tone to a record, measures what remains, and plots both.
+    check: 221c854178ed
     text: |-
-      Inputs are a file name, a tone frequency `F` in cycles per sample, and plot limits `lims`. Options control image fitting, frequency search, a report file, the title, a zoom panel and a source note.
-      The purpose is to separate a pure tone from everything else in the record and measure both.
-      The outputs are printed figures, an optional saved report, a plot, and a returned dictionary (named values) of the figures.
-      First it fits and subtracts the tone and examines the remainder.
-      Then it collects, prints and optionally saves the results, and prepares the plot's axis and title.
-      Last it draws the plot, marks the tone and any fitted image, and saves or shows it.
+      Inputs are a file name, a tone frequency F in cycles per sample, plot limits and options. The options cover fitting the image (a mirror tone at -F), refining F, saving a report, the title, a zoom, a source note and a nearby-spur search. A spur is an unwanted peak.
+      The purpose is to separate the tone from everything else and to measure both.
+      The first section fits and subtracts the tone, then takes the FFT (fast Fourier transform, the strength at each frequency) of the remainder.
+      The second section collects the measured figures, prints them, optionally saves them, and prepares the plot's frequency axis and title.
+      The remaining lines draw the remainder's spectrum (strength against frequency) with the tone marked, plus the image if it was fitted. The plot is then saved or shown as requested, and the figures are returned.
   fit_plot/1:
-    lines: 587-611
-    hash: b822487d35ee
-    summary: Removes the fitted tone and measures what is left.
-    check: 4d80f334680b
+    lines: 587-612
+    hash: 659657f8b515
+    summary: Fits the tone, subtracts it, and finds the largest peaks in the remainder.
+    check: 99f2e2342b2e
     text: |-
-      It reads the record `x`, notes its length `N`, and keeps the given frequency as `F_given`.
-      If `search` is on, `freq_search` refines `F`. Then `tone_fit` gives the tone amplitude `a`, the image amplitude `b` (if fitted) and the waveform `w`. The image is a mirror tone at frequency `-F`.
-      It subtracts `w` from `x` to get the remainder `r`. `R` is the FFT (fast Fourier transform, strength at each frequency) of `r`, divided by `N`.
-      `A` is the size of `a`, in LSB (least significant bit, the sample unit). The tone's power is `A` squared for complex data and half that for real data. The remainder's power is the average of its squared sizes.
-      `kimg` is the FFT bin (frequency slot) nearest to `-F`.
-      The image value `img` is `b` if fitted. Otherwise it is `R` at `kimg` for complex data, and None for real data.
-      `kmax` is the strongest bin of the remainder.
-      `kspur` is the strongest bin after setting bin 0 (zero frequency) to zero, and for complex data also `kimg`. A spur is an unwanted peak.
+      The record is read as a real or complex signal `x` with `N` samples. The given frequency is kept in `F_given`. If `search` is on, `freq_search` refines `F`.
+      `tone_fit` returns the tone's complex amplitude `a` (size and phase), the image amplitude `b` (or none), and the fitted waveform `w`. The remainder is `r = x - w`.
+      `R` is the FFT of `r` divided by `N`. Each of its points, called a bin, is one frequency.
+      The tone amplitude `A` is the size of `a`, in LSB (least significant bit, the unit of the samples). Tone power is `A` squared for a complex signal and half that for a real one. Remainder power is the average squared size of `r`.
+      `kimg` is the bin nearest to -F, wrapped into the range of bins.
+      The image value `img` is `b` if it was fitted. Otherwise it is the remainder's bin `kimg` for a complex signal, and none for a real one.
+      `kmax` is the largest bin of the remainder.
+      `kspur` is the largest bin after zeroing DC (zero frequency) and, for a complex signal, also the image bin.
   fit_plot/2:
-    lines: 612-631
-    hash: c0fd41eae5f8
-    summary: Collects the results, prints and saves them, and prepares plotting.
-    check: d4be9c02c09c
+    lines: 613-636
+    hash: 996409d43da4
+    summary: Collects the measured figures, reports them, and prepares the plot title.
+    check: 656e1bda9e59
     text: |-
-      It builds the dictionary `fig` with the file, length, both frequencies, their difference in bins, cycles in the record and data type.
-      It adds the tone's amplitude, level in dB (decibels, a logarithmic scale) and phase in degrees.
-      It adds the image level, also in dBc (dB relative to the tone), where that value came from, and for complex data the offset of bin `kimg` from `-F`.
-      It adds the levels of the remainder's zero-frequency bin, largest bin and largest spur, with the last two frequencies.
-      `sfdr_dB` (spurious-free dynamic range) is the tone level minus the largest remainder bin. `snr_dB` (signal-to-noise ratio) compares tone power with remainder power.
-      It prints these using the `fit_report` text template. Missing values show as "-", and decimal numbers get 6 significant digits.
-      If `report` is given, it also writes them, in the same order, to that file as YAML (a readable text data format).
-      Finally it makes the frequency axis, from 0 up to just below 1 cycle per sample. It makes the title from `title` or a default, filling in the file name without folders.
+      A dictionary `fig` (named values) records the file, `N`, the used and given `F`, their difference in bins, the number of tone cycles, and whether the signal is complex.
+      It holds the tone's amplitude, its level in dB (decibels, a logarithmic scale) and its phase in degrees. It holds the image level in dB and in dBc (dB relative to the tone), where the image value came from, and for complex signals how far bin `kimg` is from -F.
+      It also holds the DC level, plus the level and frequency of the largest bin and of the largest spur.
+      SFDR (spurious-free dynamic range) is the tone level minus the largest bin's level, with no bins excluded. SNR (signal-to-noise ratio) is tone power over remainder power in dB, with a tiny floor to avoid dividing by zero.
+      If `near` is set, the code finds the largest bin within `near` of `F`, counting around the wrap of the frequency axis. DC, and the image bin for complex signals, stay zeroed. Its level and frequency are added.
+      The figures are printed through a text template, with "-" for missing values and six significant digits for decimal numbers.
+      If `report` names a file, they are saved there as YAML (a plain text data format).
+      Last, it builds a frequency axis from 0 up to just below 1 cycle per sample. It sets the title from `title` or a default, filling in the file name.
   fit_plot/3:
-    lines: 632-660
+    lines: 637-665
     hash: 92c898058846
     summary: Plots the remainder, marks the tones, and finishes the figure.
     check: 15e0baec8498
@@ -571,7 +570,7 @@ tasks:
       If `source` is given, it is written small and grey in the bottom right corner.
       It positions the window, calls `finish` to save or show it, and returns the dictionary of results.
   impulse_report:
-    lines: 663-680
+    lines: 668-685
     hash: 7ce0f00b0edc
     summary: Saves peak, bandwidth and other figures for each impulse response.
     check: 94680598c9e0
@@ -585,7 +584,7 @@ tasks:
       Frequencies are in cycles per sample. A band edge can be below 0 or above 1 because of the wrapping.
       All entries are written to the report file as YAML (a readable text data format).
   setup#4:
-    lines: 683-781
+    lines: 688-786
     hash: 93fc9338777e
     summary: Reads the command line, applies settings, and runs the chosen analysis.
     check: 9313bca6a29c
@@ -596,7 +595,7 @@ tasks:
       It then reads the arguments, loads a text file of settings or wording, and stores the run settings.
       Last, it picks one path: tone fit, data plot, periodic-data plot, or filter plot with an optional report.
   setup/1#2:
-    lines: 683-697
+    lines: 688-702
     hash: 3953d685d20a
     summary: Creates the command-line parser with a description of the program.
     check: 20a856eab919
@@ -610,7 +609,7 @@ tasks:
       `textwrap.dedent` removes the common leading spaces from this text.
       `RawTextHelpFormatter` makes the help screen keep the text's line breaks as written.
   setup/2#2:
-    lines: 699-711
+    lines: 704-716
     hash: 2d8ff5f176ec
     summary: Declares the data file names and the period option.
     check: 34bd0e2737a9
@@ -622,7 +621,7 @@ tasks:
       It takes a whole number, the period, for data that repeats.
       If it is not given, its value is `None`, Python's "no value".
   setup/3#2:
-    lines: 713-728
+    lines: 718-733
     hash: 0dc1919a7b4a
     summary: Declares the data-comparison switch and the plot limits option.
     check: 053cd002d2af
@@ -634,7 +633,7 @@ tasks:
       They are the lower and upper plot limits in dB (decibels, a logarithmic scale of strength).
       If not given, its value is `None`.
   setup/4:
-    lines: 730-750
+    lines: 735-755
     hash: 57f20aa7d374
     summary: Declares options for tone fitting, sample range, reports and plot output.
     check: 3b7c2a160405
@@ -649,7 +648,7 @@ tasks:
       `--png` also saves the plot as a PNG image file. `--no-show` is a switch that stops the plot window from opening.
       The help texts tie `--fit-image`, `--freq-search`, `--report`, `--title` and `--zoom` to use with `--freq`.
   setup/5:
-    lines: 752-767
+    lines: 757-772
     hash: eef07759a1ee
     summary: Reads the arguments and stores the settings for this run.
     check: 314f10a4e8fe
@@ -662,7 +661,7 @@ tasks:
       `lims` is the `--lims` pair if given, otherwise -40 to 60.
       `npers` is the `--npers` value if given, otherwise 1024. The lines that follow do not pass it to any routine.
   setup/6:
-    lines: 769-781
+    lines: 774-786
     hash: 393b574345c2
     summary: Chooses and runs one kind of analysis, based on the options.
     check: 060fd57d9eee

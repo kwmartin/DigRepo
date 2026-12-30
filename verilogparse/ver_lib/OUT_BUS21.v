@@ -14,7 +14,8 @@ endmodule
 `timescale 1ps / 10fs
 
 module OUT_BUS21 #(
-    parameter FILENAME = "OUT_BUS20.dat"
+    parameter circuit = "sync",     // passed by the netlist, not used
+    parameter FILENAME = ""         // "": the file is named after the instance (%m.dat)
 )(
   input [20:0] BS,
   output reg signed [20:0] DATA,
@@ -28,18 +29,18 @@ module OUT_BUS21 #(
   real Delay, Period, Hlf_Per, Qrtr_Per;
 
   initial
-    begin : file_block
+    begin                           // unnamed: a block name would become part of %m
 
     DATA = 21'hF0F0F;
     pout_file = 0;
     if (!pout_file)
       begin
-      pout_file = $fopen(FILENAME, "w");
+      if (FILENAME == "") pout_file = $fopen($sformatf("%m.dat"), "w");
+      else pout_file = $fopen(FILENAME, "w");
       end
     if (pout_file == `NULL)
       begin
       $display ("File could not be opened");
-      disable file_block;
       end
     end
 

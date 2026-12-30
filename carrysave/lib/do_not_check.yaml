@@ -1,4 +1,4 @@
-# The do_not_check list (written by lib/xsch_skip.py on 2026-12-28; docs/xsch_skip.md). Change it with
+# The do_not_check list (written by lib/xsch_skip.py on 2026-12-30; docs/xsch_skip.md). Change it with
 #   vy tools/do_not_check_ui.py          (a window: search, tick or untick)
 #   vy lib/xsch_skip.py --add PAIR / --remove PAIR
 # do_not_check: pairs the checks of whole libraries skip (LIBRARY/NAME: its .sch and .sym).
@@ -24,6 +24,8 @@ checked:
   km_lib/CORDIC_ROT2B: 8b7072905715
   km_lib/CSA32_A3: d336e103bc4b
   km_lib/FILTER_3F: a022d718c5f8
+  km_lib/KM_MULT201: 0ef012d70675
+  km_lib/KM_TERM1: fbebe4329d95
   km_lib/LDI_ADAPT1: 8c7613ffd6a4
   km_lib/LDI_ADAPT2: c5a8da80076a
   km_lib/LDI_CORR: 0882244b3d43
@@ -45,6 +47,7 @@ checked:
   km_tb_lib/TST_LDI_RSNTR6: a877d8274902
   km_tb_lib/TST_LDI_UPDT: c3575cae306f
   km_tb_lib/TST_NOR2_3X1: 4aae0d11f387
+  km_tb_lib/TST_ROM_DCDR20B: f9e8c85f4239
 do_not_check:
   km_lib/KM_ROMPPLN_8X20:
     since: '2026-12-20'

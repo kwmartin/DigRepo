@@ -382,6 +382,10 @@ def main():
     write_functional()
     return 0
   # 4. timing and power
+  # cells simulated as another circuit with the same function (port_bench.yaml): their timing and power are not the drawn cell's
+  subst = [m['pattern'] for k in ('rom_models', 'structural_models') for m in port_bench.CFG[k]
+           if m.get('not_as_drawn') and (top.parent / f"{m['pattern'].lower()}.yml").exists()]
+  if subst: say('not_as_drawn', cells=', '.join(subst))
   if engine not in CFG['timed_events']:     # no per-net change times from this engine
     say('timing_in_python', engine=engine, used=CFG['timed_events'][0])
     engine = CFG['timed_events'][0]
