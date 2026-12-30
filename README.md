@@ -47,13 +47,13 @@ To support high-level modelling of digital circuits, the project includes "Two's
 
 ## A standard digital library
 
-DigRepo includes a standard digital cell library, which many of the examples use. It is similar to many other digital libraries that are available and is not meant to be special, but it is reasonable, well exercised and fairly extensive. It does contain flip-flops optimized for significant power reductions, which we believe is new.
+DigRepo includes a standard digital cell library, which many of the examples use. It is similar to many other digital libraries that are available and is not meant to be special, but it is reasonable, well exercised, and moderately complete. It also contains flip-flops optimized for significant power reductions, which we believe is new.
 
-It should be possible to replace this library with another available library if you wish; doing so is outside the scope of the project.
+It should be possible to replace this library with another available library; doing so is outside the scope of the project.
 
 ## Timing and power models, calibrated automatically
 
-For power estimation and simulation, we have automated the calibration of our standard digital library to timing and power models in Icarus Verilog, in Swift and in our high-level Struct modelling. We think it would be straightforward to port this calibration to other digital libraries; unfortunately, we do not expect to have the resources to do so in the near future.
+For power estimation and simulation, we have automated the calibration of our standard digital library to timing and power models in Icarus Verilog, in Swift, and in our high-level Struct modelling. We think it would be straightforward to port this calibration to other digital libraries; unfortunately, we do not expect to have the resources to do so in the near future.
 
 ## Transistor models
 
