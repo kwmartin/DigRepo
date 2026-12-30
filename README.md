@@ -57,18 +57,16 @@ For power estimation and simulation, we have automated the calibration of our st
 
 ## Transistor models
 
-All of our NgSpice simulations use "fictitious", encrypted transistor models, compiled with OpenVAF (a Verilog-A compiler) into BSIM-IMG models (BSIM-IMG is a standard model for multi-gate transistors). They are somewhat similar to generic models for a 20 nm process, but their parameters are at best guesses: under no circumstances should they be considered accurate. We hope they are representative.
+Our NgSpice simulations use "fictitious" models, compiled with OpenVAF (a Verilog-A compiler) into BSIM-IMG models (BSIM-IMG is a standard model for multi-gate transistors). They are somewhat similar to generic models for a 20 nm process, but their parameters are at best guesses: they should not be considered accurate. They have been chosen to give what is hoped to be representative delays for inverters and small logic gates. They have been included to illustrate using our standard digital library, calibrating it for use with iVerilog, and using it in the examples.
 
-A determined party could reverse-engineer this project to find the model parameters, but we have made that as difficult as possible, and we have worked at it. The goal is that, with a policy of never revealing model parameters, foundries will give us access to modern models, so that students can get "real" experience. We feel that teaching with the ancient 120 nm models that are available today (they were around when the author was young i.e. a long time ago) is bad teaching. We do not have high hopes, but we hope this policy will convince Foundries to allow us to give safe access to modern models; we would very much like to hear from any interested foundry.
-
-Either way, replacing our models with any other models compiled by OpenVAF should be trivial.
+For accurate predictions, they need to be replaced by alternatives compiled by OpenVAF. With alternative models being used, then power and delay should approximately scale similar to how the delay and power of the inverters scale.
 
 ## Examples
 
 The project comes with many examples. We are working towards more complex signal-processing examples; there are many carry/save and generate/propogate adders, a number of fixed-coefficient multipliers;
   there is a third-order complex band-pass filter with finite zeros, and a couple of complex resonators (that is oscillators having accurate sinusoidal outputs that are 90&deg; out of phase). One example is a fifth-order complex band-pass filter that is equivalent complexity to a 10'th order real filter; predicting the speed and power of such a filter using NgSpice is not possible. There are two examples for adaptive tracking filters; one is for tracking a single real sinusoid; a second example can track and isolate two independent sinusoids using a *resonator-in-a-loop* architecture. These two examples were primarily designed by AI including the schematics and testbenches.
 
-Our best example to date is a 24-bit, complex-output Direct Digital Frequency Synthesizer (DDFS: a circuit that generates the sine and cosine of a programmable frequency from an accumulator). In a 20 nm technology it:
+Our best example to date is a 24-bit, complex-output Direct Digital Frequency Synthesizer (DDFS: a circuit that generates the sine and cosine of a programmable frequency from an accumulator). In a 20 nm technology we think it:
 
 - clocks at better than 2 GS/s (gigasamples per second);
 - dissipates a little more than 25 mW;
@@ -76,7 +74,7 @@ Our best example to date is a 24-bit, complex-output Direct Digital Frequency Sy
 - needs 5000 gates from our digital library;
 - has a spurious-free dynamic range of 139 dBc (the largest unwanted tone is 139 dB below the wanted one, "dBc" meaning decibels relative to the carrier), and an average noise density of −217 dBc/Hz with a 1 GHz clock.
 
-We challenge students to surpass these numbers, especially the dynamic range. These DDFSs are small enough, in power and in area, for a large number of them to be used in a single IC. DDFSs are critical in applications such as digital communications, phased-array receivers and range finding. We are working on some phased-array examples for the future; we hope our Struct simulator is fast enough to simulate these applications with bit level accuracy.
+The dynamic range prediction is accurate, the speed and delay are guesses. These DDFSs are small enough, in power and in area, for a large number of them to be used in a single IC. DDFSs are critical in applications such as digital communications, phased-array receivers and range finding. We are working on some phased-array examples for the future; we hope our Struct simulator is fast enough to simulate these applications with bit level accuracy.
 
 ## Support, and working with Claude
 
