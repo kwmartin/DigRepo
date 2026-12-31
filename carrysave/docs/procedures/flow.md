@@ -591,7 +591,7 @@ Struct cannot simulate). Then:
 2. Every word model is **certified** against its cell's gate expansion (every input combination up to 16 input bits,
    20,000 random ones beyond) and recorded in `lib/port_certified.yaml`; the certificate holds while the module, its
    gate expansion and `lib/arch_netlist.py` are unchanged. A model that fails is not used (the cell runs gate by gate).
-   QD_ROM20 is marked `timing: drawn` (2026-12-30): Arch Sim uses the substitute for the values, Arch Sim + Timing expands
+   QD_ROM20 and QD_ROM20B (the same words, 2 clocks from address to output instead of 4) are marked `timing: drawn` (2026-12-30): Arch Sim uses the substitute for the values, Arch Sim + Timing expands
    its schematic's gates (KM_MX_4X1, the registers) for timing and power. Entries marked `not_as_drawn: true` (KM_INGAT2) have the drawn cell's function but not its circuit: values are
    exact, timing and power are not that cell's, and `tools/arch_run.py` says so in timing mode.
    Added 2026-12-30 for TST_QD_DDFS24 (`tools/v2struct.py`): buses that count up (CLK[1:4]) and ports not ending at 0

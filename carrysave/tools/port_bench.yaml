@@ -64,8 +64,9 @@ structural_models:
 # the address `latency` falling edges of CLK earlier; INIT high clears the registers. Same function as the module, not the same
 # circuit: the drawn ROM has registers inside its multiplexers, so the timing and power of these cells are not the ROM's.
 rom_models:
-  - pattern: 'QD_ROM20'        # verilogParse ver_lib/QD_ROM20.v, schematic rom8x20_lib/sch/QD_ROM20.sch
-    timing: drawn              # timing and power from its schematic's gates; the multiplexers below give the values only
+  - &qd_rom20
+    pattern: 'QD_ROM20'        # verilogParse ver_lib/QD_ROM20.v, schematic rom8x20_lib/sch/QD_ROM20.sch
+    timing: drawn             # timing and power from its schematic's gates; the multiplexers below give the values only
     words: 256
     width: 20
     latency: 4
@@ -93,7 +94,10 @@ rom_models:
         KM_RG20: {sym: km_lib/sym/KM_RG20.sym, model: rg, state: True}
       instances:
       $instances
-exhaustive_bits: 16          # a word model is checked on every input combination up to this many input bits
+  - <<: *qd_rom20              # QD_ROM20B: the same ROM with one address register instead of three (2026-12-30)
+    pattern: 'QD_ROM20B'       # verilogParse ver_lib/QD_ROM20B.v, schematic rom8x20_lib/sch/QD_ROM20B.sch
+    latency: 2
+exhaustive_bits: 16         # a word model is checked on every input combination up to this many input bits
 random_cases: 20000          # ... and on this many random combinations beyond
 sample_before_end_ps: 1      # a period's outputs are read this long before the period ends (before its clock edge)
 other_stimulus: |           # the iVerilog run was made with another stimulus: not compared

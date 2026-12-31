@@ -97,10 +97,33 @@ def validate_hierarchy_pin_orders(subckts: dict[str, SubcktInfo]) -> list[str]:
                 if part:
                     for expanded in _expand_pinorder_entry(part, bus_range):
                         pin_names.add(expanded.upper())
-        spice_ports = spice_ports_as_verilog({p.upper() for p in info.ports}, pin_names)
+        ports = joined_ports_as_verilog([p.upper() for p in info.ports], pin_names)
+        spice_ports = spice_ports_as_verilog(set(ports), pin_names)
         if pin_names != spice_ports:
             errors.append(_pin_mismatch_line(name, pin_names, spice_ports))
     return errors
+
+
+def joined_ports_as_verilog(ports: list[str], pin_names: set[str]) -> list[str]:
+    """SPICE ports (in their order) with those of a pin that joins several buses named as in Verilog.
+
+    ROM_DCDR20B has one pin O255_[19:0],O254_[19:0],...,O0_[19:0]. SPICE lists its bits O255_[19] ... O0_[0];
+    verilogParse's fix_joined_ports (lib/verilog_fixups.py) makes one bus of them, O255_JOIN[5119:0], in the
+    same order. So the bits from O255_[...] on, as many as the bus is wide, are O255_JOIN[5119] ... [0]. They
+    are left alone if there are too few, or if one of them is a pin of its own in pin_names: the difference
+    is then reported.
+    """
+    widths = Counter(n[:n.index('[')] for n in pin_names if '[' in n)
+    out = list(ports)
+    for join, width in widths.items():
+        first = join.removesuffix('JOIN')
+        if first == join or any(p.startswith(f'{join}[') for p in ports):
+            continue
+        start = next((i for i, p in enumerate(ports) if p.startswith(f'{first}[')), None)
+        if start is None or start + width > len(ports) or pin_names & set(ports[start:start + width]):
+            continue
+        out[start:start + width] = [f'{join}[{i}]' for i in range(width - 1, -1, -1)]
+    return out
 
 
 _SPICE_2D_RE = re.compile(r'^(.+?)\[(\d+)\]\[(\d+)\]$')

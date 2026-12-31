@@ -54,7 +54,19 @@ toolbar to zoom or save it (PNG, JPEG, PDF or SVG, by the file name's extension)
 (wider than 1 bit) that becomes non-zero and returns to 0. Details: the viewer's help (F1),
 verilogParse wave_view.md, "FFT of a bus"; code: wave_fft.py there.
 
+**A bench without an impulse** (an oscillator such as TST_QD_DDFS24) is taken by the viewer as a sine test:
+0 dB is a sine of the full-scale amplitude (2^(bits - 1) of the bus, which can be changed), F runs from
+-0.5 to 0.5, and Y min starts at -160 dB. If the samples repeat exactly, a whole number of repetitions is
+used, so the line does not spread; if not, a Kaiser window is applied. tools/bench_fft.py has no sine test.
+
 ## Reference
+
+### Sine test in the viewer, checked result (2026-12-30)
+
+TST_QD_DDFS24, Swift run of 12000 periods, DATA + jDATB (21 bits, full-scale amplitude 2^20 = 1048576),
+FRQ = 2^24, offset 0: the last 11264 samples = 11 repetitions of 1024 are used. Peak 0.000 dB at
+F = 0.000977 = 1/1024 = FRQ/2^34; largest other line -136.4 dB at F = -0.002930 = -3/1024.
+Before this, the viewer divided by 1 and the peak (200.777 dB) was above the plot.
 
 ### The offset
 

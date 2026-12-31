@@ -287,7 +287,7 @@ def parseVl(vl1):
     # Python hex literal: 0x... → sized Verilog hex (width from bit_length)
     m_hex = re.match(r"^0[xX]([0-9a-fA-F]+)$", vl1)
     if m_hex:
-        digits = m_hex.group(1)
+        digits = m_hex.group(1).lstrip('0') or '0'      # 0x00 -> 1'h0: iverilog warns about 1'h00
         nbits  = max(1, int(digits, 16).bit_length())
         return f"{nbits}'h{digits}"
     # Verilog-style <width><radix><digits> (e.g. 34d1073741824 or 8hFF)

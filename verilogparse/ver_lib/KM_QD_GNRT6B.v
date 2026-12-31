@@ -20,17 +20,13 @@ module KM_QD_GNRT6B
 wire [23:0] RL ;
 wire CLKBB ;
 wire CLKB ;
-wire [15:0] CMPL0R ;
 wire PN0 ;
 wire [23:0] QD ;
 wire [19:0] YY ;
-wire [15:0] CMPL0Q ;
 wire [19:0] CS ;
 wire [7:0] ADDQ ;
 wire [7:0] ADDRD ;
 wire CO0 ;
-wire MSBQ ;
-wire MSBR ;
 wire [17:16] QBTS ;
 wire [3:0] BTSA ;
 wire [19:0] CS_ ;
@@ -39,17 +35,14 @@ wire ALL0 ;
 wire [3:0] BTSB ;
 wire [7:0] ADR ;
 
-KM_CMPL16  XCMPL0R (  REG0R[16]  ,  REG0R[15:0]   ,  CMPL0R[15:0]   ,   { VDD,VSS}    );
 DG_BUF80_1X1 #( .circuit( "async" ) )  BUF_0 (  CLK[1]  ,  CLKB  ,   { VDD,VSS}    );
 DG_BUF80_1X1 #( .circuit( "async" ) )  BUF_1 (  CLK[1]  ,  CLKB  ,   { VDD,VSS}    );
 DG_BUF80_1X1 #( .circuit( "async" ) )  BUF_2 (  CLK[1]  ,  CLKB  ,   { VDD,VSS}    );
 DG_BUF80_1X1 #( .circuit( "async" ) )  BUF_3 (  CLK[1]  ,  CLKB  ,   { VDD,VSS}    );
-KM_CMPL16  XCMPL0Q (  REG0Q[16]  ,  REG0Q[15:0]   ,  CMPL0Q[15:0]   ,   { VDD,VSS}    );
 DG_BUF16_1X1 #( .circuit( "async" ) )  BUF_4 (  CLKB  ,  CLKBB  ,   { VDD,VSS}    );
-KM_MSB_DLY #( .circuit( "subcirc" ) )  MSBDLY (  REG0R[17]  ,  REG0Q[17]  ,  INIT  ,  CLKB  ,  MSBR  ,  MSBQ  ,   { VDD,VSS}    );
 KM_SIN_GEN #( .circuit( "subcirc" ) )  KM_SIN_GEN_5 (  CS[19:0]   ,  SN[19:0]   ,  BTSA[3:0]   ,  BTSB[3:0]   ,  INIT  ,  CLK[1:4]   ,  RL[23:0]   ,  QD[23:0]   ,   { VDD,VSS}    );
-KM_DLYRG8 #( .circuit( "sync" ) )  DLY_BTSB (  REG0R[7:0]   ,  INIT  ,  CLKB  ,   { BTSA[3],BTSA[2],BTSA[1],BTSA[0],BTSB[3],BTSB[2],BTSB[1],BTSB[0]}    ,   { VDD,VSS}    );
-QD_ROM20 #( .circuit( "async" ) )  RMQD (  REG0R[15:8]   ,  ADDQ[7:0]   ,  INIT  ,  CLKB  ,  SN[19:0]   ,  CS_[19:0]   ,   { VDD,VSS}    );
+KM_DLYRG8B #( .circuit( "sync" ) )  DLY_BTSB (  REG0R[7:0]   ,  INIT  ,  CLKB  ,   { BTSA[3],BTSA[2],BTSA[1],BTSA[0],BTSB[3],BTSB[2],BTSB[1],BTSB[0]}    ,   { VDD,VSS}    );
+QD_ROM20B #( .circuit( "async" ) )  RMQD (  REG0R[15:8]   ,  ADDQ[7:0]   ,  INIT  ,  CLKB  ,  SN[19:0]   ,  CS_[19:0]   ,   { VDD,VSS}    );
 KM_INC8 #( .circuit( "async" ) )  INC2Q (  ADR[7:0]   ,  VDD  ,  ADDQ[7:0]   ,  CO0  ,  PN0  ,   { VDD,VSS}    );
 DG_INV2_1X1 #( .circuit( "async" ) )  INV_7 (  REG0R[15]  ,  ADR[7]  ,   { VDD,VSS}    );
 DG_INV2_1X1 #( .circuit( "async" ) )  INV_6 (  REG0R[14]  ,  ADR[6]  ,   { VDD,VSS}    );
@@ -80,7 +73,7 @@ DG_NOR2_2X1 #( .circuit( "async" ) )  NOR_2 (  CS_[2]  ,  ALL0  ,  YY[2]  ,   { 
 DG_NOR2_2X1 #( .circuit( "async" ) )  NOR_1 (  CS_[1]  ,  ALL0  ,  YY[1]  ,   { VDD,VSS}    );
 DG_NOR2_2X1 #( .circuit( "async" ) )  NOR_0 (  CS_[0]  ,  ALL0  ,  YY[0]  ,   { VDD,VSS}    );
 KM_AND8X1 #( .circuit( "async" ) )  ANDX8 (  ADDRD[7:0]   ,  ALL0  ,   { VDD,VSS}    );
-KM_DLYRG8 #( .circuit( "sync" ) )  DLY_ADDR (  REG0R[15:8]   ,  INIT  ,  CLKB  ,  ADDRD[7:0]   ,   { VDD,VSS}    );
+KM_DLYRG8B #( .circuit( "sync" ) )  DLY_ADDR (  REG0R[15:8]   ,  INIT  ,  CLKB  ,  ADDRD[7:0]   ,   { VDD,VSS}    );
 DG_INV4_1X1 #( .circuit( "async" ) )  INV_2_19 (  YY[19]  ,  CS[19]  ,   { VDD,VSS}    );
 DG_INV4_1X1 #( .circuit( "async" ) )  INV_2_18 (  YY[18]  ,  CS[18]  ,   { VDD,VSS}    );
 DG_INV4_1X1 #( .circuit( "async" ) )  INV_2_17 (  YY[17]  ,  CS[17]  ,   { VDD,VSS}    );
@@ -101,6 +94,6 @@ DG_INV4_1X1 #( .circuit( "async" ) )  INV_2_3 (  YY[3]  ,  CS[3]  ,   { VDD,VSS}
 DG_INV4_1X1 #( .circuit( "async" ) )  INV_2_2 (  YY[2]  ,  CS[2]  ,   { VDD,VSS}    );
 DG_INV4_1X1 #( .circuit( "async" ) )  INV_2_1 (  YY[1]  ,  CS[1]  ,   { VDD,VSS}    );
 DG_INV4_1X1 #( .circuit( "async" ) )  INV_2_0 (  YY[0]  ,  CS[0]  ,   { VDD,VSS}    );
-KM_QDBTS_DLY #( .circuit( "subcirc" ) )  DLYQBTS (  REG0R[17:16]   ,  INIT  ,  CLKB  ,  QBTS[17:16]   ,   { VDD,VSS}    );
+KM_QDBTS_DLY2 #( .circuit( "subcirc" ) )  DLYQBTS (  REG0R[17:16]   ,  INIT  ,  CLKB  ,  QBTS[17:16]   ,   { VDD,VSS}    );
 KM_TRNSFRM_QD #( .circuit( "subcirc" ) )  TRN (  RL[23:4]   ,  QD[23:4]   ,  QBTS[17:16]   ,  INIT  ,  CLKB  ,  OR[20:0]   ,  OQ[20:0]   ,   { VDD,VSS}    );
 endmodule

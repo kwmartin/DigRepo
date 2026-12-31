@@ -13,12 +13,17 @@ Samples are two's-complement words of the bus width less its tie-low padding (ti
 divided by the impulse amplitude: |FFT(h)| in dB then reads 0 dB at unity gain, as CarrySave's
 lib/anal_functs.py (no 1/N). Figures, as anal_functs --report: peak gain and its frequency F (cycles
 per sample, 0..1), the gain at F = 0, the -3 dB band, the last sample. Doc: SimLib docs/Bench_FFT.md.
+
+A stimulus without an impulse (TST_QD_DDFS24, an oscillator) is taken as a sine test (designer
+2026-12-30): sine_spectrum uses a whole number of repetitions of the samples, or a Kaiser window if they
+do not repeat, and scales so that 0 dB is a full-scale sine; F is plotted from -0.5 to 0.5.
 """
 from __future__ import annotations
 
 import json
 import math
 from pathlib import Path
+from typing import NamedTuple
 
 import numpy as np
 import yaml
@@ -104,6 +109,64 @@ def fft_figures(h: np.ndarray) -> dict:
             'tail_dB': float(20 * np.log10(max(abs(h[-1]), 1e-300)))}
 
 
+KAISER_BETA = 20.0         # window of a record that does not repeat: leakage below about -150 dB
+
+
+def repeat_length(h: np.ndarray) -> tuple[int, int] | None:
+    """(P, n): the last n samples repeat exactly every P samples (smallest P). n covers at least two
+    repetitions and half the record, so a start-up at the beginning is left out and a few equal
+    samples at a sine's peak are not mistaken for a repetition. None if there is no such P."""
+    N = len(h)
+    for P in range(1, N // 2 + 1):
+        if h[-1] != h[-1 - P]:
+            continue
+        differ = np.flatnonzero(h[P:] != h[:-P])
+        n = N - (int(differ[-1]) + 1 if len(differ) else 0)
+        if n >= max(2 * P, N / 2):
+            return P, n
+    return None
+
+
+def sine_spectrum(h: np.ndarray) -> dict:
+    """The spectrum of a steady signal, h = samples / full-scale amplitude: 0 dB = a full-scale sine.
+    A real sine has half its amplitude at +F and half at -F, so a real signal is doubled (not at F = 0
+    and 0.5). F runs from -0.5 to 0.5. other_dB, other_F: the largest line but the peak (and, for a
+    real signal, its mirror image)."""
+    rep = repeat_length(h)
+    if rep:
+        P, n = rep
+        N = n // P * P
+        w, near = np.ones(N), 0
+        how = f'the last {N} samples, {N // P} repetitions of {P}'
+    else:
+        N = len(h)
+        w, near = np.kaiser(N, KAISER_BETA), 8         # the window widens a line to about +-7 points
+        how = f'all {N} samples, which do not repeat exactly: Kaiser window (beta {KAISER_BETA:g})'
+    X = np.abs(np.fft.fft(h[-N:] * w)) / w.sum()
+    real = not np.any(np.imag(h))
+    if real:
+        X[1:(N + 1) // 2] *= 2
+        X[N // 2 + 1:] *= 2
+    H = 20 * np.log10(np.maximum(X, 1e-20))            # floor -400 dB: exact zeros stay plottable
+    k = int(np.argmax(H))
+    rest = H.copy()
+    for c in {k, -k % N} if real else {k}:
+        rest[(np.arange(c - near, c + near + 1)) % N] = -np.inf
+    o = int(np.argmax(rest))
+    F = np.fft.fftfreq(N)
+    return {'F': np.fft.fftshift(F), 'H': np.fft.fftshift(H), 'N': N, 'how': how,
+            'peak_dB': float(H[k]), 'peak_F': float(abs(F[k]) if real else F[k]), 'dc_dB': float(H[0]),
+            'other_dB': float(rest[o]), 'other_F': float(abs(F[o]) if real else F[o])}
+
+
+class PlotRange(NamedTuple):
+    """The plot's Y range in dB, and whether the signal is a sine test (no impulse in the stimulus)."""
+    ymin: float
+    ymax: float
+    sine: bool = False
+
+
+SINE_YLIM = (-160.0, 10.0)        # dB, a sine test
 DEFAULT_YLIM = (-80.0, 10.0)      # dB, the same as SimLib tools/bench_fft.yaml `lims`
 
 # The dialog's entries as last plotted, one file per test bench (designer 2026-12-23): <bench>/fft_prefs.yml,
@@ -174,6 +237,7 @@ class FftDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle('FFT of a recorded impulse response')
         self._buses, self._guess, self._impulse = buses, guess, impulse
+        self._sine = impulse is None
         prefs = prefs or {}
         lay = QVBoxLayout(self)
         form = QFormLayout()
@@ -206,21 +270,36 @@ class FftDialog(QDialog):
         form.addRow('', hint)
         self.offset = QSpinBox()
         self.offset.setRange(0, max(0, n_samples - 2))
-        same = 'offset' in prefs and prefs.get('impulse') == self._impulse_id()
+        # entries kept before sine tests existed have no 'sine': their amplitude (1) is not proposed again
+        same = ('offset' in prefs and prefs.get('impulse') == self._impulse_id()
+                and prefs.get('sine', False) == self._sine)
         self.offset.setValue(int(_number(prefs['offset'], 0)) if same
                              else math.floor(impulse['period']) if impulse else 0)
         self.offset.setToolTip('The period in which the impulse is applied; sample 0 of the '
                                'response is the value sampled one period later.')
         form.addRow('Offset (periods):', self.offset)
-        self.amp = QLineEdit(str(prefs['amplitude']) if same and 'amplitude' in prefs
-                             else str(impulse['value']) if impulse else '1')
-        self.amp.setToolTip('The impulse value: the samples are divided by it, so 0 dB = unity gain.')
-        form.addRow('Impulse amplitude:', self.amp)
-        self.ymax = QLineEdit(f'{_number(prefs.get('ymax'), DEFAULT_YLIM[1]):g}')
-        self.ymin = QLineEdit(f'{_number(prefs.get('ymin'), DEFAULT_YLIM[0]):g}')
+        self.amp = QLineEdit(str(impulse['value']) if impulse else '')
+        if self._sine:
+            self.offset.setToolTip('Periods skipped at the start; the start-up is also left out '
+                                   'automatically if the samples repeat.')
+            self.amp.setToolTip('The largest value of the sine: 0 dB = a sine of this amplitude. Until you '
+                                'change it, it is 2^(bits - 1) of the real part. If the top bits of the bus are '
+                                'only padding, enter 2^(used bits - 1).')
+            self._fill_amp()
+            self.real.currentIndexChanged.connect(self._fill_amp)
+        else:
+            self.amp.setToolTip('The impulse value: the samples are divided by it, so 0 dB = unity gain.')
+        if same and 'amplitude' in prefs and (not self._sine or prefs.get('real') == self.real.currentData()):
+            if str(prefs['amplitude']) != self.amp.text():
+                self.amp.setText(str(prefs['amplitude']))
+                self.amp.setModified(True)        # typed earlier: it doesn't follow the real part
+        form.addRow('Full-scale amplitude:' if self._sine else 'Impulse amplitude:', self.amp)
+        ylim = SINE_YLIM if self._sine else DEFAULT_YLIM
+        self.ymax = QLineEdit(f'{_number(prefs.get('ymax'), ylim[1]):g}')
+        self.ymin = QLineEdit(f'{_number(prefs.get('ymin'), ylim[0]):g}')
         for w in (self.ymax, self.ymin):
-            w.setToolTip(f'Y range of the plot in dB (default {DEFAULT_YLIM[0]:g} to '
-                         f'{DEFAULT_YLIM[1]:g}); the last values used for this test bench are proposed next time.')
+            w.setToolTip(f'Y range of the plot in dB (default {ylim[0]:g} to '
+                         f'{ylim[1]:g}); the last values used for this test bench are proposed next time.')
         form.addRow('Y max (dB):', self.ymax)
         form.addRow('Y min (dB):', self.ymin)
         lay.addLayout(form)
@@ -229,7 +308,7 @@ class FftDialog(QDialog):
                    f"period {math.floor(impulse['period'])}\n(from {specs_path})")
         else:
             src = (f'No impulse found in the stimulus ({specs_path or "not found"}): '
-                   'type the offset and amplitude.')
+                   'the signal is taken as a sine; 0 dB = a sine of the full-scale amplitude.')
         note = QLabel(src)
         note.setWordWrap(True)
         lay.addWidget(note)
@@ -251,7 +330,12 @@ class FftDialog(QDialog):
         return {'title': '' if title == default_title(real, imag) else title, 'real': real, 'imag': imag,
                 'offset': self.offset.value(), 'amplitude': self.amp.text().strip(),
                 'ymax': float(self.ymax.text()), 'ymin': float(self.ymin.text()),
-                'impulse': self._impulse_id()}
+                'impulse': self._impulse_id(), 'sine': self._sine}
+
+    def _fill_amp(self, *_):
+        """Sine test: the full-scale amplitude of the real part's width, unless another was typed."""
+        if not (self.amp.isModified() and self.amp.text().strip()):
+            self.amp.setText(str(1 << (dict(self._buses).get(self.real.currentData(), 1) - 1)))
 
     def _fill_imag(self, *_):
         real = self.real.currentData()
@@ -270,8 +354,8 @@ class FftDialog(QDialog):
         if not (self.title.isModified() and self.title.text().strip()):
             self.title.setText(default_title(self.real.currentData(), self.imag.currentData()))
 
-    def values(self) -> tuple[str, str | None, int, float, tuple[float, float], str] | None:
-        """(real, imaginary, offset, amplitude, (ymin, ymax), title); None if a number is unreadable
+    def values(self) -> tuple[str, str | None, int, float, PlotRange, str] | None:
+        """(real, imaginary, offset, amplitude, PlotRange, title); None if a number is unreadable
         or Y min is not below Y max."""
         try:
             amp = float(self.amp.text())
@@ -281,43 +365,52 @@ class FftDialog(QDialog):
         if ylim[0] >= ylim[1]:
             return None
         real, imag = self.real.currentData(), self.imag.currentData()
-        return (real, imag, self.offset.value(), amp if amp != 0 else 1.0, ylim,
+        return (real, imag, self.offset.value(), amp if amp != 0 else 1.0,
+                PlotRange(*ylim, self._sine),
                 self.title.text().strip() or default_title(real, imag))
 
 
 class FftWindow(QDialog):
     """|FFT| in dB against F (cycles per sample), with the figures below and the matplotlib
-    toolbar (zoom, pan, save as PNG). Not modal: several can stay open."""
+    toolbar (zoom, pan, save as PNG). Not modal: several can stay open. ylim.sine: a sine test
+    (sine_spectrum) instead of an impulse response."""
 
     def __init__(self, parent, title: str, h: np.ndarray, info: str,
-                 ylim: tuple[float, float] | None = None):
+                 ylim: PlotRange | None = None):
         super().__init__(parent)
+        import matplotlib
         from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolbar2QT
         from matplotlib.figure import Figure
         self.setWindowTitle(title)
         self.setAttribute(Qt.WA_DeleteOnClose)
-        self.fig_data = f = fft_figures(h)
+        matplotlib.rcParams['path.simplify'] = False     # simplification can drop a line one point wide
+        sine = ylim is not None and ylim.sine
+        self.fig_data = f = sine_spectrum(h) if sine else fft_figures(h)
         fig = Figure(figsize=(8, 5))
         ax = fig.add_subplot(111)
-        F = np.arange(f['N']) / f['N']
+        F = f['F'] if sine else np.arange(f['N']) / f['N']
         ax.plot(F, f['H'], color='b')
         if ylim is None:                       # no range given: 100 dB ending 10-20 dB above the peak
             top = 10 * math.ceil(f['peak_dB'] / 10) + 10
-            ylim = (top - 100, top)
-        ax.set_ylim(*ylim)
-        ax.set_xlim(0, 1)
+            ylim = PlotRange(top - 100, top)
+        ax.set_ylim(ylim.ymin, ylim.ymax)
+        ax.set_xlim(*((-0.5, 0.5) if sine else (0, 1)))
         ax.grid(True, alpha=0.3)
         ax.set_xlabel('Frequency F (cycles per sample)')
-        ax.set_ylabel('|FFT| (dB, 0 dB = unity gain)')
+        ax.set_ylabel(f"|FFT| (dB, 0 dB = {'full-scale sine' if sine else 'unity gain'})")
         ax.set_title(title, parse_math=False, wrap=True)      # as typed: a $ is not a formula
         fig.tight_layout()
         self.canvas = FigureCanvasQTAgg(fig)
         lay = QVBoxLayout(self)
         lay.addWidget(NavigationToolbar2QT(self.canvas, self))
         lay.addWidget(self.canvas)
-        text = (f"{info}\nN = {f['N']} samples; peak {f['peak_dB']:.3f} dB at F = {f['peak_F']:.4f}; "
-                f"F = 0: {f['dc_dB']:.2f} dB; -3 dB band F = {f['band_lo']:.4f} to {f['band_hi']:.4f}; "
-                f"last sample {f['tail_dB']:.1f} dB")
+        if sine:
+            text = (f"{info}\nSine test: {f['how']}. Peak {f['peak_dB']:.3f} dB at F = {f['peak_F']:.6f}; largest "
+                    f"other line {f['other_dB']:.1f} dB at F = {f['other_F']:.6f}; F = 0: {f['dc_dB']:.1f} dB")
+        else:
+            text = (f"{info}\nN = {f['N']} samples; peak {f['peak_dB']:.3f} dB at F = {f['peak_F']:.4f}; "
+                    f"F = 0: {f['dc_dB']:.2f} dB; -3 dB band F = {f['band_lo']:.4f} to {f['band_hi']:.4f}; "
+                    f"last sample {f['tail_dB']:.1f} dB")
         lbl = QLabel(text)
         lbl.setTextInteractionFlags(Qt.TextSelectableByMouse)
         lbl.setWordWrap(True)

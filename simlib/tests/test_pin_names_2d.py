@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from lib.verilog_flow import _expand_pinorder_entry, spice_ports_as_verilog  # noqa: E402
+from lib.verilog_flow import _expand_pinorder_entry, joined_ports_as_verilog, spice_ports_as_verilog  # noqa: E402
 
 
 def pinorder_names(entries):
@@ -59,6 +59,29 @@ class Spice2D(unittest.TestCase):
     def test_plain_names_unchanged(self):
         spice = {'A[3]', 'A[2]', 'OUT1_[3]', 'CLK'}
         self.assertEqual(spice_ports_as_verilog(spice, set()), spice)
+
+
+class JoinedPort(unittest.TestCase):
+    """One pin that joins several buses (ROM_DCDR20B; TST_ROM_DCDR20B, 2026-12-30)."""
+    words = [f'O{w}_[{b}]' for w in range(3, -1, -1) for b in range(19, -1, -1)]
+    ports = ['ADDR[1]', 'ADDR[0]', *words, 'CLK', 'VDD']
+    po = pinorder_names([('ADDR', [1, 0]), ('O3_JOIN', [79, 0]), ('CLK', []), ('VDD', [])])
+
+    def test_joined(self):
+        got = joined_ports_as_verilog(self.ports, self.po)
+        self.assertEqual(set(got), self.po)
+        self.assertEqual(got[2], 'O3_JOIN[79]')                          # O3_[19], the first bit
+        self.assertEqual(got[self.ports.index('O0_[0]')], 'O3_JOIN[0]')  # the last one
+
+    def test_word_missing_or_added_still_reported(self):
+        short = [p for p in self.ports if not p.startswith('O1_')]
+        self.assertNotEqual(set(joined_ports_as_verilog(short, self.po)), self.po)
+        more = self.ports[:2] + self.words + [f'X_[{b}]' for b in range(20)] + ['CLK', 'VDD']
+        self.assertNotEqual(set(joined_ports_as_verilog(more, self.po)), self.po)
+
+    def test_real_name_ending_in_join(self):
+        ports = ['A_[1]', 'A_[0]', 'A_JOIN[1]', 'A_JOIN[0]']
+        self.assertEqual(joined_ports_as_verilog(ports, set(ports)), ports)
 
 
 if __name__ == '__main__':
