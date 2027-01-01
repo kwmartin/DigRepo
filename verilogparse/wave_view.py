@@ -13,6 +13,7 @@ from PySide6.QtCore import (
     QEvent, QPoint, QPointF, QRect, QRectF, QSettings, Qt, QTimer, Signal,
 )
 from PySide6.QtGui import (
+    QImage,
     QAction, QColor, QContextMenuEvent, QFont, QFontMetrics, QKeyEvent, QKeySequence,
     QMouseEvent, QPageLayout, QPainter, QPen, QShortcut, QWheelEvent,
 )
@@ -1936,12 +1937,24 @@ class WaveformCanvas(QWidget):
         self.cursor_pen      = QPen(QColor('#b45309'), 1, Qt.DashLine)
         self.marker_pen      = QPen(QColor('#b45309'), 2, Qt.SolidLine)
         self.measure_pen     = QPen(QColor('#dc2626'), 2, Qt.SolidLine)
+        # The name column is made of widgets: black on white too; the scroll bars are left out
+        self._saved_styles = [(w, w.styleSheet())
+                              for w in (self.overlay, self.axis_caption, *self.label_widgets.values())]
+        for w, style in self._saved_styles:
+            w.setStyleSheet(style.replace('#11161c', '#ffffff').replace('#d7e3f4', '#000000').replace('#3a3320', '#fff3cd'))
+        self._saved_bars = [b for b in (self.hbar, self.vbar, self.label_hbar) if not b.isHidden()]
+        for b in self._saved_bars:
+            b.hide()
 
     def _exit_print_mode(self):
         (self.wave_pen, self.frame_pen, self.major_grid_pen, self.minor_grid_pen,
          self.text_pen, self.tick_pen, self.axis_text_pen, self.zero_line_pen,
          self.one_line_pen, self.cursor_pen, self.marker_pen, self.measure_pen,
          ) = self._saved_pens
+        for w, style in self._saved_styles:
+            w.setStyleSheet(style)
+        for b in self._saved_bars:
+            b.show()
         self._print_mode = False
 
     def paintEvent(self, event):
@@ -2193,7 +2206,7 @@ class WaveformCanvas(QWidget):
                     painter.save()
                     painter.setRenderHint(QPainter.Antialiasing, True)
                     painter.setPen(Qt.NoPen)
-                    painter.setBrush(QColor("#ffffff"))
+                    painter.setBrush(QColor("#000000" if self._print_mode else "#ffffff"))
                     for k in range(n_dots):
                         painter.drawEllipse(QPointF(cx0 + k * pitch, cy), r, r)
                     painter.restore()
@@ -2595,10 +2608,13 @@ def _rect_str(r) -> str:
 
 class MainWindow(QMainWindow):
     def __init__(self, base_name: str | None = None, sim_path: Path | None = None,
-                 focus_title: str = "NgSpice Sim UI"):
+                 focus_title: str = "NgSpice Sim UI", source=None):
+        """source: a VCD opened on its own (vcd_open.VcdSource, command wv): its signals can be added from a
+        list, File -> Open opens another file, and nothing of the Sim UI or its folders is used."""
         super().__init__()
         self.base_name = base_name or "waveforms"
-        self.setWindowTitle("Waveform Viewer")
+        self._source = source
+        self.setWindowTitle(source.title if source else "Waveform Viewer")
         self._focus_title = focus_title
 
         self._settings = QSettings('verilogParse', 'wave_view')
@@ -2641,6 +2657,7 @@ class MainWindow(QMainWindow):
         self._analog_per_s: float = 0.0
         self._x_syncing = False
         analog_groups: list = []
+        digital_rows: list = []
         try:
             dat_yml = Path(_glbls.data_dir) / 'dat_files.yml'
             period_s, finish_s, digital_rows, analog_groups = load_dat_files(
@@ -2666,7 +2683,11 @@ class MainWindow(QMainWindow):
         # Help summary: text in wave_view_help.yml; hidden until Help -> Summary or F2
         # (designer, 2026-11-24: it took a sixth of the window on every run).
         with open(Path(__file__).resolve().parent / 'wave_view_help.yml') as fh:
-            _help = yaml.safe_load(fh)['summary']
+            _keys = yaml.safe_load(fh)
+        _help = _keys['summary']
+        if source is not None:               # opened on its own: no Sim UI to focus, no specs file
+            _help = _keys['standalone'] + [[head, text.replace(_keys['sim_ui_only'], '')] for head, text in _help
+                                           if head not in _keys['not_standalone']]
         help_label = QLabel("\n".join(f"{head} — {text}" for head, text in _help))
         help_label.setVisible(False)
         self._help_label = help_label
@@ -2721,6 +2742,12 @@ class MainWindow(QMainWindow):
                 self.viewer.load_sim_yaml(sim_path)
             except Exception as exc:
                 QMessageBox.warning(self, "Simulation YAML load failed", str(exc))
+        elif source is not None:
+            self.statusBar().showMessage(source.note)
+            if not digital_rows:          # no signals of the bench itself: choose some
+                self.viewer.waves, self.viewer._preserved_nonclock_waves = [], []
+                self.viewer._rebuild_label_widgets()
+                QTimer.singleShot(0, self._on_add_signals)
         else:
             try:
                 self.viewer.load_base_yaml_for_name(self.base_name)
@@ -3279,9 +3306,42 @@ class MainWindow(QMainWindow):
         except Exception as exc:
             self.statusBar().showMessage(f"Focus failed: {exc}", 4000)
 
-    def show_help(self):
-        base_dir = Path(sys.argv[0]).resolve().parent
+    def _on_add_signals(self) -> None:
+        """Waves -> Add Signals... (a VCD opened on its own): adds the chosen signals, keeping the time shown."""
+        from signal_picker import pick_signals
+        v = self.viewer
+        known = set(self._source.names)
+        shown = [w.label_text for w in v.waves if not isinstance(w, _BitRow) and w.label_text in known]
+        chosen = pick_signals(self, self._source.names, set(shown))
+        if not chosen:
+            return
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        try:
+            missing = self._source.show(shown + chosen)
+            period_s, finish_s, rows, _ = load_dat_files(
+                str(Path(_glbls.data_dir) / 'dat_files.yml'), _glbls.data_dir)
+            # the converted data was rewritten by this window itself, not by a newer run
+            self._loaded_catalog_ns = (Path(_glbls.data_dir) / 'catalog.json').stat().st_mtime_ns
+        except Exception as exc:
+            QApplication.restoreOverrideCursor()
+            QMessageBox.critical(self, "Signals not added", str(exc))
+            return
+        QApplication.restoreOverrideCursor()
+        t0, span = v.left_time, v.visible_time_span()
+        first = not shown
+        v.load_from_dat_rows(rows, period_s, finish_s)
+        v._undo_stack = UndoStack(v._snapshot, v._restore_snapshot)    # earlier steps name rows that are gone
+        v._selection.clear()
+        self._analog_per_s = period_s
+        v.show_range(0.0, min(10.0, v.finishTm)) if first else v.show_range(t0, t0 + span)
+        text = (f"No values recorded for: {', '.join(missing)}" if missing else f"Added {len(chosen)} signal(s)")
+        self.statusBar().showMessage(text, 8000)
+
+    def show_help(self, full: bool = False):
+        base_dir = Path(__file__).resolve().parent
         doc_path = base_dir / "wave_view.md"
+        if self._source is not None and not full:
+            doc_path = self._source.guide
         if not hasattr(self, "_help_windows"):
             self._help_windows = []
         help_win = MarkdownHelpWindow(doc_path, self)
@@ -3306,7 +3366,7 @@ class MainWindow(QMainWindow):
 
         open_action = QAction("Open", self)
         open_action.setShortcut(QKeySequence("Ctrl+O"))
-        open_action.triggered.connect(self.open_yaml)
+        open_action.triggered.connect(self._source.open_file if self._source else self.open_yaml)
         file_menu.addAction(open_action)
 
         file_menu.addSeparator()
@@ -3316,9 +3376,10 @@ class MainWindow(QMainWindow):
         QShortcut(QKeySequence("Ctrl+P"), self,
                   context=Qt.WindowShortcut).activated.connect(self._print_to_printer)
 
-        print_pdf_action = QAction("Print to PDF…", self)
-        print_pdf_action.triggered.connect(self._print_to_pdf)
-        file_menu.addAction(print_pdf_action)
+        save_action = QAction("Save As (PDF, PNG, JPG)…", self)
+        save_action.setShortcut(QKeySequence("Ctrl+S"))
+        save_action.triggered.connect(lambda: self._save_as())
+        file_menu.addAction(save_action)
 
         file_menu.addSeparator()
         close_action = QAction("Close", self)
@@ -3372,6 +3433,13 @@ class MainWindow(QMainWindow):
 
         waves_menu = self.menuBar().addMenu("Waves")
 
+        if self._source is not None:
+            add_action = QAction("Add Signals…", self)
+            add_action.setShortcut(QKeySequence("Ctrl+L"))
+            add_action.triggered.connect(self._on_add_signals)
+            waves_menu.addAction(add_action)
+            waves_menu.addSeparator()
+
         n_spec = len(getattr(self, '_spec_analog_groups', []) or [])
         self._show_analog_action = QAction(f"Show Analog Graphs ({n_spec})", self)
         self._show_analog_action.setEnabled(n_spec > 0)
@@ -3404,11 +3472,12 @@ class MainWindow(QMainWindow):
                   context=Qt.WindowShortcut).activated.connect(self.viewer.toggle_measurement_mode)
 
         waves_menu.addSeparator()
-        focus_sim_action = QAction("Focus Main Simulation Window\tAlt+M", self)
-        focus_sim_action.triggered.connect(self._focus_sim)
-        waves_menu.addAction(focus_sim_action)
-        QShortcut(QKeySequence("Alt+M"), self,
-                  context=Qt.WindowShortcut).activated.connect(self._focus_sim)
+        if self._source is None:             # a file opened on its own has no Sim UI
+            focus_sim_action = QAction("Focus Main Simulation Window\tAlt+M", self)
+            focus_sim_action.triggered.connect(self._focus_sim)
+            waves_menu.addAction(focus_sim_action)
+            QShortcut(QKeySequence("Alt+M"), self,
+                      context=Qt.WindowShortcut).activated.connect(self._focus_sim)
 
         axis_action = QAction("Time Axis: Periods / Real Time\tU", self)
         axis_action.triggered.connect(self.viewer.toggle_axis_units)
@@ -3421,13 +3490,17 @@ class MainWindow(QMainWindow):
 
         help_menu = self.menuBar().addMenu("Help")
 
-        help_action = QAction("Help\tF1", self)
-        help_action.triggered.connect(self.show_help)
+        help_action = QAction("User Guide and Tutorial\tF1" if self._source else "Help\tF1", self)
+        help_action.triggered.connect(lambda: self.show_help())
         help_menu.addAction(help_action)
+        if self._source is not None:
+            full_action = QAction("All Functions of This Window", self)
+            full_action.triggered.connect(lambda: self.show_help(full=True))
+            help_menu.addAction(full_action)
         QShortcut(QKeySequence("F1"), self,
-                  context=Qt.WindowShortcut).activated.connect(self.show_help)
+                  context=Qt.WindowShortcut).activated.connect(lambda: self.show_help())
 
-        self._summary_action = QAction("Summary\tF2", self)
+        self._summary_action = QAction("Key Shortcuts\tF2", self)
         self._summary_action.setCheckable(True)
         self._summary_action.setChecked(False)
         self._summary_action.toggled.connect(lambda on: self._help_label.setVisible(on))
@@ -3537,36 +3610,36 @@ class MainWindow(QMainWindow):
         if QPrintDialog(printer, self).exec() == QPrintDialog.DialogCode.Accepted:
             self._render_to_printer(printer)
 
-    def _print_to_pdf(self):
-        from PySide6.QtPrintSupport import QPrinter
-        path, _ = QFileDialog.getSaveFileName(
-            self, 'Save waveforms as PDF', '', 'PDF Files (*.pdf)'
-        )
-        if not path:
-            return
-        if not path.lower().endswith('.pdf'):
-            path += '.pdf'
-        printer = QPrinter(QPrinter.PrinterMode.HighResolution)
-        printer.setOutputFormat(QPrinter.OutputFormat.PdfFormat)
-        printer.setOutputFileName(path)
-        printer.setPageOrientation(QPageLayout.Orientation.Landscape)
-        self._render_to_printer(printer)
-
-    def _render_to_printer(self, printer):
+    def _printed_panes(self) -> list:
+        """What printing and saving draw: the digital rows and every graph not hidden; one alone when it fills the window."""
         panes: list = [self.viewer] if self.viewer.isVisible() else []
         if self._expanded_subplot is not None:
             panes.append(self._expanded_subplot)
         else:
             panes.extend(sp for container, _, sp in self._analog_rows if container.isVisible())
+        return panes
 
+    def _save_as(self):
+        from wave_save import ask_and_save
+        name = self._source.title.split(' — ')[-1] if self._source else self.base_name
+        ask_and_save(self, self._render_to_printer, self._printed_panes(), Path(name).stem)
+
+    def _render_to_printer(self, printer):
+        """Draws the panes on a printer, a PDF or a picture (QImage; there each pane keeps its height on the screen)."""
+        panes = self._printed_panes()
+        if not panes:
+            return
         painter = QPainter(printer)
         if not painter.isActive():
             return
         page = painter.viewport()
         n = len(panes)
-        h = page.height() // n
-        for i, pane in enumerate(panes):
-            target = QRect(page.x(), page.y() + i * h, page.width(), h)
+        total = sum(pane.height() for pane in panes)
+        top = page.y()
+        for pane in panes:
+            h = page.height() * pane.height() // total if isinstance(printer, QImage) else page.height() // n
+            target = QRect(page.x(), top, page.width(), h)
+            top += h
             painter.save()
             painter.translate(target.topLeft())
             sx = target.width()  / max(pane.width(),  1)

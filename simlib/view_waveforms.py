@@ -1,5 +1,6 @@
 import run_watch
 run_watch.install()      # reports repeated reads and slow steps: docs/run_watch.md
+import importlib.util
 import sys
 from pathlib import Path
 from lib.folders import local
@@ -19,7 +20,7 @@ for _name in ('analog_subplot', 'analog_graph', 'help_viewer'):
         del sys.modules[_name]
 
 _VENV_SP = str(local('/home/Dropbox/programming/Python/lib/venv312/lib/python3.12/site-packages'))
-if _VENV_SP not in sys.path:
+if _VENV_SP not in sys.path and importlib.util.find_spec('PySide6') is None:    # the Python running may have its own
     sys.path.insert(0, _VENV_SP)
 
 import numpy as np
@@ -47,7 +48,7 @@ _HELP_BAR_TEXT = (
     "Drag: pan  ·  Z+drag: rect-zoom  ·  M+click: marker  ·  Ctrl+M: del marker  ·  "
     "Shift+M: measure mode  ·  Alt+M: focus sim  ·  Ctrl+F: full  ·  Ctrl+B: back  ·  Ctrl+0: start  ·  Ctrl+G: go to time  ·  Ctrl+N: normalize  ·  "
     "Ctrl+drag label: copy wave to another subplot  ·  "
-    "Dbl-click label: expand/collapse  ·  F1: help"
+    "Dbl-click label: expand/collapse  ·  Ctrl+S: save as PDF/PNG/JPG  ·  F2: hide/show these keys  ·  F1: help"
 )
 
 
@@ -192,8 +193,12 @@ class WaveformViewer(QMainWindow):
                  signal_groups: list[dict] | None = None,
                  hidden_subplot_labels: set | None = None,
                  focus_main_window_cb=None,
-                 per_s: float | None = None):
+                 per_s: float | None = None,
+                 source=None):
+        """source: a raw file opened on its own (wv.RawSource, command wv): its signals can be added from a list,
+        and File -> Open opens another file in its own window."""
         super().__init__()
+        self._source = source
         self._focus_main_window_cb = focus_main_window_cb
         self.setWindowTitle("NgSpice Waveform Viewer")
 
@@ -263,6 +268,7 @@ class WaveformViewer(QMainWindow):
                     self._current_raw_path = raw_file
                     self.statusBar().showMessage(
                         f"{Path(raw_file).name} — no signals selected for display"
+                        + (" (Ctrl+L: add signals)" if source is not None else "")
                     )
             else:
                 self._load(raw_file)
@@ -297,20 +303,25 @@ class WaveformViewer(QMainWindow):
 
         # File
         fm = mb.addMenu("&File")
-        fm.addAction(QAction("&Open .raw…", self, shortcut="Ctrl+O",
-                             triggered=self._open_dialog))
+        if self._source is not None:
+            fm.addAction(QAction("&Open…", self, shortcut="Ctrl+O", triggered=lambda: self._source.open_file()))
+        else:
+            fm.addAction(QAction("&Open .raw…", self, shortcut="Ctrl+O",
+                                 triggered=self._open_dialog))
         fm.addSeparator()
-        pm = fm.addMenu("&Print")
-        pm.addAction(QAction("&Print…", self, shortcut="Ctrl+P",
+        fm.addAction(QAction("&Save As (PDF, PNG, JPG)…", self, shortcut="Ctrl+S",
+                             triggered=lambda: self._save_as()))
+        fm.addAction(QAction("&Print…", self, shortcut="Ctrl+P",
                              triggered=self._print_to_printer))
-        pm.addAction(QAction("Print to &PDF…", self,
-                             triggered=self._print_to_pdf))
         fm.addSeparator()
         fm.addAction(QAction("&Close", self, shortcut="Ctrl+W",
                              triggered=self.close))
 
         # Waves
         wm = mb.addMenu("&Waves")
+        if self._source is not None:
+            wm.addAction(QAction("Add &Signals…", self, shortcut="Ctrl+L", triggered=lambda: self._on_add_signals()))
+            wm.addSeparator()
         wm.addAction(QAction(
             "Add &Marker  (press M, then click in waveform)", self,
             triggered=self._activate_marker_mode,
@@ -363,9 +374,16 @@ class WaveformViewer(QMainWindow):
 
         # Help
         hm = mb.addMenu("&Help")
-        hm.addAction(QAction("&Help\tF1", self, triggered=self._show_help))
+        if self._source is not None:
+            hm.addAction(QAction("User &Guide and Tutorial\tF1", self, triggered=lambda: self._show_help()))
+            hm.addAction(QAction("&All Functions of This Window", self, triggered=lambda: self._show_help(full=True)))
+        else:
+            hm.addAction(QAction("&Help\tF1", self, triggered=lambda: self._show_help()))
+        keys = QAction("&Key Shortcuts", self, shortcut="F2", checkable=True, checked=True)
+        keys.toggled.connect(lambda on: self._help_bar.setVisible(on))
+        hm.addAction(keys)
         QShortcut(QKeySequence("F1"), self,
-                  context=Qt.WindowShortcut).activated.connect(self._show_help)
+                  context=Qt.WindowShortcut).activated.connect(lambda: self._show_help())
         hm.addSeparator()
         hm.addAction(QAction("&About", self, triggered=self._show_about))
 
@@ -379,7 +397,8 @@ class WaveformViewer(QMainWindow):
         vbox.setContentsMargins(0, 0, 0, 0)
         vbox.setSpacing(0)
 
-        self._help_bar = QLabel(_HELP_BAR_TEXT)
+        self._help_bar = QLabel(_HELP_BAR_TEXT if self._source is None else
+                                _HELP_BAR_TEXT.replace("Alt+M: focus sim", "Ctrl+L: add signals"))
         self._help_bar.setFont(QFont("monospace", 8))
         self._help_bar.setStyleSheet(
             "color: #ffffff; background: #0d1117; padding: 2px 6px;"
@@ -752,6 +771,14 @@ class WaveformViewer(QMainWindow):
             from PySide6.QtCore import QTimer
             QTimer.singleShot(0, lambda: new_sp.set_x_range(ref_lo, ref_hi))
 
+    def _on_add_signals(self):
+        """Waves -> Add Signals... (a raw file opened on its own): adds the chosen signals to the graphs."""
+        from signal_picker import pick_signals
+        chosen = pick_signals(self, self._source.names, self.currently_displayed_labels())
+        if chosen:
+            self.add_waves(self._source.path, self._source.groups(chosen))
+            self.statusBar().showMessage(f"{Path(self._source.path).name}: added {len(chosen)} signal(s)")
+
     def currently_displayed_labels(self) -> set[str]:
         result: set[str] = set()
         for _, _, sp in self._subplot_rows:
@@ -1024,37 +1051,33 @@ class WaveformViewer(QMainWindow):
         if QPrintDialog(printer, self).exec() == QPrintDialog.DialogCode.Accepted:
             self._render_to_printer(printer)
 
-    def _print_to_pdf(self):
-        from PySide6.QtPrintSupport import QPrinter
-        from PySide6.QtGui import QPageLayout
-        path, _ = QFileDialog.getSaveFileName(
-            self, 'Save waveforms as PDF', '', 'PDF Files (*.pdf)'
-        )
-        if not path:
-            return
-        if not path.lower().endswith('.pdf'):
-            path += '.pdf'
-        printer = QPrinter(QPrinter.PrinterMode.HighResolution)
-        printer.setOutputFormat(QPrinter.OutputFormat.PdfFormat)
-        printer.setOutputFileName(path)
-        printer.setPageOrientation(QPageLayout.Orientation.Landscape)
-        self._render_to_printer(printer)
+    def _printed_panes(self) -> list:
+        """The graphs that printing and saving draw: the expanded one, else every one not hidden."""
+        return ([self._expanded_subplot] if self._expanded_subplot is not None
+                else [sp for box, _, sp in self._subplot_rows if not box.isHidden()])
+
+    def _save_as(self):
+        from wave_save import ask_and_save
+        ask_and_save(self, self._render_to_printer, self._printed_panes(),
+                     Path(self._current_raw_path or 'waveforms').stem)
 
     def _render_to_printer(self, printer):
-        from PySide6.QtGui import QPainter
+        """Draws the graphs on a printer, a PDF or a picture (QImage)."""
+        from PySide6.QtGui import QImage, QPainter
         from PySide6.QtCore import QRect, QPoint
-        subplots = ([self._expanded_subplot] if self._expanded_subplot is not None
-                    else self._subplots)
+        subplots = self._printed_panes()
         if not subplots:
             return
         painter = QPainter(printer)
         if not painter.isActive():
             return
         page = painter.viewport()
-        n = len(subplots)
-        h = page.height() // n
-        for i, sp in enumerate(subplots):
-            target = QRect(page.x(), page.y() + i * h, page.width(), h)
+        total = sum(sp.height() for sp in subplots)
+        top = page.y()
+        for sp in subplots:          # a picture (QImage) keeps each graph's height on the screen; a page is shared equally
+            h = page.height() * sp.height() // total if isinstance(printer, QImage) else page.height() // len(subplots)
+            target = QRect(page.x(), top, page.width(), h)
+            top += h
             painter.save()
             painter.translate(target.topLeft())
             sx = target.width()  / max(sp.width(),  1)
@@ -1095,10 +1118,12 @@ class WaveformViewer(QMainWindow):
     # ------------------------------------------------------------------
     # help
 
-    def _show_help(self):
+    def _show_help(self, full: bool = False):
         try:
             from help_viewer import MarkdownHelpWindow
             doc = Path(__file__).resolve().parent / 'docs/view_waveforms.md'
+            if self._source is not None and not full:
+                doc = self._source.guide
             if not hasattr(self, '_help_windows'):
                 self._help_windows = []
             win = MarkdownHelpWindow(doc, self)

@@ -1,4 +1,4 @@
-# Help summary of the waveform viewer (wave_view.py): Help -> Summary or F2 shows / hides it.
+# Key shortcuts of the waveform viewer (wave_view.py): Help -> Key Shortcuts or F2 shows / hides it.
 # One entry per line of the summary: [heading, text]. Reviewed against the code 2026-11-24.
 summary:
   - [Zoom, "Ctrl+wheel: horizontal zoom  |  Left-drag: pan  |  Ctrl+F: full view  |  Ctrl+0: pan to start  |  Ctrl+B: zoom back  |  Ctrl+G: go to time"]
@@ -12,4 +12,9 @@ summary:
   - [Bus values, "a value too long for its segment shows as white dots: zoom in (Ctrl+wheel) to read it"]
   - [2-D buses, "click ▸ to open (one hex row each)  |  select rows, H or right-click Hide  |  right-click: Show all of … / Show all hidden / Collapse"]
   - [Time axis, "U or click the axis: clock periods ↔ real time (ns, µs, …); the unit is shown under the names, left of the axis"]
-  - [Help, "F2 or Help → Summary: show / hide this summary  |  F1: full help"]
+  - [Help, "F2 or Help → Key Shortcuts: show / hide these lines  |  Ctrl+S: save as PDF, PNG or JPG  |  F1: full help"]
+# A VCD opened on its own (command wv): these lines come first, and what needs the Sim UI or a specs file is left out.
+standalone:
+  - [File, "Ctrl+L: add signals  |  Ctrl+O: open another file  |  Ctrl+S: save as PDF, PNG or JPG  |  Ctrl+P: print  |  Ctrl+W: close"]
+not_standalone: [Analog graphs]
+sim_ui_only: "Alt+M: focus sim  |  "

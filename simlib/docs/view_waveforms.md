@@ -180,9 +180,9 @@ Hold **Ctrl** and drag a signal name from the label panel into a different subpl
 | Action | Effect |
 |--------|--------|
 | Ctrl+P | Print all visible subplots to a printer (landscape) |
-| File → Print → Print to PDF… | Save waveforms as a PDF |
+| File → Save As (PDF, PNG, JPG)… (Ctrl+S) | Save the waveforms; the kind follows the chosen type or the ending of the name |
 
-Both modes render with a white background and dark waveform lines for printing. Hidden subplots are omitted.
+Both render with a white background and dark waveform lines for printing. Hidden subplots are omitted.
 
 ---
 
@@ -191,9 +191,11 @@ Both modes render with a white background and dark waveform lines for printing. 
 | Key | Action |
 |-----|--------|
 | **F1** | Open this help window |
+| **F2** | Show or hide the line of key shortcuts at the top |
 | **Ctrl+O** | Open a `.raw` waveform file |
 | **Ctrl+W** | Close the viewer |
 | **Ctrl+P** | Print |
+| **Ctrl+S** | Save as PDF, PNG or JPG |
 | | |
 | **Drag** | Pan (x and y) |
 | **Ctrl+Scroll** | Horizontal zoom (cursor-centred, all subplots synced) |

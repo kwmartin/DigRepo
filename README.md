@@ -33,6 +33,32 @@ We think our Waveform Viewer is good. To a large degree it is based on copying t
 
 To use the viewer well you need to memorize its keyboard shortcuts; pressing **F2** displays them.
 
+## The waveform viewer on its own
+
+The Waveform Viewer can also be downloaded by itself, to look at the results of earlier simulations without installing DigRepo. It opens two kinds of file: `.vcd` (digital signals, from Icarus Verilog and other Verilog simulators) and `.raw` (voltages and currents, from a transient analysis in NgSpice). Python and everything else it needs are in the package.
+
+It runs on 64-bit Intel or AMD Linux with a desktop and glibc (the system's C library) 2.34 or newer, such as Ubuntu 22.04 or later; `ldd --version` shows your version. So far it has been tested on Ubuntu 24.04 only. The download is 112 MB, and 326 MB when uncompressed.
+
+**Download and uncompress it**, in any folder:
+
+```sh
+wget https://github.com/kwmartin/DigRepo/releases/download/wv/wv.tar.gz
+tar xzf wv.tar.gz
+cd wv
+```
+
+**Run it with the two sample files** that come with it. Close the first window to get the terminal back:
+
+```sh
+./wv samples/counter.vcd
+./wv samples/inverter.raw
+```
+
+- `counter.vcd` is a 4-bit counter and a sine generator: a window opens with the signals `CLK`, `CNT`, `INIT` and `SINE`.
+- `inverter.raw` is a CMOS inverter driving a capacitor: a window opens with two graphs, one of voltages and one of currents.
+
+For your own files, type `./wv FILE`. In the window, **F1** opens the guide, **F2** shows or hides the keyboard shortcuts, and **Ctrl+S** saves the waveforms as PDF, PNG or JPG. The guide is also the file `README.md` in the `wv` folder; it has a short tutorial on each sample. To remove the viewer, delete that folder.
+
 ## Struct: fast, bit-accurate simulation
 
 We have also developed a higher-level simulation method, called **Struct**. It is bit-accurate (every bit of every signal is the same as in the gate-level circuit), can optionally estimate power and timing, and runs much faster than Icarus Verilog. Struct simulations can run in Python, Swift, Julia or Rust. We estimate the simulation speed of Struct to be similar to that of Verilator; but, Struct can also estimate power and timing which Verilator can not; and Struct simulations verify the correctness of your schematics which Verilator does not.

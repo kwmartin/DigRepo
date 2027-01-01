@@ -1,0 +1,13 @@
+# Texts and settings of wave_save.py.
+title: Save waveforms as
+filters:                      # [what the dialog shows, the ending added when none is typed]
+  - ['PDF document (*.pdf)', pdf]
+  - ['PNG picture (*.png)', png]
+  - ['JPG picture (*.jpg *.jpeg)', jpg]
+picture_scale: 2              # a PNG or JPG has this many dots per screen dot
+jpg_quality: 95
+pdf_dpi: 600                  # a PDF holds each graph as a picture with this many dots per inch
+saved: 'Saved ${path}'
+nothing: 'Nothing to save: no waveforms are shown'
+failed: '${path} could not be written. Check that the folder exists and that you may write there.'
+bad_ending: '${path}: the name must end in .pdf, .png, .jpg or .jpeg.'

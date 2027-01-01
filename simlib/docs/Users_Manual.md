@@ -89,8 +89,8 @@ specs file). For SPICE it sets the run length only; the period is `FCLK` or `PER
 
 **Look at the waveforms.** **Display** opens the viewer with the selected signals: SPICE
 results in SimLib's viewer (`view_waveforms.py`), iVerilog and Swift results in
-`~/.xschem/verilogParse/wave_view.py`. A SPICE `.raw` can also be opened on its own:
-`vy view_waveforms.py <project folder>/<TB>.raw`.
+`~/.xschem/verilogParse/wave_view.py`. Any `.raw` or `.vcd` file can
+also be opened on its own, without the Sim UI: `wv FILE` (docs/wv.md; also for other computers).
 
 **After editing the schematic in xschem:** **Reload Ntlst** re-reads the netlist; **Redo
 Netlist** regenerates it.
